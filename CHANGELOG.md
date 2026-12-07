@@ -29,6 +29,7 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   `kind: design` con `decided_in` y `legacy_key`) y cifras de proyectos reales como `market` con
   URL. Ninguno está verificado todavía (T6). Tests de coherencia: 16 × 4 = 64 contenedores,
   64 × 1,5 = 96 MW, 64 × 6,0 = 384 MWh, 4 h y DC/AC 1,35.
+- `AGENTS.md` y `docs/HANDOFF.md`: relevo entre agentes (estado, entorno, puertas y bitácora).
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW
