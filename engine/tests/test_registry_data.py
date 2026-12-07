@@ -60,4 +60,3 @@ def test_block_skid_covers_block_power(reg: Registry) -> None:
 def test_design_values_are_decided_in_an_adr(reg: Registry) -> None:
     for key in reg.keys_of_kind(Kind.design):
         assert reg.parameters[key].decided_in is not None, key
-
