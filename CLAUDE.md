@@ -11,7 +11,7 @@ inventada. Diseño: `docs/adr/0001` a `0004`. Repositorio **público** (Apache-2
 | Motor, datos, API, despliegue | `docs/ARCHITECTURE.md` |
 | Cualquier modelo físico o su test | `docs/VALIDATION.md` y `docs/MODEL_CARD.md` |
 | UI, escena 3D, textos | `docs/DESIGN.md` |
-| Qué toca ahora | `docs/ROADMAP.md`, `docs/OPEN_QUESTIONS.md` |
+| Qué toca ahora | **`docs/HANDOFF.md` (estado y bitácora entre agentes)**, `docs/ROADMAP.md`, `docs/OPEN_QUESTIONS.md` |
 | Datos heredados de la v0 | `docs/LEGACY_AUDIT.md` |
 | Activos 3D | `docs/adr/0003-activos-3d-con-agentes.md` |
 | Una decisión ya tomada | `docs/adr/` |
@@ -101,6 +101,8 @@ Si un comando aún no existe, créalo cuando toque con ese nombre exacto.
 - [ ] Docs y `CHANGELOG.md` actualizados.
 
 ## Estado y siguiente tarea
+Otros agentes (p. ej. Antigravity) trabajan este repo por turnos (`AGENTS.md`). **Al empezar una
+sesión, lee `docs/HANDOFF.md` y retoma desde su bitácora; al acabar, actualízala.**
 La v0 (`central-fv-bess.vercel.app`) es material de referencia, no base de código. Objetivo actual:
 **lanzamiento v1.0 "Un día en la planta"**, semana 1 (ver `docs/ROADMAP.md`). Orden:
 1. Monorepo y CI (`.github/workflows/ci.yml` ya existe como punto de partida).
