@@ -1,0 +1,47 @@
+[project]
+name = "vega"
+version = "0.0.0"
+description = "Simulation engine for the fictional Vega del Guadiana PV + BESS hybrid plant"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.scripts]
+vega = "vega.cli:main"
+
+[dependency-groups]
+dev = [
+  "hypothesis",
+  # mypy >= 1.19 depends on librt (compiled), which Windows Smart App Control blocks on the
+  # author's machine. 1.18 is installed from source as pure Python (see [tool.uv] below).
+  "mypy>=1.18,<1.19",
+  "pytest",
+  "ruff",
+]
+
+[tool.uv]
+# Pure-Python mypy: its mypyc-compiled wheels are also blocked by Smart App Control.
+no-binary-package = ["mypy"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["vega"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

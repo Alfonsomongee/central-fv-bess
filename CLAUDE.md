@@ -43,6 +43,13 @@ Dependencias nuevas fuera de esta lista: solo con ADR en `docs/adr/`.
 El autor **no es administrador** de su PC: todo se instala a nivel de usuario (fnm, `uv`, pnpm vía
 corepack o prefijo de usuario). Docker no es requisito para desarrollar.
 
+**Smart App Control está activado** en el PC del autor: bloquea DLL y `.exe` compilados sin
+reputación. En local, las herramientas de Python se llaman como módulo
+(`uv run --directory engine python -m vega|pytest|mypy|ruff`), no por su lanzador `.exe`. mypy se
+fija en 1.18 instalado como Python puro (≥ 1.19 depende de `librt`, bloqueado). HiGHS se usa a
+través de `scipy.optimize.milp` (`highspy` está bloqueado). Antes de añadir una dependencia
+compilada, comprueba que importa en esta máquina.
+
 ## Estructura
 ```
 apps/web          visor 3D + HMI + modo cine        apps/engine-api   FastAPI + WebSocket
