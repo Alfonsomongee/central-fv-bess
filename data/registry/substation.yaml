@@ -1,0 +1,18 @@
+# Subestación elevadora de la planta (ADR 0001).
+substation.mv_voltage_kv:
+  value: 30
+  unit: kV
+  kind: design
+  source: ADR 0001, subestación 30/220 kV
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: substation.mt_voltage_kv
+substation.transformer_rating_mva:
+  value: 150
+  unit: MVA
+  kind: design
+  source: ADR 0001, subestación 30/220 kV
+  rationale: Margen sobre 120 MW para entregar también reactiva en el POI.
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: substation.trafo_rating_mva

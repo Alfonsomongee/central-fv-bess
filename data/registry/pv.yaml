@@ -1,0 +1,68 @@
+# Campo fotovoltaico (ADR 0001). Número de módulos, strings, inversores y estaciones: lo calcula
+# vega.pv.layout a partir de la potencia del módulo (ADR 0005); no se fija aquí.
+pv.dc_power_mwp:
+  value: 162
+  unit: MWp
+  kind: design
+  source: ADR 0001, FV DC
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: plant_pv.dc_power_mwp
+pv.ac_power_mw:
+  value: 120
+  unit: MW
+  kind: design
+  source: ADR 0001, FV AC igual al acceso en el POI
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: plant_pv.ac_power_mw
+pv.dc_ac_ratio:
+  value: 1.35
+  unit: "1"
+  kind: design
+  source: ADR 0001, 162 MWp / 120 MW
+  rationale: Dentro del óptimo publicado para plantas con seguidor (ADR 0001).
+  typical_range: [1.30, 1.35]
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: plant_pv.dc_ac_ratio
+pv.module_technology_code:
+  value: bifacial_topcon
+  unit: "1"
+  kind: design
+  source: ADR 0001, módulo bifacial TOPCon de la clase 620–720 Wp
+  rationale: La potencia concreta y la bifacialidad efectiva se fijan en la ADR 0005.
+  decided_in: ADR-0001
+  verified: false
+pv.tracker_config_code:
+  value: 1p_single_axis_ns_backtracking
+  unit: "1"
+  kind: design
+  source: ADR 0001, seguidor 1P a un eje N-S con backtracking
+  rationale: La variante 2P queda documentada pero no es la de referencia.
+  decided_in: ADR-0001
+  verified: false
+pv.inverter_topology_code:
+  value: string
+  unit: "1"
+  kind: design
+  source: ADR 0001, inversores string agrupados en estaciones MT
+  decided_in: ADR-0001
+  verified: false
+pv.inverter_s_over_p_min_ratio:
+  value: 1.1
+  unit: "1"
+  kind: design
+  source: ADR 0001, potencia aparente de inversores mayor que la activa
+  rationale: Mínimo a confirmar contra el requisito de reactiva aplicable (OPEN_QUESTIONS).
+  decided_in: ADR-0001
+  verified: false
+pv.mv_station_rating_mva:
+  value: 6.6
+  unit: MVA
+  kind: design
+  source: ADR 0001, estaciones MT de ~6,6 MVA
+  rationale: Valor aproximado; el número de estaciones sale de vega.pv.layout.
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: plant_pv.mvps_rating_mva

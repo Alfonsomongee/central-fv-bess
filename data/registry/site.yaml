@@ -1,0 +1,18 @@
+# Emplazamiento (ADR 0002). Coordenadas a nivel de municipio, no de una parcela real.
+site.latitude_deg:
+  value: 38.92
+  unit: "°"
+  kind: design
+  source: ADR 0002, emplazamiento en el término de Mérida (Badajoz)
+  rationale: Coordenada de referencia para meteorología; no coincide con ninguna planta real.
+  decided_in: ADR-0002
+  verified: false
+  legacy_key: plant_pv.latitude_deg
+site.longitude_deg:
+  value: -6.34
+  unit: "°"
+  kind: design
+  source: ADR 0002, emplazamiento en el término de Mérida (Badajoz)
+  rationale: 6,34° O; convenio de signo positivo al este (el de pvlib).
+  decided_in: ADR-0002
+  verified: false
