@@ -30,9 +30,12 @@ Las tolerancias son propuestas iniciales; ajustarlas exige ADR.
 - **Día claro**: perfil contra modelo de cielo claro (Ineichen) con TMY de día despejado.
 
 ### 2.2 BESS
+En la semana 1 del lanzamiento solo se exigen la RTE y el tiempo de descarga. La recarga diaria
+y la degradación necesitan la simulación anual y se validan en la actualización 2 (ROADMAP).
+
 - RTE AC-AC simulado en ciclo completo a potencia nominal = valor del registro ± 0,5 pp.
 - Tiempo de descarga a P nominal desde SoC_max hasta SoC_min coherente con 4 h y la ventana de SoC
-  (comprobar que 7,14 MWh es energía nominal y no útil: abrir pregunta si no consta).
+  (comprobar que los 6,0 MWh del contenedor son energía nominal y no útil: abrir pregunta si no consta).
 - Recarga diaria desde FV: con la meteorología TMY de Mérida, contar los días del año en que la FV
   no puede recargar los 384 MWh; publicar el número, no ocultarlo (ADR 0002).
 - Degradación: curva de capacidad a 10 años bajo perfil 1 ciclo/día contra la publicación de

@@ -3,7 +3,7 @@
 Formato: `- [ ] Pregunta — contexto — dueño — fecha`. Se cierran con enlace al ADR o commit.
 
 - [x] DC/DC del campo FV: eliminados — ADR 0001 — 2026-12-07
-- [ ] ¿Cumple la planta el requisito de reactiva en el POI con 120 MVA de inversores FV? — LEGACY_AUDIT §3.2 — Claude Code — 2026-12-07
+- [ ] ¿Cumple la planta el requisito de reactiva en el POI con inversores FV de S/P ≥ 1,1 (~20 estaciones MT de ~6,6 MVA, ~132 MVA; ADR 0001)? — LEGACY_AUDIT §3.2 — Claude Code — 2026-12-07
 - [x] Energía por contenedor: clase 6,0 MWh (ADR 0001). [ ] Masa: verificar con fichas de la clase — LEGACY_AUDIT §3.3–3.4 — Claude Code — 2026-12-07
 - [ ] Documento oficial y estado (propuesta/aprobada) de la especificación GFM de REE — LEGACY_AUDIT §2 — Claude Code — 2026-12-07
 - [ ] Verificación una a una de las 8 referencias normativas heredadas — LEGACY_AUDIT §2 — Claude Code — 2026-12-07

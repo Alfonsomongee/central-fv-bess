@@ -28,7 +28,7 @@ Dos modos de funcionamiento:
 - **Replay** (por defecto, coste cero): el motor ejecuta runs en batch (un día, un año, un
   escenario); se guardan en Supabase y como JSON/Parquet estático versionado para la web. La web
   reproduce el run con su reloj de simulación. Es lo que se publica.
-- **Live** (fase 6): el motor corre en Railway/Fly a paso fijo y emite estado por WebSocket. El
+- **Live** (actualización 6): el motor corre en Railway/Fly a paso fijo y emite estado por WebSocket. El
   usuario puede mover consignas (P, Q, V, f del PPC; maniobras en la subestación) y ver la respuesta.
 
 ## 2. Planta de referencia
@@ -68,13 +68,13 @@ Diseño fijado en `docs/adr/0001-planta-de-referencia.md` y `docs/adr/0002-empla
 ### 4.1 Registro de parámetros (git, `data/registry/*.yaml`)
 ```yaml
 bess.container_power_mw:
-  value: 1.78
+  value: 1.5
   unit: MW
   kind: design            # normative | market | design | illustrative
   source: "Clase de producto AC-block 20 ft, mercado europeo 2026"
   source_url: null
   section: null
-  rationale: "Rango típico 1,5–2,0 MW por contenedor de 20 ft con PCS integrado"
+  rationale: "AC-block de 20 ft de la clase 6,0–6,25 MWh a 4 h (ADR 0001)"
   verified: false
   verified_on: null
   verified_by: null
@@ -100,7 +100,7 @@ tiene sentido allí. Por tanto:
 | Registro, activos, topología | git (`data/`) | YAML validado por JSON Schema |
 | Metadatos de runs, KPIs, eventos, consignas | Postgres (Supabase) | tablas abajo |
 | Series temporales de cada run | Supabase Storage (o `apps/web/public/runs/` si es un run publicado) | Parquet, columnas por señal, compresión zstd |
-| Estado en vivo (fase 7) | WebSocket / Supabase Realtime | mensajes efímeros, no se persisten salvo eventos |
+| Estado en vivo (actualización 6) | WebSocket / Supabase Realtime | mensajes efímeros, no se persisten salvo eventos |
 
 ```sql
 create table sim_run (
@@ -187,7 +187,7 @@ Jerarquía: TSO/REE → PPC (100 ms) → controladores de bloque (PCS/inversores
 ### 5.5 Red y subestación (pandapower)
 - Topología de planta desde `data/topology/plant.yaml`.
 - Red externa: equivalente Thevenin en 220 kV parametrizado por SCR y X/R (red normal / débil).
-- **Subestación vecina** (fase 6): segundo nudo 220 kV con cargas y otra generación ficticias,
+- **Subestación vecina** (actualización 4): segundo nudo 220 kV con cargas y otra generación ficticias,
   unido por línea; permite que el PPC reciba consignas de tensión y vea el efecto de maniobras.
 - Flujo de cargas por paso cuasiestático; cortocircuito IEC 60909 para dimensionado.
 

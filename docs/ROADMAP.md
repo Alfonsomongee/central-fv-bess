@@ -9,7 +9,7 @@ actualización.
 
 | Semana | Objetivo | Entregables | Criterio de salida |
 |---|---|---|---|
-| 1 · Motor y datos | Calcular el día elegido de principio a fin | Monorepo + CI (F0); registro y topología; selección del día por script; FV con pvlib y meteorología real; BESS + PPC cuasiestático; despacho óptimo con precios OMIE a 15 min; run publicado en Parquet | VALIDATION §1, §2.1 (día claro), §2.2 y §2.5 en verde; `independent-reviewer` sin bloqueantes |
+| 1 · Motor y datos | Calcular el día elegido de principio a fin | Monorepo + CI; registro y topología; selección del día por script; FV con pvlib y meteorología real; BESS + PPC cuasiestático; despacho óptimo con precios OMIE a 15 min; run publicado en Parquet como fichero estático (sin Supabase) | VALIDATION §1, §2.1 (día claro), §2.2 (solo RTE y tiempo de descarga) y §2.5 en verde; `independent-reviewer` sin bloqueantes |
 | 2 · Escena y relato | Que la planta se pueda recorrer | Activos paramétricos (seguidor 1P, contenedor, skid, estación MT, subestación, viales, vallado); sol y seguidores gobernados por el run; línea de tiempo; capítulos 0–5; HUD de 5 valores; ficha de equipo; URL compartible | Presupuesto de controles y de rendimiento; `design-critic` sin hallazgos de §1 |
 | 3 · Profundidad y pulido | Que resista a un ingeniero y funcione en móvil | Sala de control; capítulo 6 (evento GFM vs GFL con ANDES); "Cómo está hecho"; versión EN; móvil y caída a vídeo; vídeo del post y imagen OG; pruebas con personas | Criterios de aceptación de PRODUCT §12 |
 
@@ -25,7 +25,7 @@ se mueve la fecha de lanzamiento, no se recorta el criterio de salida.
 | # | Actualización | Qué añade a la experiencia | Equivale a |
 |---|---|---|---|
 | 1 | El evento (si no entró) o "La red débil" | Capítulo: misma falta con SCR 4,5 y 1,6 | Dinámica RMS |
-| 2 | Un año entero | Página/capítulo con el año TMY: energía, recorte, ciclos, días sin recarga completa | Simulación anual |
+| 2 | Un año entero | Página/capítulo con el año TMY: energía, recorte, ciclos, días sin recarga completa, degradación (VALIDATION §2.2) | Simulación anual |
 | 3 | Otro día, tú eliges | Selector de fecha real (un único control nuevo, en la línea de tiempo) | Mercado y meteorología históricos |
 | 4 | La subestación vecina | Capítulo: el operador pide tensión, el PPC responde | Subestación + control de tensión |
 | 5 | Dentro del contenedor | Despiece protagonista (Blender por script) y lógica de seguridad térmica | Seguridad BESS |

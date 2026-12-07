@@ -42,7 +42,7 @@ operativa en la región es pequeña (Arañuelo III); las grandes están en trami
 ### Dimensionado del BESS
 | Parámetro | Valor | Motivo |
 |---|---|---|
-| Potencia / energía | **96 MW / 384 MWh (4 h)** | 0,80 MW por MW de FV AC (120 MW), dentro del rango 0,44–0,93 de Extremadura; 2,37 MWh por MWp, igual que Zelestra en Trujillo (400 MWh / 170 MWp) |
+| Potencia / energía | **96 MW / 384 MWh (4 h)** | 0,80 MW por MW de FV AC (120 MW), dentro del rango 0,44–0,93 de Extremadura; 2,37 MWh por MWp, prácticamente igual que Zelestra (2,35) en Trujillo (400 MWh / 170 MWp) |
 | Contenedores | **64 AC-block de 20 ft, 1,5 MW / 6,0 MWh** | Clase de producto 2025–2026 (ADR 0001) |
 | Bloques | **16 bloques × 4 contenedores**, skid MT 0,69/30 kV ~6,6 MVA por bloque | 6 MW / 24 MWh por bloque, como en ADR 0001 |
 | Carga | Desde la FV en prioridad; desde red solo si el escenario lo declara | Hibridación con acceso compartido de 120 MW |
