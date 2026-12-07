@@ -59,5 +59,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc }
-      # Falla si hay literales de dominio en apps/web o claves del registro sin kind/fuente.
+      # Falla si hay literales de dominio ("120 MW", "220 kV"...) en apps/web/src.
+      # El registro (kind, fuente, verified) lo valida `vega registry check` en el job engine.
       - run: node scripts/check-no-domain-literals.mjs

@@ -57,6 +57,7 @@ engine/vega       motor de simulación (Python)     packages/schema   JSON Schem
 packages/units    formato de magnitudes            packages/ui-tokens  tokens de diseño
 data/registry     parámetros con fuente            data/topology     unifilar + red pandapower/ANDES
 data/assets       equipos (IEC 81346)              data/legacy       v0 extraída (solo lectura)
+data/weather      meteorología + SOURCE.md         data/market       precios de mercado + SOURCE.md
 assets-src/       generadores TS y scripts bpy     .mcp.json         MCP de Blender (opcional)
 supabase/         migraciones SQL                  docs/             arquitectura, validación, ADRs, devlog
 ```

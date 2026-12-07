@@ -17,3 +17,12 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   Python. CI con jobs condicionados a que existan la web y el registro, y pytest también en Windows.
 - Herramientas compatibles con Smart App Control: mypy 1.18 en Python puro, invocación con
   `python -m` y HiGHS vía `scipy.optimize.milp`.
+
+### Corregido
+- Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW
+  (ARCHITECTURE §4.1), pregunta de reactiva con ~132 MVA de inversores, modo en vivo como
+  "actualización 6" y subestación vecina como "actualización 4", sin "F0" en el ROADMAP,
+  `data/weather` y `data/market` en la estructura de CLAUDE.md, comentario del job `data` del CI,
+  "prácticamente igual" en la ADR 0002 y contenedor de 6,0 MWh en VALIDATION §2.2.
+- Alcance de la semana 1: de VALIDATION §2.2 solo RTE y tiempo de descarga (recarga diaria y
+  degradación pasan a la actualización 2); run publicado como fichero estático, sin Supabase.
