@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-07, Claude Code.
+Última actualización: 2026-12-07, Antigravity (Gemini 4).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -14,17 +14,13 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T2 Extracción de la v0 a `data/legacy/` | hecho | PR #3 |
 | T3 Esquema del registro + `vega registry check` + ADR 0006 | hecho | PR #4 |
 | T4 Valores de ADR 0001/0002 en `data/registry/` (38 parámetros, 0 verificados) | hecho | PR #5 |
-| T5 Topología `data/topology/plant.yaml` + red pandapower | **pendiente de aprobación del autor** (esquema de datos nuevo) | — |
+| T5 Topología `data/topology/plant.yaml` + red pandapower + validación §2.3 | hecho | PR #7 (`feat/topology-pandapower`) |
 | T6 Verificar con fuente las referencias de ADR 0001/0002 | pendiente | — |
 | ADR 0005 Parámetros de diseño de la semana 1 | pendiente; **el autor la aprueba antes de T8** | — |
 | T7 Selección del día (`docs/DAY_SELECTION.md` + script) | pendiente | — |
 | T8–T12 FV (pvlib), BESS, PPC, MILP (`scipy.optimize.milp`), run del día | pendiente | — |
 
-Siguiente paso: presentar al autor la propuesta de T5 y esperar su sí. La propuesta es
-`plant.yaml` con barras y ramas (cables, trafos, interruptores), con sus parámetros eléctricos por
-clave del registro, más un generador de la red pandapower, el test IEEE de 9 barras y la caída de
-tensión comparada a mano. Las impedancias, SCR y X/R van como `illustrative` hasta aprobar la
-ADR 0005.
+Siguiente paso: ejecutar **T6** (verificar con fuente primaria las referencias de `data/registry/references.yaml` y de normativa de ADR 0001/0002 siguiendo `.claude/agents/source-verifier.md`), y a continuación redactar la propuesta de **ADR 0005** (parámetros de diseño de la semana 1, incluidos los 40 parámetros eléctricos `illustrative` introducidos en T5) para aprobación del autor antes de T8.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -53,6 +49,13 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
   La identidad de git está configurada a nivel de repo; no la cambies.
 - Node 22 (fnm), pnpm 12.26.0 vía corepack, uv 0.13 (Python 3.12). Desde Git Bash, llama a
   `pnpm.cmd`, no a `pnpm`. Si `uv` no está en PATH, añade `%APPDATA%\Python\Python312\Scripts`.
+  **Nota para agentes fuera de Claude Desktop (p. ej. Antigravity)**: `uv` y `fnm`/`node` se
+  instalaron desde la app MSIX de Claude y residen en
+  `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\` (`Python\Python312\Scripts\uv.exe`
+  y `fnm\node-versions\v22.23.5\installation\node.exe`). El shim `pnpm.CMD` de esa carpeta usa
+  una ruta relativa virtualizada; invoca `node.exe` sobre
+  `%LOCALAPPDATA%\node\corepack\v1\pnpm\12.26.0\bin\pnpm.mjs` y usa
+  `engine\.venv\Scripts\python.exe -m …` para herramientas Python.
 - Smart App Control bloquea DLL y `.exe` sin reputación:
   - herramientas de Python siempre como módulo: `uv run --directory engine python -m vega|pytest|mypy|ruff`;
   - mypy fijado en 1.18, sin binarios;
@@ -93,6 +96,41 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-07 — Antigravity — T5 (topología y red pandapower)
+- Rama / PR / commit: `feat/topology-pandapower` / PR #7.
+- Hecho:
+  - Aprobación del autor obtenida antes de editar.
+  - `packages/schema/topology.schema.json` + generación de tipos TS (`packages/schema/generated/topology.ts`,
+    export `@vega/schema/topology`) y modelos Pydantic (`engine/vega/topology/generated.py`) vía
+    `scripts/generate-pydantic.py` y `pnpm schema:gen` (comprobado en CI).
+  - `data/topology/plant.yaml`: 20 barras, 9 líneas (línea 220 kV + 4 circuitos MT FV + 4 circuitos MT BESS),
+    9 bloques de transformadores (`TR-30-220` 150 MVA + 4 bloques FV de `5 × 6,6 MVA` provisionales +
+    4 bloques BESS de `4 × 6,6 MVA`), 12 interruptores 52 (incluyendo acoplamiento GIS 30 kV `CB-30-COUP`)
+    y 8 inyecciones agregadas, todo referenciado al registro.
+  - Nuevos sufijos de unidad (`_km`, `_ohm_per_km`, `_nf_per_km`) y 40 parámetros eléctricos
+    `illustrative` en `data/registry/` (`grid.yaml`, `substation.yaml`, `pv.yaml`, `bess.yaml`).
+  - `numpy`, `scipy>=1.16,<1.17` y `pandapower` en `engine/pyproject.toml` (verificados bajo Smart App Control).
+  - `engine/vega/topology/` (`vega topology check`) y `engine/vega/grid/` (`build_plant_network`,
+    `run_power_flow`, `run_short_circuit_poi`).
+  - Validación `engine/tests/validation/test_grid_validation.py` (escrita antes que el modelo):
+    IEEE 9 barras + KCL sobre `Ybus` (`< 1e-8 pu`), caída de tensión y pérdidas en `TR-30-220` contra
+    circuito equivalente T analítico en 3 puntos de operación (`< 0,001 %` en tensión y pérdidas),
+    cortocircuito IEC 60909 en POI coherente con SCR normal (`4,5` → `540 MVA`) y débil (`1,6` → `192 MVA`),
+    e invariantes `hypothesis` (balance `≤ 1e-6 pu`, convenio de signos y determinismo).
+  - Actualizados `.github/workflows/ci.yml`, `docs/MODEL_CARD.md` y `CHANGELOG.md`.
+- No hecho o a medias (y por qué): ninguno dentro de T5. El reparto provisional de 5 estaciones MT
+  por circuito FV (`pv.mv_stations_per_feeder_count`) y los 40 parámetros eléctricos quedan como
+  `illustrative` hasta aprobar la ADR 0005 y calcular el layout en T8.
+- Decisiones tomadas (y si necesitan ADR):
+  - Agregación de `plant.yaml` en 4 circuitos FV + 4 circuitos BESS con dos semibarras GIS 30 kV
+    (`BUS-GIS-30-A` / `BUS-GIS-30-B`) y acoplamiento 52, alineada con PRODUCT §7.
+  - $S''_{k,\text{POI}} = \text{SCR} \cdot P_{\text{acceso}}$ ($120\text{ MW}$) para el equivalente Thevenin.
+  - Todos los valores eléctricos nuevos quedan `illustrative` hasta ADR 0005 (no requiere ADR aparte).
+- Desviaciones de CLAUDE.md o del plan: ninguna (se incluyó además el test IEC 60909 de VALIDATION §2.3).
+- Preguntas abiertas para el autor: ninguna para T5; siguiente puerta será la aprobación de ADR 0005.
+- Salida de `pnpm check`: verde (82 tests de Python, 4 de TS, ruff check/format, mypy --strict,
+  tsc, eslint, check:literals, `vega registry check` [78 parámetros, 40 illustrative] y `vega topology check`).
 
 ### 2026-12-07 — Claude Code — T3 y T4
 - Rama / PR / commit: PR #4 (`e4982c6`), PR #5 (`bb3009a`).

@@ -40,9 +40,13 @@ SUFFIX_UNITS: Final[dict[str, str]] = {
     "c": "°C",
     "deg": "°",
     "m": "m",
+    "km": "km",
     "m2": "m²",
     "kg": "kg",
     "t": "t",
+    # Line/cable electrical parameters (per unit length)
+    "ohm_per_km": "Ω/km",
+    "nf_per_km": "nF/km",
     # Market
     "eur_per_mwh": "€/MWh",
     "eur_per_mw": "€/MW",

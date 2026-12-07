@@ -39,13 +39,16 @@ jobs:
       - run: uv sync --frozen
       - run: uv run python -m ruff check .
       - run: uv run python -m ruff format --check .
-      # Los modelos pydantic generados deben coincidir con el JSON Schema.
-      - run: uv run python -m datamodel_code_generator && git diff --exit-code -- vega/registry/generated.py
+      # Los modelos pydantic generados deben coincidir con los JSON Schema.
+      - run: uv run python ../scripts/generate-pydantic.py && git diff --exit-code -- vega/registry/generated.py vega/topology/generated.py
       - run: uv run python -m mypy vega
       - run: uv run python -m pytest -q
       # Solo cuando exista el registro (T3/T4).
       - if: hashFiles('data/registry/**') != ''
         run: uv run python -m vega registry check
+      # Solo cuando exista la topología (T5).
+      - if: hashFiles('data/topology/**') != ''
+        run: uv run python -m vega topology check
 
   engine-windows:
     # Reproducibilidad entre plataformas (VALIDATION §1): solo pytest.

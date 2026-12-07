@@ -57,6 +57,28 @@ def test_block_skid_covers_block_power(reg: Registry) -> None:
     assert _num(reg, "bess.block_skid_rating_mva") >= block_mw
 
 
+def test_mv_feeders_and_transformers_are_physically_consistent(reg: Registry) -> None:
+    assert _num(reg, "bess.mv_feeder_count") * _num(reg, "bess.blocks_per_feeder_count") == (
+        _num(reg, "bess.block_count")
+    )
+    pv_total_mva = (
+        _num(reg, "pv.mv_feeder_count")
+        * _num(reg, "pv.mv_stations_per_feeder_count")
+        * _num(reg, "pv.mv_station_rating_mva")
+    )
+    assert pv_total_mva >= _num(reg, "pv.ac_power_mw") * _num(reg, "pv.inverter_s_over_p_min_ratio")
+
+    # Physically realizable transformers: vkr < vk (X > 0) and no-load loss <= i0 (Bm real).
+    for prefix, sn_key in (
+        ("substation.transformer", "substation.transformer_rating_mva"),
+        ("pv.mv_station_trafo", "pv.mv_station_rating_mva"),
+        ("bess.block_skid_trafo", "bess.block_skid_rating_mva"),
+    ):
+        assert _num(reg, f"{prefix}_vkr_pct") < _num(reg, f"{prefix}_vk_pct"), prefix
+        pfe_pct = (_num(reg, f"{prefix}_pfe_kw") / (_num(reg, sn_key) * 1000.0)) * 100.0
+        assert pfe_pct <= _num(reg, f"{prefix}_i0_pct"), prefix
+
+
 def test_design_values_are_decided_in_an_adr(reg: Registry) -> None:
     for key in reg.keys_of_kind(Kind.design):
         assert reg.parameters[key].decided_in is not None, key

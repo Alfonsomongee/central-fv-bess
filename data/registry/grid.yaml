@@ -1,0 +1,72 @@
+# Red de transporte externa en 220 kV y línea de evacuación (parámetros ilustrativos hasta ADR 0005).
+grid.nominal_frequency_hz:
+  value: 50
+  unit: Hz
+  kind: illustrative
+  source: Sin fuente verificada; frecuencia nominal del sistema síncrono peninsular (verificar en T6).
+  verified: false
+  legacy_key: substation.grid_nominal_hz
+grid.poi_voltage_setpoint_pu:
+  value: 1.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; consigna de tensión nominal en el POI para el caso base (pendiente de ADR 0005).
+  verified: false
+grid.scr_normal_ratio:
+  value: 4.5
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; relación de cortocircuito ilustrativa de red normal en el POI (pendiente de ADR 0005).
+  typical_range: [3.0, 8.0]
+  verified: false
+  legacy_key: system.scr_normal_grid
+grid.scr_weak_ratio:
+  value: 1.6
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; relación de cortocircuito ilustrativa de red débil en el POI (pendiente de ADR 0005).
+  typical_range: [1.2, 2.0]
+  verified: false
+  legacy_key: system.scr_weak_grid
+grid.x_over_r_ratio:
+  value: 10.0
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; relación X/R típica del equivalente de red en 220 kV (pendiente de ADR 0005).
+  typical_range: [8.0, 15.0]
+  verified: false
+grid.evacuation_line_length_km:
+  value: 2.0
+  unit: km
+  kind: illustrative
+  source: Sin fuente; longitud ilustrativa de línea aérea corta de evacuación 220 kV (pendiente de ADR 0005).
+  typical_range: [0.5, 10.0]
+  verified: false
+grid.evacuation_line_r_ohm_per_km:
+  value: 0.06
+  unit: Ω/km
+  kind: illustrative
+  source: Sin fuente; resistencia serie típica de línea aérea simple circuito 220 kV (pendiente de ADR 0005).
+  typical_range: [0.04, 0.10]
+  verified: false
+grid.evacuation_line_x_ohm_per_km:
+  value: 0.38
+  unit: Ω/km
+  kind: illustrative
+  source: Sin fuente; reactancia inductiva típica de línea aérea simple circuito 220 kV (pendiente de ADR 0005).
+  typical_range: [0.32, 0.42]
+  verified: false
+grid.evacuation_line_c_nf_per_km:
+  value: 10.0
+  unit: nF/km
+  kind: illustrative
+  source: Sin fuente; capacidad fase-tierra típica de línea aérea 220 kV (pendiente de ADR 0005).
+  typical_range: [8.5, 12.0]
+  verified: false
+grid.evacuation_line_max_i_ka:
+  value: 0.70
+  unit: kA
+  kind: illustrative
+  source: Sin fuente; intensidad máxima admisible ilustrativa de la línea 220 kV (pendiente de ADR 0005).
+  typical_range: [0.55, 1.00]
+  verified: false

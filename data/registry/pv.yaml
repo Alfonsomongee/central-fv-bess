@@ -66,3 +66,56 @@ pv.mv_station_rating_mva:
   decided_in: ADR-0001
   verified: false
   legacy_key: plant_pv.mvps_rating_mva
+pv.inverter_ac_voltage_v:
+  value: 800
+  unit: V
+  kind: illustrative
+  source: Sin fuente; tensión nominal AC típica de inversor string de 1500 Vdc (pendiente de ADR 0005).
+  typical_range: [690, 800]
+  verified: false
+pv.mv_feeder_count:
+  value: 4
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7 (pendiente de ADR 0005).
+  verified: false
+pv.mv_stations_per_feeder_count:
+  value: 5
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; provisional (20 × 6,6 MVA = 132 MVA en 4 circuitos) hasta que vega.pv.layout lo calcule tras ADR 0005.
+  verified: false
+pv.mv_station_trafo_vk_pct:
+  value: 6.0
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; tensión de cortocircuito típica de transformador BT/MT de ~6,6 MVA (pendiente de ADR 0005).
+  typical_range: [5.5, 8.0]
+  verified: false
+pv.mv_station_trafo_vkr_pct:
+  value: 0.8
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; componente resistiva típica de cortocircuito en transformador de estación MT (pendiente de ADR 0005).
+  typical_range: [0.6, 1.1]
+  verified: false
+pv.mv_station_trafo_pfe_kw:
+  value: 5.5
+  unit: kW
+  kind: illustrative
+  source: Sin fuente; pérdidas en vacío típicas de transformador BT/MT de ~6,6 MVA (pendiente de ADR 0005).
+  typical_range: [4.0, 8.0]
+  verified: false
+pv.mv_station_trafo_i0_pct:
+  value: 0.15
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; corriente de vacío típica de transformador BT/MT de ~6,6 MVA (pendiente de ADR 0005).
+  typical_range: [0.10, 0.30]
+  verified: false
+pv.mv_station_trafo_vector_group_code:
+  value: Dyn11
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; grupo de conexión típico de transformador elevador de estación MT (pendiente de ADR 0005).
+  verified: false
