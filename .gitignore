@@ -11,6 +11,7 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 runs/
+data/cache/
 *.parquet
 !apps/web/public/runs/*.parquet
 .env
