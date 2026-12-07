@@ -6,9 +6,17 @@ Subcommands are added task by task (``registry check``, ``run``, ``select-day``.
 import argparse
 import sys
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 
 from vega import __version__
+from vega.data import (
+    DEFAULT_END_DATE,
+    DEFAULT_START_DATE,
+    format_candidates_table,
+    run_day_selection,
+)
+from vega.data.day_selection import DEFAULT_CACHE_DIR
 from vega.grid import build_plant_network, run_power_flow
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
 from vega.registry.generated import Kind
@@ -64,6 +72,20 @@ def _topology_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def _select_day(args: argparse.Namespace) -> int:
+    res = run_day_selection(
+        start_date=date.fromisoformat(args.start),
+        end_date=date.fromisoformat(args.end),
+        cache_dir=Path(args.cache_dir),
+        registry_dir=Path(args.registry_dir),
+        adr_dir=Path(args.adr_dir),
+        refresh=bool(args.refresh),
+    )
+    print(format_candidates_table(res, top_n=int(args.top)))
+    print(f"\nregistry_hash: {res.registry_hash}")
+    return 0 if res.qualifying else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="vega", description=__doc__)
     parser.add_argument("--version", action="version", version=f"vega {__version__}")
@@ -90,6 +112,28 @@ def build_parser() -> argparse.ArgumentParser:
     )
     topo_check.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     topo_check.set_defaults(handler=_topology_check)
+
+    select_day = sub.add_parser(
+        "select-day", help="rank candidate launch days using OMIE and Open-Meteo data (T7)"
+    )
+    select_day.add_argument(
+        "--start", default=DEFAULT_START_DATE.isoformat(), help="start date YYYY-MM-DD (inclusive)"
+    )
+    select_day.add_argument(
+        "--end", default=DEFAULT_END_DATE.isoformat(), help="end date YYYY-MM-DD (inclusive)"
+    )
+    select_day.add_argument(
+        "--cache-dir", default=str(DEFAULT_CACHE_DIR), help="gitignored local cache directory"
+    )
+    select_day.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    select_day.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    select_day.add_argument("--top", type=int, default=5, help="number of top candidates to show")
+    select_day.add_argument(
+        "--refresh", action="store_true", help="re-download cached OMIE and Open-Meteo files"
+    )
+    select_day.set_defaults(handler=_select_day)
     return parser
 
 

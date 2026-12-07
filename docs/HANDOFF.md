@@ -17,10 +17,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T5 Topología `data/topology/plant.yaml` + red pandapower + validación §2.3 | hecho | PR #7 (`52cf7dd`) |
 | T6 Verificar con fuente las referencias de ADR 0001/0002 y normativa | hecho | PR #8 (`5501e3e`) |
 | ADR 0005 Parámetros de diseño de la semana 1 | hecho (aprobada por el autor) | PR #9 (`docs/adr-0005-design-params`) |
-| T7 Selección del día (`docs/DAY_SELECTION.md` + script) | en curso | — |
-| T8–T12 FV (pvlib), BESS, PPC, MILP (`scipy.optimize.milp`), run del día | pendiente | — |
+| T7 Selección del día (`docs/DAY_SELECTION.md` + script + datos `2026-05-26`) | hecho | PR #10 (`feat/day-selection-t7`) |
+| T8–T12 FV (pvlib), BESS, PPC, MILP (`scipy.optimize.milp`), run del día | en curso | — |
 
-Siguiente paso: completar **T7** (`docs/DAY_SELECTION.md`, script `vega select-day`, condiciones de uso de OMIE y Open-Meteo, y mostrar al autor los 5 días candidatos antes de fijar el día del lanzamiento).
+Siguiente paso: implementar y validar **T8 (FV con `pvlib`)**, **T9 (BESS)**, **T10 (PPC híbrido)**, **T11 (MILP arbitraje)** y **T12 (run publicado del `2026-05-26`)** en PRs sucesivos con `VALIDATION` en verde.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -96,6 +96,24 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-07 — Antigravity — T7 (selección del día `2026-05-26` + datos con licencia)
+- Rama / PR / commit: `feat/day-selection-t7` / PR #10.
+- Hecho:
+  - Aprobación del autor obtenida tras mostrar los 5 días candidatos y las condiciones de uso verificadas de OMIE y Open-Meteo.
+  - Añadidas dependencias aprobadas en ADR 0006 (`pvlib>=0.13`, `pandas>=2.2`, `requests>=2.32`, `tzdata>=2025.1`, `types-requests`) en `engine/pyproject.toml` y `engine/uv.lock`; verificado que `pvlib 0.16.1` y `get_clearsky(..., model="ineichen")` corren bajo Smart App Control.
+  - Añadido `data/cache/` a `.gitignore` para aislar las descargas crudas del trimestre.
+  - Implementado `engine/vega/data/` (`omie.py`, `weather.py`, `day_selection.py`) + subcomando CLI `vega select-day`:
+    - Parser OMIE `marginalpdbc_YYYYMMDD.1` con gestión exacta de cambio de hora DST (`2026-03-29` = 92 cuartos) y **columna España verificada** (índice 5 = España, índice 4 = Portugal, comprobado contra `INT_PBC_EV_H_1` en `2026-04-12` y `2026-05-26`).
+    - Cliente Open-Meteo Archive en `timezone=UTC` con alineación exacta de `shortwave_radiation` (`[t−1h, t]`) frente a la media horaria de Ineichen a 1 min.
+  - Ejecutado `vega select-day` sobre los 93 días de `2026-03-21` a `2026-06-21`: **47 días** cumplen la regla **estricta** (`16/16` cuartos ≤ 0); elegido **`2026-05-26`** (#1: diferencial `167,27 €/MWh`, pico `167,20 €/MWh` a las 22:00, media 12–16 `−0,07 €/MWh`, CSI diario `0,973`, mín horario 10–17 `1,000`).
+  - Publicados los ficheros del día elegido con atribución: `data/market/omie_2026-05-26.csv` + `SOURCE.md`, `data/weather/open_meteo_merida_2026-05-26.csv` + `SOURCE.md`, `docs/DAY_SELECTION.md`, `docs/LICENSING.md`, `docs/OPEN_QUESTIONS.md` y `CHANGELOG.md`.
+  - Tests offline en `engine/tests/test_day_selection.py` (incluyendo comprobación de los CSV publicados y sus `SOURCE.md`).
+- No hecho o a medias (y por qué): ninguno dentro de T7.
+- Decisiones tomadas (y si necesitan ADR): fecha del lanzamiento `2026-05-26` confirmada por el autor; no requiere ADR aparte (criterio publicado en `docs/DAY_SELECTION.md`).
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: ninguna para T7; se encadena con T8–T12.
+- Salida de `pnpm check`: verde (`98 passed` Python, `4 passed` TS, ruff check/format, mypy --strict en 16 módulos, tsc, eslint, check:literals, `vega registry check` [151 parámetros, 45 verificados, 4 illustrative] y `vega topology check`).
 
 ### 2026-12-07 — Antigravity — ADR 0005 (parámetros de diseño de la semana 1)
 - Rama / PR / commit: `docs/adr-0005-design-params` / PR #9.

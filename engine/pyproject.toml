@@ -6,12 +6,16 @@ license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy>=2.0",
+    "pandas>=2.2",
     "pandapower>=3.0",
     "pint>=0.26.2",
+    "pvlib>=0.13",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.4",
+    "requests>=2.32",
     # Smart App Control blocks scipy >= 1.18 on Windows (ADR 0006).
     "scipy>=1.16,<1.17",
+    "tzdata>=2025.1",
 ]
 
 [project.scripts]
@@ -27,6 +31,7 @@ dev = [
   "pytest",
   "ruff",
   "types-pyyaml>=6.0.12.20261206",
+  "types-requests>=2.32",
 ]
 
 [tool.uv]
@@ -58,7 +63,7 @@ strict = true
 files = ["vega"]
 
 [[tool.mypy.overrides]]
-module = ["pandapower", "pandapower.*", "scipy", "scipy.*"]
+module = ["pandas", "pandas.*", "pandapower", "pandapower.*", "pvlib", "pvlib.*", "scipy", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

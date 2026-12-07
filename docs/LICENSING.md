@@ -14,9 +14,9 @@ declara en el README y en la cabecera de los documentos y ficheros de datos.
 ## Datos de terceros (verificar condiciones antes de publicar)
 | Fuente | Uso | Qué comprobar |
 |---|---|---|
-| PVGIS (JRC, Comisión Europea) | TMY, validación FV | Condiciones de reutilización y forma de citar |
-| Open-Meteo | Meteorología histórica | Licencia de los datos y atribución requerida |
-| OMIE | Precios de mercado | Condiciones de uso de datos públicos |
+| PVGIS (JRC, Comisión Europea) | TMY, validación FV | Condiciones de reutilización y forma de citar (pendiente T8) |
+| Open-Meteo | Meteorología histórica | **Verificado (2026-12-07, `open-meteo.com/en/terms`)**: licencia **CC BY 4.0** para **uso no comercial** (webs divulgativas/educativas sin publicidad ni suscripciones, < 10.000 llamadas/día) con atribución obligatoria a Open-Meteo y datos ERA5/Copernicus; uso comercial exige suscripción de pago |
+| OMIE | Precios de mercado | **Verificado (2026-12-07, `omie.es/es/aviso-legal`)**: información pública y gratuita de **uso libre** respetando íntegramente el contenido original y **citando la fuente (OMIE)**; uso divulgativo, sin responsabilidad de OMIE |
 | e·sios (REE) | Precios, servicios de ajuste | Condiciones del token y atribución |
 | BOE, REE, CNMC | Normativa | Cita con referencia y fecha |
 | Fuentes tipográficas IBM Plex | UI | SIL OFL 1.1: incluir licencia al autoalojar |

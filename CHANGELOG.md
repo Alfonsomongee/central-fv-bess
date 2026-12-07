@@ -64,6 +64,17 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   para cumplimiento autónomo de reactiva en el POI; BESS `384 MWh` nominales BOL, SoC `5–95 %`, RTE `88 %`,
   auxiliares y recinto de `46 t`; PPC y MILP en `ppc.yaml` y `market.yaml`; reclasificación de 35
   parámetros eléctricos de T5 a `design`, dejando 4 `illustrative`) **[modelo]**.
+- Selección del día del lanzamiento (T7):
+  - Dependencias `pvlib`, `pandas`, `requests` y `tzdata` en `engine/pyproject.toml` (verificadas bajo
+    Smart App Control, ADR 0006) y caché local `data/cache/` añadida a `.gitignore`.
+  - Módulo `engine/vega/data/` (`omie.py`, `weather.py`, `day_selection.py`) y CLI `vega select-day`
+    con gestión DST de OMIE (`marginalpdbc`, columna España verificada) y alineación horaria exacta de
+    Open-Meteo Archive en UTC contra `pvlib` Ineichen a 1 min.
+  - Día del lanzamiento confirmado: **`2026-05-26`** (#1 de 47 días bajo la regla estricta en
+    `2026-03-21..2026-06-21`, diferencial `167,27 €/MWh`, índice diario de cielo claro `0,973`);
+    documentado en `docs/DAY_SELECTION.md` y series fijadas en `data/market/omie_2026-05-26.csv` y
+    `data/weather/open_meteo_merida_2026-05-26.csv` con `SOURCE.md` y condiciones verificadas en
+    `docs/LICENSING.md`.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW
