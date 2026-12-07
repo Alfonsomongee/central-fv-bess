@@ -1,0 +1,42 @@
+[
+  {
+    "id": "PV-ARR-1",
+    "mvpsId": "PV-MVPS-C1",
+    "dcdcId": "DCDC-C1",
+    "x0": 24,
+    "x1": 168,
+    "z0": -92,
+    "z1": 2,
+    "detailed": true
+  },
+  {
+    "id": "PV-ARR-2",
+    "mvpsId": "PV-MVPS-C2",
+    "dcdcId": "DCDC-C2",
+    "x0": -168,
+    "x1": -24,
+    "z0": -92,
+    "z1": 2,
+    "detailed": "partial"
+  },
+  {
+    "id": "PV-ARR-3",
+    "mvpsId": "PV-MVPS-C3",
+    "dcdcId": "DCDC-C3",
+    "x0": -168,
+    "x1": -24,
+    "z0": -218,
+    "z1": -116,
+    "detailed": false
+  },
+  {
+    "id": "PV-ARR-4",
+    "mvpsId": "PV-MVPS-C4",
+    "dcdcId": "DCDC-C4",
+    "x0": 24,
+    "x1": 168,
+    "z0": -218,
+    "z1": -116,
+    "detailed": false
+  }
+]

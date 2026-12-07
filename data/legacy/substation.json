@@ -1,0 +1,42 @@
+{
+  "mt_voltage_kv": {
+    "value": 30,
+    "unit": "kV",
+    "source": "Estándar red colectora interna en España",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "4 circuitos subterráneos FV + 2 circuitos subterráneos BESS."
+  },
+  "hv_voltage_kv": {
+    "value": 220,
+    "unit": "kV",
+    "source": "Tensión de red de transporte REE",
+    "sourceUrl": "https://www.ree.es/",
+    "verified": true,
+    "note": "Posición de línea aérea 220 kV hacia subestación de transporte."
+  },
+  "trafo_rating_mva": {
+    "value": 150,
+    "unit": "MVA",
+    "source": "Ingeniería subestación elevadora 30/220 kV para POI 120 MW",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "ONAN/ONAF, grupo YNd11, con regulación en carga (OLTC) y reactancia de neutro."
+  },
+  "poi_limit_mw": {
+    "value": 120,
+    "unit": "MW",
+    "source": "RD 1183/2020 art. 27 — capacidad de acceso compartida en el POI",
+    "sourceUrl": "https://www.boe.es/eli/es/rd/2020/12/29/1183",
+    "verified": true,
+    "note": "P_FV + P_BESS ≤ 120 MW en régimen permanente en el POI (salvo transitorios GFM ET-GFM §4.2.4)."
+  },
+  "grid_nominal_hz": {
+    "value": 50,
+    "unit": "Hz",
+    "source": "Red síncrona Europa Continental (ENTSO-E)",
+    "sourceUrl": "https://www.entsoe.eu/",
+    "verified": true,
+    "note": "Frecuencia nominal del sistema peninsular."
+  }
+}

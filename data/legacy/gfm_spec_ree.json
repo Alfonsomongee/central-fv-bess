@@ -1,0 +1,170 @@
+{
+  "xeff_default_pu": {
+    "value": 0.25,
+    "unit": "pu",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 10)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Reactancia efectiva por defecto de la fuente Thévenin (configurable 0,1 pu–máx. Tabla 1)."
+  },
+  "xeff_max_uge_lv_pu": {
+    "value": 0.27,
+    "unit": "pu",
+    "source": "Propuesta REE ET-GFM nov-2025 (Tabla 1, p. 10)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Máximo x_Eff en terminales UGE para tensión <66 kV (0,35 pu en 66–132 kV; 0,45 pu en 220–400 kV)."
+  },
+  "xeff_max_poc_hv_pu": {
+    "value": 0.5,
+    "unit": "pu",
+    "source": "Propuesta REE ET-GFM nov-2025 (Tabla 2, p. 10)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Máximo x_Eff en el PoC del MPE conectado a 220–400 kV (0,35 pu para <66 kV)."
+  },
+  "voltage_step_t90_inst_ms": {
+    "value": 10,
+    "unit": "ms",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 11 & §4.1.3, p. 16)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "≥90 % de la corriente instantánea esperada tras escalón de tensión en <10 ms."
+  },
+  "voltage_step_t90_posseq_ms": {
+    "value": 30,
+    "unit": "ms",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 11 & §4.1.3, p. 16)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "≥90 % de corriente reactiva de secuencia positiva (IEC 61400-21-1) en 30 ms."
+  },
+  "phase_jump_ip_pct": {
+    "value": 50,
+    "unit": "%",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 9–12)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Variación pico de corriente activa ≥50 % del teórico ec. (4) en 10 ms."
+  },
+  "settling_time_ms": {
+    "value": 60,
+    "unit": "ms",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 12 & §4.1.3, p. 16)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Tiempo de establecimiento (80 ms para secuencia positiva/negativa)."
+  },
+  "damping_mpe_pct": {
+    "value": 5,
+    "unit": "%",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 12)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Amortiguamiento mínimo ξ en oscilaciones 0,1–10 Hz para MPE general."
+  },
+  "damping_bess_pct": {
+    "value": 10,
+    "unit": "%",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 12)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Amortiguamiento mínimo ξ propuesto para módulos de almacenamiento (0,1–10 Hz)."
+  },
+  "tm_proposed_s": {
+    "value": 12,
+    "unit": "s",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.2, p. 14–15)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Tiempo de arranque mecánico propuesto (T_M = 2H → H = 6 s)."
+  },
+  "h_proposed_s": {
+    "value": 6,
+    "unit": "s",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.2, p. 14)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Constante de inercia sintética propuesta para almacenamiento adicional Tipos C/D."
+  },
+  "h_default_s": {
+    "value": 5,
+    "unit": "s",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.2, p. 14)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Valor por defecto de H en ausencia de otra indicación; configurable 0,1–10 s."
+  },
+  "h_min_s": {
+    "value": 0.1,
+    "unit": "s",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.2, p. 14)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Límite inferior configurable de H."
+  },
+  "h_max_s": {
+    "value": 10,
+    "unit": "s",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.2, p. 14)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Límite superior configurable de H."
+  },
+  "rocof_limit_hzs": {
+    "value": 2,
+    "unit": "Hz/s",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.2, p. 14)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Sin límites de potencia/corriente exigibles para RoCoF ≤ 2 Hz/s."
+  },
+  "energy_reserve_s": {
+    "value": 1.5,
+    "unit": "s·Pmax",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.2, p. 15)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Energía utilizable adicional propuesta Tipos C/D: 2·12·0,06 = 1,44 ≈ 1,5 s a Pmax; ΔP = 0,5 pu."
+  },
+  "fault_current_min_pu": {
+    "value": 1.2,
+    "unit": "pu Inom",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.2.1, p. 17)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Corriente transitoria de cortocircuito en terminales UGE ≥1,2·Inom."
+  },
+  "fault_current_duration_ms": {
+    "value": 500,
+    "unit": "ms",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.2.1, p. 17)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Duración mínima exigida para la sobrecorriente de falta de 1,2 pu."
+  },
+  "island_response_ms": {
+    "value": 5,
+    "unit": "ms",
+    "source": "Propuesta REE ET-GFM nov-2025 (§5.3.1, p. 22)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Tiempo de respuesta de tensión <5 ms en ensayo de isla tras pérdida del último generador síncrono."
+  },
+  "island_settling_ms": {
+    "value": 15,
+    "unit": "ms",
+    "source": "Propuesta REE ET-GFM nov-2025 (§5.3.1, p. 22)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Tiempo de establecimiento <15 ms dentro de banda ±5 %. La ET-GFM no regula black start aparte."
+  },
+  "passivity_max_freq_hz": {
+    "value": 2500,
+    "unit": "Hz",
+    "source": "Propuesta REE ET-GFM nov-2025 (§4.1.1, p. 11)",
+    "sourceUrl": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+    "verified": true,
+    "note": "Parte real de z_Eff(f) positiva hasta 2,5 kHz para evitar resonancias."
+  }
+}

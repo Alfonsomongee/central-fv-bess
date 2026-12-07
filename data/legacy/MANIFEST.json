@@ -1,0 +1,23 @@
+{
+  "source": "https://central-fv-bess.vercel.app",
+  "extracted_at": "2026-12-07T20:06:11.058Z",
+  "html_bytes": 1460596,
+  "counts": {
+    "meta": 6,
+    "market_context": 11,
+    "gfm_spec_ree": 21,
+    "plant_pv": 9,
+    "bess": 18,
+    "substation": 5,
+    "system": 7,
+    "regulation": 8,
+    "scenario_equipment": 12,
+    "pv_layout": 4,
+    "ui_strings": 2,
+    "glossary": 71,
+    "scenarios": 12,
+    "build_team": 6,
+    "equipment": 72
+  },
+  "missing": []
+}

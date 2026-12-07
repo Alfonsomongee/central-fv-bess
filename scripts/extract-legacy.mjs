@@ -13,11 +13,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import vm from "node:vm";
 
-const BASES = [
-  process.argv[2],
-  "https://central-fv-bess-4gj9uw0hz-aphmonge-3287s-projects.vercel.app", // despliegue fijado 2026-12-02
-  "https://central-fv-bess.vercel.app",
-].filter(Boolean);
+const BASES = [process.argv[2], "https://central-fv-bess.vercel.app"].filter(Boolean);
 
 const OUT = join(process.cwd(), "data", "legacy");
 

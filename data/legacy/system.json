@@ -1,0 +1,58 @@
+{
+  "system_inertia_h_default_s": {
+    "value": 3.2,
+    "unit": "s",
+    "source": "Parámetro ilustrativo de escenario de baja inercia del sistema",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: inercia equivalente del sistema sin aporte GFM del BESS en escenario de estrés."
+  },
+  "system_base_power_gw": {
+    "value": 28,
+    "unit": "GW",
+    "source": "Parámetro ilustrativo de demanda peninsular diurna",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: demanda peninsular de referencia para la ecuación de oscilación."
+  },
+  "freq_step_loss_mw": {
+    "value": 1000,
+    "unit": "MW",
+    "source": "Parámetro ilustrativo de incidente de referencia (pérdida súbita de grupo)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: pérdida súbita de generación equivalente a un gran grupo nuclear/ciclo."
+  },
+  "scr_weak_grid": {
+    "value": 1.6,
+    "unit": "ratio",
+    "source": "Parámetro ilustrativo de red débil (SCR < 2)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: relación de cortocircuito en el POI usada en comparativa GFL vs GFM."
+  },
+  "scr_normal_grid": {
+    "value": 4.5,
+    "unit": "ratio",
+    "source": "Parámetro ilustrativo de red normal",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: relación de cortocircuito en régimen normal."
+  },
+  "capacity_reserve_soc_pct": {
+    "value": 35,
+    "unit": "%",
+    "source": "Parámetro ilustrativo alineado con Orden TED/966/2026",
+    "sourceUrl": "https://www.boe.es/eli/es/o/2026/09/15/ted966",
+    "verified": false,
+    "note": "Ilustrativo: reserva mínima nocturna de SoC para horas de estrés y banda aFRR."
+  },
+  "ramp_limit_mw_min": {
+    "value": 24,
+    "unit": "MW/min",
+    "source": "Parámetro ilustrativo de consigna de rampa del PPC",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: rampa programada en operación normal (20 % P_acceso/min); no restringe transitorios GFM."
+  }
+}

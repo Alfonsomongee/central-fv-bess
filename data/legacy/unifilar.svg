@@ -1,0 +1,1179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" width="1600" height="980" preserveAspectRatio="xMidYMid meet" class="sld-svg" data-coupling="AC" data-inverter-mode="GFM" data-mode="M1" data-lang="es">
+<defs>
+    <pattern id="sld-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#15202b" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arr-sig" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1.2 L 6.5 4 L 0 6.8 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+<style>
+    .sld-svg { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; }
+    .sld-mono { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sld-title { font-size: 15px; font-weight: 600; fill: #f1f5f9; letter-spacing: 0.4px; }
+    .sld-subtitle { font-size: 10.5px; fill: #94a3b8; }
+    .sld-zone-title { font-size: 10px; font-weight: 600; fill: #7dd3fc; letter-spacing: 0.7px; }
+    .sld-zone-box { fill: #0e1620; fill-opacity: 0.78; stroke: #1e2d3d; stroke-width: 1; rx: 6; }
+    .sld-card-bg { fill: #121c28; stroke: #263649; stroke-width: 1.2; transition: stroke 0.15s ease, fill 0.15s ease; }
+    .sld-equip-id { font-size: 10px; font-weight: 600; fill: #e2e8f0; }
+    .sld-equip-sub { font-size: 9px; fill: #94a3b8; }
+    .sld-live-val { font-size: 9.5px; font-weight: 500; fill: #e2e8f0; }
+    .sld-micro-tag { font-size: 8px; font-weight: 600; fill: #cbd5e1; }
+    .sld-badge-lbl { font-size: 9.5px; font-weight: 600; fill: #e2e8f0; }
+    .sld-sig-line { fill: none; stroke: #38BDF8; stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.65; }
+    .sld-flow-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 8; }
+    .sld-solid-bus { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    @keyframes sld-flow-fwd { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+    @keyframes sld-flow-rev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 36; } }
+    @keyframes sld-alarm-pulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.4; } }
+    .flow-fwd { animation: sld-flow-fwd 1.2s linear infinite; }
+    .flow-rev { animation: sld-flow-rev 1.2s linear infinite; }
+    .flow-idle { animation: none; stroke-dasharray: 4 6; }
+    .flow-standby { animation: none; stroke-dasharray: 4 6; opacity: 0.22; }
+    .sld-equip { cursor: pointer; outline: none; }
+    .sld-equip .sld-hit { fill: transparent; stroke: none; }
+    .sld-equip .sld-focus-ring { fill: none; stroke: transparent; stroke-width: 2; pointer-events: none; }
+    .sld-equip.is-mode-highlight .sld-card-bg { stroke: #38BDF8; stroke-width: 1.6; }
+    .sld-equip.is-mode-highlight .sld-focus-ring { stroke: #38BDF8; stroke-opacity: 0.45; stroke-width: 1.5; }
+    .sld-equip:hover .sld-focus-ring,
+    .sld-equip.is-hovered .sld-focus-ring { stroke: #38BDF8; stroke-opacity: 0.95; stroke-width: 2.2; }
+    .sld-equip:focus-visible .sld-focus-ring { stroke: #FBBF24; stroke-opacity: 1; stroke-width: 2.6; }
+    .sld-equip.is-selected .sld-focus-ring { stroke: #F59E0B; stroke-opacity: 1; stroke-width: 2.6; }
+    .sld-equip.is-selected .sld-card-bg { fill: #182638; stroke: #F59E0B; stroke-width: 1.8; }
+    .sld-equip.is-alarm .sld-card-bg,
+    .sld-equip.is-isolated .sld-card-bg { fill: #2b121c; stroke: #F43F5E; stroke-width: 2; }
+    .sld-equip.is-alarm .sld-focus-ring { stroke: #F43F5E; stroke-opacity: 0.9; stroke-width: 2; animation: sld-alarm-pulse 1.4s ease-in-out infinite; }
+    .is-dc-standby { opacity: 0.36; }
+    .is-ac-attenuated { opacity: 0.4; }
+    .sld-cb52-closed { opacity: 1; }
+    .sld-cb52-open { opacity: 0; }
+    .is-open .sld-cb52-closed { opacity: 0; }
+    .is-open .sld-cb52-open { opacity: 1; }
+    .is-reduced-motion *,
+    .is-reduced-motion .flow-fwd,
+    .is-reduced-motion .flow-rev,
+    .is-reduced-motion .is-alarm .sld-focus-ring { animation: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .flow-fwd, .flow-rev, .is-alarm .sld-focus-ring { animation: none !important; }
+    }
+  </style>
+<rect x="0" y="0" width="1600" height="980" fill="#0b1117"/>
+<rect x="0" y="0" width="1600" height="980" fill="url(#sld-grid)"/>
+<rect x="16" y="10" width="1568" height="60" rx="6" fill="#0f1824" stroke="#223244" stroke-width="1.2"/>
+<text x="30" y="33" class="sld-title">PLANTA HÍBRIDA VEGA DEL GUADIANA — ESQUEMA UNIFILAR IEC 60617</text>
+<text x="30" y="54" class="sld-subtitle">Planta ficticia con fines divulgativos · Extremadura, España (~38,9° N) · 162 MWp (120 MWn) FV + 57 MW / 228,5 MWh BESS · POI 120 MW</text>
+<g transform="translate(920, 20)"><rect x="0" y="0" width="62" height="38" rx="4" fill="#162231" stroke="#38BDF8" stroke-width="1.3"/><text x="31" y="15" text-anchor="middle" class="sld-micro-tag" fill="#7dd3fc">MODO</text><text x="31" y="30" text-anchor="middle" class="sld-badge-lbl sld-mono" data-live="header-mode">M1</text><rect x="70" y="0" width="96" height="38" rx="4" fill="#162231" stroke="#8B5CF6" stroke-width="1.3" data-live-box="header-coupling"/><text x="118" y="15" text-anchor="middle" class="sld-micro-tag">ACOPLAM.</text><text x="118" y="30" text-anchor="middle" class="sld-badge-lbl sld-mono" data-live="header-coupling">AC-COUPLED</text><rect x="174" y="0" width="84" height="38" rx="4" fill="#162231" stroke="#10B981" stroke-width="1.3" data-live-box="header-inv"/><text x="216" y="15" text-anchor="middle" class="sld-micro-tag">PCS</text><text x="216" y="30" text-anchor="middle" class="sld-badge-lbl sld-mono" data-live="header-inv">GFM</text><rect x="266" y="0" width="384" height="38" rx="4" fill="#0b131d" stroke="#2a3d52" stroke-width="1.2" data-live-box="header-poi"/><text x="278" y="15" class="sld-micro-tag" fill="#94a3b8">POI 220 kV</text><text x="278" y="30" class="sld-badge-lbl sld-mono" data-live="header-poi-p">P: +50,4 MW</text><text x="394" y="30" class="sld-badge-lbl sld-mono" data-live="header-poi-q">Q: 0,0 Mvar</text><text x="514" y="30" class="sld-badge-lbl sld-mono" data-live="header-poi-vf">1,005 pu · 50,00 Hz</text></g>
+<rect x="16" y="78" width="514" height="394" class="sld-zone-box"/>
+<text x="28" y="94" class="sld-zone-title">CAMPO FOTOVOLTAICO Y ESTACIONES MVPS (4 CIRCUITOS · 1500 Vdc → 0,8/30 kV)</text>
+<rect x="538" y="78" width="194" height="394" class="sld-zone-box"/>
+<text x="548" y="94" class="sld-zone-title">RED COLECTORA 30 kV</text>
+<rect x="16" y="478" width="716" height="422" class="sld-zone-box"/>
+<text x="28" y="494" class="sld-zone-title">BUS HÍBRIDO DC Y BESS (8 BLOQUES × 4 CONT. LFP + SKID MT)</text>
+<rect x="740" y="78" width="844" height="422" class="sld-zone-box"/>
+<text x="752" y="94" class="sld-zone-title">SUBESTACIÓN ELEVADORA 30/220 kV Y PUNTO DE CONEXIÓN (POI REE)</text>
+<rect x="740" y="512" width="844" height="388" class="sld-zone-box"/>
+<text x="752" y="527" class="sld-zone-title">CONTROL JERÁRQUICO, PROTECCIONES ANSI, SEGURIDAD Y TELEMETRÍA</text>
+<g class="sld-equip is-mode-highlight" data-equipment-id="MET-STATION" role="button" tabindex="0" aria-label="MET-STATION — Estación Meteorológica (BT / Señal). Piranómetros GHI y POA, albedómetro bifacial, anemómetro ultrasónico y sensores de temperatura de módulo."><title>MET-STATION: Estación Meteorológica [BT / Señal] — Piranómetros GHI y POA, albedómetro bifacial, anemómetro ultrasónico y sensores de temperatura de módulo.</title>
+    <rect x="28" y="102" width="232" height="40" rx="4" class="sld-card-bg"/>
+    <rect x="28" y="102" width="232" height="40" rx="4" class="sld-focus-ring"/>
+    <circle cx="46" cy="122" r="8" fill="none" stroke="#0EA5E9" stroke-width="1.4"/>
+    <path d="M40,124 a6,6 0 0,1 12,0" fill="#0EA5E9" fill-opacity="0.35" stroke="#0EA5E9" stroke-width="1.2"/>
+    <line x1="46" y1="109" x2="46" y2="112" stroke="#F59E0B" stroke-width="1.4"/>
+    <line x1="36" y1="114" x2="39" y2="116" stroke="#F59E0B" stroke-width="1.4"/>
+    <line x1="56" y1="114" x2="53" y2="116" stroke="#F59E0B" stroke-width="1.4"/>
+    <text x="64" y="118" class="sld-equip-id">MET-STATION</text>
+    <text x="64" y="133" class="sld-equip-sub sld-mono" data-live="met-live">POA 520 W/m² · 36 °C · ±60°</text>
+    <rect x="28" y="102" width="232" height="40" rx="4" class="sld-hit"/>
+  </g>
+<path d="M260,104 L1579,104 L1579,506 L1152,506 L1152,534" class="sld-sig-line" marker-end="url(#arr-sig)"/>
+<g class="sld-equip is-mode-highlight" data-equipment-id="PV-ARR-1" role="button" tabindex="0" aria-label="PV-ARR-1 — Subcampo FV 1 (Seguidores 2P ±60°) (1500 Vdc). 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking."><title>PV-ARR-1: Subcampo FV 1 (Seguidores 2P ±60°) [1500 Vdc] — 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking.</title>
+      <rect x="28" y="151" width="156" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="28" y="151" width="156" height="46" rx="4" class="sld-focus-ring"/>
+      <g stroke="#D97706" stroke-width="1.5" fill="none"><rect x="37" y="161" width="26" height="26" rx="2" fill="#0f1722"/><line x1="37" y1="187" x2="63" y2="161"/><line x1="41" y1="169" x2="48" y2="169"/><line x1="52" y1="179" x2="59" y2="179"/><line x1="52" y1="183" x2="59" y2="183" stroke-dasharray="2.5 2"/><path d="M29,158 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/><path d="M34,154 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/></g>
+      <line x1="63" y1="174" x2="80" y2="174" stroke="#D97706" stroke-width="2"/>
+      <rect x="72" y="171" width="6" height="6" fill="#0f1722" stroke="#D97706" stroke-width="1.2"/>
+      <text x="86" y="168" class="sld-equip-id">PV-ARR-1</text>
+      <text x="86" y="182" class="sld-equip-sub sld-mono">40,5 MWp · 1500 Vdc</text>
+      <text x="86" y="192" class="sld-micro-tag sld-mono" fill="#F59E0B" data-live="pv-arr-0">θ -42° · 17,1 MWdc</text>
+      <rect x="28" y="151" width="156" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="184" y1="174" x2="294" y2="174" class="sld-solid-bus" stroke="#D97706" stroke-width="2.6" stroke-opacity="0.35"/>
+<path d="M184,174 L294,174" class="sld-flow-line flow-fwd" data-flow="pv-dc" stroke="#F59E0B" stroke-width="2.6" style="animation-duration:1.40s;opacity:0.68"/>
+<polygon points="272,169.5 281,174 272,178.5" fill="#F59E0B" data-dir-arrow="pv-dc" data-cx="276" data-cy="174" transform="rotate(0 276 174)" style="opacity:0.92"/>
+<circle cx="198" cy="174" r="3" fill="#D97706"/>
+<path d="M198,174 L198,408 L184,408 L184,416" class="sld-solid-bus" stroke="#D97706" stroke-width="2" stroke-opacity="0.18" data-dc-wire="1"/>
+<path d="M198,174 L198,408 L184,408 L184,416" class="sld-flow-line flow-standby" data-flow="dcdc" stroke="#F59E0B" stroke-width="2.2" style="animation-duration:2s;opacity:0.2"/>
+<g class="sld-equip is-mode-highlight" data-equipment-id="PV-MVPS-C1" role="button" tabindex="0" aria-label="PV-MVPS-C1 — Grupo Estaciones MVPS Circuito 1 (6 × 5 MVA) (30 kV). 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito)."><title>PV-MVPS-C1: Grupo Estaciones MVPS Circuito 1 (6 × 5 MVA) [30 kV] — 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito).</title>
+      <rect x="294" y="151" width="226" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="294" y="151" width="226" height="46" rx="4" class="sld-focus-ring"/>
+      <line x1="294" y1="174" x2="306" y2="174" stroke="#D97706" stroke-width="2"/>
+      <g fill="none"><rect x="306" y="162" width="24" height="24" rx="2" fill="#0f1722" stroke="#0EA5E9" stroke-width="1.5"/><line x1="306" y1="186" x2="330" y2="162" stroke="#64748b" stroke-width="1.2"/><line x1="309.5" y1="168" x2="316.5" y2="168" stroke="#D97706" stroke-width="1.5"/><line x1="309.5" y1="171.5" x2="316.5" y2="171.5" stroke="#D97706" stroke-width="1.3" stroke-dasharray="2 1.8"/><path d="M318.5,179 q2.5,-4 5,0 t5,0" stroke="#0EA5E9" stroke-width="1.5"/></g>
+      <line x1="330" y1="174" x2="346" y2="174" stroke="#0EA5E9" stroke-width="2.2"/>
+      <g fill="none" stroke-width="1.6"><circle cx="352" cy="174" r="9" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="364" cy="174" r="9" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+      <line x1="373" y1="174" x2="387" y2="174" stroke="#8B5CF6" stroke-width="2.2"/>
+      <g><rect x="387" y="168" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="389.5" y1="170.5" x2="396.5" y2="177.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="396.5" y1="170.5" x2="389.5" y2="177.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+      <line x1="399" y1="174" x2="408" y2="174" stroke="#8B5CF6" stroke-width="2.2"/>
+      <text x="412" y="167" class="sld-equip-id">PV-MVPS-C1</text>
+      <text x="412" y="180" class="sld-equip-sub sld-mono">6×5 MVA · 0,8/30 kV</text>
+      <text x="412" y="191" class="sld-micro-tag sld-mono" fill="#A78BFA" data-live="pv-mvps-0">17,1 / 30 MWn</text>
+      <rect x="294" y="151" width="226" height="46" rx="4" class="sld-hit"/>
+    </g>
+<g class="sld-equip" data-equipment-id="MT-FEED-PV1" role="button" tabindex="0" aria-label="MT-FEED-PV1 — Circuito Subterráneo MT FV-1 (30 kV) (30 kV). Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación."><title>MT-FEED-PV1: Circuito Subterráneo MT FV-1 (30 kV) [30 kV] — Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación.</title>
+      <rect x="528" y="156" width="220" height="36" rx="4" class="sld-hit"/>
+      <rect x="528" y="156" width="220" height="36" rx="4" class="sld-focus-ring"/>
+      <line x1="520" y1="174" x2="762" y2="174" class="sld-solid-bus" stroke="#8B5CF6" stroke-width="3" stroke-opacity="0.35"/>
+      <path d="M520,174 L762,174" class="sld-flow-line flow-fwd" data-flow="pv-ac" stroke="#A78BFA" stroke-width="3" style="animation-duration:1.16s;opacity:0.76"/>
+      <polygon points="730,169.5 739,174 730,178.5" fill="#A78BFA" data-dir-arrow="pv-ac" data-cx="734" data-cy="174" transform="rotate(0 734 174)" style="opacity:0.92"/>
+      <line x1="556" y1="169" x2="562" y2="179" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="561" y1="169" x2="567" y2="179" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="566" y1="169" x2="572" y2="179" stroke="#e2e8f0" stroke-width="1.2"/>
+      <rect x="580" y="158" width="142" height="14" rx="2" fill="#0b1117" fill-opacity="0.88"/>
+      <text x="584" y="168" class="sld-equip-id" fill="#c4b5fd">MT-FEED-PV1 · 30 kV</text>
+      <text x="650" y="187" text-anchor="middle" class="sld-live-val sld-mono" fill="#e2e8f0" data-live="mt-feed-pv-0">17,1 MW</text>
+    </g>
+<g class="sld-equip is-mode-highlight" data-equipment-id="PV-ARR-2" role="button" tabindex="0" aria-label="PV-ARR-2 — Subcampo FV 2 (Seguidores 2P ±60°) (1500 Vdc). 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking."><title>PV-ARR-2: Subcampo FV 2 (Seguidores 2P ±60°) [1500 Vdc] — 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking.</title>
+      <rect x="28" y="213" width="156" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="28" y="213" width="156" height="46" rx="4" class="sld-focus-ring"/>
+      <g stroke="#D97706" stroke-width="1.5" fill="none"><rect x="37" y="223" width="26" height="26" rx="2" fill="#0f1722"/><line x1="37" y1="249" x2="63" y2="223"/><line x1="41" y1="231" x2="48" y2="231"/><line x1="52" y1="241" x2="59" y2="241"/><line x1="52" y1="245" x2="59" y2="245" stroke-dasharray="2.5 2"/><path d="M29,220 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/><path d="M34,216 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/></g>
+      <line x1="63" y1="236" x2="80" y2="236" stroke="#D97706" stroke-width="2"/>
+      <rect x="72" y="233" width="6" height="6" fill="#0f1722" stroke="#D97706" stroke-width="1.2"/>
+      <text x="86" y="230" class="sld-equip-id">PV-ARR-2</text>
+      <text x="86" y="244" class="sld-equip-sub sld-mono">40,5 MWp · 1500 Vdc</text>
+      <text x="86" y="254" class="sld-micro-tag sld-mono" fill="#F59E0B" data-live="pv-arr-1">θ -42° · 17,1 MWdc</text>
+      <rect x="28" y="213" width="156" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="184" y1="236" x2="294" y2="236" class="sld-solid-bus" stroke="#D97706" stroke-width="2.6" stroke-opacity="0.35"/>
+<path d="M184,236 L294,236" class="sld-flow-line flow-fwd" data-flow="pv-dc" stroke="#F59E0B" stroke-width="2.6" style="animation-duration:1.40s;opacity:0.68"/>
+<polygon points="272,231.5 281,236 272,240.5" fill="#F59E0B" data-dir-arrow="pv-dc" data-cx="276" data-cy="236" transform="rotate(0 276 236)" style="opacity:0.92"/>
+<circle cx="216" cy="236" r="3" fill="#D97706"/>
+<path d="M216,236 L216,403 L272,403 L272,416" class="sld-solid-bus" stroke="#D97706" stroke-width="2" stroke-opacity="0.18" data-dc-wire="1"/>
+<path d="M216,236 L216,403 L272,403 L272,416" class="sld-flow-line flow-standby" data-flow="dcdc" stroke="#F59E0B" stroke-width="2.2" style="animation-duration:2s;opacity:0.2"/>
+<g class="sld-equip" data-equipment-id="PV-MVPS-C2" role="button" tabindex="0" aria-label="PV-MVPS-C2 — Grupo Estaciones MVPS Circuito 2 (6 × 5 MVA) (30 kV). 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito)."><title>PV-MVPS-C2: Grupo Estaciones MVPS Circuito 2 (6 × 5 MVA) [30 kV] — 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito).</title>
+      <rect x="294" y="213" width="226" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="294" y="213" width="226" height="46" rx="4" class="sld-focus-ring"/>
+      <line x1="294" y1="236" x2="306" y2="236" stroke="#D97706" stroke-width="2"/>
+      <g fill="none"><rect x="306" y="224" width="24" height="24" rx="2" fill="#0f1722" stroke="#0EA5E9" stroke-width="1.5"/><line x1="306" y1="248" x2="330" y2="224" stroke="#64748b" stroke-width="1.2"/><line x1="309.5" y1="230" x2="316.5" y2="230" stroke="#D97706" stroke-width="1.5"/><line x1="309.5" y1="233.5" x2="316.5" y2="233.5" stroke="#D97706" stroke-width="1.3" stroke-dasharray="2 1.8"/><path d="M318.5,241 q2.5,-4 5,0 t5,0" stroke="#0EA5E9" stroke-width="1.5"/></g>
+      <line x1="330" y1="236" x2="346" y2="236" stroke="#0EA5E9" stroke-width="2.2"/>
+      <g fill="none" stroke-width="1.6"><circle cx="352" cy="236" r="9" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="364" cy="236" r="9" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+      <line x1="373" y1="236" x2="387" y2="236" stroke="#8B5CF6" stroke-width="2.2"/>
+      <g><rect x="387" y="230" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="389.5" y1="232.5" x2="396.5" y2="239.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="396.5" y1="232.5" x2="389.5" y2="239.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+      <line x1="399" y1="236" x2="408" y2="236" stroke="#8B5CF6" stroke-width="2.2"/>
+      <text x="412" y="229" class="sld-equip-id">PV-MVPS-C2</text>
+      <text x="412" y="242" class="sld-equip-sub sld-mono">6×5 MVA · 0,8/30 kV</text>
+      <text x="412" y="253" class="sld-micro-tag sld-mono" fill="#A78BFA" data-live="pv-mvps-1">17,1 / 30 MWn</text>
+      <rect x="294" y="213" width="226" height="46" rx="4" class="sld-hit"/>
+    </g>
+<g class="sld-equip" data-equipment-id="MT-FEED-PV2" role="button" tabindex="0" aria-label="MT-FEED-PV2 — Circuito Subterráneo MT FV-2 (30 kV) (30 kV). Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación."><title>MT-FEED-PV2: Circuito Subterráneo MT FV-2 (30 kV) [30 kV] — Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación.</title>
+      <rect x="528" y="218" width="220" height="36" rx="4" class="sld-hit"/>
+      <rect x="528" y="218" width="220" height="36" rx="4" class="sld-focus-ring"/>
+      <line x1="520" y1="236" x2="762" y2="236" class="sld-solid-bus" stroke="#8B5CF6" stroke-width="3" stroke-opacity="0.35"/>
+      <path d="M520,236 L762,236" class="sld-flow-line flow-fwd" data-flow="pv-ac" stroke="#A78BFA" stroke-width="3" style="animation-duration:1.16s;opacity:0.76"/>
+      <polygon points="730,231.5 739,236 730,240.5" fill="#A78BFA" data-dir-arrow="pv-ac" data-cx="734" data-cy="236" transform="rotate(0 734 236)" style="opacity:0.92"/>
+      <line x1="556" y1="231" x2="562" y2="241" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="561" y1="231" x2="567" y2="241" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="566" y1="231" x2="572" y2="241" stroke="#e2e8f0" stroke-width="1.2"/>
+      <rect x="580" y="220" width="142" height="14" rx="2" fill="#0b1117" fill-opacity="0.88"/>
+      <text x="584" y="230" class="sld-equip-id" fill="#c4b5fd">MT-FEED-PV2 · 30 kV</text>
+      <text x="650" y="249" text-anchor="middle" class="sld-live-val sld-mono" fill="#e2e8f0" data-live="mt-feed-pv-1">17,1 MW</text>
+    </g>
+<g class="sld-equip" data-equipment-id="PV-ARR-3" role="button" tabindex="0" aria-label="PV-ARR-3 — Subcampo FV 3 (Seguidores 2P ±60°) (1500 Vdc). 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking."><title>PV-ARR-3: Subcampo FV 3 (Seguidores 2P ±60°) [1500 Vdc] — 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking.</title>
+      <rect x="28" y="275" width="156" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="28" y="275" width="156" height="46" rx="4" class="sld-focus-ring"/>
+      <g stroke="#D97706" stroke-width="1.5" fill="none"><rect x="37" y="285" width="26" height="26" rx="2" fill="#0f1722"/><line x1="37" y1="311" x2="63" y2="285"/><line x1="41" y1="293" x2="48" y2="293"/><line x1="52" y1="303" x2="59" y2="303"/><line x1="52" y1="307" x2="59" y2="307" stroke-dasharray="2.5 2"/><path d="M29,282 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/><path d="M34,278 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/></g>
+      <line x1="63" y1="298" x2="80" y2="298" stroke="#D97706" stroke-width="2"/>
+      <rect x="72" y="295" width="6" height="6" fill="#0f1722" stroke="#D97706" stroke-width="1.2"/>
+      <text x="86" y="292" class="sld-equip-id">PV-ARR-3</text>
+      <text x="86" y="306" class="sld-equip-sub sld-mono">40,5 MWp · 1500 Vdc</text>
+      <text x="86" y="316" class="sld-micro-tag sld-mono" fill="#F59E0B" data-live="pv-arr-2">θ -42° · 17,1 MWdc</text>
+      <rect x="28" y="275" width="156" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="184" y1="298" x2="294" y2="298" class="sld-solid-bus" stroke="#D97706" stroke-width="2.6" stroke-opacity="0.35"/>
+<path d="M184,298 L294,298" class="sld-flow-line flow-fwd" data-flow="pv-dc" stroke="#F59E0B" stroke-width="2.6" style="animation-duration:1.40s;opacity:0.68"/>
+<polygon points="272,293.5 281,298 272,302.5" fill="#F59E0B" data-dir-arrow="pv-dc" data-cx="276" data-cy="298" transform="rotate(0 276 298)" style="opacity:0.92"/>
+<circle cx="234" cy="298" r="3" fill="#D97706"/>
+<path d="M234,298 L234,398 L360,398 L360,416" class="sld-solid-bus" stroke="#D97706" stroke-width="2" stroke-opacity="0.18" data-dc-wire="1"/>
+<path d="M234,298 L234,398 L360,398 L360,416" class="sld-flow-line flow-standby" data-flow="dcdc" stroke="#F59E0B" stroke-width="2.2" style="animation-duration:2s;opacity:0.2"/>
+<g class="sld-equip" data-equipment-id="PV-MVPS-C3" role="button" tabindex="0" aria-label="PV-MVPS-C3 — Grupo Estaciones MVPS Circuito 3 (6 × 5 MVA) (30 kV). 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito)."><title>PV-MVPS-C3: Grupo Estaciones MVPS Circuito 3 (6 × 5 MVA) [30 kV] — 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito).</title>
+      <rect x="294" y="275" width="226" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="294" y="275" width="226" height="46" rx="4" class="sld-focus-ring"/>
+      <line x1="294" y1="298" x2="306" y2="298" stroke="#D97706" stroke-width="2"/>
+      <g fill="none"><rect x="306" y="286" width="24" height="24" rx="2" fill="#0f1722" stroke="#0EA5E9" stroke-width="1.5"/><line x1="306" y1="310" x2="330" y2="286" stroke="#64748b" stroke-width="1.2"/><line x1="309.5" y1="292" x2="316.5" y2="292" stroke="#D97706" stroke-width="1.5"/><line x1="309.5" y1="295.5" x2="316.5" y2="295.5" stroke="#D97706" stroke-width="1.3" stroke-dasharray="2 1.8"/><path d="M318.5,303 q2.5,-4 5,0 t5,0" stroke="#0EA5E9" stroke-width="1.5"/></g>
+      <line x1="330" y1="298" x2="346" y2="298" stroke="#0EA5E9" stroke-width="2.2"/>
+      <g fill="none" stroke-width="1.6"><circle cx="352" cy="298" r="9" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="364" cy="298" r="9" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+      <line x1="373" y1="298" x2="387" y2="298" stroke="#8B5CF6" stroke-width="2.2"/>
+      <g><rect x="387" y="292" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="389.5" y1="294.5" x2="396.5" y2="301.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="396.5" y1="294.5" x2="389.5" y2="301.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+      <line x1="399" y1="298" x2="408" y2="298" stroke="#8B5CF6" stroke-width="2.2"/>
+      <text x="412" y="291" class="sld-equip-id">PV-MVPS-C3</text>
+      <text x="412" y="304" class="sld-equip-sub sld-mono">6×5 MVA · 0,8/30 kV</text>
+      <text x="412" y="315" class="sld-micro-tag sld-mono" fill="#A78BFA" data-live="pv-mvps-2">17,1 / 30 MWn</text>
+      <rect x="294" y="275" width="226" height="46" rx="4" class="sld-hit"/>
+    </g>
+<g class="sld-equip" data-equipment-id="MT-FEED-PV3" role="button" tabindex="0" aria-label="MT-FEED-PV3 — Circuito Subterráneo MT FV-3 (30 kV) (30 kV). Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación."><title>MT-FEED-PV3: Circuito Subterráneo MT FV-3 (30 kV) [30 kV] — Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación.</title>
+      <rect x="528" y="280" width="220" height="36" rx="4" class="sld-hit"/>
+      <rect x="528" y="280" width="220" height="36" rx="4" class="sld-focus-ring"/>
+      <line x1="520" y1="298" x2="762" y2="298" class="sld-solid-bus" stroke="#8B5CF6" stroke-width="3" stroke-opacity="0.35"/>
+      <path d="M520,298 L762,298" class="sld-flow-line flow-fwd" data-flow="pv-ac" stroke="#A78BFA" stroke-width="3" style="animation-duration:1.16s;opacity:0.76"/>
+      <polygon points="730,293.5 739,298 730,302.5" fill="#A78BFA" data-dir-arrow="pv-ac" data-cx="734" data-cy="298" transform="rotate(0 734 298)" style="opacity:0.92"/>
+      <line x1="556" y1="293" x2="562" y2="303" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="561" y1="293" x2="567" y2="303" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="566" y1="293" x2="572" y2="303" stroke="#e2e8f0" stroke-width="1.2"/>
+      <rect x="580" y="282" width="142" height="14" rx="2" fill="#0b1117" fill-opacity="0.88"/>
+      <text x="584" y="292" class="sld-equip-id" fill="#c4b5fd">MT-FEED-PV3 · 30 kV</text>
+      <text x="650" y="311" text-anchor="middle" class="sld-live-val sld-mono" fill="#e2e8f0" data-live="mt-feed-pv-2">17,1 MW</text>
+    </g>
+<g class="sld-equip" data-equipment-id="PV-ARR-4" role="button" tabindex="0" aria-label="PV-ARR-4 — Subcampo FV 4 (Seguidores 2P ±60°) (1500 Vdc). 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking."><title>PV-ARR-4: Subcampo FV 4 (Seguidores 2P ±60°) [1500 Vdc] — 40,5 MWp DC en strings bifaciales de 1500 Vdc sobre seguidores a un eje N-S con backtracking.</title>
+      <rect x="28" y="337" width="156" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="28" y="337" width="156" height="46" rx="4" class="sld-focus-ring"/>
+      <g stroke="#D97706" stroke-width="1.5" fill="none"><rect x="37" y="347" width="26" height="26" rx="2" fill="#0f1722"/><line x1="37" y1="373" x2="63" y2="347"/><line x1="41" y1="355" x2="48" y2="355"/><line x1="52" y1="365" x2="59" y2="365"/><line x1="52" y1="369" x2="59" y2="369" stroke-dasharray="2.5 2"/><path d="M29,344 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/><path d="M34,340 l6,5 m0,-4 l0,4 l-4,0" stroke-width="1.2"/></g>
+      <line x1="63" y1="360" x2="80" y2="360" stroke="#D97706" stroke-width="2"/>
+      <rect x="72" y="357" width="6" height="6" fill="#0f1722" stroke="#D97706" stroke-width="1.2"/>
+      <text x="86" y="354" class="sld-equip-id">PV-ARR-4</text>
+      <text x="86" y="368" class="sld-equip-sub sld-mono">40,5 MWp · 1500 Vdc</text>
+      <text x="86" y="378" class="sld-micro-tag sld-mono" fill="#F59E0B" data-live="pv-arr-3">θ -42° · 17,1 MWdc</text>
+      <rect x="28" y="337" width="156" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="184" y1="360" x2="294" y2="360" class="sld-solid-bus" stroke="#D97706" stroke-width="2.6" stroke-opacity="0.35"/>
+<path d="M184,360 L294,360" class="sld-flow-line flow-fwd" data-flow="pv-dc" stroke="#F59E0B" stroke-width="2.6" style="animation-duration:1.40s;opacity:0.68"/>
+<polygon points="272,355.5 281,360 272,364.5" fill="#F59E0B" data-dir-arrow="pv-dc" data-cx="276" data-cy="360" transform="rotate(0 276 360)" style="opacity:0.92"/>
+<circle cx="252" cy="360" r="3" fill="#D97706"/>
+<path d="M252,360 L252,393 L448,393 L448,416" class="sld-solid-bus" stroke="#D97706" stroke-width="2" stroke-opacity="0.18" data-dc-wire="1"/>
+<path d="M252,360 L252,393 L448,393 L448,416" class="sld-flow-line flow-standby" data-flow="dcdc" stroke="#F59E0B" stroke-width="2.2" style="animation-duration:2s;opacity:0.2"/>
+<g class="sld-equip" data-equipment-id="PV-MVPS-C4" role="button" tabindex="0" aria-label="PV-MVPS-C4 — Grupo Estaciones MVPS Circuito 4 (6 × 5 MVA) (30 kV). 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito)."><title>PV-MVPS-C4: Grupo Estaciones MVPS Circuito 4 (6 × 5 MVA) [30 kV] — 6 estaciones de potencia FV: 2 inversores centrales + trafo 0,8/30 kV + celdas GIS MT (30 MWn por circuito).</title>
+      <rect x="294" y="337" width="226" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="294" y="337" width="226" height="46" rx="4" class="sld-focus-ring"/>
+      <line x1="294" y1="360" x2="306" y2="360" stroke="#D97706" stroke-width="2"/>
+      <g fill="none"><rect x="306" y="348" width="24" height="24" rx="2" fill="#0f1722" stroke="#0EA5E9" stroke-width="1.5"/><line x1="306" y1="372" x2="330" y2="348" stroke="#64748b" stroke-width="1.2"/><line x1="309.5" y1="354" x2="316.5" y2="354" stroke="#D97706" stroke-width="1.5"/><line x1="309.5" y1="357.5" x2="316.5" y2="357.5" stroke="#D97706" stroke-width="1.3" stroke-dasharray="2 1.8"/><path d="M318.5,365 q2.5,-4 5,0 t5,0" stroke="#0EA5E9" stroke-width="1.5"/></g>
+      <line x1="330" y1="360" x2="346" y2="360" stroke="#0EA5E9" stroke-width="2.2"/>
+      <g fill="none" stroke-width="1.6"><circle cx="352" cy="360" r="9" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="364" cy="360" r="9" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+      <line x1="373" y1="360" x2="387" y2="360" stroke="#8B5CF6" stroke-width="2.2"/>
+      <g><rect x="387" y="354" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="389.5" y1="356.5" x2="396.5" y2="363.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="396.5" y1="356.5" x2="389.5" y2="363.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+      <line x1="399" y1="360" x2="408" y2="360" stroke="#8B5CF6" stroke-width="2.2"/>
+      <text x="412" y="353" class="sld-equip-id">PV-MVPS-C4</text>
+      <text x="412" y="366" class="sld-equip-sub sld-mono">6×5 MVA · 0,8/30 kV</text>
+      <text x="412" y="377" class="sld-micro-tag sld-mono" fill="#A78BFA" data-live="pv-mvps-3">17,1 / 30 MWn</text>
+      <rect x="294" y="337" width="226" height="46" rx="4" class="sld-hit"/>
+    </g>
+<g class="sld-equip" data-equipment-id="MT-FEED-PV4" role="button" tabindex="0" aria-label="MT-FEED-PV4 — Circuito Subterráneo MT FV-4 (30 kV) (30 kV). Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación."><title>MT-FEED-PV4: Circuito Subterráneo MT FV-4 (30 kV) [30 kV] — Línea subterránea de 30 kV que recoge 30 MWn de 6 estaciones MVPS hacia las celdas de la subestación.</title>
+      <rect x="528" y="342" width="220" height="36" rx="4" class="sld-hit"/>
+      <rect x="528" y="342" width="220" height="36" rx="4" class="sld-focus-ring"/>
+      <line x1="520" y1="360" x2="762" y2="360" class="sld-solid-bus" stroke="#8B5CF6" stroke-width="3" stroke-opacity="0.35"/>
+      <path d="M520,360 L762,360" class="sld-flow-line flow-fwd" data-flow="pv-ac" stroke="#A78BFA" stroke-width="3" style="animation-duration:1.16s;opacity:0.76"/>
+      <polygon points="730,355.5 739,360 730,364.5" fill="#A78BFA" data-dir-arrow="pv-ac" data-cx="734" data-cy="360" transform="rotate(0 734 360)" style="opacity:0.92"/>
+      <line x1="556" y1="355" x2="562" y2="365" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="561" y1="355" x2="567" y2="365" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="566" y1="355" x2="572" y2="365" stroke="#e2e8f0" stroke-width="1.2"/>
+      <rect x="580" y="344" width="142" height="14" rx="2" fill="#0b1117" fill-opacity="0.88"/>
+      <text x="584" y="354" class="sld-equip-id" fill="#c4b5fd">MT-FEED-PV4 · 30 kV</text>
+      <text x="650" y="373" text-anchor="middle" class="sld-live-val sld-mono" fill="#e2e8f0" data-live="mt-feed-pv-3">17,1 MW</text>
+    </g>
+<g class="sld-equip is-dc-standby" data-equipment-id="DCDC-C1" role="button" tabindex="0" aria-label="DCDC-C1 — Banco Convertidores DC/DC 1 (1500 Vdc). Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor." data-dc-coupled-el="1"><title>DCDC-C1: Banco Convertidores DC/DC 1 [1500 Vdc] — Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor.</title>
+      <rect x="143" y="416" width="82" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="143" y="416" width="82" height="46" rx="4" class="sld-focus-ring"/>
+      <g fill="none" stroke="#D97706"><rect x="148" y="427" width="24" height="24" rx="2" fill="#0f1722" stroke-width="1.5"/><line x1="148" y1="451" x2="172" y2="427" stroke-width="1.1" opacity="0.7"/><line x1="151.5" y1="433.5" x2="158.5" y2="433.5" stroke-width="1.5"/><line x1="151.5" y1="436.5" x2="158.5" y2="436.5" stroke-width="1.2" stroke-dasharray="2 1.6"/><line x1="161.5" y1="443" x2="168.5" y2="443" stroke-width="1.5"/><line x1="161.5" y1="446" x2="168.5" y2="446" stroke-width="1.2" stroke-dasharray="2 1.6"/></g>
+      <text x="176" y="432" class="sld-equip-id" fill="#FBBF24">DCDC-C1</text>
+      <text x="176" y="444" class="sld-micro-tag sld-mono">1500 Vdc</text>
+      <text x="176" y="456" class="sld-micro-tag" fill="#64748b" data-live="dcdc-status-0">STANDBY</text>
+      <rect x="143" y="416" width="82" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="184" y1="462" x2="184" y2="486" stroke="#D97706" stroke-width="2.4" stroke-opacity="0.25" data-dc-wire="1"/>
+<g class="sld-equip is-dc-standby" data-equipment-id="DCDC-C2" role="button" tabindex="0" aria-label="DCDC-C2 — Banco Convertidores DC/DC 2 (1500 Vdc). Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor." data-dc-coupled-el="1"><title>DCDC-C2: Banco Convertidores DC/DC 2 [1500 Vdc] — Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor.</title>
+      <rect x="231" y="416" width="82" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="231" y="416" width="82" height="46" rx="4" class="sld-focus-ring"/>
+      <g fill="none" stroke="#D97706"><rect x="236" y="427" width="24" height="24" rx="2" fill="#0f1722" stroke-width="1.5"/><line x1="236" y1="451" x2="260" y2="427" stroke-width="1.1" opacity="0.7"/><line x1="239.5" y1="433.5" x2="246.5" y2="433.5" stroke-width="1.5"/><line x1="239.5" y1="436.5" x2="246.5" y2="436.5" stroke-width="1.2" stroke-dasharray="2 1.6"/><line x1="249.5" y1="443" x2="256.5" y2="443" stroke-width="1.5"/><line x1="249.5" y1="446" x2="256.5" y2="446" stroke-width="1.2" stroke-dasharray="2 1.6"/></g>
+      <text x="264" y="432" class="sld-equip-id" fill="#FBBF24">DCDC-C2</text>
+      <text x="264" y="444" class="sld-micro-tag sld-mono">1500 Vdc</text>
+      <text x="264" y="456" class="sld-micro-tag" fill="#64748b" data-live="dcdc-status-1">STANDBY</text>
+      <rect x="231" y="416" width="82" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="272" y1="462" x2="272" y2="486" stroke="#D97706" stroke-width="2.4" stroke-opacity="0.25" data-dc-wire="1"/>
+<g class="sld-equip is-dc-standby" data-equipment-id="DCDC-C3" role="button" tabindex="0" aria-label="DCDC-C3 — Banco Convertidores DC/DC 3 (1500 Vdc). Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor." data-dc-coupled-el="1"><title>DCDC-C3: Banco Convertidores DC/DC 3 [1500 Vdc] — Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor.</title>
+      <rect x="319" y="416" width="82" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="319" y="416" width="82" height="46" rx="4" class="sld-focus-ring"/>
+      <g fill="none" stroke="#D97706"><rect x="324" y="427" width="24" height="24" rx="2" fill="#0f1722" stroke-width="1.5"/><line x1="324" y1="451" x2="348" y2="427" stroke-width="1.1" opacity="0.7"/><line x1="327.5" y1="433.5" x2="334.5" y2="433.5" stroke-width="1.5"/><line x1="327.5" y1="436.5" x2="334.5" y2="436.5" stroke-width="1.2" stroke-dasharray="2 1.6"/><line x1="337.5" y1="443" x2="344.5" y2="443" stroke-width="1.5"/><line x1="337.5" y1="446" x2="344.5" y2="446" stroke-width="1.2" stroke-dasharray="2 1.6"/></g>
+      <text x="352" y="432" class="sld-equip-id" fill="#FBBF24">DCDC-C3</text>
+      <text x="352" y="444" class="sld-micro-tag sld-mono">1500 Vdc</text>
+      <text x="352" y="456" class="sld-micro-tag" fill="#64748b" data-live="dcdc-status-2">STANDBY</text>
+      <rect x="319" y="416" width="82" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="360" y1="462" x2="360" y2="486" stroke="#D97706" stroke-width="2.4" stroke-opacity="0.25" data-dc-wire="1"/>
+<g class="sld-equip is-dc-standby" data-equipment-id="DCDC-C4" role="button" tabindex="0" aria-label="DCDC-C4 — Banco Convertidores DC/DC 4 (1500 Vdc). Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor." data-dc-coupled-el="1"><title>DCDC-C4: Banco Convertidores DC/DC 4 [1500 Vdc] — Convertidores bidireccionales 1500 Vdc activos en acoplamiento DC para recuperar energía de clipping antes del inversor.</title>
+      <rect x="407" y="416" width="82" height="46" rx="4" class="sld-card-bg"/>
+      <rect x="407" y="416" width="82" height="46" rx="4" class="sld-focus-ring"/>
+      <g fill="none" stroke="#D97706"><rect x="412" y="427" width="24" height="24" rx="2" fill="#0f1722" stroke-width="1.5"/><line x1="412" y1="451" x2="436" y2="427" stroke-width="1.1" opacity="0.7"/><line x1="415.5" y1="433.5" x2="422.5" y2="433.5" stroke-width="1.5"/><line x1="415.5" y1="436.5" x2="422.5" y2="436.5" stroke-width="1.2" stroke-dasharray="2 1.6"/><line x1="425.5" y1="443" x2="432.5" y2="443" stroke-width="1.5"/><line x1="425.5" y1="446" x2="432.5" y2="446" stroke-width="1.2" stroke-dasharray="2 1.6"/></g>
+      <text x="440" y="432" class="sld-equip-id" fill="#FBBF24">DCDC-C4</text>
+      <text x="440" y="444" class="sld-micro-tag sld-mono">1500 Vdc</text>
+      <text x="440" y="456" class="sld-micro-tag" fill="#64748b" data-live="dcdc-status-3">STANDBY</text>
+      <rect x="407" y="416" width="82" height="46" rx="4" class="sld-hit"/>
+    </g>
+<line x1="448" y1="462" x2="448" y2="486" stroke="#D97706" stroke-width="2.4" stroke-opacity="0.25" data-dc-wire="1"/>
+<path d="M22,486 L662,486 M22,486 L22,696 L600,696" class="sld-solid-bus" stroke="#D97706" stroke-width="3.5" stroke-opacity="0.18" data-dc-wire="1"/>
+<path d="M448,486 L100,486 M184,486 L600,486 M22,486 L22,696 L600,696" class="sld-flow-line flow-standby" data-flow="bess-dc" stroke="#F59E0B" stroke-width="3.2" style="animation-duration:2s;opacity:0.2"/>
+<rect x="492" y="476" width="196" height="16" rx="3" fill="#0b1117" stroke="#334155" stroke-width="1" data-dc-bus-badge="1"/>
+<text x="590" y="487" text-anchor="middle" class="sld-micro-tag" fill="#64748b" data-live="hybrid-bus-lbl">BUS 1500 Vdc EN ESPERA (MODO AC)</text>
+<rect x="30" y="508" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="0"/>
+<text x="36" y="521" class="sld-micro-tag" fill="#e2e8f0">B1</text><rect x="56" y="514" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="56" y="514" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="0"/><text x="102" y="521" class="sld-micro-tag sld-mono" data-bess-soc="0">32%</text><text x="176" y="521" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="0">27°C</text>
+<line x1="106" y1="486" x2="106" y2="528" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="52" y1="528" x2="160" y2="528" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip is-mode-highlight" data-equipment-id="BESS-B1-C1" role="button" tabindex="0" aria-label="BESS-B1-C1 — Contenedor BESS B1-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B1-C1: Contenedor BESS B1-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="52" y1="528" x2="52" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="36" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="36" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="52" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="52" y1="547" x2="52" y2="553" stroke-width="1.3"/><line x1="45" y1="553" x2="59" y2="553" stroke-width="1.4"/><line x1="48" y1="556" x2="56" y2="556" stroke-width="2.6"/><line x1="45" y1="560" x2="59" y2="560" stroke-width="1.4"/><line x1="48" y1="563" x2="56" y2="563" stroke-width="2.6"/><line x1="52" y1="563" x2="52" y2="569" stroke-width="1.3"/></g>
+          <rect x="43" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="52" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="52" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="36" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="52" y1="590" x2="52" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B1-C2" role="button" tabindex="0" aria-label="BESS-B1-C2 — Contenedor BESS B1-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B1-C2: Contenedor BESS B1-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="88" y1="528" x2="88" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="72" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="72" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="88" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="88" y1="547" x2="88" y2="553" stroke-width="1.3"/><line x1="81" y1="553" x2="95" y2="553" stroke-width="1.4"/><line x1="84" y1="556" x2="92" y2="556" stroke-width="2.6"/><line x1="81" y1="560" x2="95" y2="560" stroke-width="1.4"/><line x1="84" y1="563" x2="92" y2="563" stroke-width="2.6"/><line x1="88" y1="563" x2="88" y2="569" stroke-width="1.3"/></g>
+          <rect x="79" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="88" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="88" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="72" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="88" y1="590" x2="88" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B1-C3" role="button" tabindex="0" aria-label="BESS-B1-C3 — Contenedor BESS B1-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B1-C3: Contenedor BESS B1-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="124" y1="528" x2="124" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="108" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="108" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="124" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="124" y1="547" x2="124" y2="553" stroke-width="1.3"/><line x1="117" y1="553" x2="131" y2="553" stroke-width="1.4"/><line x1="120" y1="556" x2="128" y2="556" stroke-width="2.6"/><line x1="117" y1="560" x2="131" y2="560" stroke-width="1.4"/><line x1="120" y1="563" x2="128" y2="563" stroke-width="2.6"/><line x1="124" y1="563" x2="124" y2="569" stroke-width="1.3"/></g>
+          <rect x="115" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="124" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="124" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="108" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="124" y1="590" x2="124" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B1-C4" role="button" tabindex="0" aria-label="BESS-B1-C4 — Contenedor BESS B1-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B1-C4: Contenedor BESS B1-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="160" y1="528" x2="160" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="144" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="144" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="160" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="160" y1="547" x2="160" y2="553" stroke-width="1.3"/><line x1="153" y1="553" x2="167" y2="553" stroke-width="1.4"/><line x1="156" y1="556" x2="164" y2="556" stroke-width="2.6"/><line x1="153" y1="560" x2="167" y2="560" stroke-width="1.4"/><line x1="156" y1="563" x2="164" y2="563" stroke-width="2.6"/><line x1="160" y1="563" x2="160" y2="569" stroke-width="1.3"/></g>
+          <rect x="151" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="160" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="160" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="144" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="160" y1="590" x2="160" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="52" y1="598" x2="160" y2="598" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="106" y1="598" x2="106" y2="605" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip is-mode-highlight" data-equipment-id="BESS-B1-SKID" role="button" tabindex="0" aria-label="BESS-B1-SKID — Skid MT BESS Bloque 1 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B1-SKID: Skid MT BESS Bloque 1 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="38" y="605" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="38" y="605" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="53" cy="624" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="63" cy="624" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="78" y="618" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="80.5" y1="620.5" x2="87.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="87.5" y1="620.5" x2="80.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="70" y1="624" x2="78" y2="624" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="98" y="621" class="sld-equip-id">B1-SKID</text>
+        <text x="98" y="633" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="106" y="649" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="38" y="605" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="106" y1="658" x2="106" y2="680" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<rect x="190" y="508" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="1"/>
+<text x="196" y="521" class="sld-micro-tag" fill="#e2e8f0">B2</text><rect x="216" y="514" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="216" y="514" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="1"/><text x="262" y="521" class="sld-micro-tag sld-mono" data-bess-soc="1">32%</text><text x="336" y="521" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="1">27°C</text>
+<line x1="266" y1="486" x2="266" y2="528" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="212" y1="528" x2="320" y2="528" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B2-C1" role="button" tabindex="0" aria-label="BESS-B2-C1 — Contenedor BESS B2-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B2-C1: Contenedor BESS B2-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="212" y1="528" x2="212" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="196" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="196" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="212" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="212" y1="547" x2="212" y2="553" stroke-width="1.3"/><line x1="205" y1="553" x2="219" y2="553" stroke-width="1.4"/><line x1="208" y1="556" x2="216" y2="556" stroke-width="2.6"/><line x1="205" y1="560" x2="219" y2="560" stroke-width="1.4"/><line x1="208" y1="563" x2="216" y2="563" stroke-width="2.6"/><line x1="212" y1="563" x2="212" y2="569" stroke-width="1.3"/></g>
+          <rect x="203" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="212" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="212" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="196" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="212" y1="590" x2="212" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B2-C2" role="button" tabindex="0" aria-label="BESS-B2-C2 — Contenedor BESS B2-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B2-C2: Contenedor BESS B2-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="248" y1="528" x2="248" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="232" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="232" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="248" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="248" y1="547" x2="248" y2="553" stroke-width="1.3"/><line x1="241" y1="553" x2="255" y2="553" stroke-width="1.4"/><line x1="244" y1="556" x2="252" y2="556" stroke-width="2.6"/><line x1="241" y1="560" x2="255" y2="560" stroke-width="1.4"/><line x1="244" y1="563" x2="252" y2="563" stroke-width="2.6"/><line x1="248" y1="563" x2="248" y2="569" stroke-width="1.3"/></g>
+          <rect x="239" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="248" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="248" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="232" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="248" y1="590" x2="248" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B2-C3" role="button" tabindex="0" aria-label="BESS-B2-C3 — Contenedor BESS B2-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B2-C3: Contenedor BESS B2-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="284" y1="528" x2="284" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="268" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="268" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="284" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="284" y1="547" x2="284" y2="553" stroke-width="1.3"/><line x1="277" y1="553" x2="291" y2="553" stroke-width="1.4"/><line x1="280" y1="556" x2="288" y2="556" stroke-width="2.6"/><line x1="277" y1="560" x2="291" y2="560" stroke-width="1.4"/><line x1="280" y1="563" x2="288" y2="563" stroke-width="2.6"/><line x1="284" y1="563" x2="284" y2="569" stroke-width="1.3"/></g>
+          <rect x="275" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="284" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="284" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="268" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="284" y1="590" x2="284" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B2-C4" role="button" tabindex="0" aria-label="BESS-B2-C4 — Contenedor BESS B2-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B2-C4: Contenedor BESS B2-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="320" y1="528" x2="320" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="304" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="304" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="320" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="320" y1="547" x2="320" y2="553" stroke-width="1.3"/><line x1="313" y1="553" x2="327" y2="553" stroke-width="1.4"/><line x1="316" y1="556" x2="324" y2="556" stroke-width="2.6"/><line x1="313" y1="560" x2="327" y2="560" stroke-width="1.4"/><line x1="316" y1="563" x2="324" y2="563" stroke-width="2.6"/><line x1="320" y1="563" x2="320" y2="569" stroke-width="1.3"/></g>
+          <rect x="311" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="320" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="320" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="304" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="320" y1="590" x2="320" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="212" y1="598" x2="320" y2="598" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="266" y1="598" x2="266" y2="605" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B2-SKID" role="button" tabindex="0" aria-label="BESS-B2-SKID — Skid MT BESS Bloque 2 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B2-SKID: Skid MT BESS Bloque 2 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="198" y="605" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="198" y="605" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="213" cy="624" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="223" cy="624" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="238" y="618" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="240.5" y1="620.5" x2="247.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="247.5" y1="620.5" x2="240.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="230" y1="624" x2="238" y2="624" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="258" y="621" class="sld-equip-id">B2-SKID</text>
+        <text x="258" y="633" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="266" y="649" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="198" y="605" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="266" y1="658" x2="266" y2="680" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<rect x="350" y="508" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="2"/>
+<text x="356" y="521" class="sld-micro-tag" fill="#e2e8f0">B3</text><rect x="376" y="514" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="376" y="514" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="2"/><text x="422" y="521" class="sld-micro-tag sld-mono" data-bess-soc="2">32%</text><text x="496" y="521" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="2">27°C</text>
+<line x1="426" y1="486" x2="426" y2="528" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="372" y1="528" x2="480" y2="528" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B3-C1" role="button" tabindex="0" aria-label="BESS-B3-C1 — Contenedor BESS B3-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B3-C1: Contenedor BESS B3-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="372" y1="528" x2="372" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="356" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="356" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="372" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="372" y1="547" x2="372" y2="553" stroke-width="1.3"/><line x1="365" y1="553" x2="379" y2="553" stroke-width="1.4"/><line x1="368" y1="556" x2="376" y2="556" stroke-width="2.6"/><line x1="365" y1="560" x2="379" y2="560" stroke-width="1.4"/><line x1="368" y1="563" x2="376" y2="563" stroke-width="2.6"/><line x1="372" y1="563" x2="372" y2="569" stroke-width="1.3"/></g>
+          <rect x="363" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="372" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="372" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="356" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="372" y1="590" x2="372" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B3-C2" role="button" tabindex="0" aria-label="BESS-B3-C2 — Contenedor BESS B3-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B3-C2: Contenedor BESS B3-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="408" y1="528" x2="408" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="392" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="392" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="408" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="408" y1="547" x2="408" y2="553" stroke-width="1.3"/><line x1="401" y1="553" x2="415" y2="553" stroke-width="1.4"/><line x1="404" y1="556" x2="412" y2="556" stroke-width="2.6"/><line x1="401" y1="560" x2="415" y2="560" stroke-width="1.4"/><line x1="404" y1="563" x2="412" y2="563" stroke-width="2.6"/><line x1="408" y1="563" x2="408" y2="569" stroke-width="1.3"/></g>
+          <rect x="399" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="408" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="408" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="392" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="408" y1="590" x2="408" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B3-C3" role="button" tabindex="0" aria-label="BESS-B3-C3 — Contenedor BESS B3-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B3-C3: Contenedor BESS B3-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="444" y1="528" x2="444" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="428" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="428" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="444" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="444" y1="547" x2="444" y2="553" stroke-width="1.3"/><line x1="437" y1="553" x2="451" y2="553" stroke-width="1.4"/><line x1="440" y1="556" x2="448" y2="556" stroke-width="2.6"/><line x1="437" y1="560" x2="451" y2="560" stroke-width="1.4"/><line x1="440" y1="563" x2="448" y2="563" stroke-width="2.6"/><line x1="444" y1="563" x2="444" y2="569" stroke-width="1.3"/></g>
+          <rect x="435" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="444" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="444" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="428" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="444" y1="590" x2="444" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B3-C4" role="button" tabindex="0" aria-label="BESS-B3-C4 — Contenedor BESS B3-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B3-C4: Contenedor BESS B3-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="480" y1="528" x2="480" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="464" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="464" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="480" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="480" y1="547" x2="480" y2="553" stroke-width="1.3"/><line x1="473" y1="553" x2="487" y2="553" stroke-width="1.4"/><line x1="476" y1="556" x2="484" y2="556" stroke-width="2.6"/><line x1="473" y1="560" x2="487" y2="560" stroke-width="1.4"/><line x1="476" y1="563" x2="484" y2="563" stroke-width="2.6"/><line x1="480" y1="563" x2="480" y2="569" stroke-width="1.3"/></g>
+          <rect x="471" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="480" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="480" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="464" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="480" y1="590" x2="480" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="372" y1="598" x2="480" y2="598" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="426" y1="598" x2="426" y2="605" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B3-SKID" role="button" tabindex="0" aria-label="BESS-B3-SKID — Skid MT BESS Bloque 3 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B3-SKID: Skid MT BESS Bloque 3 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="358" y="605" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="358" y="605" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="373" cy="624" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="383" cy="624" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="398" y="618" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="400.5" y1="620.5" x2="407.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="407.5" y1="620.5" x2="400.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="390" y1="624" x2="398" y2="624" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="418" y="621" class="sld-equip-id">B3-SKID</text>
+        <text x="418" y="633" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="426" y="649" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="358" y="605" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="426" y1="658" x2="426" y2="680" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<rect x="510" y="508" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="3"/>
+<text x="516" y="521" class="sld-micro-tag" fill="#e2e8f0">B4</text><rect x="536" y="514" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="536" y="514" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="3"/><text x="582" y="521" class="sld-micro-tag sld-mono" data-bess-soc="3">32%</text><text x="656" y="521" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="3">27°C</text>
+<line x1="586" y1="486" x2="586" y2="528" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="532" y1="528" x2="640" y2="528" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B4-C1" role="button" tabindex="0" aria-label="BESS-B4-C1 — Contenedor BESS B4-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B4-C1: Contenedor BESS B4-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="532" y1="528" x2="532" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="516" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="516" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="532" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="532" y1="547" x2="532" y2="553" stroke-width="1.3"/><line x1="525" y1="553" x2="539" y2="553" stroke-width="1.4"/><line x1="528" y1="556" x2="536" y2="556" stroke-width="2.6"/><line x1="525" y1="560" x2="539" y2="560" stroke-width="1.4"/><line x1="528" y1="563" x2="536" y2="563" stroke-width="2.6"/><line x1="532" y1="563" x2="532" y2="569" stroke-width="1.3"/></g>
+          <rect x="523" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="532" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="532" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="516" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="532" y1="590" x2="532" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B4-C2" role="button" tabindex="0" aria-label="BESS-B4-C2 — Contenedor BESS B4-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B4-C2: Contenedor BESS B4-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="568" y1="528" x2="568" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="552" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="552" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="568" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="568" y1="547" x2="568" y2="553" stroke-width="1.3"/><line x1="561" y1="553" x2="575" y2="553" stroke-width="1.4"/><line x1="564" y1="556" x2="572" y2="556" stroke-width="2.6"/><line x1="561" y1="560" x2="575" y2="560" stroke-width="1.4"/><line x1="564" y1="563" x2="572" y2="563" stroke-width="2.6"/><line x1="568" y1="563" x2="568" y2="569" stroke-width="1.3"/></g>
+          <rect x="559" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="568" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="568" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="552" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="568" y1="590" x2="568" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B4-C3" role="button" tabindex="0" aria-label="BESS-B4-C3 — Contenedor BESS B4-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B4-C3: Contenedor BESS B4-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="604" y1="528" x2="604" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="588" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="588" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="604" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="604" y1="547" x2="604" y2="553" stroke-width="1.3"/><line x1="597" y1="553" x2="611" y2="553" stroke-width="1.4"/><line x1="600" y1="556" x2="608" y2="556" stroke-width="2.6"/><line x1="597" y1="560" x2="611" y2="560" stroke-width="1.4"/><line x1="600" y1="563" x2="608" y2="563" stroke-width="2.6"/><line x1="604" y1="563" x2="604" y2="569" stroke-width="1.3"/></g>
+          <rect x="595" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="604" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="604" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="588" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="604" y1="590" x2="604" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B4-C4" role="button" tabindex="0" aria-label="BESS-B4-C4 — Contenedor BESS B4-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B4-C4: Contenedor BESS B4-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="640" y1="528" x2="640" y2="532" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="624" y="532" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="624" y="532" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="640" y="542" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="640" y1="547" x2="640" y2="553" stroke-width="1.3"/><line x1="633" y1="553" x2="647" y2="553" stroke-width="1.4"/><line x1="636" y1="556" x2="644" y2="556" stroke-width="2.6"/><line x1="633" y1="560" x2="647" y2="560" stroke-width="1.4"/><line x1="636" y1="563" x2="644" y2="563" stroke-width="2.6"/><line x1="640" y1="563" x2="640" y2="569" stroke-width="1.3"/></g>
+          <rect x="631" y="569" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="640" y="577" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="640" y="587" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="624" y="532" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="640" y1="590" x2="640" y2="598" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="532" y1="598" x2="640" y2="598" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="586" y1="598" x2="586" y2="605" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B4-SKID" role="button" tabindex="0" aria-label="BESS-B4-SKID — Skid MT BESS Bloque 4 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B4-SKID: Skid MT BESS Bloque 4 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="518" y="605" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="518" y="605" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="533" cy="624" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="543" cy="624" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="558" y="618" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="560.5" y1="620.5" x2="567.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="567.5" y1="620.5" x2="560.5" y2="627.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="550" y1="624" x2="558" y2="624" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="578" y="621" class="sld-equip-id">B4-SKID</text>
+        <text x="578" y="633" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="586" y="649" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="518" y="605" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="586" y1="658" x2="586" y2="680" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<g class="sld-equip" data-equipment-id="MT-FEED-BESS1" role="button" tabindex="0" aria-label="MT-FEED-BESS1 — Circuito Subterráneo MT BESS-1 (30 kV) (30 kV). Circuito bidireccional de 30 kV que enlaza los skids BESS 1–4 (~28,5 MW) con barras 30 kV."><title>MT-FEED-BESS1: Circuito Subterráneo MT BESS-1 (30 kV) [30 kV] — Circuito bidireccional de 30 kV que enlaza los skids BESS 1–4 (~28,5 MW) con barras 30 kV.</title>
+      <rect x="92" y="668" width="590" height="24" rx="3" class="sld-hit"/>
+      <rect x="682" y="426" width="20" height="262" rx="3" class="sld-hit"/>
+      <rect x="686" y="424" width="82" height="20" rx="3" class="sld-hit"/>
+      <rect x="92" y="668" width="590" height="24" rx="3" class="sld-focus-ring"/>
+      <path d="M106,680 L692,680 L692,434 L762,434" class="sld-solid-bus" stroke="#8B5CF6" stroke-width="3.2" stroke-opacity="0.35"/>
+      <path d="M106,680 L692,680 L692,434 L762,434" class="sld-flow-line flow-rev" data-flow="bess-ac" stroke="#A78BFA" stroke-width="3.2" style="animation-duration:1.58s;opacity:0.62"/>
+      <polygon points="734,429.5 743,434 734,438.5" fill="#A78BFA" data-dir-arrow="bess-ac" data-cx="738" data-cy="434" transform="rotate(180 738 434)" style="opacity:0.92"/>
+      <rect x="272" y="672" width="148" height="16" rx="3" fill="#0b1117" stroke="#283548" stroke-width="0.9"/>
+      <text x="346" y="683" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd" data-live="mt-feed-bess-0">MT-FEED-BESS1 · 30 kV · -9,0 MW</text>
+    </g>
+<rect x="30" y="706" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="4"/>
+<text x="36" y="719" class="sld-micro-tag" fill="#e2e8f0">B5</text><rect x="56" y="712" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="56" y="712" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="4"/><text x="102" y="719" class="sld-micro-tag sld-mono" data-bess-soc="4">32%</text><text x="176" y="719" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="4">27°C</text>
+<line x1="106" y1="696" x2="106" y2="726" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="52" y1="726" x2="160" y2="726" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B5-C1" role="button" tabindex="0" aria-label="BESS-B5-C1 — Contenedor BESS B5-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B5-C1: Contenedor BESS B5-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="52" y1="726" x2="52" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="36" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="36" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="52" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="52" y1="745" x2="52" y2="751" stroke-width="1.3"/><line x1="45" y1="751" x2="59" y2="751" stroke-width="1.4"/><line x1="48" y1="754" x2="56" y2="754" stroke-width="2.6"/><line x1="45" y1="758" x2="59" y2="758" stroke-width="1.4"/><line x1="48" y1="761" x2="56" y2="761" stroke-width="2.6"/><line x1="52" y1="761" x2="52" y2="767" stroke-width="1.3"/></g>
+          <rect x="43" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="52" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="52" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="36" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="52" y1="788" x2="52" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B5-C2" role="button" tabindex="0" aria-label="BESS-B5-C2 — Contenedor BESS B5-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B5-C2: Contenedor BESS B5-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="88" y1="726" x2="88" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="72" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="72" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="88" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="88" y1="745" x2="88" y2="751" stroke-width="1.3"/><line x1="81" y1="751" x2="95" y2="751" stroke-width="1.4"/><line x1="84" y1="754" x2="92" y2="754" stroke-width="2.6"/><line x1="81" y1="758" x2="95" y2="758" stroke-width="1.4"/><line x1="84" y1="761" x2="92" y2="761" stroke-width="2.6"/><line x1="88" y1="761" x2="88" y2="767" stroke-width="1.3"/></g>
+          <rect x="79" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="88" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="88" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="72" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="88" y1="788" x2="88" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B5-C3" role="button" tabindex="0" aria-label="BESS-B5-C3 — Contenedor BESS B5-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B5-C3: Contenedor BESS B5-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="124" y1="726" x2="124" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="108" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="108" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="124" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="124" y1="745" x2="124" y2="751" stroke-width="1.3"/><line x1="117" y1="751" x2="131" y2="751" stroke-width="1.4"/><line x1="120" y1="754" x2="128" y2="754" stroke-width="2.6"/><line x1="117" y1="758" x2="131" y2="758" stroke-width="1.4"/><line x1="120" y1="761" x2="128" y2="761" stroke-width="2.6"/><line x1="124" y1="761" x2="124" y2="767" stroke-width="1.3"/></g>
+          <rect x="115" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="124" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="124" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="108" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="124" y1="788" x2="124" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B5-C4" role="button" tabindex="0" aria-label="BESS-B5-C4 — Contenedor BESS B5-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B5-C4: Contenedor BESS B5-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="160" y1="726" x2="160" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="144" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="144" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="160" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="160" y1="745" x2="160" y2="751" stroke-width="1.3"/><line x1="153" y1="751" x2="167" y2="751" stroke-width="1.4"/><line x1="156" y1="754" x2="164" y2="754" stroke-width="2.6"/><line x1="153" y1="758" x2="167" y2="758" stroke-width="1.4"/><line x1="156" y1="761" x2="164" y2="761" stroke-width="2.6"/><line x1="160" y1="761" x2="160" y2="767" stroke-width="1.3"/></g>
+          <rect x="151" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="160" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="160" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="144" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="160" y1="788" x2="160" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="52" y1="796" x2="160" y2="796" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="106" y1="796" x2="106" y2="803" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B5-SKID" role="button" tabindex="0" aria-label="BESS-B5-SKID — Skid MT BESS Bloque 5 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B5-SKID: Skid MT BESS Bloque 5 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="38" y="803" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="38" y="803" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="53" cy="822" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="63" cy="822" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="78" y="816" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="80.5" y1="818.5" x2="87.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="87.5" y1="818.5" x2="80.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="70" y1="822" x2="78" y2="822" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="98" y="819" class="sld-equip-id">B5-SKID</text>
+        <text x="98" y="831" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="106" y="847" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="38" y="803" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="106" y1="856" x2="106" y2="882" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<rect x="190" y="706" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="5"/>
+<text x="196" y="719" class="sld-micro-tag" fill="#e2e8f0">B6</text><rect x="216" y="712" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="216" y="712" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="5"/><text x="262" y="719" class="sld-micro-tag sld-mono" data-bess-soc="5">32%</text><text x="336" y="719" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="5">27°C</text>
+<line x1="266" y1="696" x2="266" y2="726" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="212" y1="726" x2="320" y2="726" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B6-C1" role="button" tabindex="0" aria-label="BESS-B6-C1 — Contenedor BESS B6-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B6-C1: Contenedor BESS B6-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="212" y1="726" x2="212" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="196" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="196" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="212" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="212" y1="745" x2="212" y2="751" stroke-width="1.3"/><line x1="205" y1="751" x2="219" y2="751" stroke-width="1.4"/><line x1="208" y1="754" x2="216" y2="754" stroke-width="2.6"/><line x1="205" y1="758" x2="219" y2="758" stroke-width="1.4"/><line x1="208" y1="761" x2="216" y2="761" stroke-width="2.6"/><line x1="212" y1="761" x2="212" y2="767" stroke-width="1.3"/></g>
+          <rect x="203" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="212" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="212" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="196" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="212" y1="788" x2="212" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B6-C2" role="button" tabindex="0" aria-label="BESS-B6-C2 — Contenedor BESS B6-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B6-C2: Contenedor BESS B6-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="248" y1="726" x2="248" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="232" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="232" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="248" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="248" y1="745" x2="248" y2="751" stroke-width="1.3"/><line x1="241" y1="751" x2="255" y2="751" stroke-width="1.4"/><line x1="244" y1="754" x2="252" y2="754" stroke-width="2.6"/><line x1="241" y1="758" x2="255" y2="758" stroke-width="1.4"/><line x1="244" y1="761" x2="252" y2="761" stroke-width="2.6"/><line x1="248" y1="761" x2="248" y2="767" stroke-width="1.3"/></g>
+          <rect x="239" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="248" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="248" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="232" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="248" y1="788" x2="248" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B6-C3" role="button" tabindex="0" aria-label="BESS-B6-C3 — Contenedor BESS B6-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B6-C3: Contenedor BESS B6-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="284" y1="726" x2="284" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="268" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="268" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="284" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="284" y1="745" x2="284" y2="751" stroke-width="1.3"/><line x1="277" y1="751" x2="291" y2="751" stroke-width="1.4"/><line x1="280" y1="754" x2="288" y2="754" stroke-width="2.6"/><line x1="277" y1="758" x2="291" y2="758" stroke-width="1.4"/><line x1="280" y1="761" x2="288" y2="761" stroke-width="2.6"/><line x1="284" y1="761" x2="284" y2="767" stroke-width="1.3"/></g>
+          <rect x="275" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="284" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="284" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="268" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="284" y1="788" x2="284" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B6-C4" role="button" tabindex="0" aria-label="BESS-B6-C4 — Contenedor BESS B6-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B6-C4: Contenedor BESS B6-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="320" y1="726" x2="320" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="304" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="304" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="320" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="320" y1="745" x2="320" y2="751" stroke-width="1.3"/><line x1="313" y1="751" x2="327" y2="751" stroke-width="1.4"/><line x1="316" y1="754" x2="324" y2="754" stroke-width="2.6"/><line x1="313" y1="758" x2="327" y2="758" stroke-width="1.4"/><line x1="316" y1="761" x2="324" y2="761" stroke-width="2.6"/><line x1="320" y1="761" x2="320" y2="767" stroke-width="1.3"/></g>
+          <rect x="311" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="320" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="320" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="304" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="320" y1="788" x2="320" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="212" y1="796" x2="320" y2="796" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="266" y1="796" x2="266" y2="803" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B6-SKID" role="button" tabindex="0" aria-label="BESS-B6-SKID — Skid MT BESS Bloque 6 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B6-SKID: Skid MT BESS Bloque 6 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="198" y="803" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="198" y="803" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="213" cy="822" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="223" cy="822" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="238" y="816" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="240.5" y1="818.5" x2="247.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="247.5" y1="818.5" x2="240.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="230" y1="822" x2="238" y2="822" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="258" y="819" class="sld-equip-id">B6-SKID</text>
+        <text x="258" y="831" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="266" y="847" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="198" y="803" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="266" y1="856" x2="266" y2="882" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<rect x="350" y="706" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="6"/>
+<text x="356" y="719" class="sld-micro-tag" fill="#e2e8f0">B7</text><rect x="376" y="712" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="376" y="712" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="6"/><text x="422" y="719" class="sld-micro-tag sld-mono" data-bess-soc="6">32%</text><text x="496" y="719" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="6">27°C</text>
+<line x1="426" y1="696" x2="426" y2="726" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="372" y1="726" x2="480" y2="726" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B7-C1" role="button" tabindex="0" aria-label="BESS-B7-C1 — Contenedor BESS B7-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B7-C1: Contenedor BESS B7-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="372" y1="726" x2="372" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="356" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="356" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="372" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="372" y1="745" x2="372" y2="751" stroke-width="1.3"/><line x1="365" y1="751" x2="379" y2="751" stroke-width="1.4"/><line x1="368" y1="754" x2="376" y2="754" stroke-width="2.6"/><line x1="365" y1="758" x2="379" y2="758" stroke-width="1.4"/><line x1="368" y1="761" x2="376" y2="761" stroke-width="2.6"/><line x1="372" y1="761" x2="372" y2="767" stroke-width="1.3"/></g>
+          <rect x="363" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="372" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="372" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="356" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="372" y1="788" x2="372" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B7-C2" role="button" tabindex="0" aria-label="BESS-B7-C2 — Contenedor BESS B7-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B7-C2: Contenedor BESS B7-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="408" y1="726" x2="408" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="392" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="392" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="408" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="408" y1="745" x2="408" y2="751" stroke-width="1.3"/><line x1="401" y1="751" x2="415" y2="751" stroke-width="1.4"/><line x1="404" y1="754" x2="412" y2="754" stroke-width="2.6"/><line x1="401" y1="758" x2="415" y2="758" stroke-width="1.4"/><line x1="404" y1="761" x2="412" y2="761" stroke-width="2.6"/><line x1="408" y1="761" x2="408" y2="767" stroke-width="1.3"/></g>
+          <rect x="399" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="408" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="408" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="392" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="408" y1="788" x2="408" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B7-C3" role="button" tabindex="0" aria-label="BESS-B7-C3 — Contenedor BESS B7-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B7-C3: Contenedor BESS B7-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="444" y1="726" x2="444" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="428" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="428" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="444" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="444" y1="745" x2="444" y2="751" stroke-width="1.3"/><line x1="437" y1="751" x2="451" y2="751" stroke-width="1.4"/><line x1="440" y1="754" x2="448" y2="754" stroke-width="2.6"/><line x1="437" y1="758" x2="451" y2="758" stroke-width="1.4"/><line x1="440" y1="761" x2="448" y2="761" stroke-width="2.6"/><line x1="444" y1="761" x2="444" y2="767" stroke-width="1.3"/></g>
+          <rect x="435" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="444" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="444" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="428" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="444" y1="788" x2="444" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B7-C4" role="button" tabindex="0" aria-label="BESS-B7-C4 — Contenedor BESS B7-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B7-C4: Contenedor BESS B7-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="480" y1="726" x2="480" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="464" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="464" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="480" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="480" y1="745" x2="480" y2="751" stroke-width="1.3"/><line x1="473" y1="751" x2="487" y2="751" stroke-width="1.4"/><line x1="476" y1="754" x2="484" y2="754" stroke-width="2.6"/><line x1="473" y1="758" x2="487" y2="758" stroke-width="1.4"/><line x1="476" y1="761" x2="484" y2="761" stroke-width="2.6"/><line x1="480" y1="761" x2="480" y2="767" stroke-width="1.3"/></g>
+          <rect x="471" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="480" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="480" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="464" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="480" y1="788" x2="480" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="372" y1="796" x2="480" y2="796" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="426" y1="796" x2="426" y2="803" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B7-SKID" role="button" tabindex="0" aria-label="BESS-B7-SKID — Skid MT BESS Bloque 7 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B7-SKID: Skid MT BESS Bloque 7 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="358" y="803" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="358" y="803" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="373" cy="822" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="383" cy="822" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="398" y="816" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="400.5" y1="818.5" x2="407.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="407.5" y1="818.5" x2="400.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="390" y1="822" x2="398" y2="822" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="418" y="819" class="sld-equip-id">B7-SKID</text>
+        <text x="418" y="831" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="426" y="847" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="358" y="803" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="426" y1="856" x2="426" y2="882" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<rect x="510" y="706" width="152" height="158" rx="5" fill="#0f1723" stroke="#253548" stroke-width="1" data-bess-block-frame="7"/>
+<text x="516" y="719" class="sld-micro-tag" fill="#e2e8f0">B8</text><rect x="536" y="712" width="42" height="7" rx="1.5" fill="#1e293b"/><rect x="536" y="712" width="13.4" height="7" rx="1.5" fill="#10B981" data-bess-bar="7"/><text x="582" y="719" class="sld-micro-tag sld-mono" data-bess-soc="7">32%</text><text x="656" y="719" text-anchor="end" class="sld-micro-tag sld-mono" fill="#94a3b8" data-bess-temp="7">27°C</text>
+<line x1="586" y1="696" x2="586" y2="726" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.2" data-dc-wire="1"/>
+<line x1="532" y1="726" x2="640" y2="726" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.2" data-dc-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B8-C1" role="button" tabindex="0" aria-label="BESS-B8-C1 — Contenedor BESS B8-C1 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B8-C1: Contenedor BESS B8-C1 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="532" y1="726" x2="532" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="516" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="516" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="532" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C1</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="532" y1="745" x2="532" y2="751" stroke-width="1.3"/><line x1="525" y1="751" x2="539" y2="751" stroke-width="1.4"/><line x1="528" y1="754" x2="536" y2="754" stroke-width="2.6"/><line x1="525" y1="758" x2="539" y2="758" stroke-width="1.4"/><line x1="528" y1="761" x2="536" y2="761" stroke-width="2.6"/><line x1="532" y1="761" x2="532" y2="767" stroke-width="1.3"/></g>
+          <rect x="523" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="532" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="532" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="516" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="532" y1="788" x2="532" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B8-C2" role="button" tabindex="0" aria-label="BESS-B8-C2 — Contenedor BESS B8-C2 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B8-C2: Contenedor BESS B8-C2 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="568" y1="726" x2="568" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="552" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="552" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="568" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C2</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="568" y1="745" x2="568" y2="751" stroke-width="1.3"/><line x1="561" y1="751" x2="575" y2="751" stroke-width="1.4"/><line x1="564" y1="754" x2="572" y2="754" stroke-width="2.6"/><line x1="561" y1="758" x2="575" y2="758" stroke-width="1.4"/><line x1="564" y1="761" x2="572" y2="761" stroke-width="2.6"/><line x1="568" y1="761" x2="568" y2="767" stroke-width="1.3"/></g>
+          <rect x="559" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="568" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="568" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="552" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="568" y1="788" x2="568" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B8-C3" role="button" tabindex="0" aria-label="BESS-B8-C3 — Contenedor BESS B8-C3 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B8-C3: Contenedor BESS B8-C3 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="604" y1="726" x2="604" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="588" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="588" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="604" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C3</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="604" y1="745" x2="604" y2="751" stroke-width="1.3"/><line x1="597" y1="751" x2="611" y2="751" stroke-width="1.4"/><line x1="600" y1="754" x2="608" y2="754" stroke-width="2.6"/><line x1="597" y1="758" x2="611" y2="758" stroke-width="1.4"/><line x1="600" y1="761" x2="608" y2="761" stroke-width="2.6"/><line x1="604" y1="761" x2="604" y2="767" stroke-width="1.3"/></g>
+          <rect x="595" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="604" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="604" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="588" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="604" y1="788" x2="604" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B8-C4" role="button" tabindex="0" aria-label="BESS-B8-C4 — Contenedor BESS B8-C4 (1,78 MW / 7,14 MWh) (690 Vac). AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM."><title>BESS-B8-C4: Contenedor BESS B8-C4 (1,78 MW / 7,14 MWh) [690 Vac] — AC-block LFP 20 ft (6,06×2,90×2,44 m, ~55 t) con PCS SiC integrado a 690 Vac, refrigeración líquida y GFM.</title>
+          <line x1="640" y1="726" x2="640" y2="730" stroke="#D97706" stroke-width="1.3" stroke-opacity="0.2" data-dc-wire="1"/>
+          <rect x="624" y="730" width="32" height="58" rx="3" class="sld-card-bg"/>
+          <rect x="624" y="730" width="32" height="58" rx="3" class="sld-focus-ring"/>
+          <text x="640" y="740" text-anchor="middle" class="sld-micro-tag" fill="#cbd5e1">C4</text>
+          <g stroke="#e2e8f0" stroke-linecap="round"><line x1="640" y1="745" x2="640" y2="751" stroke-width="1.3"/><line x1="633" y1="751" x2="647" y2="751" stroke-width="1.4"/><line x1="636" y1="754" x2="644" y2="754" stroke-width="2.6"/><line x1="633" y1="758" x2="647" y2="758" stroke-width="1.4"/><line x1="636" y1="761" x2="644" y2="761" stroke-width="2.6"/><line x1="640" y1="761" x2="640" y2="767" stroke-width="1.3"/></g>
+          <rect x="631" y="767" width="18" height="11" rx="1.5" fill="#0b131e" stroke="#0EA5E9" stroke-width="1.1"/>
+          <text x="640" y="775" text-anchor="middle" font-size="6.5" fill="#38BDF8" class="sld-mono">=/~</text>
+          <text x="640" y="785" text-anchor="middle" font-size="6.5" fill="#94a3b8" class="sld-mono">1,78</text>
+          <rect x="624" y="730" width="32" height="58" rx="3" class="sld-hit"/>
+        </g>
+<line x1="640" y1="788" x2="640" y2="796" stroke="#0EA5E9" stroke-width="1.5" stroke-opacity="0.85" data-bess-lv-wire="1"/>
+<line x1="532" y1="796" x2="640" y2="796" stroke="#0EA5E9" stroke-width="2.2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<line x1="586" y1="796" x2="586" y2="803" stroke="#0EA5E9" stroke-width="2" stroke-opacity="0.9" data-bess-lv-wire="1"/>
+<g class="sld-equip" data-equipment-id="BESS-B8-SKID" role="button" tabindex="0" aria-label="BESS-B8-SKID — Skid MT BESS Bloque 8 (0,69/30 kV · 7,5 MVA) (30 kV). Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free." data-bess-skid="1"><title>BESS-B8-SKID: Skid MT BESS Bloque 8 (0,69/30 kV · 7,5 MVA) [30 kV] — Agrupa 4 contenedores (~7,12 MW / 28,56 MWh) con transformador 0,69/30 kV y celda RMU SF6-free.</title>
+        <rect x="518" y="803" width="136" height="53" rx="3" class="sld-card-bg"/>
+        <rect x="518" y="803" width="136" height="53" rx="3" class="sld-focus-ring"/>
+        <g fill="none" stroke-width="1.6"><circle cx="533" cy="822" r="7" stroke="#0EA5E9" fill="#0f1722" fill-opacity="0.65"/><circle cx="543" cy="822" r="7" stroke="#8B5CF6" fill="#0f1722" fill-opacity="0.45"/></g>
+        <g><rect x="558" y="816" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="560.5" y1="818.5" x2="567.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="567.5" y1="818.5" x2="560.5" y2="825.5" stroke="#8B5CF6" stroke-width="1.3"/></g>
+        <line x1="550" y1="822" x2="558" y2="822" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="578" y="819" class="sld-equip-id">B8-SKID</text>
+        <text x="578" y="831" class="sld-micro-tag sld-mono" fill="#94a3b8">0,69/30 kV</text>
+        <text x="586" y="847" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd">7,5 MVA · RMU</text>
+        <rect x="518" y="803" width="136" height="53" rx="3" class="sld-hit"/>
+      </g>
+<line x1="586" y1="856" x2="586" y2="882" stroke="#8B5CF6" stroke-width="2.2" stroke-opacity="0.85" data-bess-mv-wire="1"/>
+<g class="sld-equip" data-equipment-id="MT-FEED-BESS2" role="button" tabindex="0" aria-label="MT-FEED-BESS2 — Circuito Subterráneo MT BESS-2 (30 kV) (30 kV). Circuito bidireccional de 30 kV que enlaza los skids BESS 5–8 (~28,5 MW) con barras 30 kV."><title>MT-FEED-BESS2: Circuito Subterráneo MT BESS-2 (30 kV) [30 kV] — Circuito bidireccional de 30 kV que enlaza los skids BESS 5–8 (~28,5 MW) con barras 30 kV.</title>
+      <rect x="92" y="870" width="590" height="24" rx="3" class="sld-hit"/>
+      <rect x="704" y="464" width="20" height="426" rx="3" class="sld-hit"/>
+      <rect x="708" y="462" width="60" height="20" rx="3" class="sld-hit"/>
+      <rect x="92" y="870" width="590" height="24" rx="3" class="sld-focus-ring"/>
+      <path d="M106,882 L714,882 L714,472 L762,472" class="sld-solid-bus" stroke="#8B5CF6" stroke-width="3.2" stroke-opacity="0.35"/>
+      <path d="M106,882 L714,882 L714,472 L762,472" class="sld-flow-line flow-rev" data-flow="bess-ac" stroke="#A78BFA" stroke-width="3.2" style="animation-duration:1.58s;opacity:0.62"/>
+      <polygon points="734,467.5 743,472 734,476.5" fill="#A78BFA" data-dir-arrow="bess-ac" data-cx="738" data-cy="472" transform="rotate(180 738 472)" style="opacity:0.92"/>
+      <rect x="272" y="874" width="148" height="16" rx="3" fill="#0b1117" stroke="#283548" stroke-width="0.9"/>
+      <text x="346" y="885" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#c4b5fd" data-live="mt-feed-bess-1">MT-FEED-BESS2 · 30 kV · -9,0 MW</text>
+    </g>
+<g class="sld-equip" data-equipment-id="GIS-30KV" role="button" tabindex="0" aria-label="GIS-30KV — Edificio de Celdas GIS 30 kV (30 kV). Embarrado de media tensión 30 kV con 4 llegadas FV, 2 llegadas/salidas BESS, celda de acoplamiento y servicios auxiliares."><title>GIS-30KV: Edificio de Celdas GIS 30 kV [30 kV] — Embarrado de media tensión 30 kV con 4 llegadas FV, 2 llegadas/salidas BESS, celda de acoplamiento y servicios auxiliares.</title>
+    <rect x="746" y="114" width="138" height="384" rx="5" class="sld-card-bg"/>
+    <rect x="746" y="114" width="138" height="384" rx="5" class="sld-focus-ring"/>
+    <text x="815" y="132" text-anchor="middle" class="sld-equip-id">GIS-30KV</text>
+    <text x="815" y="145" text-anchor="middle" class="sld-micro-tag" fill="#c4b5fd">CELDAS GIS 30 kV</text>
+
+    <line x1="822" y1="158" x2="822" y2="486" stroke="#8B5CF6" stroke-width="5.5" stroke-linecap="round"/>
+
+    
+      <line x1="762" y1="174" x2="822" y2="174" stroke="#8B5CF6" stroke-width="2.4"/>
+      <g><rect x="780" y="168" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="782.5" y1="170.5" x2="789.5" y2="177.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="789.5" y1="170.5" x2="782.5" y2="177.5" stroke="#8B5CF6" stroke-width="1.3"/><text x="786" y="165" text-anchor="middle" class="sld-micro-tag">52</text></g>
+      <circle cx="822" cy="174" r="3.2" fill="#A78BFA"/>
+    
+      <line x1="762" y1="236" x2="822" y2="236" stroke="#8B5CF6" stroke-width="2.4"/>
+      <g><rect x="780" y="230" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="782.5" y1="232.5" x2="789.5" y2="239.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="789.5" y1="232.5" x2="782.5" y2="239.5" stroke="#8B5CF6" stroke-width="1.3"/><text x="786" y="227" text-anchor="middle" class="sld-micro-tag">52</text></g>
+      <circle cx="822" cy="236" r="3.2" fill="#A78BFA"/>
+    
+      <line x1="762" y1="298" x2="822" y2="298" stroke="#8B5CF6" stroke-width="2.4"/>
+      <g><rect x="780" y="292" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="782.5" y1="294.5" x2="789.5" y2="301.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="789.5" y1="294.5" x2="782.5" y2="301.5" stroke="#8B5CF6" stroke-width="1.3"/><text x="786" y="289" text-anchor="middle" class="sld-micro-tag">52</text></g>
+      <circle cx="822" cy="298" r="3.2" fill="#A78BFA"/>
+    
+      <line x1="762" y1="360" x2="822" y2="360" stroke="#8B5CF6" stroke-width="2.4"/>
+      <g><rect x="780" y="354" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="782.5" y1="356.5" x2="789.5" y2="363.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="789.5" y1="356.5" x2="782.5" y2="363.5" stroke="#8B5CF6" stroke-width="1.3"/><text x="786" y="351" text-anchor="middle" class="sld-micro-tag">52</text></g>
+      <circle cx="822" cy="360" r="3.2" fill="#A78BFA"/>
+    
+
+    <rect x="812" y="394" width="20" height="16" rx="2" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.4"/>
+    <line x1="816" y1="397" x2="828" y2="407" stroke="#8B5CF6" stroke-width="1.3"/>
+    <line x1="828" y1="397" x2="816" y2="407" stroke="#8B5CF6" stroke-width="1.3"/>
+    <text x="858" y="405" text-anchor="middle" font-size="7.5" fill="#94a3b8">ACOPL. 52</text>
+
+    <line x1="762" y1="434" x2="822" y2="434" stroke="#8B5CF6" stroke-width="2.4"/>
+    <g><rect x="780" y="428" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="782.5" y1="430.5" x2="789.5" y2="437.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="789.5" y1="430.5" x2="782.5" y2="437.5" stroke="#8B5CF6" stroke-width="1.3"/><text x="786" y="425" text-anchor="middle" class="sld-micro-tag">52</text></g>
+    <circle cx="822" cy="434" r="3.2" fill="#A78BFA"/>
+
+    <line x1="762" y1="472" x2="822" y2="472" stroke="#8B5CF6" stroke-width="2.4"/>
+    <g><rect x="780" y="466" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="782.5" y1="468.5" x2="789.5" y2="475.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="789.5" y1="468.5" x2="782.5" y2="475.5" stroke="#8B5CF6" stroke-width="1.3"/><text x="786" y="463" text-anchor="middle" class="sld-micro-tag">52</text></g>
+    <circle cx="822" cy="472" r="3.2" fill="#A78BFA"/>
+
+    <line x1="822" y1="266" x2="884" y2="266" stroke="#8B5CF6" stroke-width="3.2"/>
+    <circle cx="822" cy="266" r="4" fill="#A78BFA"/>
+    <g><rect x="850" y="260" width="12" height="12" rx="1.5" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.5"/><line x1="852.5" y1="262.5" x2="859.5" y2="269.5" stroke="#8B5CF6" stroke-width="1.3"/><line x1="859.5" y1="262.5" x2="852.5" y2="269.5" stroke="#8B5CF6" stroke-width="1.3"/><text x="856" y="257" text-anchor="middle" class="sld-micro-tag">52</text></g>
+
+    <rect x="746" y="114" width="138" height="384" rx="5" class="sld-hit"/>
+  </g>
+<line x1="884" y1="266" x2="974" y2="266" class="sld-solid-bus" stroke="#8B5CF6" stroke-width="3.4" stroke-opacity="0.45"/>
+<path d="M884,266 L974,266" class="sld-flow-line flow-fwd" data-flow="poi" stroke="#A78BFA" stroke-width="3.4" style="animation-duration:1.41s;opacity:0.68"/>
+<polygon points="934,261.5 943,266 934,270.5" fill="#A78BFA" data-dir-arrow="poi" data-cx="938" data-cy="266" transform="rotate(0 938 266)" style="opacity:0.92"/>
+<path d="M884,484 L1008,484 L1008,626 L1340,626 L1340,636" fill="none" stroke="#8B5CF6" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.65"/>
+<g class="sld-equip" data-equipment-id="REACT-NEUTRO" role="button" tabindex="0" aria-label="REACT-NEUTRO — Reactancia de Puesta a Tierra de Neutro (30 kV). Crea neutro artificial en el lado de 30 kV (triángulo) y limita corrientes de falta homopolares a tierra."><title>REACT-NEUTRO: Reactancia de Puesta a Tierra de Neutro [30 kV] — Crea neutro artificial en el lado de 30 kV (triángulo) y limita corrientes de falta homopolares a tierra.</title>
+    <line x1="918" y1="266" x2="918" y2="352" stroke="#8B5CF6" stroke-width="2"/>
+    <circle cx="918" cy="266" r="3.2" fill="#A78BFA"/>
+    <rect x="892" y="344" width="96" height="114" rx="4" class="sld-card-bg"/>
+    <rect x="892" y="344" width="96" height="114" rx="4" class="sld-focus-ring"/>
+    <circle cx="918" cy="376" r="14" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.6"/>
+    <path d="M918,366 L911,374 L918,378 M918,366 L925,374 L918,378 M918,378 L918,386" fill="none" stroke="#A78BFA" stroke-width="1.4"/>
+    <path d="M918,390 c5,0 5,6 0,6 c5,0 5,6 0,6 c5,0 5,6 0,6" fill="none" stroke="#8B5CF6" stroke-width="1.6"/>
+    <g class="iec-earth" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"><line x1="918" y1="408" x2="918" y2="415"/><line x1="910" y1="415" x2="926" y2="415"/><line x1="913" y1="419" x2="923" y2="419"/><line x1="916" y1="423" x2="920" y2="423"/></g>
+    <text x="940" y="366" class="sld-equip-id" font-size="9">REACT-</text>
+    <text x="940" y="378" class="sld-equip-id" font-size="9">NEUTRO</text>
+    <text x="940" y="394" class="sld-micro-tag" fill="#c4b5fd">P.a.t. 30 kV</text>
+    <text x="940" y="407" class="sld-micro-tag" fill="#94a3b8">Zig-Zag</text>
+    <rect x="892" y="344" width="96" height="114" rx="4" class="sld-hit"/>
+  </g>
+<g class="sld-equip" data-equipment-id="TR-30-220" role="button" tabindex="0" aria-label="TR-30-220 — Transformador de Potencia 150 MVA (30/220 kV) (30 / 220 kV). Elevador ONAN/ONAF grupo YNd11 con cambiador de tomas en carga (OLTC) para regulación de tensión y protección 87T."><title>TR-30-220: Transformador de Potencia 150 MVA (30/220 kV) [30 / 220 kV] — Elevador ONAN/ONAF grupo YNd11 con cambiador de tomas en carga (OLTC) para regulación de tensión y protección 87T.</title>
+    <rect x="954" y="168" width="166" height="162" rx="5" class="sld-card-bg"/>
+    <rect x="954" y="168" width="166" height="162" rx="5" class="sld-focus-ring"/>
+    <text x="1037" y="186" text-anchor="middle" class="sld-equip-id">TR-30-220</text>
+    <text x="1037" y="199" text-anchor="middle" class="sld-micro-tag" fill="#94a3b8">TRAFO PRINCIPAL · 150 MVA</text>
+
+    <line x1="954" y1="266" x2="985" y2="266" stroke="#8B5CF6" stroke-width="3"/>
+    <line x1="1089" y1="266" x2="1120" y2="266" stroke="#EF4444" stroke-width="3"/>
+
+    <circle cx="1014" cy="266" r="29" fill="#0f1722" fill-opacity="0.7" stroke="#8B5CF6" stroke-width="2.2"/>
+    <circle cx="1060" cy="266" r="29" fill="#0f1722" fill-opacity="0.55" stroke="#EF4444" stroke-width="2.2"/>
+
+    <polygon points="1008,257 999,274 1017,274" fill="none" stroke="#A78BFA" stroke-width="1.6"/>
+
+    <line x1="1066" y1="266" x2="1059" y2="257" stroke="#F87171" stroke-width="1.6"/>
+    <line x1="1066" y1="266" x2="1073" y2="257" stroke="#F87171" stroke-width="1.6"/>
+    <line x1="1066" y1="266" x2="1066" y2="278" stroke="#F87171" stroke-width="1.6"/>
+
+    <line x1="1060" y1="295" x2="1060" y2="305" stroke="#94a3b8" stroke-width="1.4"/>
+    <g class="iec-earth" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"><line x1="1060" y1="305" x2="1060" y2="312"/><line x1="1052" y1="312" x2="1068" y2="312"/><line x1="1055" y1="316" x2="1065" y2="316"/><line x1="1058" y1="320" x2="1062" y2="320"/></g>
+
+    <line x1="984" y1="296" x2="1040" y2="232" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/>
+    <polygon points="1043,229 1034,233 1039,239" fill="#FBBF24"/>
+    <text x="980" y="308" class="sld-micro-tag" fill="#FBBF24">OLTC</text>
+
+    <text x="1037" y="218" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#e2e8f0">ONAN/ONAF · YNd11 · 30/220 kV</text>
+    <rect x="954" y="168" width="166" height="162" rx="5" class="sld-hit"/>
+  </g>
+<line x1="1120" y1="266" x2="1130" y2="266" stroke="#EF4444" stroke-width="3.4"/>
+<g class="sld-equip" data-equipment-id="AIS-220KV" role="button" tabindex="0" aria-label="AIS-220KV — Parque Intemperie AIS 220 kV (220 kV). Interruptor tripolar (52), seccionadores con p.a.t. (89), transformadores de tensión e intensidad (TT/TI) y autoválvulas."><title>AIS-220KV: Parque Intemperie AIS 220 kV [220 kV] — Interruptor tripolar (52), seccionadores con p.a.t. (89), transformadores de tensión e intensidad (TT/TI) y autoválvulas.</title>
+    <rect x="1130" y="138" width="222" height="238" rx="5" class="sld-card-bg"/>
+    <rect x="1130" y="138" width="222" height="238" rx="5" class="sld-focus-ring"/>
+    <text x="1241" y="156" text-anchor="middle" class="sld-equip-id">AIS-220KV</text>
+    <text x="1241" y="169" text-anchor="middle" class="sld-micro-tag" fill="#FCA5A5">PARQUE INTEMPERIE AIS 220 kV</text>
+
+    <line x1="1130" y1="266" x2="1194" y2="266" stroke="#EF4444" stroke-width="3"/>
+    <line x1="1220" y1="266" x2="1352" y2="266" stroke="#EF4444" stroke-width="3"/>
+
+    <circle cx="1148" cy="266" r="7" fill="none" stroke="#FCA5A5" stroke-width="1.6"/>
+    <text x="1148" y="254" text-anchor="middle" class="sld-micro-tag" fill="#FCA5A5">TI</text>
+
+    <line x1="1166" y1="266" x2="1182" y2="257" stroke="#FCA5A5" stroke-width="1.8"/>
+    <circle cx="1166" cy="266" r="2.2" fill="#EF4444"/>
+    <circle cx="1184" cy="266" r="2.2" fill="#EF4444"/>
+    <text x="1175" y="250" text-anchor="middle" class="sld-micro-tag">89</text>
+
+    <g class="" data-live-cb52="1">
+      <rect x="1194" y="253" width="26" height="26" rx="2" fill="#0f1722" stroke="#EF4444" stroke-width="1.8"/>
+      <g class="sld-cb52-closed">
+        <line x1="1197" y1="266" x2="1217" y2="266" stroke="#FCA5A5" stroke-width="2.2"/>
+        <line x1="1201" y1="259" x2="1213" y2="273" stroke="#EF4444" stroke-width="1.6"/>
+        <line x1="1213" y1="259" x2="1201" y2="273" stroke="#EF4444" stroke-width="1.6"/>
+      </g>
+      <g class="sld-cb52-open">
+        <line x1="1197" y1="266" x2="1215" y2="257" stroke="#FBBF24" stroke-width="2.2"/>
+        <circle cx="1217" cy="266" r="2" fill="#FBBF24"/>
+      </g>
+    </g>
+    <text x="1207" y="247" text-anchor="middle" class="sld-micro-tag" fill="#FCA5A5">52</text>
+    <text x="1207" y="291" text-anchor="middle" font-size="7.5" font-weight="600" fill="#FCA5A5" data-live="ais-cb-tag">CERRADO</text>
+
+    <line x1="1234" y1="266" x2="1250" y2="257" stroke="#FCA5A5" stroke-width="1.8"/>
+    <circle cx="1234" cy="266" r="2.2" fill="#EF4444"/>
+    <circle cx="1252" cy="266" r="2.2" fill="#EF4444"/>
+    <line x1="1244" y1="274" x2="1244" y2="292" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2 2"/>
+    <line x1="1244" y1="274" x2="1252" y2="266" stroke="#94a3b8" stroke-width="1.3"/>
+    <g class="iec-earth" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"><line x1="1244" y1="292" x2="1244" y2="299"/><line x1="1236" y1="299" x2="1252" y2="299"/><line x1="1239" y1="303" x2="1249" y2="303"/><line x1="1242" y1="307" x2="1246" y2="307"/></g>
+    <text x="1244" y="250" text-anchor="middle" class="sld-micro-tag">89 p.a.t.</text>
+
+    <line x1="1282" y1="206" x2="1282" y2="322" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>
+    <text x="1294" y="218" class="sld-micro-tag" fill="#FCA5A5">220 kV</text>
+
+    <line x1="1282" y1="206" x2="1282" y2="196" stroke="#EF4444" stroke-width="1.6"/>
+    <g fill="none" stroke-width="1.6"><circle cx="1278" cy="186" r="6" stroke="#EF4444" fill="#0f1722" fill-opacity="0.65"/><circle cx="1286" cy="186" r="6" stroke="#94a3b8" fill="#0f1722" fill-opacity="0.45"/></g>
+    <text x="1302" y="190" class="sld-micro-tag" fill="#FCA5A5">TT</text>
+
+    <line x1="1322" y1="266" x2="1322" y2="294" stroke="#EF4444" stroke-width="1.6"/>
+    <circle cx="1322" cy="266" r="3" fill="#F87171"/>
+    <rect x="1315" y="294" width="14" height="24" rx="1.5" fill="#0f1722" stroke="#FCA5A5" stroke-width="1.5"/>
+    <path d="M1322,297 L1322,304 M1318,308 L1326,308 M1322,308 L1322,315" stroke="#FCA5A5" stroke-width="1.4"/>
+    <g class="iec-earth" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"><line x1="1322" y1="318" x2="1322" y2="325"/><line x1="1314" y1="325" x2="1330" y2="325"/><line x1="1317" y1="329" x2="1327" y2="329"/><line x1="1320" y1="333" x2="1324" y2="333"/></g>
+    <text x="1322" y="346" text-anchor="middle" font-size="7.5" fill="#94a3b8">Autoválv.</text>
+
+    <text x="1241" y="366" text-anchor="middle" class="sld-micro-tag" fill="#94a3b8">52 · 89 p.a.t. · TI/TT · Autoválvulas</text>
+    <rect x="1130" y="138" width="222" height="238" rx="5" class="sld-hit"/>
+  </g>
+<g class="sld-equip" data-equipment-id="FISCAL-METER" role="button" tabindex="0" aria-label="FISCAL-METER — Contador Fiscal de Frontera (220 kV). Equipo de medida clase 0,2S homologado para liquidación de energía activa/reactiva en la frontera de transporte."><title>FISCAL-METER: Contador Fiscal de Frontera [220 kV] — Equipo de medida clase 0,2S homologado para liquidación de energía activa/reactiva en la frontera de transporte.</title>
+    <rect x="1360" y="192" width="76" height="128" rx="4" class="sld-card-bg"/>
+    <rect x="1360" y="192" width="76" height="128" rx="4" class="sld-focus-ring"/>
+    <line x1="1352" y1="266" x2="1440" y2="266" class="sld-solid-bus" stroke="#EF4444" stroke-width="3.2" stroke-opacity="0.4"/>
+    <path d="M1352,266 L1440,266" class="sld-flow-line flow-fwd" data-flow="poi" stroke="#F87171" stroke-width="3.2" style="animation-duration:1.41s;opacity:0.68"/>
+    <circle cx="1398" cy="266" r="5" fill="none" stroke="#FCA5A5" stroke-width="1.4"/>
+    <line x1="1398" y1="261" x2="1398" y2="242" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <rect x="1372" y="210" width="52" height="32" rx="3" fill="#0f1722" stroke="#38BDF8" stroke-width="1.4"/>
+    <text x="1398" y="224" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#7dd3fc">kWh/kVArh</text>
+    <text x="1398" y="236" text-anchor="middle" font-size="7.5" fill="#cbd5e1" class="sld-mono">0.2S</text>
+    <text x="1398" y="289" text-anchor="middle" class="sld-equip-id" font-size="8.5">FISCAL-</text>
+    <text x="1398" y="300" text-anchor="middle" class="sld-equip-id" font-size="8.5">METER</text>
+    <text x="1398" y="312" text-anchor="middle" font-size="7.5" fill="#94a3b8">Frontera Cl. 0,2S</text>
+    <rect x="1360" y="192" width="76" height="128" rx="4" class="sld-hit"/>
+  </g>
+<g class="sld-equip" data-equipment-id="OHL-220KV" role="button" tabindex="0" aria-label="OHL-220KV — Línea Aérea de Evacuación 220 kV (220 kV). Línea aérea corta simple circuito desde la subestación elevadora de planta hasta la posición en red de transporte."><title>OHL-220KV: Línea Aérea de Evacuación 220 kV [220 kV] — Línea aérea corta simple circuito desde la subestación elevadora de planta hasta la posición en red de transporte.</title>
+    <rect x="1440" y="214" width="64" height="96" rx="4" class="sld-card-bg"/>
+    <rect x="1440" y="214" width="64" height="96" rx="4" class="sld-focus-ring"/>
+    <path d="M1472,222 L1462,252 M1472,222 L1482,252 M1459,234 L1485,234 M1463,242 L1481,242" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+    <line x1="1436" y1="266" x2="1510" y2="266" class="sld-solid-bus" stroke="#EF4444" stroke-width="3.2" stroke-opacity="0.4"/>
+    <path d="M1436,266 L1510,266" class="sld-flow-line flow-fwd" data-flow="poi" stroke="#F87171" stroke-width="3.2" style="animation-duration:1.41s;opacity:0.68"/>
+    <polygon points="1448,261.5 1457,266 1448,270.5" fill="#F87171" data-dir-arrow="poi" data-cx="1452" data-cy="266" transform="rotate(0 1452 266)" style="opacity:0.92"/>
+    <line x1="1464" y1="260" x2="1470" y2="272" stroke="#FCA5A5" stroke-width="1.2"/>
+    <line x1="1470" y1="260" x2="1476" y2="272" stroke="#FCA5A5" stroke-width="1.2"/>
+    <line x1="1476" y1="260" x2="1482" y2="272" stroke="#FCA5A5" stroke-width="1.2"/>
+    <text x="1472" y="289" text-anchor="middle" class="sld-equip-id" font-size="8.5">OHL-220KV</text>
+    <text x="1472" y="301" text-anchor="middle" font-size="7.5" fill="#FCA5A5">LÍNEA 220 kV</text>
+    <rect x="1440" y="214" width="64" height="96" rx="4" class="sld-hit"/>
+  </g>
+<g class="sld-equip" data-equipment-id="POI-REE" role="button" tabindex="0" aria-label="POI-REE — Punto de Conexión (POI) Red de Transporte REE (120 MW) (220 kV). Frontera con acceso compartido de 120 MW (RD 1183/2020 art. 27): P_FV + P_BESS ≤ 120 MW en régimen permanente."><title>POI-REE: Punto de Conexión (POI) Red de Transporte REE (120 MW) [220 kV] — Frontera con acceso compartido de 120 MW (RD 1183/2020 art. 27): P_FV + P_BESS ≤ 120 MW en régimen permanente.</title>
+    <rect x="1508" y="138" width="66" height="238" rx="5" class="sld-card-bg"/>
+    <rect x="1508" y="138" width="66" height="238" rx="5" class="sld-focus-ring"/>
+    <line x1="1516" y1="150" x2="1516" y2="366" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="1539" y1="196" x2="1539" y2="326" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="1508" y1="266" x2="1539" y2="266" stroke="#EF4444" stroke-width="3.2"/>
+    <path d="M1547,256 l9,10 l-9,10 M1554,256 l9,10 l-9,10" fill="none" stroke="#F87171" stroke-width="2" stroke-linecap="round"/>
+    <text x="1541" y="158" text-anchor="middle" class="sld-equip-id" font-size="9">POI-REE</text>
+    <text x="1541" y="172" text-anchor="middle" font-size="7.5" fill="#FCA5A5">220 kV</text>
+    <text x="1541" y="185" text-anchor="middle" font-size="6.8" fill="#e2e8f0" class="sld-mono">Lím. 120 MW</text>
+    <text x="1541" y="344" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#FCA5A5" data-live="poi-live-p">+50,4 MW</text>
+    <text x="1541" y="357" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#94a3b8" data-live="poi-live-vf">1,005 pu</text>
+    <text x="1541" y="369" text-anchor="middle" class="sld-micro-tag sld-mono" fill="#94a3b8" data-live="poi-live-f">50,00 Hz</text>
+    <rect x="1508" y="138" width="66" height="238" rx="5" class="sld-hit"/>
+  </g>
+<path d="M1398,320 L1398,494 L1172,494 L1172,534" class="sld-sig-line" marker-end="url(#arr-sig)"/>
+<path d="M1241,376 L1241,472 L1440,472 L1440,534" class="sld-sig-line" marker-end="url(#arr-sig)"/>
+<g class="sld-equip" data-equipment-id="EMS-SCADA" role="button" tabindex="0" aria-label="EMS-SCADA — EMS / SCADA y Enlace CECRE (Control (h–s)). Programa arbitraje, servicios aFRR/mFRR y reserva de capacidad; supervisa telemetría y consignas de operador (CECRE)."><title>EMS-SCADA: EMS / SCADA y Enlace CECRE [Control (h–s)] — Programa arbitraje, servicios aFRR/mFRR y reserva de capacidad; supervisa telemetría y consignas de operador (CECRE).</title>
+    <rect x="754" y="534" width="248" height="88" rx="4" class="sld-card-bg"/>
+    <rect x="754" y="534" width="248" height="88" rx="4" class="sld-focus-ring"/>
+    <rect x="766" y="546" width="22" height="18" rx="2" fill="#0f1722" stroke="#8B5CF6" stroke-width="1.4"/>
+    <line x1="771" y1="552" x2="783" y2="552" stroke="#A78BFA" stroke-width="1.3"/>
+    <line x1="771" y1="557" x2="779" y2="557" stroke="#38BDF8" stroke-width="1.3"/>
+    <text x="796" y="556" class="sld-equip-id">EMS-SCADA</text>
+    <text x="796" y="569" class="sld-micro-tag" fill="#c4b5fd">EMS / SCADA · CECRE (h–s)</text>
+    <text x="766" y="589" class="sld-live-val sld-mono" data-live="ems-live">Arbitraje diario</text>
+    <text x="766" y="607" class="sld-equip-sub sld-mono" data-live="ems-price">48,0 EUR/MWh · CECRE Link</text>
+    <rect x="754" y="534" width="248" height="88" rx="4" class="sld-hit"/>
+  </g>
+<g class="sld-equip is-mode-highlight" data-equipment-id="PPC-POI" role="button" tabindex="0" aria-label="PPC-POI — PPC — Power Plant Controller en el POI (Control (100 ms)). Controlador maestro en el POI: coordina FV + BESS para no superar 120 MW, regula P, Q, V (P.O. 7.4), f y rampas."><title>PPC-POI: PPC — Power Plant Controller en el POI [Control (100 ms)] — Controlador maestro en el POI: coordina FV + BESS para no superar 120 MW, regula P, Q, V (P.O. 7.4), f y rampas.</title>
+    <rect x="1016" y="534" width="278" height="88" rx="4" class="sld-card-bg"/>
+    <rect x="1016" y="534" width="278" height="88" rx="4" class="sld-focus-ring"/>
+    <rect x="1028" y="546" width="22" height="18" rx="2" fill="#0f1722" stroke="#0EA5E9" stroke-width="1.4"/>
+    <path d="M1032,558 l4,-6 l4,4 l6,-7" fill="none" stroke="#38BDF8" stroke-width="1.4"/>
+    <text x="1058" y="556" class="sld-equip-id">PPC-POI</text>
+    <text x="1058" y="569" class="sld-micro-tag" fill="#7dd3fc">PPC-POI (100 ms) · P.O. 7.4</text>
+    <text x="1028" y="589" class="sld-live-val sld-mono" data-live="ppc-live">Lím. 120 MW · PCS: GFM</text>
+    <text x="1028" y="607" class="sld-equip-sub sld-mono" data-live="ppc-sub">x_Eff 0,25 pu · H 6,0 s · Q 0,0 Mvar</text>
+    <rect x="1016" y="534" width="278" height="88" rx="4" class="sld-hit"/>
+  </g>
+<g class="sld-equip" data-equipment-id="PROT-RELAYS" role="button" tabindex="0" aria-label="PROT-RELAYS — Sistema de Protecciones (ANSI 50/51, 27/59, 81, 81R, 87T, 21, 25) (Protección ANSI). Relés digitales de sobreintensidad (50/51), tensión (27/59), frecuencia/RoCoF (81O/U, 81R), diferencial (87T), distancia (21) y sincronismo (25)."><title>PROT-RELAYS: Sistema de Protecciones (ANSI 50/51, 27/59, 81, 81R, 87T, 21, 25) [Protección ANSI] — Relés digitales de sobreintensidad (50/51), tensión (27/59), frecuencia/RoCoF (81O/U, 81R), diferencial (87T), distancia (21) y sincronismo (25).</title>
+    <rect x="1308" y="534" width="266" height="88" rx="4" class="sld-card-bg"/>
+    <rect x="1308" y="534" width="266" height="88" rx="4" class="sld-focus-ring"/>
+    <rect x="1320" y="546" width="22" height="18" rx="2" fill="#0f1722" stroke="#EF4444" stroke-width="1.4"/>
+    <text x="1331" y="558" text-anchor="middle" font-size="8" fill="#FCA5A5" class="sld-mono">ANSI</text>
+    <text x="1350" y="556" class="sld-equip-id">PROT-RELAYS</text>
+    <text x="1350" y="569" class="sld-micro-tag" fill="#FCA5A5">PROTECCIONES ANSI</text>
+    <text x="1320" y="589" class="sld-live-val sld-mono">50/51 · 27/59 · 81 O/U · 81R</text>
+    <text x="1320" y="607" class="sld-equip-sub sld-mono">87T (Trafo) · 21 (Dist.) · 25 (Sync)</text>
+    <rect x="1308" y="534" width="266" height="88" rx="4" class="sld-hit"/>
+  </g>
+<line x1="1002" y1="578" x2="1016" y2="578" class="sld-sig-line"/>
+<line x1="1155" y1="622" x2="1155" y2="629" class="sld-sig-line"/>
+<path d="M1155,629 L886,629 L886,636" class="sld-sig-line"/>
+<path d="M754,680 L734,680" class="sld-sig-line"/>
+<g class="sld-equip" data-equipment-id="BMS-SYS" role="button" tabindex="0" aria-label="BMS-SYS — BMS Jerárquico (BMU → BCU → Contenedor) (Control (ms–s)). Supervisión en 3 niveles: módulo (BMU), rack (BCU) y contenedor; calcula SoC/SoH, equilibrado e isola racks ante anomalías."><title>BMS-SYS: BMS Jerárquico (BMU → BCU → Contenedor) [Control (ms–s)] — Supervisión en 3 niveles: módulo (BMU), rack (BCU) y contenedor; calcula SoC/SoH, equilibrado e isola racks ante anomalías.</title>
+    <rect x="754" y="636" width="264" height="88" rx="4" class="sld-card-bg"/>
+    <rect x="754" y="636" width="264" height="88" rx="4" class="sld-focus-ring"/>
+    <rect x="766" y="648" width="22" height="18" rx="2" fill="#0f1722" stroke="#0EA5E9" stroke-width="1.4"/>
+    <text x="777" y="660" text-anchor="middle" font-size="7.5" fill="#7dd3fc" class="sld-mono">BMS</text>
+    <text x="796" y="658" class="sld-equip-id">BMS-SYS</text>
+    <text x="796" y="671" class="sld-micro-tag" fill="#7dd3fc">BMS JERÁRQUICO</text>
+    <text x="766" y="691" class="sld-live-val sld-mono" data-live="bms-live">SoC 32,0% · T_max 27,0 °C</text>
+    <text x="766" y="709" class="sld-equip-sub">BMU → BCU → Rack → Sistema</text>
+    <rect x="754" y="636" width="264" height="88" rx="4" class="sld-hit"/>
+  </g>
+<g class="sld-equip" data-equipment-id="BESS-SAFETY" role="button" tabindex="0" aria-label="BESS-SAFETY — Sistema Integral de Seguridad BESS (Seguridad BESS). Detección precoz H₂/CO, paneles de alivio de deflagración, extinción, chiller líquido, distancia entre bloques y cortafuegos."><title>BESS-SAFETY: Sistema Integral de Seguridad BESS [Seguridad BESS] — Detección precoz H₂/CO, paneles de alivio de deflagración, extinción, chiller líquido, distancia entre bloques y cortafuegos.</title>
+    <rect x="1032" y="636" width="264" height="88" rx="4" class="sld-card-bg"/>
+    <rect x="1032" y="636" width="264" height="88" rx="4" class="sld-focus-ring"/>
+    <polygon points="1055,647 1044,665 1066,665" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="1055" y="662" text-anchor="middle" font-size="9" font-weight="700" fill="#e2e8f0">!</text>
+    <text x="1074" y="658" class="sld-equip-id">BESS-SAFETY</text>
+    <text x="1074" y="671" class="sld-micro-tag" fill="#94a3b8">SEGURIDAD BESS</text>
+    <text x="1044" y="691" class="sld-live-val sld-mono" fill="#e2e8f0" data-live="safety-live">Operativo · ΔT &lt; 3 °C</text>
+    <text x="1044" y="709" class="sld-equip-sub">H₂/CO · Alivio · Extinción · Chiller</text>
+    <rect x="1032" y="636" width="264" height="88" rx="4" class="sld-hit"/>
+  </g>
+<g class="sld-equip" data-equipment-id="OM-BUILDING" role="button" tabindex="0" aria-label="OM-BUILDING — Edificio de Operación y Mantenimiento (O&amp;M) (Servicios Aux.). Aloja sala SCADA/EMS, repuestos, cuadros de servicios auxiliares y centro de control local de planta."><title>OM-BUILDING: Edificio de Operación y Mantenimiento (O&amp;M) [Servicios Aux.] — Aloja sala SCADA/EMS, repuestos, cuadros de servicios auxiliares y centro de control local de planta.</title>
+    <rect x="1310" y="636" width="264" height="88" rx="4" class="sld-card-bg"/>
+    <rect x="1310" y="636" width="264" height="88" rx="4" class="sld-focus-ring"/>
+    <path d="M1322,665 v-12 l11,-6 l11,6 v12 z" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="1352" y="658" class="sld-equip-id">OM-BUILDING</text>
+    <text x="1352" y="671" class="sld-micro-tag" fill="#94a3b8">EDIFICIO O&amp;M</text>
+    <text x="1322" y="691" class="sld-live-val sld-mono" data-live="om-live">Operativo</text>
+    <text x="1322" y="709" class="sld-equip-sub">SCADA · Serv. Aux. 30/0,4 kV</text>
+    <rect x="1310" y="636" width="264" height="88" rx="4" class="sld-hit"/>
+  </g>
+<rect x="754" y="738" width="820" height="152" rx="5" fill="#0b131d" stroke="#223244" stroke-width="1.2"/>
+<text x="768" y="756" class="sld-zone-title">TELEMETRÍA EN VIVO Y ESTADO TOPOLÓGICO</text>
+<rect x="766" y="766" width="152" height="114" rx="4" fill="#101a27" stroke="#1e2d3d" stroke-width="1"/>
+<text x="774" y="782" font-size="8.5" font-weight="600" fill="#F59E0B">GENERACIÓN FV</text>
+<rect x="926" y="766" width="156" height="114" rx="4" fill="#101a27" stroke="#1e2d3d" stroke-width="1"/>
+<text x="934" y="782" font-size="8.5" font-weight="600" fill="#38BDF8">ALMACENAMIENTO BESS</text>
+<rect x="1090" y="766" width="160" height="114" rx="4" fill="#101a27" stroke="#1e2d3d" stroke-width="1"/>
+<text x="1098" y="782" font-size="8.5" font-weight="600" fill="#F87171">FRONTERA POI 220 kV</text>
+<rect x="1258" y="766" width="150" height="114" rx="4" fill="#101a27" stroke="#1e2d3d" stroke-width="1"/>
+<text x="1266" y="782" font-size="8.5" font-weight="600" fill="#38BDF8">TOPOLOGÍA Y MODO</text>
+<rect x="1416" y="766" width="146" height="114" rx="4" fill="#101a27" stroke="#1e2d3d" stroke-width="1"/>
+<text x="1424" y="782" font-size="8.5" font-weight="600" fill="#A78BFA">PARÁMETROS RED / ET-GFM</text>
+<text x="774" y="803" class="sld-live-val sld-mono" data-live="tel-pv-p">P_FV: 68,4 MW</text>
+<text x="774" y="822" class="sld-equip-sub sld-mono" data-live="tel-pv-irrad">Irrad. POA: 520 W/m²</text>
+<text x="774" y="841" class="sld-equip-sub sld-mono" data-live="tel-pv-clip">Recorte: 0,0 MW</text>
+<text x="774" y="860" class="sld-equip-sub sld-mono" fill="#FBBF24" data-live="tel-pv-recov">Recup. DC: 0,0 MW</text>
+<text x="934" y="803" class="sld-live-val sld-mono" data-live="tel-bess-p">P_BESS: -18,0 MW</text>
+<text x="934" y="822" class="sld-equip-sub sld-mono" data-live="tel-bess-q">Q_BESS: 0,0 Mvar</text>
+<text x="934" y="841" class="sld-equip-sub sld-mono" data-live="tel-bess-soc">SoC medio: 32,0 %</text>
+<text x="934" y="860" class="sld-equip-sub sld-mono" fill="#7dd3fc" data-live="tel-bess-status">Carga</text>
+<text x="1098" y="803" class="sld-live-val sld-mono" data-live="tel-poi-p">P_POI: +50,4 / 120 MW</text>
+<text x="1098" y="822" class="sld-equip-sub sld-mono" data-live="tel-poi-q">Q_POI: 0,0 Mvar</text>
+<text x="1098" y="841" class="sld-equip-sub sld-mono" data-live="tel-poi-vf">V: 1,005 pu · f: 50,00 Hz</text>
+<text x="1098" y="860" class="sld-equip-sub sld-mono" data-live="tel-poi-rocof">RoCoF: 0,00 Hz/s</text>
+<text x="1266" y="803" class="sld-live-val sld-mono" data-live="tel-topo-coupling">Acoplamiento: AC</text>
+<text x="1266" y="822" class="sld-equip-sub sld-mono" data-live="tel-topo-inv">Inversor PCS: GFM</text>
+<text x="1266" y="841" class="sld-equip-sub sld-mono" data-live="tel-topo-mode">Modo activo: M1</text>
+<text x="1266" y="860" class="sld-equip-sub sld-mono" fill="#FBBF24" data-live="tel-topo-dcstate">AC 30 kV</text>
+<text x="1424" y="803" class="sld-live-val sld-mono" data-live="tel-param-xeff">x_Eff: 0,25 pu</text>
+<text x="1424" y="822" class="sld-equip-sub sld-mono" data-live="tel-param-hbess">H_GFM: 6,0 s</text>
+<text x="1424" y="841" class="sld-equip-sub sld-mono" data-live="tel-param-scr">SCR POI: 4,5</text>
+<text x="1424" y="860" class="sld-equip-sub sld-mono">I_f ≥ 1,2 pu</text>
+<rect x="16" y="908" width="1568" height="60" rx="6" fill="#0f1824" stroke="#223244" stroke-width="1.2"/>
+<text x="28" y="930" class="sld-zone-title">CÓDIGO DE TENSIÓN:</text>
+<rect x="158" y="921" width="14" height="10" rx="2" fill="#D97706"/>
+<text x="178" y="930" class="sld-micro-tag">1500 Vdc</text>
+<rect x="256" y="921" width="14" height="10" rx="2" fill="#0EA5E9"/>
+<text x="276" y="930" class="sld-micro-tag">BT 690–800 Vac</text>
+<rect x="382" y="921" width="14" height="10" rx="2" fill="#8B5CF6"/>
+<text x="402" y="930" class="sld-micro-tag">30 kV MT</text>
+<rect x="478" y="921" width="14" height="10" rx="2" fill="#EF4444"/>
+<text x="498" y="930" class="sld-micro-tag">220 kV AT</text>
+<rect x="578" y="921" width="14" height="10" rx="2" fill="#F43F5E"/>
+<text x="598" y="930" class="sld-micro-tag">Alarma M12</text>
+<line x1="686" y1="926" x2="710" y2="926" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="716" y="930" class="sld-micro-tag">Señal / Control</text>
+<text x="28" y="953" class="sld-subtitle">IEC 60617:  Gen. FV  |  =/~ Inv./PCS  |  =/= DC/DC  |  Batería  |  Trafo YNd11+OLTC  |  52 Int.  |  89 Secc.+p.a.t.  |  TI/TT  |  Autoválvula</text>
+<text x="1570" y="930" text-anchor="end" class="sld-micro-tag" fill="#94a3b8">Planta ficticia con fines divulgativos</text>
+<text x="1570" y="953" text-anchor="end" class="sld-subtitle sld-mono">IDs: 72/72 · IEC 60617 · specs.json</text>
+</svg>

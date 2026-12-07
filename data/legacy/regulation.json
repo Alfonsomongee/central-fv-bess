@@ -1,0 +1,66 @@
+{
+  "rd_1183_2020": {
+    "value": "BOE-A-2020-17287",
+    "unit": "norma",
+    "source": "RD 1183/2020, art. 27 (acceso, conexión e hibridación)",
+    "sourceUrl": "https://www.boe.es/eli/es/rd/2020/12/29/1183",
+    "verified": true,
+    "note": "Permite hibridar almacenamiento bajo el mismo permiso de acceso sin superar P_acceso."
+  },
+  "ted_749_2020": {
+    "value": "BOE-A-2020-8965",
+    "unit": "norma",
+    "source": "Orden TED/749/2020 (modificada por Orden TED/82/2026)",
+    "sourceUrl": "https://www.boe.es/eli/es/o/2020/07/16/ted749",
+    "verified": true,
+    "note": "Requisitos técnicos de conexión (RfG UE 2016/631) ampliados al almacenamiento en feb-2026."
+  },
+  "rd_997_2025": {
+    "value": "BOE-A-2025-22434",
+    "unit": "norma",
+    "source": "RD 997/2025, de 5 de noviembre",
+    "sourceUrl": "https://www.boe.es/eli/es/rd/2025/11/05/997",
+    "verified": true,
+    "note": "Refuerzo del sistema eléctrico y definición de potencia instalada en almacenamiento/hibridación."
+  },
+  "rd_88_2026": {
+    "value": "BOE-A-2026-3212",
+    "unit": "norma",
+    "source": "RD 88/2026, de 11 de febrero (agregador independiente)",
+    "sourceUrl": "https://www.boe.es/eli/es/rd/2026/02/11/88",
+    "verified": true,
+    "note": "Reglamento de suministro, comercialización y agregación; habilita agregadores en balance."
+  },
+  "rdl_7_2026": {
+    "value": "BOE-A-2026-6544",
+    "unit": "norma",
+    "source": "RD-ley 7/2026, de 20 de marzo",
+    "sourceUrl": "https://www.boe.es/eli/es/rdl/2026/03/20/7",
+    "verified": true,
+    "note": "Utilidad pública (art. 54 LSE) para bombeo hidráulico (≥25 % acuerdos), acceso flexible de demanda."
+  },
+  "po_7_4": {
+    "value": "P.O. 7.4 (CNMC 30-06-2026)",
+    "unit": "norma",
+    "source": "Resolución CNMC 30-06-2026 — Control de tensión",
+    "sourceUrl": "https://www.boe.es/",
+    "verified": true,
+    "note": "Transición a control dinámico de tensión con seguimiento en tiempo real de consignas Q/V."
+  },
+  "ted_966_2026": {
+    "value": "BOE-A-2026-19329",
+    "unit": "norma",
+    "source": "Orden TED/966/2026, de 15 de septiembre (BOE 17-09-2026)",
+    "sourceUrl": "https://www.boe.es/eli/es/o/2026/09/15/ted966",
+    "verified": true,
+    "note": "Crea el mercado de capacidad (subastas pay-as-bid). Primera convocatoria pendiente a dic-2026."
+  },
+  "rd_1064_2026": {
+    "value": "BOE-A-2026-24926",
+    "unit": "norma",
+    "source": "RD 1064/2026, de 26 de noviembre (BOE 27-11-2026, vigor 01-01-2027)",
+    "sourceUrl": "https://www.boe.es/eli/es/rd/2026/11/26/1064",
+    "verified": true,
+    "note": "Requisitos mínimos diseño/seguridad (audiencia MITECO feb-2026); marco propio almacenamiento y GFM voluntario."
+  }
+}

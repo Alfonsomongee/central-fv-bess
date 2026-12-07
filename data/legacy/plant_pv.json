@@ -1,0 +1,74 @@
+{
+  "latitude_deg": {
+    "value": 38.9,
+    "unit": "° N",
+    "source": "Diseño ficticio de referencia en Extremadura",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: latitud típica cuenca del Guadiana para geometría solar."
+  },
+  "dc_power_mwp": {
+    "value": 162,
+    "unit": "MWp",
+    "source": "Especificación de planta ficticia (§2 PROMPT)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: 162 MWp DC para obtener ratio DC/AC = 1,35 frente a 120 MWn."
+  },
+  "ac_power_mw": {
+    "value": 120,
+    "unit": "MWn",
+    "source": "Especificación de planta ficticia (§2 PROMPT)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: potencia nominal AC en inversores / capacidad de acceso POI."
+  },
+  "dc_ac_ratio": {
+    "value": 1.35,
+    "unit": "ratio",
+    "source": "Cálculo 162 MWp / 120 MWn (§2 PROMPT)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: ratio habitual en plantas FV modernas que genera recorte (clipping) a mediodía."
+  },
+  "tracker_max_tilt_deg": {
+    "value": 60,
+    "unit": "°",
+    "source": "Estándar seguidores 1 eje horizontal N-S 2P",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Rango típico ±60° con algoritmo de backtracking y posición de defensa por viento."
+  },
+  "string_voltage_vdc": {
+    "value": 1500,
+    "unit": "Vdc",
+    "source": "Estándar IEC fotovoltaica utility-scale",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Tensión máxima de sistema en strings 2P bifaciales."
+  },
+  "mvps_count": {
+    "value": 24,
+    "unit": "estaciones",
+    "source": "Diseño de planta (24 × 5 MVA = 120 MVA)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: 24 estaciones de potencia FV (2 inversores centrales + trafo 0,8/30 kV + celdas)."
+  },
+  "mvps_rating_mva": {
+    "value": 5,
+    "unit": "MVA",
+    "source": "Clase equipo 2025–2026 (2 × 2,5 MVA por MVPS)",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Potencia aparente típica de estación MVPS con inversores centrales de 1500 Vdc."
+  },
+  "pv_lv_voltage_vac": {
+    "value": 800,
+    "unit": "Vac",
+    "source": "Estándar inversores centrales 1500 Vdc",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Salida típica en baja tensión (690–800 Vac) previa a transformador 0,8/30 kV."
+  }
+}
