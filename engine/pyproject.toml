@@ -4,19 +4,25 @@ version = "0.0.0"
 description = "Simulation engine for the fictional Vega del Guadiana PV + BESS hybrid plant"
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "pint>=0.26.2",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+]
 
 [project.scripts]
 vega = "vega.cli:main"
 
 [dependency-groups]
 dev = [
+  "datamodel-code-generator>=0.109.0",
   "hypothesis",
   # mypy >= 1.19 depends on librt (compiled), which Windows Smart App Control blocks on the
   # author's machine. 1.18 is installed from source as pure Python (see [tool.uv] below).
   "mypy>=1.18,<1.19",
   "pytest",
   "ruff",
+  "types-pyyaml>=6.0.12.20261206",
 ]
 
 [tool.uv]
@@ -37,6 +43,10 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+# Generated from packages/schema: descriptions are copied verbatim.
+"vega/registry/generated.py" = ["E501"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
@@ -45,3 +55,23 @@ files = ["vega"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.datamodel-codegen]
+# `pnpm schema:gen` (root) runs this; the output is committed and checked for freshness in CI.
+input = "../packages/schema/registry.schema.json"
+input-file-type = "jsonschema"
+output = "vega/registry/generated.py"
+output-model-type = "pydantic_v2.BaseModel"
+target-python-version = "3.12"
+use-annotated = true
+field-constraints = true
+use-standard-collections = true
+use-union-operator = true
+use-schema-description = true
+use-field-description = true
+disable-timestamp = true
+use-double-quotes = true
+collapse-root-models = true
+formatters = ["ruff-check", "ruff-format"]
+custom-file-header = """# Generated from packages/schema/registry.schema.json by datamodel-code-generator.
+# Do not edit: run pnpm schema:gen."""

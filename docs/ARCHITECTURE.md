@@ -75,11 +75,20 @@ bess.container_power_mw:
   source_url: null
   section: null
   rationale: "AC-block de 20 ft de la clase 6,0–6,25 MWh a 4 h (ADR 0001)"
+  typical_range: null     # [min, max] de la clase de producto, si se conoce
+  decided_in: ADR-0001    # decidido en una ADR no significa verificado
   verified: false
   verified_on: null
   verified_by: null
   legacy_key: container_power_mw
 ```
+Estructura: `packages/schema/registry.schema.json` (de él salen los tipos TS y los modelos
+pydantic con `pnpm schema:gen`). `vega registry check` añade lo que el JSON Schema no expresa: la
+unidad debe coincidir con el sufijo de la clave (`engine/vega/registry/units.py`), `verified: true`
+exige `source_url`, `verified_on` y `verified_by` (y `section` si es normativo), un valor
+`illustrative` no puede estar verificado, `normative` y `market` exigen `source_url`, `design` exige
+`decided_in` o `source_url`, `decided_in` debe existir en `docs/adr/`, y no hay claves duplicadas.
+Imprime el `registry_hash` que cada run guarda.
 
 ### 4.2 Activos y topología (git)
 - `data/assets/equipment.yaml`: `id` (legacy), `rds` (IEC 81346), `category`, `parent`,

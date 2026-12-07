@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/registry.schema.json",
+  "title": "RegistryFile",
+  "description": "One file of data/registry/: a mapping from parameter key to parameter. Keys are dotted, lower snake case, and end with a unit suffix (e.g. bess.container_power_mw).",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/Parameter"
+  },
+  "$defs": {
+    "Kind": {
+      "title": "Kind",
+      "description": "normative: set by a regulation. market: observed in real projects or products. design: a decision of this project. illustrative: no source; plausible value only.",
+      "type": "string",
+      "enum": [
+        "normative",
+        "market",
+        "design",
+        "illustrative"
+      ]
+    },
+    "Parameter": {
+      "title": "Parameter",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "kind",
+        "source",
+        "verified"
+      ],
+      "properties": {
+        "value": {
+          "description": "The value in `unit`.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "unit": {
+          "description": "Unit of `value`, consistent with the key suffix. Use \"1\" for dimensionless counts and ratios.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "source": {
+          "description": "Human-readable origin of the value. For illustrative values, say that there is no source.",
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "description": "Public URL of the source, if any.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "pattern": "^https?://[^ ]+$"
+        },
+        "section": {
+          "description": "Exact section, article or table of the source.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "minLength": 1
+        },
+        "rationale": {
+          "description": "Why this value was chosen.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "minLength": 1
+        },
+        "typical_range": {
+          "description": "Typical [min, max] for the class of product or practice, in `unit`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "decided_in": {
+          "description": "ADR where the value was decided, e.g. ADR-0002. Being decided does not make a value verified.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "pattern": "^ADR-[0-9]{4}$"
+        },
+        "verified": {
+          "description": "True only if the value (or the range of its product class) was checked against an external source.",
+          "type": "boolean"
+        },
+        "verified_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "format": "date"
+        },
+        "verified_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "minLength": 1
+        },
+        "legacy_key": {
+          "description": "Key of the same parameter in data/legacy/, if it existed in the v0.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

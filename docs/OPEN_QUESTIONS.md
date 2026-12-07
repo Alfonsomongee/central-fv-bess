@@ -16,3 +16,4 @@ Formato: `- [ ] Pregunta — contexto — dueño — fecha`. Se cierran con enla
 - [x] Activos 3D: producidos por agentes (paramétrico + bpy + MCP) — ADR 0003 — 2026-12-07
 - [ ] Condiciones de uso de datos de OMIE, e·sios, PVGIS y Open-Meteo para publicar series — docs/LICENSING.md — Claude Code — 2026-12-07
 - [ ] Modelo GFM en ANDES: REGF2 (VSM) o REGCV1; elegir tras reproducir un caso de ejemplo — ARCHITECTURE §5.6 — Claude Code — 2026-12-07
+- [ ] ANDES no arranca en el PC del autor (Smart App Control; "os error 3" al instalar). Alternativas antes de la semana 3: CI Linux, WSL sin admin o pandapower/RMS propio con ADR — ADR 0006 — Claude Code — 2026-12-07

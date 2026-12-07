@@ -1,0 +1,16 @@
+{
+  "name": "@vega/schema",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./registry": "./generated/registry.ts"
+  },
+  "scripts": {
+    "schema:gen": "json2ts --input registry.schema.json --output generated/registry.ts --bannerComment \"/* Generated from registry.schema.json by json-schema-to-typescript. Do not edit: run pnpm schema:gen. */\" --additionalProperties false"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^16.0.0"
+  }
+}

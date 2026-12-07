@@ -20,6 +20,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # Los tipos TS generados deben coincidir con packages/schema/registry.schema.json.
+      - run: pnpm --filter @vega/schema schema:gen && git diff --exit-code -- packages/schema/generated
       # Solo cuando exista la web (semana 2).
       - if: hashFiles('apps/web/package.json') != ''
         run: pnpm build
@@ -36,11 +38,14 @@ jobs:
         with: { python-version: "3.12" }
       - run: uv sync --frozen
       - run: uv run python -m ruff check .
+      - run: uv run python -m ruff format --check .
+      # Los modelos pydantic generados deben coincidir con el JSON Schema.
+      - run: uv run python -m datamodel_code_generator && git diff --exit-code -- vega/registry/generated.py
       - run: uv run python -m mypy vega
       - run: uv run python -m pytest -q
       # Solo cuando exista el registro (T3/T4).
       - if: hashFiles('data/registry/**') != ''
-        run: uv run vega registry check
+        run: uv run python -m vega registry check
 
   engine-windows:
     # Reproducibilidad entre plataformas (VALIDATION §1): solo pytest.

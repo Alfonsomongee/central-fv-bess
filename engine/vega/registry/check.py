@@ -1,0 +1,191 @@
+"""Load and check data/registry/*.yaml.
+
+Structure comes from packages/schema/registry.schema.json (via the generated pydantic model).
+This module adds the rules a JSON Schema cannot express: unit suffixes, provenance rules for each
+``kind``, ``verified`` consistency, references to existing ADRs and duplicate keys.
+"""
+
+import hashlib
+import re
+from collections.abc import Hashable, Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import ValidationError
+
+from vega.registry.generated import Kind, Parameter
+from vega.registry.units import expected_unit
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_REGISTRY_DIR = REPO_ROOT / "data" / "registry"
+DEFAULT_ADR_DIR = REPO_ROOT / "docs" / "adr"
+
+# Same pattern as propertyNames in packages/schema/registry.schema.json.
+KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
+
+
+@dataclass(frozen=True)
+class Issue:
+    file: str
+    key: str | None
+    message: str
+
+    def __str__(self) -> str:
+        where = f"{self.file}:{self.key}" if self.key else self.file
+        return f"{where}: {self.message}"
+
+
+@dataclass
+class Registry:
+    parameters: dict[str, Parameter] = field(default_factory=dict)
+    files: dict[str, list[str]] = field(default_factory=dict)
+    issues: list[Issue] = field(default_factory=list)
+    registry_hash: str = ""
+
+    @property
+    def ok(self) -> bool:
+        return not self.issues
+
+    def keys_of_kind(self, kind: Kind) -> list[str]:
+        return sorted(k for k, p in self.parameters.items() if p.kind == kind)
+
+
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that rejects duplicate mapping keys instead of silently keeping the last one."""
+
+
+def _construct_unique_mapping(loader: _UniqueKeyLoader, node: yaml.MappingNode) -> dict[Any, Any]:
+    seen: set[Hashable] = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node)
+        if key in seen:
+            raise yaml.constructor.ConstructorError(
+                None, None, f"duplicate key {key!r}", key_node.start_mark
+            )
+        seen.add(key)
+    return loader.construct_mapping(node)
+
+
+_UniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_unique_mapping
+)
+
+
+def registry_hash(files: Iterable[Path], root: Path) -> str:
+    """sha256 over relative paths and contents (line endings normalised), in sorted order."""
+    digest = hashlib.sha256()
+    for path in sorted(files, key=lambda p: p.relative_to(root).as_posix()):
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def _check_parameter(key: str, p: Parameter, adr_ids: set[str]) -> list[str]:
+    problems: list[str] = []
+
+    unit = expected_unit(key)
+    if unit is None:
+        problems.append("key has no known unit suffix (see vega/registry/units.py)")
+    elif p.unit != unit:
+        problems.append(f"unit {p.unit!r} does not match the key suffix (expected {unit!r})")
+
+    numeric = isinstance(p.value, int | float) and not isinstance(p.value, bool)
+    if p.typical_range is not None:
+        lo, hi = p.typical_range
+        if lo > hi:
+            problems.append(f"typical_range min {lo} is greater than max {hi}")
+        if not numeric:
+            problems.append("typical_range given for a non-numeric value")
+
+    if p.verified:
+        missing = [
+            name
+            for name, v in (
+                ("source_url", p.source_url),
+                ("verified_on", p.verified_on),
+                ("verified_by", p.verified_by),
+            )
+            if v is None
+        ]
+        if missing:
+            problems.append(f"verified: true requires {', '.join(missing)}")
+        if p.kind == Kind.normative and p.section is None:
+            problems.append("a verified normative value requires the exact section")
+    elif p.verified_on is not None or p.verified_by is not None:
+        problems.append("verified_on/verified_by set but verified is false")
+
+    if p.kind == Kind.illustrative and p.verified:
+        problems.append("illustrative values cannot be verified")
+    if p.kind in (Kind.normative, Kind.market) and p.source_url is None:
+        problems.append(f"kind {p.kind.value} requires source_url")
+    if p.kind == Kind.design and p.decided_in is None and p.source_url is None:
+        problems.append("kind design requires decided_in or source_url")
+    if p.decided_in is not None and p.decided_in not in adr_ids:
+        problems.append(f"decided_in {p.decided_in} does not match any file in docs/adr/")
+
+    return problems
+
+
+def _adr_ids(adr_dir: Path) -> set[str]:
+    ids: set[str] = set()
+    for path in adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md"):
+        ids.add(f"ADR-{path.name[:4]}")
+    return ids
+
+
+def load_registry(
+    registry_dir: Path = DEFAULT_REGISTRY_DIR, adr_dir: Path = DEFAULT_ADR_DIR
+) -> Registry:
+    reg = Registry()
+    if not registry_dir.is_dir():
+        reg.issues.append(Issue(str(registry_dir), None, "registry directory does not exist"))
+        return reg
+
+    files = sorted(registry_dir.glob("*.yaml"))
+    if not files:
+        reg.issues.append(Issue(str(registry_dir), None, "no *.yaml files"))
+        return reg
+    reg.registry_hash = registry_hash(files, registry_dir)
+    adr_ids = _adr_ids(adr_dir)
+
+    for path in files:
+        name = path.name
+        try:
+            raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+        except yaml.YAMLError as exc:
+            reg.issues.append(Issue(name, None, f"invalid YAML: {exc}"))
+            continue
+        if raw is None:
+            raw = {}
+        if not isinstance(raw, dict):
+            reg.issues.append(Issue(name, None, "top level must be a mapping of key → parameter"))
+            continue
+
+        reg.files[name] = []
+        prefix = path.stem + "."
+        for key, body in raw.items():
+            key_s = str(key)
+            if not KEY_PATTERN.fullmatch(key_s):
+                reg.issues.append(Issue(name, key_s, "key must be dotted lower snake case"))
+            if not key_s.startswith(prefix):
+                reg.issues.append(Issue(name, key_s, f"keys in {name} must start with {prefix!r}"))
+            try:
+                param = Parameter.model_validate(body)
+            except ValidationError as exc:
+                for err in exc.errors():
+                    loc = ".".join(str(x) for x in err["loc"]) or "(parameter)"
+                    reg.issues.append(Issue(name, key_s, f"{loc}: {err['msg']}"))
+                continue
+            if key_s in reg.parameters:
+                reg.issues.append(Issue(name, key_s, "key defined in more than one file"))
+                continue
+            reg.parameters[key_s] = param
+            reg.files[name].append(key_s)
+            for problem in _check_parameter(key_s, param, adr_ids):
+                reg.issues.append(Issue(name, key_s, problem))
+
+    return reg
