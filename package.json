@@ -14,7 +14,7 @@
     "build": "pnpm -r --if-present build",
     "check:budget": "pnpm -r --if-present check:budget",
     "check:literals": "node scripts/check-no-domain-literals.mjs",
-    "check:engine": "uv run --directory engine python -m ruff check . && uv run --directory engine python -m mypy vega && uv run --directory engine python -m pytest -q",
+    "check:engine": "uv run --directory engine python -m ruff check . && uv run --directory engine python -m ruff format --check . && uv run --directory engine python -m mypy vega && uv run --directory engine python -m pytest -q",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:literals && pnpm check:engine",
     "schema:gen": "pnpm --filter @vega/schema schema:gen && uv run --directory engine python -m datamodel_code_generator"
   },

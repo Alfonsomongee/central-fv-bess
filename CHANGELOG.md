@@ -25,6 +25,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   claves duplicadas, `registry_hash`).
 - ADR 0006: dependencias de la semana 1 (PyYAML, pydantic, pint, datamodel-code-generator,
   json-schema-to-typescript, argparse, scipy fijado en 1.16 por Smart App Control).
+- `data/registry/`: valores de las ADR 0001 y 0002 (emplazamiento, POI, subestación, FV y BESS,
+  `kind: design` con `decided_in` y `legacy_key`) y cifras de proyectos reales como `market` con
+  URL. Ninguno está verificado todavía (T6). Tests de coherencia: 16 × 4 = 64 contenedores,
+  64 × 1,5 = 96 MW, 64 × 6,0 = 384 MWh, 4 h y DC/AC 1,35.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW

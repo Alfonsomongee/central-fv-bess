@@ -1,0 +1,19 @@
+# Punto de conexión a la red de transporte (ADR 0001).
+poi.access_capacity_mw:
+  value: 120
+  unit: MW
+  kind: design
+  source: ADR 0001, acceso en el POI
+  rationale: Capacidad de acceso compartida por FV y BESS; el PPC limita la suma a este valor.
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: substation.poi_limit_mw
+poi.voltage_kv:
+  value: 220
+  unit: kV
+  kind: design
+  source: ADR 0001, acceso en el POI
+  rationale: Conexión a una subestación de transporte ficticia de la zona (ADR 0002).
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: substation.hv_voltage_kv

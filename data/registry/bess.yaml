@@ -1,0 +1,100 @@
+# Almacenamiento (ADR 0001 y ADR 0002). Acoplado en AC, control grid-forming.
+bess.power_mw:
+  value: 96
+  unit: MW
+  kind: design
+  source: ADR 0002, dimensionado del BESS
+  rationale: 0,80 MW por MW de acceso, dentro del rango 0,44–0,93 de las hibridaciones de Extremadura.
+  decided_in: ADR-0002
+  verified: false
+  legacy_key: bess.total_power_mw
+bess.energy_mwh:
+  value: 384
+  unit: MWh
+  kind: design
+  source: ADR 0002, dimensionado del BESS
+  rationale: 4 h a potencia nominal; 2,37 MWh por MWp de FV.
+  decided_in: ADR-0002
+  verified: false
+  legacy_key: bess.total_energy_mwh
+bess.duration_h:
+  value: 4
+  unit: h
+  kind: design
+  source: ADR 0002, dimensionado del BESS
+  rationale: Duración de los contratos nuevos de 2025–2026 (ADR 0001).
+  decided_in: ADR-0002
+  verified: false
+bess.container_power_mw:
+  value: 1.5
+  unit: MW
+  kind: design
+  source: ADR 0001, AC-block de 20 ft
+  rationale: AC-block de 20 ft de la clase 6,0–6,25 MWh a 4 h.
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: bess.container_power_mw
+bess.container_energy_mwh:
+  value: 6.0
+  unit: MWh
+  kind: design
+  source: ADR 0001, AC-block de 20 ft
+  rationale: Coherente con los contenedores de ~6 MWh instalados en España (ADR 0001).
+  typical_range: [6.0, 6.9]
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: bess.container_energy_mwh
+bess.container_ac_voltage_v:
+  value: 690
+  unit: V
+  kind: design
+  source: ADR 0001, skid MT 0,69/30 kV por bloque
+  decided_in: ADR-0001
+  verified: false
+  legacy_key: bess.container_voltage_vac
+bess.container_count:
+  value: 64
+  unit: "1"
+  kind: design
+  source: ADR 0002, 64 AC-block de 20 ft
+  decided_in: ADR-0002
+  verified: false
+bess.block_count:
+  value: 16
+  unit: "1"
+  kind: design
+  source: ADR 0002, 16 bloques de 4 contenedores
+  decided_in: ADR-0002
+  verified: false
+  legacy_key: bess.blocks_count
+bess.containers_per_block_count:
+  value: 4
+  unit: "1"
+  kind: design
+  source: ADR 0002, 16 bloques de 4 contenedores
+  decided_in: ADR-0002
+  verified: false
+  legacy_key: bess.containers_per_block
+bess.block_skid_rating_mva:
+  value: 6.6
+  unit: MVA
+  kind: design
+  source: ADR 0002, skid MT 0,69/30 kV de ~6,6 MVA por bloque
+  rationale: Bloque de 6 MW con margen para reactiva; valor aproximado.
+  decided_in: ADR-0002
+  verified: false
+  legacy_key: bess.skid_rating_mva
+bess.coupling_code:
+  value: ac
+  unit: "1"
+  kind: design
+  source: ADR 0001, BESS acoplado en AC; sin DC/DC en el campo FV
+  decided_in: ADR-0001
+  verified: false
+bess.control_mode_code:
+  value: gfm_vsm
+  unit: "1"
+  kind: design
+  source: ADR 0001, control grid-forming (máquina síncrona virtual)
+  decided_in: ADR-0001
+  verified: false

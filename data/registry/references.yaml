@@ -1,0 +1,86 @@
+# Proyectos y productos reales usados para dimensionar la planta (ADR 0001 y ADR 0002).
+# kind market: cifras publicadas. verified: false hasta comprobarlas con source-verifier (T6).
+references.ardila_bess_power_mw:
+  value: 36.10
+  unit: MW
+  kind: market
+  source: Endesa, hibridación Ardila, Fregenal de la Sierra (Badajoz); nota de prensa
+  source_url: https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares
+  verified: false
+references.ardila_bess_energy_mwh:
+  value: 72.20
+  unit: MWh
+  kind: market
+  source: Endesa, hibridación Ardila, Fregenal de la Sierra (Badajoz); nota de prensa
+  source_url: https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares
+  verified: false
+references.ardila_container_energy_mwh:
+  value: 6.02
+  unit: MWh
+  kind: market
+  source: Endesa, hibridación Ardila; 12 contenedores
+  source_url: https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares
+  verified: false
+references.san_servan_bess_power_mw:
+  value: 40
+  unit: MW
+  kind: market
+  source: ALM HIB San Serván 2020, Mérida (Badajoz); anuncio de información pública en el BOE
+  source_url: https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf
+  verified: false
+references.san_servan_bess_energy_mwh:
+  value: 160
+  unit: MWh
+  kind: market
+  source: ALM HIB San Serván 2020, Mérida (Badajoz); anuncio de información pública en el BOE
+  source_url: https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf
+  verified: false
+references.san_servan_pv_mw:
+  value: 43.2
+  unit: MW
+  kind: market
+  source: ALM HIB San Serván 2020, Mérida (Badajoz); FV existente
+  source_url: https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf
+  verified: false
+references.gaetana_pv_mw:
+  value: 166.40
+  unit: MW
+  kind: market
+  source: BESS Gaetana, La Roca de la Sierra (Badajoz); anuncio en el BOE
+  source_url: https://boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf
+  verified: false
+references.gaetana_bess_power_mw:
+  value: 120
+  unit: MW
+  kind: market
+  source: BESS Gaetana, La Roca de la Sierra (Badajoz); anuncio en el BOE
+  source_url: https://boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf
+  verified: false
+references.trujillo_pv_dc_mwp:
+  value: 170
+  unit: MWp
+  kind: market
+  source: Zelestra y EDP, hibridación de Trujillo (Cáceres)
+  source_url: https://www.energy-storage.news/edp-developer-zelestra-sign-spains-first-solar-plus-storage-ppa/
+  verified: false
+references.trujillo_bess_energy_mwh:
+  value: 400
+  unit: MWh
+  kind: market
+  source: Zelestra y EDP, hibridación de Trujillo (Cáceres)
+  source_url: https://www.energy-storage.news/edp-developer-zelestra-sign-spains-first-solar-plus-storage-ppa/
+  verified: false
+references.container_20ft_class_low_energy_mwh:
+  value: 6.25
+  unit: MWh
+  kind: market
+  source: Contenedor BESS de 20 ft, clase 2024–2025; nota de prensa sectorial
+  source_url: https://www.energy-storage.news/catl-unveils-five-year-zero-degradation-bess-with-6-25mwh-per-container/
+  verified: false
+references.container_20ft_class_high_energy_mwh:
+  value: 6.9
+  unit: MWh
+  kind: market
+  source: AC-block de 20 ft con PCS integrado, clase 2025; nota de prensa sectorial
+  source_url: https://www.solarpowerworldonline.com/2025/09/sungrow-powertitan-3-0-bess-reaches-6-9-mwh-in-20-ft-container/
+  verified: false
