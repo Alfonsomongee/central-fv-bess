@@ -1,0 +1,33 @@
+# Parámetros del optimizador de arbitraje MILP en mercado diario OMIE (ADR 0005).
+market.timestep_min:
+  value: 15
+  unit: min
+  kind: design
+  source: ADR 0005, resolución temporal de 15 min alineada con el mercado diario europeo (desde 01-10-2025)
+  decided_in: ADR-0005
+  verified: false
+market.initial_soc_pct:
+  value: 20.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, estado de carga inicial del día simulado (00:00)
+  typical_range: [10.0, 30.0]
+  decided_in: ADR-0005
+  verified: false
+market.final_soc_min_pct:
+  value: 20.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, condición cíclica SoC_fin ≥ SoC_inicio al cierre de la jornada (24:00)
+  rationale: Impide que el optimizador consuma energía gratuita almacenada del día anterior para inflar ingresos.
+  decided_in: ADR-0005
+  verified: false
+market.bess_cycle_cost_eur_per_mwh:
+  value: 0.0
+  unit: €/MWh
+  kind: design
+  source: ADR 0005, coste marginal de degradación por ciclado en la función objetivo (caso base)
+  rationale: Cero en el caso base de arbitraje puro de la semana 1; configurable para sensibilidades en actualizaciones.
+  typical_range: [0.0, 20.0]
+  decided_in: ADR-0005
+  verified: false

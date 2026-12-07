@@ -1,0 +1,26 @@
+# Controlador de planta híbrida (PPC) en régimen cuasiestático (ADR 0005).
+ppc.poi_ramp_rate_pct_per_min:
+  value: 10.0
+  unit: "%/min"
+  kind: design
+  source: ADR 0005, rampa operativa normal en el POI (12 MW/min sobre 120 MW)
+  rationale: En eventos de frecuencia/GFM prevalece la temporización de 30 s del RD 1064/2026 Anexo V (poi.hybrid_limit_timer_s).
+  typical_range: [5.0, 20.0]
+  decided_in: ADR-0005
+  verified: false
+ppc.charge_from_grid_default_flag:
+  value: false
+  unit: "1"
+  kind: design
+  source: ADR 0002 y ADR 0005, prioridad de carga del BESS desde la generación FV
+  rationale: La carga desde la red de transporte solo se habilita en escenarios que lo declaren explícitamente.
+  decided_in: ADR-0005
+  verified: false
+ppc.reactive_control_mode_code:
+  value: voltage_q_combined
+  unit: "1"
+  kind: design
+  source: ADR 0005, esquema combinado de control de tensión y potencia reactiva en el POI
+  rationale: Alineado con el requisito de control combinado Q/V del RD 1064/2026 Anexo II apartado 1.2.2 y P.O. 7.4.
+  decided_in: ADR-0005
+  verified: false

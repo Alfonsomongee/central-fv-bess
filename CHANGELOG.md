@@ -59,6 +59,11 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
     vinculante hasta resolución DGPEM según RD 1064/2026 Anexo VI).
   - Análisis pandapower de capacidad reactiva en el POI (`±36 Mvar` a `120 MW`) y actualización de
     `docs/OPEN_QUESTIONS.md`, `docs/LEGACY_AUDIT.md` y `docs/MODEL_CARD.md`.
+- ADR 0005: parámetros de diseño de la semana 1 (FV `660 Wp` bifacial TOPCon, bifacialidad efectiva `0,68`,
+  seguidor 1P GCR `0,38`, inversores string `300 kW / 350 kVA` y estaciones MT de `7,0 MVA` con `S/P ≥ 1,15`
+  para cumplimiento autónomo de reactiva en el POI; BESS `384 MWh` nominales BOL, SoC `5–95 %`, RTE `88 %`,
+  auxiliares y recinto de `46 t`; PPC y MILP en `ppc.yaml` y `market.yaml`; reclasificación de 35
+  parámetros eléctricos de T5 a `design`, dejando 4 `illustrative`) **[modelo]**.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW

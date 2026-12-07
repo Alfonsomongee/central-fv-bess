@@ -283,6 +283,37 @@ def test_open_bus_coupler_isolates_bess_from_poi(plant_topology, registry: Regis
     assert res.p_poi_mw > 58.0
 
 
+def test_pv_meets_poi_reactive_requirement_autonomously(plant_topology, registry: Registry) -> None:
+    """ADR 0005 Option A: PV alone meets Q/Pmax = ±0.3 at POI within installed 140 MVA."""
+    p_access_mw = _num(registry, "poi.access_capacity_mw")
+    q_ratio = _num(registry, "poi.reactive_q_over_p_min_ratio")
+    q_req_mvar = p_access_mw * q_ratio
+    pv_s_nom_mva = (
+        _num(registry, "pv.mv_feeder_count")
+        * _num(registry, "pv.mv_stations_per_feeder_count")
+        * _num(registry, "pv.mv_station_rating_mva")
+    )
+
+    plant = build_plant_network(plant_topology, registry, grid_strength="normal")
+
+    # Capacitive export (+0.3 * P_max = +36 Mvar at POI) with BESS idle:
+    # PV supplies active losses + internal reactive losses while staying inside pv_s_nom_mva.
+    p_pv_cap, q_pv_cap = 122.0, 56.0
+    res_cap = run_power_flow(plant, p_pv_mw=p_pv_cap, q_pv_mvar=q_pv_cap, p_bess_mw=0.0)
+    assert res_cap.converged
+    assert res_cap.p_poi_mw >= p_access_mw
+    assert res_cap.q_poi_mvar >= q_req_mvar
+    assert math.hypot(p_pv_cap, q_pv_cap) <= pv_s_nom_mva
+
+    # Inductive absorption (-0.3 * P_max = -36 Mvar at POI) with BESS idle:
+    p_pv_ind, q_pv_ind = 122.0, -24.0
+    res_ind = run_power_flow(plant, p_pv_mw=p_pv_ind, q_pv_mvar=q_pv_ind, p_bess_mw=0.0)
+    assert res_ind.converged
+    assert res_ind.p_poi_mw >= p_access_mw
+    assert res_ind.q_poi_mvar <= -q_req_mvar
+    assert math.hypot(p_pv_ind, q_pv_ind) <= pv_s_nom_mva
+
+
 @settings(max_examples=25, deadline=None)
 @given(
     p_pv_mw=st.floats(min_value=0.0, max_value=120.0, allow_nan=False, allow_infinity=False),

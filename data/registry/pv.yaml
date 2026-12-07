@@ -1,5 +1,5 @@
-# Campo fotovoltaico (ADR 0001). Número de módulos, strings, inversores y estaciones: lo calcula
-# vega.pv.layout a partir de la potencia del módulo (ADR 0005); no se fija aquí.
+# Campo fotovoltaico (ADR 0001 y ADR 0005). Número exacto de módulos, strings, seguidores,
+# inversores y estaciones: lo calcula vega.pv.layout en T8; no se fija a mano.
 pv.dc_power_mwp:
   value: 162
   unit: MWp
@@ -31,8 +31,83 @@ pv.module_technology_code:
   unit: "1"
   kind: design
   source: ADR 0001, módulo bifacial TOPCon de la clase 620–720 Wp
-  rationale: La potencia concreta y la bifacialidad efectiva se fijan en la ADR 0005.
+  rationale: Potencia concreta y bifacialidad efectiva fijadas en ADR 0005.
   decided_in: ADR-0001
+  verified: false
+pv.module_power_wp:
+  value: 660
+  unit: Wp
+  kind: design
+  source: ADR 0005, módulo bifacial TOPCon clase 620–720 Wp
+  rationale: Centro de la clase utility-scale europea 2025–2026; entrada de vega.pv.layout.
+  typical_range: [620, 720]
+  decided_in: ADR-0005
+  verified: false
+pv.module_length_m:
+  value: 2.38
+  unit: m
+  kind: design
+  source: ADR 0005, formato estándar de módulo bifacial utility-scale de ~660 Wp
+  typical_range: [2.27, 2.46]
+  decided_in: ADR-0005
+  verified: false
+pv.module_width_m:
+  value: 1.30
+  unit: m
+  kind: design
+  source: ADR 0005, formato estándar de módulo bifacial utility-scale de ~660 Wp
+  typical_range: [1.13, 1.31]
+  decided_in: ADR-0005
+  verified: false
+pv.modules_per_string_count:
+  value: 28
+  unit: "1"
+  kind: design
+  source: ADR 0005, longitud de cadena estándar en sistema de 1500 Vdc
+  rationale: 28 × 660 Wp = 18,48 kWp por string; Voc a temperatura mínima por debajo de 1500 Vdc.
+  typical_range: [26, 30]
+  decided_in: ADR-0005
+  verified: false
+pv.string_max_voltage_v:
+  value: 1500
+  unit: V
+  kind: design
+  source: ADR 0005, tensión máxima de sistema IEC utility-scale
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: plant_pv.string_voltage_vdc
+pv.module_temp_coeff_pdc_pct_per_k:
+  value: -0.30
+  unit: "%/K"
+  kind: design
+  source: ADR 0005, coeficiente de temperatura de potencia máxima para células n-type TOPCon
+  typical_range: [-0.32, -0.28]
+  decided_in: ADR-0005
+  verified: false
+pv.bifaciality_nominal_ratio:
+  value: 0.80
+  unit: "1"
+  kind: design
+  source: ADR 0005, factor de bifacialidad nominal de módulo TOPCon
+  typical_range: [0.75, 0.85]
+  decided_in: ADR-0005
+  verified: false
+pv.bifaciality_effective_ratio:
+  value: 0.68
+  unit: "1"
+  kind: design
+  source: ADR 0005, factor de bifacialidad efectivo (−15 % sobre nominal según ADR 0001)
+  rationale: Evita sobrestimar la ganancia bifacial en campo respecto a la nominal de ficha.
+  typical_range: [0.60, 0.72]
+  decided_in: ADR-0005
+  verified: false
+pv.albedo_ratio:
+  value: 0.22
+  unit: "1"
+  kind: design
+  source: ADR 0005, albedo típico de suelo agrícola y dehesa en la Vega del Guadiana
+  typical_range: [0.18, 0.28]
+  decided_in: ADR-0005
   verified: false
 pv.tracker_config_code:
   value: 1p_single_axis_ns_backtracking
@@ -42,6 +117,79 @@ pv.tracker_config_code:
   rationale: La variante 2P queda documentada pero no es la de referencia.
   decided_in: ADR-0001
   verified: false
+pv.tracker_max_tilt_deg:
+  value: 60
+  unit: "°"
+  kind: design
+  source: ADR 0005, rango mecánico ±60° de seguidor 1P con backtracking
+  typical_range: [55, 60]
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: plant_pv.tracker_max_tilt_deg
+pv.tracker_gcr_ratio:
+  value: 0.38
+  unit: "1"
+  kind: design
+  source: ADR 0005, relación de cobertura de suelo (GCR) para seguidor 1P en Extremadura
+  typical_range: [0.33, 0.42]
+  decided_in: ADR-0005
+  verified: false
+pv.tracker_axis_height_m:
+  value: 1.5
+  unit: m
+  kind: design
+  source: ADR 0005, altura típica del eje de giro sobre el terreno para seguidor 1P bifacial
+  typical_range: [1.3, 1.8]
+  decided_in: ADR-0005
+  verified: false
+pv.faiman_u0_w_per_m2_k:
+  value: 25.0
+  unit: W/(m²*K)
+  kind: design
+  source: ADR 0005, parámetro térmico Faiman u0 de referencia (pvlib open-rack)
+  typical_range: [22.0, 29.0]
+  decided_in: ADR-0005
+  verified: false
+pv.faiman_u1_w_per_m2_k_per_ms:
+  value: 6.84
+  unit: W/(m²*K*(m/s))
+  kind: design
+  source: ADR 0005, parámetro térmico Faiman u1 de referencia (pvlib open-rack)
+  typical_range: [5.0, 8.0]
+  decided_in: ADR-0005
+  verified: false
+pv.dc_soiling_loss_pct:
+  value: 2.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, pérdida media por suciedad en campo FV en clima mediterráneo interior
+  typical_range: [1.5, 3.0]
+  decided_in: ADR-0005
+  verified: false
+pv.dc_mismatch_loss_pct:
+  value: 1.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, pérdida por desajuste entre módulos y cadenas
+  typical_range: [0.5, 1.5]
+  decided_in: ADR-0005
+  verified: false
+pv.dc_wiring_loss_pct:
+  value: 1.5
+  unit: "%"
+  kind: design
+  source: ADR 0005, pérdidas óhmicas en cableado DC hasta inversores string
+  typical_range: [1.0, 2.0]
+  decided_in: ADR-0005
+  verified: false
+pv.dc_availability_loss_pct:
+  value: 1.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, indisponibilidad y pérdidas menores DC/sistema (pérdidas AC se calculan en vega.grid)
+  typical_range: [0.5, 1.5]
+  decided_in: ADR-0005
+  verified: false
 pv.inverter_topology_code:
   value: string
   unit: "1"
@@ -49,73 +197,107 @@ pv.inverter_topology_code:
   source: ADR 0001, inversores string agrupados en estaciones MT
   decided_in: ADR-0001
   verified: false
+pv.inverter_ac_power_kw:
+  value: 300
+  unit: kW
+  kind: design
+  source: ADR 0005, inversor string utility-scale de 1500 Vdc / 800 Vac
+  typical_range: [250, 350]
+  decided_in: ADR-0005
+  verified: false
+pv.inverter_apparent_power_kva:
+  value: 350
+  unit: kVA
+  kind: design
+  source: ADR 0005, potencia aparente nominal del inversor string (S/P = 1,167 ≥ 1,15)
+  rationale: Garantiza capacidad reactiva autónoma del campo FV en el POI (TED/749/2020 y P.O. 7.4).
+  typical_range: [300, 385]
+  decided_in: ADR-0005
+  verified: false
+pv.inverter_efficiency_pct:
+  value: 98.6
+  unit: "%"
+  kind: design
+  source: ADR 0005, rendimiento europeo/ponderado de inversor string de 800 Vac
+  typical_range: [98.2, 99.0]
+  decided_in: ADR-0005
+  verified: false
 pv.inverter_s_over_p_min_ratio:
-  value: 1.1
+  value: 1.15
   unit: "1"
   kind: design
-  source: ADR 0001, potencia aparente de inversores mayor que la activa
-  rationale: Mínimo a confirmar contra el requisito de reactiva aplicable (OPEN_QUESTIONS).
-  decided_in: ADR-0001
+  source: ADR 0005, sobredimensionamiento aparente mínimo para cumplir Q/Pmax = ±0,3 en el POI de forma autónoma
+  rationale: El flujo de cargas en T6 mostró que FV sola requiere 134,3 MVA (S/P ≥ 1,12) por pérdidas reactivas internas.
+  decided_in: ADR-0005
   verified: false
 pv.mv_station_rating_mva:
-  value: 6.6
+  value: 7.0
   unit: MVA
   kind: design
-  source: ADR 0001, estaciones MT de ~6,6 MVA
-  rationale: Valor aproximado; el número de estaciones sale de vega.pv.layout.
-  decided_in: ADR-0001
+  source: ADR 0005, estación MT de 7,0 MVA (20 inversores string × 350 kVA)
+  rationale: Eleva la potencia aparente agregada FV a ~140 MVA (20 × 7,0 MVA) para cumplir ±36 Mvar en el POI sin apoyo del BESS.
+  typical_range: [6.0, 7.5]
+  decided_in: ADR-0005
   verified: false
   legacy_key: plant_pv.mvps_rating_mva
 pv.inverter_ac_voltage_v:
   value: 800
   unit: V
-  kind: illustrative
-  source: Sin fuente; tensión nominal AC típica de inversor string de 1500 Vdc (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, tensión nominal AC de inversor string de 1500 Vdc
   typical_range: [690, 800]
+  decided_in: ADR-0005
   verified: false
+  legacy_key: plant_pv.pv_lv_voltage_vac
 pv.mv_feeder_count:
   value: 4
   unit: "1"
-  kind: illustrative
-  source: Sin fuente; 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7 (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7
+  decided_in: ADR-0005
   verified: false
 pv.mv_stations_per_feeder_count:
   value: 5
   unit: "1"
   kind: illustrative
-  source: Sin fuente; provisional (20 × 6,6 MVA = 132 MVA en 4 circuitos) hasta que vega.pv.layout lo calcule tras ADR 0005.
+  source: Sin fuente; provisional (20 × 7,0 MVA = 140 MVA en 4 circuitos) hasta que vega.pv.layout lo calcule en T8.
   verified: false
 pv.mv_station_trafo_vk_pct:
   value: 6.0
   unit: "%"
-  kind: illustrative
-  source: Sin fuente; tensión de cortocircuito típica de transformador BT/MT de ~6,6 MVA (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, tensión de cortocircuito típica de transformador BT/MT de 7,0 MVA
   typical_range: [5.5, 8.0]
+  decided_in: ADR-0005
   verified: false
 pv.mv_station_trafo_vkr_pct:
   value: 0.8
   unit: "%"
-  kind: illustrative
-  source: Sin fuente; componente resistiva típica de cortocircuito en transformador de estación MT (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, componente resistiva típica de cortocircuito en transformador de estación MT
   typical_range: [0.6, 1.1]
+  decided_in: ADR-0005
   verified: false
 pv.mv_station_trafo_pfe_kw:
   value: 5.5
   unit: kW
-  kind: illustrative
-  source: Sin fuente; pérdidas en vacío típicas de transformador BT/MT de ~6,6 MVA (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, pérdidas en vacío típicas de transformador BT/MT de 7,0 MVA
   typical_range: [4.0, 8.0]
+  decided_in: ADR-0005
   verified: false
 pv.mv_station_trafo_i0_pct:
   value: 0.15
   unit: "%"
-  kind: illustrative
-  source: Sin fuente; corriente de vacío típica de transformador BT/MT de ~6,6 MVA (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, corriente de vacío típica de transformador BT/MT de 7,0 MVA
   typical_range: [0.10, 0.30]
+  decided_in: ADR-0005
   verified: false
 pv.mv_station_trafo_vector_group_code:
   value: Dyn11
   unit: "1"
-  kind: illustrative
-  source: Sin fuente; grupo de conexión típico de transformador elevador de estación MT (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, grupo de conexión estándar de transformador elevador de estación MT
+  decided_in: ADR-0005
   verified: false
