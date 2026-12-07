@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/topology.schema.json",
+  "title": "PlantTopology",
+  "description": "Single source of truth for the electrical topology of the plant (data/topology/plant.yaml). Used to build the pandapower steady-state/short-circuit network, the control-room SVG single-line diagram and the future ANDES dynamic network. Every electrical parameter is referenced by key in data/registry/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plant_id",
+    "frequency_hz_ref",
+    "s_base_mva_ref",
+    "poi_bus",
+    "buses",
+    "external_grid",
+    "lines",
+    "transformers",
+    "switches",
+    "injections"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Topology schema version.",
+      "type": "string",
+      "enum": ["1"]
+    },
+    "plant_id": {
+      "description": "Stable identifier of the plant.",
+      "type": "string",
+      "minLength": 1
+    },
+    "frequency_hz_ref": {
+      "$ref": "#/$defs/RegistryKey"
+    },
+    "s_base_mva_ref": {
+      "$ref": "#/$defs/RegistryKey"
+    },
+    "poi_bus": {
+      "$ref": "#/$defs/AssetId"
+    },
+    "buses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Bus"
+      }
+    },
+    "external_grid": {
+      "$ref": "#/$defs/ExternalGrid"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Line"
+      }
+    },
+    "transformers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Transformer"
+      }
+    },
+    "switches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Switch"
+      }
+    },
+    "injections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Injection"
+      }
+    }
+  },
+  "$defs": {
+    "RegistryKey": {
+      "title": "RegistryKey",
+      "description": "Dotted lower snake case key defined in data/registry/*.yaml.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "AssetId": {
+      "title": "AssetId",
+      "description": "Stable uppercase identifier of a topology node or branch (e.g. TR-30-220, BUS-POI-220).",
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "Zone": {
+      "title": "Zone",
+      "description": "Functional plant zone, used for grouping in the single-line diagram and analysis.",
+      "type": "string",
+      "enum": [
+        "grid",
+        "substation_hv",
+        "substation_mv",
+        "collector_mv",
+        "pv",
+        "bess"
+      ]
+    },
+    "BusRole": {
+      "title": "BusRole",
+      "description": "Electrical role of a bus.",
+      "type": "string",
+      "enum": [
+        "poi",
+        "busbar",
+        "collector",
+        "generation_lv",
+        "storage_lv"
+      ]
+    },
+    "LineKind": {
+      "title": "LineKind",
+      "type": "string",
+      "enum": [
+        "overhead",
+        "cable"
+      ]
+    },
+    "TapSide": {
+      "title": "TapSide",
+      "type": "string",
+      "enum": [
+        "hv",
+        "lv"
+      ]
+    },
+    "SwitchTargetKind": {
+      "title": "SwitchTargetKind",
+      "type": "string",
+      "enum": [
+        "bus",
+        "line",
+        "transformer"
+      ]
+    },
+    "InjectionKind": {
+      "title": "InjectionKind",
+      "type": "string",
+      "enum": [
+        "pv",
+        "bess"
+      ]
+    },
+    "Bus": {
+      "title": "Bus",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_es",
+        "name_en",
+        "voltage_kv_ref",
+        "zone",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "rds": {
+          "description": "IEC 81346 reference designation.",
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "legacy_id": {
+          "description": "Matching equipment ID from data/legacy/, if any.",
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "name_es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "voltage_kv_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "zone": {
+          "$ref": "#/$defs/Zone"
+        },
+        "role": {
+          "$ref": "#/$defs/BusRole"
+        }
+      }
+    },
+    "ExternalGrid": {
+      "title": "ExternalGrid",
+      "description": "Thevenin equivalent of the external transmission network at the POI.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "bus",
+        "name_es",
+        "name_en",
+        "vm_pu_ref",
+        "scr_normal_ref",
+        "scr_weak_ref",
+        "x_over_r_ref",
+        "s_ref_mw_ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "rds": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "legacy_id": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "bus": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "name_es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vm_pu_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "scr_normal_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "scr_weak_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "x_over_r_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "s_ref_mw_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        }
+      }
+    },
+    "Line": {
+      "title": "Line",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name_es",
+        "name_en",
+        "from_bus",
+        "to_bus",
+        "length_km_ref",
+        "r_ohm_per_km_ref",
+        "x_ohm_per_km_ref",
+        "c_nf_per_km_ref",
+        "max_i_ka_ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "rds": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "legacy_id": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/LineKind"
+        },
+        "name_es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_bus": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "to_bus": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "length_km_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "r_ohm_per_km_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "x_ohm_per_km_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "c_nf_per_km_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "max_i_ka_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "parallel_ref": {
+          "description": "Optional registry key for number of identical parallel circuits (defaults to 1 when null).",
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+          "default": null
+        }
+      }
+    },
+    "OltcSpec": {
+      "title": "OltcSpec",
+      "description": "On-load tap changer specification referencing registry keys.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tap_side",
+        "tap_step_pct_ref",
+        "tap_min_ref",
+        "tap_max_ref",
+        "tap_neutral_ref"
+      ],
+      "properties": {
+        "tap_side": {
+          "$ref": "#/$defs/TapSide"
+        },
+        "tap_step_pct_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "tap_min_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "tap_max_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "tap_neutral_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        }
+      }
+    },
+    "Transformer": {
+      "title": "Transformer",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_es",
+        "name_en",
+        "hv_bus",
+        "lv_bus",
+        "sn_mva_ref",
+        "vn_hv_kv_ref",
+        "vn_lv_kv_ref",
+        "vk_pct_ref",
+        "vkr_pct_ref",
+        "pfe_kw_ref",
+        "i0_pct_ref",
+        "vector_group_ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "rds": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "legacy_id": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "name_es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hv_bus": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "lv_bus": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "sn_mva_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "vn_hv_kv_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "vn_lv_kv_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "vk_pct_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "vkr_pct_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "pfe_kw_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "i0_pct_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "vector_group_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "parallel_ref": {
+          "description": "Optional registry key for number of identical transformer units in parallel (defaults to 1 when null).",
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+          "default": null
+        },
+        "oltc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OltcSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
+    },
+    "Switch": {
+      "title": "Switch",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_es",
+        "name_en",
+        "ansi_code",
+        "target_kind",
+        "bus",
+        "target",
+        "closed"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "rds": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "legacy_id": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "name_es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ansi_code": {
+          "description": "ANSI device number (e.g. 52 for AC circuit breaker).",
+          "type": "string",
+          "minLength": 1
+        },
+        "target_kind": {
+          "$ref": "#/$defs/SwitchTargetKind"
+        },
+        "bus": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "target": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "closed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Injection": {
+      "title": "Injection",
+      "description": "Aggregated PV or BESS converter injection point coupled to a low-voltage bus.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name_es",
+        "name_en",
+        "bus",
+        "total_p_nom_mw_ref",
+        "group_count_ref",
+        "unit_s_nom_mva_ref",
+        "units_per_group_ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "rds": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "legacy_id": {
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/InjectionKind"
+        },
+        "name_es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bus": {
+          "$ref": "#/$defs/AssetId"
+        },
+        "total_p_nom_mw_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "group_count_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "unit_s_nom_mva_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        },
+        "units_per_group_ref": {
+          "$ref": "#/$defs/RegistryKey"
+        }
+      }
+    }
+  }
+}

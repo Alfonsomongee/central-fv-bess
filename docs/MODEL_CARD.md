@@ -24,22 +24,25 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 | FV | pvlib (seguidor, Perez, infinite_sheds, Faiman, PVWatts + clipping) | fijada en `uv.lock` | pendiente |
 | BESS | propio (SoC, RC térmico, degradación semiempírica LFP) | — | pendiente |
 | PPC | propio (`vega.ppc`) acoplado a REPCA1 | — | pendiente |
-| Red estática | pandapower (flujo de cargas, IEC 60909) | fijada | pendiente |
+| Red estática | pandapower (flujo de cargas, IEC 60909) | fijada en `uv.lock` | validada (§2.3) |
 | Dinámica RMS | ANDES: REGCA1/REECA1 (FV), REGF2 o REGCV1 (BESS GFM), REGCP1 (GFL) | fijada | pendiente |
 | Mercado | HiGHS (MILP) | fijada | pendiente |
 
 ## Resultados de validación
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|
-| §1 | Invariantes | — | — | — | — |
+| §1 | Invariantes (red estática: balance P, signos, determinismo) | pasado (`balance ≤ 1e-6 pu`, 25 casos `hypothesis`) | 1e-6 pu / exacto | 2026-12-07 | `0.0.0` |
 | §2.1 | Rendimiento anual vs PVGIS | — | ≤ 3 % | — | — |
 | §2.2 | RTE BESS | — | ± 0,5 pp | — | — |
-| §2.3 | Flujo de cargas vs cálculo manual | — | ≤ 0,5 % V | — | — |
+| §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-07 | `0.0.0` |
 | §2.4 | RoCoF inicial vs analítico | — | ≤ 1 % | — | — |
 | §2.5 | Arbitraje vs enumeración | — | exacto | — | — |
 
 ## Parámetros ilustrativos que influyen en resultados publicados
-Lista generada por `vega registry check --illustrative` (rellenar en cada publicación).
+Lista generada por `vega registry check --illustrative` (rellenar en cada publicación). Estado
+actual (T5): 40 parámetros `illustrative` (impedancias de transformadores y cables, longitudes
+equivalentes, SCR, X/R, frecuencia pendiente de T6 y reparto provisional de 5 estaciones MT por
+circuito FV) pendientes de pasar a `design` en la ADR 0005.
 
 ## Sesgos y riesgos conocidos
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).

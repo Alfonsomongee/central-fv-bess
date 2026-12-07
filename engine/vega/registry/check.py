@@ -73,6 +73,11 @@ _UniqueKeyLoader.add_constructor(
 )
 
 
+def load_yaml_unique(text: str) -> Any:
+    """Parse YAML rejecting duplicate mapping keys."""
+    return yaml.load(text, Loader=_UniqueKeyLoader)
+
+
 def registry_hash(files: Iterable[Path], root: Path) -> str:
     """sha256 over relative paths and contents (line endings normalised), in sorted order."""
     digest = hashlib.sha256()

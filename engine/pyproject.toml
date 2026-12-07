@@ -5,9 +5,13 @@ description = "Simulation engine for the fictional Vega del Guadiana PV + BESS h
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "numpy>=2.0",
+    "pandapower>=3.0",
     "pint>=0.26.2",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.4",
+    # Smart App Control blocks scipy >= 1.18 on Windows (ADR 0006).
+    "scipy>=1.16,<1.17",
 ]
 
 [project.scripts]
@@ -46,11 +50,16 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 # Generated from packages/schema: descriptions are copied verbatim.
 "vega/registry/generated.py" = ["E501"]
+"vega/topology/generated.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 files = ["vega"]
+
+[[tool.mypy.overrides]]
+module = ["pandapower", "pandapower.*", "scipy", "scipy.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

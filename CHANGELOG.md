@@ -30,6 +30,21 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   URL. Ninguno está verificado todavía (T6). Tests de coherencia: 16 × 4 = 64 contenedores,
   64 × 1,5 = 96 MW, 64 × 6,0 = 384 MWh, 4 h y DC/AC 1,35.
 - `AGENTS.md` y `docs/HANDOFF.md`: relevo entre agentes (estado, entorno, puertas y bitácora).
+- Topología eléctrica y red estática en pandapower **[modelo]**:
+  - Esquema `packages/schema/topology.schema.json` con generación de tipos TS (`@vega/schema/topology`)
+    y modelos Pydantic (`vega/topology/generated.py`) comprobados en CI (`scripts/generate-pydantic.py`).
+  - `data/topology/plant.yaml`: 20 barras, 9 líneas, 9 bloques de transformadores, 12 interruptores 52
+    (incluyendo acoplamiento de semibarras GIS 30 kV) y 8 inyecciones agregadas (4 grupos FV + 4 grupos
+    BESS), referenciando todos los valores eléctricos al registro.
+  - Nuevos sufijos de unidad (`_km`, `_ohm_per_km`, `_nf_per_km`) y 40 parámetros eléctricos
+    `illustrative` en `data/registry/` (`grid.yaml`, `substation.yaml`, `pv.yaml`, `bess.yaml`) hasta
+    aprobar la ADR 0005.
+  - `vega.topology` (`vega topology check`) y `vega.grid` (constructor pandapower, flujo de cargas AC
+    y cortocircuito IEC 60909 en el POI).
+  - Validación `engine/tests/validation/test_grid_validation.py` (VALIDATION §1 y §2.3): IEEE 9 barras
+    con comprobación KCL sobre `Ybus`, flujo de cargas vs cálculo analítico manual de `TR-30-220` en
+    3 puntos de operación, cortocircuito IEC 60909 coherente con SCR normal (4,5) y débil (1,6), e
+    invariantes `hypothesis` de balance de potencias, convenio de signos y determinismo.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW

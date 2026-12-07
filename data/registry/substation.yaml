@@ -16,3 +16,104 @@ substation.transformer_rating_mva:
   decided_in: ADR-0001
   verified: false
   legacy_key: substation.trafo_rating_mva
+substation.transformer_vk_pct:
+  value: 12.0
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; tensión de cortocircuito típica de transformador 150 MVA 30/220 kV (pendiente de ADR 0005).
+  typical_range: [10.0, 14.0]
+  verified: false
+substation.transformer_vkr_pct:
+  value: 0.35
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; componente resistiva típica de cortocircuito en 150 MVA (pendiente de ADR 0005).
+  typical_range: [0.25, 0.50]
+  verified: false
+substation.transformer_pfe_kw:
+  value: 70.0
+  unit: kW
+  kind: illustrative
+  source: Sin fuente; pérdidas en vacío típicas de transformador de 150 MVA (pendiente de ADR 0005).
+  typical_range: [50.0, 100.0]
+  verified: false
+substation.transformer_i0_pct:
+  value: 0.08
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; corriente de vacío típica de transformador de 150 MVA (pendiente de ADR 0005).
+  typical_range: [0.05, 0.15]
+  verified: false
+substation.transformer_vector_group_code:
+  value: YNd11
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; grupo de conexión estándar para elevador de planta 30/220 kV (pendiente de ADR 0005).
+  verified: false
+substation.transformer_tap_step_pct:
+  value: 1.25
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; escalón típico de cambiador de tomas en carga OLTC (pendiente de ADR 0005).
+  typical_range: [1.0, 1.5]
+  verified: false
+substation.transformer_tap_min_count:
+  value: -8
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; posición mínima típica de OLTC (-10 % con pasos de 1,25 %; pendiente de ADR 0005).
+  verified: false
+substation.transformer_tap_max_count:
+  value: 8
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; posición máxima típica de OLTC (+10 % con pasos de 1,25 %; pendiente de ADR 0005).
+  verified: false
+substation.transformer_tap_neutral_count:
+  value: 0
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; toma neutra del OLTC en operación base (pendiente de ADR 0005).
+  verified: false
+substation.mv_cable_r_ohm_per_km:
+  value: 0.050
+  unit: Ω/km
+  kind: illustrative
+  source: Sin fuente; resistencia típica de cable subterráneo MT 30 kV Al de gran sección (pendiente de ADR 0005).
+  typical_range: [0.04, 0.10]
+  verified: false
+substation.mv_cable_x_ohm_per_km:
+  value: 0.105
+  unit: Ω/km
+  kind: illustrative
+  source: Sin fuente; reactancia inductiva típica de cable subterráneo MT 30 kV (pendiente de ADR 0005).
+  typical_range: [0.09, 0.14]
+  verified: false
+substation.mv_cable_c_nf_per_km:
+  value: 340.0
+  unit: nF/km
+  kind: illustrative
+  source: Sin fuente; capacidad típica de cable subterráneo XLPE 18/30 kV (pendiente de ADR 0005).
+  typical_range: [220.0, 420.0]
+  verified: false
+substation.mv_cable_max_i_ka:
+  value: 0.72
+  unit: kA
+  kind: illustrative
+  source: Sin fuente; intensidad máxima admisible ilustrativa para circuito colector de 30 kV (pendiente de ADR 0005).
+  typical_range: [0.55, 0.85]
+  verified: false
+substation.mv_pv_feeder_length_km:
+  value: 1.5
+  unit: km
+  kind: illustrative
+  source: Sin fuente; longitud equivalente ilustrativa de circuito colector MT del campo FV (pendiente de ADR 0005).
+  typical_range: [0.8, 3.0]
+  verified: false
+substation.mv_bess_feeder_length_km:
+  value: 0.6
+  unit: km
+  kind: illustrative
+  source: Sin fuente; longitud equivalente ilustrativa de circuito colector MT del BESS junto a la SET (pendiente de ADR 0005).
+  typical_range: [0.2, 1.2]
+  verified: false

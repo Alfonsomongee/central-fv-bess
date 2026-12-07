@@ -98,3 +98,49 @@ bess.control_mode_code:
   source: ADR 0001, control grid-forming (máquina síncrona virtual)
   decided_in: ADR-0001
   verified: false
+bess.mv_feeder_count:
+  value: 4
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7 (pendiente de ADR 0005).
+  verified: false
+bess.blocks_per_feeder_count:
+  value: 4
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; 16 bloques (ADR 0002) repartidos en 4 circuitos colectores MT (pendiente de ADR 0005).
+  verified: false
+bess.block_skid_trafo_vk_pct:
+  value: 6.0
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; tensión de cortocircuito típica de transformador de skid BESS 0,69/30 kV (pendiente de ADR 0005).
+  typical_range: [5.5, 8.0]
+  verified: false
+bess.block_skid_trafo_vkr_pct:
+  value: 0.8
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; componente resistiva típica de cortocircuito en transformador de skid BESS (pendiente de ADR 0005).
+  typical_range: [0.6, 1.1]
+  verified: false
+bess.block_skid_trafo_pfe_kw:
+  value: 5.5
+  unit: kW
+  kind: illustrative
+  source: Sin fuente; pérdidas en vacío típicas de transformador de skid BESS de ~6,6 MVA (pendiente de ADR 0005).
+  typical_range: [4.0, 8.0]
+  verified: false
+bess.block_skid_trafo_i0_pct:
+  value: 0.15
+  unit: "%"
+  kind: illustrative
+  source: Sin fuente; corriente de vacío típica de transformador de skid BESS de ~6,6 MVA (pendiente de ADR 0005).
+  typical_range: [0.10, 0.30]
+  verified: false
+bess.block_skid_trafo_vector_group_code:
+  value: Dyn11
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; grupo de conexión típico de transformador de skid BESS 0,69/30 kV (pendiente de ADR 0005).
+  verified: false
