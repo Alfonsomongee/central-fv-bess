@@ -18,10 +18,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T6 Verificar con fuente las referencias de ADR 0001/0002 y normativa | hecho | PR #8 (`5501e3e`) |
 | ADR 0005 Parámetros de diseño de la semana 1 | hecho (aprobada por el autor) | PR #9 (`docs/adr-0005-design-params`) |
 | T7 Selección del día (`docs/DAY_SELECTION.md` + script + datos `2026-05-26`) | hecho | PR #10 (`4671b29`) |
-| T8 Modelo FV (`vega.pv` con `pvlib` + layout + validación §2.1) | hecho | PR #11 (`feat/pv-model-t8`) |
-| T9–T12 BESS, PPC, MILP (`scipy.optimize.milp`), run del día `2026-05-26` | en curso | — |
+| T8 Modelo FV (`vega.pv` con `pvlib` + layout + validación §2.1) | hecho | PR #11 (`4dd1c06`) |
+| T9–T10 Modelo BESS (`vega.bess`) + PPC híbrido (`vega.ppc`) + validación §1 y §2.2 | hecho | PR #12 (`feat/bess-ppc-t9-t10`) |
+| T11–T12 MILP (`scipy.optimize.milp`) + validación §2.5 + run publicado `2026-05-26` | en curso | — |
 
-Siguiente paso: implementar y validar **T9 (BESS)**, **T10 (PPC híbrido)**, **T11 (MILP arbitraje)** y **T12 (run publicado del `2026-05-26`)**.
+Siguiente paso: implementar y validar **T11 (arbitraje MILP con `scipy.optimize.milp`, VALIDATION §2.5)** y **T12 (run publicado del `2026-05-26` en Parquet + manifiesto)** para cerrar la semana 1.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -97,6 +98,32 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-07 — Antigravity — T9 y T10 (modelo BESS electro-térmico y PPC híbrido)
+- Rama / PR / commit: `feat/bess-ppc-t9-t10` / PR #12.
+- Hecho:
+  - Escritas primero las validaciones `engine/tests/validation/test_bess_validation.py` y
+    `engine/tests/validation/test_ppc_validation.py` (VALIDATION §1 y §2.2).
+  - Implementado `engine/vega/bess/model.py`: SoC acotado estrictamente a `[5 %, 95 %]` sobre `384 MWh`
+    nominales BOL, eficiencia simétrica AC-AC en PCS (`√0,88`), servicios auxiliares en el lado AC
+    (`0,35 % P_nom + 0,50 % |P|`) y bloque térmico RC refrigerado por líquido (`28 °C` nominal, alarma
+    `45 °C`). Validado ciclo completo `RTE = 88,00 %` (±0,5 pp), descarga `95→5 %` en `3,377 h` a `96 MW`
+    y conservación `ΔE ≤ 1e-6 MWh` con `hypothesis`.
+  - Implementado `engine/vega/ppc/controller.py`: coordinación FV + BESS + flujo AC en pandapower con
+    auxiliares aplicados en la barra BT del BESS para garantizar exactamente
+    `P_FV + P_BESS − pérdidas − aux = P_POI` (`≤ 1e-6 pu`), límite estricto `P_POI ≤ 120 MW`, prioridad
+    de carga desde FV (`charge_from_grid_default_flag = false`), rampa operativa (`10 %/min`) y límite
+    aparente `|S| ≤ S_nom` de ambos convertidores.
+  - Actualizados `docs/MODEL_CARD.md` y `CHANGELOG.md`.
+- No hecho o a medias (y por qué): degradación LFP y recarga anual pasan a actualización 2 (ROADMAP).
+- Decisiones tomadas (y si necesitan ADR): los auxiliares del BESS se modelan como carga AC en la barra
+  BT del BESS para cerrar el balance de red pandapower con `P_FV + P_BESS − pérdidas − aux = P_POI`
+  sin distorsionar el RTE en bornes del PCS (`88,0 %`); no requiere ADR aparte.
+- Desviaciones de CLAUDE.md o del plan: T9 y T10 agrupados en un único PR por acoplamiento directo entre
+  el PPC y el BESS, manteniendo dos suites de validación independientes.
+- Preguntas abiertas para el autor: ninguna; se encadena con T11–T12 para cerrar la semana 1.
+- Salida de `pnpm check`: verde (`112 passed` Python, `4 passed` TS, ruff check/format, mypy --strict
+  en 23 módulos, tsc, eslint, check:literals, `vega registry check` y `vega topology check`).
 
 ### 2026-12-07 — Antigravity — T8 (modelo FV con pvlib + layout + validación §2.1)
 - Rama / PR / commit: `feat/pv-model-t8` / PR #11.

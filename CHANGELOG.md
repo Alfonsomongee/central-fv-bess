@@ -87,6 +87,16 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
     vs analítico en solsticios/equinoccios (`≤ 1e-12°`), conservación horaria en desagregación, día claro
     `2026-05-26` vs Ineichen (`0,57 %` en núcleo despejado 07–17 h CEST; `1264,7 MWh` AC, `126,6 MWh`
     recorte) y determinismo bit a bit.
+- Modelo BESS electro-térmico y PPC híbrido acoplado a pandapower (T9 y T10) **[modelo]**:
+  - `engine/vega/bess/model.py`: dinámica de SoC en `[5 %, 95 %]` sobre `384 MWh` nominales BOL,
+    rendimiento simétrico AC-AC (`88 %` en PCS), servicios auxiliares en AC (`0,35 % P_nom + 0,50 % |P|`)
+    y modelo térmico RC refrigerado por líquido (`28 °C` nominal, alarma `45 °C`).
+  - `engine/vega/ppc/controller.py`: controlador de planta híbrida que aplica prioridad de carga desde
+    FV (`charge_from_grid_default_flag = false`), límite estricto de acceso en el POI (`≤ 120 MW`),
+    rampa operativa (`10 %/min`), envolvente aparente `|S| ≤ S_nom` y balance AC exacto vía pandapower.
+  - Validación `engine/tests/validation/test_bess_validation.py` y `test_ppc_validation.py` (VALIDATION §1
+    y §2.2): RTE `88,00 %` (±0,5 pp), tiempo de descarga `95→5 %` = `3,377 h`, conservación `ΔE ≤ 1e-6 MWh`,
+    balance `P_FV + P_BESS − pérdidas − aux = P_POI` (`≤ 1e-6 pu`) y determinismo.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW
