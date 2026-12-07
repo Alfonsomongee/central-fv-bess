@@ -14,13 +14,13 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T2 Extracción de la v0 a `data/legacy/` | hecho | PR #3 |
 | T3 Esquema del registro + `vega registry check` + ADR 0006 | hecho | PR #4 |
 | T4 Valores de ADR 0001/0002 en `data/registry/` (38 parámetros, 0 verificados) | hecho | PR #5 |
-| T5 Topología `data/topology/plant.yaml` + red pandapower + validación §2.3 | hecho | PR #7 (`feat/topology-pandapower`) |
-| T6 Verificar con fuente las referencias de ADR 0001/0002 | pendiente | — |
-| ADR 0005 Parámetros de diseño de la semana 1 | pendiente; **el autor la aprueba antes de T8** | — |
+| T5 Topología `data/topology/plant.yaml` + red pandapower + validación §2.3 | hecho | PR #7 (`52cf7dd`) |
+| T6 Verificar con fuente las referencias de ADR 0001/0002 y normativa | hecho | PR #8 (`data/verify-sources-t6`) |
+| ADR 0005 Parámetros de diseño de la semana 1 | propuesta lista; **esperando aprobación del autor antes de T8** | — |
 | T7 Selección del día (`docs/DAY_SELECTION.md` + script) | pendiente | — |
 | T8–T12 FV (pvlib), BESS, PPC, MILP (`scipy.optimize.milp`), run del día | pendiente | — |
 
-Siguiente paso: ejecutar **T6** (verificar con fuente primaria las referencias de `data/registry/references.yaml` y de normativa de ADR 0001/0002 siguiendo `.claude/agents/source-verifier.md`), y a continuación redactar la propuesta de **ADR 0005** (parámetros de diseño de la semana 1, incluidos los 40 parámetros eléctricos `illustrative` introducidos en T5) para aprobación del autor antes de T8.
+Siguiente paso: **puerta de aprobación del autor para ADR 0005** (parámetros de diseño de la semana 1, decisión de capacidad de reactiva en inversores FV vs apoyo BESS, y reclasificación de los 39 parámetros eléctricos `illustrative` introducidos en T5) y/o ejecución de **T7** (`docs/DAY_SELECTION.md` + script de selección del día, enseñando los 5 candidatos antes de fijar la fecha y revisando licencias de OMIE/Open-Meteo).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -96,6 +96,50 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-07 — Antigravity — T6 (verificación de fuentes primarias y normativa)
+- Rama / PR / commit: `data/verify-sources-t6` / PR #8.
+- Hecho:
+  - Verificados contra fuentes primarias abiertas y leídas (siguiendo `.claude/agents/source-verifier.md`)
+    los **12 parámetros de `data/registry/references.yaml`** (`verified: true`, `verified_on: 2026-12-07`,
+    `verified_by: antigravity`, `section` exacta): Endesa Ardila (nota 04-11-2026), ALM HIB San Serván 2020
+    (`BOE-B-2026-34144`), BESS Gaetana (`BOE-B-2026-23608`, anotando el desglose técnico 108 MW celdas /
+    117,6 MW inversores / 432 MWh frente a 120 MW solicitados), Zelestra–EDP Trujillo (Energy Global
+    05-10-2026, sustituyendo URL con HTTP 403), y clases de contenedor 20 ft `6,25 MWh` y `6,9 MWh`
+    (comunicados oficiales de fabricante, manteniendo el texto del registro libre de marcas).
+  - `data/registry/grid.yaml`: `grid.nominal_frequency_hz` (`50 Hz`) pasa de `illustrative` a `normative`
+    verificada contra `Orden TED/749/2020` (`BOE-A-2020-8965`, Anexo I apdos. 1.3 y 1.7).
+  - `data/registry/poi.yaml`: añadidos `poi.reactive_q_over_p_min_ratio` (`0,3`, `Orden TED/749/2020`
+    Anexo I §2.3.2.1 Fig. 10–11; mantenido por `RD 1064/2026` Anexos II y VI) y
+    `poi.hybrid_limit_timer_s` (`30 s`, `RD 1064/2026` Anexo V, vigor 01-01-2027).
+  - `data/registry/regulation.yaml`: creadas y verificadas en `boe.es` las **9 referencias normativas
+    españolas** (las 8 de `LEGACY_AUDIT §2` más `Orden TED/82/2026`), **corrigiendo la errata heredada de
+    la v0 en RD 1183/2020 (`BOE-A-2020-17287` → `BOE-A-2020-17278`)**.
+  - `data/registry/gfm.yaml`: verificados página a página contra el PDF oficial de 33 páginas de REE los
+    **21 parámetros de la propuesta técnica REE ET-GFM (nov-2025)**, documentando que aún **no es
+    vinculante** (`RD 1064/2026` Anexo VI remite su aprobación a resolución DGPEM tras consulta pública).
+  - Comprobación en pandapower del requisito de reactiva en el POI (`±36 Mvar` a `120 MW`): FV sola
+    requiere `134,3 MVA` (`S/P ≥ 1,12`, > `132 MVA` provisionales) por `~19,8 Mvar` de pérdidas internas;
+    con apoyo de Q del BESS (`38 MVA` de `105,6 MVA`) cumple con `123,3 MVA` en FV.
+  - Tests de coherencia ampliados en `engine/tests/test_registry_data.py` (incluyendo guarda contra
+    `BOE-A-2020-17287`, coherencia interna GFM y ausencia de marcas comerciales de equipos en el texto del
+    registro). Actualizados `docs/OPEN_QUESTIONS.md`, `docs/LEGACY_AUDIT.md`, `docs/MODEL_CARD.md` y
+    `CHANGELOG.md`.
+- No hecho o a medias (y por qué):
+  - Masa exacta del contenedor 20 ft (`OPEN_QUESTIONS` línea 7): las fichas halladas estaban en sitios
+    terceros no primarios (apuntan a `≤ 48 t`, por encima de ISO 668 `~30,5–36 t`); no se marca `verified`
+    sin abrir ≥ 2 fichas directas de fabricante.
+  - `Portaria n.º 464-A/2026/1` (Portugal, confirmada en Diário da República 22-10-2026, web JS-only) y
+    bloque `market_context` quedan fuera del alcance de semana 1.
+  - Pendiente revisión independiente (`independent-reviewer` en Claude Code) al cerrar el hito de semana 1.
+- Decisiones tomadas (y si necesitan ADR): ninguna decisión de diseño nueva; solo verificación factual.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: aprobación de **ADR 0005** (parámetros de diseño de semana 1,
+  resolución de S/P en inversores FV vs apoyo BESS y reclasificación de los 39 `illustrative` de T5)
+  antes de T8.
+- Salida de `pnpm check`: verde (85 tests de Python, 4 de TS, ruff check/format, mypy --strict, tsc,
+  eslint, check:literals, `vega registry check` [110 parámetros, 45 verificados, 39 illustrative] y
+  `vega topology check`).
 
 ### 2026-12-07 — Antigravity — T5 (topología y red pandapower)
 - Rama / PR / commit: `feat/topology-pandapower` / PR #7.

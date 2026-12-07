@@ -40,9 +40,9 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 
 ## Parámetros ilustrativos que influyen en resultados publicados
 Lista generada por `vega registry check --illustrative` (rellenar en cada publicación). Estado
-actual (T5): 40 parámetros `illustrative` (impedancias de transformadores y cables, longitudes
-equivalentes, SCR, X/R, frecuencia pendiente de T6 y reparto provisional de 5 estaciones MT por
-circuito FV) pendientes de pasar a `design` en la ADR 0005.
+actual (T6): 39 parámetros `illustrative` (impedancias de transformadores y cables, longitudes
+equivalentes, SCR, X/R y reparto provisional de 5 estaciones MT por circuito FV; la frecuencia
+nominal de 50 Hz pasó a `normative` verificada en T6) pendientes de revisar en la ADR 0005.
 
 ## Sesgos y riesgos conocidos
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).

@@ -1,0 +1,109 @@
+# Marco normativo español aplicable a hibridación FV + BESS, conexión a red, control de tensión
+# y mercado de capacidad. Verificado contra BOE oficial (T6).
+regulation.rd_1183_2020_code:
+  value: BOE-A-2020-17278
+  unit: "1"
+  kind: normative
+  source: Real Decreto 1183/2020, de 29 de diciembre, de acceso y conexión a las redes de transporte y distribución
+  source_url: https://www.boe.es/eli/es/rd/2020/12/29/1183
+  section: BOE núm. 340 de 30-12-2020 (vigor 31-12-2020); artículo 27 (hibridación)
+  rationale: Permite hibridar instalaciones utilizando el mismo punto de conexión y capacidad de acceso concedida; corrige la errata heredada BOE-A-2020-17287 de la v0.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.rd_1183_2020
+regulation.ted_749_2020_code:
+  value: BOE-A-2020-8965
+  unit: "1"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio, requisitos técnicos de conexión (desarrollo nacional del RfG UE 2016/631)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: BOE núm. 208 de 01-08-2020 (vigor 02-08-2020); Anexo I, apartados 1.3, 1.7 y 2.3.2.1
+  rationale: Fija la frecuencia nominal (50 Hz) y la capacidad mínima de potencia reactiva de MPE tipo D (Q/Pmax = ±0,3 en el POI).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.ted_749_2020
+regulation.ted_82_2026_code:
+  value: BOE-A-2026-3213
+  unit: "1"
+  kind: normative
+  source: Orden TED/82/2026, de 9 de febrero, modificación de la Orden TED/749/2020
+  source_url: https://www.boe.es/eli/es/o/2026/02/09/ted82
+  section: BOE núm. 38 de 12-02-2026, págs. 22309–22315 (vigor 12-05-2026); artículo único y disposición adicional primera
+  rationale: Modifica requisitos de huecos de tensión y extiende transitoriamente los requisitos de conexión a los módulos de almacenamiento hasta la entrada en vigor del RD 1064/2026.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+regulation.rd_997_2025_code:
+  value: BOE-A-2025-22434
+  unit: "1"
+  kind: normative
+  source: Real Decreto 997/2025, de 5 de noviembre, medidas urgentes para el refuerzo del sistema eléctrico
+  source_url: https://www.boe.es/eli/es/rd/2025/11/05/997
+  section: BOE núm. 267 de 06-11-2025, págs. 145447–145468 (vigor 07-11-2025); artículos 5 y 6
+  rationale: Define potencia instalada en instalaciones híbridas y módulos bifaciales (factor 1,15) y agiliza la tramitación y exención ambiental de hibridaciones con almacenamiento.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.rd_997_2025
+regulation.rd_88_2026_code:
+  value: BOE-A-2026-3212
+  unit: "1"
+  kind: normative
+  source: Real Decreto 88/2026, de 11 de febrero, Reglamento general de suministro, comercialización y agregación
+  source_url: https://www.boe.es/eli/es/rd/2026/02/11/88
+  section: BOE núm. 38 de 12-02-2026, págs. 22233–22308; artículo 1 y regulación del agregador independiente
+  rationale: Habilita la figura del agregador independiente y la participación agregada de flexibilidad y almacenamiento.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.rd_88_2026
+regulation.rdl_7_2026_code:
+  value: BOE-A-2026-6544
+  unit: "1"
+  kind: normative
+  source: Real Decreto-ley 7/2026, de 20 de marzo, Plan Integral de Respuesta a la Crisis en Oriente Medio
+  source_url: https://www.boe.es/eli/es/rdl/2026/03/20/7
+  section: BOE núm. 71 de 21-03-2026, págs. 43245–43387 (corrección de errores BOE-A-2026-6868)
+  rationale: Regula el acceso flexible de demanda, el acceso desde demanda para almacenamiento y la utilidad pública del bombeo hidráulico.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.rdl_7_2026
+regulation.po_7_4_2026_code:
+  value: BOE-A-2026-15127
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026, modificación de los P.O. 7.4 y 14.4 (control de tensión)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: BOE núm. 167 de 10-07-2026, págs. 96648–96692; Anejo 1, P.O. 7.4 apartado 6.1.1
+  rationale: Impulsa la prestación dinámica del servicio de control de tensión y fija que la capacidad reactiva obligatoria de híbridas es la suma de sus MGE y almacenamiento constituyentes.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.po_7_4
+regulation.ted_966_2026_code:
+  value: BOE-A-2026-19329
+  unit: "1"
+  kind: normative
+  source: Orden TED/966/2026, de 15 de septiembre, creación del mercado de capacidad peninsular
+  source_url: https://www.boe.es/eli/es/o/2026/09/15/ted966
+  section: BOE núm. 230 de 17-09-2026, págs. 122656–122687 (vigor 18-09-2026); artículos 1 y 7
+  rationale: Establece subastas centralizadas principales y de ajuste de potencia firme gestionadas por el operador del sistema.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.ted_966_2026
+regulation.rd_1064_2026_code:
+  value: BOE-A-2026-24926
+  unit: "1"
+  kind: normative
+  source: Real Decreto 1064/2026, de 26 de noviembre, requisitos mínimos de diseño, equipamiento, funcionamiento y seguridad para conexión a red
+  source_url: https://www.boe.es/eli/es/rd/2026/11/26/1064
+  section: BOE núm. 295 de 27-11-2026, págs. 161776–161861 (vigor 01-01-2027); Anexos II, V y VI
+  rationale: Crea el régimen propio de instalaciones híbridas (Anexo V, temporización de 30 s) y almacenamiento (Anexo VI, requisitos en inyección y absorción, POD-Q/POD-P obligatorios en C/D y GFM voluntario sujeto a futura especificación técnica aprobada por DGPEM).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: regulation.rd_1064_2026

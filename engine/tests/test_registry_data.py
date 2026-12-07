@@ -82,3 +82,75 @@ def test_mv_feeders_and_transformers_are_physically_consistent(reg: Registry) ->
 def test_design_values_are_decided_in_an_adr(reg: Registry) -> None:
     for key in reg.keys_of_kind(Kind.design):
         assert reg.parameters[key].decided_in is not None, key
+
+
+def test_verified_sources_from_t6(reg: Registry) -> None:
+    for prefix in ("references.", "regulation.", "gfm."):
+        keys = [k for k in reg.parameters if k.startswith(prefix)]
+        assert keys, f"expected keys under {prefix}"
+        for key in keys:
+            param = reg.parameters[key]
+            assert param.verified is True, key
+            assert param.source_url is not None, key
+            assert param.verified_on is not None, key
+            assert param.verified_by is not None, key
+            if param.kind == Kind.normative:
+                assert param.section is not None, key
+
+    for key in (
+        "grid.nominal_frequency_hz",
+        "poi.reactive_q_over_p_min_ratio",
+        "poi.hybrid_limit_timer_s",
+    ):
+        param = reg.parameters[key]
+        assert param.kind == Kind.normative, key
+        assert param.verified is True, key
+        assert param.section is not None, key
+
+    # Regression guard against the transposed BOE ID inherited from v0 (BOE-A-2020-17287).
+    assert reg.parameters["regulation.rd_1183_2020_code"].value == "BOE-A-2020-17278"
+
+
+def test_gfm_parameters_are_internally_consistent(reg: Registry) -> None:
+    assert _num(reg, "gfm.tm_proposed_s") == pytest.approx(2.0 * _num(reg, "gfm.h_proposed_s"))
+    assert (
+        _num(reg, "gfm.h_min_s")
+        <= _num(reg, "gfm.h_default_s")
+        <= _num(reg, "gfm.h_proposed_s")
+        <= _num(reg, "gfm.h_max_s")
+    )
+    assert (
+        _num(reg, "gfm.xeff_default_pu")
+        <= _num(reg, "gfm.xeff_max_uge_lv_pu")
+        <= _num(reg, "gfm.xeff_max_poc_hv_pu")
+    )
+    assert (
+        _num(reg, "gfm.voltage_step_t90_inst_ms")
+        < _num(reg, "gfm.voltage_step_t90_posseq_ms")
+        <= _num(reg, "gfm.settling_time_ms")
+    )
+    assert _num(reg, "gfm.island_response_max_ms") < _num(reg, "gfm.island_settling_max_ms")
+    assert _num(reg, "gfm.damping_mpe_min_pct") <= _num(reg, "gfm.damping_bess_min_pct")
+
+
+def test_no_equipment_brand_names_in_registry_prose(reg: Registry) -> None:
+    forbidden_brands = (
+        "catl",
+        "sungrow",
+        "envision",
+        "power electronics",
+        "ingeteam",
+        "huawei",
+        "jinko",
+        "hithium",
+        "narada",
+        "sunwoda",
+        "tesla",
+        "byd",
+        "wartsila",
+        "wärtsilä",
+    )
+    for key, param in reg.parameters.items():
+        prose = f"{param.source} {param.rationale or ''} {param.section or ''}".lower()
+        for brand in forbidden_brands:
+            assert brand not in prose, f"{key} mentions equipment brand {brand!r} in prose"

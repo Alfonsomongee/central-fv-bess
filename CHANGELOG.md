@@ -45,6 +45,20 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
     con comprobación KCL sobre `Ybus`, flujo de cargas vs cálculo analítico manual de `TR-30-220` en
     3 puntos de operación, cortocircuito IEC 60909 coherente con SCR normal (4,5) y débil (1,6), e
     invariantes `hypothesis` de balance de potencias, convenio de signos y determinismo.
+- Verificación contra fuentes primarias (T6):
+  - `data/registry/references.yaml`: los 12 parámetros de mercado de ADR 0001/0002 verificados
+    (`verified: true`) contra BOE (`BOE-B-2026-34144`, `BOE-B-2026-23608`), notas oficiales de
+    promotor/fabricante y prensa sectorial accesible.
+  - `data/registry/grid.yaml` y `data/registry/poi.yaml`: `grid.nominal_frequency_hz` (50 Hz) pasa
+    a `normative` verificada y se añaden `poi.reactive_q_over_p_min_ratio` (`0,3`, Orden TED/749/2020
+    Anexo I §2.3.2.1 Fig. 10–11) y `poi.hybrid_limit_timer_s` (`30 s`, RD 1064/2026 Anexo V).
+  - `data/registry/regulation.yaml`: 9 referencias normativas españolas verificadas en `boe.es`
+    (corrigiendo la errata heredada de RD 1183/2020: `BOE-A-2020-17287` → `BOE-A-2020-17278`).
+  - `data/registry/gfm.yaml`: los 21 parámetros de la propuesta técnica REE ET-GFM (nov-2025)
+    verificados página a página contra el PDF oficial de REE (documentando su estado aún no
+    vinculante hasta resolución DGPEM según RD 1064/2026 Anexo VI).
+  - Análisis pandapower de capacidad reactiva en el POI (`±36 Mvar` a `120 MW`) y actualización de
+    `docs/OPEN_QUESTIONS.md`, `docs/LEGACY_AUDIT.md` y `docs/MODEL_CARD.md`.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW
