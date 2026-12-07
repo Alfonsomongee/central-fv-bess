@@ -1,0 +1,119 @@
+# Diseño visual y de interacción
+
+Objetivo: que cualquiera entienda la planta sin instrucciones, que un ingeniero de operación
+reconozca la sala de control como suya y que un diseñador no encuentre nada genérico. Referencias:
+documentales de divulgación bien hechos (para la escena y el relato), salas de control bien
+diseñadas (solo para `/sala-de-control`) y planos de ingeniería (para el rigor de los datos).
+
+La experiencia, las pantallas y el presupuesto de controles están en `docs/PRODUCT.md`; este
+documento dice cómo se ven.
+
+## 0. Simplicidad
+- Lo primero que se diseña es qué **no** aparece. Cada elemento en pantalla justifica su sitio.
+- Vista principal: máximo 5 controles persistentes y 5 valores numéricos (PRODUCT §3). Lo demás es
+  contextual y desaparece al salir.
+- Sin iconos sin texto salvo los universales (reproducir, cerrar, flechas). Sin tooltips para
+  explicar botones: si un botón necesita explicación, sobra o está mal nombrado.
+- Texto sobre la escena: una sola columna a la izquierda, ancho ≤ 38 caracteres en móvil y ≤ 46
+  en escritorio, sobre un velo oscuro suave para legibilidad (no una tarjeta).
+- Un solo foco de atención por momento: cuando habla el capítulo, la escena acompaña; cuando se
+  abre una ficha, el capítulo se atenúa.
+
+## 1. Lo que no se hace (lista de “AI slop”)
+
+- Degradados morados, azules o “aurora”; fondos con partículas; glassmorphism; neón.
+- Emojis, iconos decorativos junto a cada título, ilustraciones isométricas genéricas.
+- Tarjetas redondeadas con sombra grande flotando sobre fondo oscuro, todas del mismo tamaño.
+- Cifras gigantes sin contexto (“120 MW” sin referencia a límite, tendencia o estado).
+- Verde/rojo para todo; semáforos decorativos.
+- Textos tipo “Unleash the power of…”, “Revolutionary”, “Seamless”, signos de exclamación.
+- Animaciones que no comunican estado (pulsos, brillos, contadores que suben al cargar).
+- Fuentes por defecto del sistema mezcladas, o Inter en todo sin jerarquía.
+- Lorem ipsum, datos de relleno, capturas “de ejemplo”.
+
+## 2. Color
+
+### 2.1 Sala de control (ISA-101, alto rendimiento; solo en `/sala-de-control`)
+- Fondo de pantalla: gris neutro medio-oscuro, no negro puro (`#1E2226` orientativo).
+- Equipos en estado normal: grises de distinta luminancia. **El color se gana** con un estado
+  anormal o con información que lo requiera.
+- Alarmas (ISA-18.2): prioridad 1 rojo, 2 ámbar, 3 amarillo, 4 cian/azul. Siempre con forma o
+  texto redundante (no solo color: accesibilidad).
+- Contraste mínimo WCAG AA para texto; AAA para valores de proceso.
+
+### 2.2 Niveles de tensión (escena 3D, unifilar y capas)
+Un único código en todo el proyecto, definido en `packages/ui-tokens`:
+
+| Nivel | Uso |
+|---|---|
+| DC 1500 V | strings, cajas de nivel, lado DC de inversores y PCS |
+| BT AC (690/800 V) | salida de inversor y PCS |
+| MT 30 kV | colectora, celdas, skids |
+| AT 220 kV | trafo principal (lado AT), AIS, línea, POI |
+| Control/comunicaciones | PPC, EMS, BMS, fibra |
+
+Paleta desaturada y distinguible para daltonismo (validar con simulador deuteranopía/protanopía).
+Los colores definitivos se fijan en un ADR con muestras; no se improvisan en componentes.
+
+### 2.3 Escena
+- Colores de materiales por medición o referencia (albedo de suelo de dehesa/secano extremeño,
+  vidrio solar con AR, acero galvanizado, contenedor RAL estándar). Nada saturado.
+- La paleta de capas eléctricas se superpone sobre la escena solo cuando el usuario la activa.
+
+## 3. Tipografía
+- **IBM Plex Sans** (UI y texto), **IBM Plex Mono** (valores de proceso, identificadores,
+  unidades en tablas). Licencia OFL, autoalojadas.
+- Cifras tabulares (`font-variant-numeric: tabular-nums`) en todo valor que cambie.
+- Escala modular corta: 12 / 13 / 15 / 18 / 24 px. Sin tamaños intermedios ad hoc.
+- Formato de magnitudes centralizado en `packages/units`: coma decimal en ES, punto en EN; espacio
+  fino entre número y unidad (`120 MW`); decimales por magnitud (MW 1, pu 3, Hz 3, °C 1, % 0).
+- Siglas técnicas en versalita o mayúscula con tracking leve; nunca en negrita gritona.
+
+## 4. Composición
+- Rejilla de 8 px. En la escena y en los capítulos, mucho aire. En la sala de control, densidad
+  ordenada como un plano: líneas finas (1 px) en vez de cajas.
+- Cada valor se muestra con su contexto: límite, consigna o rango (barra de rango fina, no gauge
+  circular decorativo).
+- Tres destinos (planta, sala de control, cómo está hecho), sin menús anidados ni modales para
+  información principal (PRODUCT §4).
+- La escena 3D y el HMI conviven: el 3D no tapa datos; el panel no tapa la escena más del 35 %.
+
+## 5. Movimiento
+- UI: 120–200 ms, ease-out, solo para cambios de estado o de vista.
+- Cámara: trayectorias suaves (Bezier/Catmull-Rom), velocidad angular limitada, sin rebote ni
+  zoom brusco; respeta `prefers-reduced-motion` (cortes en lugar de vuelos).
+- Animaciones de proceso (flujos de potencia, rotación de seguidores) a velocidad proporcional a
+  la magnitud real o al factor de tiempo declarado en pantalla (“×60”).
+
+## 6. Escena 3D: dirección de arte
+- Fotorrealismo técnico, no publicitario: luz de un día concreto, a una hora concreta, en 38,9° N.
+- Modelado paramétrico por código (y Blender para piezas protagonistas) con dimensiones del registro; topología limpia, normales correctas,
+  bisel en aristas visibles, UVs para texturas de detalle (rotulación técnica, rejillas, tornillería).
+- Texturas KTX2 con mipmaps; materiales PBR (metallic/roughness) calibrados con referencias.
+- Detalles que dan credibilidad: zanjas de cable, viales de zahorra, vallado perimetral, drenaje,
+  cámaras CCTV, estación meteorológica con piranómetros, puesta a tierra visible, señalética.
+- Prohibido: modelos de bancos de assets genéricos sin revisar escala, logos de fabricantes,
+  objetos flotando, z-fighting, sombras sin contacto.
+
+## 7. Texto e idioma
+- ES y EN con la misma calidad; no traducción automática sin revisión.
+- Registro técnico sobrio. Verbos concretos: “limita”, “absorbe”, “inyecta”, “dispara”.
+- Cada escenario: qué pasa, qué hace cada sistema, qué dice la norma, qué límites tiene el modelo.
+- Glosario heredado de la v0 (71 términos) revisado término a término.
+
+## 8. Accesibilidad
+- Navegación completa por teclado en HMI (foco visible, orden lógico); la escena 3D tiene
+  alternativa: directorio de equipos navegable con la misma ficha técnica.
+- Tablas de valores con marcado semántico para lectores de pantalla.
+- Ningún estado comunicado solo por color (forma, texto o patrón redundante).
+- `prefers-reduced-motion` y `prefers-contrast` respetados.
+
+## 9. Identidad
+- Nombre en texto (wordmark) con IBM Plex Sans; sin logotipo ilustrado ni símbolo de sol o rayo.
+- Una sola imagen de cabecera para redes: la planta al amanecer con los seguidores en backtracking,
+  renderizada desde el propio visor (no una ilustración aparte).
+
+## 10. Referencias para calibrar el criterio
+- ANSI/ISA-101.01 (HMI), ANSI/ISA-18.2 (alarmas), IEC 60617 (símbolos), IEC 81346 (designación).
+- “The High Performance HMI Handbook” (Hollifield et al.).
+- Cartografía técnica y planos as-built de plantas FV (convenciones de capa y grosor de línea).

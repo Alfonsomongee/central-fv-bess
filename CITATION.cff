@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Si usas este trabajo, cítalo así."
+title: "Planta Híbrida Vega del Guadiana — gemelo digital FV + BESS grid-forming"
+type: software
+authors:
+  - family-names: "Monge"
+    given-names: "Alfonso"
+repository-code: "https://github.com/Alfonsomongee/central-fv-bess"
+date-released: 2026-12-07
+version: 0.0.0

@@ -1,0 +1,75 @@
+# Validación de modelos
+
+Regla: ningún modelo entra en `main` sin al menos un caso de esta lista implementado como test
+automático (`engine/tests/validation/`). Cada caso declara referencia, magnitud comparada y
+tolerancia. Si un caso falla, se arregla el modelo o se documenta por qué la referencia no aplica.
+Las tolerancias son propuestas iniciales; ajustarlas exige ADR.
+
+## 1. Invariantes (tests de propiedad, hypothesis)
+
+| Invariante | Tolerancia |
+|---|---|
+| Balance de potencias en cada paso: P_FV + P_BESS − pérdidas − aux = P_POI | 1e-6 pu |
+| Conservación de energía BESS: ΔE = ∫(η_ch·P_ch − P_dis/η_dis) dt − aux | 1e-6 MWh |
+| SoC siempre en [SoC_min, SoC_max] | exacto |
+| P_POI ≤ límite de acceso en régimen permanente | exacto |
+| \|S\| de cada convertidor ≤ su potencia aparente nominal | exacto |
+| Determinismo: mismo input + semilla + `uv.lock` en la misma plataforma ⇒ mismo output | bit a bit |
+| Reproducibilidad entre plataformas (Windows/Linux, distinta BLAS) | ≤ 1e-9 relativo |
+| Convenio de signos: descarga ⇒ p_bess_mw > 0 | exacto |
+
+## 2. Benchmarks externos
+
+### 2.1 FV
+- **Rendimiento específico anual** (kWh/kWp) contra PVGIS para la misma ubicación, tecnología y
+  seguidor: diferencia ≤ 3 %.
+- **Ángulo de seguimiento**: `pvlib.tracking.singleaxis` contra cálculo analítico en solsticios y
+  equinoccios: ≤ 0,1°.
+- **Clipping**: energía recortada anual con DC/AC 1,35 dentro del rango esperado por
+  literatura/herramientas (documentar fuente; SAM como contraste opcional).
+- **Día claro**: perfil contra modelo de cielo claro (Ineichen) con TMY de día despejado.
+
+### 2.2 BESS
+- RTE AC-AC simulado en ciclo completo a potencia nominal = valor del registro ± 0,5 pp.
+- Tiempo de descarga a P nominal desde SoC_max hasta SoC_min coherente con 4 h y la ventana de SoC
+  (comprobar que 7,14 MWh es energía nominal y no útil: abrir pregunta si no consta).
+- Recarga diaria desde FV: con la meteorología TMY de Mérida, contar los días del año en que la FV
+  no puede recargar los 384 MWh; publicar el número, no ocultarlo (ADR 0002).
+- Degradación: curva de capacidad a 10 años bajo perfil 1 ciclo/día contra la publicación de
+  referencia elegida (citar), ±2 pp.
+
+### 2.3 Red
+- Flujo de cargas de planta: pandapower contra cálculo manual de caídas de tensión y pérdidas en el
+  trafo principal en 3 puntos de operación: ≤ 0,5 % en tensión, ≤ 2 % en pérdidas.
+- Cortocircuito IEC 60909 en el POI coherente con el SCR declarado del equivalente.
+- Caso IEEE de prueba (p. ej. 9 o 14 nudos) reproducido con pandapower como control de la
+  cadena de herramientas.
+
+### 2.4 Dinámica RMS (ANDES)
+- Control de la cadena de herramientas: reproducir un caso de ejemplo de la documentación de ANDES
+  con un modelo de renovables (REGCA1/REECA1/REPCA1) y comparar con su resultado publicado.
+- Respuesta de frecuencia de una sola barra ante pérdida de generación: nadir y RoCoF inicial
+  contra solución analítica (`RoCoF₀ = ΔP·f₀ / (2·H·S)`) ≤ 1 %.
+- VSM: ante escalón de carga, la potencia del GFM responde con constante de tiempo y
+  amortiguamiento coherentes con H_v y D_v (comparar con solución lineal de 2.º orden) ≤ 5 %.
+- Parámetros GFM dentro de los rangos de la especificación GFM de REE que se adopte (test que lee
+  el registro y comprueba rangos, con referencia exacta al apartado).
+- Estabilidad numérica: reducir el paso a la mitad no cambia el nadir más de 0,1 %.
+
+### 2.5 Mercado
+- Optimizador de arbitraje: en un caso pequeño (6 h, precios conocidos) la solución coincide con
+  la solución por enumeración exhaustiva.
+- Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
+
+### 2.6 Activos 3D
+- `gltf-validator` sin errores en cada `.glb`.
+- Dimensiones del bounding box de cada activo = dimensiones del registro ± 1 %.
+
+## 3. Revisión independiente
+En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
+quien escribió el modelo) revisa: fuentes del registro tocadas, tests de validación y textos de la UI. Sus
+hallazgos se registran en el devlog del hito.
+
+## 4. Qué se publica junto a cada resultado
+- Versión del motor, hash del registro, fuente meteorológica, paso de simulación.
+- Lista de supuestos `illustrative` que intervienen en el resultado.

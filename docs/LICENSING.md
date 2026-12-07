@@ -1,0 +1,32 @@
+# Licencias y uso de datos
+
+## Licencias del proyecto (decididas en ADR 0004)
+| Parte | Licencia | Motivo |
+|---|---|---|
+| Código (`apps/`, `engine/`, `packages/`, `scripts/`) | Apache-2.0 | Permisiva y con cláusula de patentes; habitual en software de ingeniería |
+| Documentación y datos propios (`docs/`, `data/registry/`, `data/topology/`) | CC BY 4.0 | Reutilizable con atribución |
+| Generadores 3D (`assets-src/`) | Apache-2.0 | Son código |
+| Modelos 3D generados (`.glb`) | CC BY 4.0 | Reutilizables con atribución |
+
+El repositorio es público. `LICENSE` contiene el texto de Apache-2.0; la licencia CC BY 4.0 se
+declara en el README y en la cabecera de los documentos y ficheros de datos.
+
+## Datos de terceros (verificar condiciones antes de publicar)
+| Fuente | Uso | Qué comprobar |
+|---|---|---|
+| PVGIS (JRC, Comisión Europea) | TMY, validación FV | Condiciones de reutilización y forma de citar |
+| Open-Meteo | Meteorología histórica | Licencia de los datos y atribución requerida |
+| OMIE | Precios de mercado | Condiciones de uso de datos públicos |
+| e·sios (REE) | Precios, servicios de ajuste | Condiciones del token y atribución |
+| BOE, REE, CNMC | Normativa | Cita con referencia y fecha |
+| Fuentes tipográficas IBM Plex | UI | SIL OFL 1.1: incluir licencia al autoalojar |
+| Poly Haven, ambientCG | Texturas y HDRI | CC0; `SOURCE.md` junto a cada recurso |
+
+Cada fichero en `data/weather/` y cada serie de precios lleva al lado un `SOURCE.md` con URL,
+fecha de descarga y licencia.
+
+## Marcas y nombres
+- Ningún equipo lleva marca comercial real en la UI ni en los modelos 3D.
+- "Vega del Guadiana" es una comarca real y existen proyectos reales con nombres parecidos (por
+  ejemplo, plantas "La Vega I y II" en Málaga). El disclaimer de planta ficticia es suficiente, pero
+  evita logotipos o identidades que imiten a un promotor real.
