@@ -21,7 +21,7 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 ## Modelos y herramientas
 | Bloque | Herramienta / modelo | Versión | Estado |
 |---|---|---|---|
-| FV | pvlib (seguidor, Perez, infinite_sheds, Faiman, PVWatts + clipping) | fijada en `uv.lock` | pendiente |
+| FV | pvlib (seguidor, Perez, infinite_sheds, Faiman, PVWatts + clipping) | fijada en `uv.lock` | validada (§2.1 día claro y seguidor) |
 | BESS | propio (SoC, RC térmico, degradación semiempírica LFP) | — | pendiente |
 | PPC | propio (`vega.ppc`) acoplado a REPCA1 | — | pendiente |
 | Red estática | pandapower (flujo de cargas, IEC 60909) | fijada en `uv.lock` | validada (§2.3) |
@@ -32,7 +32,7 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|
 | §1 | Invariantes (red estática: balance P, signos, determinismo) | pasado (`balance ≤ 1e-6 pu`, 25 casos `hypothesis`) | 1e-6 pu / exacto | 2026-12-07 | `0.0.0` |
-| §2.1 | Rendimiento anual vs PVGIS | — | ≤ 3 % | — | — |
+| §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen (anual PVGIS en act. 2) | pasado (seguidor `≤ 1e-12°`; día claro `0,57 %` en 07–17 h CEST, `1264,7 MWh` AC, `126,6 MWh` recorte, ganancia bifacial `7,1 %`) | ≤ 0,1° / ≤ 2 % núcleo claro | 2026-12-07 | `0.0.0` |
 | §2.2 | RTE BESS | — | ± 0,5 pp | — | — |
 | §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-07 | `0.0.0` |
 | §2.4 | RoCoF inicial vs analítico | — | ≤ 1 % | — | — |
@@ -40,10 +40,9 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 
 ## Parámetros ilustrativos que influyen en resultados publicados
 Lista generada por `vega registry check --illustrative` (rellenar en cada publicación). Estado
-actual (ADR 0005): **4 parámetros `illustrative`**:
+actual (T8): **3 parámetros `illustrative`**:
 - `grid.scr_normal_ratio` (`4,5`), `grid.scr_weak_ratio` (`1,6`) y `grid.x_over_r_ratio` (`10,0`) —
   equivalente de red de transporte ficticia en 220 kV (se mantienen `illustrative` de forma explícita).
-- `pv.mv_stations_per_feeder_count` (`5`) — reparto provisional hasta que `vega.pv.layout` lo calcule en T8.
 
 ## Sesgos y riesgos conocidos
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).
