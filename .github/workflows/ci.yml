@@ -4,39 +4,60 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      # La versión de pnpm sale de "packageManager" en package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
-      - run: pnpm build
+      # Solo cuando exista la web (semana 2).
+      - if: hashFiles('apps/web/package.json') != ''
+        run: pnpm build
       # Presupuesto determinista: tamaño de bundle/assets, draw calls por vista, gltf-validator.
-      - run: pnpm check:budget
+      - if: hashFiles('apps/web/package.json') != ''
+        run: pnpm check:budget
 
   engine:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: engine } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "3.12" }
       - run: uv sync --frozen
-      - run: uv run ruff check .
-      - run: uv run mypy vega
-      - run: uv run pytest -q
-      - run: uv run vega registry check
+      - run: uv run python -m ruff check .
+      - run: uv run python -m mypy vega
+      - run: uv run python -m pytest -q
+      # Solo cuando exista el registro (T3/T4).
+      - if: hashFiles('data/registry/**') != ''
+        run: uv run vega registry check
+
+  engine-windows:
+    # Reproducibilidad entre plataformas (VALIDATION §1): solo pytest.
+    runs-on: windows-latest
+    defaults: { run: { working-directory: engine } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "3.12" }
+      - run: uv sync --frozen
+      - run: uv run python -m pytest -q
 
   data:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc }
       # Falla si hay literales de dominio en apps/web o claves del registro sin kind/fuente.
       - run: node scripts/check-no-domain-literals.mjs
