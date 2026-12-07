@@ -19,6 +19,12 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   `python -m` y HiGHS vía `scipy.optimize.milp`.
 - `data/legacy/`: datos de la v0 extraídos de https://central-fv-bess.vercel.app (15 bloques,
   72 equipos), con test que fija el resultado. El script ya no usa la URL de un despliegue concreto.
+- Registro de parámetros: `packages/schema/registry.schema.json` con tipos TS y modelos pydantic
+  generados (`pnpm schema:gen`, comprobado en CI), campos `decided_in` y `typical_range`, y
+  `vega registry check` (unidades por sufijo, reglas de `kind` y `verified`, ADR existentes,
+  claves duplicadas, `registry_hash`).
+- ADR 0006: dependencias de la semana 1 (PyYAML, pydantic, pint, datamodel-code-generator,
+  json-schema-to-typescript, argparse, scipy fijado en 1.16 por Smart App Control).
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW
