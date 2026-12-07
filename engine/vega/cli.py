@@ -20,6 +20,12 @@ from vega.data.day_selection import DEFAULT_CACHE_DIR
 from vega.grid import build_plant_network, run_power_flow
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
 from vega.registry.generated import Kind
+from vega.sim import (
+    DEFAULT_LAUNCH_DAY,
+    DEFAULT_RUNS_DIR,
+    run_launch_day,
+    write_launch_day_artifacts,
+)
 from vega.topology import DEFAULT_TOPOLOGY_PATH, load_topology
 
 
@@ -86,6 +92,29 @@ def _select_day(args: argparse.Namespace) -> int:
     return 0 if res.qualifying else 1
 
 
+def _run_launch_day(args: argparse.Namespace) -> int:
+    output = run_launch_day(
+        launch_day=date.fromisoformat(args.date),
+        registry_dir=Path(args.registry_dir),
+        adr_dir=Path(args.adr_dir),
+        topology_path=Path(args.topology),
+    )
+    pq_path, mf_path = write_launch_day_artifacts(output, out_dir=Path(args.out_dir))
+    kpis = output.manifest["kpis"]
+    print(
+        f"OK: {output.manifest['run_id']} ({output.manifest['steps']} steps) -> "
+        f"{pq_path} ({pq_path.stat().st_size} bytes), {mf_path}"
+    )
+    print(
+        f"PV AC: {kpis['pv_ac_generated_mwh']:.1f} MWh | "
+        f"BESS shifted: {kpis['bess_discharged_mwh']:.1f} MWh "
+        f"(spread {kpis['bess_captured_spread_eur_per_mwh']:.2f} €/MWh) | "
+        f"Revenue: {kpis['hybrid_revenue_eur']:.2f} € "
+        f"(+{kpis['bess_added_revenue_eur']:.2f} € vs PV-only)"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="vega", description=__doc__)
     parser.add_argument("--version", action="version", version=f"vega {__version__}")
@@ -134,6 +163,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--refresh", action="store_true", help="re-download cached OMIE and Open-Meteo files"
     )
     select_day.set_defaults(handler=_select_day)
+
+    run_cmd = sub.add_parser("run", help="run plant simulations and export static artifacts")
+    run_sub = run_cmd.add_subparsers(dest="run_command", required=True)
+    launch = run_sub.add_parser(
+        "launch-day", help="simulate launch day (2026-05-26) and write Parquet + manifest"
+    )
+    launch.add_argument("--date", default=DEFAULT_LAUNCH_DAY.isoformat(), help="date YYYY-MM-DD")
+    launch.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    launch.add_argument("--topology", default=str(DEFAULT_TOPOLOGY_PATH), help="topology YAML")
+    launch.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    launch.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    launch.set_defaults(handler=_run_launch_day)
     return parser
 
 

@@ -1,0 +1,89 @@
+{
+  "chapters": {
+    "1_pre_dawn_local": "04:00",
+    "2_sunrise_plus_2h_local": "09:00",
+    "3_midday_charge_local": "14:00",
+    "4_evening_discharge_local": "22:00",
+    "5_daily_balance_local": "23:45"
+  },
+  "date": "2026-05-26",
+  "engine_version": "0.0.0",
+  "fictional_plant_disclaimer": "Planta híbrida ficticia Vega del Guadiana (Mérida); meteorología y precios OMIE reales.",
+  "illustrative_parameters": [
+    "grid.scr_normal_ratio",
+    "grid.scr_weak_ratio",
+    "grid.x_over_r_ratio"
+  ],
+  "kpis": {
+    "bess_added_revenue_eur": 44789.72,
+    "bess_added_revenue_pct": 340.31,
+    "bess_avg_charge_price_eur_per_mwh": 2.15,
+    "bess_avg_discharge_price_eur_per_mwh": 139.35,
+    "bess_captured_spread_eur_per_mwh": 137.21,
+    "bess_charged_mwh": 381.912,
+    "bess_discharged_mwh": 336.083,
+    "bess_equivalent_cycles": 0.8752,
+    "curtailment_avoided_by_bess_mwh": 368.411,
+    "grid_losses_mwh": 20.411,
+    "hybrid_revenue_eur": 57951.34,
+    "plant_aux_mwh": 11.654,
+    "poi_net_export_mwh": 805.241,
+    "price_max_eur_per_mwh": 167.2,
+    "price_min_eur_per_mwh": -0.39,
+    "pv_ac_generated_mwh": 883.135,
+    "pv_available_mwh": 1391.327,
+    "pv_clipped_inverter_mwh": 126.603,
+    "pv_curtailed_market_mwh": 381.589,
+    "pv_curtailed_ppc_mwh": 0.0,
+    "pv_only_curtailed_mwh": 750.0,
+    "pv_only_revenue_eur": 13161.62
+  },
+  "layout": {
+    "dc_ac_ratio_actual": 1.34904,
+    "installed_dc_mwp": 161.8848,
+    "inverter_count": 400,
+    "inverters_per_station": 20,
+    "module_count": 245280,
+    "module_power_wp": 660.0,
+    "modules_per_string": 28,
+    "mv_feeder_count": 4,
+    "mv_station_count": 20,
+    "mv_stations_per_feeder": 5,
+    "row_pitch_m": 6.263157894736842,
+    "string_count": 8760,
+    "string_power_kwp": 18.48,
+    "strings_per_tracker": 2,
+    "target_dc_mwp": 162.0,
+    "total_inverter_ac_mw": 120.0,
+    "total_inverter_apparent_mva": 140.0,
+    "tracker_count": 4380,
+    "tracker_length_m": 72.8
+  },
+  "registry_hash": "1491a4feef4bb0802ad8b4285ebf7e3b11be6b3d0670ff5e243b834a9618c173",
+  "run_id": "vega-launch-2026-05-26",
+  "sources": {
+    "market": {
+      "file": "data/market/omie_2026-05-26.csv",
+      "license": "Public data, free use with attribution (omie.es/es/aviso-legal)",
+      "provider": "OMIE (OMI-Polo Español, S.A.), marginalpdbc Spain 15-min"
+    },
+    "weather": {
+      "file": "data/weather/open_meteo_merida_2026-05-26.csv",
+      "license": "CC BY 4.0 (non-commercial)",
+      "provider": "Open-Meteo Historical Weather API (ERA5 / Copernicus C3S)"
+    }
+  },
+  "steps": 96,
+  "timestep_min": 15,
+  "timezone_display": "Europe/Madrid",
+  "timezone_storage": "UTC",
+  "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c",
+  "validation_checks": {
+    "all_power_flows_converged": true,
+    "final_soc_pct": 20.000000000000004,
+    "max_p_poi_mw": 118.14020563506702,
+    "max_power_balance_error_pu": 4.7369515717340015e-17,
+    "max_soc_pct": 94.99999999999997,
+    "min_soc_pct": 5.000000000000004
+  }
+}

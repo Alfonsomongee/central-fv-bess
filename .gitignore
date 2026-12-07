@@ -10,7 +10,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
-runs/
+/runs/
 data/cache/
 *.parquet
 !apps/web/public/runs/*.parquet
