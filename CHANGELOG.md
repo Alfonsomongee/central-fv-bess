@@ -75,6 +75,18 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
     documentado en `docs/DAY_SELECTION.md` y series fijadas en `data/market/omie_2026-05-26.csv` y
     `data/weather/open_meteo_merida_2026-05-26.csv` con `SOURCE.md` y condiciones verificadas en
     `docs/LICENSING.md`.
+- Modelo físico FV y layout derivado en `pvlib` (T8) **[modelo]**:
+  - `engine/vega/pv/layout.py`: deriva desde el registro `245.280` módulos (`660 Wp`), `8.760` strings
+    (`161,88 MWp`), `4.380` seguidores 1P, `400` inversores string (`300 kW / 350 kVA`) y `20` estaciones
+    MT (`5` por circuito × `4` circuitos = `140 MVA`), promocionando `pv.mv_stations_per_feeder_count` a
+    `design` (quedan solo 3 parámetros `illustrative` de red externa).
+  - `engine/vega/pv/model.py`: desagregación horaria → 15 min conservando exactamente la energía horaria
+    con forma Ineichen, seguidor 1P con backtracking, irradiancia bifacial `Perez` + `infinite_sheds`,
+    temperatura Faiman y generación PVWatts con pérdidas DC y recorte en inversor.
+  - Validación `engine/tests/validation/test_pv_validation.py` (VALIDATION §1 y §2.1): ángulo de seguidor
+    vs analítico en solsticios/equinoccios (`≤ 1e-12°`), conservación horaria en desagregación, día claro
+    `2026-05-26` vs Ineichen (`0,57 %` en núcleo despejado 07–17 h CEST; `1264,7 MWh` AC, `126,6 MWh`
+    recorte) y determinismo bit a bit.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW

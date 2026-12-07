@@ -17,10 +17,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T5 Topología `data/topology/plant.yaml` + red pandapower + validación §2.3 | hecho | PR #7 (`52cf7dd`) |
 | T6 Verificar con fuente las referencias de ADR 0001/0002 y normativa | hecho | PR #8 (`5501e3e`) |
 | ADR 0005 Parámetros de diseño de la semana 1 | hecho (aprobada por el autor) | PR #9 (`docs/adr-0005-design-params`) |
-| T7 Selección del día (`docs/DAY_SELECTION.md` + script + datos `2026-05-26`) | hecho | PR #10 (`feat/day-selection-t7`) |
-| T8–T12 FV (pvlib), BESS, PPC, MILP (`scipy.optimize.milp`), run del día | en curso | — |
+| T7 Selección del día (`docs/DAY_SELECTION.md` + script + datos `2026-05-26`) | hecho | PR #10 (`4671b29`) |
+| T8 Modelo FV (`vega.pv` con `pvlib` + layout + validación §2.1) | hecho | PR #11 (`feat/pv-model-t8`) |
+| T9–T12 BESS, PPC, MILP (`scipy.optimize.milp`), run del día `2026-05-26` | en curso | — |
 
-Siguiente paso: implementar y validar **T8 (FV con `pvlib`)**, **T9 (BESS)**, **T10 (PPC híbrido)**, **T11 (MILP arbitraje)** y **T12 (run publicado del `2026-05-26`)** en PRs sucesivos con `VALIDATION` en verde.
+Siguiente paso: implementar y validar **T9 (BESS)**, **T10 (PPC híbrido)**, **T11 (MILP arbitraje)** y **T12 (run publicado del `2026-05-26`)**.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -96,6 +97,33 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-07 — Antigravity — T8 (modelo FV con pvlib + layout + validación §2.1)
+- Rama / PR / commit: `feat/pv-model-t8` / PR #11.
+- Hecho:
+  - Escrita primero la validación `engine/tests/validation/test_pv_validation.py` (VALIDATION §1 y §2.1):
+    seguidor 1P vs fórmula analítica en los 4 solsticios/equinoccios (`≤ 1e-12°` frente a `≤ 0,1°`),
+    conservación exacta de irradiancia horaria al desagregar a 15 min, día claro `2026-05-26` vs
+    Ineichen (`0,57 %` en núcleo despejado 07–17 h CEST; `1264,7 MWh` AC, `126,6 MWh` de clipping,
+    ganancia bifacial `7,1 %`, pico disponible `145,2 MW`, `T_celda = 64,8 °C`) y determinismo bit a bit.
+  - Implementado `engine/vega/pv/layout.py` (`245.280` módulos `660 Wp`, `8.760` strings = `161,88 MWp`,
+    `4.380` seguidores 1P, `400` inversores `300 kW / 350 kVA`, `20` estaciones MT `7,0 MVA` = `140 MVA`)
+    y `engine/vega/pv/model.py` (desagregación horaria → 15 min con forma Ineichen, seguidor 1P
+    backtracking, `Perez` + `infinite_sheds`, Faiman, PVWatts + pérdidas DC + clipping en inversor).
+  - Promocionado `pv.mv_stations_per_feeder_count` (`5`) de `illustrative` a `design` en `pv.yaml`
+    (quedan solo los 3 `illustrative` de red externa). Actualizados `MODEL_CARD.md`, `CHANGELOG.md` y
+    `test_registry_data.py`.
+- No hecho o a medias (y por qué): simulación anual completa contra PVGIS queda para actualización 2
+  (ROADMAP); comprobación exploratoria en TMY PVGIS Mérida arrojó `2018,0 kWh/kWp` (`326,7 GWh/año`,
+  `5,14 %` clipping, `6,96 %` ganancia bifacial).
+- Decisiones tomadas (y si necesitan ADR): `shade_factor=0.0` en `infinite_sheds` porque
+  `pv.bifaciality_effective_ratio = 0,68` ya incorpora el descuento de campo (−15 % de ADR 0001/0005);
+  no requiere ADR aparte.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: ninguna; se encadena con T9 (BESS).
+- Salida de `pnpm check`: verde (`105 passed` Python, `4 passed` TS, ruff check/format, mypy --strict,
+  tsc, eslint, check:literals, `vega registry check` [151 parámetros, 45 verificados, 3 illustrative] y
+  `vega topology check`).
 
 ### 2026-12-07 — Antigravity — T7 (selección del día `2026-05-26` + datos con licencia)
 - Rama / PR / commit: `feat/day-selection-t7` / PR #10.

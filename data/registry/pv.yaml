@@ -259,8 +259,10 @@ pv.mv_feeder_count:
 pv.mv_stations_per_feeder_count:
   value: 5
   unit: "1"
-  kind: illustrative
-  source: Sin fuente; provisional (20 × 7,0 MVA = 140 MVA en 4 circuitos) hasta que vega.pv.layout lo calcule en T8.
+  kind: design
+  source: ADR 0005 y vega.pv.layout (400 inversores / 20 por estación / 4 circuitos = 5 estaciones/circuito)
+  rationale: Derivado determinísticamente en T8 por vega.pv.layout (20 × 7,0 MVA = 140 MVA).
+  decided_in: ADR-0005
   verified: false
 pv.mv_station_trafo_vk_pct:
   value: 6.0

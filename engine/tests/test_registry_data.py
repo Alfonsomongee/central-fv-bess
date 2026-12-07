@@ -167,11 +167,10 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
     assert _num(reg, "market.final_soc_min_pct") <= _num(reg, "bess.soc_max_pct") < 100.0
     assert _num(reg, "bess.cell_temp_nominal_c") < _num(reg, "bess.cell_temp_alarm_c")
     assert 80.0 < _num(reg, "bess.rte_ac_pct") < 100.0
-    # After ADR 0005, only the 3 external-grid parameters and the provisional PV station count
-    # (to be computed by vega.pv.layout in T8) remain illustrative.
+    # After ADR 0005 and T8 layout derivation, only the 3 external-grid parameters remain
+    # illustrative.
     assert reg.keys_of_kind(Kind.illustrative) == [
         "grid.scr_normal_ratio",
         "grid.scr_weak_ratio",
         "grid.x_over_r_ratio",
-        "pv.mv_stations_per_feeder_count",
     ]
