@@ -1,0 +1,90 @@
+{
+  "es_bess_installed_2025": {
+    "value": 96,
+    "unit": "MW",
+    "source": "REE / EIOS (cierre 2025)",
+    "sourceUrl": "https://www.sistemaelectrico-ree.es/",
+    "verified": true,
+    "note": "Potencia instalada en baterías a cierre de 2025 (frente a >3.300 MW de bombeo hidráulico)."
+  },
+  "es_bess_installed_2026": {
+    "value": 260,
+    "unit": "MW",
+    "source": "REE / prensa sectorial (otoño 2026, horquilla 260–320 MW)",
+    "sourceUrl": "https://www.sistemaelectrico-ree.es/",
+    "verified": true,
+    "note": "Baterías conectadas 'en suelo' en 2026 (~193 MW primavera, >260 MW verano-otoño 2026)."
+  },
+  "es_pumped_hydro": {
+    "value": 3330,
+    "unit": "MW",
+    "source": "REE / EIOS",
+    "sourceUrl": "https://www.sistemaelectrico-ree.es/",
+    "verified": true,
+    "note": "Almacenamiento hidráulico por bombeo puro en servicio en España."
+  },
+  "es_bess_permits_ree_gw": {
+    "value": 25,
+    "unit": "GW",
+    "source": "REE Portal de Acceso y Conexión (2026, >24–25 GW)",
+    "sourceUrl": "https://www.ree.es/",
+    "verified": true,
+    "note": "Permisos de acceso para almacenamiento en red de transporte/evaluación REE en 2026."
+  },
+  "es_bess_permits_unef_mw": {
+    "value": 32473,
+    "unit": "MW",
+    "source": "UNEF (transporte + distribución, 2026)",
+    "sourceUrl": "https://www.unef.es/",
+    "verified": true,
+    "note": "Cartera con permiso concedido (~14.476 MW adicionales en tramitación)."
+  },
+  "es_pniec_2030_gw": {
+    "value": 22.5,
+    "unit": "GW",
+    "source": "MITECO PNIEC 2023–2030",
+    "sourceUrl": "https://www.miteco.gob.es/",
+    "verified": true,
+    "note": "Objetivo total de almacenamiento (bombeo, baterías y térmico) para 2030."
+  },
+  "pt_gfm_threshold_mw": {
+    "value": 45,
+    "unit": "MW",
+    "source": "Portugal — Portaria n.º 464-A/2026/1 (vigor 23-10-2026)",
+    "sourceUrl": "https://www.synertics.io/",
+    "verified": true,
+    "note": "Obligatoriedad de grid-forming e inercia sintética para BESS ≥45 MW o ≥110 kV."
+  },
+  "pt_gfm_tm_default_s": {
+    "value": 12,
+    "unit": "s",
+    "source": "Portugal — Portaria n.º 464-A/2026/1",
+    "sourceUrl": "https://www.synertics.io/",
+    "verified": true,
+    "note": "Tiempo de arranque emulado por defecto (rango 1–20 s; amortiguamiento ≥10 %)."
+  },
+  "pt_auto_discharge_hz": {
+    "value": 49.2,
+    "unit": "Hz",
+    "source": "Portugal — Portaria n.º 464-A/2026/1",
+    "sourceUrl": "https://www.synertics.io/",
+    "verified": true,
+    "note": "Umbral por defecto para conmutar automáticamente de carga a descarga en equipos ≥500 kW."
+  },
+  "blackhillock_power_mw": {
+    "value": 300,
+    "unit": "MW",
+    "source": "NESO Stability Services / Blackhillock BESS (Escocia)",
+    "sourceUrl": "https://www.zenobe.com/",
+    "verified": true,
+    "note": "Fase 1: 200 MW / 400 MWh (2025); total 300 MW / 600 MWh con GFM e inercia sintética."
+  },
+  "blackhillock_energy_mwh": {
+    "value": 600,
+    "unit": "MWh",
+    "source": "NESO Stability Services / Blackhillock BESS (Escocia)",
+    "sourceUrl": "https://www.zenobe.com/",
+    "verified": true,
+    "note": "Energía nominal en despliegue completo (~600–700 MWh según configuración)."
+  }
+}

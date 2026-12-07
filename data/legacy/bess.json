@@ -1,0 +1,146 @@
+{
+  "blocks_count": {
+    "value": 8,
+    "unit": "bloques",
+    "source": "Diseño de planta (§2 PROMPT)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: 8 bloques idénticos (4 contenedores + 1 skid MT cada uno)."
+  },
+  "containers_per_block": {
+    "value": 4,
+    "unit": "contenedores",
+    "source": "Diseño de planta (§2 PROMPT)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: 32 contenedores AC-block de 20 ft en total."
+  },
+  "container_power_mw": {
+    "value": 1.78,
+    "unit": "MW",
+    "source": "Referencia mercado europeo 2026 AC-block 20 ft (sin marca)",
+    "sourceUrl": "https://www.taiyangnews.info/",
+    "verified": true,
+    "note": "Clase 2026 con PCS SiC integrado (4 × ~445 kW) y salida directa 690 Vac."
+  },
+  "container_energy_mwh": {
+    "value": 7.14,
+    "unit": "MWh",
+    "source": "Referencia mercado europeo 2026 LFP 4 h (sin marca)",
+    "sourceUrl": "https://www.enfsolar.com/",
+    "verified": true,
+    "note": "Química LFP con celdas de alta capacidad (duración nominal 4 h)."
+  },
+  "container_voltage_vac": {
+    "value": 690,
+    "unit": "Vac",
+    "source": "Referencia mercado europeo 2026 AC-block 20 ft",
+    "sourceUrl": "https://www.enfsolar.com/",
+    "verified": true,
+    "note": "Salida BT a 690 Vac hacia skid transformador de media tensión."
+  },
+  "container_length_m": {
+    "value": 6.06,
+    "unit": "m",
+    "source": "ISO 20 ft High-Cube estándar",
+    "sourceUrl": "https://www.enfsolar.com/",
+    "verified": true,
+    "note": "Dimensiones externas 6,06 × 2,90 × 2,44 m."
+  },
+  "container_height_m": {
+    "value": 2.9,
+    "unit": "m",
+    "source": "ISO 20 ft High-Cube estándar",
+    "sourceUrl": "https://www.enfsolar.com/",
+    "verified": true,
+    "note": "Altura nominal High-Cube."
+  },
+  "container_width_m": {
+    "value": 2.44,
+    "unit": "m",
+    "source": "ISO 20 ft estándar",
+    "sourceUrl": "https://www.enfsolar.com/",
+    "verified": true,
+    "note": "Anchura nominal contenedor ISO."
+  },
+  "container_mass_t": {
+    "value": 55,
+    "unit": "t",
+    "source": "Referencia mercado europeo 2026 (clase ~7,1 MWh)",
+    "sourceUrl": "https://www.enfsolar.com/",
+    "verified": true,
+    "note": "Masa operativa aproximada por contenedor cargado con racks LFP y refrigerante."
+  },
+  "pcs_reactive_response_ms": {
+    "value": 20,
+    "unit": "ms",
+    "source": "Fichas técnicas PCS SiC clase 2026 (sin marca)",
+    "sourceUrl": "https://www.enfsolar.com/",
+    "verified": true,
+    "note": "Tiempo de respuesta en potencia reactiva reportado en equipo comercial."
+  },
+  "skid_rating_mva": {
+    "value": 7.5,
+    "unit": "MVA",
+    "source": "Dimensionamiento skid MT 0,69/30 kV para 4 × 1,78 MW",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Transformador 0,69/30 kV (~7,5 MVA) + celda RMU por bloque."
+  },
+  "total_power_mw": {
+    "value": 57,
+    "unit": "MW",
+    "source": "32 × 1,78 MW = 56,96 MW ≈ 57 MW (escala comparable a proyectos reales en España)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: potencia nominal BESS agregada de la planta (56,96 MW exactos)."
+  },
+  "total_energy_mwh": {
+    "value": 228.5,
+    "unit": "MWh",
+    "source": "32 × 7,14 MWh = 228,48 MWh ≈ 228,5 MWh (4 h)",
+    "sourceUrl": "",
+    "verified": false,
+    "note": "Ilustrativo: capacidad energética bruta agregada a 4 h (0,25 C)."
+  },
+  "rte_ac_pct": {
+    "value": 89,
+    "unit": "%",
+    "source": "NREL ATB / IEEE benchmarks LFP 4 h (horquilla 85–90 % AC-AC)",
+    "sourceUrl": "https://www.nrel.gov/",
+    "verified": true,
+    "note": "Rendimiento ida y vuelta AC-AC incluyendo PCS, trafo MT y refrigeración líquida."
+  },
+  "rte_dc_pct": {
+    "value": 92.5,
+    "unit": "%",
+    "source": "NREL / IEEE benchmarks LFP (horquilla 92–94 % DC-DC)",
+    "sourceUrl": "https://www.nrel.gov/",
+    "verified": true,
+    "note": "Rendimiento en bus DC (evita conversión FV→AC→DC durante recuperación de clipping)."
+  },
+  "soc_min_pct": {
+    "value": 5,
+    "unit": "%",
+    "source": "Práctica operativa LFP utility-scale",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Ventana operativa útil 5–95 % SoC para preservar vida útil y margen de protección."
+  },
+  "soc_max_pct": {
+    "value": 95,
+    "unit": "%",
+    "source": "Práctica operativa LFP utility-scale",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Límite superior de carga operativa."
+  },
+  "cell_temp_nominal_c": {
+    "value": 28,
+    "unit": "°C",
+    "source": "Gestión térmica líquida BESS LFP (ΔT < 3 °C)",
+    "sourceUrl": "",
+    "verified": true,
+    "note": "Temperatura óptima de trabajo en celda; alarma térmica preventiva ≥45 °C."
+  }
+}

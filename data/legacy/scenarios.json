@@ -1,0 +1,86 @@
+{
+  "M1": {
+    "group": "cycle",
+    "shortEs": "M1 · Mañana",
+    "shortEn": "M1 · Morning",
+    "titleEs": "M1 · Mañana — rampa solar",
+    "titleEn": "M1 · Morning — solar ramp"
+  },
+  "M2": {
+    "group": "cycle",
+    "shortEs": "M2 · Mediodía",
+    "shortEn": "M2 · Midday",
+    "titleEs": "M2 · Mediodía — carga y clipping",
+    "titleEn": "M2 · Midday — charging & clipping"
+  },
+  "M3": {
+    "group": "cycle",
+    "shortEs": "M3 · Curtailment",
+    "shortEn": "M3 · Curtailment",
+    "titleEs": "M3 · Curtailment / precios nulos",
+    "titleEn": "M3 · Curtailment / zero prices"
+  },
+  "M4": {
+    "group": "cycle",
+    "shortEs": "M4 · Atardecer",
+    "shortEn": "M4 · Evening",
+    "titleEs": "M4 · Atardecer — descarga en punta",
+    "titleEn": "M4 · Evening — peak discharge"
+  },
+  "M5": {
+    "group": "cycle",
+    "shortEs": "M5 · Noche",
+    "shortEn": "M5 · Night",
+    "titleEs": "M5 · Noche — reserva y aFRR",
+    "titleEn": "M5 · Night — reserve & aFRR"
+  },
+  "M6": {
+    "group": "event",
+    "shortEs": "M6 · Frecuencia",
+    "shortEn": "M6 · Frequency",
+    "titleEs": "M6 · Evento de frecuencia (modelo ilustrativo)",
+    "titleEn": "M6 · Frequency event (illustrative model)"
+  },
+  "M7": {
+    "group": "event",
+    "shortEs": "M7 · Tensión P.O. 7.4",
+    "shortEn": "M7 · Voltage P.O. 7.4",
+    "titleEs": "M7 · Control de tensión (P.O. 7.4)",
+    "titleEn": "M7 · Voltage control (P.O. 7.4)"
+  },
+  "M8": {
+    "group": "event",
+    "shortEs": "M8 · Hueco GFL/GFM",
+    "shortEn": "M8 · Fault GFL/GFM",
+    "titleEs": "M8 · Hueco de tensión / falta",
+    "titleEn": "M8 · Voltage dip / fault ride-through"
+  },
+  "M9": {
+    "group": "event",
+    "shortEs": "M9 · Salto de fase",
+    "shortEn": "M9 · Phase jump",
+    "titleEs": "M9 · Salto de fase (ET-GFM)",
+    "titleEn": "M9 · Phase jump (ET-GFM)"
+  },
+  "M10": {
+    "group": "event",
+    "shortEs": "M10 · Isla",
+    "shortEn": "M10 · Island",
+    "titleEs": "M10 · Operación en isla y arranque autónomo",
+    "titleEn": "M10 · Islanding & black start note"
+  },
+  "M11": {
+    "group": "event",
+    "shortEs": "M11 · 28-A (Ilustrativo)",
+    "shortEn": "M11 · 28-A (Illustrative)",
+    "titleEs": "M11 · Escenario 28-A (contrafactual ilustrativo)",
+    "titleEn": "M11 · 28-A scenario (illustrative counterfactual)"
+  },
+  "M12": {
+    "group": "event",
+    "shortEs": "M12 · Seguridad BESS",
+    "shortEn": "M12 · BESS Safety",
+    "titleEs": "M12 · Seguridad BESS — anomalía térmica",
+    "titleEn": "M12 · BESS safety — thermal anomaly"
+  }
+}

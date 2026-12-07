@@ -1,0 +1,731 @@
+[
+  {
+    "key": "PCS",
+    "term": "PCS",
+    "aliases": [
+      "PCS"
+    ],
+    "category": "equipment",
+    "defEs": "Power Conversion System: inversor bidireccional que conecta las baterías DC con la red AC.",
+    "defEn": "Power Conversion System: bidirectional inverter interfacing DC battery racks with the AC grid."
+  },
+  {
+    "key": "BMS",
+    "term": "BMS",
+    "aliases": [
+      "BMS"
+    ],
+    "category": "control",
+    "defEs": "Battery Management System: arquitectura electrónica que supervisa SoC, SoH, temperatura y protecciones.",
+    "defEn": "Battery Management System: electronic hierarchy monitoring SoC, SoH, temperatures, and safety interlocks."
+  },
+  {
+    "key": "BMU",
+    "term": "BMU",
+    "aliases": [
+      "BMU"
+    ],
+    "category": "control",
+    "defEs": "Battery Monitoring Unit: nivel de módulo que mide tensión y temperatura de cada celda LFP.",
+    "defEn": "Battery Monitoring Unit: module-level board measuring individual LFP cell voltages and temperatures."
+  },
+  {
+    "key": "BCU",
+    "term": "BCU",
+    "aliases": [
+      "BCU"
+    ],
+    "category": "control",
+    "defEs": "Battery Control Unit: nivel de rack que ejecuta equilibrado, protecciones y apertura de contactores DC.",
+    "defEn": "Battery Control Unit: rack-level controller handling balancing, protection logic, and DC contactors."
+  },
+  {
+    "key": "EMS",
+    "term": "EMS",
+    "aliases": [
+      "EMS"
+    ],
+    "category": "control",
+    "defEs": "Energy Management System: optimiza el despacho económico, arbitraje, servicios de balance y reserva.",
+    "defEn": "Energy Management System: optimizes economic dispatch, arbitrage, ancillary services, and reserve targets."
+  },
+  {
+    "key": "PPC",
+    "term": "PPC",
+    "aliases": [
+      "PPC"
+    ],
+    "category": "control",
+    "defEs": "Power Plant Controller: controlador maestro que coordina FV y BESS en el POI según P, Q, V, f y rampas.",
+    "defEn": "Power Plant Controller: master controller coordinating PV and BESS at the POI for P, Q, V, f, and ramps."
+  },
+  {
+    "key": "POI",
+    "term": "POI",
+    "aliases": [
+      "POI"
+    ],
+    "category": "grid",
+    "defEs": "Point of Interconnection: punto frontera donde la planta evacúa y mide energía hacia la red de transporte.",
+    "defEn": "Point of Interconnection: boundary node where the hybrid plant injects and meters power into the grid."
+  },
+  {
+    "key": "PoC",
+    "term": "PoC",
+    "aliases": [
+      "PoC"
+    ],
+    "category": "grid",
+    "defEs": "Point of Connection: punto de conexión eléctrica del MPE empleado en los códigos RfG y ET-GFM.",
+    "defEn": "Point of Connection: electrical connection terminal of a power park module in RfG and ET-GFM."
+  },
+  {
+    "key": "RMU",
+    "term": "RMU",
+    "aliases": [
+      "RMU"
+    ],
+    "category": "equipment",
+    "defEs": "Ring Main Unit: celda compacta de media tensión (30 kV) con seccionamiento e interruptor automático.",
+    "defEn": "Ring Main Unit: compact medium-voltage (30 kV) switchgear assembly with load-break and protection bays."
+  },
+  {
+    "key": "OLTC",
+    "term": "OLTC",
+    "aliases": [
+      "OLTC"
+    ],
+    "category": "equipment",
+    "defEs": "On-Load Tap Changer: cambiador de tomas en carga que ajusta la relación del transformador sin desconectar.",
+    "defEn": "On-Load Tap Changer: mechanism regulating transformer turns ratio under load without interruption."
+  },
+  {
+    "key": "GFM",
+    "term": "GFM",
+    "aliases": [
+      "GFM"
+    ],
+    "category": "grid",
+    "defEs": "Grid-Forming: control de inversor que actúa como fuente de tensión tras impedancia efectiva sin PLL.",
+    "defEn": "Grid-Forming: inverter control behaving as a voltage source behind effective impedance without a PLL."
+  },
+  {
+    "key": "GFL",
+    "term": "GFL",
+    "aliases": [
+      "GFL"
+    ],
+    "category": "grid",
+    "defEs": "Grid-Following: control de inversor como fuente de corriente sincronizada al ángulo de red mediante PLL.",
+    "defEn": "Grid-Following: inverter control acting as a current source synchronized to grid voltage via a PLL."
+  },
+  {
+    "key": "PLL",
+    "term": "PLL",
+    "aliases": [
+      "PLL"
+    ],
+    "category": "control",
+    "defEs": "Phase-Locked Loop: lazo de enganche de fase que estima ángulo y frecuencia de la tensión en bornes.",
+    "defEn": "Phase-Locked Loop: feedback loop tracking terminal voltage phase angle and frequency for GFL inverters."
+  },
+  {
+    "key": "SoC",
+    "term": "SoC",
+    "aliases": [
+      "SoC",
+      "SOC"
+    ],
+    "category": "equipment",
+    "defEs": "State of Charge: energía disponible en la batería expresada en porcentaje respecto a su capacidad útil.",
+    "defEn": "State of Charge: available stored energy expressed as a percentage of usable battery capacity."
+  },
+  {
+    "key": "SoH",
+    "term": "SoH",
+    "aliases": [
+      "SoH",
+      "SOH"
+    ],
+    "category": "equipment",
+    "defEs": "State of Health: indicador porcentual de capacidad e impedancia actuales frente a celda nueva.",
+    "defEn": "State of Health: percentage indicator of remaining capacity and internal resistance versus beginning of life."
+  },
+  {
+    "key": "RoCoF",
+    "term": "RoCoF",
+    "aliases": [
+      "RoCoF",
+      "ROCOF"
+    ],
+    "category": "grid",
+    "defEs": "Rate of Change of Frequency: derivada temporal de la frecuencia del sistema (df/dt, en Hz/s).",
+    "defEn": "Rate of Change of Frequency: time derivative of system frequency (df/dt, measured in Hz/s)."
+  },
+  {
+    "key": "aFRR",
+    "term": "aFRR",
+    "aliases": [
+      "aFRR"
+    ],
+    "category": "market",
+    "defEs": "Automatic Frequency Restoration Reserve: reserva de regulación secundaria automática (plataforma PICASSO).",
+    "defEn": "Automatic Frequency Restoration Reserve: automatic secondary frequency control service (PICASSO platform)."
+  },
+  {
+    "key": "mFRR",
+    "term": "mFRR",
+    "aliases": [
+      "mFRR"
+    ],
+    "category": "market",
+    "defEs": "Manual Frequency Restoration Reserve: reserva de regulación terciaria activada manualmente (plataforma MARI).",
+    "defEn": "Manual Frequency Restoration Reserve: manually activated tertiary balancing reserve (MARI platform)."
+  },
+  {
+    "key": "RR",
+    "term": "RR",
+    "aliases": [
+      "RR"
+    ],
+    "category": "market",
+    "defEs": "Replacement Reserves: reservas de sustitución para reponer márgenes de balance a medio plazo.",
+    "defEn": "Replacement Reserves: slow balancing reserves used to restore tertiary and secondary control margins."
+  },
+  {
+    "key": "LFP",
+    "term": "LFP",
+    "aliases": [
+      "LFP"
+    ],
+    "category": "equipment",
+    "defEs": "Litio-Ferrofosfato (LiFePO₄): química de batería estacionaria elegida por estabilidad térmica y vida útil.",
+    "defEn": "Lithium Iron Phosphate (LiFePO₄): stationary battery chemistry selected for thermal stability and cycle life."
+  },
+  {
+    "key": "ONAN",
+    "term": "ONAN",
+    "aliases": [
+      "ONAN"
+    ],
+    "category": "equipment",
+    "defEs": "Oil Natural Air Natural: refrigeración del transformador por circulación natural de aceite y aire exterior.",
+    "defEn": "Oil Natural Air Natural: transformer cooling using natural convection of internal oil and ambient air."
+  },
+  {
+    "key": "ONAF",
+    "term": "ONAF",
+    "aliases": [
+      "ONAF"
+    ],
+    "category": "equipment",
+    "defEs": "Oil Natural Air Forced: refrigeración asistida con ventiladores sobre los radiadores de aceite.",
+    "defEn": "Oil Natural Air Forced: transformer cooling assisted by radiator fans for higher continuous MVA rating."
+  },
+  {
+    "key": "MVPS",
+    "term": "MVPS",
+    "aliases": [
+      "MVPS"
+    ],
+    "category": "equipment",
+    "defEs": "Medium Voltage Power Station: conjunto en plataforma con inversores FV, trafo BT/30 kV y celdas MT.",
+    "defEn": "Medium Voltage Power Station: skid integrating central PV inverters, LV/30 kV transformer, and MV switchgear."
+  },
+  {
+    "key": "GIS",
+    "term": "GIS",
+    "aliases": [
+      "GIS"
+    ],
+    "category": "equipment",
+    "defEs": "Gas-Insulated Switchgear: aparamenta blindada compacta en 30 kV (tendencia actual libre de SF₆).",
+    "defEn": "Gas-Insulated Switchgear: compact metal-enclosed 30 kV switchgear (increasingly SF₆-free)."
+  },
+  {
+    "key": "AIS",
+    "term": "AIS",
+    "aliases": [
+      "AIS"
+    ],
+    "category": "equipment",
+    "defEs": "Air-Insulated Switchgear: parque de alta tensión 220 kV a la intemperie con aislamiento en aire.",
+    "defEn": "Air-Insulated Switchgear: outdoor 220 kV high-voltage switchyard insulated by ambient air clearances."
+  },
+  {
+    "key": "SCR",
+    "term": "SCR",
+    "aliases": [
+      "SCR"
+    ],
+    "category": "grid",
+    "defEs": "Short-Circuit Ratio: cociente entre potencia de cortocircuito en el POI y potencia nominal de la planta.",
+    "defEn": "Short-Circuit Ratio: ratio of grid short-circuit MVA at the POI to rated plant apparent power."
+  },
+  {
+    "key": "CECRE",
+    "term": "CECRE",
+    "aliases": [
+      "CECRE"
+    ],
+    "category": "control",
+    "defEs": "Centro de Control de Energías Renovables de Red Eléctrica: recibe telemetría y envía consignas de operación.",
+    "defEn": "Control Centre of Renewable Energies operated by REE: receives plant telemetry and dispatches grid limits."
+  },
+  {
+    "key": "ET-GFM",
+    "term": "ET-GFM",
+    "aliases": [
+      "ET-GFM"
+    ],
+    "category": "regulation",
+    "defEs": "Especificación Técnica de Capacidades Grid Forming (propuesta REE nov-2025, no vinculante por sí sola).",
+    "defEn": "Grid-Forming Technical Specification (REE Nov-2025 draft proposal, not yet binding on its own)."
+  },
+  {
+    "key": "RfG",
+    "term": "RfG",
+    "aliases": [
+      "RfG"
+    ],
+    "category": "regulation",
+    "defEs": "Requirements for Generators: Reglamento europeo (UE 2016/631 y propuesta 2.0) de conexión de generación.",
+    "defEn": "Requirements for Generators: European network code (EU 2016/631 and 2.0 draft) for generator grid connection."
+  },
+  {
+    "key": "P.O. 7.4",
+    "term": "P.O. 7.4",
+    "aliases": [
+      "P.O. 7.4",
+      "PO 7.4"
+    ],
+    "category": "regulation",
+    "defEs": "Procedimiento de Operación 7.4 (CNMC 2026): servicio complementario de control dinámico de tensión.",
+    "defEn": "Operating Procedure 7.4 (CNMC 2026): Spanish dynamic voltage and reactive power ancillary service."
+  },
+  {
+    "key": "SiC",
+    "term": "SiC",
+    "aliases": [
+      "SiC"
+    ],
+    "category": "equipment",
+    "defEs": "Carburo de Silicio: semiconductor de potencia de bajas pérdidas que permite PCS más compactos y rápidos.",
+    "defEn": "Silicon Carbide: wide-bandgap power semiconductor enabling lower losses and faster PCS switching."
+  },
+  {
+    "key": "POD",
+    "term": "POD",
+    "aliases": [
+      "POD",
+      "POD-P",
+      "POD-Q"
+    ],
+    "category": "grid",
+    "defEs": "Power Oscillation Damping: lazo de amortiguamiento de oscilaciones electromecánicas en P o Q (RD 1064/2026).",
+    "defEn": "Power Oscillation Damping: active/reactive modulation loop damping grid oscillations (RD 1064/2026)."
+  },
+  {
+    "key": "MPE",
+    "term": "MPE",
+    "aliases": [
+      "MPE"
+    ],
+    "category": "regulation",
+    "defEs": "Módulo de Parque Eléctrico: instalación de generación o almacenamiento basada en electrónica de potencia.",
+    "defEn": "Power Park Module: power-electronic-interfaced generation or storage facility in RfG/ET-GFM codes."
+  },
+  {
+    "key": "UGE",
+    "term": "UGE",
+    "aliases": [
+      "UGE"
+    ],
+    "category": "regulation",
+    "defEs": "Unidad Generadora de Electricidad: unidad elemental (inversor o PCS) evaluada en sus terminales.",
+    "defEn": "Power Generating Unit: individual elementary generating or storage converter unit at its terminals."
+  },
+  {
+    "key": "FV",
+    "term": "FV",
+    "aliases": [
+      "FV",
+      "PV"
+    ],
+    "category": "equipment",
+    "defEs": "Fotovoltaica (PV): generación eléctrica directa mediante módulos solares bifaciales sobre seguidores.",
+    "defEn": "Photovoltaic (PV): direct solar electricity generation using bifacial modules on single-axis trackers."
+  },
+  {
+    "key": "BESS",
+    "term": "BESS",
+    "aliases": [
+      "BESS"
+    ],
+    "category": "equipment",
+    "defEs": "Battery Energy Storage System: sistema de almacenamiento en baterías acoplado a red AC o DC.",
+    "defEn": "Battery Energy Storage System: grid-scale electrochemical storage plant in AC- or DC-coupled topology."
+  },
+  {
+    "key": "SCADA",
+    "term": "SCADA",
+    "aliases": [
+      "SCADA"
+    ],
+    "category": "control",
+    "defEs": "Supervisory Control and Data Acquisition: sistema local de supervisión, alarmas y registro histórico de planta.",
+    "defEn": "Supervisory Control and Data Acquisition: local plant monitoring, alarm handling, and data logging platform."
+  },
+  {
+    "key": "GHI",
+    "term": "GHI",
+    "aliases": [
+      "GHI"
+    ],
+    "category": "equipment",
+    "defEs": "Global Horizontal Irradiance: irradiancia solar total recibida sobre superficie horizontal (W/m²).",
+    "defEn": "Global Horizontal Irradiance: total solar radiation power incident on a horizontal surface (W/m²)."
+  },
+  {
+    "key": "POA",
+    "term": "POA",
+    "aliases": [
+      "POA"
+    ],
+    "category": "equipment",
+    "defEs": "Plane of Array: irradiancia incidente real sobre el plano inclinado de los módulos fotovoltaicos (W/m²).",
+    "defEn": "Plane of Array: solar irradiance incident directly onto the tilted photovoltaic module surface (W/m²)."
+  },
+  {
+    "key": "RTE",
+    "term": "RTE",
+    "aliases": [
+      "RTE"
+    ],
+    "category": "equipment",
+    "defEs": "Round-Trip Efficiency: rendimiento neto de energía devuelta respecto a energía absorbida en un ciclo.",
+    "defEn": "Round-Trip Efficiency: net ratio of discharged to charged energy over a complete storage cycle."
+  },
+  {
+    "key": "ANSI",
+    "term": "ANSI",
+    "aliases": [
+      "ANSI"
+    ],
+    "category": "control",
+    "defEs": "Numeración estándar de funciones de protección (50/51, 27/59, 81, 81R, 87T, 21, 25) en relés de subestación.",
+    "defEn": "Standard protection relay device numbers (50/51, 27/59, 81, 81R, 87T, 21, 25) used in substations."
+  },
+  {
+    "key": "IEC",
+    "term": "IEC",
+    "aliases": [
+      "IEC"
+    ],
+    "category": "regulation",
+    "defEs": "International Electrotechnical Commission: organismo de normalización (p. ej. simbología unifilar IEC 60617).",
+    "defEn": "International Electrotechnical Commission: global electrical standards body (e.g., IEC 60617 symbols)."
+  },
+  {
+    "key": "REE",
+    "term": "REE",
+    "aliases": [
+      "REE"
+    ],
+    "category": "regulation",
+    "defEs": "Red Eléctrica de España: operador del sistema (TSO) y gestor de la red de transporte peninsular.",
+    "defEn": "Red Eléctrica de España: Spanish Transmission System Operator (TSO) managing the 220/400 kV grid."
+  },
+  {
+    "key": "ENTSO-E",
+    "term": "ENTSO-E",
+    "aliases": [
+      "ENTSO-E"
+    ],
+    "category": "regulation",
+    "defEs": "Asociación europea de operadores de redes de transporte eléctrico (Red Síncrona de Europa Continental).",
+    "defEn": "European Network of Transmission System Operators for Electricity coordinating Continental grid rules."
+  },
+  {
+    "key": "CNMC",
+    "term": "CNMC",
+    "aliases": [
+      "CNMC"
+    ],
+    "category": "regulation",
+    "defEs": "Comisión Nacional de los Mercados y la Competencia: regulador eléctrico español (P.O. 7.4, acceso y peajes).",
+    "defEn": "Spanish National Markets and Competition Commission: energy regulator issuing P.O. 7.4 and grid rules."
+  },
+  {
+    "key": "MITECO",
+    "term": "MITECO",
+    "aliases": [
+      "MITECO"
+    ],
+    "category": "regulation",
+    "defEs": "Ministerio para la Transición Ecológica y el Reto Demográfico: dicta reales decretos y órdenes energéticas.",
+    "defEn": "Spanish Ministry for Ecological Transition: issues ministerial orders and grid/storage royal decrees."
+  },
+  {
+    "key": "PNIEC",
+    "term": "PNIEC",
+    "aliases": [
+      "PNIEC"
+    ],
+    "category": "regulation",
+    "defEs": "Plan Nacional Integrado de Energía y Clima (2023–2030): fija el objetivo de 22,5 GW de almacenamiento.",
+    "defEn": "Spanish National Energy and Climate Plan (2023–2030): sets the 22.5 GW total storage target."
+  },
+  {
+    "key": "UNEF",
+    "term": "UNEF",
+    "aliases": [
+      "UNEF"
+    ],
+    "category": "regulation",
+    "defEs": "Unión Española Fotovoltaica: asociación sectorial que recopila estadísticas de plantas y permisos.",
+    "defEn": "Spanish Photovoltaic Union: industry association tracking PV and storage deployment and grid permits."
+  },
+  {
+    "key": "ACER",
+    "term": "ACER",
+    "aliases": [
+      "ACER"
+    ],
+    "category": "regulation",
+    "defEs": "Agencia de la UE para la Cooperación de los Reguladores de la Energía (propuesta RfG 2.0).",
+    "defEn": "EU Agency for the Cooperation of Energy Regulators (authored the RfG 2.0 network code proposal)."
+  },
+  {
+    "key": "NESO",
+    "term": "NESO",
+    "aliases": [
+      "NESO"
+    ],
+    "category": "regulation",
+    "defEs": "National Energy System Operator (Reino Unido): contrata servicios de inercia GFM como Blackhillock.",
+    "defEn": "National Energy System Operator (UK): procures Stability Services including GFM inertia at Blackhillock."
+  },
+  {
+    "key": "BOE",
+    "term": "BOE",
+    "aliases": [
+      "BOE"
+    ],
+    "category": "regulation",
+    "defEs": "Boletín Oficial del Estado: diario oficial donde se publican leyes, reales decretos y órdenes ministeriales.",
+    "defEn": "Official State Gazette of Spain where Royal Decrees and Ministerial Orders enter into legal force."
+  },
+  {
+    "key": "EIOS",
+    "term": "EIOS",
+    "aliases": [
+      "EIOS"
+    ],
+    "category": "regulation",
+    "defEs": "Sistema de Información del Operador del Sistema (REE) con estadísticas oficiales de potencia instalada.",
+    "defEn": "System Operator Information portal (REE) publishing official installed generation and storage capacity."
+  },
+  {
+    "key": "O&M",
+    "term": "O&M",
+    "aliases": [
+      "O&M"
+    ],
+    "category": "equipment",
+    "defEs": "Operación y Mantenimiento: edificio y equipo de planta para supervisión local, repuestos e intervenciones.",
+    "defEn": "Operations and Maintenance: plant building and engineering team managing local control and upkeep."
+  },
+  {
+    "key": "YNd11",
+    "term": "YNd11",
+    "aliases": [
+      "YNd11"
+    ],
+    "category": "equipment",
+    "defEs": "Grupo de conexión de transformador: estrella con neutro accesible en 220 kV y triángulo desfasado 30° en 30 kV.",
+    "defEn": "Transformer vector group: grounded star on 220 kV HV side and 30°-shifted delta on 30 kV MV side."
+  },
+  {
+    "key": "PICASSO",
+    "term": "PICASSO",
+    "aliases": [
+      "PICASSO"
+    ],
+    "category": "market",
+    "defEs": "Plataforma europea de intercambio de energía de regulación secundaria automática (aFRR).",
+    "defEn": "European platform for cross-border exchange of automatic Frequency Restoration Reserve (aFRR)."
+  },
+  {
+    "key": "MARI",
+    "term": "MARI",
+    "aliases": [
+      "MARI"
+    ],
+    "category": "market",
+    "defEs": "Plataforma europea de activación manual de reservas de restauración de frecuencia (mFRR).",
+    "defEn": "European platform for manually activated Frequency Restoration Reserves (mFRR)."
+  },
+  {
+    "key": "SF6",
+    "term": "SF₆",
+    "aliases": [
+      "SF6",
+      "SF₆"
+    ],
+    "category": "equipment",
+    "defEs": "Hexafluoruro de azufre: gas dieléctrico tradicional en celdas MT que los diseños actuales sustituyen.",
+    "defEn": "Sulfur hexafluoride: traditional insulating gas in MV switchgear being phased out in modern designs."
+  },
+  {
+    "key": "BT",
+    "term": "BT",
+    "aliases": [
+      "BT",
+      "LV"
+    ],
+    "category": "grid",
+    "defEs": "Baja Tensión (LV): nivel de 690–800 Vac en salida de inversores FV y contenedores BESS.",
+    "defEn": "Low Voltage (LV): 690–800 Vac level at PV central inverter and BESS AC-block terminals."
+  },
+  {
+    "key": "MT",
+    "term": "MT",
+    "aliases": [
+      "MT",
+      "MV"
+    ],
+    "category": "grid",
+    "defEs": "Media Tensión (MV): red colectora subterránea interna de 30 kV entre skids/MVPS y subestación.",
+    "defEn": "Medium Voltage (MV): internal 30 kV underground collector network linking MVPS/skids to substation."
+  },
+  {
+    "key": "AT",
+    "term": "AT",
+    "aliases": [
+      "AT",
+      "HV"
+    ],
+    "category": "grid",
+    "defEs": "Alta Tensión (HV): nivel de 220 kV en parque de intemperie AIS, línea aérea y POI.",
+    "defEn": "High Voltage (HV): 220 kV transmission voltage across the AIS switchyard, overhead line, and POI."
+  },
+  {
+    "key": "TT",
+    "term": "TT",
+    "aliases": [
+      "TT",
+      "VT",
+      "VTs"
+    ],
+    "category": "equipment",
+    "defEs": "Transformador de Tensión (VT): equipo de medida de alta tensión para protecciones y contador fiscal.",
+    "defEn": "Voltage Transformer (VT): high-voltage instrument transformer feeding protection relays and revenue meters."
+  },
+  {
+    "key": "TI",
+    "term": "TI",
+    "aliases": [
+      "TI",
+      "CT",
+      "CTs"
+    ],
+    "category": "equipment",
+    "defEs": "Transformador de Intensidad (CT): sensor de corriente en 220 kV para medida fiscal y relés ANSI.",
+    "defEn": "Current Transformer (CT): 220 kV current sensor feeding fiscal meters and ANSI protection relays."
+  },
+  {
+    "key": "DC",
+    "term": "DC",
+    "aliases": [
+      "DC",
+      "Vdc"
+    ],
+    "category": "grid",
+    "defEs": "Corriente Continua (Direct Current): strings FV a 1500 Vdc y celdas electroquímicas LFP.",
+    "defEn": "Direct Current: 1500 Vdc photovoltaic strings and LFP electrochemical battery racks."
+  },
+  {
+    "key": "AC",
+    "term": "AC",
+    "aliases": [
+      "AC",
+      "Vac"
+    ],
+    "category": "grid",
+    "defEs": "Corriente Alterna (Alternating Current): sistema trifásico a 50 Hz en BT, 30 kV y 220 kV.",
+    "defEn": "Alternating Current: 50 Hz three-phase power across LV, 30 kV MV, and 220 kV HV buses."
+  },
+  {
+    "key": "TSO",
+    "term": "TSO",
+    "aliases": [
+      "TSO"
+    ],
+    "category": "regulation",
+    "defEs": "Transmission System Operator: operador de la red de transporte responsable del equilibrio frecuencia-tensión.",
+    "defEn": "Transmission System Operator: grid entity (such as REE in Spain) operating the transmission network."
+  },
+  {
+    "key": "2P",
+    "term": "2P",
+    "aliases": [
+      "2P"
+    ],
+    "category": "equipment",
+    "defEs": "Disposición de dos módulos fotovoltaicos en vertical (portrait) por fila sobre el tubo torsor del seguidor.",
+    "defEn": "Two-in-portrait module arrangement mounted across the single-axis tracker torque tube."
+  },
+  {
+    "key": "CCTV",
+    "term": "CCTV",
+    "aliases": [
+      "CCTV"
+    ],
+    "category": "equipment",
+    "defEs": "Circuito cerrado de televisión perimetral sobre báculos para vigilancia de seguridad física.",
+    "defEn": "Closed-circuit television perimeter mast cameras for physical security monitoring."
+  },
+  {
+    "key": "GCR",
+    "term": "GCR",
+    "aliases": [
+      "GCR"
+    ],
+    "category": "equipment",
+    "defEs": "Ground Coverage Ratio: relación entre área de módulos y superficie de suelo que rige el backtracking.",
+    "defEn": "Ground Coverage Ratio: module area to land area ratio governing single-axis backtracking angles."
+  },
+  {
+    "key": "RD",
+    "term": "RD",
+    "aliases": [
+      "RD",
+      "RDL",
+      "RD-ley"
+    ],
+    "category": "regulation",
+    "defEs": "Real Decreto / Real Decreto-ley: norma reglamentaria española publicada en el BOE (p. ej. RD 1183/2020, RD 1064/2026).",
+    "defEn": "Royal Decree / Royal Decree-Law: Spanish regulatory act published in the BOE (e.g. RD 1183/2020, RD 1064/2026)."
+  },
+  {
+    "key": "CO",
+    "term": "CO",
+    "aliases": [
+      "CO"
+    ],
+    "category": "equipment",
+    "defEs": "Monóxido de carbono: gas trazador monitorizado precozmente por el sistema de seguridad BESS junto con H₂.",
+    "defEn": "Carbon monoxide: early off-gas marker continuously monitored alongside H₂ by the BESS safety system."
+  },
+  {
+    "key": "TED",
+    "term": "TED",
+    "aliases": [
+      "TED"
+    ],
+    "category": "regulation",
+    "defEs": "Código de órdenes ministeriales de Transición Ecológica publicadas en el BOE (p. ej. TED/749/2020, TED/966/2026).",
+    "defEn": "Spanish Ministry for Ecological Transition ministerial order series in BOE (e.g. TED/749/2020, TED/966/2026)."
+  }
+]

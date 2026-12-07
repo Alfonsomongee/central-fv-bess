@@ -1,0 +1,68 @@
+[
+  {
+    "id": "agent0",
+    "roleEs": "Investigación / Orquestación",
+    "roleEn": "Research / Orchestration",
+    "files": 18,
+    "lines": 2329,
+    "codeFiles": 9,
+    "codeLines": 1381,
+    "deliverableEs": "Especificación, contratos, 72 IDs, 79 cifras y build único",
+    "deliverableEn": "Specs, contracts, 72 IDs, 79 figures & single-file build"
+  },
+  {
+    "id": "agent1",
+    "roleEs": "Escena 3D (Three.js)",
+    "roleEn": "3D Scene (Three.js)",
+    "files": 4,
+    "lines": 3212,
+    "codeFiles": 4,
+    "codeLines": 3212,
+    "deliverableEs": "Planta procedural, cortes V2/V3, partículas y ciclo solar",
+    "deliverableEn": "Procedural plant, V2/V3 cutaways, particles & solar cycle"
+  },
+  {
+    "id": "agent2",
+    "roleEs": "Unifilar IEC 60617",
+    "roleEn": "IEC 60617 Single-Line",
+    "files": 3,
+    "lines": 3190,
+    "codeFiles": 2,
+    "codeLines": 2010,
+    "deliverableEs": "SVG interactivo 72/72 IDs sincronizados y exportable",
+    "deliverableEn": "Interactive SVG 72/72 synced IDs & static export"
+  },
+  {
+    "id": "agent3",
+    "roleEs": "Motor de Simulación",
+    "roleEn": "Simulation Engine",
+    "files": 6,
+    "lines": 2781,
+    "codeFiles": 5,
+    "codeLines": 2671,
+    "deliverableEs": "12 modos + 24 h deterministas, ET-GFM y 20 tests Vitest",
+    "deliverableEn": "12 modes + deterministic 24h, ET-GFM & 20 Vitest tests"
+  },
+  {
+    "id": "agent4",
+    "roleEs": "Interfaz y Modo Cine",
+    "roleEn": "UI & Cine Mode",
+    "files": 8,
+    "lines": 6693,
+    "codeFiles": 8,
+    "codeLines": 6693,
+    "deliverableEs": "SCADA, ES/EN, glosario, contexto normativo y Modo Cine",
+    "deliverableEn": "SCADA, ES/EN, glossary, regulatory context & Cine Mode"
+  },
+  {
+    "id": "agent5",
+    "roleEs": "Auditoría QA",
+    "roleEn": "QA Audit",
+    "files": 1,
+    "lines": 78,
+    "codeFiles": 0,
+    "codeLines": 0,
+    "deliverableEs": "Auditoría en navegador (1440×900 / 390×844) y 8 defectos",
+    "deliverableEn": "Browser audit (1440×900 / 390×844) & 8 defects logged"
+  }
+]

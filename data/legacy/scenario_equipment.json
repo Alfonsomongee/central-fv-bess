@@ -1,0 +1,104 @@
+{
+  "M1": [
+    "MET-STATION",
+    "PV-ARR-1",
+    "PV-ARR-2",
+    "PV-MVPS-C1",
+    "BESS-B1-C1",
+    "BESS-B1-SKID",
+    "PPC-POI"
+  ],
+  "M2": [
+    "PV-ARR-1",
+    "PV-MVPS-C1",
+    "DCDC-C1",
+    "DCDC-C2",
+    "BESS-B1-SKID",
+    "BESS-B2-SKID",
+    "POI-REE",
+    "PPC-POI"
+  ],
+  "M3": [
+    "EMS-SCADA",
+    "PPC-POI",
+    "PV-ARR-1",
+    "PV-MVPS-C1",
+    "BESS-B1-C1",
+    "BESS-B2-C1",
+    "MT-FEED-BESS1"
+  ],
+  "M4": [
+    "BESS-B1-C1",
+    "BESS-B2-C1",
+    "BESS-B1-SKID",
+    "MT-FEED-BESS1",
+    "MT-FEED-BESS2",
+    "TR-30-220",
+    "POI-REE"
+  ],
+  "M5": [
+    "EMS-SCADA",
+    "BMS-SYS",
+    "BESS-B1-C1",
+    "BESS-B5-C1",
+    "PPC-POI",
+    "POI-REE"
+  ],
+  "M6": [
+    "BESS-B1-C1",
+    "BESS-B2-C1",
+    "BESS-B3-C1",
+    "PPC-POI",
+    "PROT-RELAYS",
+    "TR-30-220",
+    "POI-REE"
+  ],
+  "M7": [
+    "PPC-POI",
+    "GIS-30KV",
+    "TR-30-220",
+    "AIS-220KV",
+    "BESS-B1-C1",
+    "PV-MVPS-C1",
+    "POI-REE"
+  ],
+  "M8": [
+    "BESS-B1-C1",
+    "BESS-B4-C1",
+    "PROT-RELAYS",
+    "AIS-220KV",
+    "TR-30-220",
+    "POI-REE"
+  ],
+  "M9": [
+    "BESS-B1-C1",
+    "BESS-B2-C1",
+    "PPC-POI",
+    "TR-30-220",
+    "POI-REE"
+  ],
+  "M10": [
+    "BESS-B1-C1",
+    "BESS-B1-SKID",
+    "GIS-30KV",
+    "AIS-220KV",
+    "PROT-RELAYS",
+    "OM-BUILDING"
+  ],
+  "M11": [
+    "PV-ARR-1",
+    "PV-MVPS-C1",
+    "BESS-B1-C1",
+    "PPC-POI",
+    "TR-30-220",
+    "AIS-220KV",
+    "POI-REE"
+  ],
+  "M12": [
+    "BESS-B3-C4",
+    "BESS-B3-SKID",
+    "BMS-SYS",
+    "BESS-SAFETY",
+    "EMS-SCADA"
+  ]
+}

@@ -17,6 +17,8 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   Python. CI con jobs condicionados a que existan la web y el registro, y pytest también en Windows.
 - Herramientas compatibles con Smart App Control: mypy 1.18 en Python puro, invocación con
   `python -m` y HiGHS vía `scipy.optimize.milp`.
+- `data/legacy/`: datos de la v0 extraídos de https://central-fv-bess.vercel.app (15 bloques,
+  72 equipos), con test que fija el resultado. El script ya no usa la URL de un despliegue concreto.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW
