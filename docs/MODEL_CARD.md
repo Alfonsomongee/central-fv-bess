@@ -22,8 +22,8 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 | Bloque | Herramienta / modelo | Versión | Estado |
 |---|---|---|---|
 | FV | pvlib (seguidor, Perez, infinite_sheds, Faiman, PVWatts + clipping) | fijada en `uv.lock` | validada (§2.1 día claro y seguidor) |
-| BESS | propio (SoC, RC térmico, degradación semiempírica LFP) | — | pendiente |
-| PPC | propio (`vega.ppc`) acoplado a REPCA1 | — | pendiente |
+| BESS | propio (SoC, RC térmico, auxiliares; degradación en act. 2) | — | validada (§2.2 RTE y descarga) |
+| PPC | propio (`vega.ppc`) acoplado a pandapower (REPCA1 en semana 3) | — | validada (§1 balance y límites) |
 | Red estática | pandapower (flujo de cargas, IEC 60909) | fijada en `uv.lock` | validada (§2.3) |
 | Dinámica RMS | ANDES: REGCA1/REECA1 (FV), REGF2 o REGCV1 (BESS GFM), REGCP1 (GFL) | fijada | pendiente |
 | Mercado | HiGHS (MILP) | fijada | pendiente |
@@ -31,9 +31,9 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 ## Resultados de validación
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|
-| §1 | Invariantes (red estática: balance P, signos, determinismo) | pasado (`balance ≤ 1e-6 pu`, 25 casos `hypothesis`) | 1e-6 pu / exacto | 2026-12-07 | `0.0.0` |
+| §1 | Invariantes (red estática, FV, BESS y PPC: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo) | pasado (`balance ≤ 1e-6 pu`, `ΔE ≤ 1e-6 MWh`, 85 casos `hypothesis`) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-07 | `0.0.0` |
 | §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen (anual PVGIS en act. 2) | pasado (seguidor `≤ 1e-12°`; día claro `0,57 %` en 07–17 h CEST, `1264,7 MWh` AC, `126,6 MWh` recorte, ganancia bifacial `7,1 %`) | ≤ 0,1° / ≤ 2 % núcleo claro | 2026-12-07 | `0.0.0` |
-| §2.2 | RTE BESS | — | ± 0,5 pp | — | — |
+| §2.2 | RTE AC-AC BESS y tiempo de descarga (recarga anual y degradación en act. 2) | pasado (`88,00 %` en ciclo completo a `96 MW`; descarga `95→5 %` = `3,377 h` sobre `384 MWh` nominales BOL) | ± 0,5 pp / exacto | 2026-12-07 | `0.0.0` |
 | §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-07 | `0.0.0` |
 | §2.4 | RoCoF inicial vs analítico | — | ≤ 1 % | — | — |
 | §2.5 | Arbitraje vs enumeración | — | exacto | — | — |
