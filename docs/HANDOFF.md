@@ -15,12 +15,12 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T3 Esquema del registro + `vega registry check` + ADR 0006 | hecho | PR #4 |
 | T4 Valores de ADR 0001/0002 en `data/registry/` (38 parámetros, 0 verificados) | hecho | PR #5 |
 | T5 Topología `data/topology/plant.yaml` + red pandapower + validación §2.3 | hecho | PR #7 (`52cf7dd`) |
-| T6 Verificar con fuente las referencias de ADR 0001/0002 y normativa | hecho | PR #8 (`data/verify-sources-t6`) |
-| ADR 0005 Parámetros de diseño de la semana 1 | propuesta lista; **esperando aprobación del autor antes de T8** | — |
-| T7 Selección del día (`docs/DAY_SELECTION.md` + script) | pendiente | — |
+| T6 Verificar con fuente las referencias de ADR 0001/0002 y normativa | hecho | PR #8 (`5501e3e`) |
+| ADR 0005 Parámetros de diseño de la semana 1 | hecho (aprobada por el autor) | PR #9 (`docs/adr-0005-design-params`) |
+| T7 Selección del día (`docs/DAY_SELECTION.md` + script) | en curso | — |
 | T8–T12 FV (pvlib), BESS, PPC, MILP (`scipy.optimize.milp`), run del día | pendiente | — |
 
-Siguiente paso: **puerta de aprobación del autor para ADR 0005** (parámetros de diseño de la semana 1, decisión de capacidad de reactiva en inversores FV vs apoyo BESS, y reclasificación de los 39 parámetros eléctricos `illustrative` introducidos en T5) y/o ejecución de **T7** (`docs/DAY_SELECTION.md` + script de selección del día, enseñando los 5 candidatos antes de fijar la fecha y revisando licencias de OMIE/Open-Meteo).
+Siguiente paso: completar **T7** (`docs/DAY_SELECTION.md`, script `vega select-day`, condiciones de uso de OMIE y Open-Meteo, y mostrar al autor los 5 días candidatos antes de fijar el día del lanzamiento).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -96,6 +96,44 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-07 — Antigravity — ADR 0005 (parámetros de diseño de la semana 1)
+- Rama / PR / commit: `docs/adr-0005-design-params` / PR #9.
+- Hecho:
+  - Aprobación del autor obtenida tras T6.
+  - Redactada `docs/adr/0005-parametros-diseno-semana-1.md`:
+    - Campo FV (`data/registry/pv.yaml`): módulo bifacial TOPCon `660 Wp` (`2,38 × 1,30 m`, `28` módulos/string,
+      `1500 Vdc`, `γ_pdc = -0,30 %/K`), bifacialidad nominal `0,80` / efectiva `0,68`, albedo `0,22`,
+      seguidor 1P `±60°` GCR `0,38` eje `1,5 m`, Faiman (`u0 = 25,0`, `u1 = 6,84`), pérdidas DC/sistema
+      `5,5 %` (sin doble conteo AC), inversores string `300 kW / 350 kVA` (`η = 98,6 %`, `S/P = 1,167 ≥ 1,15`)
+      en estaciones MT de `7,0 MVA` (`20 × 7,0 = 140 MVA` provisional hasta `vega.pv.layout`) para cumplir
+      `±36 Mvar` en el POI de forma autónoma (Opción A).
+    - BESS (`data/registry/bess.yaml`): `6,0 MWh` / `384 MWh` fijados explícitamente como energía nominal
+      instalada BOL (`bess.energy_basis_code = nominal_bol`), química `LFP`, SoC `5–95 %`, RTE AC-AC `88,0 %`,
+      auxiliares `0,35 %` espera + `0,50 %` activo, térmica `28 °C / 45 °C`, recinto con huella de 20 ft
+      `6,06 × 2,44 × 2,90 m` y masa `46 t` (`[42, 50] t`, `verified: false`).
+    - PPC (`data/registry/ppc.yaml`) y mercado MILP (`data/registry/market.yaml`): rampa `10 %/min`,
+      carga desde red desactivada por defecto, control Q/V combinado; paso `15 min`, `SoC_inicio = SoC_fin = 20 %`,
+      coste de ciclado base `0 €/MWh`.
+    - Reclasificados 35 parámetros eléctricos de T5 (`pv.yaml`, `bess.yaml`, `substation.yaml`, `grid.yaml`)
+      a `kind: design` (`decided_in: ADR-0005`), dejando solo **4 `illustrative`**: `grid.scr_normal_ratio`,
+      `grid.scr_weak_ratio`, `grid.x_over_r_ratio` y `pv.mv_stations_per_feeder_count` (provisional hasta T8).
+  - Nuevos sufijos Pint en `engine/vega/registry/units.py` (`_kva`, `_pct_per_k`, `_w_per_m2_k`,
+    `_w_per_m2_k_per_ms`).
+  - Nuevo test de validación pandapower `test_pv_meets_poi_reactive_requirement_autonomously` en
+    `engine/tests/validation/test_grid_validation.py` confirmando `120 MW ± 36 Mvar` en el POI solo con FV
+    dentro de `140 MVA`. Ampliado `engine/tests/test_registry_data.py` y actualizados `docs/OPEN_QUESTIONS.md`,
+    `docs/MODEL_CARD.md` y `CHANGELOG.md`.
+- No hecho o a medias (y por qué): ninguno dentro de ADR 0005. Masa de contenedor queda `verified: false`
+  hasta abrir ≥ 2 fichas PDF directas de fabricante; `pv.mv_stations_per_feeder_count` lo calculará
+  `vega.pv.layout` en T8.
+- Decisiones tomadas (y si necesitan ADR): todas recogidas en `docs/adr/0005-parametros-diseno-semana-1.md`.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: ninguna para ADR 0005; siguiente puerta será elegir el día en T7 tras
+  enseñar los 5 candidatos y condiciones de uso de OMIE/Open-Meteo.
+- Salida de `pnpm check`: verde (`91 passed` Python, `4 passed` TS, ruff check/format, mypy --strict,
+  tsc, eslint, check:literals, `vega registry check` [151 parámetros, 45 verificados, 4 illustrative] y
+  `vega topology check`).
 
 ### 2026-12-07 — Antigravity — T6 (verificación de fuentes primarias y normativa)
 - Rama / PR / commit: `data/verify-sources-t6` / PR #8.

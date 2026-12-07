@@ -1,4 +1,4 @@
-# Almacenamiento (ADR 0001 y ADR 0002). Acoplado en AC, control grid-forming.
+# Almacenamiento (ADR 0001, ADR 0002 y ADR 0005). Acoplado en AC, control grid-forming.
 bess.power_mw:
   value: 96
   unit: MW
@@ -12,8 +12,8 @@ bess.energy_mwh:
   value: 384
   unit: MWh
   kind: design
-  source: ADR 0002, dimensionado del BESS
-  rationale: 4 h a potencia nominal; 2,37 MWh por MWp de FV.
+  source: ADR 0002 y ADR 0005, energía nominal instalada (BOL) del BESS
+  rationale: 4 h nominales a potencia nominal (345,6 MWh útiles en DC en la ventana 5–95 % SoC); 2,37 MWh por MWp de FV.
   decided_in: ADR-0002
   verified: false
   legacy_key: bess.total_energy_mwh
@@ -21,16 +21,92 @@ bess.duration_h:
   value: 4
   unit: h
   kind: design
-  source: ADR 0002, dimensionado del BESS
-  rationale: Duración de los contratos nuevos de 2025–2026 (ADR 0001).
+  source: ADR 0002, duración nominal del BESS (384 MWh / 96 MW)
+  rationale: Duración nominal de los contratos nuevos de 2025–2026 (ADR 0001).
   decided_in: ADR-0002
+  verified: false
+bess.chemistry_code:
+  value: LFP
+  unit: "1"
+  kind: design
+  source: ADR 0005, química de celdas de litio-ferrofosfato (LFP) utility-scale
+  decided_in: ADR-0005
+  verified: false
+bess.energy_basis_code:
+  value: nominal_bol
+  unit: "1"
+  kind: design
+  source: ADR 0005, definición de los 6,0 MWh por contenedor (384 MWh totales) como energía nominal BOL
+  rationale: Aclara VALIDATION §2.2; la energía útil operativa resulta de aplicar la ventana SoC [5 %, 95 %].
+  decided_in: ADR-0005
+  verified: false
+bess.rte_ac_pct:
+  value: 88.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, rendimiento ida y vuelta AC-AC en bornes del PCS (LFP 4 h con refrigeración líquida)
+  rationale: Eficiencia simétrica por tramo η_ch = η_dis = sqrt(0,88); las pérdidas MT/AT las calcula vega.grid.
+  typical_range: [85.0, 90.0]
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.rte_ac_pct
+bess.soc_min_pct:
+  value: 5.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, límite inferior de la ventana operativa de SoC
+  typical_range: [5.0, 10.0]
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.soc_min_pct
+bess.soc_max_pct:
+  value: 95.0
+  unit: "%"
+  kind: design
+  source: ADR 0005, límite superior de la ventana operativa de SoC
+  typical_range: [90.0, 95.0]
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.soc_max_pct
+bess.aux_standby_pct:
+  value: 0.35
+  unit: "%"
+  kind: design
+  source: "ADR 0005, consumo de servicios auxiliares en reposo (% de P_nom: BMS, control y climatización base)"
+  typical_range: [0.20, 0.50]
+  decided_in: ADR-0005
+  verified: false
+bess.aux_active_pct:
+  value: 0.50
+  unit: "%"
+  kind: design
+  source: ADR 0005, incremento de auxiliares proporcional a |P| (bombas y chiller de refrigeración líquida)
+  typical_range: [0.30, 0.80]
+  decided_in: ADR-0005
+  verified: false
+bess.cell_temp_nominal_c:
+  value: 28.0
+  unit: "°C"
+  kind: design
+  source: ADR 0005, consigna nominal de temperatura de celda bajo refrigeración líquida
+  typical_range: [22.0, 32.0]
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.cell_temp_nominal_c
+bess.cell_temp_alarm_c:
+  value: 45.0
+  unit: "°C"
+  kind: design
+  source: ADR 0005, umbral preventivo de alarma térmica de celda LFP
+  typical_range: [42.0, 50.0]
+  decided_in: ADR-0005
   verified: false
 bess.container_power_mw:
   value: 1.5
   unit: MW
   kind: design
-  source: ADR 0001, AC-block de 20 ft
-  rationale: AC-block de 20 ft de la clase 6,0–6,25 MWh a 4 h.
+  source: ADR 0001, AC-block con huella de 20 ft
+  rationale: AC-block con huella de 20 ft de la clase 6,0–6,25 MWh a 4 h.
   decided_in: ADR-0001
   verified: false
   legacy_key: bess.container_power_mw
@@ -38,8 +114,8 @@ bess.container_energy_mwh:
   value: 6.0
   unit: MWh
   kind: design
-  source: ADR 0001, AC-block de 20 ft
-  rationale: Coherente con los contenedores de ~6 MWh instalados en España (ADR 0001).
+  source: ADR 0001 y ADR 0005, energía nominal BOL por recinto AC-block con huella de 20 ft
+  rationale: Coherente con los contenedores de ~6 MWh instalados en España (ADR 0001); energía nominal instalada.
   typical_range: [6.0, 6.9]
   decided_in: ADR-0001
   verified: false
@@ -52,11 +128,45 @@ bess.container_ac_voltage_v:
   decided_in: ADR-0001
   verified: false
   legacy_key: bess.container_voltage_vac
+bess.container_length_m:
+  value: 6.06
+  unit: m
+  kind: design
+  source: ADR 0005, longitud exterior de recinto BESS con huella de 20 ft
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.container_length_m
+bess.container_width_m:
+  value: 2.44
+  unit: m
+  kind: design
+  source: ADR 0005, anchura exterior de recinto BESS con huella de 20 ft
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.container_width_m
+bess.container_height_m:
+  value: 2.90
+  unit: m
+  kind: design
+  source: ADR 0005, altura exterior de recinto BESS con huella de 20 ft High-Cube
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.container_height_m
+bess.container_mass_t:
+  value: 46.0
+  unit: t
+  kind: design
+  source: ADR 0005, masa operativa estimada para recinto con huella de 20 ft de clase 6,0–6,25 MWh
+  rationale: Por encima del límite ISO 668 (~30,5–36 t), por lo que requiere transporte especial; pendiente de abrir ≥ 2 fichas directas de fabricante para pasar a verified.
+  typical_range: [42.0, 50.0]
+  decided_in: ADR-0005
+  verified: false
+  legacy_key: bess.container_mass_t
 bess.container_count:
   value: 64
   unit: "1"
   kind: design
-  source: ADR 0002, 64 AC-block de 20 ft
+  source: ADR 0002, 64 recintos AC-block con huella de 20 ft
   decided_in: ADR-0002
   verified: false
 bess.block_count:
@@ -101,46 +211,53 @@ bess.control_mode_code:
 bess.mv_feeder_count:
   value: 4
   unit: "1"
-  kind: illustrative
-  source: Sin fuente; 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7 (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7
+  decided_in: ADR-0005
   verified: false
 bess.blocks_per_feeder_count:
   value: 4
   unit: "1"
-  kind: illustrative
-  source: Sin fuente; 16 bloques (ADR 0002) repartidos en 4 circuitos colectores MT (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, 16 bloques (ADR 0002) repartidos en 4 circuitos colectores MT
+  decided_in: ADR-0005
   verified: false
 bess.block_skid_trafo_vk_pct:
   value: 6.0
   unit: "%"
-  kind: illustrative
-  source: Sin fuente; tensión de cortocircuito típica de transformador de skid BESS 0,69/30 kV (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, tensión de cortocircuito típica de transformador de skid BESS 0,69/30 kV
   typical_range: [5.5, 8.0]
+  decided_in: ADR-0005
   verified: false
 bess.block_skid_trafo_vkr_pct:
   value: 0.8
   unit: "%"
-  kind: illustrative
-  source: Sin fuente; componente resistiva típica de cortocircuito en transformador de skid BESS (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, componente resistiva típica de cortocircuito en transformador de skid BESS
   typical_range: [0.6, 1.1]
+  decided_in: ADR-0005
   verified: false
 bess.block_skid_trafo_pfe_kw:
   value: 5.5
   unit: kW
-  kind: illustrative
-  source: Sin fuente; pérdidas en vacío típicas de transformador de skid BESS de ~6,6 MVA (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, pérdidas en vacío típicas de transformador de skid BESS de 6,6 MVA
   typical_range: [4.0, 8.0]
+  decided_in: ADR-0005
   verified: false
 bess.block_skid_trafo_i0_pct:
   value: 0.15
   unit: "%"
-  kind: illustrative
-  source: Sin fuente; corriente de vacío típica de transformador de skid BESS de ~6,6 MVA (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, corriente de vacío típica de transformador de skid BESS de 6,6 MVA
   typical_range: [0.10, 0.30]
+  decided_in: ADR-0005
   verified: false
 bess.block_skid_trafo_vector_group_code:
   value: Dyn11
   unit: "1"
-  kind: illustrative
-  source: Sin fuente; grupo de conexión típico de transformador de skid BESS 0,69/30 kV (pendiente de ADR 0005).
+  kind: design
+  source: ADR 0005, grupo de conexión estándar de transformador de skid BESS 0,69/30 kV
+  decided_in: ADR-0005
   verified: false

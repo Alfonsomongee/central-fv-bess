@@ -40,9 +40,10 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 
 ## Parámetros ilustrativos que influyen en resultados publicados
 Lista generada por `vega registry check --illustrative` (rellenar en cada publicación). Estado
-actual (T6): 39 parámetros `illustrative` (impedancias de transformadores y cables, longitudes
-equivalentes, SCR, X/R y reparto provisional de 5 estaciones MT por circuito FV; la frecuencia
-nominal de 50 Hz pasó a `normative` verificada en T6) pendientes de revisar en la ADR 0005.
+actual (ADR 0005): **4 parámetros `illustrative`**:
+- `grid.scr_normal_ratio` (`4,5`), `grid.scr_weak_ratio` (`1,6`) y `grid.x_over_r_ratio` (`10,0`) —
+  equivalente de red de transporte ficticia en 220 kV (se mantienen `illustrative` de forma explícita).
+- `pv.mv_stations_per_feeder_count` (`5`) — reparto provisional hasta que `vega.pv.layout` lo calcule en T8.
 
 ## Sesgos y riesgos conocidos
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).
