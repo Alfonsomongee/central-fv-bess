@@ -38,22 +38,34 @@ La v0 cita estas referencias. **Ninguna se da por buena hasta abrirla en la fuen
 comprobar número, fecha, objeto y apartado. Si alguna no existe o no dice lo que se le atribuye,
 se elimina y se anota en OPEN_QUESTIONS.
 
-- RD 1183/2020, art. 27 (acceso, conexión e hibridación) — BOE-A-2020-17287.
-- Orden TED/749/2020 (y su modificación por Orden TED/82/2026).
-- RD 997/2025, de 5 de noviembre.
-- RD 88/2026, de 11 de febrero (agregador independiente).
-- RD-ley 7/2026, de 20 de marzo.
-- P.O. 7.4 — Resolución CNMC de 30-06-2026 (control de tensión).
-- Orden TED/966/2026, de 15 de septiembre.
-- RD 1064/2026, de 26 de noviembre — existencia confirmada (BOE-A-2026-24926, vigor 01-01-2027,
-  régimen de conexión propio para almacenamiento). Falta verificar los apartados que se citen.
-- “Propuesta REE ET-GFM nov-2025”: el documento existe en ree.es (Especificación técnica Capacidades
-  Grid Forming, noviembre 2025) y se presenta como propuesta en el marco de RfG 2. Falta contrastar
-  los 21 valores con su apartado y página.
-- Portaria portuguesa n.º 464-A/2026/1 (umbral GFM, T_m por defecto, descarga automática por
-  frecuencia).
+- RD 1183/2020, art. 27 (acceso, conexión e hibridación) — **corregido en T6**: la v0 citaba
+  `BOE-A-2020-17287` (que corresponde a un nombramiento judicial), el identificador real es
+  `BOE-A-2020-17278` (verificado en `data/registry/regulation.yaml`).
+- Orden TED/749/2020 (`BOE-A-2020-8965`, verificada en T6: 50 Hz y $Q/P_{\max} \in [-0,3,\;+0,3]$
+  para MPE tipo D en Anexo I §2.3.2.1) y su modificación por Orden TED/82/2026 (`BOE-A-2026-3213`,
+  verificada en T6).
+- RD 997/2025, de 5 de noviembre (`BOE-A-2025-22434`, verificado en T6: factor 1,15 en bifaciales y
+  art. 6 sobre tramitación abreviada de hibridaciones con almacenamiento).
+- RD 88/2026, de 11 de febrero (`BOE-A-2026-3212`, verificado en T6: agregador independiente).
+- RD-ley 7/2026, de 20 de marzo (`BOE-A-2026-6544`, corr. `BOE-A-2026-6868`, verificado en T6: acceso
+  flexible y utilidad pública del bombeo hidráulico).
+- P.O. 7.4 — Resolución CNMC de 30-06-2026 (`BOE-A-2026-15127`, verificada en T6: control dinámico de
+  tensión; apdo. 6.1.1 suma capacidades reactivas obligatorias en híbridas).
+- Orden TED/966/2026, de 15 de septiembre (`BOE-A-2026-19329`, verificada en T6: mercado de capacidad
+  peninsular; no fija reserva de SoC del 35 %).
+- RD 1064/2026, de 26 de noviembre (`BOE-A-2026-24926`, vigor 01-01-2027, verificado en T6: Anexo V
+  control coordinado de híbridas con temporización de 30 s; Anexo VI régimen propio de almacenamiento,
+  POD-Q/POD-P obligatorios en C/D y GFM voluntario sujeto a futura especificación aprobada por DGPEM).
+- “Propuesta REE ET-GFM nov-2025”: verificada íntegramente en T6 contra el PDF oficial de 33 páginas
+  en `ree.es` — es una **propuesta técnica no vinculante aún** (pendiente de consulta pública y
+  resolución DGPEM según RD 1064/2026 Anexo VI); los 21 parámetros coinciden con sus apartados/páginas
+  y se han migrado verificados a `data/registry/gfm.yaml`.
+- Portaria portuguesa n.º 464-A/2026/1 (publicada en Diário da República el 22-10-2026, enlace
+  comprobado): fuera del alcance normativo de la planta española (semana 1); pendiente de abrir PDF si
+  se cita en comparativas futuras.
 - Datos de mercado: BESS instalado en España (96 MW cierre 2025; 260–320 MW otoño 2026), bombeo
-  3.330 MW, permisos de acceso REE >24–25 GW, cifra de UNEF, objetivo PNIEC 2030, Blackhillock.
+  3.330 MW, permisos de acceso REE >24–25 GW, cifra de UNEF, objetivo PNIEC 2030, Blackhillock
+  (pendientes de verificar fuera de la semana 1 antes de poblar `data/registry/context.yaml`).
 
 ## 3. Incoherencias técnicas detectadas
 

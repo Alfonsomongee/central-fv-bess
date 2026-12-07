@@ -1,0 +1,258 @@
+# Especificación técnica de capacidades Grid Forming (ET-GFM) de Red Eléctrica (noviembre 2025).
+# Estado verificado (T6): propuesta técnica del operador del sistema, NO vinculante todavía; el
+# RD 1064/2026 (Anexo VI) prevé que REE elabore la especificación definitiva tras consulta pública
+# para su aprobación por resolución de la DGPEM. Valores verificados contra el PDF oficial de REE.
+gfm.xeff_default_pu:
+  value: 0.25
+  unit: pu
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; pendiente de resolución DGPEM)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1, pág. 10
+  rationale: Reactancia efectiva por defecto de la fuente Thévenin en base S_nom de la UGE; configurable entre 0,1 pu y el máximo de la Tabla 1.
+  typical_range: [0.10, 0.27]
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.xeff_default_pu
+gfm.xeff_max_uge_lv_pu:
+  value: 0.27
+  unit: pu
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1, Tabla 1, pág. 10
+  rationale: Máximo x_Eff en terminales UGE para tensión < 66 kV (0,35 pu en 66–132 kV; 0,45 pu en 220–400 kV).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.xeff_max_uge_lv_pu
+gfm.xeff_max_poc_hv_pu:
+  value: 0.50
+  unit: pu
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1, Tabla 2, pág. 10
+  rationale: Máximo x_Eff total del MPE visto desde el punto de conexión para 220–400 kV (0,35 pu para < 66 kV).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.xeff_max_poc_hv_pu
+gfm.voltage_step_t90_inst_ms:
+  value: 10
+  unit: ms
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1 (pág. 11) y apartado 4.1.3 punto 8.b (pág. 16)
+  rationale: Tiempo máximo (< 10 ms) para alcanzar el 90 % de la corriente instantánea esperada ante escalón de tensión.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.voltage_step_t90_inst_ms
+gfm.voltage_step_t90_posseq_ms:
+  value: 30
+  unit: ms
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1 (pág. 11) y apartado 4.1.3 punto 8.b (pág. 16)
+  rationale: Tiempo máximo (30 ms) para alcanzar el 90 % de la corriente reactiva de secuencia positiva (IEC 61400-21-1).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.voltage_step_t90_posseq_ms
+gfm.phase_jump_ip_min_pct:
+  value: 50
+  unit: "%"
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1, págs. 10–11 (ecuación 4)
+  rationale: Variación pico de corriente activa instantánea ≥ 50 % del teórico de ec. (4) en 10 ms ante salto de fase.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.phase_jump_ip_pct
+gfm.settling_time_ms:
+  value: 60
+  unit: ms
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1 (pág. 12) y apartado 4.1.3 punto 8.c (pág. 16)
+  rationale: Tiempo de establecimiento de la respuesta instantánea (80 ms para secuencia positiva/negativa IEC 61400-21).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.settling_time_ms
+gfm.damping_mpe_min_pct:
+  value: 5
+  unit: "%"
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1, pág. 12
+  rationale: Amortiguamiento mínimo ξ para oscilaciones de potencia activa entre 0,1 Hz y 10 Hz en MPE general.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.damping_mpe_pct
+gfm.damping_bess_min_pct:
+  value: 10
+  unit: "%"
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1, pág. 12
+  rationale: Amortiguamiento mínimo ξ propuesto por REE para módulos de almacenamiento entre 0,1 Hz y 10 Hz.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.damping_bess_pct
+gfm.tm_proposed_s:
+  value: 12
+  unit: s
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.2, pág. 14
+  rationale: Tiempo de arranque mecánico equivalente T_M,PPM = 2H propuesto para dimensionar almacenamiento adicional en tipos C y D.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.tm_proposed_s
+gfm.h_proposed_s:
+  value: 6
+  unit: s
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.2, pág. 14
+  rationale: Constante de inercia sintética equivalente (H = T_M / 2) propuesta para dimensionamiento del almacenamiento adicional.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.h_proposed_s
+gfm.h_default_s:
+  value: 5
+  unit: s
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.2, pág. 14
+  rationale: Consigna por defecto de la constante de inercia sintética en ausencia de otra indicación del OS/gestor de red.
+  typical_range: [0.1, 10.0]
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.h_default_s
+gfm.h_min_s:
+  value: 0.1
+  unit: s
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.2, pág. 14
+  rationale: Límite inferior del rango configurable de la constante de inercia sintética H (en base S_nom y 50 Hz).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.h_min_s
+gfm.h_max_s:
+  value: 10
+  unit: s
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.2, pág. 14
+  rationale: Límite superior del rango configurable de la constante de inercia sintética H (en base S_nom y 50 Hz).
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.h_max_s
+gfm.rocof_limit_hz_per_s:
+  value: 2
+  unit: Hz/s
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.2, punto 1.a, pág. 14
+  rationale: Derivada de frecuencia máxima hasta la que no deben aplicarse limitaciones de corriente ni potencia durante el aporte inercial.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.rocof_limit_hzs
+gfm.energy_reserve_s:
+  value: 1.5
+  unit: s
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.2, pág. 15
+  rationale: Energía utilizable adicional normalizada a Pmax (E/Pmax = 2 × 12 s × 0,06 = 1,44 s ≈ 1,5 s) junto con ΔP = 0,5 pu para tipos C y D.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.energy_reserve_s
+gfm.fault_current_min_pu:
+  value: 1.2
+  unit: pu
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.2, punto 1, pág. 17
+  rationale: Sobrecorriente transitoria mínima ante cortocircuito en terminales UGE (en base corriente aparente nominal), sin exigir sobredimensionar por encima del requisito permanente de reactiva.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.fault_current_min_pu
+gfm.fault_current_duration_ms:
+  value: 500
+  unit: ms
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.2, punto 1, pág. 17
+  rationale: Duración mínima de la contribución transitoria de sobrecorriente de falta de ≥ 1,2 pu en terminales UGE.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.fault_current_duration_ms
+gfm.island_response_max_ms:
+  value: 5
+  unit: ms
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 5.3.1, punto 2, pág. 22
+  rationale: Tiempo máximo de respuesta de la tensión (< 5 ms) en el ensayo de paso a isla tras pérdida del último generador síncrono.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.island_response_ms
+gfm.island_settling_max_ms:
+  value: 15
+  unit: ms
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 5.3.1, punto 2, pág. 22
+  rationale: Tiempo máximo de establecimiento (< 15 ms) dentro de la banda de ±5 % de la tensión nominal en el ensayo de operación en isla.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.island_settling_ms
+gfm.passivity_max_freq_hz:
+  value: 2500
+  unit: Hz
+  kind: normative
+  source: Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)
+  source_url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  section: Apartado 4.1.1 (pág. 11) y apartado 5.3.4 (pág. 27)
+  rationale: Umbral superior de frecuencia (2,5 kHz) hasta el que Re{z_Eff(f)} > 0 para asegurar pasividad frente a resonancias de red.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+  legacy_key: gfm_spec_ree.passivity_max_freq_hz

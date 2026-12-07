@@ -17,3 +17,25 @@ poi.voltage_kv:
   decided_in: ADR-0001
   verified: false
   legacy_key: substation.hv_voltage_kv
+poi.reactive_q_over_p_min_ratio:
+  value: 0.3
+  unit: "1"
+  kind: normative
+  source: Orden TED/749/2020 (BOE-A-2020-8965); capacidad mínima de potencia reactiva Q/Pmax en el POI para MPE tipo D
+  source_url: https://www.boe.es/boe/dias/2020/08/01/pdfs/BOE-A-2020-8965.pdf
+  section: Anexo I, apartado 2.3.2.1, Figuras 10 y 11 (págs. 62426–62428)
+  rationale: Exige Q/Pmax ∈ [-0,3, +0,3] en 0,95–1,05 pu (extendido a 0,90–1,10 pu con OLTC); RD 1064/2026 (Anexos II y VI) lo mantiene para generación y almacenamiento, y P.O. 7.4 apdo. 6.1.1 suma capacidades obligatorias en híbridas.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
+poi.hybrid_limit_timer_s:
+  value: 30
+  unit: s
+  kind: normative
+  source: RD 1064/2026 (BOE-A-2026-24926, vigor 01-01-2027); temporización del control coordinado de acceso en instalaciones híbridas
+  source_url: https://www.boe.es/eli/es/rd/2026/11/26/1064
+  section: Anexo V y Anexo II, apartado 1.1.1 (BOE núm. 295 de 27-11-2026)
+  rationale: Evita que el limitador de capacidad de acceso bloquee respuestas inerciales o transitorias de emulación de inercia (GFM) durante los primeros 30 s.
+  verified: true
+  verified_on: 2026-12-07
+  verified_by: antigravity
