@@ -97,6 +97,21 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   - Validación `engine/tests/validation/test_bess_validation.py` y `test_ppc_validation.py` (VALIDATION §1
     y §2.2): RTE `88,00 %` (±0,5 pp), tiempo de descarga `95→5 %` = `3,377 h`, conservación `ΔE ≤ 1e-6 MWh`,
     balance `P_FV + P_BESS − pérdidas − aux = P_POI` (`≤ 1e-6 pu`) y determinismo.
+- Arbitraje MILP y run publicado del día del lanzamiento `2026-05-26` (T11 y T12, cierre de semana 1) **[modelo]**:
+  - `engine/vega/market/arbitrage.py`: optimizador MILP diario a 15 min sobre HiGHS (`scipy.optimize.milp`,
+    `mip_rel_gap = 0.0`, ADR 0006) con variable binaria de exclusividad carga/descarga incluso a precios
+    negativos, condición cíclica `SoC_fin ≥ SoC_inicio` (`20 %`), prioridad de carga desde FV, límite POI
+    `≤ 120 MW` y desempate lexicográfico infinitesimal determinista para caras degeneradas a precio `≤ 0 €/MWh`.
+  - Validación `engine/tests/validation/test_market_validation.py` (VALIDATION §2.5): coincidencia exacta
+    frente a enumeración exhaustiva `3^6` (6 h), prohibición de carga/descarga simultánea a precios negativos
+    y recálculo independiente del beneficio diario real del `2026-05-26` (`< 1e-6 %`).
+  - `engine/vega/sim/launch_day.py`, CLI `vega run launch-day` y dependencia `pyarrow` verificada bajo Smart
+    App Control: publica `apps/web/public/runs/2026-05-26.parquet` (zstd, 96 pasos × 32 señales, 33 KB) y
+    `apps/web/public/runs/2026-05-26.manifest.json` con trazabilidad completa (`registry_hash`, `topology_hash`,
+    3 parámetros `illustrative`, fuentes, capítulos narrativos `04:00 / 09:00 / 14:00 / 22:00 / 23:45` y KPIs:
+    `57.951,34 €` híbrida vs `13.161,62 €` solo FV, `+44.789,72 €` / `+340,3 %`, `336,1 MWh` desplazados a
+    `137,21 €/MWh` de spread, `368,4 MWh` de recorte evitado, balance AC `≤ 4,74e-17 pu`), validado extremo a
+    extremo en `engine/tests/validation/test_launch_day_run.py`.
 
 ### Corregido
 - Incoherencias de la documentación: ejemplo del registro con el contenedor de 1,5 MW

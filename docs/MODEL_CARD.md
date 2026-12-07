@@ -26,21 +26,21 @@ normativa reales. Pensado para divulgación técnica y como demostración de ing
 | PPC | propio (`vega.ppc`) acoplado a pandapower (REPCA1 en semana 3) | — | validada (§1 balance y límites) |
 | Red estática | pandapower (flujo de cargas, IEC 60909) | fijada en `uv.lock` | validada (§2.3) |
 | Dinámica RMS | ANDES: REGCA1/REECA1 (FV), REGF2 o REGCV1 (BESS GFM), REGCP1 (GFL) | fijada | pendiente |
-| Mercado | HiGHS (MILP) | fijada | pendiente |
+| Mercado | HiGHS vía `scipy.optimize.milp` (MILP arbitraje diario 15 min) | fijada en `uv.lock` | validada (§2.5 enumeración y recálculo `2026-05-26`) |
 
 ## Resultados de validación
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|
-| §1 | Invariantes (red estática, FV, BESS y PPC: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo) | pasado (`balance ≤ 1e-6 pu`, `ΔE ≤ 1e-6 MWh`, 85 casos `hypothesis`) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-07 | `0.0.0` |
+| §1 | Invariantes (red estática, FV, BESS, PPC y run publicado `2026-05-26`: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo) | pasado (`balance ≤ 4,74e-17 pu` en run publicado; `ΔE ≤ 1e-6 MWh`; 85 casos `hypothesis`) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-07 | `0.0.0` |
 | §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen (anual PVGIS en act. 2) | pasado (seguidor `≤ 1e-12°`; día claro `0,57 %` en 07–17 h CEST, `1264,7 MWh` AC, `126,6 MWh` recorte, ganancia bifacial `7,1 %`) | ≤ 0,1° / ≤ 2 % núcleo claro | 2026-12-07 | `0.0.0` |
 | §2.2 | RTE AC-AC BESS y tiempo de descarga (recarga anual y degradación en act. 2) | pasado (`88,00 %` en ciclo completo a `96 MW`; descarga `95→5 %` = `3,377 h` sobre `384 MWh` nominales BOL) | ± 0,5 pp / exacto | 2026-12-07 | `0.0.0` |
 | §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-07 | `0.0.0` |
 | §2.4 | RoCoF inicial vs analítico | — | ≤ 1 % | — | — |
-| §2.5 | Arbitraje vs enumeración | — | exacto | — | — |
+| §2.5 | Arbitraje MILP vs enumeración `3^6` (6 h) + prohibición carga/descarga simultánea a precios negativos + recálculo independiente `2026-05-26` y run publicado (`apps/web/public/runs/2026-05-26.parquet`) | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente `< 1e-6 %`; run `2026-05-26`: `57.951,34 €` híbrida vs `13.161,62 €` solo FV, `+340,3 %`, `336,1 MWh` desplazados a `137,21 €/MWh` de spread, `368,4 MWh` de recorte evitado) | exacto / ≤ 0,5 % | 2026-12-07 | `0.0.0` |
 
 ## Parámetros ilustrativos que influyen en resultados publicados
 Lista generada por `vega registry check --illustrative` (rellenar en cada publicación). Estado
-actual (T8): **3 parámetros `illustrative`**:
+actual (cierre semana 1, run `vega-launch-2026-05-26`): **3 parámetros `illustrative`**:
 - `grid.scr_normal_ratio` (`4,5`), `grid.scr_weak_ratio` (`1,6`) y `grid.x_over_r_ratio` (`10,0`) —
   equivalente de red de transporte ficticia en 220 kV (se mantienen `illustrative` de forma explícita).
 

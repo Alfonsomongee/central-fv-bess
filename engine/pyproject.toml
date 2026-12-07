@@ -10,6 +10,7 @@ dependencies = [
     "pandapower>=3.0",
     "pint>=0.26.2",
     "pvlib>=0.13",
+    "pyarrow>=18.0",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.4",
     "requests>=2.32",
@@ -63,7 +64,7 @@ strict = true
 files = ["vega"]
 
 [[tool.mypy.overrides]]
-module = ["pandas", "pandas.*", "pandapower", "pandapower.*", "pvlib", "pvlib.*", "scipy", "scipy.*"]
+module = ["pandas", "pandas.*", "pandapower", "pandapower.*", "pvlib", "pvlib.*", "pyarrow", "pyarrow.*", "scipy", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

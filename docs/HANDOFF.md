@@ -19,10 +19,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | ADR 0005 Parámetros de diseño de la semana 1 | hecho (aprobada por el autor) | PR #9 (`docs/adr-0005-design-params`) |
 | T7 Selección del día (`docs/DAY_SELECTION.md` + script + datos `2026-05-26`) | hecho | PR #10 (`4671b29`) |
 | T8 Modelo FV (`vega.pv` con `pvlib` + layout + validación §2.1) | hecho | PR #11 (`4dd1c06`) |
-| T9–T10 Modelo BESS (`vega.bess`) + PPC híbrido (`vega.ppc`) + validación §1 y §2.2 | hecho | PR #12 (`feat/bess-ppc-t9-t10`) |
-| T11–T12 MILP (`scipy.optimize.milp`) + validación §2.5 + run publicado `2026-05-26` | en curso | — |
+| T9–T10 Modelo BESS (`vega.bess`) + PPC híbrido (`vega.ppc`) + validación §1 y §2.2 | hecho | PR #12 (`7eee2f0`) |
+| T11–T12 MILP (`scipy.optimize.milp`) + validación §2.5 + run publicado `2026-05-26` | hecho | PR #13 (`feat/milp-launch-run-t11-t12`) |
 
-Siguiente paso: implementar y validar **T11 (arbitraje MILP con `scipy.optimize.milp`, VALIDATION §2.5)** y **T12 (run publicado del `2026-05-26` en Parquet + manifiesto)** para cerrar la semana 1.
+Siguiente paso: **Semana 1 completa** (motor, registro, topología, datos reales del `2026-05-26`, FV, BESS, PPC, MILP y run publicado en Parquet + manifiesto). Falta pasar **`independent-reviewer`** en Claude Code al cierre de la semana 1 (§4) antes de etiquetar el hito; a continuación arranca la **Semana 2 — Escena y relato** (Next.js + Three.js, activos 3D paramétricos y los 5 capítulos del `2026-05-26`).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -98,6 +98,47 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-07 — Antigravity — T11 y T12 (arbitraje MILP, validación §2.5 y run publicado `2026-05-26`; cierre semana 1)
+- Rama / PR / commit: `feat/milp-launch-run-t11-t12` / PR #13.
+- Hecho:
+  - Añadido `pyarrow>=18.0` (`26.0.1`) en `engine/pyproject.toml` y `engine/uv.lock` (comprobado bajo
+    Smart App Control, ADR 0006).
+  - Escrita primero la validación `engine/tests/validation/test_market_validation.py` (VALIDATION §2.5):
+    coincidencia exacta frente a enumeración exhaustiva `3^6` (6 h), prohibición de carga y descarga
+    simultáneas a precios negativos y recálculo independiente del beneficio diario real del `2026-05-26`
+    (`< 1e-6 %`).
+  - Implementado `engine/vega/market/arbitrage.py`: MILP diario 15 min con HiGHS vía `scipy.optimize.milp`
+    (`mip_rel_gap = 0.0`, variable binaria de exclusividad carga/descarga, condición cíclica
+    `SoC_fin ≥ SoC_inicio = 20 %`, prioridad de carga desde FV, límite POI `≤ 120 MW` y desempate
+    lexicográfico infinitesimal `<< 0,01 €/MWh` para garantizar una única solución óptima determinista y
+    contigua entre plataformas en los cuartos con precio `≤ 0 €/MWh`).
+  - Implementado `engine/vega/sim/launch_day.py` y CLI `vega run launch-day`: ejecuta la cadena completa
+    (FV `pvlib` → MILP HiGHS → BESS + PPC + flujo AC pandapower en los 96 cuartos) y publica
+    `apps/web/public/runs/2026-05-26.parquet` (zstd, 33,6 KB, 96 × 32 señales) y
+    `apps/web/public/runs/2026-05-26.manifest.json` (trazabilidad completa `registry_hash`,
+    `topology_hash`, 3 parámetros `illustrative`, capítulos `04:00 / 09:00 / 14:00 / 22:00 / 23:45` y KPIs:
+    `57.951,34 €` híbrida vs `13.161,62 €` solo FV → `+44.789,72 €` / `+340,31 %`, `336,08 MWh` desplazados
+    a `137,21 €/MWh` de spread, `368,41 MWh` de recorte evitado, `P_POI máx = 118,14 MW`, balance AC
+    `≤ 4,74e-17 pu`), cubierto por `engine/tests/validation/test_launch_day_run.py`.
+  - Actualizados `docs/MODEL_CARD.md`, `CHANGELOG.md` y `docs/HANDOFF.md`.
+- No hecho o a medias (y por qué): falta ejecutar **`independent-reviewer`** (subagente exclusivo de
+  Claude Code, §4) al cierre del hito de la semana 1 antes de crear el tag de cierre de semana 1.
+- Decisiones tomadas (y si necesitan ADR):
+  - Desempate lexicográfico infinitesimal (`1e-4` a `1e-5 €/MWh`, `100×` menor que el tick de `0,01 €/MWh`
+    de OMIE) con `mip_rel_gap = 0.0` para romper la degeneración matemática de los cuartos `precio ≤ 0 €/MWh`
+    (donde `P_FV = P_carga` aporta `0 €` exactos en cualquier subconjunto), evitando huecos arbitrarios y
+    asegurando reproducibilidad exacta Windows/Linux. El beneficio informado se calcula siempre con precios
+    sin perturbar. No requiere ADR (detalle numérico de implementación del MILP).
+  - Contrafactual solo-FV aplica la misma regla de recorte `precio ≤ 0 €/MWh` que el MILP y `DAY_SELECTION.md`
+    para contabilizar exactamente el recorte evitado por el BESS (`368,41 MWh`).
+- Desviaciones de CLAUDE.md o del plan: ninguna; `independent-reviewer` queda anotado para Claude Code (§4).
+- Preguntas abiertas para el autor: ninguna bloqueante para cerrar semana 1; listo para revisión independiente
+  y arranque de Semana 2 (Escena y relato).
+- Salida de `pnpm check`: verde (`tsc`, `eslint .`, `vitest run` 4/4, `check-no-domain-literals` OK,
+  `ruff check` OK, `ruff format --check` OK 39 ficheros, `mypy --strict` OK 27 ficheros,
+  `vega registry check` 151 parámetros / 45 verificados / 3 ilustrativos, `vega topology check` OK,
+  `pytest` 116 passed).
 
 ### 2026-12-07 — Antigravity — T9 y T10 (modelo BESS electro-térmico y PPC híbrido)
 - Rama / PR / commit: `feat/bess-ppc-t9-t10` / PR #12.
