@@ -14,7 +14,7 @@ declara en el README y en la cabecera de los documentos y ficheros de datos.
 ## Datos de terceros (verificar condiciones antes de publicar)
 | Fuente | Uso | Qué comprobar |
 |---|---|---|
-| PVGIS (JRC, Comisión Europea) | TMY, validación FV | Condiciones de reutilización y forma de citar (pendiente T8) |
+| PVGIS (JRC, Comisión Europea) | TMY y `PVcalc` para la validación §2.1 (`data/weather/pvgis/`) | **Verificado (2026-12-08, página «Usage conditions & data protection» del JRC, apartado 1)**: uso libre, con atribución visible («Data and calculations based on PVGIS – © European Union, Joint Research Centre») y sin sugerir respaldo de la Comisión. Los datos ERA5 incluidos llevan licencia CC BY de Copernicus; texto exacto de atribución pendiente |
 | Open-Meteo | Meteorología histórica | **Verificado (2026-12-07, `open-meteo.com/en/terms`)**: datos bajo **CC BY 4.0**; el **API gratuito** es solo para **uso no comercial** (webs divulgativas/educativas sin publicidad ni suscripciones, < 10.000 llamadas/día) con atribución obligatoria a Open-Meteo y datos ERA5/Copernicus; uso comercial exige suscripción de pago |
 | OMIE | Precios de mercado | **Verificado (2026-12-07, `omie.es/es/aviso-legal`)**: información pública y gratuita de **uso libre** respetando íntegramente el contenido original y **citando la fuente (OMIE)**; uso divulgativo, sin responsabilidad de OMIE |
 | e·sios (REE) | Precios, servicios de ajuste | Condiciones del token y atribución |

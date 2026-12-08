@@ -24,3 +24,12 @@ ppc.reactive_control_mode_code:
   rationale: Alineado con el requisito de control combinado Q/V del RD 1064/2026 Anexo II apartado 1.2.2 y P.O. 7.4.
   decided_in: ADR-0005
   verified: false
+ppc.voltage_droop_pct:
+  value: 4.0
+  unit: "%"
+  kind: design
+  source: ADR 0007, estatismo del control de tensión en el POI (desviación de tensión que pide toda la reactiva Q_max)
+  rationale: Elección de diseño, no valor normativo; Q_ref = −(V_POI − V_ref)/estatismo · Q_max con Q_max = poi.reactive_q_over_p_min_ratio · P_acceso.
+  typical_range: [2.0, 7.0]
+  decided_in: ADR-0007
+  verified: false

@@ -26,6 +26,7 @@ from vega.topology.check import resolve_float, resolve_int, resolve_kv, resolve_
 from vega.topology.generated import InjectionKind, PlantTopology, SwitchTargetKind
 
 GridStrength = Literal["normal", "weak"]
+THEVENIN_C_MAX_KEY = "grid.sc_voltage_factor_cmax_ratio"
 ShortCircuitCase = Literal["max", "min"]
 
 _VECTOR_GROUP_CLOCK = re.compile(r"(\d+)$")
@@ -64,6 +65,7 @@ class PlantNetwork:
     switch_idx: dict[str, int]
     sgen_idx: dict[str, int]
     ext_grid_idx: int
+    thevenin_idx: int
     s_base_mva: float
 
 
@@ -117,6 +119,8 @@ def build_plant_network(
         idx = int(pp.create_bus(net, vn_kv=vn_kv, name=bus.id, zone=bus.zone.value))
         bus_idx[bus.id] = idx
 
+    # External grid (ADR 0007): ideal source behind the IEC 60909 network-feeder impedance
+    # Z_th = c_max * Un^2 / S''k, with S''k = SCR * P_ref. P_POI/Q_POI are read at the POI end.
     eg = topology.external_grid
     vm_pu = resolve_float(registry, eg.vm_pu_ref)
     scr_key = eg.scr_normal_ref if grid_strength == "normal" else eg.scr_weak_ref
@@ -124,16 +128,37 @@ def build_plant_network(
     p_ref_mw = resolve_float(registry, eg.s_ref_mw_ref)
     sk_mva = scr * p_ref_mw
     x_over_r = resolve_float(registry, eg.x_over_r_ref)
+    c_max = resolve_float(registry, THEVENIN_C_MAX_KEY)
     rx_ratio = 1.0 / x_over_r
+    poi_bus = bus_idx[eg.bus]
+    src_bus = int(
+        pp.create_bus(
+            net, vn_kv=float(net.bus.at[poi_bus, "vn_kv"]), name=f"{eg.id}-SRC", zone="grid"
+        )
+    )
+    # On the S''k base the feeder impedance magnitude is exactly c_max.
+    r_th_pu = c_max / math.sqrt(1.0 + x_over_r * x_over_r)
+    thevenin_idx = int(
+        pp.create_impedance(
+            net,
+            from_bus=poi_bus,
+            to_bus=src_bus,
+            rft_pu=r_th_pu,
+            xft_pu=x_over_r * r_th_pu,
+            sn_mva=sk_mva,
+            name=f"{eg.id}-ZTH",
+        )
+    )
+    # The internal source is an infinite bus for IEC 60909 (S_sc = 1e9 * S''k).
     ext_grid_idx = int(
         pp.create_ext_grid(
             net,
-            bus=bus_idx[eg.bus],
+            bus=src_bus,
             vm_pu=vm_pu,
             va_degree=0.0,
             name=eg.id,
-            s_sc_max_mva=sk_mva,
-            s_sc_min_mva=sk_mva,
+            s_sc_max_mva=sk_mva * 1e9,
+            s_sc_min_mva=sk_mva * 1e9,
             rx_max=rx_ratio,
             rx_min=rx_ratio,
         )
@@ -254,6 +279,7 @@ def build_plant_network(
         switch_idx=switch_idx,
         sgen_idx=sgen_idx,
         ext_grid_idx=ext_grid_idx,
+        thevenin_idx=thevenin_idx,
         s_base_mva=s_base_mva,
     )
 
@@ -303,9 +329,10 @@ def run_power_flow(
     )
 
     converged = bool(net.converged)
-    # pandapower ext_grid reports power INTO the network; project convention is P > 0 to grid.
-    p_poi_mw = -float(net.res_ext_grid.at[plant.ext_grid_idx, "p_mw"])
-    q_poi_mvar = -float(net.res_ext_grid.at[plant.ext_grid_idx, "q_mvar"])
+    # Power entering the Thevenin impedance at its POI end = power delivered to the grid
+    # (P > 0 export, Q > 0 injection). Losses in Z_th belong to the grid, not to the plant.
+    p_poi_mw = float(net.res_impedance.at[plant.thevenin_idx, "p_from_mw"])
+    q_poi_mvar = float(net.res_impedance.at[plant.thevenin_idx, "q_from_mvar"])
     v_poi_pu = float(net.res_bus.at[plant.bus_idx[plant.topology.poi_bus], "vm_pu"])
 
     p_pv_actual = sum(

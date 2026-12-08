@@ -26,26 +26,26 @@ Previsto, todavía no implementado:
 ## Modelos y herramientas
 | Bloque | Herramienta / modelo | Versión | Estado |
 |---|---|---|---|
-| FV | pvlib (seguidor, Perez, infinite_sheds, Faiman, PVWatts + clipping) | fijada en `uv.lock` | validada (§2.1 día claro y seguidor) |
+| FV | pvlib (seguidor, Perez, infinite_sheds, IAM Martin-Ruiz, Faiman, PVWatts + clipping) | fijada en `uv.lock` | validada en parte (§2.1 seguidor, día claro, irradiancia anual y cadena sin término térmico vs PVGIS; rendimiento anual completo +4,3 % fuera de tolerancia, ver abajo) |
 | BESS | propio (SoC, RC térmico, auxiliares; degradación en act. 2) | — | validada (§2.2 RTE y descarga) |
-| PPC | propio (`vega.ppc`) acoplado a pandapower (REPCA1 en semana 3) | — | validada (§1 balance y límites) |
-| Red estática | pandapower (flujo de cargas, IEC 60909) | fijada en `uv.lock` | validada (§2.3) |
+| PPC | propio (`vega.ppc`): límite POI, carga solo desde FV, control Q/V por estatismo (ADR 0007); acoplado a pandapower (REPCA1 en semana 3) | — | validada (§1 balance, límites y Q/V) |
+| Red estática | pandapower (flujo de cargas, IEC 60909) con equivalente de Thévenin tras el POI (ADR 0007) | fijada en `uv.lock` | validada (§2.3) |
 | Dinámica RMS | ANDES: REGCA1/REECA1 (FV), REGF2 o REGCV1 (BESS GFM), REGCP1 (GFL) | fijada | pendiente |
 | Mercado | HiGHS vía `scipy.optimize.milp` (MILP arbitraje diario 15 min) | fijada en `uv.lock` | validada (§2.5 enumeración y recálculo `2026-05-26`) |
 
 ## Resultados de validación
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|
-| §1 | Invariantes (red estática, FV, BESS, PPC y run publicado `2026-05-26`: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo) | pasado (`balance ≤ 4,74e-17 pu` en run publicado; `ΔE ≤ 1e-6 MWh`; 85 casos `hypothesis`) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-07 | `0.0.0` |
-| §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen (anual PVGIS en act. 2) | pasado (seguidor `≤ 1e-12°`; día claro `0,57 %` en 07–17 h CEST, `1264,7 MWh` AC, `126,6 MWh` recorte, ganancia bifacial `7,1 %`) | ≤ 0,1° / ≤ 2 % núcleo claro | 2026-12-07 | `0.0.0` |
+| §1 | Invariantes (red estática, FV, BESS, PPC y run publicado `2026-05-26`: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo, reproducibilidad ≤ 1e-9 relativo, control Q/V) | pasado (`balance ≤ 9,5e-17 pu` en run publicado; `ΔE ≤ 1e-6 MWh`; `|Q_POI − Q_ref| ≤ 1e-6 pu` en 10 puntos de red normal y débil) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-08 | `0.1.0` |
+| §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen + anual vs PVGIS 5.3 (TMY de PVGIS, seguidor aislado monofacial; ADR 0007) | pasado: seguidor `≤ 1e-12°`; día claro `0,50 %` en 07–17 h CEST (`1258,1 MWh` AC, `121,5 MWh` recorte, bifacial `7,1 %`); PVGIS: irradiancia en el plano `+0,5 %`, cadena sin término térmico `+0,02 %`. **No cumple** el rendimiento anual completo: `+4,3 %` (modelo de módulo, ver Sesgos) | ≤ 0,1° / ≤ 2 % núcleo claro / ≤ 3 % | 2026-12-08 | `0.1.0` |
 | §2.2 | RTE AC-AC BESS y tiempo de descarga (recarga anual y degradación en act. 2) | pasado (`88,00 %` en ciclo completo a `96 MW`; descarga `95→5 %` = `3,377 h` sobre `384 MWh` nominales BOL) | ± 0,5 pp / exacto | 2026-12-07 | `0.0.0` |
-| §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-07 | `0.0.0` |
+| §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI a través de `Z_th` + tensión POI vs solución analítica de fuente tras `Z_th` (red normal y débil, 6 puntos) | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6` calculado desde la impedancia del flujo de cargas; tensión POI dentro de `0,5 %`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-08 | `0.1.0` |
 | §2.4 | RoCoF inicial vs analítico | — | ≤ 1 % | — | — |
-| §2.5 | Arbitraje MILP vs enumeración `3^6` (6 h) + prohibición carga/descarga simultánea a precios negativos + recálculo independiente del ingreso publicado `2026-05-26` (solo Parquet + CSV de OMIE, sin código de `vega`) | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `57.951,34 €` sobre `p_poi_mw`: diferencia `< 0,5 %`) | exacto / ≤ 0,5 % | 2026-12-08 | `0.1.0` |
+| §2.5 | Arbitraje MILP vs enumeración `3^6` (6 h) + prohibición carga/descarga simultánea a precios negativos + recálculo independiente del ingreso publicado `2026-05-26` (solo Parquet + CSV de OMIE, sin código de `vega`) | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `57.525,76 €` sobre `p_poi_mw`: diferencia `< 0,5 %`) | exacto / ≤ 0,5 % | 2026-12-08 | `0.1.0` |
 
 Cifras del run `2026-05-26` (no son una prueba de validación, sino un resultado bajo las hipótesis
-de «Sesgos»): `57.951,34 €` híbrida frente a `13.161,62 €` del **contrafactual** solo FV
-(`+340,3 %`), `336,1 MWh` desplazados con `137,21 €/MWh` de diferencial captado y `368,4 MWh` de
+de «Sesgos»): `57.525,76 €` híbrida frente a `12.734,91 €` del **contrafactual** solo FV
+(`+351,7 %`), `335,8 MWh` desplazados con `137,31 €/MWh` de diferencial captado y `368,4 MWh` de
 recorte evitado. Es una **cota superior de un día extremo**, no un resultado esperado.
 
 ## Parámetros ilustrativos que influyen en resultados publicados
@@ -58,12 +58,20 @@ actual (cierre semana 1, run `vega-launch-2026-05-26`): **7 parámetros `illustr
   modelo térmico RC del BESS; solo determinan `bess_temp_cell_c`, no el despacho ni la energía.
 
 ## Sesgos y riesgos conocidos
+- **Módulo FV**: con el TOPCon del registro (−0,30 %/K, PVWatts sin pérdida por baja irradiancia)
+  el rendimiento anual queda un +4,3 % por encima de PVGIS (c-Si genérico); la irradiancia y el
+  resto de la cadena coinciden con PVGIS (+0,5 % y +0,02 %). Ver ADR 0007 y OPEN_QUESTIONS.
+- **Filas de seguidores**: `infinite_sheds` con GCR 0,38 resta un 12,9 % de irradiancia frontal
+  anual frente a un seguidor aislado; la planta rinde `2.003 kWh/kWp·año` AC en el TMY de PVGIS.
+  Pendiente de contraste con plantas reales.
+- **Red débil**: con SCR 1,6 la planta no tiene régimen permanente a 120 MW sin aportar reactiva
+  (punta de la curva P-V); el control Q/V la sostiene dentro de ±0,3·P_acceso.
 - **Previsión perfecta**: el MILP conoce de antemano precios y producción FV del día; los ingresos
   son una cota superior, no un resultado de operación esperable.
 - **Coste de ciclado nulo** (`market.bess_cycle_cost_eur_per_mwh = 0`) y **sin degradación**: el
   arbitraje no descuenta desgaste de celdas.
 - **Día extremo**: el `2026-05-26` es el mejor de 47 candidatos por diferencial (DAY_SELECTION), con
-  16/16 cuartos centrales ≤ 0 €/MWh. El `+340 %` no es extrapolable a un año.
+  16/16 cuartos centrales ≤ 0 €/MWh. El `+352 %` no es extrapolable a un año.
 - **Contrafactual solo FV**: escenario no simulado como operación real; misma red, BESS
   desconectado y recorte total en cuartos con precio ≤ 0 (definición en el manifiesto).
 - **Solo mercado diario** de OMIE: sin intradiario, servicios de balance ni mecanismo de capacidad.

@@ -4,6 +4,20 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Cambiado (revisión independiente, bloque B; ADR 0007)
+- **[modelo]** Red externa como fuente ideal tras la impedancia de Thévenin de IEC 60909
+  (`Z_th = c_max·U_n²/S''_k`): el SCR y X/R influyen ya en tensión, reactiva y pérdidas; P y Q del
+  POI se miden en el extremo de la planta. El test IEC 60909 deja de ser circular.
+- **[modelo]** PPC con control de tensión por estatismo en el POI (`ppc.voltage_droop_pct = 4 %`,
+  `Q_max = 0,3·P_acceso`), resuelto con flujo de cargas exacto; el PPC lanza un error si no puede
+  dejar P_POI bajo el techo.
+- **[modelo]** FV con modificador de ángulo de incidencia de Martin y Ruiz (`a_r = 0,16`).
+- §2.1: benchmark anual contra PVGIS 5.3 en Mérida (irradiancia en el plano +0,5 %; cadena sin
+  término térmico +0,02 %; rendimiento completo +4,3 %, documentado como diferencia del modelo
+  de módulo). Datos en `data/weather/pvgis/`.
+- Run `2026-05-26` regenerado con columnas `q_pv_mvar` y `q_bess_mvar`: `57.525,76 €` híbrida frente a
+  `12.734,91 €` del contrafactual solo FV (`+351,7 %`); FV AC `876,5 MWh` (antes `883,1`, por el IAM).
+
 ### Corregido (revisión independiente del cierre de la semana 1)
 - Los 4 coeficientes del modelo térmico RC del BESS salen del código y pasan al registro como
   `illustrative` (`bess.thermal_*`); el run publicado no cambia (Parquet idéntico byte a byte).

@@ -120,8 +120,15 @@ def simulate_pv(
     reg: Registry,
     *,
     elevation_m: float | None = None,
+    isolated_tracker: bool = False,
 ) -> PVSimulationResult:
-    """Run the pvlib physical PV simulation at 15-minute UTC resolution."""
+    """Run the pvlib physical PV simulation at 15-minute UTC resolution.
+
+    ``isolated_tracker=True`` is a benchmark configuration only (VALIDATION §2.1, ADR 0007): one
+    tracker with no neighbouring rows, i.e. no backtracking, Perez transposition on the plane
+    instead of ``infinite_sheds`` and no rear irradiance. It reproduces PVGIS's tracking model
+    so the rest of the chain can be compared; the plant itself is always simulated with rows.
+    """
     layout = compute_pv_layout(reg)
     lat = _num(reg, "site.latitude_deg")
     lon = _num(reg, "site.longitude_deg")
@@ -146,6 +153,7 @@ def simulate_pv(
     axis_height_m = _num(reg, "pv.tracker_axis_height_m")
     albedo = _num(reg, "pv.albedo_ratio")
     bifaciality_eff = _num(reg, "pv.bifaciality_effective_ratio")
+    iam_a_r = _num(reg, "pv.iam_martin_ruiz_ar_ratio")
     u0 = _num(reg, "pv.faiman_u0_w_per_m2_k")
     u1 = _num(reg, "pv.faiman_u1_w_per_m2_k_per_ms")
     gamma_pdc_per_c = _num(reg, "pv.module_temp_coeff_pdc_pct_per_k") / 100.0
@@ -165,7 +173,7 @@ def simulate_pv(
         axis_tilt=0.0,
         axis_azimuth=180.0,
         max_angle=max_tilt,
-        backtrack=True,
+        backtrack=not isolated_tracker,
         gcr=gcr,
     )
     tracker_theta = tracked["tracker_theta"].fillna(0.0).to_numpy(dtype=float)
@@ -212,7 +220,56 @@ def simulate_pv(
         np.clip(bifacial_irrad["poa_back"].fillna(0.0).to_numpy(dtype=float), 0.0, None),
         0.0,
     )
-    poa_eff = poa_front + bifaciality_eff * poa_rear
+    if isolated_tracker:
+        isolated = pvlib.irradiance.get_total_irradiance(
+            surface_tilt=surface_tilt,
+            surface_azimuth=surface_azimuth,
+            solar_zenith=solar_pos["apparent_zenith"],
+            solar_azimuth=solar_pos["azimuth"],
+            dni=dni_s,
+            ghi=ghi_s,
+            dhi=dhi_s,
+            dni_extra=dni_extra,
+            albedo=albedo,
+            model="perez",
+        )
+        poa_front = np.where(
+            daylight_mask,
+            np.clip(isolated["poa_global"].fillna(0.0).to_numpy(dtype=float), 0.0, None),
+            0.0,
+        )
+        poa_rear = np.zeros_like(poa_front)
+        front_parts = (
+            isolated["poa_direct"],
+            isolated["poa_sky_diffuse"],
+            isolated["poa_ground_diffuse"],
+        )
+    else:
+        front_parts = (
+            bifacial_irrad["poa_front_direct"],
+            bifacial_irrad["poa_front_sky_diffuse"],
+            bifacial_irrad["poa_front_ground_diffuse"],
+        )
+
+    # Front-glass incidence angle modifier (Martin & Ruiz via pvlib; ADR 0007, review I6):
+    # beam weighted by IAM(AOI), sky and ground diffuse by their hemispherical averages.
+    aoi_deg = pvlib.irradiance.aoi(
+        surface_tilt, surface_azimuth, solar_pos["apparent_zenith"], solar_pos["azimuth"]
+    )
+    iam_beam = np.nan_to_num(np.asarray(pvlib.iam.martin_ruiz(aoi_deg, a_r=iam_a_r), dtype=float))
+    iam_diffuse = pvlib.iam.martin_ruiz_diffuse(surface_tilt, a_r=iam_a_r)
+    iam_sky, iam_ground = iam_diffuse["sky"], iam_diffuse["ground"]
+    beam, sky, ground = (
+        np.clip(np.nan_to_num(part.to_numpy(dtype=float)), 0.0, None) for part in front_parts
+    )
+    poa_front_iam = np.where(
+        daylight_mask,
+        beam * iam_beam
+        + sky * np.nan_to_num(np.asarray(iam_sky, dtype=float))
+        + ground * np.nan_to_num(np.asarray(iam_ground, dtype=float)),
+        0.0,
+    )
+    poa_eff = poa_front_iam + bifaciality_eff * poa_rear
 
     temp_cell = pvlib.temperature.faiman(
         poa_global=poa_eff,

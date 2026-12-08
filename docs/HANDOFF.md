@@ -99,6 +99,22 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-08 — Claude Code — Revisión independiente de la semana 1, bloque B (modelo; ADR 0007)
+- Rama / PR / commit: `feat/grid-thevenin-qv-pvgis` (apilada sobre `fix/week1-review-honesty`).
+- Hecho: I5/M5 equivalente de Thévenin tras el POI (`Z_th = c_max·U_n²/S''_k`, pandapower
+  `impedance`); M6 control Q/V por estatismo en el PPC (Brent sobre flujo de cargas exacto) y mismo
+  control en el contrafactual; M7 el PPC lanza error si P_POI queda sobre el techo; I6 benchmark
+  anual PVGIS 5.3 (datos y `SOURCE.md` en `data/weather/pvgis/`, licencia verificada); IAM de
+  Martin y Ruiz añadido a la FV (omisión detectada al contrastar con PVGIS). Run regenerado.
+- No hecho o a medias: el rendimiento FV anual completo queda `+4,3 %` sobre PVGIS (modelo de
+  módulo); efecto de filas (−12,9 %) sin contrastar; c_max y texto de atribución de ERA5 sin
+  verificar; rampa de bajada. Todo en OPEN_QUESTIONS.
+- Decisiones tomadas: ADR 0007 (estatismo 4 %, c_max 1,10, a_r 0,16 como `design`).
+- Desviaciones de CLAUDE.md o del plan: la red débil (SCR 1,6) no tiene régimen permanente a
+  120 MW con FP unidad; los tests usan puntos factibles y el PPC aporta Q.
+- Preguntas abiertas para el autor: revisar los tres valores de diseño de ADR 0007.
+- Salida de `pnpm check`: verde (137 passed Python en 3 min 54 s, 4 TS, ruff, mypy, eslint, tsc, literales).
+
 ### 2026-12-08 — Claude Code — Revisión independiente de la semana 1, bloque A (honestidad y trazabilidad)
 - Rama / PR / commit: `fix/week1-review-honesty`.
 - Hecho: pasado `independent-reviewer` sobre PRs #7–#13 (1 bloqueante, 7 importantes, 10 menores).

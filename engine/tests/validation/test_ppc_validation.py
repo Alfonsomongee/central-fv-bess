@@ -172,3 +172,50 @@ def test_ppc_invariants_across_operating_envelope(
     assert residual_pu <= 1e-6
     assert math.hypot(out.p_pv_mw, out.q_pv_mvar) <= ppc.pv_s_nom_mva + 1e-6
     assert math.hypot(out.p_bess_mw, out.q_bess_mvar) <= ppc.bess_s_nom_mva + 1e-6
+
+
+# ---------------------------------------------------------------------------
+# VALIDATION §1 — Steady-state voltage-droop Q/V control at the POI (ADR 0007)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("grid_strength", ["normal", "weak"])
+@pytest.mark.parametrize(
+    ("p_pv_mw", "p_bess_mw"), [(0.0, 0.0), (60.0, 0.0), (120.0, 0.0), (40.0, -40.0), (20.0, 90.0)]
+)
+def test_ppc_voltage_droop_q_control(
+    registry: Registry, grid_strength: str, p_pv_mw: float, p_bess_mw: float
+) -> None:
+    topo_res = load_topology(registry=registry)
+    assert topo_res.topology is not None
+    ppc = HybridPPC.from_registry(topo_res.topology, registry, grid_strength=grid_strength)  # type: ignore[arg-type]
+    state = BessModel.from_registry(registry).initial_state(soc_pct=50.0)
+    out = ppc.step(
+        bess_state=state,
+        p_pv_available_ac_mw=p_pv_mw,
+        p_bess_setpoint_mw=p_bess_mw,
+        dt_h=0.25,
+        temp_air_c=25.0,
+        charge_from_grid_allowed=True,
+    )
+    assert out.converged
+
+    s_base = _num(registry, "substation.transformer_rating_mva")
+    q_max = _num(registry, "poi.reactive_q_over_p_min_ratio") * _num(
+        registry, "poi.access_capacity_mw"
+    )
+    v_ref = _num(registry, "grid.poi_voltage_setpoint_pu")
+    droop = _num(registry, "ppc.voltage_droop_pct") / 100.0
+    q_ref = max(-q_max, min(q_max, -(out.v_poi_pu - v_ref) / droop * q_max))
+
+    # VALIDATION §1 (ADR 0007): |Q_POI - Q_ref(V_POI)| <= 1e-6 pu and |Q_POI| <= Q_max.
+    assert abs(out.q_poi_mvar - q_ref) / s_base <= 1e-6
+    assert abs(out.q_poi_mvar) <= q_max + 1e-6 * s_base
+    # Converter envelopes still respected.
+    pv_s_nom = (
+        _num(registry, "pv.mv_feeder_count")
+        * _num(registry, "pv.mv_stations_per_feeder_count")
+        * _num(registry, "pv.mv_station_rating_mva")
+    )
+    assert math.hypot(out.p_pv_mw, out.q_pv_mvar) <= pv_s_nom + 1e-9
+    assert math.hypot(out.p_bess_mw, out.q_bess_mvar) <= ppc.bess_s_nom_mva + 1e-9
