@@ -1,0 +1,5 @@
+{
+  "$comment": "Presupuesto de descarga de la vista principal (PRODUCT §12: escena interactiva < 6 s en 4G en móvil medio). No son valores de dominio. Subirlos exige justificarlo en el PR.",
+  "js_css_gzip_kb": 450,
+  "fonts_woff2_kb": 120
+}

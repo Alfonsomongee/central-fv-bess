@@ -23,6 +23,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T11–T12 MILP (`scipy.optimize.milp`) + validación §2.5 + run publicado `2026-05-26` | hecho | PR #13 (`feat/milp-launch-run-t11-t12`) |
 | Revisión independiente semana 1, bloque A (honestidad y trazabilidad) | hecho | PR #14 (`875895c`) |
 | Revisión independiente semana 1, bloque B (Thévenin, Q/V, PVGIS; ADR 0007) | hecho | PR #15 (`3b52926`) |
+| Cierre semana 1: devlog y tag `v0.1` | hecho | PR #17, tag `v0.1` |
+| ADR 0008 dependencias de la web | hecho (aprobada por el autor) | PR #19 |
+| W2-1 esqueleto `apps/web` + `packages/ui-tokens` | hecho | `feat/web-scaffold-w2-1` |
 
 Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
 W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007.
@@ -101,6 +104,25 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Claude Code — W2-1 (esqueleto de `apps/web` y `packages/ui-tokens`)
+- Rama / PR / commit: `feat/web-scaffold-w2-1`.
+- Hecho:
+  - Vite 7 + React 19 + R3F con los overrides WASM de ADR 0008 (el lockfile solo trae
+    `@rollup/wasm-node` y `esbuild-wasm`).
+  - Rutas `/planta` y `/en/planta`; el idioma actualiza `lang` y el título.
+  - Barra superior con el disclaimer y escena vacía.
+  - `ui-tokens` con tests de escala, rejilla y contraste.
+  - `check:budget` con presupuesto en `budget.json`.
+  - Comprobado en el navegador integrado: sin errores de consola y Plex cargada en local.
+- No hecho o a medias: colores por nivel de tensión (ADR 0009); controles, capítulos y escena (W2-6 y W2-7).
+- Decisiones tomadas:
+  - Fuentes solo en subconjunto latino (cubre ES/EN, €, U+2212 y espacios finos).
+  - Presupuesto inicial de 450 kB de JS + CSS gzip y 120 kB de fuentes.
+  - Chunk propio para three.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: ninguna nueva.
+- Salida de `pnpm check`: ver PR.
 
 ### 2026-12-08 — Claude Code — Plan de la semana 2 y ADR 0008 (dependencias de la web)
 - Rama / PR / commit: `docs/adr-0008-web-deps` / PR #19 (ADR 0008 aprobada por el autor).

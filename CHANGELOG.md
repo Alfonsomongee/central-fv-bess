@@ -4,6 +4,22 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Añadido (semana 2)
+- ADR 0008: dependencias de la web. Vite 7 con Rollup y esbuild en su variante WASM
+  (`pnpm-workspace.yaml` → `overrides`), porque Smart App Control bloquea el binding nativo de Rolldown
+  (Vite 8).
+- `apps/web` (W2-1): Vite 7 + React 19 + React Three Fiber en TypeScript estricto.
+  - Rutas `/planta` y `/en/planta` con wouter; el idioma sale del prefijo `/en` y actualiza
+    `<html lang>` y el título.
+  - Barra superior con el disclaimer de planta ficticia siempre visible, y escena vacía.
+  - Textos de UI en `src/i18n/{es,en}.json`, con un test de paridad de claves.
+- `packages/ui-tokens`: escala tipográfica 12/13/15/18/24, rejilla de 8 px, neutros con test de
+  contraste WCAG, movimiento y variables CSS. IBM Plex autoalojada, solo el subconjunto latino.
+  Los colores por nivel de tensión quedan para el ADR 0009.
+- `pnpm check:budget`: presupuesto de descarga en `apps/web/budget.json` (JS + CSS gzip ≤ 450 kB,
+  fuentes ≤ 120 kB). Hoy: 313,4 kB y 83,7 kB.
+- `.claude/launch.json` para arrancar la web desde el panel de vista previa.
+
 ### Añadido (cierre de la semana 1)
 - `docs/devlog/2026-12-08-semana-1-motor-y-run-2026-05-26.md`: devlog del hito con la tabla de
   validación (48 tests de `engine/tests/validation`, en verde), límites, los 7 parámetros
