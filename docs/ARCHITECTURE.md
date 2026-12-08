@@ -299,7 +299,7 @@ no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta q
 | Capa | Tecnología |
 |---|---|
 | Monorepo | pnpm workspaces (TS) + uv workspace (Python); Node 22 LTS (`.nvmrc`), Python 3.12 |
-| Web | Vite, React 19, TypeScript estricto, React Three Fiber + drei, pmndrs/postprocessing, Zustand, uPlot |
+| Web | Vite 7 (Rollup y esbuild en WASM; ADR 0008), React 19, TypeScript estricto, React Three Fiber + drei, pmndrs/postprocessing, Zustand, uPlot |
 | Assets | Generadores paramétricos en TS (three.js + gltf-transform) y scripts `bpy` de Blender (portable, sin interfaz) → glTF 2.0 (Meshopt + KTX2), `gltf-validator`; MCP de Blender opcional |
 | Motor | numpy, scipy, pvlib, pandapower, ANDES, pint, pydantic v2, HiGHS (`highspy`) |
 | API | FastAPI + WebSocket |

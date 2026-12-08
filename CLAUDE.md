@@ -36,7 +36,7 @@ inventada. Diseño: `docs/adr/0001` a `0004`. Repositorio **público** (Apache-2
    (flujo de cargas, cortocircuito), ANDES con modelos genéricos WECC (dinámica RMS), HiGHS (optimización).
 
 ## Stack
-pnpm workspaces + uv · TypeScript estricto · Python 3.12 · Vite + React 19 + React Three Fiber ·
+pnpm workspaces + uv · TypeScript estricto · Python 3.12 · Vite 7 (ADR 0008) + React 19 + React Three Fiber ·
 Zustand · uPlot · FastAPI · Supabase (Postgres + Storage) · Parquet para series · Vercel.
 Dependencias nuevas fuera de esta lista: solo con ADR en `docs/adr/`.
 
