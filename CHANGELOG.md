@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Añadido (cierre de la semana 1)
+- `docs/devlog/2026-12-08-semana-1-motor-y-run-2026-05-26.md`: devlog del hito con la tabla de
+  validación (48 tests de `engine/tests/validation`, en verde), límites, los 7 parámetros
+  `illustrative`, cómo reproducir el run `vega-launch-2026-05-26` y el borrador del post. La captura
+  queda pendiente de la escena (semana 2).
+
 ### Cambiado (revisión independiente, bloque B; ADR 0007)
 - **[modelo]** Red externa como fuente ideal tras la impedancia de Thévenin de IEC 60909
   (`Z_th = c_max·U_n²/S''_k`): el SCR y X/R influyen ya en tensión, reactiva y pérdidas; P y Q del
