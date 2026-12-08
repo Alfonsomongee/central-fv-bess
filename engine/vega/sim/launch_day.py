@@ -19,8 +19,9 @@ import pandas as pd
 
 from vega import __version__
 from vega.bess import BessModel
+from vega.grid import build_plant_network
 from vega.market import ArbitrageConfig, optimize_arbitrage
-from vega.ppc import HybridPPC
+from vega.ppc import HybridPPC, solve_voltage_droop
 from vega.pv import simulate_pv
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, REPO_ROOT, load_registry
 from vega.registry.generated import Kind
@@ -152,6 +153,8 @@ def run_launch_day(
                 "p_aux_mw": step.p_aux_mw,
                 "p_losses_mw": step.p_losses_mw,
                 "p_poi_mw": step.p_poi_mw,
+                "q_pv_mvar": step.q_pv_mvar,
+                "q_bess_mvar": step.q_bess_mvar,
                 "q_poi_mvar": step.q_poi_mvar,
                 "v_poi_pu": step.v_poi_pu,
                 "v_gis_30_pu": step.v_gis_30_pu,
@@ -171,15 +174,22 @@ def run_launch_day(
     pv_only_rev_eur = 0.0
     pv_only_export_mwh = 0.0
     pv_only_curt_mwh = 0.0
-    from vega.grid import build_plant_network, run_power_flow
-
     pv_only_net = build_plant_network(topo_res.topology, reg, grid_strength="normal")
     for idx in range(len(df)):
         price_t = float(prices[idx])
         # Apples-to-apples with the MILP: curtail zero/negative-price quarters (<= 0 EUR/MWh).
         p_pv_cf = float(pv_ac_avail[idx]) if price_t > 0.0 else 0.0
         pv_only_curt_mwh += (float(pv_ac_avail[idx]) - p_pv_cf) * dt_h
-        pf_cf = run_power_flow(pv_only_net, p_pv_mw=p_pv_cf, p_bess_mw=0.0)
+        # Same POI Q/V droop as the hybrid run (ADR 0007); the offline BESS provides no Q.
+        pf_cf = solve_voltage_droop(
+            pv_only_net,
+            ppc.droop,
+            p_pv_mw=p_pv_cf,
+            pv_s_nom_mva=ppc.pv_s_nom_mva,
+            p_bess_terminal_mw=0.0,
+            p_bess_net_mw=0.0,
+            bess_s_nom_mva=0.0,
+        ).power_flow
         pv_only_export_mwh += pf_cf.p_poi_mw * dt_h
         pv_only_rev_eur += price_t * pf_cf.p_poi_mw * dt_h
 
@@ -260,8 +270,10 @@ def run_launch_day(
                 "2026-06-21: an extreme, favourable day, not a typical one."
             ),
             "grid_model": (
-                "Quasi-static AC power flow (pandapower) on an illustrative external grid "
-                "equivalent; RMS dynamics and EMT phenomena are not represented."
+                "Quasi-static AC power flow (pandapower) with an illustrative Thevenin "
+                "equivalent of the transmission grid (SCR, X/R) and steady-state POI voltage "
+                "droop Q/V control (ADR 0007); RMS dynamics and EMT phenomena are not "
+                "represented."
             ),
             "markets": "OMIE day-ahead only; no intraday, balancing or capacity revenues.",
         },

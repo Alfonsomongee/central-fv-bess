@@ -82,3 +82,11 @@ grid.evacuation_line_max_i_ka:
   typical_range: [0.55, 1.00]
   decided_in: ADR-0005
   verified: false
+grid.sc_voltage_factor_cmax_ratio:
+  value: 1.1
+  unit: "1"
+  kind: design
+  source: ADR 0007, factor de tensión c_max de IEC 60909-0 (Tabla 1, redes > 1 kV) para la impedancia de la alimentación de red Z_th = c_max·U_n²/S''_k
+  rationale: Pendiente de verificar contra el texto de la norma (OPEN_QUESTIONS); pandapower usa el mismo valor en su cálculo IEC 60909.
+  decided_in: ADR-0007
+  verified: false

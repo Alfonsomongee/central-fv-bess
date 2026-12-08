@@ -17,6 +17,8 @@ Las tolerancias son propuestas iniciales; ajustarlas exige ADR.
 | Determinismo: mismo input + semilla + `uv.lock` en la misma plataforma ⇒ mismo output | bit a bit |
 | Reproducibilidad entre plataformas (Windows/Linux, distinta BLAS) | ≤ 1e-9 relativo |
 | Convenio de signos: descarga ⇒ p_bess_mw > 0 | exacto |
+| Control Q/V en régimen permanente (ADR 0007): \|Q_POI − Q_ref(V_POI)\| | 1e-6 pu |
+| \|Q_POI\| ≤ Q_max = Q/P_min · P_acceso (ADR 0007) | exacto |
 
 ## 2. Benchmarks externos
 
@@ -44,7 +46,10 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 ### 2.3 Red
 - Flujo de cargas de planta: pandapower contra cálculo manual de caídas de tensión y pérdidas en el
   trafo principal en 3 puntos de operación: ≤ 0,5 % en tensión, ≤ 2 % en pérdidas.
-- Cortocircuito IEC 60909 en el POI coherente con el SCR declarado del equivalente.
+- Cortocircuito IEC 60909 en el POI coherente con el SCR declarado del equivalente, calculado a
+  través de la impedancia de Thévenin que usa el flujo de cargas (ADR 0007).
+- Equivalente de Thévenin (ADR 0007): tensión en el POI del flujo de cargas contra la solución
+  analítica de una fuente ideal tras Z_th, en red normal y débil: ≤ 0,5 %.
 - Caso IEEE de prueba (p. ej. 9 o 14 nudos) reproducido con pandapower como control de la
   cadena de herramientas.
 

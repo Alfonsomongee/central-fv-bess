@@ -303,3 +303,12 @@ pv.mv_station_trafo_vector_group_code:
   source: ADR 0005, grupo de conexión estándar de transformador elevador de estación MT
   decided_in: ADR-0005
   verified: false
+pv.iam_martin_ruiz_ar_ratio:
+  value: 0.16
+  unit: "1"
+  kind: design
+  source: ADR 0007, coeficiente de pérdidas angulares a_r del modelo de Martin y Ruiz (2001) para vidrio frontal estándar, valor por defecto de pvlib.iam.martin_ruiz
+  rationale: Corrige la omisión del modificador de ángulo de incidencia detectada al contrastar con PVGIS (§2.1); pvlib documenta valores de 0,08 a 0,25 para módulos planos.
+  typical_range: [0.08, 0.25]
+  decided_in: ADR-0007
+  verified: false

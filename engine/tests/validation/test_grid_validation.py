@@ -296,10 +296,25 @@ def test_pv_meets_poi_reactive_requirement_autonomously(plant_topology, registry
 
     plant = build_plant_network(plant_topology, registry, grid_strength="normal")
 
+    # The requirement applies with the POI voltage inside its normal band; with the Thevenin
+    # equivalent (ADR 0007) the grid-side source voltage is moved so that V_POI = 1.0 pu.
+    def _hold_poi_at_unity(p_pv: float, q_pv: float):
+        # Ramp Q in from 0 so every intermediate power flow stays near a solvable point.
+        res = None
+        for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
+            for _ in range(30):
+                res = run_power_flow(plant, p_pv_mw=p_pv, q_pv_mvar=frac * q_pv, p_bess_mw=0.0)
+                if abs(res.v_poi_pu - 1.0) <= 1e-6:
+                    break
+                plant.net.ext_grid.at[plant.ext_grid_idx, "vm_pu"] -= res.v_poi_pu - 1.0
+        assert res is not None
+        assert abs(res.v_poi_pu - 1.0) <= 1e-6
+        return res
+
     # Capacitive export (+0.3 * P_max = +36 Mvar at POI) with BESS idle:
     # PV supplies active losses + internal reactive losses while staying inside pv_s_nom_mva.
     p_pv_cap, q_pv_cap = 122.0, 56.0
-    res_cap = run_power_flow(plant, p_pv_mw=p_pv_cap, q_pv_mvar=q_pv_cap, p_bess_mw=0.0)
+    res_cap = _hold_poi_at_unity(p_pv_cap, q_pv_cap)
     assert res_cap.converged
     assert res_cap.p_poi_mw >= p_access_mw
     assert res_cap.q_poi_mvar >= q_req_mvar
@@ -307,7 +322,7 @@ def test_pv_meets_poi_reactive_requirement_autonomously(plant_topology, registry
 
     # Inductive absorption (-0.3 * P_max = -36 Mvar at POI) with BESS idle:
     p_pv_ind, q_pv_ind = 122.0, -24.0
-    res_ind = run_power_flow(plant, p_pv_mw=p_pv_ind, q_pv_mvar=q_pv_ind, p_bess_mw=0.0)
+    res_ind = _hold_poi_at_unity(p_pv_ind, q_pv_ind)
     assert res_ind.converged
     assert res_ind.p_poi_mw >= p_access_mw
     assert res_ind.q_poi_mvar <= -q_req_mvar
@@ -344,3 +359,72 @@ def test_active_power_balance_invariant(
     )
     assert balance_err_pu <= 1e-6
     assert abs(res.p_losses_mw - element_losses_mw) / plant.s_base_mva <= 1e-6
+
+
+# ---------------------------------------------------------------------------
+# VALIDATION §2.3 — Thevenin equivalent behind the POI vs analytic solution (ADR 0007)
+# ---------------------------------------------------------------------------
+
+
+def _analytic_poi_voltage_pu(
+    *, p_mw: float, q_mvar: float, sk_mva: float, c_max: float, x_over_r: float, v_src_pu: float
+) -> float:
+    """|V_POI| for an ideal source V_src∠0 behind Z_th = c_max·Un²/Sk (per unit on Sk base).
+
+    S = P + jQ leaves the POI toward the source: V_POI = V_src + Z·conj(S / V_POI).
+    Solved by fixed-point iteration (contractive for the operating points tested).
+    """
+    r_pu = c_max / math.sqrt(1.0 + x_over_r * x_over_r)
+    z_pu = complex(r_pu, x_over_r * r_pu)
+    s_pu = complex(p_mw, q_mvar) / sk_mva
+    v = complex(v_src_pu, 0.0)
+    for _ in range(200):
+        v = v_src_pu + z_pu * (s_pu / v).conjugate()
+    return abs(v)
+
+
+# Weak grid (SCR 1.6) at ~120 MW and unity power factor is beyond the nose of the P-V curve
+# (no steady-state solution): it is only operable with reactive support, hence the Q cases.
+@pytest.mark.parametrize(
+    ("grid_strength", "scr_key", "p_pv_mw", "q_pv_mvar"),
+    [
+        ("normal", "grid.scr_normal_ratio", 60.0, 0.0),
+        ("normal", "grid.scr_normal_ratio", 122.0, 0.0),
+        ("normal", "grid.scr_normal_ratio", 122.0, 30.0),
+        ("weak", "grid.scr_weak_ratio", 60.0, 0.0),
+        ("weak", "grid.scr_weak_ratio", 60.0, 20.0),
+        ("weak", "grid.scr_weak_ratio", 122.0, 60.0),
+    ],
+)
+def test_thevenin_poi_voltage_matches_analytic(
+    plant_topology,
+    registry: Registry,
+    grid_strength: str,
+    scr_key: str,
+    p_pv_mw: float,
+    q_pv_mvar: float,
+) -> None:
+    plant = build_plant_network(plant_topology, registry, grid_strength=grid_strength)  # type: ignore[arg-type]
+    res = run_power_flow(plant, p_pv_mw=p_pv_mw, q_pv_mvar=q_pv_mvar, p_bess_mw=0.0)
+    assert res.converged
+
+    v_hand = _analytic_poi_voltage_pu(
+        p_mw=res.p_poi_mw,
+        q_mvar=res.q_poi_mvar,
+        sk_mva=_num(registry, scr_key) * _num(registry, "poi.access_capacity_mw"),
+        c_max=_num(registry, "grid.sc_voltage_factor_cmax_ratio"),
+        x_over_r=_num(registry, "grid.x_over_r_ratio"),
+        v_src_pu=_num(registry, "grid.poi_voltage_setpoint_pu"),
+    )
+    err_pct = abs(res.v_poi_pu - v_hand) / v_hand * 100.0
+    assert err_pct <= 0.5, f"{grid_strength} P={p_pv_mw} Q={q_pv_mvar}: {err_pct:.4f} %"
+
+
+def test_grid_strength_changes_poi_voltage(plant_topology, registry: Registry) -> None:
+    """ADR 0007 / review I5: the declared SCR must influence the steady-state power flow."""
+    v_by_strength = {}
+    for strength in ("normal", "weak"):
+        plant = build_plant_network(plant_topology, registry, grid_strength=strength)  # type: ignore[arg-type]
+        v_by_strength[strength] = run_power_flow(plant, p_pv_mw=60.0).v_poi_pu
+    assert v_by_strength["normal"] != 1.0
+    assert abs(v_by_strength["weak"] - 1.0) > abs(v_by_strength["normal"] - 1.0)
