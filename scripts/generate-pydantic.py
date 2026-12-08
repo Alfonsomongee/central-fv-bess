@@ -14,6 +14,7 @@ ENGINE_DIR = Path(__file__).resolve().parents[1] / "engine"
 SCHEMAS: tuple[tuple[str, str], ...] = (
     ("../packages/schema/registry.schema.json", "vega/registry/generated.py"),
     ("../packages/schema/topology.schema.json", "vega/topology/generated.py"),
+    ("../packages/schema/equipment.schema.json", "vega/assets/generated.py"),
 )
 
 

@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 
 from vega import __version__
+from vega.assets import DEFAULT_EQUIPMENT_PATH, load_equipment
 from vega.data import (
     DEFAULT_END_DATE,
     DEFAULT_START_DATE,
@@ -49,6 +50,23 @@ def _registry_check(args: argparse.Namespace) -> int:
         f"{len(reg.keys_of_kind(Kind.illustrative))} illustrative"
     )
     print(f"registry_hash: {reg.registry_hash}")
+    return 0
+
+
+def _assets_check(args: argparse.Namespace) -> int:
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    topo_res = load_topology(Path(args.topology), registry=reg)
+    if topo_res.topology is None:
+        print("topology is invalid; run vega topology check", file=sys.stderr)
+        return 1
+    res = load_equipment(reg, topo_res.topology, Path(args.file))
+    if res.issues or res.catalogue is None:
+        print(f"{len(res.issues)} problem(s):", file=sys.stderr)
+        for issue in res.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    print(f"OK: {res.catalogue.plant_id} — equipment: {len(res.catalogue.equipment)}")
+    print(f"equipment_hash: {res.equipment_hash}")
     return 0
 
 
@@ -141,6 +159,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     topo_check.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     topo_check.set_defaults(handler=_topology_check)
+
+    assets = sub.add_parser("assets", help="selectable equipment (data/assets/equipment.yaml)")
+    assets_sub = assets.add_subparsers(dest="assets_command", required=True)
+    assets_check = assets_sub.add_parser(
+        "check", help="validate equipment schema, registry and topology refs"
+    )
+    assets_check.add_argument("--file", default=str(DEFAULT_EQUIPMENT_PATH), help="equipment YAML")
+    assets_check.add_argument(
+        "--topology", default=str(DEFAULT_TOPOLOGY_PATH), help="topology YAML file"
+    )
+    assets_check.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    assets_check.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    assets_check.set_defaults(handler=_assets_check)
 
     select_day = sub.add_parser(
         "select-day", help="rank candidate launch days using OMIE and Open-Meteo data (T7)"
