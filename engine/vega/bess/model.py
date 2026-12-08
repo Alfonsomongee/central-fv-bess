@@ -58,6 +58,10 @@ class BessModel:
         temp_nom_c: float,
         temp_alarm_c: float,
         s_nom_mva: float,
+        thermal_tau_h: float,
+        thermal_rise_full_load_c: float,
+        thermal_load_exponent: float,
+        thermal_ambient_coupling: float,
     ) -> None:
         self.p_nom_mw = p_nom_mw
         self.e_nom_mwh = e_nom_mwh
@@ -73,6 +77,10 @@ class BessModel:
         self.temp_nom_c = temp_nom_c
         self.temp_alarm_c = temp_alarm_c
         self.s_nom_mva = s_nom_mva
+        self.thermal_tau_h = thermal_tau_h
+        self.thermal_rise_full_load_c = thermal_rise_full_load_c
+        self.thermal_load_exponent = thermal_load_exponent
+        self.thermal_ambient_coupling = thermal_ambient_coupling
 
     @classmethod
     def from_registry(cls, reg: Registry) -> BessModel:
@@ -89,6 +97,10 @@ class BessModel:
             temp_nom_c=_num(reg, "bess.cell_temp_nominal_c"),
             temp_alarm_c=_num(reg, "bess.cell_temp_alarm_c"),
             s_nom_mva=s_nom_mva,
+            thermal_tau_h=_num(reg, "bess.thermal_time_constant_h"),
+            thermal_rise_full_load_c=_num(reg, "bess.thermal_rise_full_load_c"),
+            thermal_load_exponent=_num(reg, "bess.thermal_load_exponent_ratio"),
+            thermal_ambient_coupling=_num(reg, "bess.thermal_ambient_coupling_ratio"),
         )
 
     def initial_state(self, *, soc_pct: float, temp_cell_c: float | None = None) -> BessState:
@@ -128,12 +140,15 @@ class BessModel:
         p_aux_mw = self.aux_standby_mw + self.aux_active_ratio * abs(p_bess_mw)
         p_loss_int_mw = (1.0 - self.eta_ch) * p_ch_mw + (1.0 / self.eta_dis - 1.0) * p_dis_mw
 
-        # Lumped RC liquid-cooled thermal block (tau = 0.75 h, ~3.5 C steady rise at full load,
-        # mild ambient coupling of 8 % representing chiller condenser ambient sensitivity).
-        tau_th_h = 0.75
+        # Lumped 1-node RC liquid-cooled thermal block. All four coefficients are
+        # `illustrative` registry parameters (bess.thermal_*): they only drive bess_temp_cell_c.
         load_frac = abs(p_bess_mw) / self.p_nom_mw if self.p_nom_mw > 0.0 else 0.0
-        temp_eq_c = self.temp_nom_c + 3.5 * (load_frac**1.5) + 0.08 * (temp_air_c - self.temp_nom_c)
-        alpha = 1.0 - math.exp(-dt_h / tau_th_h)
+        temp_eq_c = (
+            self.temp_nom_c
+            + self.thermal_rise_full_load_c * (load_frac**self.thermal_load_exponent)
+            + self.thermal_ambient_coupling * (temp_air_c - self.temp_nom_c)
+        )
+        alpha = 1.0 - math.exp(-dt_h / self.thermal_tau_h)
         temp_next_c = state.temp_cell_c + alpha * (temp_eq_c - state.temp_cell_c)
         alarm = temp_next_c >= self.temp_alarm_c
 

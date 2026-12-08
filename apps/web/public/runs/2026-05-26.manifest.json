@@ -1,4 +1,12 @@
 {
+  "assumptions": {
+    "bess_cycle_cost_eur_per_mwh": 0.0,
+    "day_selection": "Day chosen by docs/DAY_SELECTION.md as the largest evening-midday spread among clear days with all 16 midday quarters <= 0 EUR/MWh between 2026-03-21 and 2026-06-21: an extreme, favourable day, not a typical one.",
+    "degradation": "Not modelled in this run (capacity at beginning of life).",
+    "dispatch": "Perfect foresight: the day-ahead MILP knows the full day of OMIE prices and PV production in advance. Revenues are an upper bound for this day, not an expected operating result.",
+    "grid_model": "Quasi-static AC power flow (pandapower) on an illustrative external grid equivalent; RMS dynamics and EMT phenomena are not represented.",
+    "markets": "OMIE day-ahead only; no intraday, balancing or capacity revenues."
+  },
   "chapters": {
     "1_pre_dawn_local": "04:00",
     "2_sunrise_plus_2h_local": "09:00",
@@ -6,10 +14,25 @@
     "4_evening_discharge_local": "22:00",
     "5_daily_balance_local": "23:45"
   },
+  "counterfactual_pv_only": {
+    "definition": "Same plant and grid model with the BESS offline (no auxiliaries). PV exports all available AC power in quarters with price > 0 EUR/MWh and is fully curtailed when price <= 0 EUR/MWh (including quarters at exactly 0).",
+    "kpi_keys": [
+      "pv_only_revenue_eur",
+      "pv_only_curtailed_mwh",
+      "bess_added_revenue_eur",
+      "bess_added_revenue_pct",
+      "curtailment_avoided_by_bess_mwh"
+    ],
+    "label": "Counterfactual scenario (not simulated plant operation)"
+  },
   "date": "2026-05-26",
-  "engine_version": "0.0.0",
+  "engine_version": "0.1.0",
   "fictional_plant_disclaimer": "Planta híbrida ficticia Vega del Guadiana (Mérida); meteorología y precios OMIE reales.",
   "illustrative_parameters": [
+    "bess.thermal_ambient_coupling_ratio",
+    "bess.thermal_load_exponent_ratio",
+    "bess.thermal_rise_full_load_c",
+    "bess.thermal_time_constant_h",
     "grid.scr_normal_ratio",
     "grid.scr_weak_ratio",
     "grid.x_over_r_ratio"
@@ -59,7 +82,7 @@
     "tracker_count": 4380,
     "tracker_length_m": 72.8
   },
-  "registry_hash": "1491a4feef4bb0802ad8b4285ebf7e3b11be6b3d0670ff5e243b834a9618c173",
+  "registry_hash": "4527836d51e263625afdd06f019da931c296b34632e26ce8b29619d7fe02a531",
   "run_id": "vega-launch-2026-05-26",
   "sources": {
     "market": {
@@ -69,7 +92,7 @@
     },
     "weather": {
       "file": "data/weather/open_meteo_merida_2026-05-26.csv",
-      "license": "CC BY 4.0 (non-commercial)",
+      "license": "Data CC BY 4.0 with attribution; free API tier for non-commercial use (docs/LICENSING.md)",
       "provider": "Open-Meteo Historical Weather API (ERA5 / Copernicus C3S)"
     }
   },

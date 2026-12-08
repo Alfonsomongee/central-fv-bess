@@ -68,7 +68,7 @@ def fetch_open_meteo_hourly(
     end_date: date,
     cache_dir: Path,
     refresh: bool = False,
-    timeout_s: float = 30.0,
+    timeout_s: float = 30.0,  # literal-ok: HTTP timeout
 ) -> tuple[pd.DataFrame, float]:
     """Fetch (or read from local gitignored cache) UTC hourly weather for ``[start, end]``.
 

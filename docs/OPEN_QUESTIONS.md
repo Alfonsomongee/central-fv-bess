@@ -14,6 +14,10 @@ Formato: `- [ ] Pregunta — contexto — dueño — fecha`. Se cierran con enla
 - [x] Repositorio público; Apache-2.0 + CC BY 4.0 — ADR 0004 — 2026-12-07
 - [x] Tamaño del BESS: 96 MW / 384 MWh — ADR 0002 — 2026-12-07
 - [x] Activos 3D: producidos por agentes (paramétrico + bpy + MCP) — ADR 0003 — 2026-12-07
-- [ ] Condiciones de uso de datos de terceros para publicar series — **OMIE** (libre uso con atribución) y **Open-Meteo** (CC BY 4.0 no comercial con atribución) verificadas el 2026-12-07 en `docs/LICENSING.md`; pendientes PVGIS (T8) y e·sios — Antigravity — 2026-12-07
+- [ ] Condiciones de uso de datos de terceros para publicar series — **OMIE** (libre uso con atribución) y **Open-Meteo** (datos CC BY 4.0 con atribución; API gratuito solo para uso no comercial) verificadas el 2026-12-07 en `docs/LICENSING.md`; pendientes PVGIS (T8) y e·sios — Antigravity — 2026-12-07
 - [ ] Modelo GFM en ANDES: REGF2 (VSM) o REGCV1; elegir tras reproducir un caso de ejemplo — ARCHITECTURE §5.6 — Claude Code — 2026-12-07
 - [ ] ANDES no arranca en el PC del autor (Smart App Control; "os error 3" al instalar). Alternativas antes de la semana 3: CI Linux, WSL sin admin o pandapower/RMS propio con ADR — ADR 0006 — Claude Code — 2026-12-07
+- [ ] Coeficientes del modelo térmico RC del BESS (`bess.thermal_*`, 4 parámetros `illustrative`): contrastar τ, subida a plena carga, exponente y acoplamiento ambiente con una referencia publicada de bloques LFP con refrigeración líquida o sustituirlos por un modelo con fuente — revisión independiente semana 1 (B1) — Claude Code — 2026-12-08
+- [ ] Tolerancias usadas en tests y ausentes de VALIDATION: §2.1 «día claro» (≤ 2 % núcleo 07–17 h, ≤ 10 % día completo), tiempo de descarga §2.2 (`abs = 1e-4 h`) e interpretación de «exacto» en §1 como holgura numérica ≤ 1e-6 (SoC, P_POI). VALIDATION exige ADR para fijarlas — revisión independiente semana 1 (M2, M3) — Claude Code — 2026-12-08
+- [ ] La RTE del §2.2 se cumple por construcción (η_ch = η_dis = √RTE); falta un contraste externo (ficha genérica o publicación) del rendimiento AC-AC — revisión independiente semana 1 (M1) — Claude Code — 2026-12-08
+- [ ] Documentar que la carga «solo desde FV» del BESS importa por el POI las pérdidas y los auxiliares (≈ 2,6 MW en el `2026-05-26`, 12:00–15:45) — revisión independiente semana 1 (M8) — Claude Code — 2026-12-08

@@ -101,6 +101,37 @@ bess.cell_temp_alarm_c:
   typical_range: [42.0, 50.0]
   decided_in: ADR-0005
   verified: false
+bess.thermal_time_constant_h:
+  value: 0.75
+  unit: h
+  kind: illustrative
+  source: Sin fuente; constante de tiempo ilustrativa del modelo térmico RC de un nodo del bloque BESS con refrigeración líquida.
+  rationale: Solo afecta a bess_temp_cell_c (no al despacho ni a la energía). Pendiente de contrastar con una referencia (OPEN_QUESTIONS).
+  typical_range: [0.5, 2.0]
+  verified: false
+bess.thermal_rise_full_load_c:
+  value: 3.5
+  unit: "°C"
+  kind: illustrative
+  source: Sin fuente; incremento ilustrativo de la temperatura de equilibrio de celda sobre la consigna a potencia nominal.
+  rationale: Diferencia de temperatura (K) del modelo RC; solo afecta a bess_temp_cell_c.
+  typical_range: [2.0, 8.0]
+  verified: false
+bess.thermal_load_exponent_ratio:
+  value: 1.5
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; exponente ilustrativo de la carga relativa |P|/P_nom en la subida térmica de equilibrio.
+  rationale: Entre 1 (pérdidas proporcionales a P) y 2 (pérdidas Joule proporcionales a I²).
+  typical_range: [1.0, 2.0]
+  verified: false
+bess.thermal_ambient_coupling_ratio:
+  value: 0.08
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; sensibilidad ilustrativa de la temperatura de equilibrio de celda a la temperatura ambiente (condensador del chiller).
+  typical_range: [0.0, 0.2]
+  verified: false
 bess.container_power_mw:
   value: 1.5
   unit: MW

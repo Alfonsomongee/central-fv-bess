@@ -98,8 +98,9 @@ def disaggregate_hourly_weather_to_15min(
         weights = cs_q[cs_col].to_numpy(dtype=float).reshape(n_hours, 4)
         w_sum = weights.sum(axis=1, keepdims=True)
         # Normalize weights so each hour's 4-quarter mean matches hourly_vals exactly.
+        quarters_per_h = 4.0  # literal-ok: quarters per hour
         norm_weights = np.where(
-            w_sum > 0.0, (weights * 4.0) / np.where(w_sum > 0.0, w_sum, 1.0), 1.0
+            w_sum > 0.0, (weights * quarters_per_h) / np.where(w_sum > 0.0, w_sum, 1.0), 1.0
         )
         q_vals = (hourly_vals[:, None] * norm_weights).reshape(-1)
         out[meas_col] = np.clip(q_vals, 0.0, None)
@@ -134,7 +135,7 @@ def simulate_pv(
         longitude_deg=lon,
         elevation_m=elev,
     )
-    dt_h = 0.25
+    dt_h = 0.25  # literal-ok: 15-min step (h)
     midpoints = w15.index + pd.Timedelta(minutes=7, seconds=30)
 
     loc = pvlib.location.Location(lat, lon, tz="UTC", altitude=elev)

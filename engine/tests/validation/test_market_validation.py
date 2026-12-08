@@ -9,6 +9,7 @@ Written BEFORE engine/vega/market/ (CLAUDE.md rule 3):
 from __future__ import annotations
 
 import itertools
+import json
 import math
 
 import numpy as np
@@ -129,7 +130,12 @@ def test_milp_forbids_simultaneous_charge_discharge_at_negative_prices() -> None
 def test_milp_launch_day_2026_05_26_matches_independent_revenue_check(
     registry: Registry,
 ) -> None:
-    """VALIDATION §2.5: 2026-05-26 MILP revenue matches independent formula <= 0.5 %."""
+    """2026-05-26 MILP: determinism, feasibility and internal revenue consistency.
+
+    This is an internal-consistency check of the optimizer's reported objective, not the
+    independent recalculation of VALIDATION §2.5 (see
+    ``test_published_revenue_recalculated_independently`` below).
+    """
     weather_csv = REPO_ROOT / "data" / "weather" / "open_meteo_merida_2026-05-26.csv"
     market_csv = REPO_ROOT / "data" / "market" / "omie_2026-05-26.csv"
 
@@ -148,7 +154,7 @@ def test_milp_launch_day_2026_05_26_matches_independent_revenue_check(
     assert np.array_equal(sol_a.p_bess_mw, sol_b.p_bess_mw)
     assert np.array_equal(sol_a.p_pv_mw, sol_b.p_pv_mw)
 
-    # Independent spreadsheet-style revenue recalculation.
+    # Internal consistency: reported objective == price x scheduled net power (same arrays).
     p_net_mw = sol_a.p_pv_mw + sol_a.p_bess_mw
     recalc_rev_eur = float(np.sum(prices * p_net_mw * cfg.dt_h))
     rel_err_pct = abs(recalc_rev_eur - sol_a.revenue_eur) / max(1.0, abs(recalc_rev_eur)) * 100.0
@@ -165,3 +171,26 @@ def test_milp_launch_day_2026_05_26_matches_independent_revenue_check(
     # Hybrid BESS arbitrage adds substantial revenue over optimal PV-only operation.
     pv_only_rev_eur = float(np.sum(np.maximum(prices, 0.0) * pv_avail * cfg.dt_h))
     assert sol_a.revenue_eur > pv_only_rev_eur + 25_000.0
+
+
+def test_published_revenue_recalculated_independently() -> None:
+    """VALIDATION §2.5: published 2026-05-26 revenue recalculated by hand, <= 0.5 %.
+
+    Independent of the engine: reads only the published Parquet (``p_poi_mw`` at the POI, after
+    losses and auxiliaries) and the raw OMIE CSV, joins them on the UTC timestamp and recomputes
+    sum(price x P_POI x 0.25 h). No ``vega`` code participates in the recalculation.
+    """
+    run_dir = REPO_ROOT / "apps" / "web" / "public" / "runs"
+    run_df = pd.read_parquet(run_dir / "2026-05-26.parquet")
+    manifest = json.loads((run_dir / "2026-05-26.manifest.json").read_text(encoding="utf-8"))
+    omie = pd.read_csv(REPO_ROOT / "data" / "market" / "omie_2026-05-26.csv")
+    omie["timestamp_utc"] = pd.to_datetime(omie["timestamp_utc"], utc=True)
+
+    joined = run_df[["p_poi_mw"]].join(omie.set_index("timestamp_utc")["price_es_eur_per_mwh"])
+    assert len(joined) == 96
+    assert not joined["price_es_eur_per_mwh"].isna().any()
+    quarter_h = 0.25
+    recalc_eur = float((joined["price_es_eur_per_mwh"] * joined["p_poi_mw"] * quarter_h).sum())
+    published_eur = float(manifest["kpis"]["hybrid_revenue_eur"])
+    rel_err_pct = abs(recalc_eur - published_eur) / abs(recalc_eur) * 100.0
+    assert rel_err_pct <= 0.5, (recalc_eur, published_eur)
