@@ -91,6 +91,10 @@ export const sceneMaterial = {
   galvanisedSteel: "#A3A8AB",
   /** Painted container shell. */
   containerShell: "#D9D7D0",
+  /** Dry grassland soil of the Vega del Guadiana in late spring. */
+  ground: "#7A7363",
+  /** Gravel pads (substation) and roads. */
+  gravel: "#8E8C86",
 } as const;
 
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */

@@ -31,10 +31,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | W2-3 `data/assets/equipment.yaml` + esquema + `vega assets check` | hecho (aprobado) | PR #23 |
 | ADR 0010 implantación del campo | hecho (aprobada) | PR #24 |
 | W2-4 `vega.layout` + `layout.json` | hecho | PR #25 (`7f33805`) |
-| W2-5 generadores de activos (seguidor, hincado, contenedor) + §2.6 | hecho | `feat/asset-generators-w2-5` |
+| W2-5 generadores de activos (seguidor, hincado, contenedor) + §2.6 | hecho | PR #26 (`5c0be33`) |
+| W2-6 escena (campo instanciado, sol y seguidores del run) | hecho | `feat/scene-w2-6` |
 
 Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
-W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-6** (escena con `layout.json` y los `.glb` de `apps/web/public/assets/`). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
+W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-7** (relato: capítulos, línea de tiempo ×600, 5 valores, URL). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -110,6 +111,27 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Claude Code — W2-6 (escena)
+- Rama / PR / commit: `feat/scene-w2-6`.
+- Hecho:
+  - `PlantScene`: suelo, campo FV instanciado (seguidores y hincados), contenedores BESS,
+    explanada de la subestación, vallado y línea al POI.
+  - Sol (luz direccional y hemisférica) y ángulo de los seguidores del run en el paso actual.
+  - Cámara orbital desde el sureste.
+  - Datos: `src/data/layout.ts`, `src/data/registry.ts` y `src/data/sceneData.ts`, que exige el
+    mismo `registry_hash` en layout y registro.
+  - Hasta que exista la línea de tiempo, la vista abre en el capítulo con el sol más alto.
+- Decisiones tomadas:
+  - +X oeste, por mano derecha con +Z norte; queda anotado en `.claude/rules/web.md`.
+  - Sin sombras: un mapa de sombras para 2,3 km pierde resolución. Se revisará con el modo cine.
+- No hecho:
+  - La estación MT, el skid y la subestación no tienen activo; solo explanada.
+  - El rendimiento (FPS) no se ha medido: el panel del navegador integrado no produce frames sin
+    interacción (`requestAnimationFrame` = 0 en 1 s). Se mide en W2-9 con Playwright.
+  - `frameloop="demand"` se probó y se retiró hasta poder verificarlo.
+- Salida de `pnpm check`: lint, typecheck, tests (web 21), literales y presupuesto (372,1 / 450 kB)
+  en verde en local; el motor no cambia.
 
 ### 2026-12-08 — Claude Code — W2-5 (generadores de activos 3D)
 - Rama / PR / commit: `feat/asset-generators-w2-5`.
