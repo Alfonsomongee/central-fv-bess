@@ -1,3 +1,9 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# ADR 0008: Smart App Control bloquea los binarios nativos de Rollup y esbuild.
+# Se usan sus variantes WASM oficiales en todas las plataformas (local y CI).
+overrides:
+  rollup: npm:@rollup/wasm-node@^4.70.0
+  esbuild: npm:esbuild-wasm@^0.27.7

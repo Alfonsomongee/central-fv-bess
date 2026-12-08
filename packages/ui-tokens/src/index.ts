@@ -1,0 +1,102 @@
+/**
+ * Design tokens (docs/DESIGN.md). The only place where colours, type and spacing are defined;
+ * components read them from here (.claude/rules/web.md).
+ *
+ * Voltage-level colours (DESIGN §2.2) are not here yet: they are fixed in ADR 0009 with
+ * colour-blindness checks before any component uses them.
+ */
+
+/** Base grid unit in px (DESIGN §4). Every spacing value is a multiple of it. */
+export const GRID_PX = 8;
+
+/** Spacing scale in px, all multiples of GRID_PX. */
+export const space = {
+  1: GRID_PX,
+  2: GRID_PX * 2,
+  3: GRID_PX * 3,
+  4: GRID_PX * 4,
+  6: GRID_PX * 6,
+  8: GRID_PX * 8,
+} as const;
+
+/** Short modular type scale in px (DESIGN §3). No intermediate sizes. */
+export const fontSize = {
+  xs: 12,
+  sm: 13,
+  md: 15,
+  lg: 18,
+  xl: 24,
+} as const;
+
+/** Self-hosted IBM Plex (OFL), loaded by `@vega/ui-tokens/fonts.css` (DESIGN §3). */
+export const fontFamily = {
+  sans: '"IBM Plex Sans", system-ui, sans-serif',
+  mono: '"IBM Plex Mono", ui-monospace, monospace',
+} as const;
+
+export const fontWeight = {
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+} as const;
+
+/**
+ * Neutral palette. Colour is earned by an abnormal state or by information that needs it
+ * (DESIGN §2.1); everything else is grey of different luminance.
+ */
+export const color = {
+  /** Control-room background, "#1E2226 orientativo" in DESIGN §2.1. */
+  controlRoomBg: "#1E2226",
+  /** Scene clear colour before the sky is drawn. */
+  sceneBg: "#2A2F33",
+  /** Primary text on the scene veil and on dark backgrounds (WCAG AAA on `veil`). */
+  textPrimary: "#ECEEF0",
+  /** Secondary text (labels, units) on dark backgrounds (WCAG AA on `veil`). */
+  textSecondary: "#AEB4BA",
+  /** Hairlines (1 px) instead of boxes (DESIGN §4). */
+  line: "#4A5157",
+  /** Soft dark veil behind text over the scene: not a card (DESIGN §0). */
+  veil: "rgba(16, 18, 20, 0.62)",
+} as const;
+
+/** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */
+export const motion = {
+  fastMs: 120,
+  baseMs: 160,
+  slowMs: 200,
+  easing: "cubic-bezier(0.2, 0, 0, 1)",
+} as const;
+
+/** Layout constants of the main view (PRODUCT §5). */
+export const layout = {
+  /** Thin top bar height. */
+  topBarPx: GRID_PX * 5,
+  /** Max characters per line of chapter text (DESIGN §0). */
+  textMeasureChMobile: 38,
+  textMeasureChDesktop: 46,
+} as const;
+
+/** CSS custom properties derived from the tokens, to be set once on :root. */
+export function cssVariables(): Record<string, string> {
+  return {
+    "--font-sans": fontFamily.sans,
+    "--font-mono": fontFamily.mono,
+    "--fs-xs": `${String(fontSize.xs)}px`,
+    "--fs-sm": `${String(fontSize.sm)}px`,
+    "--fs-md": `${String(fontSize.md)}px`,
+    "--fs-lg": `${String(fontSize.lg)}px`,
+    "--fs-xl": `${String(fontSize.xl)}px`,
+    "--space-1": `${String(space[1])}px`,
+    "--space-2": `${String(space[2])}px`,
+    "--space-3": `${String(space[3])}px`,
+    "--space-4": `${String(space[4])}px`,
+    "--color-text": color.textPrimary,
+    "--color-text-secondary": color.textSecondary,
+    "--color-line": color.line,
+    "--color-veil": color.veil,
+    "--color-scene-bg": color.sceneBg,
+    "--topbar-h": `${String(layout.topBarPx)}px`,
+    "--motion-base": `${String(motion.baseMs)}ms`,
+    "--easing": motion.easing,
+  };
+}
