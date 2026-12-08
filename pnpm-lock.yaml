@@ -219,6 +219,12 @@ importers:
       '@vega/units':
         specifier: workspace:*
         version: link:../../packages/units
+      fzstd:
+        specifier: 0.1.1
+        version: 0.1.1
+      hyparquet:
+        specifier: 1.34.3
+        version: 1.34.3
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -231,6 +237,9 @@ importers:
       wouter:
         specifier: 3.13.0
         version: 3.13.0(react@19.3.1)
+      zustand:
+        specifier: 5.1.0
+        version: 5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
       '@types/react':
         specifier: 19.3.3
@@ -830,6 +839,9 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
+  fzstd@0.1.1:
+    resolution: {integrity: sha512-dkuVSOKKwh3eas5VkJy1AW1vFpet8TA/fGmVA5krThl8YcOVE/8ZIoEA1+U1vEn5ckxxhLirSdY837azmbaNHA==}
+
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -847,6 +859,9 @@ packages:
 
   hookified@2.2.0:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
+
+  hyparquet@1.34.3:
+    resolution: {integrity: sha512-Sxq16XJzbvlPSnbaPRfyKUzWobHMo2rhsqeXTGZFV7ck6Ll3TGxpC+py6swsycWruldeHOXqghoBGXEvhCWawg==}
 
   ieee754@1.2.1:
     resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
@@ -1865,6 +1880,8 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
+  fzstd@0.1.1: {}
+
   gensync@1.0.0-beta.2: {}
 
   glob-parent@6.0.2:
@@ -1878,6 +1895,8 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@2.2.0: {}
+
+  hyparquet@1.34.3: {}
 
   ieee754@1.2.1: {}
 

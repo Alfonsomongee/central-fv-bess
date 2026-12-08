@@ -31,7 +31,7 @@ Las pruebas se hicieron en una carpeta temporal fuera del repo.
 | Utilidades 3D | **@react-three/drei**, importando solo lo que se use (instancias, controles de cámara, cielo) | MIT | escribirlas a mano | Evita reimplementar instancias, LOD y cámara; se importa por módulos y no infla el bundle |
 | Estado | **zustand** 5 | MIT | — | Stack de CLAUDE.md |
 | Gráficas | **uplot** | MIT | — | Stack de CLAUDE.md (mini-tendencia de la ficha) |
-| Leer el Parquet en el navegador | **hyparquet** + **hyparquet-compressors** (zstd) | MIT | parquet-wasm, apache-arrow | JavaScript puro, sin WASM ni binarios y pequeño; lee por columnas |
+| Leer el Parquet en el navegador | **hyparquet** + **fzstd** (solo el códec zstd) | MIT | parquet-wasm, apache-arrow; hyparquet-compressors | JavaScript puro, sin WASM ni binarios y pequeño; lee por columnas. En W2-2 se cambió hyparquet-compressors por su decodificador zstd, `fzstd`, porque el paquete completo añadía unos 94 kB con gzip de códecs que el run no usa |
 | Rutas y estado en la URL | **wouter** 3 | Unlicense | react-router | Unas 2 kB para tres rutas y `?cap=&t=&eq=` (PRODUCT §3.7, §4) |
 | Tipografía | **@fontsource/ibm-plex-sans** y **@fontsource/ibm-plex-mono** | OFL-1.1 | Google Fonts | Autoalojadas, como pide DESIGN §3; sin peticiones a terceros |
 | Generar `.glb` en Node | **@gltf-transform/core** + **@gltf-transform/functions** (solo desarrollo) | MIT | GLTFExporter de three (necesita APIs del navegador) | Herramienta de ADR 0003 |

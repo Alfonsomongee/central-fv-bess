@@ -2,5 +2,6 @@
   "plantName": "Vega del Guadiana",
   "fictionalPlant": "planta ficticia",
   "sceneLabel": "Escena 3D de la planta",
-  "documentTitle": "Vega del Guadiana · planta ficticia"
+  "documentTitle": "Vega del Guadiana · planta ficticia",
+  "runLoadError": "No se han podido cargar los datos del día."
 }

@@ -19,6 +19,14 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `pnpm check:budget`: presupuesto de descarga en `apps/web/budget.json` (JS + CSS gzip ≤ 450 kB,
   fuentes ≤ 120 kB). Hoy: 313,4 kB y 83,7 kB.
 - `.claude/launch.json` para arrancar la web desde el panel de vista previa.
+- Capa de datos de la web (W2-2): `apps/web/src/data/`.
+  - `parseRun` valida el manifiesto y el Parquet del run y los pasa a columnas: `Float64Array` por
+    señal numérica, más indicadores, tiempo UTC y hora local.
+  - `loadRun` los descarga con hyparquet y el decodificador zstd `fzstd`.
+  - Store de Zustand con el paso de tiempo actual.
+  - Tests contra el run publicado: cada valor coincide con el Parquet, las horas de los capítulos
+    están en la serie y la suma de `revenue_step_eur` da el ingreso del manifiesto al céntimo.
+  - Si la carga falla, la vista muestra un aviso en ES o EN en vez de quedarse en blanco.
 
 ### Añadido (cierre de la semana 1)
 - `docs/devlog/2026-12-08-semana-1-motor-y-run-2026-05-26.md`: devlog del hito con la tabla de
