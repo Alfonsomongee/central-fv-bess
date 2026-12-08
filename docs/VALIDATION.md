@@ -70,6 +70,11 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
 ### 2.6 Activos 3D e implantación
+- Activos paramétricos (ADR 0003, `assets-src/generators/assets.test.ts`). Cada `.glb` de
+  `apps/web/public/assets/`:
+  - pasa `gltf-validator` sin errores;
+  - tiene la caja envolvente del registro con un error ≤ 1 % por eje;
+  - es idéntico byte a byte a una construcción nueva (`pnpm assets:build`).
 - Implantación (ADR 0010, `engine/tests/test_layout_geometry.py`):
   - el número de seguidores y de bloques es el de `vega.pv.layout`, y el de contenedores el del registro;
   - ningún seguidor, contenedor ni huella se solapa con otro;

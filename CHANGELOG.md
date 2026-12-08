@@ -19,6 +19,17 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `pnpm check:budget`: presupuesto de descarga en `apps/web/budget.json` (JS + CSS gzip ≤ 450 kB,
   fuentes ≤ 120 kB). Hoy: 313,4 kB y 83,7 kB.
 - `.claude/launch.json` para arrancar la web desde el panel de vista previa.
+- Activos 3D paramétricos (W2-5, ADR 0003, capa 1):
+  - `assets-src/generators/` con `@gltf-transform/core` genera `tracker-1p.glb` (gira sobre su eje),
+    `tracker-pile.glb` y `bess-container.glb` en `apps/web/public/assets/`; se regeneran con
+    `pnpm assets:build`.
+  - Tests VALIDATION §2.6: `gltf-validator` sin errores ni avisos, caja envolvente del registro
+    ≤ 1 % y salida idéntica byte a byte.
+  - Entradas nuevas:
+    - `vega registry export` publica el registro en `apps/web/public/registry/registry.json`, para
+      los generadores y la futura ficha de equipo;
+    - `data/registry/asset.yaml` con 4 valores `illustrative` de detalle visual;
+    - `sceneMaterial` en `ui-tokens`.
 - Implantación del campo (W2-4, ADR 0010):
   - `data/registry/layout.yaml` con 9 valores (2 `design`, 7 `illustrative`);
   - `vega.layout` coloca 20 bloques FV, el patio BESS, la subestación y la línea en coordenadas de

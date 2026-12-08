@@ -240,9 +240,12 @@ def run_launch_day(
         "engine_version": __version__,
         "registry_hash": reg.registry_hash,
         "topology_hash": topo_res.topology_hash,
-        # Layout values (ADR 0010) only place things in the scene; they never enter the run.
+        # Layout (ADR 0010) and 3D asset (ADR 0003) values only shape the scene; they never
+        # enter the run.
         "illustrative_parameters": [
-            k for k in reg.keys_of_kind(Kind.illustrative) if not k.startswith("layout.")
+            k
+            for k in reg.keys_of_kind(Kind.illustrative)
+            if not k.startswith(("layout.", "asset."))
         ],
         "sources": {
             "weather": {

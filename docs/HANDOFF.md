@@ -30,10 +30,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | ADR 0009 colores por nivel de tensión | hecho (aprobada) | PR #22 |
 | W2-3 `data/assets/equipment.yaml` + esquema + `vega assets check` | hecho (aprobado) | PR #23 |
 | ADR 0010 implantación del campo | hecho (aprobada) | PR #24 |
-| W2-4 `vega.layout` + `layout.json` | hecho | `feat/field-layout-w2-4` |
+| W2-4 `vega.layout` + `layout.json` | hecho | PR #25 (`7f33805`) |
+| W2-5 generadores de activos (seguidor, hincado, contenedor) + §2.6 | hecho | `feat/asset-generators-w2-5` |
 
 Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
-W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 y decidir sobre `substation.mv_bess_feeder_length_km` (0,6 km frente a 0,15–0,19 km de la implantación; OPEN_QUESTIONS). **Siguiente: W2-5** (generadores de activos).
+W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-6** (escena con `layout.json` y los `.glb` de `apps/web/public/assets/`). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -109,6 +110,25 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Claude Code — W2-5 (generadores de activos 3D)
+- Rama / PR / commit: `feat/asset-generators-w2-5`.
+- Hecho:
+  - Paquete `assets-src` (`@vega/assets-src`): generadores TypeScript con `@gltf-transform/core`,
+    ejecutados con Node 22 (strip de tipos, sin dependencias de ejecución nuevas).
+  - Activos: `tracker-1p`, que pivota en el eje y que la escena gira con `tracker_angle_deg`;
+    `tracker-pile`; y `bess-container`.
+  - Las dimensiones salen de `apps/web/public/registry/registry.json` (`vega registry export`, con
+    test de frescura) y de `layout.json`.
+- No hecho: la estación MT, el skid, la subestación y el transformador. No hay dimensiones en el
+  registro; queda en OPEN_QUESTIONS.
+- Decisiones tomadas:
+  - 4 valores `illustrative` `asset.*`, fuera del manifiesto del run, como `layout.*`.
+  - Colores de material en `ui-tokens` (`sceneMaterial`).
+  - El autor mantiene 0,6 km para los circuitos BESS.
+- Desviaciones: el run publicado y `layout.json` se regeneraron solo por el nuevo `registry_hash`.
+- Salida de `pnpm check`: `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde en local; el motor,
+  en el CI.
 
 ### 2026-12-08 — Claude Code — ADR 0009, W2-3, ADR 0010 y W2-4
 - Rama / PR / commit:
