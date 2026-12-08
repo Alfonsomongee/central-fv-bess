@@ -19,6 +19,15 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `pnpm check:budget`: presupuesto de descarga en `apps/web/budget.json` (JS + CSS gzip ≤ 450 kB,
   fuentes ≤ 120 kB). Hoy: 313,4 kB y 83,7 kB.
 - `.claude/launch.json` para arrancar la web desde el panel de vista previa.
+- Escena 3D (W2-6), `apps/web/src/scene/`:
+  - planta a escala real desde `layout.json`, con 4.380 seguidores y sus hincados instanciados, los
+    contenedores BESS, la explanada de la subestación, el vallado y la línea hasta el POI;
+  - el ángulo de los seguidores y el sol salen del run en el paso actual;
+  - `frame.ts` convierte las coordenadas: con +Z norte y three.js dextrógiro, +X es oeste. Tiene
+    tests de mano derecha, de signo del ángulo pvlib y del sol, y uno con el run real: a las 09:00
+    los módulos miran al sol (producto escalar > 0,9);
+  - `@react-three/drei` (ADR 0008) para cargar glTF, líneas y la cámara orbital;
+  - web en 372,1 kB de 450 kB.
 - Activos 3D paramétricos (W2-5, ADR 0003, capa 1):
   - `assets-src/generators/` con `@gltf-transform/core` genera `tracker-1p.glb` (gira sobre su eje),
     `tracker-pile.glb` y `bess-container.glb` en `apps/web/public/assets/`; se regeneran con
