@@ -25,6 +25,9 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `data/assets/equipment.yaml` (W2-3): 52 equipos seleccionables (red, subestación,
   control, 4 circuitos y 20 bloques FV, 4 circuitos y 16 bloques BESS) con su esquema
   `packages/schema/equipment.schema.json`, tipos TS y pydantic generados y `vega assets check` en CI.
+- ADR 0010: implantación del campo. 20 bloques de 3 × 73 seguidores en una rejilla de
+  5 × 4, subestación y patio BESS al sur y POI en el origen de la escena; `layout.json` exportado
+  por el motor.
 - Capa de datos de la web (W2-2): `apps/web/src/data/`.
   - `parseRun` valida el manifiesto y el Parquet del run y los pasa a columnas: `Float64Array` por
     señal numérica, más indicadores, tiempo UTC y hora local.
