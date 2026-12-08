@@ -76,7 +76,7 @@ jobs:
       - run: uv run python -m ruff check .
       - run: uv run python -m ruff format --check .
       # Los modelos pydantic generados deben coincidir con los JSON Schema.
-      - run: uv run python ../scripts/generate-pydantic.py && git diff --exit-code -- vega/registry/generated.py vega/topology/generated.py
+      - run: uv run python ../scripts/generate-pydantic.py && git diff --exit-code -- vega/registry/generated.py vega/topology/generated.py vega/assets/generated.py
       - run: uv run python -m mypy vega
       - run: uv run python -m pytest -q
       # Solo cuando exista el registro (T3/T4).

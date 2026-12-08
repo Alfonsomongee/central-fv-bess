@@ -2,7 +2,8 @@
  * Parametric 3D assets (ADR 0003, layer 1). Run with `pnpm assets:build`; it writes
  * apps/web/public/assets/<name>.glb. Every dimension comes from the registry or the layout.
  *
- * Axes: x east, y up, z north (1 u = 1 m). The tracker pivots on its axis (the origin), so the
+ * Axes: right-handed glTF / Three.js frame (+X west, +Y up, +Z north; 1 u = 1 m; see
+ * apps/web/src/scene/frame.ts). The tracker pivots on its axis (the origin), so the
  * scene rotates it with `tracker_angle_deg` and lifts it to `pv.tracker_axis_height_m`.
  */
 import { mkdir, writeFile } from "node:fs/promises";

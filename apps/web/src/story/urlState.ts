@@ -15,7 +15,7 @@ export interface StoryQuery {
 }
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
-const EQUIPMENT_ID = /^[A-Z0-9][A-Z0-9-]{0,31}$/;
+const EQUIPMENT_ID = /^[A-Z0-9][A-Z0-9_-]{0,31}$/;
 
 export function parseStoryQuery(search: string): StoryQuery {
   const q = new URLSearchParams(search);

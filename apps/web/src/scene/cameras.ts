@@ -34,8 +34,8 @@ function union(rects: readonly Rect[]): Rect {
 export function cameraPose(preset: CameraPreset, layout: FieldLayout): CameraPose {
   const fenceW = layout.fence[2] - layout.fence[0];
   if (preset === "field") {
-    // The PV block closest to the substation, seen from the south along the tracker axes,
-    // so the tilt of the rows reads in profile.
+    // The northernmost PV block, seen from the south along the tracker axes,
+    // so the tilt of the rows reads in profile against the open horizon.
     const block = [...layout.pvBlocks].sort((a, b) => b.rect[3] - a.rect[3])[0];
     if (!block) throw new RangeError("layout has no PV blocks");
     const [cx, cz] = centre(block.rect);

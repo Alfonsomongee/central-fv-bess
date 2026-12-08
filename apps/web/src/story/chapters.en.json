@@ -17,7 +17,7 @@
     },
     {
       "title": "Midday",
-      "body": "The solar field could give {pvAvailable}, more than the {access} of the grid access, and energy sells at {price}. The battery absorbs {charge} instead of letting it go to waste; the rest is curtailed.",
+      "body": "Energy sells at {price}, so exporting to the grid loses money. Out of {pvAcAvailable} AC the solar field could deliver, the battery absorbs {charge} and {curtailed} are curtailed by price.",
       "headlineLabel": "absorbed by the battery"
     },
     {
@@ -27,7 +27,7 @@
     },
     {
       "title": "The balance",
-      "body": "Over the day the plant delivers {export} to the grid and the battery shifts {discharged} from midday to night. Compared with a scenario without battery (counterfactual), it avoids curtailing {avoided}. Dispatch assumes perfect foresight of prices and production.",
+      "body": "Over the day the plant delivers {export} to the grid and the battery shifts {discharged} from cheap to dear hours. Compared with a scenario without battery (counterfactual), it avoids curtailing {avoided}. Dispatch assumes perfect foresight on an extreme day.",
       "headlineLabel": "shifted by the battery"
     }
   ]

@@ -42,6 +42,7 @@ Previsto, todavía no implementado:
 | §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI a través de `Z_th` + tensión POI vs solución analítica de fuente tras `Z_th` (red normal y débil, 6 puntos) | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6` calculado desde la impedancia del flujo de cargas; tensión POI dentro de `0,5 %`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-08 | `0.1.0` |
 | §2.4 | RoCoF inicial vs analítico | — | ≤ 1 % | — | — |
 | §2.5 | Arbitraje MILP vs enumeración `3^6` (6 h) + prohibición carga/descarga simultánea a precios negativos + recálculo independiente del ingreso publicado `2026-05-26` (solo Parquet + CSV de OMIE, sin código de `vega`) | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `57.525,76 €` sobre `p_poi_mw`: diferencia `< 0,5 %`) | exacto / ≤ 0,5 % | 2026-12-08 | `0.1.0` |
+| §2.6 | Activos 3D paramétricos (`tracker-1p.glb`, `tracker-pile.glb`, `bess-container.glb`) + implantación `layout.json` (`test_layout_geometry.py` y `assets-src/generators/assets.test.ts`) | pasado (`gltf-validator` 0 errores, bounding box `≤ 4,8e-8` relativo, determinismo byte a byte; 4.380 seguidores, 20 bloques FV, 64 contenedores BESS sin solapes, línea `2,0 km`, frescura de `layout.json`, `registry.json` y `equipment.json`) | 0 errores / ≤ 1 % / exacto | 2026-12-08 | `0.2.0` |
 
 Cifras del run `2026-05-26` (no son una prueba de validación, sino un resultado bajo las hipótesis
 de «Sesgos»): `57.525,76 €` híbrida frente a `12.734,91 €` del **contrafactual** solo FV
@@ -50,12 +51,17 @@ recorte evitado. Es una **cota superior de un día extremo**, no un resultado es
 
 ## Parámetros ilustrativos que influyen en resultados publicados
 Lista generada por `vega registry check --illustrative` (rellenar en cada publicación). Estado
-actual (cierre semana 1, run `vega-launch-2026-05-26`): **7 parámetros `illustrative`**:
-- `grid.scr_normal_ratio` (`4,5`), `grid.scr_weak_ratio` (`1,6`) y `grid.x_over_r_ratio` (`10,0`) —
-  equivalente de red de transporte ficticia en 220 kV (se mantienen `illustrative` de forma explícita).
-- `bess.thermal_time_constant_h` (`0,75 h`), `bess.thermal_rise_full_load_c` (`3,5 °C`),
-  `bess.thermal_load_exponent_ratio` (`1,5`) y `bess.thermal_ambient_coupling_ratio` (`0,08`) —
-  modelo térmico RC del BESS; solo determinan `bess_temp_cell_c`, no el despacho ni la energía.
+actual (cierre semana 2): **18 parámetros `illustrative`** en el registro (`7` intervienen en el
+run `vega-launch-2026-05-26`; `11` solo en la escena 3D e implantación):
+- En el run (`7`):
+  - `grid.scr_normal_ratio` (`4,5`), `grid.scr_weak_ratio` (`1,6`) y `grid.x_over_r_ratio` (`10,0`) —
+    equivalente de red de transporte ficticia en 220 kV (se mantienen `illustrative` de forma explícita).
+  - `bess.thermal_time_constant_h` (`0,75 h`), `bess.thermal_rise_full_load_c` (`3,5 °C`),
+    `bess.thermal_load_exponent_ratio` (`1,5`) y `bess.thermal_ambient_coupling_ratio` (`0,08`) —
+    modelo térmico RC del BESS; solo determinan `bess_temp_cell_c`, no el despacho ni la energía.
+- Solo en la escena 3D (`11`, fuera del manifiesto del run):
+  - `layout.*` (`7` parámetros de `data/registry/layout.yaml`: separación de columnas, vial interno, retranqueo de vallado, separación de contenedores/bloques BESS, huella de subestación).
+  - `asset.*` (`4` parámetros de `data/registry/asset.yaml`: espesor de módulo, tubo de torsión, sección y paso de hincados).
 
 ## Sesgos y riesgos conocidos
 - **Módulo FV**: con el TOPCon del registro (−0,30 %/K, PVWatts sin pérdida por baja irradiancia)

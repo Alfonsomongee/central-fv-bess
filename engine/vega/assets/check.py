@@ -19,7 +19,11 @@ DEFAULT_EQUIPMENT_PATH = REPO_ROOT / "data" / "assets" / "equipment.yaml"
 DEFAULT_LEGACY_EQUIPMENT_PATH = REPO_ROOT / "data" / "legacy" / "equipment.json"
 
 # Equipment text carries no figures: the sheet shows them from spec_refs (CLAUDE.md rule 1).
+# Names may include ordinal indices ("Bloque FV 03"), but never physical quantities with units.
 _DIGIT = re.compile(r"\d")
+_NAME_QUANTITY = re.compile(
+    r"\d+(?:[.,/]\d+)?\s?(?:MWh|MWp|MW|Mvar|MVA|kV|kWh|kVA|kW|Wp|kA|Hz|pu|°C|€/MWh|GWh|W/m²|km)\b"
+)
 
 
 @dataclass(frozen=True)
@@ -82,6 +86,11 @@ def _validate(
         seen_rds.setdefault(eq.rds, eq.id)
         if eq.legacy_id is not None and eq.legacy_id not in legacy_ids:
             issues.append(EquipmentIssue(loc, f"legacy_id {eq.legacy_id} is not in data/legacy"))
+        for lang, text in (("name_es", eq.name_es), ("name_en", eq.name_en)):
+            if _NAME_QUANTITY.search(text):
+                issues.append(
+                    EquipmentIssue(f"{loc}.{lang}", "contains a domain quantity; use spec_refs")
+                )
         for lang, text in (("role_es", eq.role_es), ("role_en", eq.role_en)):
             if _DIGIT.search(text):
                 issues.append(EquipmentIssue(f"{loc}.{lang}", "contains a figure; use spec_refs"))

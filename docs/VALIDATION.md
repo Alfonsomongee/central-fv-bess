@@ -84,8 +84,6 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
     de la implantación;
   - los identificadores coinciden con `data/assets/equipment.yaml`;
   - `layout.json` publicado = exportación nueva.
-- `gltf-validator` sin errores en cada `.glb`.
-- Dimensiones del bounding box de cada activo = dimensiones del registro ± 1 %.
 
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de

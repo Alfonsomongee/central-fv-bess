@@ -18,7 +18,7 @@ export class BoxBatch {
   private readonly normals: number[] = [];
   private readonly indices: number[] = [];
 
-  /** Adds the box spanning `min`..`max` (metres; x east, y up, z north). */
+  /** Adds the box spanning `min`..`max` (metres; right-handed +X west, +Y up, +Z north). */
   add(min: Vec3, max: Vec3): this {
     const [x0, y0, z0] = min;
     const [x1, y1, z1] = max;

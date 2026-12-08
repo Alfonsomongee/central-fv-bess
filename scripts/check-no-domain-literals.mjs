@@ -6,10 +6,10 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join, extname } from "node:path";
 
 const roots = process.argv.slice(2);
-if (roots.length === 0) roots.push("apps/web/src");
-const EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".vue", ".svelte"]);
-const UNIT = String.raw`(?:MWh|MWp|MW|Mvar|MVA|kV|kWh|Hz|pu|°C|€/MWh|GWh)`;
-const RE = new RegExp(String.raw`(?<![\w.])\d+(?:[.,]\d+)?\s?${UNIT}(?![\w/])`, "g");
+if (roots.length === 0) roots.push("apps/web/src", "apps/web/e2e", "assets-src/generators", "packages/ui-tokens/src", "packages/units/src");
+const EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".vue", ".svelte", ".json"]);
+const UNIT = String.raw`(?:MWh|MWp|MW|Mvar|MVA|kV|kWh|kVA|kW|Wp|kA|Hz|pu|°C|€/MWh|GWh|W/m²|km)`;
+const RE = new RegExp(String.raw`(?<![\w.])\d+(?:[.,/]\d+)?\s?${UNIT}(?![\w/])`, "g");
 const ALLOW = /check-no-domain-literals:\s*allow/;
 
 async function* walk(dir) {
@@ -35,7 +35,7 @@ for (const root of roots) {
     scanned++;
     const lines = (await readFile(file, "utf8")).split("\n");
     lines.forEach((line, i) => {
-      if (ALLOW.test(line) || /^\s*(\/\/|\*)/.test(line)) return;
+      if (ALLOW.test(line) || /^\s*(\/\/|\/\*|\*)/.test(line)) return;
       const code = line.replace(/(^|[^:])\/\/.*$/, "$1");
       for (const m of code.matchAll(RE)) {
         hits++;
