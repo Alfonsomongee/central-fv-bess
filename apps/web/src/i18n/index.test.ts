@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localeFromPath, messages } from "./index";
+import { localeFromPath, messages, otherLocalePath } from "./index";
 
 describe("i18n", () => {
   it("has the same keys in ES and EN (texts are added in both at once)", () => {
@@ -14,5 +14,12 @@ describe("i18n", () => {
     expect(localeFromPath("/en/planta")).toBe("en");
     expect(localeFromPath("/planta")).toBe("es");
     expect(localeFromPath("/entrada")).toBe("es");
+  });
+
+  it("switches language keeping the page", () => {
+    expect(otherLocalePath("/planta", "es")).toBe("/en/planta");
+    expect(otherLocalePath("/en/planta", "en")).toBe("/planta");
+    expect(otherLocalePath("/", "es")).toBe("/en");
+    expect(otherLocalePath("/en", "en")).toBe("/");
   });
 });

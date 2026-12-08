@@ -32,10 +32,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | ADR 0010 implantación del campo | hecho (aprobada) | PR #24 |
 | W2-4 `vega.layout` + `layout.json` | hecho | PR #25 (`7f33805`) |
 | W2-5 generadores de activos (seguidor, hincado, contenedor) + §2.6 | hecho | PR #26 (`5c0be33`) |
-| W2-6 escena (campo instanciado, sol y seguidores del run) | hecho | `feat/scene-w2-6` |
+| W2-6 escena (campo instanciado, sol y seguidores del run) | hecho | PR #27 (`d19c53e`) |
+| W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL, intro) | hecho | `feat/story-w2-7` |
 
 Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
-W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-7** (relato: capítulos, línea de tiempo ×600, 5 valores, URL). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
+W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-8** (ficha de equipo: `?eq=` ya se lee y se escribe en la URL). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -111,6 +112,34 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Claude Code — W2-7 (relato)
+- Rama / PR / commit: `feat/story-w2-7`.
+- Hecho:
+  - `src/story/`: capítulos 0–5 con textos en `chapters.{es,en}.json` sin cifras; cada `{hueco}` se
+    llena del run (en el paso del capítulo), del registro o de los KPI del manifiesto (`story.ts`).
+  - Número protagonista por capítulo (PRODUCT §6): SoC, MW FV, MW que absorbe el BESS, precio medio
+    de descarga y MWh desplazados.
+  - Los 5 valores: FV, BESS · SoC, POI / acceso, precio y hora local.
+  - Línea de tiempo con marcas de capítulo, arrastre, reproducir a ×600 (declarado en pantalla),
+    ◀ ▶ y teclas ← →.
+  - Entrar en un capítulo anima tiempo y cámara en 1,2 s (corte con `prefers-reduced-motion`);
+    encuadres en `scene/cameras.ts` calculados desde `layout.json`.
+  - URL `?cap=&t=&eq=` en los dos sentidos; los valores mal formados se ignoran.
+  - Intro en `/` y `/en`: capítulo 0 al amanecer, 20 s con órbita lenta, enlace "Entrar en la planta".
+  - Enlace ES/EN en la barra superior, conservando la consulta.
+  - `packages/units`: `formatNumber` y ningún "−0".
+- Decisiones tomadas:
+  - Arrastrar o reproducir cambia el capítulo al último cuya hora ha empezado, pero la cámara solo
+    se mueve al entrar con ◀ ▶, teclas o URL: volar mientras se arrastra desorienta.
+  - El capítulo 0 se cuenta a la salida del sol (primer cuarto con elevación > 0).
+  - El capítulo 5 dice que el despacho supone previsión perfecta y marca el recorte evitado como
+    contrafactual.
+- No hecho:
+  - Reproducción y vuelo de cámara verificados en tests y a mano con teclado, pero no a 60 fps: el
+    panel del navegador no da frames sin interacción. Va con Playwright en W2-9.
+  - Desplazamiento vertical entre capítulos en móvil (PRODUCT §5): pendiente de la prueba en móvil.
+- Salida de `pnpm check`: ver el PR.
 
 ### 2026-12-08 — Claude Code — W2-6 (escena)
 - Rama / PR / commit: `feat/scene-w2-6`.

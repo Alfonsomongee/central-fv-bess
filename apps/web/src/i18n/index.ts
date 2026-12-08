@@ -14,6 +14,12 @@ export function localeFromPath(path: string): Locale {
   return path === "/en" || path.startsWith("/en/") ? "en" : "es";
 }
 
+/** Path of the same page in the other language (PRODUCT §4: `/en/...` mirrors every route). */
+export function otherLocalePath(path: string, locale: Locale): string {
+  if (locale === "en") return path.replace(/^\/en(?=\/|$)/, "") || "/";
+  return path === "/" ? "/en" : `/en${path}`;
+}
+
 export function useLocale(): Locale {
   const [location] = useLocation();
   return localeFromPath(location);

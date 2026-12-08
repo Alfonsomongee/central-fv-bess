@@ -49,3 +49,215 @@ body {
   background: var(--color-veil);
   border-left: 1px solid var(--color-line);
 }
+
+.topbar__lang {
+  margin-left: auto;
+  padding: 0 var(--space-1);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border: 1px solid var(--color-line);
+}
+
+.topbar__lang:hover,
+.topbar__lang:focus-visible {
+  border-color: var(--color-text-secondary);
+}
+
+/* Chapter: one column on the left over a soft veil, not a card (DESIGN §0). */
+.story {
+  position: fixed;
+  top: calc(var(--topbar-h) + var(--space-3));
+  left: var(--space-3);
+  z-index: 1;
+  max-width: 46ch;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-veil);
+  border-left: 1px solid var(--color-line);
+}
+
+.story__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.story__body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.story__headline {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-line);
+}
+
+.story__headline-value {
+  font-size: var(--fs-xl);
+  font-weight: 500;
+}
+
+.story__headline-label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Illustrative values: dotted underline, explained by the title (.claude/rules/web.md). */
+.figure--illustrative {
+  text-decoration: underline dotted var(--color-text-secondary);
+  text-underline-offset: 0.2em;
+}
+
+/* Values and timeline along the bottom edge (PRODUCT §5). */
+.hud {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 1;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  background: var(--color-veil);
+  border-top: 1px solid var(--color-line);
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-1);
+}
+
+.values__item {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+}
+
+.values__label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+}
+
+.values__value {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.timeline__button {
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding: 0 var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+  transition: border-color var(--motion-base) var(--easing);
+}
+
+.timeline__button:hover:not(:disabled),
+.timeline__button:focus-visible {
+  border-color: var(--color-text-secondary);
+}
+
+.timeline__button:disabled {
+  color: var(--color-line);
+  cursor: default;
+}
+
+.timeline__play {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+}
+
+.timeline__speed {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.timeline__track {
+  position: relative;
+  flex: 1;
+  padding-bottom: var(--space-2);
+}
+
+.timeline__range {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-text);
+}
+
+.timeline__marks {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.timeline__mark {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.timeline__mark--current {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.intro__enter {
+  position: fixed;
+  bottom: var(--space-4);
+  left: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-veil);
+  border: 1px solid var(--color-text-secondary);
+  pointer-events: auto;
+}
+
+.intro__enter:focus-visible,
+.intro__enter:hover {
+  border-color: var(--color-text);
+}
+
+@media (max-width: 767px) {
+  .story {
+    right: var(--space-2);
+    left: var(--space-2);
+    max-width: 38ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline__button {
+    transition: none;
+  }
+}

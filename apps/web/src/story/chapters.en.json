@@ -1,0 +1,34 @@
+{
+  "chapters": [
+    {
+      "title": "The plant",
+      "body": "A fictional plant near Mérida, Spain: {pvDc} of solar trackers and a {bessPower}, {bessEnergy} battery, sharing a grid access of {access}.",
+      "headlineLabel": ""
+    },
+    {
+      "title": "Before dawn",
+      "body": "At night the solar field produces nothing. The battery waits at {soc} charge while energy sells at {price}.",
+      "headlineLabel": "battery charge"
+    },
+    {
+      "title": "Sunrise",
+      "body": "The trackers turn from the east to follow the sun without shading the next row. Two hours after sunrise the solar field delivers {pv}.",
+      "headlineLabel": "solar output"
+    },
+    {
+      "title": "Midday",
+      "body": "The solar field could give {pvAvailable}, more than the {access} of the grid access, and energy sells at {price}. The battery absorbs {charge} instead of letting it go to waste; the rest is curtailed.",
+      "headlineLabel": "absorbed by the battery"
+    },
+    {
+      "title": "Evening",
+      "body": "After sunset energy rises to {price}. The battery discharges {discharge} into the grid. On average it sells at {sellPrice} the energy it charged when it was worth {buyPrice}.",
+      "headlineLabel": "average discharge price"
+    },
+    {
+      "title": "The balance",
+      "body": "Over the day the plant delivers {export} to the grid and the battery shifts {discharged} from midday to night. Compared with a scenario without battery (counterfactual), it avoids curtailing {avoided}. Dispatch assumes perfect foresight of prices and production.",
+      "headlineLabel": "shifted by the battery"
+    }
+  ]
+}

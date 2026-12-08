@@ -1,0 +1,34 @@
+{
+  "chapters": [
+    {
+      "title": "La planta",
+      "body": "Una planta ficticia junto a Mérida: {pvDc} de seguidores solares y una batería de {bessPower} y {bessEnergy}, que comparten un acceso a la red de {access}.",
+      "headlineLabel": ""
+    },
+    {
+      "title": "Antes del amanecer",
+      "body": "De noche la fotovoltaica no produce. La batería espera con un {soc} de carga mientras la energía se paga a {price}.",
+      "headlineLabel": "carga de la batería"
+    },
+    {
+      "title": "Amanecer",
+      "body": "Los seguidores giran desde el este para seguir al sol sin sombrearse entre filas. Dos horas después de la salida del sol, la fotovoltaica entrega {pv}.",
+      "headlineLabel": "producción fotovoltaica"
+    },
+    {
+      "title": "Mediodía",
+      "body": "La fotovoltaica podría dar {pvAvailable}, más que los {access} del acceso, y la energía se paga a {price}. La batería absorbe {charge} en vez de dejarlos perder; el resto se recorta.",
+      "headlineLabel": "que absorbe la batería"
+    },
+    {
+      "title": "Atardecer",
+      "body": "Con el sol puesto, la energía sube a {price}. La batería descarga {discharge} hacia la red. De media vende a {sellPrice} la energía que cargó cuando valía {buyPrice}.",
+      "headlineLabel": "precio medio de descarga"
+    },
+    {
+      "title": "El balance",
+      "body": "En el día la planta entrega {export} a la red y la batería desplaza {discharged} del mediodía a la noche. Frente a un escenario sin batería (contrafactual), evita recortar {avoided}. El despacho supone previsión perfecta de precios y producción.",
+      "headlineLabel": "desplazados por la batería"
+    }
+  ]
+}

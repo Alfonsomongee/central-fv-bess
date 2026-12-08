@@ -29,19 +29,28 @@ export interface FormatOptions {
 
 const NBSP = " ";
 
-/** Formats a value with its unit, e.g. `formatQuantity(-31.2, "MW", …)` → "−31,2 MW" in Spanish. */
-export function formatQuantity(value: number, unit: Unit, options: FormatOptions): string {
+/** Formats a bare number (no unit), e.g. the value before "/ 120 MW" of a limit. */
+export function formatNumber(value: number, options: FormatOptions): string {
   if (!Number.isFinite(value)) {
-    throw new RangeError(`formatQuantity: non-finite value ${String(value)}`);
+    throw new RangeError(`formatNumber: non-finite value ${String(value)}`);
   }
-  const number = new Intl.NumberFormat(options.locale, {
+  // Rounding −0.4 to 0 digits must not print "−0".
+  const rounded = Number(value.toFixed(options.digits));
+  return new Intl.NumberFormat(options.locale, {
     minimumFractionDigits: options.digits,
     maximumFractionDigits: options.digits,
     useGrouping: true,
     signDisplay: "auto",
   })
-    .format(value)
+    .format(Object.is(rounded, -0) ? 0 : rounded)
     // Typographic minus sign instead of hyphen-minus.
     .replace("-", "−");
-  return `${number}${NBSP}${unit}`;
+}
+
+/** Formats a value with its unit, e.g. `formatQuantity(-31.2, "MW", …)` → "−31,2 MW" in Spanish. */
+export function formatQuantity(value: number, unit: Unit, options: FormatOptions): string {
+  if (!Number.isFinite(value)) {
+    throw new RangeError(`formatQuantity: non-finite value ${String(value)}`);
+  }
+  return `${formatNumber(value, options)}${NBSP}${unit}`;
 }

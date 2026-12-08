@@ -3,14 +3,16 @@
  * placed from layout.json; trackers and sun driven by the run at the current step.
  */
 import { Line, OrbitControls, useGLTF } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { color, sceneMaterial } from "@vega/ui-tokens";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Euler, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferGeometry, type InstancedMesh, type Material } from "three";
 import { trackerCentres, type FieldLayout, type Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
+import { CHAPTER_TRANSITION_MS, easeOut } from "../story/playback";
+import type { CameraPose } from "./cameras";
 import { sunDirection, toScene, trackerRotationZ } from "./frame";
 
 const ASSET_URL = `${import.meta.env.BASE_URL}assets/`;
@@ -179,20 +181,101 @@ function Sun({ run, step, target }: { run: RunData; step: number; target: Vector
   );
 }
 
-export function PlantScene({ layout, registry, run, step }: { layout: FieldLayout; registry: Registry; run: RunData; step: number }) {
+interface OrbitLike {
+  readonly target: Vector3;
+  update: () => void;
+}
+
+function isOrbit(c: unknown): c is OrbitLike {
+  return typeof c === "object" && c !== null && "target" in c && c.target instanceof Vector3 && "update" in c;
+}
+
+/**
+ * Moves camera and orbit target to a chapter's framing (PRODUCT §5: ≤ 1.5 s, eased, no bounce).
+ * A new `entry` starts a flight; `fly: false` cuts (first view, prefers-reduced-motion). Any
+ * user drag cancels the flight.
+ */
+function CameraRig({ pose, entry, fly, cancel }: { pose: CameraPose; entry: number; fly: boolean; cancel: { current: () => void } }) {
+  const camera = useThree((st) => st.camera);
+  const controls = useThree((st) => st.controls);
+  const flight = useRef<{ p0: Vector3; t0: Vector3; p1: Vector3; t1: Vector3; start: number } | null>(null);
+  cancel.current = () => {
+    flight.current = null;
+  };
+  useEffect(() => {
+    if (!isOrbit(controls)) return;
+    const p1 = new Vector3(...pose.position);
+    const t1 = new Vector3(...pose.target);
+    if (!fly) {
+      flight.current = null;
+      camera.position.copy(p1);
+      controls.target.copy(t1);
+      controls.update();
+      return;
+    }
+    flight.current = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, start: performance.now() };
+    // pose is derived from the entry; only a new entry starts a flight.
+  }, [entry, controls]);
+  useFrame(() => {
+    const f = flight.current;
+    if (!f || !isOrbit(controls)) return;
+    const k = easeOut((performance.now() - f.start) / CHAPTER_TRANSITION_MS);
+    camera.position.lerpVectors(f.p0, f.p1, k);
+    controls.target.lerpVectors(f.t0, f.t1, k);
+    controls.update();
+    if (k >= 1) flight.current = null;
+  });
+  return null;
+}
+
+export interface SceneCamera {
+  readonly pose: CameraPose;
+  /** Changes on every chapter entry (story store `chapterEntry`). */
+  readonly entry: number;
+  readonly fly: boolean;
+  /** Slow orbit of the intro (off with prefers-reduced-motion). */
+  readonly autoRotate: boolean;
+}
+
+export function PlantScene({
+  layout,
+  registry,
+  run,
+  step,
+  camera,
+}: {
+  layout: FieldLayout;
+  registry: Registry;
+  run: RunData;
+  step: number;
+  camera: SceneCamera;
+}) {
   const [cx0, cz0] = toScene((layout.fence[0] + layout.fence[2]) / 2, (layout.fence[1] + layout.fence[3]) / 2);
   const target = useMemo(() => new Vector3(cx0, 0, cz0), [cx0, cz0]);
   const width = Math.abs(layout.fence[2] - layout.fence[0]);
-  // Overview from the south-east, high enough to read the rows (PRODUCT §6, chapter 0).
-  const cam: [number, number, number] = [cx0 - width * 0.45, width * 0.35, layout.substation[1] - width * 0.15];
+  const cancelFlight = useRef<() => void>(() => undefined);
+  // Initial framing only: later poses are flown by CameraRig, not re-applied as props.
+  const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
   return (
-    <Canvas camera={{ position: cam, fov: 40, near: 1, far: width * 10 }} dpr={[1, 2]}>
+    <Canvas camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }} dpr={[1, 2]}>
       <color attach="background" args={[color.sceneBg]} />
       <Sun run={run} step={step} target={target} />
       <Site layout={layout} />
       <Field layout={layout} registry={registry} trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)} />
       <BessYard layout={layout} />
-      <OrbitControls target={target} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={20} maxDistance={width * 3} />
+      <OrbitControls
+        makeDefault
+        target={initialTarget}
+        maxPolarAngle={Math.PI / 2 - 0.05}
+        minDistance={20}
+        maxDistance={width * 3}
+        autoRotate={camera.autoRotate}
+        autoRotateSpeed={0.3}
+        onStart={() => {
+          cancelFlight.current();
+        }}
+      />
+      <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} cancel={cancelFlight} />
     </Canvas>
   );
 }

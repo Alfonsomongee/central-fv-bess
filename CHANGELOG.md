@@ -28,6 +28,15 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
     los módulos miran al sol (producto escalar > 0,9);
   - `@react-three/drei` (ADR 0008) para cargar glTF, líneas y la cámara orbital;
   - web en 372,1 kB de 450 kB.
+- Relato (W2-7), `apps/web/src/story/`:
+  - capítulos 0–5 en `chapters.{es,en}.json`, sin cifras en el texto: cada hueco se llena del run, del
+    registro o de los KPI del manifiesto, con un test que lo comprueba en los dos idiomas;
+  - número protagonista por capítulo y los 5 valores (FV, BESS · SoC, POI / acceso, precio, hora);
+  - línea de tiempo del día con marcas de capítulo, arrastre y reproducción a ×600; ◀ ▶ y ← →;
+  - al entrar en un capítulo, tiempo y cámara se animan en 1,2 s (corte si se pide menos movimiento);
+  - estado en la URL `?cap=&t=&eq=`; intro en `/` y `/en`; enlace ES/EN que conserva la consulta;
+  - `packages/units`: `formatNumber`; los valores que redondean a cero ya no salen como "−0";
+  - web en 378,9 kB de 450 kB.
 - Activos 3D paramétricos (W2-5, ADR 0003, capa 1):
   - `assets-src/generators/` con `@gltf-transform/core` genera `tracker-1p.glb` (gira sobre su eje),
     `tracker-pile.glb` y `bess-container.glb` en `apps/web/public/assets/`; se regeneran con
