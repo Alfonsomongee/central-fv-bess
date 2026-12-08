@@ -24,7 +24,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Revisión independiente semana 1, bloque A (honestidad y trazabilidad) | hecho | PR #14 (`875895c`) |
 | Revisión independiente semana 1, bloque B (Thévenin, Q/V, PVGIS; ADR 0007) | hecho | PR #15 (`3b52926`) |
 
-Siguiente paso: **Semana 1 cerrada con el tag `v0.1`** (devlog `docs/devlog/2026-12-08-semana-1-motor-y-run-2026-05-26.md`, PR #17). La segunda pasada de `independent-reviewer` sobre #14–#15 se omitió por decisión del autor. Pendiente del autor: revisar los tres valores de diseño de ADR 0007. Siguiente: planificar y arrancar la **Semana 2 — Escena y relato** (Next.js + Three.js, activos 3D paramétricos y los 5 capítulos del `2026-05-26`); su primera captura completa la §5 del devlog.
+Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. Primera puerta: aprobar **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control). Plan, un PR por tarea:
+W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -100,6 +101,18 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Claude Code — Plan de la semana 2 y ADR 0008 (dependencias de la web)
+- Rama / PR / commit: `docs/adr-0008-web-deps` (PR abierto; no se fusiona hasta que el autor apruebe ADR 0008).
+- Hecho: plan de la semana 2 (ver «Siguiente paso»). Pruebas de Smart App Control en carpeta temporal:
+  Vite 8 bloqueado (binding nativo de Rolldown; el WASM no resuelve rutas `C:\`); Vite 7.3.8 con
+  `@rollup/wasm-node` y `esbuild-wasm` construye y sirve una escena R3F; Playwright 1.65.2 + Chromium
+  159 con WebGL2; hyparquet lee el Parquet zstd del run; gltf-validator carga.
+- No hecho o a medias: nada de `apps/web` todavía; espera a ADR 0008.
+- Decisiones tomadas: Vite + R3F en lugar de Next.js (autor). Dependencias propuestas en ADR 0008.
+- Desviaciones de CLAUDE.md o del plan: Vite 7 en lugar de la última versión, por Smart App Control.
+- Preguntas abiertas para el autor: aprobar ADR 0008; valores de diseño de ADR 0007.
+- Salida de `pnpm check`: no aplica (solo documentación).
 
 ### 2026-12-08 — Claude Code — Revisión independiente de la semana 1, bloque B (modelo; ADR 0007)
 - Rama / PR / commit: `feat/grid-thevenin-qv-pvgis` / PR #15 (merge `3b52926`, CI verde).
