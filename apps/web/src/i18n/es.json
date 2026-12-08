@@ -3,5 +3,22 @@
   "fictionalPlant": "planta ficticia",
   "sceneLabel": "Escena 3D de la planta",
   "documentTitle": "Vega del Guadiana · planta ficticia",
-  "runLoadError": "No se han podido cargar los datos del día."
+  "runLoadError": "No se han podido cargar los datos del día.",
+  "play": "Reproducir",
+  "pause": "Pausa",
+  "speedFactor": "tiempo ×{speed}",
+  "previousChapter": "Capítulo anterior",
+  "nextChapter": "Capítulo siguiente",
+  "timeline": "Hora del día",
+  "chapterMarks": "Capítulos",
+  "valuesLabel": "Valores en este instante",
+  "valuePv": "FV",
+  "valueBess": "BESS",
+  "valuePoi": "POI",
+  "valuePrice": "Precio",
+  "valueTime": "Hora local",
+  "illustrative": "valor ilustrativo, sin fuente verificada",
+  "otherLanguageShort": "EN",
+  "otherLanguageName": "English",
+  "introEnter": "Entrar en la planta"
 }

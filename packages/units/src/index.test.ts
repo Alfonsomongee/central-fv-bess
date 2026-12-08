@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatQuantity } from "./index";
+import { formatNumber, formatQuantity } from "./index";
 
 const NBSP = " ";
 const MINUS = "−";
@@ -20,5 +20,17 @@ describe("formatQuantity", () => {
 
   it("rejects non-finite values instead of printing NaN", () => {
     expect(() => formatQuantity(Number.NaN, "MW", { digits: 0, locale: "es" })).toThrow(RangeError);
+  });
+});
+
+describe("formatNumber", () => {
+  it("formats without a unit, with the same separators as formatQuantity", () => {
+    expect(formatNumber(1234.5, { digits: 1, locale: "es" })).toBe(formatQuantity(1234.5, "MW", { digits: 1, locale: "es" }).replace(`${NBSP}MW`, ""));
+    expect(formatNumber(-3, { digits: 0, locale: "en" })).toBe(`${MINUS}3`);
+  });
+
+  it("never prints a negative zero", () => {
+    expect(formatNumber(-0.39, { digits: 0, locale: "es" })).toBe("0");
+    expect(formatQuantity(-0.04, "MW", { digits: 1, locale: "en" })).toBe(`0.0${NBSP}MW`);
   });
 });

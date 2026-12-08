@@ -1,0 +1,45 @@
+import type { Registry } from "../data/registry";
+import type { RunData } from "../data/run";
+import { useLocale, useMessages } from "../i18n";
+import { chapterHeadline, chapterTexts, fillChapterText, formatResolved, type ResolvedValue } from "./story";
+
+function Figure({ value }: { value: ResolvedValue }) {
+  const t = useMessages();
+  const locale = useLocale();
+  const text = formatResolved(value, locale);
+  // Illustrative values carry a visual mark (.claude/rules/web.md); the title says why.
+  return value.illustrative ? (
+    <span className="figure figure--illustrative" title={t.illustrative}>
+      {text}
+    </span>
+  ) : (
+    <span className="figure">{text}</span>
+  );
+}
+
+/** Chapter title, one column of text and the headline number (PRODUCT §5). */
+export function StoryPanel({ chapter, run, registry }: { chapter: number; run: RunData; registry: Registry }) {
+  const locale = useLocale();
+  const text = chapterTexts[locale][chapter];
+  if (!text) return null;
+  const parts = fillChapterText(text.body, chapter, run, registry);
+  const headline = chapterHeadline(chapter, run, registry);
+  return (
+    <section className="story" aria-live="polite">
+      <h1 className="story__title">
+        {chapter} · {text.title}
+      </h1>
+      <p className="story__body">
+        {parts.map((p, i) => ("text" in p ? <span key={i}>{p.text}</span> : <Figure key={i} value={p.value} />))}
+      </p>
+      {headline && (
+        <p className="story__headline">
+          <span className="story__headline-value">
+            <Figure value={headline} />
+          </span>
+          <span className="story__headline-label">{text.headlineLabel}</span>
+        </p>
+      )}
+    </section>
+  );
+}

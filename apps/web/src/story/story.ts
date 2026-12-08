@@ -1,0 +1,223 @@
+/**
+ * The day told in chapters (PRODUCT §6). Texts live in chapters.<lang>.json and contain no
+ * numbers: every figure is a `{placeholder}` filled here from the run or the registry
+ * (CLAUDE.md rule 1), and formatted with @vega/units.
+ */
+import { formatQuantity, type Locale, type Unit } from "@vega/units";
+import type { Registry } from "../data/registry";
+import type { NumericSignal, RunData } from "../data/run";
+import { stepFromLocalTime } from "../data/run";
+import { clampStep, valueAt } from "../data/store";
+import chaptersEn from "./chapters.en.json";
+import chaptersEs from "./chapters.es.json";
+
+/** Camera framings of the scene (scene/cameras.ts). */
+export type CameraPreset = "overview" | "field" | "bess";
+
+/** Where a figure of a chapter comes from. Signals are read at the chapter's own step. */
+export type ValueSource =
+  | { readonly kind: "signal"; readonly signal: NumericSignal; readonly negate?: boolean }
+  | { readonly kind: "registry"; readonly key: string }
+  | { readonly kind: "kpi"; readonly key: string };
+
+export interface ValueSpec {
+  readonly source: ValueSource;
+  readonly unit: Unit;
+  readonly digits: number;
+}
+
+export interface ChapterSpec {
+  readonly id: number;
+  /** Key of `manifest.chapters` with the chapter's local time; null for the intro (sunrise). */
+  readonly manifestKey: string | null;
+  readonly camera: CameraPreset;
+  /** Name of the value shown as the chapter's headline number, if any. */
+  readonly headline: string | null;
+  readonly values: Readonly<Record<string, ValueSpec>>;
+}
+
+export interface ChapterText {
+  readonly title: string;
+  readonly body: string;
+  readonly headlineLabel: string;
+}
+
+const sig = (signal: NumericSignal, unit: Unit, digits = 0, negate = false): ValueSpec => ({
+  source: { kind: "signal", signal, negate },
+  unit,
+  digits,
+});
+const reg = (key: string, unit: Unit, digits = 0): ValueSpec => ({ source: { kind: "registry", key }, unit, digits });
+const kpi = (key: string, unit: Unit, digits = 0): ValueSpec => ({ source: { kind: "kpi", key }, unit, digits });
+
+export const CHAPTERS: readonly ChapterSpec[] = [
+  {
+    id: 0,
+    manifestKey: null,
+    camera: "overview",
+    headline: null,
+    values: {
+      pvDc: reg("pv.dc_power_mwp", "MWp"),
+      bessPower: reg("bess.power_mw", "MW"),
+      bessEnergy: reg("bess.energy_mwh", "MWh"),
+      access: reg("poi.access_capacity_mw", "MW"),
+    },
+  },
+  {
+    id: 1,
+    manifestKey: "1_pre_dawn_local",
+    camera: "bess",
+    headline: "soc",
+    values: { soc: sig("soc_pct", "%"), price: sig("price_es_eur_per_mwh", "€/MWh") },
+  },
+  {
+    id: 2,
+    manifestKey: "2_sunrise_plus_2h_local",
+    camera: "field",
+    headline: "pv",
+    values: { pv: sig("p_pv_mw", "MW") },
+  },
+  {
+    id: 3,
+    manifestKey: "3_midday_charge_local",
+    camera: "overview",
+    headline: "charge",
+    values: {
+      pvAvailable: sig("p_pv_available_mw", "MW"),
+      access: reg("poi.access_capacity_mw", "MW"),
+      price: sig("price_es_eur_per_mwh", "€/MWh", 2),
+      charge: sig("p_bess_mw", "MW", 0, true),
+    },
+  },
+  {
+    id: 4,
+    manifestKey: "4_evening_discharge_local",
+    camera: "bess",
+    headline: "sellPrice",
+    values: {
+      price: sig("price_es_eur_per_mwh", "€/MWh"),
+      discharge: sig("p_bess_mw", "MW"),
+      sellPrice: kpi("bess_avg_discharge_price_eur_per_mwh", "€/MWh"),
+      buyPrice: kpi("bess_avg_charge_price_eur_per_mwh", "€/MWh"),
+    },
+  },
+  {
+    id: 5,
+    manifestKey: "5_daily_balance_local",
+    camera: "overview",
+    headline: "discharged",
+    values: {
+      export: kpi("poi_net_export_mwh", "MWh"),
+      discharged: kpi("bess_discharged_mwh", "MWh"),
+      avoided: kpi("curtailment_avoided_by_bess_mwh", "MWh"),
+    },
+  },
+];
+
+export const FIRST_CHAPTER = 0;
+export const LAST_CHAPTER = CHAPTERS.length - 1;
+/** Chapter `/planta` opens at when the URL names none (chapter 0 is the intro at `/`). */
+export const DEFAULT_CHAPTER = 1;
+
+export const chapterTexts: Record<Locale, readonly ChapterText[]> = {
+  es: chaptersEs.chapters,
+  en: chaptersEn.chapters,
+};
+
+export function chapterSpec(id: number): ChapterSpec {
+  const spec = CHAPTERS[id];
+  if (!spec) throw new RangeError(`no chapter ${String(id)}`);
+  return spec;
+}
+
+/** First step with the sun above the horizon (the intro's "flight at sunrise"). */
+export function sunriseStep(run: RunData): number {
+  const el = run.numeric.solar_elevation_deg;
+  for (let i = 0; i < run.steps; i++) if ((el[i] ?? -1) > 0) return i;
+  return 0;
+}
+
+/** Step at which a chapter is told. */
+export function chapterStep(run: RunData, id: number): number {
+  const key = chapterSpec(id).manifestKey;
+  if (key === null) return sunriseStep(run);
+  const hhmm = run.manifest.chapters[key];
+  if (hhmm === undefined) throw new RangeError(`manifest has no chapter ${key}`);
+  const step = stepFromLocalTime(run, hhmm);
+  if (step < 0) throw new RangeError(`chapter ${key} at ${hhmm} is not in the run`);
+  return step;
+}
+
+/** Chapter of the day (1–5) a time step belongs to: the last one that has started. */
+export function chapterAtStep(run: RunData, step: number): number {
+  let current = DEFAULT_CHAPTER;
+  for (const c of CHAPTERS) {
+    if (c.manifestKey === null) continue;
+    if (chapterStep(run, c.id) <= step) current = c.id;
+  }
+  return current;
+}
+
+export interface ResolvedValue {
+  readonly value: number;
+  readonly unit: Unit;
+  readonly digits: number;
+  /** True when the figure rests on an illustrative registry value (.claude/rules/web.md). */
+  readonly illustrative: boolean;
+}
+
+export function resolveValue(spec: ValueSpec, run: RunData, registry: Registry, step: number): ResolvedValue {
+  const s = spec.source;
+  let value: number;
+  let illustrative = false;
+  if (s.kind === "signal") {
+    value = valueAt(run, s.signal, step) * (s.negate === true ? -1 : 1);
+  } else if (s.kind === "registry") {
+    const p = registry.parameters[s.key];
+    if (typeof p?.value !== "number") throw new RangeError(`registry ${s.key} is not a number`);
+    value = p.value;
+    illustrative = p.kind === "illustrative";
+  } else {
+    const v = run.manifest.kpis[s.key];
+    if (v === undefined) throw new RangeError(`manifest has no kpi ${s.key}`);
+    value = v;
+  }
+  return { value, unit: spec.unit, digits: spec.digits, illustrative };
+}
+
+export function formatResolved(v: ResolvedValue, locale: Locale): string {
+  return formatQuantity(v.value, v.unit, { digits: v.digits, locale });
+}
+
+/** Names of the `{placeholders}` of a text, in order. */
+export function placeholders(text: string): string[] {
+  return [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? "");
+}
+
+export type TextPart = { readonly text: string } | { readonly value: ResolvedValue; readonly name: string };
+
+/** Splits a chapter text into literal text and resolved values (so values can be marked up). */
+export function fillChapterText(text: string, id: number, run: RunData, registry: Registry): TextPart[] {
+  const spec = chapterSpec(id);
+  const step = clampStep(chapterStep(run, id), run.steps);
+  const parts: TextPart[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/\{(\w+)\}/g)) {
+    const name = m[1] ?? "";
+    const vs = spec.values[name];
+    if (!vs) throw new RangeError(`chapter ${String(id)}: unknown placeholder {${name}}`);
+    if (m.index > last) parts.push({ text: text.slice(last, m.index) });
+    parts.push({ name, value: resolveValue(vs, run, registry, step) });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts;
+}
+
+export function chapterHeadline(id: number, run: RunData, registry: Registry): ResolvedValue | null {
+  const spec = chapterSpec(id);
+  if (spec.headline === null) return null;
+  const vs = spec.values[spec.headline];
+  if (!vs) throw new RangeError(`chapter ${String(id)}: headline ${spec.headline} is not defined`);
+  return resolveValue(vs, run, registry, chapterStep(run, id));
+}

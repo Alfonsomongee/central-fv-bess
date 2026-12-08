@@ -1,0 +1,171 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { asyncBufferFromFile } from "hyparquet";
+import { beforeAll, describe, expect, it } from "vitest";
+import { parseRegistry, type Registry } from "../data/registry";
+import { parseRun, PUBLISHED_RUN_DATE, readRunParquet, type RunData } from "../data/run";
+import { valueAt } from "../data/store";
+import {
+  CHAPTERS,
+  chapterAtStep,
+  chapterHeadline,
+  chapterStep,
+  chapterTexts,
+  DEFAULT_CHAPTER,
+  fillChapterText,
+  formatResolved,
+  placeholders,
+  sunriseStep,
+} from "./story";
+import { advancePlayhead, CHAPTER_TRANSITION_MS, easeOut, PLAYBACK_SPEED, stepsPerMs, transitionStep } from "./playback";
+import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryTime } from "./urlState";
+
+const pub = new URL("../../public/", import.meta.url);
+let run: RunData;
+let registry: Registry;
+
+beforeAll(async () => {
+  const rows = await readRunParquet(await asyncBufferFromFile(fileURLToPath(new URL(`runs/${PUBLISHED_RUN_DATE}.parquet`, pub))));
+  run = parseRun(JSON.parse(await readFile(new URL(`runs/${PUBLISHED_RUN_DATE}.manifest.json`, pub), "utf8")), rows);
+  registry = parseRegistry(JSON.parse(await readFile(new URL("registry/registry.json", pub), "utf8")));
+});
+
+describe("chapter texts", () => {
+  it("has one text per chapter in each language", () => {
+    for (const texts of Object.values(chapterTexts)) expect(texts).toHaveLength(CHAPTERS.length);
+  });
+
+  it("carries no digits: every figure comes from the run or the registry", () => {
+    for (const texts of Object.values(chapterTexts)) {
+      for (const t of texts) expect(`${t.title} ${t.body} ${t.headlineLabel}`).not.toMatch(/\d/);
+    }
+  });
+
+  it("uses exactly the placeholders each chapter defines, the same in ES and EN", () => {
+    for (const c of CHAPTERS) {
+      const es = placeholders(chapterTexts.es[c.id]?.body ?? "").sort();
+      const en = placeholders(chapterTexts.en[c.id]?.body ?? "").sort();
+      expect(es).toEqual(Object.keys(c.values).sort());
+      expect(en).toEqual(es);
+    }
+  });
+
+  it("labels the headline only when the chapter has one", () => {
+    for (const c of CHAPTERS) {
+      for (const texts of Object.values(chapterTexts)) {
+        expect((texts[c.id]?.headlineLabel ?? "") !== "").toBe(c.headline !== null);
+      }
+    }
+  });
+
+  it("fills every placeholder with a finite value from the run or the registry", () => {
+    for (const c of CHAPTERS) {
+      for (const texts of Object.values(chapterTexts)) {
+        const parts = fillChapterText(texts[c.id]?.body ?? "", c.id, run, registry);
+        const out = parts.map((p) => ("text" in p ? p.text : formatResolved(p.value, "es"))).join("");
+        expect(out).not.toMatch(/[{}]/);
+        for (const p of parts) if ("value" in p) expect(Number.isFinite(p.value.value)).toBe(true);
+      }
+    }
+  });
+});
+
+describe("chapter times and headlines", () => {
+  it("tells chapters 1–5 in time order at the manifest's local times", () => {
+    const steps = CHAPTERS.filter((c) => c.manifestKey !== null).map((c) => chapterStep(run, c.id));
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
+    for (const c of CHAPTERS) {
+      if (c.manifestKey === null) continue;
+      expect(run.localTime[chapterStep(run, c.id)]).toBe(run.manifest.chapters[c.manifestKey]);
+    }
+  });
+
+  it("opens the intro at the first quarter with the sun up", () => {
+    const s = sunriseStep(run);
+    expect(valueAt(run, "solar_elevation_deg", s)).toBeGreaterThan(0);
+    expect(valueAt(run, "solar_elevation_deg", s - 1)).toBeLessThanOrEqual(0);
+  });
+
+  it("maps a time step to the last chapter that has started", () => {
+    expect(chapterAtStep(run, 0)).toBe(DEFAULT_CHAPTER);
+    for (const c of CHAPTERS) {
+      if (c.manifestKey === null) continue;
+      expect(chapterAtStep(run, chapterStep(run, c.id))).toBe(c.id);
+    }
+    expect(chapterAtStep(run, run.steps - 1)).toBe(CHAPTERS.at(-1)?.id);
+  });
+
+  it("takes the midday headline from the run: the battery charges (p_bess_mw < 0)", () => {
+    const h = chapterHeadline(3, run, registry);
+    expect(h?.value).toBeCloseTo(-valueAt(run, "p_bess_mw", chapterStep(run, 3)), 9);
+    expect(h?.value ?? 0).toBeGreaterThan(0);
+  });
+
+  it("takes the balance headline from the manifest KPIs", () => {
+    expect(chapterHeadline(5, run, registry)?.value).toBe(run.manifest.kpis.bess_discharged_mwh);
+    expect(chapterHeadline(0, run, registry)).toBeNull();
+  });
+
+  it("never prints a negative zero", () => {
+    const tiny = { value: -0.39, unit: "€/MWh", digits: 0, illustrative: false } as const;
+    expect(formatResolved(tiny, "es")).toBe(formatResolved({ ...tiny, value: 0 }, "es"));
+  });
+});
+
+describe("URL state", () => {
+  it("reads cap, t and eq", () => {
+    expect(parseStoryQuery("?cap=3&t=13:15&eq=BESS-B07")).toEqual({ cap: 3, t: "13:15", eq: "BESS-B07" });
+  });
+
+  it("ignores malformed or out-of-range fields instead of failing", () => {
+    expect(parseStoryQuery("?cap=9&t=25:00&eq=<script>")).toEqual({ cap: null, t: null, eq: null });
+    expect(parseStoryQuery("?cap=-1&t=7:5")).toEqual({ cap: null, t: null, eq: null });
+    expect(parseStoryQuery("")).toEqual({ cap: null, t: null, eq: null });
+  });
+
+  it("round-trips through serialize", () => {
+    const s = { cap: 4, t: "22:00", eq: "PV-B12" };
+    expect(serializeStoryQuery(s)).toBe("cap=4&t=22:00&eq=PV-B12");
+    expect(parseStoryQuery(`?${serializeStoryQuery(s)}`)).toEqual(s);
+    expect(serializeStoryQuery({ cap: null, t: null, eq: null })).toBe("");
+  });
+
+  it("maps local time to steps and back, snapping to the nearest quarter", () => {
+    const s = stepFromQueryTime(run, "13:15");
+    expect(queryTimeFromStep(run, s)).toBe("13:15");
+    expect(queryTimeFromStep(run, stepFromQueryTime(run, "13:22"))).toBe("13:15");
+    expect(queryTimeFromStep(run, stepFromQueryTime(run, "23:59"))).toBe(run.localTime.at(-1));
+  });
+});
+
+describe("playback", () => {
+  it("plays a whole day in 24 h / 600 = 2.4 min", () => {
+    const dayMs = (24 * 3600 * 1000) / PLAYBACK_SPEED;
+    expect(dayMs).toBe(144_000);
+    expect(stepsPerMs(run.manifest.timestep_min) * dayMs).toBeCloseTo(run.steps, 9);
+  });
+
+  it("advances and stops at the last step", () => {
+    const quarterMs = 1 / stepsPerMs(run.manifest.timestep_min);
+    expect(advancePlayhead(10, quarterMs, run.manifest.timestep_min, run.steps)).toEqual({ position: 11, ended: false });
+    expect(advancePlayhead(run.steps - 1.2, quarterMs, run.manifest.timestep_min, run.steps)).toEqual({
+      position: run.steps - 1,
+      ended: true,
+    });
+    expect(advancePlayhead(5, -100, run.manifest.timestep_min, run.steps).position).toBe(5);
+  });
+
+  it("moves to a chapter within 1.5 s, without overshoot", () => {
+    expect(CHAPTER_TRANSITION_MS).toBeLessThanOrEqual(1500);
+    expect(transitionStep(16, 56, 0)).toBe(16);
+    expect(transitionStep(16, 56, CHAPTER_TRANSITION_MS)).toBe(56);
+    let prev = 16;
+    for (let ms = 0; ms <= CHAPTER_TRANSITION_MS; ms += 50) {
+      const s = transitionStep(16, 56, ms);
+      expect(s).toBeGreaterThanOrEqual(prev);
+      expect(s).toBeLessThanOrEqual(56);
+      prev = s;
+    }
+    expect(easeOut(2)).toBe(1);
+  });
+});

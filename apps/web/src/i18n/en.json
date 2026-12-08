@@ -3,5 +3,22 @@
   "fictionalPlant": "fictional plant",
   "sceneLabel": "3D scene of the plant",
   "documentTitle": "Vega del Guadiana · fictional plant",
-  "runLoadError": "The data for the day could not be loaded."
+  "runLoadError": "The data for the day could not be loaded.",
+  "play": "Play",
+  "pause": "Pause",
+  "speedFactor": "time ×{speed}",
+  "previousChapter": "Previous chapter",
+  "nextChapter": "Next chapter",
+  "timeline": "Time of day",
+  "chapterMarks": "Chapters",
+  "valuesLabel": "Values at this moment",
+  "valuePv": "PV",
+  "valueBess": "BESS",
+  "valuePoi": "POI",
+  "valuePrice": "Price",
+  "valueTime": "Local time",
+  "illustrative": "illustrative value, no verified source",
+  "otherLanguageShort": "ES",
+  "otherLanguageName": "Español",
+  "introEnter": "Enter the plant"
 }
