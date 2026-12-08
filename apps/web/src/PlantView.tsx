@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
@@ -45,7 +45,14 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     void loadScene();
   }, [loadRun, loadScene]);
 
-  useStoryUrl(intro ? null : run);
+  const urlReady = useStoryUrl(intro ? null : run);
+  const [frameReady, setFrameReady] = useState(false);
+  const handleFrameReady = useCallback(() => {
+    setFrameReady(true);
+  }, []);
+  useEffect(() => {
+    setFrameReady(false);
+  }, [intro]);
 
   // A shared link may name equipment that does not exist (any more): open the plant without it.
   const selected = selectedId !== null ? (catalogue?.byId.get(selectedId) ?? null) : null;
@@ -79,8 +86,15 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   return (
     <>
       <TopBar />
-      <div className="scene" role="img" aria-label={t.sceneLabel} data-run-status={runStatus} data-scene-status={sceneStatus}>
-        {ready && (
+      <div
+        className="scene"
+        role="img"
+        aria-label={t.sceneLabel}
+        data-run-status={runStatus}
+        data-scene-status={sceneStatus}
+        data-frame-ready={frameReady ? "true" : "false"}
+      >
+        {ready && (intro || urlReady) && (
           <Suspense fallback={null}>
             <PlantScene
               layout={layout}
@@ -97,12 +111,14 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               onPick={(id) => {
                 if (!intro) setEquipment(id);
               }}
+              readyKey={intro ? "intro" : "plant"}
+              onFrameReady={handleFrameReady}
             />
           </Suspense>
         )}
       </div>
       {ready && intro && <IntroOverlay run={run} registry={registry} />}
-      {ready && !intro && (
+      {ready && !intro && urlReady && (
         <>
           <StoryPanel chapter={chapter} run={run} registry={registry} dimmed={selected !== null} />
           {selected && (

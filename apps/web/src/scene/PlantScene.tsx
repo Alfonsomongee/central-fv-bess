@@ -5,7 +5,7 @@
 import { Line, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { color, sceneMaterial } from "@vega/ui-tokens";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Euler, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferGeometry, type InstancedMesh, type Material } from "three";
 import { trackerCentres, type FieldLayout, type Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
@@ -287,9 +287,22 @@ function isOrbit(c: unknown): c is OrbitLike {
  * A new `entry` starts a flight; `fly: false` cuts (first view, prefers-reduced-motion). Any
  * user drag cancels the flight.
  */
-function CameraRig({ pose, entry, fly, cancel }: { pose: CameraPose; entry: number; fly: boolean; cancel: { current: () => void } }) {
+function CameraRig({
+  pose,
+  entry,
+  fly,
+  autoRotate,
+  cancel,
+}: {
+  pose: CameraPose;
+  entry: number;
+  fly: boolean;
+  autoRotate: boolean;
+  cancel: { current: () => void };
+}) {
   const camera = useThree((st) => st.camera);
   const controls = useThree((st) => st.controls);
+  const invalidate = useThree((st) => st.invalidate);
   const flight = useRef<{ p0: Vector3; t0: Vector3; p1: Vector3; t1: Vector3; start: number } | null>(null);
   cancel.current = () => {
     flight.current = null;
@@ -303,12 +316,18 @@ function CameraRig({ pose, entry, fly, cancel }: { pose: CameraPose; entry: numb
       camera.position.copy(p1);
       controls.target.copy(t1);
       controls.update();
+      invalidate();
       return;
     }
     flight.current = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, start: performance.now() };
+    invalidate();
     // pose is derived from the entry; only a new entry starts a flight.
-  }, [entry, controls]);
+  }, [entry, controls, invalidate]);
+  useEffect(() => {
+    if (autoRotate) invalidate();
+  }, [autoRotate, invalidate]);
   useFrame(() => {
+    if (autoRotate) invalidate();
     const f = flight.current;
     if (!f || !isOrbit(controls)) return;
     const k = easeOut((performance.now() - f.start) / CHAPTER_TRANSITION_MS);
@@ -316,6 +335,35 @@ function CameraRig({ pose, entry, fly, cancel }: { pose: CameraPose; entry: numb
     controls.target.lerpVectors(f.t0, f.t1, k);
     controls.update();
     if (k >= 1) flight.current = null;
+    else invalidate();
+  });
+  return null;
+}
+
+/**
+ * Fires once the glTF assets inside Suspense have mounted and two WebGL frames have been
+ * rendered, so instanced matrices, step-driven sun/trackers and CameraRig are on screen.
+ */
+const READY_FRAMES = 2;
+
+function FrameReadySignal({ readyKey, onReady }: { readyKey: string; onReady: () => void }) {
+  const invalidate = useThree((st) => st.invalidate);
+  const frames = useRef(0);
+  const fired = useRef(false);
+  useEffect(() => {
+    frames.current = 0;
+    fired.current = false;
+    invalidate();
+  }, [readyKey, invalidate]);
+  useFrame(() => {
+    if (fired.current) return;
+    frames.current += 1;
+    if (frames.current < READY_FRAMES) {
+      invalidate();
+    } else {
+      fired.current = true;
+      onReady();
+    }
   });
   return null;
 }
@@ -337,6 +385,8 @@ export function PlantScene({
   camera,
   selection,
   onPick,
+  readyKey,
+  onFrameReady,
 }: {
   layout: FieldLayout;
   registry: Registry;
@@ -347,6 +397,10 @@ export function PlantScene({
   selection: readonly Rect[];
   /** Click on a block (its equipment id) or on empty ground (null). */
   onPick: Pick;
+  /** Changes when switching between intro and plant so frame readiness is re-signalled. */
+  readyKey: string;
+  /** Called after the glTF assets have loaded and the first frames have rendered. */
+  onFrameReady?: () => void;
 }) {
   const [cx0, cz0] = toScene((layout.fence[0] + layout.fence[2]) / 2, (layout.fence[1] + layout.fence[3]) / 2);
   const target = useMemo(() => new Vector3(cx0, 0, cz0), [cx0, cz0]);
@@ -355,12 +409,15 @@ export function PlantScene({
   // Initial framing only: later poses are flown by CameraRig, not re-applied as props.
   const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
   return (
-    <Canvas camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }} dpr={[1, 2]}>
+    <Canvas frameloop="demand" camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }} dpr={[1, 2]}>
       <color attach="background" args={[color.sceneBg]} />
       <Sun run={run} step={step} target={target} />
       <Site layout={layout} onPick={onPick} />
-      <Field layout={layout} registry={registry} trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)} onPick={onPick} />
-      <BessYard layout={layout} onPick={onPick} />
+      <Suspense fallback={null}>
+        <Field layout={layout} registry={registry} trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)} onPick={onPick} />
+        <BessYard layout={layout} onPick={onPick} />
+        {onFrameReady && <FrameReadySignal readyKey={readyKey} onReady={onFrameReady} />}
+      </Suspense>
       <Highlight rects={selection} lift={registryNumber(registry, "pv.tracker_axis_height_m") * 2} />
       <OrbitControls
         makeDefault
@@ -374,7 +431,7 @@ export function PlantScene({
           cancelFlight.current();
         }}
       />
-      <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} cancel={cancelFlight} />
+      <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} autoRotate={camera.autoRotate} cancel={cancelFlight} />
     </Canvas>
   );
 }

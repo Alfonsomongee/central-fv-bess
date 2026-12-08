@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RunData } from "../data/run";
 import { useRunStore } from "../data/store";
 import { chapterAtStep, DEFAULT_CHAPTER } from "./story";
@@ -11,9 +11,11 @@ const URL_WRITE_DELAY_MS = 250;
 /**
  * Two-way link between the URL and the story (PRODUCT §3.7): reads `?cap=&t=&eq=` once the run
  * is loaded, then keeps the address bar in step without adding history entries.
+ * Returns `true` once the initial URL parameters have been applied to the store.
  */
-export function useStoryUrl(run: RunData | null): void {
+export function useStoryUrl(run: RunData | null): boolean {
   const applied = useRef(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!run || applied.current) return;
@@ -25,6 +27,7 @@ export function useStoryUrl(run: RunData | null): void {
     story.goToChapter(run, q.cap ?? (timeStep >= 0 ? chapterAtStep(run, timeStep) : DEFAULT_CHAPTER), false);
     // A shared time wins over the chapter's own time; the chapter keeps its text and camera.
     if (timeStep >= 0) useRunStore.getState().setStep(timeStep);
+    setReady(true);
   }, [run]);
 
   useEffect(() => {
@@ -53,4 +56,6 @@ export function useStoryUrl(run: RunData | null): void {
       if (timer !== null) clearTimeout(timer);
     };
   }, [run]);
+
+  return ready;
 }

@@ -7,6 +7,8 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/dist/**",
       "**/coverage/**",
+      "**/playwright-report/**",
+      "**/test-results/**",
       "data/legacy/**",
       "engine/**",
       "packages/schema/generated/**",
