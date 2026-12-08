@@ -12,7 +12,13 @@ export function TopBar() {
     <header className="topbar">
       <span className="topbar__name">{t.plantName}</span>
       <span className="topbar__disclaimer">&nbsp;·&nbsp;{t.fictionalPlant}</span>
-      <Link className="topbar__lang" href={href} aria-label={t.otherLanguageName} hrefLang={locale === "es" ? "en" : "es"}>
+      <Link
+        className="topbar__lang"
+        data-control="language"
+        href={href}
+        aria-label={t.otherLanguageName}
+        hrefLang={locale === "es" ? "en" : "es"}
+      >
         {t.otherLanguageShort}
       </Link>
     </header>

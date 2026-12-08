@@ -1,0 +1,167 @@
+import { expect, test, type Page } from "@playwright/test";
+import path from "node:path";
+
+const MASK_CANVAS_CSS = path.join(import.meta.dirname, "mask-canvas.css");
+const IS_LINUX = process.platform === "linux";
+
+// Reference snapshots are generated on CI Linux: HUD (canvas hidden) is exact on Linux;
+// the full 3D scene keeps a small WebGL rasterization tolerance.
+const HUD_OPTIONS = {
+  stylePath: MASK_CANVAS_CSS,
+  ...(IS_LINUX ? { maxDiffPixels: 0 } : { maxDiffPixelRatio: 0.03 }),
+} as const;
+
+const SCENE_OPTIONS = {
+  maxDiffPixelRatio: IS_LINUX ? 0.02 : 0.05,
+  threshold: 0.2,
+} as const;
+
+// Deterministic captures: no intro auto-rotation, no camera flights, no CSS transitions.
+test.use({ reducedMotion: "reduce" });
+
+interface ErrorLog {
+  consoleErrors: string[];
+  pageErrors: string[];
+  failedResponses: string[];
+}
+
+function trackErrors(page: Page): ErrorLog {
+  const log: ErrorLog = { consoleErrors: [], pageErrors: [], failedResponses: [] };
+  page.on("console", (msg) => {
+    if (msg.type() === "error") log.consoleErrors.push(msg.text());
+  });
+  page.on("pageerror", (err) => {
+    log.pageErrors.push(err.message);
+  });
+  page.on("response", (res) => {
+    if (res.status() >= 400) log.failedResponses.push(`${String(res.status())} ${res.url()}`);
+  });
+  return log;
+}
+
+function assertZeroErrors(log: ErrorLog): void {
+  expect(log.consoleErrors, "console.error messages").toEqual([]);
+  expect(log.pageErrors, "uncaught page errors").toEqual([]);
+  expect(log.failedResponses, "HTTP >= 400 responses").toEqual([]);
+}
+
+async function openAndWaitReady(page: Page, url: string, waitForSelector: string): Promise<ErrorLog> {
+  const errors = trackErrors(page);
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  const scene = page.locator('.scene[data-run-status="ready"][data-scene-status="ready"][data-frame-ready="true"]');
+  await expect(scene).toBeVisible();
+  await expect(page.locator(waitForSelector)).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  });
+  const canvasBox = await page.locator(".scene canvas").boundingBox();
+  expect(canvasBox?.width ?? 0).toBeGreaterThan(0);
+  expect(canvasBox?.height ?? 0).toBeGreaterThan(0);
+  return errors;
+}
+
+test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () => {
+  test("has <= 5 persistent control groups, <= 5 values, disclaimer, and zero errors", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+
+    // Fictional-plant disclaimer is always visible (CLAUDE.md rule 5, PRODUCT §5).
+    await expect(page.locator(".topbar__disclaimer")).toBeVisible();
+    await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
+
+    // Persistent logical control groups (PRODUCT §3.2): <= 5 groups marked with data-control.
+    const controls = page.locator("[data-control]:visible");
+    const controlNames = await controls.evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
+    expect(controlNames.length).toBeGreaterThanOrEqual(1);
+    expect(controlNames.length).toBeLessThanOrEqual(5);
+    expect(controlNames).toEqual(["language", "chapters", "timeline"]);
+
+    // Every visible persistent interactive element on /planta belongs to a counted data-control group.
+    const uncounted = await page.evaluate(() => {
+      const interactive = [...document.querySelectorAll("button, a[href], input, select, textarea")];
+      return interactive
+        .filter((el) => {
+          if (el.closest(".sheet")) return false;
+          const style = window.getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return style.visibility !== "hidden" && style.display !== "none" && rect.width > 0 && rect.height > 0;
+        })
+        .filter((el) => !el.closest("[data-control]"))
+        .map((el) => `${el.tagName}.${el.className}`);
+    });
+    expect(uncounted, "persistent interactive elements outside [data-control]").toEqual([]);
+
+    // Persistent values (PRODUCT §3.6): <= 5 values.
+    const valuesCount = await page.locator(".values__item:visible").count();
+    expect(valuesCount).toBeGreaterThanOrEqual(1);
+    expect(valuesCount).toBeLessThanOrEqual(5);
+
+    // Chapter navigation works cleanly without errors.
+    await page.locator('[data-control="chapters"] button').nth(1).click();
+    await expect(page.locator(".story__title")).toContainText("4 ·");
+
+    assertZeroErrors(errors);
+  });
+
+  test("opens equipment sheet via ?eq=PV-B03, dims story, and closes on Escape", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=3&eq=PV-B03", ".sheet");
+
+    await expect(page.locator(".sheet__ids")).toContainText("PV-B03");
+    await expect(page.locator(".story")).toHaveClass(/story--dimmed/);
+    // Fact budget of PRODUCT §5: 3–5 facts.
+    const factsCount = await page.locator(".sheet__fact").count();
+    expect(factsCount).toBeGreaterThanOrEqual(3);
+    expect(factsCount).toBeLessThanOrEqual(5);
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".sheet")).toBeHidden();
+    await expect(page.locator(".story")).not.toHaveClass(/story--dimmed/);
+
+    assertZeroErrors(errors);
+  });
+
+  test("serves English route /en/planta with matching budgets and zero errors", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/en/planta?cap=3", ".story__headline");
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".topbar__disclaimer")).toContainText("fictional");
+    expect(await page.locator("[data-control]:visible").count()).toBeLessThanOrEqual(5);
+    expect(await page.locator(".values__item:visible").count()).toBeLessThanOrEqual(5);
+
+    assertZeroErrors(errors);
+  });
+});
+
+const VIEWS = [
+  { name: "intro", url: "/", waitFor: ".intro__enter" },
+  { name: "cap-1", url: "/planta?cap=1", waitFor: ".story__headline" },
+  { name: "cap-2", url: "/planta?cap=2", waitFor: ".story__headline" },
+  { name: "cap-3", url: "/planta?cap=3", waitFor: ".story__headline" },
+  { name: "cap-4", url: "/planta?cap=4", waitFor: ".story__headline" },
+  { name: "cap-5", url: "/planta?cap=5", waitFor: ".story__headline" },
+  { name: "cap-3-eq-pv-b03", url: "/planta?cap=3&eq=PV-B03", waitFor: ".sheet" },
+] as const;
+
+test.describe("visual reference captures", () => {
+  for (const view of VIEWS) {
+    test(`${view.name} (${view.url})`, async ({ page }) => {
+      const errors = await openAndWaitReady(page, view.url, view.waitFor);
+
+      // 1. HUD and texts with the 3D canvas hidden via stylePath (exact match on Linux CI).
+      // Playwright's top-layer `mask` on a full-viewport canvas would cover the HUD itself;
+      // hiding `.scene canvas` masks only the WebGL layer underneath the DOM.
+      await expect.soft(page).toHaveScreenshot(`${view.name}-hud.png`, HUD_OPTIONS);
+
+      // 2. Full scene (WebGL + HUD) with rasterization tolerance.
+      await expect.soft(page).toHaveScreenshot(`${view.name}-scene.png`, SCENE_OPTIONS);
+
+      assertZeroErrors(errors);
+    });
+  }
+});

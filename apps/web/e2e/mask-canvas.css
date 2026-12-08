@@ -1,0 +1,4 @@
+/* Hides only the WebGL canvas layer behind the DOM so HUD and texts compare pixel-exact. */
+.scene canvas {
+  visibility: hidden !important;
+}
