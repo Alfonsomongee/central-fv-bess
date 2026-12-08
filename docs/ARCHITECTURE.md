@@ -92,8 +92,10 @@ Imprime el `registry_hash` que cada run guarda.
 
 ### 4.2 Activos y topología (git)
 - `data/assets/equipment.yaml`: `id` (legacy), `rds` (IEC 81346), `category`, `parent`,
-  `name_es/en`, `role_es/en`, `voltage_level`, `spec_refs` (claves del registro), `model3d`
-  (nodo glTF), `camera_preset`.
+  `name_es/en`, `role_es/en`, `voltage_level`, `spec_refs` (claves del registro), `topology_refs`
+  (elementos de `plant.yaml` que lo modelan), `model3d` (nodo glTF), `camera_preset`. Esquema en
+  `packages/schema/equipment.schema.json`; `vega assets check` comprueba referencias, padres y que
+  los textos de función no lleven cifras (la ficha las toma de `spec_refs`).
 - `data/topology/plant.yaml`: nodos (barras) y ramas (cables, trafos, interruptores) con parámetros
   eléctricos referenciados al registro. **De aquí salen el unifilar SVG y la red pandapower.**
   Un solo origen: si el unifilar y el cálculo discrepan, el bug está en el generador.
