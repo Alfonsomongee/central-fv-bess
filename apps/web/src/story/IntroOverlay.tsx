@@ -13,7 +13,7 @@ export const INTRO_MS = 20_000;
 /** Quarters after sunrise for the animated intro start (just after horizon, trackers tilting). */
 const INTRO_ANIMATED_OFFSET_STEPS = 1;
 /** Quarters after sunrise for the static reduced-motion intro (DESIGN §9: sunrise backlighting/backtracking). */
-const INTRO_STATIC_OFFSET_STEPS = 3;
+const INTRO_STATIC_OFFSET_STEPS = 5;
 
 /** `/`: the plant at sunrise, chapter 0 text and one way in (PRODUCT §4, §6 chapter 0). */
 export function IntroOverlay({ run, registry }: { run: RunData; registry: Registry }) {

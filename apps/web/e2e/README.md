@@ -36,7 +36,7 @@ diferencias de rasterización tipográfica (DirectWrite vs FreeType) y de WebGL 
 ### Regeneración local (solo diagnóstico en tu máquina)
 ```bash
 pnpm build
-pnpm --filter @vega/web exec playwright test e2e/visual.spec.ts --update-snapshots
+pnpm --filter @vega/web exec playwright test e2e/visual.spec.ts --update-snapshots=all
 ```
 En Windows las fuentes y la GPU difieren ligeramente de Linux: no subas capturas generadas en
 Windows como referencia definitiva de CI.
