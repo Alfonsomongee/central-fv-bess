@@ -19,7 +19,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `pnpm check:budget`: presupuesto de descarga en `apps/web/budget.json` (JS + CSS gzip ≤ 450 kB,
   fuentes ≤ 120 kB). Hoy: 313,4 kB y 83,7 kB.
 - `.claude/launch.json` para arrancar la web desde el panel de vista previa.
-- `data/assets/equipment.yaml` (W2-3, propuesta): 52 equipos seleccionables (red, subestación,
+- ADR 0009: colores por nivel de tensión en `ui-tokens` (`voltageLevel`), con test de
+  contraste ≥ 3:1 sobre la escena y de separación OKLab ≥ 0,10 con protanopía, deuteranopía y
+  tritanopía simuladas. Muestras en `docs/adr/assets/0009-muestras-tension.svg`.
+- `data/assets/equipment.yaml` (W2-3): 52 equipos seleccionables (red, subestación,
   control, 4 circuitos y 20 bloques FV, 4 circuitos y 16 bloques BESS) con su esquema
   `packages/schema/equipment.schema.json`, tipos TS y pydantic generados y `vega assets check` en CI.
 - Capa de datos de la web (W2-2): `apps/web/src/data/`.
