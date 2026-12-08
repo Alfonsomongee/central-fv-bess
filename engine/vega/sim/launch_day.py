@@ -235,13 +235,50 @@ def run_launch_day(
             "weather": {
                 "file": w_path.relative_to(REPO_ROOT).as_posix(),
                 "provider": "Open-Meteo Historical Weather API (ERA5 / Copernicus C3S)",
-                "license": "CC BY 4.0 (non-commercial)",
+                "license": (
+                    "Data CC BY 4.0 with attribution; free API tier for non-commercial use "
+                    "(docs/LICENSING.md)"
+                ),
             },
             "market": {
                 "file": m_path.relative_to(REPO_ROOT).as_posix(),
                 "provider": "OMIE (OMI-Polo Español, S.A.), marginalpdbc Spain 15-min",
                 "license": "Public data, free use with attribution (omie.es/es/aviso-legal)",
             },
+        },
+        "assumptions": {
+            "dispatch": (
+                "Perfect foresight: the day-ahead MILP knows the full day of OMIE prices and PV "
+                "production in advance. Revenues are an upper bound for this day, not an "
+                "expected operating result."
+            ),
+            "bess_cycle_cost_eur_per_mwh": arb_cfg.cycle_cost_eur_per_mwh,
+            "degradation": "Not modelled in this run (capacity at beginning of life).",
+            "day_selection": (
+                "Day chosen by docs/DAY_SELECTION.md as the largest evening-midday spread among "
+                "clear days with all 16 midday quarters <= 0 EUR/MWh between 2026-03-21 and "
+                "2026-06-21: an extreme, favourable day, not a typical one."
+            ),
+            "grid_model": (
+                "Quasi-static AC power flow (pandapower) on an illustrative external grid "
+                "equivalent; RMS dynamics and EMT phenomena are not represented."
+            ),
+            "markets": "OMIE day-ahead only; no intraday, balancing or capacity revenues.",
+        },
+        "counterfactual_pv_only": {
+            "label": "Counterfactual scenario (not simulated plant operation)",
+            "definition": (
+                "Same plant and grid model with the BESS offline (no auxiliaries). PV exports "
+                "all available AC power in quarters with price > 0 EUR/MWh and is fully "
+                "curtailed when price <= 0 EUR/MWh (including quarters at exactly 0)."
+            ),
+            "kpi_keys": [
+                "pv_only_revenue_eur",
+                "pv_only_curtailed_mwh",
+                "bess_added_revenue_eur",
+                "bess_added_revenue_pct",
+                "curtailment_avoided_by_bess_mwh",
+            ],
         },
         "layout": asdict(pv_res.layout),
         "validation_checks": {

@@ -81,7 +81,7 @@ def fetch_omie_day(
     cache_dir: Path,
     session: requests.Session | None = None,
     refresh: bool = False,
-    timeout_s: float = 20.0,
+    timeout_s: float = 20.0,  # literal-ok: HTTP timeout
 ) -> pd.DataFrame:
     """Fetch (or read from local gitignored cache) one day of OMIE 15-min Spain prices."""
     ymd = day.strftime("%Y%m%d")

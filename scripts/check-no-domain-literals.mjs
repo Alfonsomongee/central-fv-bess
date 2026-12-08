@@ -25,8 +25,14 @@ async function* walk(dir) {
 }
 
 let hits = 0;
+let scanned = 0;
 for (const root of roots) {
+  try { await stat(root); } catch {
+    console.log(`AVISO: ${root} no existe; no se ha revisado nada ahí.`);
+    continue;
+  }
   for await (const file of walk(root)) {
+    scanned++;
     const lines = (await readFile(file, "utf8")).split("\n");
     lines.forEach((line, i) => {
       if (ALLOW.test(line) || /^\s*(\/\/|\*)/.test(line)) return;
@@ -39,4 +45,4 @@ for (const root of roots) {
   }
 }
 if (hits) { console.error(`\n${hits} literal(es) de dominio encontrados.`); process.exit(1); }
-console.log("OK: sin literales de dominio.");
+console.log(`OK: sin literales de dominio (${scanned} ficheros revisados; el motor Python lo cubre engine/tests/test_no_domain_literals.py).`);

@@ -29,19 +29,23 @@ def test_published_launch_day_artifacts_are_fresh_and_valid() -> None:
     saved_df = pd.read_parquet(parquet_path)
     saved_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    # Reproducibility across platforms (VALIDATION §1: <= 1e-9 relative / 1e-6 absolute).
+    # Reproducibility across platforms (VALIDATION §1: <= 1e-9 relative). "Relative" is taken
+    # per column against the column's largest magnitude, so values that are ~0 by construction
+    # (e.g. p_bess_mw at rest) are judged at the scale of the signal, not divided by ~0.
+    rel_tol = 1e-9
     assert list(saved_df.columns) == list(fresh.timeseries.columns)
     assert len(saved_df) == 96
     for col in saved_df.columns:
         if pd.api.types.is_numeric_dtype(saved_df[col]) and not pd.api.types.is_bool_dtype(
             saved_df[col]
         ):
-            np.testing.assert_allclose(
-                saved_df[col].to_numpy(dtype=float),
-                fresh.timeseries[col].to_numpy(dtype=float),
-                rtol=1e-7,
-                atol=1e-7,
-                err_msg=f"Column {col} drifted from fresh run; regenerate with vega run launch-day",
+            saved = saved_df[col].to_numpy(dtype=float)
+            new = fresh.timeseries[col].to_numpy(dtype=float)
+            scale = max(float(np.max(np.abs(new))), float(np.finfo(float).tiny))
+            rel_err = float(np.max(np.abs(saved - new))) / scale
+            assert rel_err <= rel_tol, (
+                f"Column {col} drifted {rel_err:.3e} (> {rel_tol:g} relative) from a fresh run; "
+                "regenerate with `vega run launch-day`"
             )
         else:
             assert list(saved_df[col]) == list(fresh.timeseries[col]), col
@@ -50,6 +54,10 @@ def test_published_launch_day_artifacts_are_fresh_and_valid() -> None:
     assert saved_manifest["registry_hash"] == reg.registry_hash
     assert saved_manifest["topology_hash"] == topo.topology_hash
     assert saved_manifest["illustrative_parameters"] == [
+        "bess.thermal_ambient_coupling_ratio",
+        "bess.thermal_load_exponent_ratio",
+        "bess.thermal_rise_full_load_c",
+        "bess.thermal_time_constant_h",
         "grid.scr_normal_ratio",
         "grid.scr_weak_ratio",
         "grid.x_over_r_ratio",

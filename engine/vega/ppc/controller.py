@@ -166,7 +166,7 @@ class HybridPPC:
                 break
             poi_limit_active = True
             overshoot = pf.p_poi_mw - p_poi_ceiling
-            trim = overshoot * 1.02 + 1e-6
+            trim = overshoot * 1.02 + 1e-6  # literal-ok: solver trim margin
             if p_pv_cmd > 0.0:
                 p_pv_cmd = max(0.0, p_pv_cmd - trim)
             else:

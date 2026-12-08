@@ -4,6 +4,20 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Corregido (revisión independiente del cierre de la semana 1)
+- Los 4 coeficientes del modelo térmico RC del BESS salen del código y pasan al registro como
+  `illustrative` (`bess.thermal_*`); el run publicado no cambia (Parquet idéntico byte a byte).
+- §1: la reproducibilidad del run publicado se comprueba con ≤ 1e-9 relativo (antes 1e-7).
+- §2.5: nuevo recálculo realmente independiente del ingreso publicado (Parquet + CSV de OMIE, sin
+  código de `vega`); el antiguo pasa a llamarse comprobación de coherencia interna del MILP.
+- Literales de dominio: test AST en `engine/vega` (`tests/test_no_domain_literals.py`);
+  `check:literals` avisa cuando el directorio de la web no existe en vez de dar un OK vacío.
+- Manifiesto del run: bloque `assumptions` (previsión perfecta, coste de ciclado 0, sin
+  degradación, día extremo, solo mercado diario) y bloque `counterfactual_pv_only` etiquetado;
+  licencia de Open-Meteo bien resumida; `engine_version` 0.1.0.
+- MODEL_CARD: separa lo implementado de lo previsto (dinámica RMS, degradación, anual) y añade los
+  sesgos del arbitraje.
+
 ### Añadido
 - Bases del proyecto: CLAUDE.md, arquitectura, diseño, validación, hoja de ruta, auditoría de la v0,
   ADR 0001 (planta de referencia), configuración de Claude Code (reglas por ruta, hooks, subagentes,

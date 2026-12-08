@@ -125,8 +125,8 @@ def optimize_arbitrage(
     # yield a unique, platform-independent optimal schedule preferring deepest negative
     # prices and contiguous earlier intervals. Reported objective uses exact unperturbed prices.
     time_ramp = np.arange(n, dtype=float) / max(1, n)
-    neg_price_pref = 1e-3 * np.clip(prices, -1.0, 0.0)
-    c[0:n] = (-prices + 1e-4) * dt
+    neg_price_pref = 1e-3 * np.clip(prices, -1.0, 0.0)  # literal-ok: tie-break weight
+    c[0:n] = (-prices + 1e-4) * dt  # literal-ok: tie-break weight
     c[n : 2 * n] = (prices + neg_price_pref + 1e-5 * time_ramp) * dt
     c[2 * n : 3 * n] = (-prices + cfg.cycle_cost_eur_per_mwh + 1e-5 * time_ramp) * dt
 

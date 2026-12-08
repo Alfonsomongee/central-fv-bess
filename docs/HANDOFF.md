@@ -99,6 +99,21 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-08 — Claude Code — Revisión independiente de la semana 1, bloque A (honestidad y trazabilidad)
+- Rama / PR / commit: `fix/week1-review-honesty`.
+- Hecho: pasado `independent-reviewer` sobre PRs #7–#13 (1 bloqueante, 7 importantes, 10 menores).
+  Corregidos B1 (térmica BESS al registro, 4 `illustrative`), I1 (§1 ≤ 1e-9 relativo), I2 (recálculo
+  independiente real del ingreso publicado), I3/I4 (hipótesis y contrafactual etiquetados en el
+  manifiesto y MODEL_CARD), I7 (capacidades previstas ≠ implementadas), M4 (test AST de literales
+  en el motor), M9 (licencia Open-Meteo) y M10 (`engine_version` 0.1.0). Parquet sin cambios.
+- No hecho o a medias: bloque B (equivalente de Thévenin tras el POI, control Q/V del PPC,
+  benchmark anual PVGIS) va en PR aparte por ser cambio de modelo físico. M1, M2, M3 y M8 quedan
+  en OPEN_QUESTIONS.
+- Decisiones tomadas: «relativo» de §1 se mide por columna contra su magnitud máxima.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: ADR de tolerancias (M2/M3).
+- Salida de `pnpm check`: verde (118 passed Python, 4 TS, ruff, mypy, eslint, tsc, literales).
+
 ### 2026-12-07 — Antigravity — T11 y T12 (arbitraje MILP, validación §2.5 y run publicado `2026-05-26`; cierre semana 1)
 - Rama / PR / commit: `feat/milp-launch-run-t11-t12` / PR #13.
 - Hecho:
