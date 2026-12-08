@@ -1,6 +1,6 @@
 import { Euler, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { sunDirection, toScene, trackerRotationZ } from "./frame";
+import { sunDirection, toScene, trackerRotationZ, fromScene } from "./frame";
 
 /** Scene → (east, north, up), the inverse of toScene. */
 const eastOf = (v: Vector3) => -v.x;
@@ -50,5 +50,13 @@ describe("scene frame (+Z north, y up, right-handed)", () => {
     );
     // A tracker follows the sun's east-west motion, so the incidence angle is small.
     expect(normal.dot(sun)).toBeGreaterThan(0.9);
+  });
+});
+
+describe("fromScene", () => {
+  it("inverts toScene", () => {
+    for (const [e, n] of [[0, 0], [123.4, -56.7], [-3, 2000]] as const) {
+      expect(fromScene(...toScene(e, n))).toEqual([e, n]);
+    }
   });
 });

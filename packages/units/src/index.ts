@@ -15,6 +15,7 @@ export const UNITS = [
   "°C",
   "%",
   "€/MWh",
+  "W/m²",
 ] as const;
 
 export type Unit = (typeof UNITS)[number];

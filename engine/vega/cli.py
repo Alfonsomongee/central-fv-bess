@@ -12,6 +12,7 @@ from pathlib import Path
 
 from vega import __version__
 from vega.assets import DEFAULT_EQUIPMENT_PATH, load_equipment
+from vega.assets.export import DEFAULT_EQUIPMENT_JSON_PATH, equipment_to_json
 from vega.data import (
     DEFAULT_END_DATE,
     DEFAULT_START_DATE,
@@ -68,6 +69,26 @@ def _registry_export(args: argparse.Namespace) -> int:
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"OK: {len(doc['parameters'])} parameters -> {out}")
     print(f"registry_hash: {doc['registry_hash']}")
+    return 0
+
+
+def _assets_export(args: argparse.Namespace) -> int:
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    topo_res = load_topology(Path(args.topology), registry=reg)
+    if not reg.ok or topo_res.topology is None:
+        print("registry or topology is invalid; run vega registry check", file=sys.stderr)
+        return 1
+    res = load_equipment(reg, topo_res.topology, Path(args.file))
+    if res.issues or res.catalogue is None:
+        for issue in res.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    doc = equipment_to_json(res.catalogue, res.equipment_hash, reg.registry_hash)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"OK: {len(doc['equipment'])} equipment -> {out}")
+    print(f"equipment_hash: {doc['equipment_hash']}")
     return 0
 
 
@@ -225,6 +246,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     assets_check.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     assets_check.set_defaults(handler=_assets_check)
+    assets_export = assets_sub.add_parser(
+        "export", help="write apps/web/public/equipment/equipment.json for the equipment sheet"
+    )
+    assets_export.add_argument("--file", default=str(DEFAULT_EQUIPMENT_PATH), help="equipment YAML")
+    assets_export.add_argument(
+        "--out", default=str(DEFAULT_EQUIPMENT_JSON_PATH), help="output JSON"
+    )
+    assets_export.add_argument(
+        "--topology", default=str(DEFAULT_TOPOLOGY_PATH), help="topology YAML file"
+    )
+    assets_export.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    assets_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    assets_export.set_defaults(handler=_assets_export)
 
     layout = sub.add_parser("layout", help="field layout in scene coordinates (ADR 0010)")
     layout_sub = layout.add_subparsers(dest="layout_command", required=True)

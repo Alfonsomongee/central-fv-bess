@@ -37,6 +37,12 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   - estado en la URL `?cap=&t=&eq=`; intro en `/` y `/en`; enlace ES/EN que conserva la consulta;
   - `packages/units`: `formatNumber`; los valores que redondean a cero ya no salen como "−0";
   - web en 378,9 kB de 450 kB.
+- Ficha de equipo (W2-8):
+  - `vega assets export` publica el catálogo en `apps/web/public/equipment/equipment.json`;
+  - en la ficha: nombre, función, hasta 5 datos del registro con su fuente, y el valor ahora con
+    la evolución del día;
+  - se abre tocando un bloque en la escena o con `?eq=`, recuadra el bloque y se cierra con Esc;
+  - `packages/units`: unidad `W/m²`; `scene/frame.ts`: `fromScene`.
 - Activos 3D paramétricos (W2-5, ADR 0003, capa 1):
   - `assets-src/generators/` con `@gltf-transform/core` genera `tracker-1p.glb` (gira sobre su eje),
     `tracker-pile.glb` y `bess-container.glb` en `apps/web/public/assets/`; se regeneran con

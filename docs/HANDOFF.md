@@ -33,10 +33,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | W2-4 `vega.layout` + `layout.json` | hecho | PR #25 (`7f33805`) |
 | W2-5 generadores de activos (seguidor, hincado, contenedor) + §2.6 | hecho | PR #26 (`5c0be33`) |
 | W2-6 escena (campo instanciado, sol y seguidores del run) | hecho | PR #27 (`d19c53e`) |
-| W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL, intro) | hecho | `feat/story-w2-7` |
+| W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL, intro) | hecho | PR #28 (`e2c36cf`) |
+| W2-8 ficha de equipo (`vega assets export`, selección en la escena, `?eq=`) | hecho | `feat/equipment-sheet-w2-8` |
 
 Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
-W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-8** (ficha de equipo: `?eq=` ya se lee y se escribe en la URL). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
+W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-9** (cierre: Playwright, `design-critic`, devlog, `independent-reviewer`, tag `v0.2`). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -112,6 +113,35 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Claude Code — W2-8 (ficha de equipo)
+- Rama / PR / commit: `feat/equipment-sheet-w2-8`.
+- Hecho:
+  - `vega assets export` escribe `apps/web/public/equipment/equipment.json` con el `registry_hash`.
+    Un test de frescura en `engine/tests/test_assets.py` lo cubre en CI.
+  - La web carga el catálogo junto con el layout y el registro y exige el mismo `registry_hash`.
+  - La ficha (`src/equipment/`) muestra:
+    - nombre, IDs y función;
+    - hasta 5 datos del registro, con etiqueta ES/EN (`specLabels.*.json`), marca de
+      ilustrativo y enlace "fuente" a `source_url` o al YAML del registro en el repo;
+    - el valor ahora y la evolución del día del run, con cursor en la hora actual.
+  - Selección: un clic en un seguidor o contenedor, o en el suelo de un bloque (las filas
+    cubren el 38 %), recuadra el bloque y abre la ficha. Un circuito recuadra todos sus bloques.
+  - Cierre: Esc, × o un clic en el suelo fuera de un bloque. El capítulo se atenúa mientras
+    está abierta.
+  - `?eq=` en la URL; si el ID no existe, se ignora.
+- Decisiones tomadas:
+  - El run no separa por bloque. Los bloques y circuitos FV o BESS muestran el total de la
+    planta, con un aviso. El TR y la línea no muestran valor: `max_*_loading_pct` es el máximo
+    de varios equipos.
+  - Las etiquetas de las claves del registro viven en la web, no en el registro: añadirlas al
+    registro cambiaría su esquema (puerta).
+- Preguntas para el autor (OPEN_QUESTIONS):
+  - bloques con 6 `spec_refs` frente al máximo de 5 de PRODUCT: el modo grid-forming del BESS
+    queda fuera;
+  - códigos sin texto legible;
+  - falta el directorio accesible de equipos.
+- Salida de `pnpm check`: ver el PR.
 
 ### 2026-12-08 — Claude Code — W2-7 (relato)
 - Rama / PR / commit: `feat/story-w2-7`.

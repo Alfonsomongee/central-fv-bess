@@ -18,14 +18,25 @@ function Figure({ value }: { value: ResolvedValue }) {
 }
 
 /** Chapter title, one column of text and the headline number (PRODUCT §5). */
-export function StoryPanel({ chapter, run, registry }: { chapter: number; run: RunData; registry: Registry }) {
+export function StoryPanel({
+  chapter,
+  run,
+  registry,
+  dimmed = false,
+}: {
+  chapter: number;
+  run: RunData;
+  registry: Registry;
+  /** DESIGN §0: when a sheet opens, the chapter steps back. */
+  dimmed?: boolean;
+}) {
   const locale = useLocale();
   const text = chapterTexts[locale][chapter];
   if (!text) return null;
   const parts = fillChapterText(text.body, chapter, run, registry);
   const headline = chapterHeadline(chapter, run, registry);
   return (
-    <section className="story" aria-live="polite">
+    <section className={dimmed ? "story story--dimmed" : "story"} aria-live="polite">
       <h1 className="story__title">
         {chapter} · {text.title}
       </h1>

@@ -1,0 +1,99 @@
+import { color } from "@vega/ui-tokens";
+import { formatQuantity } from "@vega/units";
+import type { Equipment } from "../data/equipment";
+import type { Registry } from "../data/registry";
+import type { RunData } from "../data/run";
+import { valueAt } from "../data/store";
+import { useLocale, useMessages } from "../i18n";
+import { sheetFacts, sheetSignal, sparklinePoints, sparklineZero } from "./sheet";
+
+const TREND_W = 240;
+const TREND_H = 40;
+
+/**
+ * Equipment sheet (PRODUCT §5): right-hand panel on desktop, bottom sheet on mobile. Esc, the
+ * close button or a click on empty ground closes it.
+ */
+export function EquipmentSheet({
+  equipment,
+  registry,
+  run,
+  step,
+  onClose,
+}: {
+  equipment: Equipment;
+  registry: Registry;
+  run: RunData;
+  step: number;
+  onClose: () => void;
+}) {
+  const t = useMessages();
+  const locale = useLocale();
+  const facts = sheetFacts(equipment, registry, locale, { yes: t.yes, no: t.no });
+  const signal = sheetSignal(equipment);
+  const series = signal ? run.numeric[signal.signal] : null;
+  const zero = series ? sparklineZero(series, TREND_H) : null;
+  const cursorX = run.steps > 1 ? (step / (run.steps - 1)) * TREND_W : 0;
+  return (
+    <aside className="sheet" aria-labelledby="sheet-title">
+      <header className="sheet__header">
+        <div>
+          <h2 id="sheet-title" className="sheet__title">
+            {equipment.name[locale]}
+          </h2>
+          <p className="sheet__ids">
+            {equipment.id} · {equipment.rds}
+          </p>
+        </div>
+        <button type="button" className="sheet__close" aria-label={t.sheetClose} onClick={onClose}>
+          ×
+        </button>
+      </header>
+      <p className="sheet__role">{equipment.role[locale]}</p>
+
+      {signal && series && (
+        <section className="sheet__now" aria-label={t.sheetNow}>
+          <p className="sheet__now-label">{t[signal.labelKey]}</p>
+          <p className="sheet__now-value">
+            {formatQuantity(valueAt(run, signal.signal, step), signal.unit, { digits: signal.digits, locale })}
+            <span className="sheet__now-time"> · {run.localTime[step]}</span>
+          </p>
+          <svg
+            className="sheet__trend"
+            viewBox={`0 0 ${String(TREND_W)} ${String(TREND_H)}`}
+            width={TREND_W}
+            height={TREND_H}
+            role="img"
+            aria-label={t.sheetDay}
+          >
+            {zero !== null && <line x1={0} x2={TREND_W} y1={zero} y2={zero} stroke={color.line} strokeWidth={1} />}
+            <polyline points={sparklinePoints(series, TREND_W, TREND_H)} fill="none" stroke={color.textSecondary} strokeWidth={1} />
+            <line x1={cursorX} x2={cursorX} y1={0} y2={TREND_H} stroke={color.textPrimary} strokeWidth={1} />
+          </svg>
+          {signal.scope === "plant" && <p className="sheet__note">{t.sheetScopePlant}</p>}
+        </section>
+      )}
+
+      {facts.length > 0 && (
+        <dl className="sheet__facts" aria-label={t.sheetSpecs}>
+          {facts.map((f) => (
+            <div className="sheet__fact" key={f.key}>
+              <dt className="sheet__fact-label">{f.label}</dt>
+              <dd className="sheet__fact-value">
+                <span
+                  className={[f.value.code ? "sheet__code" : "figure", f.illustrative ? "figure--illustrative" : ""].join(" ").trim()}
+                  title={f.illustrative ? t.illustrative : undefined}
+                >
+                  {f.value.text}
+                </span>
+                <a className="sheet__source" href={f.href} target="_blank" rel="noreferrer" title={f.source}>
+                  {t.sheetSource}
+                </a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </aside>
+  );
+}

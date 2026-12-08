@@ -20,5 +20,17 @@
   "illustrative": "valor ilustrativo, sin fuente verificada",
   "otherLanguageShort": "EN",
   "otherLanguageName": "English",
-  "introEnter": "Entrar en la planta"
+  "introEnter": "Entrar en la planta",
+  "sheetClose": "Cerrar ficha",
+  "sheetNow": "Ahora",
+  "sheetScopePlant": "Total de la planta: el run no lo separa por equipo.",
+  "sheetDay": "Evolución del día",
+  "sheetSpecs": "Datos",
+  "sheetSource": "fuente",
+  "yes": "sí",
+  "no": "no",
+  "signalPoi": "Potencia en el POI",
+  "signalGhi": "Irradiancia global horizontal",
+  "signalPv": "Potencia fotovoltaica",
+  "signalBess": "Potencia de la batería (positiva al descargar)"
 }
