@@ -21,8 +21,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | T8 Modelo FV (`vega.pv` con `pvlib` + layout + validación §2.1) | hecho | PR #11 (`4dd1c06`) |
 | T9–T10 Modelo BESS (`vega.bess`) + PPC híbrido (`vega.ppc`) + validación §1 y §2.2 | hecho | PR #12 (`7eee2f0`) |
 | T11–T12 MILP (`scipy.optimize.milp`) + validación §2.5 + run publicado `2026-05-26` | hecho | PR #13 (`feat/milp-launch-run-t11-t12`) |
+| Revisión independiente semana 1, bloque A (honestidad y trazabilidad) | hecho | PR #14 (`875895c`) |
+| Revisión independiente semana 1, bloque B (Thévenin, Q/V, PVGIS; ADR 0007) | hecho | PR #15 (`3b52926`) |
 
-Siguiente paso: **Semana 1 completa** (motor, registro, topología, datos reales del `2026-05-26`, FV, BESS, PPC, MILP y run publicado en Parquet + manifiesto). Falta pasar **`independent-reviewer`** en Claude Code al cierre de la semana 1 (§4) antes de etiquetar el hito; a continuación arranca la **Semana 2 — Escena y relato** (Next.js + Three.js, activos 3D paramétricos y los 5 capítulos del `2026-05-26`).
+Siguiente paso: **Semana 1 completa y revisada** (PRs #14 y #15 corrigen los hallazgos de `independent-reviewer`). Antes de etiquetar el hito: segunda pasada de `independent-reviewer` sobre #14–#15, `/devlog` y tag `vX.Y`. Pendiente del autor: revisar los tres valores de diseño de ADR 0007. Después arranca la **Semana 2 — Escena y relato** (Next.js + Three.js, activos 3D paramétricos y los 5 capítulos del `2026-05-26`).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -65,12 +67,12 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
   - scipy `>=1.16,<1.17` (1.18 está bloqueado y rompe pvlib y pandapower);
   - ANDES no arranca aquí (riesgo abierto, ver OPEN_QUESTIONS).
   Antes de añadir una dependencia compilada, comprueba que se importa.
-- `gh` no está instalado.
-  - Para abrir un PR: abre en el navegador
-    `https://github.com/Alfonsomongee/central-fv-bess/compare/main...<rama>?quick_pull=1&title=…&body=…`
-    (título y cuerpo con escape URL) y pulsa "Create pull request".
-  - Para seguir el CI: `curl -s https://api.github.com/repos/Alfonsomongee/central-fv-bess/commits/<sha>/check-runs`.
-  - Para hacer merge: en la página del PR, "Merge pull request" y luego "Confirm merge".
+- `gh` (GitHub CLI 2.106) instalado con `winget install --id GitHub.cli --scope user`, con sesión en
+  el keyring. No queda en el `PATH` de shells abiertos antes de instalarlo: ruta completa
+  `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe`.
+  - PR: `gh pr create --base main --head <rama> --title … --body-file …`.
+  - CI: `gh pr checks <n> --watch`.
+  - Merge: `gh pr merge <n> --merge`.
 - Comandos: `pnpm check` (todo, debe salir verde antes de cada PR), `pnpm schema:gen` (tras tocar
   `packages/schema/registry.schema.json`), `uv run --directory engine python -m vega registry check`.
 
@@ -100,7 +102,7 @@ Formato de cada entrada:
 ```
 
 ### 2026-12-08 — Claude Code — Revisión independiente de la semana 1, bloque B (modelo; ADR 0007)
-- Rama / PR / commit: `feat/grid-thevenin-qv-pvgis` (apilada sobre `fix/week1-review-honesty`).
+- Rama / PR / commit: `feat/grid-thevenin-qv-pvgis` / PR #15 (merge `3b52926`, CI verde).
 - Hecho: I5/M5 equivalente de Thévenin tras el POI (`Z_th = c_max·U_n²/S''_k`, pandapower
   `impedance`); M6 control Q/V por estatismo en el PPC (Brent sobre flujo de cargas exacto) y mismo
   control en el contrafactual; M7 el PPC lanza error si P_POI queda sobre el techo; I6 benchmark
@@ -116,7 +118,7 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde (137 passed Python en 3 min 54 s, 4 TS, ruff, mypy, eslint, tsc, literales).
 
 ### 2026-12-08 — Claude Code — Revisión independiente de la semana 1, bloque A (honestidad y trazabilidad)
-- Rama / PR / commit: `fix/week1-review-honesty`.
+- Rama / PR / commit: `fix/week1-review-honesty` / PR #14 (merge `875895c`, CI verde).
 - Hecho: pasado `independent-reviewer` sobre PRs #7–#13 (1 bloqueante, 7 importantes, 10 menores).
   Corregidos B1 (térmica BESS al registro, 4 `illustrative`), I1 (§1 ≤ 1e-9 relativo), I2 (recálculo
   independiente real del ingreso publicado), I3/I4 (hipótesis y contrafactual etiquetados en el
