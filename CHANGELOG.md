@@ -19,6 +19,12 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `pnpm check:budget`: presupuesto de descarga en `apps/web/budget.json` (JS + CSS gzip ≤ 450 kB,
   fuentes ≤ 120 kB). Hoy: 313,4 kB y 83,7 kB.
 - `.claude/launch.json` para arrancar la web desde el panel de vista previa.
+- Implantación del campo (W2-4, ADR 0010):
+  - `data/registry/layout.yaml` con 9 valores (2 `design`, 7 `illustrative`);
+  - `vega.layout` coloca 20 bloques FV, el patio BESS, la subestación y la línea en coordenadas de
+    escena (m, x este, z norte, origen en el POI);
+  - `vega layout export` escribe `apps/web/public/layout/layout.json`, con 7 tests de geometría.
+  - El run publicado se regenera por el nuevo `registry_hash`; sus datos no cambian.
 - ADR 0009: colores por nivel de tensión en `ui-tokens` (`voltageLevel`), con test de
   contraste ≥ 3:1 sobre la escena y de separación OKLab ≥ 0,10 con protanopía, deuteranopía y
   tritanopía simuladas. Muestras en `docs/adr/assets/0009-muestras-tension.svg`.

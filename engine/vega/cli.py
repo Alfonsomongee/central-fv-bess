@@ -4,6 +4,7 @@ Subcommands are added task by task (``registry check``, ``run``, ``select-day``.
 """
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from datetime import date
@@ -19,6 +20,7 @@ from vega.data import (
 )
 from vega.data.day_selection import DEFAULT_CACHE_DIR
 from vega.grid import build_plant_network, run_power_flow
+from vega.layout import DEFAULT_LAYOUT_JSON_PATH, compute_field_layout, layout_to_json
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
 from vega.registry.generated import Kind
 from vega.sim import (
@@ -50,6 +52,29 @@ def _registry_check(args: argparse.Namespace) -> int:
         f"{len(reg.keys_of_kind(Kind.illustrative))} illustrative"
     )
     print(f"registry_hash: {reg.registry_hash}")
+    return 0
+
+
+def _layout_export(args: argparse.Namespace) -> int:
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    if not reg.ok:
+        for issue in reg.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    field = compute_field_layout(reg)
+    doc = layout_to_json(field, reg)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    fence = field.fence
+    print(
+        f"OK: {len(field.pv_blocks)} PV blocks, {len(field.bess_blocks)} BESS blocks, "
+        f"fence {fence.x_max_m - fence.x_min_m:.1f} x {fence.z_max_m - fence.z_min_m:.1f} m"
+        f" -> {out}"
+    )
+    print(f"PV feeder routes (km): {doc['feeder_route_km']['pv']}")
+    print(f"BESS feeder routes (km): {doc['feeder_route_km']['bess']}")
+    print(f"layout_hash: {doc['layout_hash']}")
     return 0
 
 
@@ -174,6 +199,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     assets_check.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     assets_check.set_defaults(handler=_assets_check)
+
+    layout = sub.add_parser("layout", help="field layout in scene coordinates (ADR 0010)")
+    layout_sub = layout.add_subparsers(dest="layout_command", required=True)
+    layout_export = layout_sub.add_parser("export", help="write apps/web/public/layout/layout.json")
+    layout_export.add_argument("--out", default=str(DEFAULT_LAYOUT_JSON_PATH), help="output JSON")
+    layout_export.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    layout_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    layout_export.set_defaults(handler=_layout_export)
 
     select_day = sub.add_parser(
         "select-day", help="rank candidate launch days using OMIE and Open-Meteo data (T7)"

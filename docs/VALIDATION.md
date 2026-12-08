@@ -69,7 +69,16 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
   la solución por enumeración exhaustiva.
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
-### 2.6 Activos 3D
+### 2.6 Activos 3D e implantación
+- Implantación (ADR 0010, `engine/tests/test_layout_geometry.py`):
+  - el número de seguidores y de bloques es el de `vega.pv.layout`, y el de contenedores el del registro;
+  - ningún seguidor, contenedor ni huella se solapa con otro;
+  - el campo FV queda dentro de su vallado, y la subestación y el BESS fuera;
+  - el POI está en el origen y la línea mide `grid.evacuation_line_length_km`;
+  - la longitud equivalente de los circuitos FV del registro está dentro del intervalo de recorridos
+    de la implantación;
+  - los identificadores coinciden con `data/assets/equipment.yaml`;
+  - `layout.json` publicado = exportación nueva.
 - `gltf-validator` sin errores en cada `.glb`.
 - Dimensiones del bounding box de cada activo = dimensiones del registro ± 1 %.
 

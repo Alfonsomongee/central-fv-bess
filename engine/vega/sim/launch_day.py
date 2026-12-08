@@ -240,7 +240,10 @@ def run_launch_day(
         "engine_version": __version__,
         "registry_hash": reg.registry_hash,
         "topology_hash": topo_res.topology_hash,
-        "illustrative_parameters": reg.keys_of_kind(Kind.illustrative),
+        # Layout values (ADR 0010) only place things in the scene; they never enter the run.
+        "illustrative_parameters": [
+            k for k in reg.keys_of_kind(Kind.illustrative) if not k.startswith("layout.")
+        ],
         "sources": {
             "weather": {
                 "file": w_path.relative_to(REPO_ROOT).as_posix(),
