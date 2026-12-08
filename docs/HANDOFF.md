@@ -24,7 +24,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Revisión independiente semana 1, bloque A (honestidad y trazabilidad) | hecho | PR #14 (`875895c`) |
 | Revisión independiente semana 1, bloque B (Thévenin, Q/V, PVGIS; ADR 0007) | hecho | PR #15 (`3b52926`) |
 
-Siguiente paso: **Semana 1 completa y revisada** (PRs #14 y #15 corrigen los hallazgos de `independent-reviewer`). Antes de etiquetar el hito: segunda pasada de `independent-reviewer` sobre #14–#15, `/devlog` y tag `vX.Y`. Pendiente del autor: revisar los tres valores de diseño de ADR 0007. Después arranca la **Semana 2 — Escena y relato** (Next.js + Three.js, activos 3D paramétricos y los 5 capítulos del `2026-05-26`).
+Siguiente paso: **Semana 1 cerrada con el tag `v0.1`** (devlog `docs/devlog/2026-12-08-semana-1-motor-y-run-2026-05-26.md`, PR #17). La segunda pasada de `independent-reviewer` sobre #14–#15 se omitió por decisión del autor. Pendiente del autor: revisar los tres valores de diseño de ADR 0007. Siguiente: planificar y arrancar la **Semana 2 — Escena y relato** (Next.js + Three.js, activos 3D paramétricos y los 5 capítulos del `2026-05-26`); su primera captura completa la §5 del devlog.
 
 ## 2. Puertas: parar y preguntar al autor
 
