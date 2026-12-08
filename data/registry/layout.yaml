@@ -1,0 +1,59 @@
+# Implantación del campo (ADR 0010). Solo posición y geometría: no entra en el modelo eléctrico
+# ni en los KPIs del run. Los valores illustrative tienen su línea en docs/OPEN_QUESTIONS.md.
+layout.block_tracker_columns_count:
+  value: 3
+  unit: "1"
+  kind: design
+  source: ADR 0010, 219 seguidores por bloque = 3 columnas N-S × 73 filas E-O
+  decided_in: ADR-0010
+  verified: false
+layout.blocks_east_west_count:
+  value: 5
+  unit: "1"
+  kind: design
+  source: ADR 0010, un circuito colector por fila E-O de bloques
+  rationale: Igual a pv.mv_stations_per_feeder_count.
+  decided_in: ADR-0010
+  verified: false
+layout.tracker_column_gap_m:
+  value: 6
+  unit: m
+  kind: illustrative
+  source: Sin fuente; pasillo de mantenimiento entre columnas de seguidores de un bloque (ADR 0010).
+  verified: false
+layout.internal_road_width_m:
+  value: 6
+  unit: m
+  kind: illustrative
+  source: Sin fuente; ancho de los viales internos entre bloques (ADR 0010).
+  verified: false
+layout.fence_setback_m:
+  value: 10
+  unit: m
+  kind: illustrative
+  source: Sin fuente; distancia del vallado a la estructura más exterior. Depende de la normativa municipal (ADR 0010).
+  verified: false
+layout.bess_container_gap_m:
+  value: 3
+  unit: m
+  kind: illustrative
+  source: Sin fuente; la separación real la fijan el análisis de incendio del fabricante y la normativa (ADR 0010).
+  verified: false
+layout.bess_block_gap_m:
+  value: 10
+  unit: m
+  kind: illustrative
+  source: Sin fuente; separación entre bloques BESS del patio (ADR 0010).
+  verified: false
+layout.substation_width_m:
+  value: 120
+  unit: m
+  kind: illustrative
+  source: Sin fuente; huella E-O del recinto de la subestación (AIS 220 kV, transformador y GIS) en la escena (ADR 0010, enmienda W2-4).
+  verified: false
+layout.substation_depth_m:
+  value: 80
+  unit: m
+  kind: illustrative
+  source: Sin fuente; huella N-S del recinto de la subestación en la escena (ADR 0010, enmienda W2-4).
+  verified: false

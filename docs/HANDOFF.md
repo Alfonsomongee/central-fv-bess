@@ -26,10 +26,14 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Cierre semana 1: devlog y tag `v0.1` | hecho | PR #17, tag `v0.1` |
 | ADR 0008 dependencias de la web | hecho (aprobada por el autor) | PR #19 |
 | W2-1 esqueleto `apps/web` + `packages/ui-tokens` | hecho | PR #20 (`221ce08`) |
-| W2-2 capa de datos (run Parquet + manifiesto, store de tiempo) | hecho | `feat/web-run-data-w2-2` |
+| W2-2 capa de datos (run Parquet + manifiesto, store de tiempo) | hecho | PR #21 (`6b0306d`) |
+| ADR 0009 colores por nivel de tensión | hecho (aprobada) | PR #22 |
+| W2-3 `data/assets/equipment.yaml` + esquema + `vega assets check` | hecho (aprobado) | PR #23 |
+| ADR 0010 implantación del campo | hecho (aprobada) | PR #24 |
+| W2-4 `vega.layout` + `layout.json` | hecho | `feat/field-layout-w2-4` |
 
 Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
-W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007.
+W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 y decidir sobre `substation.mv_bess_feeder_length_km` (0,6 km frente a 0,15–0,19 km de la implantación; OPEN_QUESTIONS). **Siguiente: W2-5** (generadores de activos).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -105,6 +109,28 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Claude Code — ADR 0009, W2-3, ADR 0010 y W2-4
+- Rama / PR / commit:
+  - PR #22 (ADR 0009), PR #23 (W2-3) y PR #24 (ADR 0010): el autor aprobó los tres («Approve all
+    three») y están fusionados;
+  - W2-4 en `feat/field-layout-w2-4`.
+- Hecho:
+  - Colores `voltageLevel` en `ui-tokens`, con test de contraste y de daltonismo simulado.
+  - `equipment.yaml` con 52 equipos, su esquema y `vega assets check`.
+  - `data/registry/layout.yaml`, `vega.layout`, `vega layout export` y
+    `apps/web/public/layout/layout.json`, con 7 tests de geometría (VALIDATION §2.6).
+- No hecho o a medias: no hay test de longitud para los circuitos del BESS. El patio está a
+  0,15–0,19 km y el registro dice 0,6 km; queda en OPEN_QUESTIONS y es decisión del autor.
+- Decisiones tomadas:
+  - Dos valores `illustrative` más para la huella de la subestación (enmienda en ADR 0010).
+  - `layout.*` queda fuera de `illustrative_parameters` del manifiesto del run, porque no interviene.
+- Desviaciones: el run publicado se regeneró solo por el cambio de `registry_hash`; el Parquet es
+  idéntico.
+- Preguntas abiertas para el autor:
+  - la longitud de los circuitos del BESS;
+  - los valores de diseño de ADR 0007, que siguen pendientes.
+- Salida de `pnpm check`: ver el CI del PR de W2-4.
 
 ### 2026-12-08 — Claude Code — W2-2 (capa de datos de la web)
 - Rama / PR / commit: `feat/web-run-data-w2-2`.

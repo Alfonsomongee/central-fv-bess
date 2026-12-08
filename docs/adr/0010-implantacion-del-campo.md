@@ -83,6 +83,24 @@ Tests en `engine/tests/test_layout_geometry.py`:
 
 Se añaden como VALIDATION §2.6, junto a los activos 3D.
 
+## Enmienda W2-4 (implementación, 2026-12-08)
+- **Dos valores `illustrative` más** para dibujar la subestación: `layout.substation_width_m` (120 m) y
+  `layout.substation_depth_m` (80 m). Sin fuente. Con ellos, el borde sur de la subestación queda
+  en Z = 2.000 m (la línea es recta N–S y mide `grid.evacuation_line_length_km`), y el vallado del
+  campo empieza un vial más al norte.
+- **Distancias exactas** medidas por viales ortogonales desde el centro de la subestación hasta la
+  estación más lejana de cada circuito FV: 0,979 / 1,216 / 1,452 / 1,689 km. Los 1,5 km del registro
+  caen dentro, y el test lo comprueba.
+- **BESS: el punto 5 no se cumple.** El patio queda a 0,15–0,19 km de la subestación y
+  `substation.mv_bess_feeder_length_km` vale 0,6 km. No se cambia ninguno de los dos:
+  - alejar el patio no tiene motivo de diseño;
+  - cambiar la longitud del registro cambia el flujo de cargas, y eso es una puerta del autor.
+
+  No hay test para el BESS; la cuestión queda en `docs/OPEN_QUESTIONS.md`.
+- Los valores `layout.*` no aparecen en `illustrative_parameters` del manifiesto del run, porque no
+  intervienen en él. Añadir `layout.yaml` cambia el `registry_hash`: el run publicado se ha
+  regenerado con los mismos datos (Parquet idéntico) y el nuevo hash.
+
 ## Consecuencias
 - La escena puede dibujar la planta a escala real: unos 2,3 km de ancho.
 - Las cámaras de los capítulos se definen sobre coordenadas reales (W2-6).

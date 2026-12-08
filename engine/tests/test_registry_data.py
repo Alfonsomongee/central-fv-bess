@@ -169,7 +169,8 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
     assert 80.0 < _num(reg, "bess.rte_ac_pct") < 100.0
     # After ADR 0005 and T8 layout derivation, the 3 external-grid parameters remain
     # illustrative, plus the 4 BESS RC thermal coefficients moved out of code after the
-    # week-1 independent review (they only drive bess_temp_cell_c).
+    # week-1 independent review (they only drive bess_temp_cell_c), plus the 7 scene-only
+    # layout values of ADR 0010.
     assert reg.keys_of_kind(Kind.illustrative) == [
         "bess.thermal_ambient_coupling_ratio",
         "bess.thermal_load_exponent_ratio",
@@ -178,4 +179,11 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
         "grid.scr_normal_ratio",
         "grid.scr_weak_ratio",
         "grid.x_over_r_ratio",
+        "layout.bess_block_gap_m",
+        "layout.bess_container_gap_m",
+        "layout.fence_setback_m",
+        "layout.internal_road_width_m",
+        "layout.substation_depth_m",
+        "layout.substation_width_m",
+        "layout.tracker_column_gap_m",
     ]
