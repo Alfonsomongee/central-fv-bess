@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { color, cssVariables, fontSize, GRID_PX, space } from "./index";
+import { color, cssVariables, fontSize, GRID_PX, space, voltageLevel } from "./index";
 
 /** WCAG relative luminance of an sRGB hex colour. */
 function luminance(hex: string): number {
@@ -15,6 +15,66 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+type Vec3 = readonly [number, number, number];
+type Mat3 = readonly [Vec3, Vec3, Vec3];
+
+function linearRgb(hex: string): Vec3 {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return [r, g, b];
+}
+
+function mul(m: Mat3, v: Vec3): Vec3 {
+  const row = (r: Vec3) => Math.min(1, Math.max(0, r[0] * v[0] + r[1] * v[1] + r[2] * v[2]));
+  return [row(m[0]), row(m[1]), row(m[2])];
+}
+
+/** OKLab (Ottosson 2020) from linear sRGB; Euclidean distance approximates perceived difference. */
+function oklab(v: Vec3): Vec3 {
+  const [l, m, s] = mul(
+    [
+      [0.4122214708, 0.5363325363, 0.0514459929],
+      [0.2119034982, 0.6806995451, 0.1073969566],
+      [0.0883024619, 0.2817188376, 0.6299787005],
+    ],
+    v,
+  ).map(Math.cbrt) as [number, number, number];
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+/** Colour-vision deficiency simulation, Machado, Oliveira and Fernandes (2009), severity 1.0. */
+const CVD: Record<string, Mat3> = {
+  normal: [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ],
+  protanopia: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+  deuteranopia: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881],
+  ],
+  tritanopia: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.3039],
+  ],
+};
+
+/** Minimum OKLab distance between any two voltage colours (ADR 0009). */
+const MIN_VOLTAGE_DELTA_OKLAB = 0.1;
+
 describe("ui-tokens", () => {
   it("uses the DESIGN §3 type scale exactly", () => {
     expect(Object.values(fontSize)).toEqual([12, 13, 15, 18, 24]);
@@ -29,6 +89,22 @@ describe("ui-tokens", () => {
     expect(contrast(color.textPrimary, color.sceneBg)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textSecondary, color.sceneBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(color.textPrimary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
+  });
+
+  it("keeps voltage-level colours visible on the scene (WCAG 1.4.11, ADR 0009)", () => {
+    for (const hex of Object.values(voltageLevel)) {
+      expect(contrast(hex, color.sceneBg)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it.each(Object.entries(CVD))("keeps voltage-level colours apart with %s vision (ADR 0009)", (_, m) => {
+    const levels = Object.entries(voltageLevel).map(([k, hex]) => [k, oklab(mul(m, linearRgb(hex)))] as const);
+    for (const [i, [ka, a]] of levels.entries()) {
+      for (const [kb, b] of levels.slice(i + 1)) {
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        expect(d, `${ka} vs ${kb}`).toBeGreaterThanOrEqual(MIN_VOLTAGE_DELTA_OKLAB);
+      }
+    }
   });
 
   it("exposes CSS variables with px units", () => {

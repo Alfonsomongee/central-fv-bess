@@ -49,6 +49,8 @@ jobs:
       # Solo cuando exista la topología (T5).
       - if: hashFiles('data/topology/**') != ''
         run: uv run python -m vega topology check
+      - name: Equipment check
+        run: uv run python -m vega assets check
 
   engine-windows:
     # Reproducibilidad entre plataformas (VALIDATION §1): solo pytest.

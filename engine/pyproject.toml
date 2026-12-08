@@ -57,6 +57,7 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
 # Generated from packages/schema: descriptions are copied verbatim.
 "vega/registry/generated.py" = ["E501"]
 "vega/topology/generated.py" = ["E501"]
+"vega/assets/generated.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

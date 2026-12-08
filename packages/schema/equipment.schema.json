@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/equipment.schema.json",
+  "title": "EquipmentCatalogue",
+  "description": "Selectable equipment of the plant (data/assets/equipment.yaml): what the scene highlights, what the equipment sheet shows and how it links to the registry and the topology (ARCHITECTURE §4.2). Holds no numbers: every figure on the sheet comes from spec_refs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plant_id", "equipment"],
+  "properties": {
+    "schema_version": {
+      "description": "Equipment schema version.",
+      "type": "string",
+      "enum": ["1"]
+    },
+    "plant_id": {
+      "description": "Must match plant_id in data/topology/plant.yaml.",
+      "type": "string",
+      "minLength": 1
+    },
+    "equipment": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Equipment" }
+    }
+  },
+  "$defs": {
+    "EquipmentId": {
+      "title": "EquipmentId",
+      "description": "Stable uppercase identifier, used in the URL (?eq=) and in signal names.",
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "RegistryKey": {
+      "title": "RegistryKey",
+      "description": "Dotted lower snake case key defined in data/registry/*.yaml.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "TopologyId": {
+      "title": "TopologyId",
+      "description": "id of a bus, line, transformer, switch, injection or the external grid in data/topology/plant.yaml.",
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Plant area the equipment belongs to; groups the scene and the sheet.",
+      "type": "string",
+      "enum": ["grid", "substation_hv", "substation_mv", "collector_mv", "pv", "bess", "control", "site"]
+    },
+    "VoltageLevel": {
+      "title": "VoltageLevel",
+      "description": "Voltage level that colours the equipment in the electrical layer (DESIGN §2.2, ADR 0009). For equipment that spans several levels, the highest one it connects to.",
+      "type": "string",
+      "enum": ["dc_1500v", "lv_ac", "mv_30kv", "hv_220kv", "control"]
+    },
+    "Equipment": {
+      "title": "Equipment",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rds", "category", "name_es", "name_en", "role_es", "role_en"],
+      "properties": {
+        "id": { "$ref": "#/$defs/EquipmentId" },
+        "legacy_id": {
+          "description": "Matching equipment ID in data/legacy/equipment.json, if any.",
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "rds": {
+          "description": "IEC 81346 reference designation (function aspect, '=').",
+          "type": "string",
+          "pattern": "^=[A-Z0-9]+(\\.[A-Z0-9]+)*$"
+        },
+        "category": { "$ref": "#/$defs/Category" },
+        "parent": {
+          "description": "id of the containing equipment; null for top-level areas.",
+          "anyOf": [{ "$ref": "#/$defs/EquipmentId" }, { "type": "null" }],
+          "default": null
+        },
+        "name_es": { "type": "string", "minLength": 1 },
+        "name_en": { "type": "string", "minLength": 1 },
+        "role_es": {
+          "description": "One sentence on what the equipment does. No figures: they come from spec_refs.",
+          "type": "string",
+          "minLength": 1
+        },
+        "role_en": {
+          "description": "English version of role_es. No figures.",
+          "type": "string",
+          "minLength": 1
+        },
+        "voltage_level": {
+          "anyOf": [{ "$ref": "#/$defs/VoltageLevel" }, { "type": "null" }],
+          "default": null
+        },
+        "spec_refs": {
+          "description": "Registry keys shown on the equipment sheet, in display order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/RegistryKey" },
+          "uniqueItems": true,
+          "default": []
+        },
+        "topology_refs": {
+          "description": "Topology elements that model this equipment in the network (an aggregate may model several pieces of equipment).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/TopologyId" },
+          "uniqueItems": true,
+          "default": []
+        },
+        "model3d": {
+          "description": "Name of the glTF node that draws the equipment; null until its asset exists (W2-5).",
+          "type": ["string", "null"],
+          "default": null,
+          "minLength": 1
+        },
+        "camera_preset": {
+          "description": "Name of the camera preset that frames the equipment; null until presets exist (W2-6).",
+          "type": ["string", "null"],
+          "default": null,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # ADR 0010 — Implantación del campo y `layout.json`
 
-- Estado: propuesta (pendiente de aprobación del autor en el PR).
+- Estado: aceptada (el autor la aprueba en la conversación del 2026-12-08, «Approve all three»).
 - Fecha: 2026-12-08
 
 ## Contexto

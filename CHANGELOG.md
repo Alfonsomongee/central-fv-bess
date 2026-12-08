@@ -19,7 +19,13 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `pnpm check:budget`: presupuesto de descarga en `apps/web/budget.json` (JS + CSS gzip ≤ 450 kB,
   fuentes ≤ 120 kB). Hoy: 313,4 kB y 83,7 kB.
 - `.claude/launch.json` para arrancar la web desde el panel de vista previa.
-- ADR 0010 (propuesta): implantación del campo. 20 bloques de 3 × 73 seguidores en una rejilla de
+- ADR 0009: colores por nivel de tensión en `ui-tokens` (`voltageLevel`), con test de
+  contraste ≥ 3:1 sobre la escena y de separación OKLab ≥ 0,10 con protanopía, deuteranopía y
+  tritanopía simuladas. Muestras en `docs/adr/assets/0009-muestras-tension.svg`.
+- `data/assets/equipment.yaml` (W2-3): 52 equipos seleccionables (red, subestación,
+  control, 4 circuitos y 20 bloques FV, 4 circuitos y 16 bloques BESS) con su esquema
+  `packages/schema/equipment.schema.json`, tipos TS y pydantic generados y `vega assets check` en CI.
+- ADR 0010: implantación del campo. 20 bloques de 3 × 73 seguidores en una rejilla de
   5 × 4, subestación y patio BESS al sur y POI en el origen de la escena; `layout.json` exportado
   por el motor.
 - Capa de datos de la web (W2-2): `apps/web/src/data/`.
