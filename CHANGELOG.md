@@ -4,7 +4,45 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+
+## [0.2.0] - 2026-12-08
 ### Añadido (semana 2)
+- Cierre de semana 2 (W2-9, PRs #30–#33):
+  - Suite Playwright (`pnpm test:visual`, `apps/web/e2e/visual.spec.ts`): 0 errores de consola,
+    `pageerror` ni HTTP `≥ 400`; presupuesto de `≤ 5` grupos lógicos persistentes (`[data-control]`:
+    `language`, `chapters`, `timeline`) y `≤ 5` valores; apertura y cierre con `Esc` de la ficha
+    `?eq=PV-B03`; 14 capturas de referencia generadas en CI Linux (`*-hud.png` exactas con `<canvas>`
+    oculto vía `stylePath`, `*-scene.png` con tolerancia WebGL).
+  - Benchmark local de FPS (`pnpm --filter @vega/web test:fps`, excluido de CI): 60,0 fps en
+    reproducción ×600 y 59,8 fps en vuelos de cámara `1→5` en GPU Intel integrada (`1280×720`).
+  - Señal `data-frame-ready` en `.scene` tras cargar los `.glb` y renderizar los primeros
+    fotogramas, `frameloop="demand"` en `PlantScene`, `<link rel="icon" href="data:," />` (elimina
+    el 404 de `/favicon.ico`) y caché de navegadores Playwright en CI + workflow manual
+    `.github/workflows/update-visual-snapshots.yml`.
+  - Devlog de semana 2 (`docs/devlog/2026-12-08-semana-2-escena-y-relato.md`) y capturas directas de
+    la app en `docs/devlog/img/` (completando también la sección §5 del devlog de semana 1 y
+    corrigiendo la referencia 14:00 carga vs 22:00 descarga).
+- Correcciones de `design-critic` (PR #31, 0 hallazgos bloqueantes `DESIGN §1`):
+  - `color.veil` elevado a `rgba(16, 18, 20, 0.84)` con test WCAG AAA/AA sobre superficie diurna;
+    colapso limpio del capítulo atenuado a miga de título (`21,45 % ≤ 35 %` con ficha abierta);
+  - escena 3D con amanecer real en `/` (`sunriseStep + 5`), iluminación diferenciada por elevación
+    solar (día, crepúsculo civil, noche) con tokens `sceneSky`, niebla de horizonte neutra y solera
+    de zahorra en el patio BESS con `polygonOffset`;
+  - `IBM Plex Mono` en valores de proceso y tabla, 1 decimal en `MW` en el HUD, `.story` a `33ch`
+    (`≤ 46` caracteres reales), sparkline con rango y horas sin recorte, `.sheet__code` en 1 línea,
+    marcas de línea de tiempo alineadas al tirador, `◀` deshabilitado en capítulo 1 y titular del
+    capítulo 4 alineado con `PRODUCT §6` (`bess_captured_spread_eur_per_mwh`).
+- Correcciones de `independent-reviewer` (PR #32, 0 hallazgos bloqueantes ni importantes):
+  - Capítulo 3 (*Mediodía*): corrige la narrativa para reflejar la física real a las 14:00
+    (`120 MW` AC disponibles tras clipping, precio `−0,39 €/MWh`, `96 MW` absorbidos por el BESS y
+    `24 MW` recortados por mercado); Capítulo 5 refleja «de horas baratas a caras» y «día extremo»;
+  - eliminados los literales de tensión de `name_es`/`name_en` en `data/assets/equipment.yaml`,
+    endurecido `vega assets check` + `test_assets.py` y regenerado `equipment.json`;
+  - ampliado `scripts/check-no-domain-literals.mjs` a `.json`, `e2e/`, `assets-src/` y `packages/`
+    (49 ficheros); frescura de `vega/assets/generated.py` añadida al CI; comprobación de
+    `registry_hash` entre run y registro en `PlantView.tsx`; `useStoryUrl` reiniciado al volver a
+    `/`: solera BESS limitada exactamente a la unión de `layout.bessBlocks`; actualizados
+    `docs/MODEL_CARD.md` (§2.6 y 18 ilustrativos) y `docs/VALIDATION.md`.
 - ADR 0008: dependencias de la web. Vite 7 con Rollup y esbuild en su variante WASM
   (`pnpm-workspace.yaml` → `overrides`), porque Smart App Control bloquea el binding nativo de Rolldown
   (Vite 8).

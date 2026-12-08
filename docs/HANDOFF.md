@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-07, Antigravity (Gemini 4).
+Última actualización: 2026-12-08, Antigravity (Gemini 4).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -34,10 +34,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | W2-5 generadores de activos (seguidor, hincado, contenedor) + §2.6 | hecho | PR #26 (`5c0be33`) |
 | W2-6 escena (campo instanciado, sol y seguidores del run) | hecho | PR #27 (`d19c53e`) |
 | W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL, intro) | hecho | PR #28 (`e2c36cf`) |
-| W2-8 ficha de equipo (`vega assets export`, selección en la escena, `?eq=`) | hecho | `feat/equipment-sheet-w2-8` |
+| W2-8 ficha de equipo (`vega assets export`, selección en la escena, `?eq=`) | hecho | PR #29 (`e0d0c63`) |
+| W2-9 cierre semana 2 (Playwright + FPS, `design-critic`, `independent-reviewer`, devlog) | hecho (pendiente confirmación del autor para tag `v0.2`) | PRs #30, #31, #32 y #33 |
 
-Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
-W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007 (el autor mantuvo `substation.mv_bess_feeder_length_km` = 0,6 km). **Siguiente: W2-9** (cierre: Playwright, `design-critic`, devlog, `independent-reviewer`, tag `v0.2`). La estación MT, el skid y la subestación aún no tienen activo: faltan sus dimensiones en el registro (OPEN_QUESTIONS).
+Siguiente paso: **Confirmación del autor para crear y subir el tag `v0.2`**, y a continuación **Semana 3 — Profundidad y pulido** (`docs/ROADMAP.md`: sala de control `/sala-de-control` estilo ISA-101, capítulo 6 dinámico RMS con ANDES — o plan B si §2.4 no pasa el 3.er día —, página `/como-esta-hecho`, móvil con caída a vídeo y desplazamiento vertical entre capítulos, vídeo 4:5 y OG image, pruebas con personas). Decisiones pendientes del autor antes o durante la semana 3: (1) 5 vs 6 `spec_refs` en la ficha (`bess.control_mode_code` grid-forming queda fuera); (2) textos legibles ES/EN para códigos del registro; (3) series por bloque/circuito (requiere puerta de modelo); (4) directorio de equipos navegable por teclado (`DESIGN §8`); (5) revisar los 3 valores de diseño de ADR 0007; (6) desplazamiento vertical entre capítulos en móvil. Además, siguen sin generar los activos 3D de capa 2 (estación MT, skid BESS, subestación/AIS/trafo) por falta de dimensiones en el registro (`OPEN_QUESTIONS.md`).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -83,6 +83,8 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 - `gh` (GitHub CLI 2.106) instalado con `winget install --id GitHub.cli --scope user`, con sesión en
   el keyring. No queda en el `PATH` de shells abiertos antes de instalarlo: ruta completa
   `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe`.
+  Desde agentes fuera de Claude Desktop, fija
+  `GH_CONFIG_DIR=%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\GitHub CLI`.
   - PR: `gh pr create --base main --head <rama> --title … --body-file …`.
   - CI: `gh pr checks <n> --watch`.
   - Merge: `gh pr merge <n> --merge`.
@@ -113,6 +115,32 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-08 — Antigravity (Gemini 4) — W2-9 (cierre de semana 2: Playwright, FPS, `design-critic`, `independent-reviewer`, devlog)
+- Rama / PR / commit:
+  - PR #30 (`test/playwright-visual-w2-9`, merge `070274a`): suite Playwright (`pnpm test:visual`), `data-control`, `data-frame-ready`, `frameloop="demand"`, caché de navegadores en CI, workflow `update-visual-snapshots.yml` y 14 capturas de referencia Linux.
+  - PR #31 (`fix/design-critic-w2-9`, merge `38b2fcc`): correcciones tras 2 pasadas de `design-critic` (0 hallazgos bloqueantes `DESIGN §1`).
+  - PR #32 (`fix/independent-review-w2-9`, merge `7ed4c69`): correcciones tras 2 pasadas de `independent-reviewer` (0 hallazgos bloqueantes, 0 importantes).
+  - PR #33 (`docs/week2-close-w2-9`): devlog semana 2, capturas en `docs/devlog/img/`, §5 del devlog v0.1 corregido, `CHANGELOG.md` (`[0.2.0]`) y `docs/HANDOFF.md`.
+- Hecho:
+  - **Playwright (`pnpm test:visual`)**: 10 tests en CI Linux (con caché de Chromium) cubriendo 0 errores de consola/`pageerror`/HTTP `≥ 400`, `≤ 5` grupos persistentes `[data-control]` (hoy 3: `language`, `chapters`, `timeline`), `≤ 5` valores (5), apertura/cierre de `?eq=PV-B03` con `Esc`, y 14 capturas de referencia (`*-hud.png` exactas con `<canvas>` oculto vía `stylePath`, `*-scene.png` con tolerancia WebGL `≤ 2 %`). Documentada la regeneración en `apps/web/e2e/README.md`.
+  - **FPS en escritorio (`pnpm --filter @vega/web test:fps`, GPU Intel Direct3D11, `1280×720`, fuera de CI)**: **60,0 fps** en reproducción ×600 (p50 `16,7 ms`, p95 `16,8 ms`, max `16,9 ms`, 0 frames `> 33 ms`) y **59,8 fps** en vuelos `1→5` (p95 `16,8 ms`, 1 frame `36,1 ms` en `4→5`). Activado `frameloop="demand"` en `PlantScene` (evita saturar SwiftShader en CI y baja a 0 % el consumo en reposo) y añadido `<link rel="icon" href="data:," />` (corrige 404 de `/favicon.ico`).
+  - **`design-critic` (2 pasadas con subagentes limpios)**: **0 hallazgos bloqueantes de `DESIGN §1`**. Corregidos contraste de velo (`0,84`, `13,4:1` sobre suelo diurno), colapso de capítulo atenuado (`21,45 % ≤ 35 %` de cobertura), amanecer real en `/`, iluminación diferenciada (día / crepúsculo civil en `cap-4` / noche en `cap-1` y `cap-5`), solera BESS/subestación con `polygonOffset`, `IBM Plex Mono`, 1 decimal en `MW`, `.story` a `33ch` (`≤ 46` chars), sparkline con rango y horas, `.sheet__code` en 1 línea, alineación de marcas y botón `Reproducir`, y titular del capítulo 4 (`bess_captured_spread_eur_per_mwh`).
+  - **`independent-reviewer` (2 pasadas con subagentes limpios)**: **0 hallazgos bloqueantes y 0 importantes** tras corregir B1 (Capítulo 3 confusión clipping vs límite POI vs recorte por precio negativo `−0,39 €/MWh`: `120 MW` AC → `96 MW` BESS + `24 MW` mercado), I1 (Capítulo 5 «de horas baratas a caras» + «día extremo»), I2 (sin literales `220 kV`/`30 kV` en `equipment.yaml` + check + `equipment.json`), I3 (`check-no-domain-literals.mjs` ampliado a 49 ficheros y `.json`), I4 (`vega/assets/generated.py` en CI), I5 (solera BESS exacta a `layout.bessBlocks` sin `bessApron`), y M1/M2/M5/M6/M7/M9.
+  - **Devlog y capturas**: `docs/devlog/2026-12-08-semana-2-escena-y-relato.md`, 4 capturas en `docs/devlog/img/`, completado §5 del devlog de semana 1 corrigiendo la frase de las 14:00 (carga mediodía) vs 22:00 (descarga a precio máximo), `CHANGELOG.md` y `HANDOFF.md`.
+- No hecho o a medias (y por qué):
+  - **Tag `v0.2`**: todavía NO creado ni subido; pendiente de confirmación explícita del autor (instrucción #7 del plan).
+- Decisiones tomadas (y si necesitan ADR):
+  - Ninguna dependencia fuera de ADR 0008 (`@playwright/test` ya aprobado allí). `stylePath` (`mask-canvas.css`) en lugar de `mask` de capa superior en Playwright para no tapar el HUD al enmascarar el `<canvas>` de pantalla completa. Sin ADR nuevo.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor (sin resolver aquí, ver `docs/OPEN_QUESTIONS.md`):
+  1. Ficha con máximo 5 datos (`PRODUCT §5`) frente a 6 `spec_refs` en bloques FV/BESS (`bess.control_mode_code` grid-forming queda fuera).
+  2. Códigos del registro en crudo en la ficha (`1p_single_axis_ns_backtracking`, `gfm_vsm`…): falta tabla legible ES/EN.
+  3. El run solo guarda series de planta (no hay valores por bloque/circuito).
+  4. Falta el directorio de equipos navegable por teclado (`DESIGN §8`).
+  5. Pendiente revisar los tres valores de diseño de ADR 0007.
+  6. Falta el paso entre capítulos por desplazamiento vertical en móvil (`PRODUCT §5`).
+- Salida de `pnpm check` y CI: verde (`tsc`, `eslint .`, `vitest` 80 passed [56 web, 9 `assets-src`, 9 `ui-tokens`, 6 `units`], `check:literals` 0 hits en 49 ficheros, `check:budget` `384,4 / 450 kB` y `83,7 / 120 kB`, `ruff`, `mypy --strict`, `pytest` 156 passed, `vega registry/topology/assets check`, CI `visual` 10/10 passed).
 
 ### 2026-12-08 — Claude Code — W2-8 (ficha de equipo)
 - Rama / PR / commit: `feat/equipment-sheet-w2-8`.
