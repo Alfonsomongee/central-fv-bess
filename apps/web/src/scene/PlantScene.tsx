@@ -209,7 +209,13 @@ function Pad({
       }}
     >
       <planeGeometry args={[Math.abs(x1 - x0), Math.abs(z1 - z0)]} />
-      <meshStandardMaterial color={fill} roughness={1} />
+      <meshStandardMaterial
+        color={fill}
+        roughness={1}
+        polygonOffset={lift > 0}
+        polygonOffsetFactor={lift > 0 ? -2 : 0}
+        polygonOffsetUnits={lift > 0 ? -2 : 0}
+      />
     </mesh>
   );
 }
@@ -248,7 +254,7 @@ function Site({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
       : null;
   const line = layout.line.map(([e, n]): [number, number, number] => {
     const [x, z] = toScene(e, n);
-    return [x, 0.05, z];
+    return [x, 0.12, z];
   });
   return (
     <>
@@ -260,18 +266,18 @@ function Site({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
           onPick(blockAt(layout, xEast, zNorth));
         }}
       />
-      <Pad rect={layout.substation} fill={sceneMaterial.gravel} lift={0.02} />
+      <Pad rect={layout.substation} fill={sceneMaterial.gravel} lift={0.08} />
       {bessPad && (
         <Pad
           rect={bessPad}
           fill={sceneMaterial.gravel}
-          lift={0.02}
+          lift={0.08}
           onClick={(xEast, zNorth) => {
             onPick(blockAt(layout, xEast, zNorth));
           }}
         />
       )}
-      <Line points={outline(layout.fence, 0.05)} color={color.line} lineWidth={1} />
+      <Line points={outline(layout.fence, 0.12)} color={color.line} lineWidth={1} />
       <Line points={line} color={color.line} lineWidth={1} />
     </>
   );
