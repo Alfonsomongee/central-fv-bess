@@ -1,6 +1,6 @@
 # ADR 0008 — Dependencias de la web (semana 2) y restricciones de Smart App Control
 
-- Estado: propuesta (pendiente de aprobación del autor)
+- Estado: aceptada (el autor la aprueba en la conversación del 2026-12-08)
 - Fecha: 2026-12-08
 
 ## Contexto

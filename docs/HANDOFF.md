@@ -24,7 +24,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Revisión independiente semana 1, bloque A (honestidad y trazabilidad) | hecho | PR #14 (`875895c`) |
 | Revisión independiente semana 1, bloque B (Thévenin, Q/V, PVGIS; ADR 0007) | hecho | PR #15 (`3b52926`) |
 
-Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. Primera puerta: aprobar **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control). Plan, un PR por tarea:
+Siguiente paso: **Semana 2 — Escena y relato** (tag `v0.1` cerró la semana 1). El autor eligió **Vite + React Three Fiber** (no Next.js) el 2026-12-08. **ADR 0008** (dependencias de la web; Vite 7 con Rollup y esbuild en WASM por Smart App Control) aprobada por el autor el 2026-12-08. Plan, un PR por tarea:
 W2-1 esqueleto `apps/web` + `packages/ui-tokens` (+ ADR 0009 colores por nivel de tensión) · W2-2 capa de datos (manifiesto + Parquet con hyparquet, Zustand, `packages/units`) · W2-3 `data/assets/equipment.yaml` + esquema (puerta: esquema de datos) · W2-4 implantación del campo y `layout.json` exportado por el motor (ADR 0010, puerta) · W2-5 generadores de activos `assets-src/generators/` + VALIDATION §2.6 · W2-6 escena (campo instanciado, sol y seguidores del run) · W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL) · W2-8 ficha de equipo · W2-9 cierre (Playwright, `design-critic`, captura del devlog de `v0.1`, devlog, `independent-reviewer`, tag `v0.2`). Pendiente del autor: revisar los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
@@ -103,7 +103,7 @@ Formato de cada entrada:
 ```
 
 ### 2026-12-08 — Claude Code — Plan de la semana 2 y ADR 0008 (dependencias de la web)
-- Rama / PR / commit: `docs/adr-0008-web-deps` (PR abierto; no se fusiona hasta que el autor apruebe ADR 0008).
+- Rama / PR / commit: `docs/adr-0008-web-deps` / PR #19 (ADR 0008 aprobada por el autor).
 - Hecho: plan de la semana 2 (ver «Siguiente paso»). Pruebas de Smart App Control en carpeta temporal:
   Vite 8 bloqueado (binding nativo de Rolldown; el WASM no resuelve rutas `C:\`); Vite 7.3.8 con
   `@rollup/wasm-node` y `esbuild-wasm` construye y sirve una escena R3F; Playwright 1.65.2 + Chromium
