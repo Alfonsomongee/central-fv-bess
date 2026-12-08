@@ -2,8 +2,8 @@
  * Design tokens (docs/DESIGN.md). The only place where colours, type and spacing are defined;
  * components read them from here (.claude/rules/web.md).
  *
- * Voltage-level colours (DESIGN §2.2) are not here yet: they are fixed in ADR 0009 with
- * colour-blindness checks before any component uses them.
+ * Voltage-level colours (DESIGN §2.2) are fixed in ADR 0009 and checked for colour blindness
+ * in index.test.ts.
  */
 
 /** Base grid unit in px (DESIGN §4). Every spacing value is a multiple of it. */
@@ -58,6 +58,27 @@ export const color = {
   /** Soft dark veil behind text over the scene: not a card (DESIGN §0). */
   veil: "rgba(16, 18, 20, 0.62)",
 } as const;
+
+/**
+ * One colour per voltage level for the 3D layers, the single-line diagram and the legend
+ * (DESIGN §2.2, ADR 0009). Desaturated, at least 3:1 against `sceneBg` (WCAG 1.4.11) and kept
+ * apart under simulated protanopia, deuteranopia and tritanopia. Colour is never the only cue:
+ * every use also carries the level's name or line pattern.
+ */
+export const voltageLevel = {
+  /** DC 1500 V: strings, combiner boxes, DC side of inverters and PCS. */
+  dc1500: "#E9BB7C",
+  /** LV AC (690/800 V): inverter and PCS output. */
+  lvAc: "#828037",
+  /** MV 30 kV: collector system, switchgear, skids. */
+  mv30: "#82B3E5",
+  /** HV 220 kV: main transformer HV side, AIS, line, POI. */
+  hv220: "#C68F8A",
+  /** Control and communications: PPC, EMS, BMS, fibre. */
+  control: "#83E5EB",
+} as const;
+
+export type VoltageLevel = keyof typeof voltageLevel;
 
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */
 export const motion = {

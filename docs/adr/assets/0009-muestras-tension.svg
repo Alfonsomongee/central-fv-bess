@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360" font-family="IBM Plex Sans, sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#2A2F33"/>
+<text x="200.0" y="36" fill="#ECEEF0" text-anchor="middle">DC 1500 V</text>
+<text x="310.0" y="36" fill="#ECEEF0" text-anchor="middle">BT AC</text>
+<text x="420.0" y="36" fill="#ECEEF0" text-anchor="middle">MT 30 kV</text>
+<text x="530.0" y="36" fill="#ECEEF0" text-anchor="middle">AT 220 kV</text>
+<text x="640.0" y="36" fill="#ECEEF0" text-anchor="middle">Control</text>
+<text x="16" y="90" fill="#AEB4BA">Visión normal</text>
+<rect x="150" y="60" width="100" height="50" fill="#E9BB7C"/>
+<rect x="260" y="60" width="100" height="50" fill="#828037"/>
+<rect x="370" y="60" width="100" height="50" fill="#82B3E5"/>
+<rect x="480" y="60" width="100" height="50" fill="#C68F8A"/>
+<rect x="590" y="60" width="100" height="50" fill="#83E5EB"/>
+<text x="16" y="160" fill="#AEB4BA">Protanopía</text>
+<rect x="150" y="130" width="100" height="50" fill="#CCBC77"/>
+<rect x="260" y="130" width="100" height="50" fill="#8A7B2F"/>
+<rect x="370" y="130" width="100" height="50" fill="#9FB4E7"/>
+<rect x="480" y="130" width="100" height="50" fill="#9A9689"/>
+<rect x="590" y="130" width="100" height="50" fill="#D8DDEC"/>
+<text x="16" y="230" fill="#AEB4BA">Deuteranopía</text>
+<rect x="150" y="200" width="100" height="50" fill="#D7C77E"/>
+<rect x="260" y="200" width="100" height="50" fill="#8B7E3B"/>
+<rect x="370" y="200" width="100" height="50" fill="#93AAE4"/>
+<rect x="480" y="200" width="100" height="50" fill="#A7A189"/>
+<rect x="590" y="200" width="100" height="50" fill="#C7D0EC"/>
+<text x="16" y="300" fill="#AEB4BA">Tritanopía</text>
+<rect x="150" y="270" width="100" height="50" fill="#F9AFAB"/>
+<rect x="260" y="270" width="100" height="50" fill="#8B7870"/>
+<rect x="370" y="270" width="100" height="50" fill="#5BBEC4"/>
+<rect x="480" y="270" width="100" height="50" fill="#D2898E"/>
+<rect x="590" y="270" width="100" height="50" fill="#4EEBE7"/>
+</svg>
