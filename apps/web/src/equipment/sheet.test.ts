@@ -1,0 +1,149 @@
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { parseEquipment } from "../data/equipment";
+import { parseLayout, trackerCentres } from "../data/layout";
+import { parseRegistry } from "../data/registry";
+import { NUMERIC_SIGNALS } from "../data/run";
+import {
+  blockAt,
+  blockOfInstance,
+  equipmentRects,
+  formatRegistryValue,
+  MAX_SHEET_FACTS,
+  sheetFacts,
+  sheetSignal,
+  sourceHref,
+  sparklinePoints,
+  sparklineZero,
+  specLabels,
+} from "./sheet";
+
+const pub = new URL("../../public/", import.meta.url);
+const read = async (p: string) => JSON.parse(await readFile(new URL(p, pub), "utf8")) as unknown;
+const registry = parseRegistry(await read("registry/registry.json"));
+const catalogue = parseEquipment(await read("equipment/equipment.json"));
+const layout = parseLayout(await read("layout/layout.json"));
+const words = { yes: "sí", no: "no" };
+const repoRoot = new URL("../../../../", import.meta.url);
+const eq = (id: string) => {
+  const e = catalogue.byId.get(id);
+  if (!e) throw new Error(`no equipment ${id}`);
+  return e;
+};
+
+describe("published equipment catalogue", () => {
+  it("comes from the same registry as registry.json", () => {
+    expect(catalogue.registryHash).toBe(registry.registryHash);
+  });
+
+  it("gives every block of layout.json a sheet", () => {
+    for (const b of [...layout.pvBlocks, ...layout.bessBlocks]) expect(catalogue.byId.has(b.id)).toBe(true);
+  });
+});
+
+describe("sheet facts", () => {
+  it("labels every spec_ref in ES and EN, without figures", () => {
+    for (const eq of catalogue.byId.values()) {
+      for (const key of eq.specRefs) {
+        for (const labels of Object.values(specLabels)) {
+          expect(labels[key], key).toBeTruthy();
+          expect(labels[key]).not.toMatch(/\d/);
+        }
+      }
+    }
+    expect(Object.keys(specLabels.en).sort()).toEqual(Object.keys(specLabels.es).sort());
+  });
+
+  it("shows at most five facts, each with a value, a source and a link", () => {
+    for (const eq of catalogue.byId.values()) {
+      const facts = sheetFacts(eq, registry, "es", words);
+      expect(facts.length).toBeLessThanOrEqual(MAX_SHEET_FACTS);
+      expect(facts.map((f) => f.key)).toEqual(eq.specRefs.slice(0, MAX_SHEET_FACTS));
+      for (const f of facts) {
+        expect(f.value.text).not.toBe("");
+        expect(f.source).not.toBe("");
+        expect(f.href).toMatch(/^https:\/\//);
+      }
+    }
+  });
+
+  it("formats registry values with their unit and locale", () => {
+    const p = registry.parameters["substation.mv_cable_max_i_ka"];
+    if (!p || typeof p.value !== "number") throw new Error("missing key");
+    const es = formatRegistryValue(p, "es", words).text;
+    expect(es).toContain(String(p.value).replace(".", ","));
+    expect(es.endsWith(String.fromCharCode(160) + p.unit)).toBe(true);
+    const ratio = registry.parameters["grid.scr_weak_ratio"];
+    if (!ratio) throw new Error("missing key");
+    expect(formatRegistryValue(ratio, "en", words).text).toBe(String(ratio.value));
+    const code = registry.parameters["bess.chemistry_code"];
+    if (!code) throw new Error("missing key");
+    expect(formatRegistryValue(code, "es", words)).toEqual({ text: code.value, code: true });
+  });
+
+  it("links to the published source, or else to the registry file that exists in the repo", () => {
+    for (const [key, p] of Object.entries(registry.parameters)) {
+      const href = sourceHref(key, p);
+      if (p.source_url) {
+        expect(href).toBe(p.source_url);
+      } else {
+        const file = href.split("/blob/main/")[1] ?? "";
+        expect(existsSync(fileURLToPath(new URL(file, repoRoot))), file).toBe(true);
+      }
+    }
+  });
+
+  it("marks illustrative registry values", () => {
+    const scr = sheetFacts(eq("POI-REE"), registry, "en", words).find((f) => f.key === "grid.scr_weak_ratio");
+    expect(scr?.illustrative).toBe(true);
+  });
+});
+
+describe("value now", () => {
+  it("reads only run columns, and says when the value is the plant total", () => {
+    for (const eq of catalogue.byId.values()) {
+      const s = sheetSignal(eq);
+      if (s) expect(NUMERIC_SIGNALS).toContain(s.signal);
+    }
+    expect(sheetSignal(eq("PV-B07"))?.scope).toBe("plant");
+    expect(sheetSignal(eq("BESS-C2"))?.signal).toBe("p_bess_mw");
+    expect(sheetSignal(eq("POI-REE"))?.scope).toBe("equipment");
+    expect(sheetSignal(eq("EMS-SCADA"))).toBeNull();
+  });
+
+  it("draws the day inside its box and marks zero when the series crosses it", () => {
+    const pts = sparklinePoints([-2, 0, 2], 100, 20).split(" ");
+    expect(pts).toEqual(["0.0,20.0", "50.0,10.0", "100.0,0.0"]);
+    expect(sparklineZero([-2, 0, 2], 20)).toBe(10);
+    expect(sparklineZero([0, 1, 2], 20)).toBeNull();
+    expect(sparklinePoints([5, 5], 10, 4)).toBe("0.0,4.0 10.0,4.0");
+  });
+});
+
+describe("scene picking", () => {
+  it("maps every tracker instance back to its block", () => {
+    const ids = layout.pvBlocks.map((b) => b.id);
+    const counts = layout.pvBlocks.map((b) => trackerCentres(b).length);
+    let i = 0;
+    layout.pvBlocks.forEach((b, bi) => {
+      for (let k = 0; k < (counts[bi] ?? 0); k++) expect(blockOfInstance(ids, counts, i++)).toBe(b.id);
+    });
+    expect(blockOfInstance(ids, counts, i)).toBeNull();
+  });
+
+  it("selects the block a ground tap lands in, and nothing outside the blocks", () => {
+    for (const b of [...layout.pvBlocks, ...layout.bessBlocks]) {
+      expect(blockAt(layout, (b.rect[0] + b.rect[2]) / 2, (b.rect[1] + b.rect[3]) / 2)).toBe(b.id);
+    }
+    expect(blockAt(layout, 0, 0)).toBeNull();
+  });
+
+  it("outlines a block, or every block of a collector circuit", () => {
+    expect(equipmentRects("PV-B07", catalogue, layout)).toHaveLength(1);
+    const circuit = [...catalogue.byId.values()].filter((e) => e.parent === "PV-C2").length;
+    expect(equipmentRects("PV-C2", catalogue, layout)).toHaveLength(circuit);
+    expect(equipmentRects("EMS-SCADA", catalogue, layout)).toEqual([]);
+  });
+});

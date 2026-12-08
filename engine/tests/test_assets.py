@@ -83,3 +83,18 @@ def test_parent_cycle_is_rejected(tmp_path: Path, reg: Registry, topo: PlantTopo
 def test_cli_assets_check(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["assets", "check"]) == 0
     assert "equipment_hash:" in capsys.readouterr().out
+
+
+def test_published_equipment_json_matches_a_fresh_export(
+    reg: Registry, topo: PlantTopology
+) -> None:
+    """apps/web/public/equipment/equipment.json is what the equipment sheet reads (W2-8)."""
+    import json
+
+    from vega.assets.export import DEFAULT_EQUIPMENT_JSON_PATH, equipment_to_json
+
+    result = load_equipment(reg, topo)
+    assert result.catalogue is not None
+    saved = json.loads(DEFAULT_EQUIPMENT_JSON_PATH.read_text(encoding="utf-8"))
+    assert saved == equipment_to_json(result.catalogue, result.equipment_hash, reg.registry_hash)
+    assert saved["registry_hash"] == reg.registry_hash

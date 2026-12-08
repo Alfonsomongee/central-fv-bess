@@ -3,7 +3,7 @@
  * placed from layout.json; trackers and sun driven by the run at the current step.
  */
 import { Line, OrbitControls, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { color, sceneMaterial } from "@vega/ui-tokens";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Euler, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferGeometry, type InstancedMesh, type Material } from "three";
@@ -11,9 +11,10 @@ import { trackerCentres, type FieldLayout, type Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
+import { blockAt, blockOfInstance } from "../equipment/sheet";
 import { CHAPTER_TRANSITION_MS, easeOut } from "../story/playback";
 import type { CameraPose } from "./cameras";
-import { sunDirection, toScene, trackerRotationZ } from "./frame";
+import { fromScene, sunDirection, toScene, trackerRotationZ } from "./frame";
 
 const ASSET_URL = `${import.meta.env.BASE_URL}assets/`;
 
@@ -38,8 +39,20 @@ function useAssetParts(name: string): Part[] {
 }
 
 /** One InstancedMesh per part, all sharing the same instance matrices. */
-function Instanced({ parts, matrices }: { parts: Part[]; matrices: readonly Matrix4[] }) {
+/** Pointer travel (px) above which a press is an orbit drag, not a click on equipment. */
+const CLICK_MAX_DRAG_PX = 4;
+
+function Instanced({
+  parts,
+  matrices,
+  onPick,
+}: {
+  parts: Part[];
+  matrices: readonly Matrix4[];
+  onPick?: (instance: number) => void;
+}) {
   const refs = useRef<(InstancedMesh | null)[]>([]);
+  const dom = useThree((st) => st.gl.domElement);
   // Matrices written by hand do not trigger a frame on their own (matters with frameloop="demand").
   const invalidate = useThree((st) => st.invalidate);
   useLayoutEffect(() => {
@@ -63,6 +76,19 @@ function Instanced({ parts, matrices }: { parts: Part[]; matrices: readonly Matr
           }}
           args={[p.geometry, p.material, matrices.length]}
           frustumCulled={false}
+          {...(onPick && {
+            onClick: (e: ThreeEvent<MouseEvent>) => {
+              if (e.delta > CLICK_MAX_DRAG_PX || e.instanceId === undefined) return;
+              e.stopPropagation();
+              onPick(e.instanceId);
+            },
+            onPointerOver: () => {
+              dom.style.cursor = "pointer";
+            },
+            onPointerOut: () => {
+              dom.style.cursor = "";
+            },
+          })}
         />
       ))}
     </>
@@ -77,7 +103,19 @@ function matrixAt(xEast: number, y: number, zNorth: number, rotZ = 0): Matrix4 {
   return new Matrix4().compose(new Vector3(x, y, z), q, new Vector3(1, 1, 1));
 }
 
-function Field({ layout, registry, trackerAngleDeg }: { layout: FieldLayout; registry: Registry; trackerAngleDeg: number }) {
+type Pick = (equipmentId: string | null) => void;
+
+function Field({
+  layout,
+  registry,
+  trackerAngleDeg,
+  onPick,
+}: {
+  layout: FieldLayout;
+  registry: Registry;
+  trackerAngleDeg: number;
+  onPick: Pick;
+}) {
   const trackerParts = useAssetParts("tracker-1p");
   const pileParts = useAssetParts("tracker-pile");
   const axisHeight = registryNumber(registry, "pv.tracker_axis_height_m");
@@ -97,15 +135,23 @@ function Field({ layout, registry, trackerAngleDeg }: { layout: FieldLayout; reg
     return out;
   }, [centres, pileSpacing]);
 
+  const blockIds = useMemo(() => layout.pvBlocks.map((b) => b.id), [layout]);
+  const counts = useMemo(() => layout.pvBlocks.map((b) => b.rows * b.columns), [layout]);
   return (
     <>
-      <Instanced parts={trackerParts} matrices={trackers} />
+      <Instanced
+        parts={trackerParts}
+        matrices={trackers}
+        onPick={(i) => {
+          onPick(blockOfInstance(blockIds, counts, i));
+        }}
+      />
       <Instanced parts={pileParts} matrices={piles} />
     </>
   );
 }
 
-function BessYard({ layout }: { layout: FieldLayout }) {
+function BessYard({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
   const parts = useAssetParts("bess-container");
   const matrices = useMemo(
     () =>
@@ -114,15 +160,54 @@ function BessYard({ layout }: { layout: FieldLayout }) {
       ),
     [layout],
   );
-  return <Instanced parts={parts} matrices={matrices} />;
+  const blockIds = layout.bessBlocks.map((b) => b.id);
+  const counts = layout.bessBlocks.map((b) => b.containers.length);
+  return (
+    <Instanced
+      parts={parts}
+      matrices={matrices}
+      onPick={(i) => {
+        onPick(blockOfInstance(blockIds, counts, i));
+      }}
+    />
+  );
+}
+
+/** Outline of the selected equipment's blocks, just above the trackers' reach. */
+function Highlight({ rects, lift }: { rects: readonly Rect[]; lift: number }) {
+  return (
+    <>
+      {rects.map((r, i) => (
+        <Line key={i} points={outline(r, lift)} color={color.textPrimary} lineWidth={2} />
+      ))}
+    </>
+  );
 }
 
 /** Flat rectangle on the ground (x east, z north rect). */
-function Pad({ rect, fill, lift }: { rect: Rect; fill: string; lift: number }) {
+function Pad({
+  rect,
+  fill,
+  lift,
+  onClick,
+}: {
+  rect: Rect;
+  fill: string;
+  lift: number;
+  /** Plan point (x east, z north) of a click that was not an orbit drag. */
+  onClick?: (xEastM: number, zNorthM: number) => void;
+}) {
   const [x0, z0] = toScene(rect[0], rect[1]);
   const [x1, z1] = toScene(rect[2], rect[3]);
   return (
-    <mesh position={[(x0 + x1) / 2, lift, (z0 + z1) / 2]} rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh
+      position={[(x0 + x1) / 2, lift, (z0 + z1) / 2]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      onClick={(e) => {
+        if (!onClick || e.delta > CLICK_MAX_DRAG_PX) return;
+        onClick(...fromScene(e.point.x, e.point.z));
+      }}
+    >
       <planeGeometry args={[Math.abs(x1 - x0), Math.abs(z1 - z0)]} />
       <meshStandardMaterial color={fill} roughness={1} />
     </mesh>
@@ -144,7 +229,7 @@ function outline(rect: Rect, lift: number): [number, number, number][] {
 }
 
 /** Everything that is not equipment: ground, gravel pads, fence and evacuation line. */
-function Site({ layout }: { layout: FieldLayout }) {
+function Site({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
   const xs = [layout.fence[0], layout.fence[2], layout.substation[0], ...layout.bessBlocks.map((b) => b.rect[0])];
   const zs = [layout.fence[3], ...layout.line.map((p) => p[1])];
   // Wide enough that the ground reaches the horizon from the overview camera.
@@ -156,7 +241,14 @@ function Site({ layout }: { layout: FieldLayout }) {
   });
   return (
     <>
-      <Pad rect={ground} fill={sceneMaterial.ground} lift={0} />
+      <Pad
+        rect={ground}
+        fill={sceneMaterial.ground}
+        lift={0}
+        onClick={(xEast, zNorth) => {
+          onPick(blockAt(layout, xEast, zNorth));
+        }}
+      />
       <Pad rect={layout.substation} fill={sceneMaterial.gravel} lift={0.02} />
       <Line points={outline(layout.fence, 0.05)} color={color.line} lineWidth={1} />
       <Line points={line} color={color.line} lineWidth={1} />
@@ -243,12 +335,18 @@ export function PlantScene({
   run,
   step,
   camera,
+  selection,
+  onPick,
 }: {
   layout: FieldLayout;
   registry: Registry;
   run: RunData;
   step: number;
   camera: SceneCamera;
+  /** Plan rectangles of the selected equipment, outlined in the scene. */
+  selection: readonly Rect[];
+  /** Click on a block (its equipment id) or on empty ground (null). */
+  onPick: Pick;
 }) {
   const [cx0, cz0] = toScene((layout.fence[0] + layout.fence[2]) / 2, (layout.fence[1] + layout.fence[3]) / 2);
   const target = useMemo(() => new Vector3(cx0, 0, cz0), [cx0, cz0]);
@@ -260,9 +358,10 @@ export function PlantScene({
     <Canvas camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }} dpr={[1, 2]}>
       <color attach="background" args={[color.sceneBg]} />
       <Sun run={run} step={step} target={target} />
-      <Site layout={layout} />
-      <Field layout={layout} registry={registry} trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)} />
-      <BessYard layout={layout} />
+      <Site layout={layout} onPick={onPick} />
+      <Field layout={layout} registry={registry} trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)} onPick={onPick} />
+      <BessYard layout={layout} onPick={onPick} />
+      <Highlight rects={selection} lift={registryNumber(registry, "pv.tracker_axis_height_m") * 2} />
       <OrbitControls
         makeDefault
         target={initialTarget}

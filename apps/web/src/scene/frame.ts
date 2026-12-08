@@ -31,3 +31,8 @@ export function sunDirection(azimuthDeg: number, elevationDeg: number): [number,
   const north = Math.cos(a) * Math.cos(e);
   return [-east, Math.sin(e), north];
 }
+
+/** Scene (x, z) → plan (x east, z north) in metres; inverse of `toScene`. */
+export function fromScene(x: number, z: number): [number, number] {
+  return [-x, z];
+}

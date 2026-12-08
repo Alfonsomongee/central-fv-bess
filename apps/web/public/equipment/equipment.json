@@ -1,0 +1,1340 @@
+{
+ "equipment_hash": "f4b57eccf12eefb25b25dd022df5ed1dc5b5bead31807c375bed483bfbc9c6df",
+ "registry_hash": "78e9cbfe2bd4c15e70782848320e18d50ac997007855fd2a7a31ee3042c59397",
+ "plant_id": "vega-del-guadiana",
+ "equipment": [
+  {
+   "id": "POI-REE",
+   "legacy_id": "POI-REE",
+   "rds": "=E0",
+   "category": "grid",
+   "parent": null,
+   "name_es": "Punto de conexión a la red de transporte (POI)",
+   "name_en": "Point of interconnection to the transmission grid (POI)",
+   "role_es": "Frontera entre la planta y la red: aquí se mide lo que la planta entrega y se aplica el límite de acceso.",
+   "role_en": "Boundary between the plant and the grid: what the plant delivers is metered here and the access limit applies.",
+   "voltage_level": "hv_220kv",
+   "spec_refs": [
+    "poi.access_capacity_mw",
+    "poi.voltage_kv",
+    "poi.reactive_q_over_p_min_ratio",
+    "grid.scr_normal_ratio",
+    "grid.scr_weak_ratio"
+   ],
+   "topology_refs": [
+    "BUS-POI-220",
+    "GRID-EXT"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "OHL-220KV",
+   "legacy_id": "OHL-220KV",
+   "rds": "=E1.WD1",
+   "category": "grid",
+   "parent": null,
+   "name_es": "Línea aérea de evacuación 220 kV",
+   "name_en": "220 kV overhead evacuation line",
+   "role_es": "Lleva la energía de la subestación de la planta al punto de conexión.",
+   "role_en": "Carries the energy from the plant substation to the point of interconnection.",
+   "voltage_level": "hv_220kv",
+   "spec_refs": [
+    "grid.evacuation_line_length_km",
+    "grid.evacuation_line_max_i_ka"
+   ],
+   "topology_refs": [
+    "OHL-220KV"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "AIS-220KV",
+   "legacy_id": "AIS-220KV",
+   "rds": "=E1",
+   "category": "substation_hv",
+   "parent": null,
+   "name_es": "Parque intemperie 220 kV",
+   "name_en": "220 kV outdoor switchyard",
+   "role_es": "Aparamenta de alta tensión que conecta el transformador principal con la línea y lo protege.",
+   "role_en": "High-voltage switchgear that connects the main transformer to the line and protects it.",
+   "voltage_level": "hv_220kv",
+   "spec_refs": [
+    "poi.voltage_kv"
+   ],
+   "topology_refs": [
+    "BUS-AIS-220",
+    "CB-220-LINE",
+    "CB-220-TR"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "TR-30-220",
+   "legacy_id": "TR-30-220",
+   "rds": "=E1.TA1",
+   "category": "substation_hv",
+   "parent": "AIS-220KV",
+   "name_es": "Transformador principal 30/220 kV",
+   "name_en": "Main transformer 30/220 kV",
+   "role_es": "Eleva la tensión de la colectora a la de la red; su regulador en carga ayuda a mantener la tensión del POI.",
+   "role_en": "Steps the collector voltage up to grid voltage; its on-load tap changer helps hold the POI voltage.",
+   "voltage_level": "hv_220kv",
+   "spec_refs": [
+    "substation.transformer_rating_mva",
+    "substation.transformer_vk_pct",
+    "substation.transformer_vector_group_code",
+    "substation.transformer_tap_step_pct"
+   ],
+   "topology_refs": [
+    "TR-30-220"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "GIS-30KV",
+   "legacy_id": "GIS-30KV",
+   "rds": "=E2",
+   "category": "substation_mv",
+   "parent": null,
+   "name_es": "Celdas GIS 30 kV",
+   "name_en": "30 kV GIS switchgear",
+   "role_es": "Reúne los circuitos colectores de la FV y del BESS en dos semibarras y los conecta al transformador principal.",
+   "role_en": "Gathers the PV and BESS collector circuits on two bus sections and connects them to the main transformer.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "substation.mv_voltage_kv"
+   ],
+   "topology_refs": [
+    "BUS-GIS-30-A",
+    "BUS-GIS-30-B",
+    "CB-30-TR",
+    "CB-30-COUP"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PPC-POI",
+   "legacy_id": "PPC-POI",
+   "rds": "=K1",
+   "category": "control",
+   "parent": null,
+   "name_es": "Controlador de planta (PPC)",
+   "name_en": "Power plant controller (PPC)",
+   "role_es": "Reparte las consignas de potencia activa y reactiva entre la FV y el BESS para cumplir en el POI.",
+   "role_en": "Splits the active and reactive power setpoints between PV and BESS to comply at the POI.",
+   "voltage_level": "control",
+   "spec_refs": [
+    "ppc.reactive_control_mode_code",
+    "ppc.voltage_droop_pct",
+    "ppc.poi_ramp_rate_pct_per_min",
+    "poi.hybrid_limit_timer_s"
+   ],
+   "topology_refs": [],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "EMS-SCADA",
+   "legacy_id": "EMS-SCADA",
+   "rds": "=K2",
+   "category": "control",
+   "parent": null,
+   "name_es": "EMS y SCADA",
+   "name_en": "EMS and SCADA",
+   "role_es": "Decide cuándo carga y descarga el BESS según el mercado y registra las señales de la planta.",
+   "role_en": "Decides when the BESS charges and discharges from market prices and records the plant signals.",
+   "voltage_level": "control",
+   "spec_refs": [
+    "ppc.charge_from_grid_default_flag"
+   ],
+   "topology_refs": [],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "MET-STATION",
+   "legacy_id": "MET-STATION",
+   "rds": "=K3",
+   "category": "site",
+   "parent": null,
+   "name_es": "Estación meteorológica",
+   "name_en": "Weather station",
+   "role_es": "Mide la irradiancia y la temperatura con las que se compara la producción de la planta.",
+   "role_en": "Measures the irradiance and temperature that the plant output is compared against.",
+   "voltage_level": "control",
+   "spec_refs": [],
+   "topology_refs": [],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-C1",
+   "legacy_id": "PV-ARR-1",
+   "rds": "=G1",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector FV 1",
+   "name_en": "PV collector circuit 1",
+   "role_es": "Cable de media tensión que une en cadena las estaciones de sus bloques con las celdas de la subestación.",
+   "role_en": "Medium-voltage cable that chains the stations of its blocks to the substation switchgear.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.mv_stations_per_feeder_count",
+    "substation.mv_pv_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-PV1",
+    "BUS-PV-MV-C1",
+    "CB-30-PV1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B01",
+   "legacy_id": null,
+   "rds": "=G1.G1",
+   "category": "pv",
+   "parent": "PV-C1",
+   "name_es": "Bloque FV 01",
+   "name_en": "PV block 01",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C1",
+    "BUS-PV-LV-C1",
+    "PV-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B02",
+   "legacy_id": null,
+   "rds": "=G1.G2",
+   "category": "pv",
+   "parent": "PV-C1",
+   "name_es": "Bloque FV 02",
+   "name_en": "PV block 02",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C1",
+    "BUS-PV-LV-C1",
+    "PV-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B03",
+   "legacy_id": null,
+   "rds": "=G1.G3",
+   "category": "pv",
+   "parent": "PV-C1",
+   "name_es": "Bloque FV 03",
+   "name_en": "PV block 03",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C1",
+    "BUS-PV-LV-C1",
+    "PV-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B04",
+   "legacy_id": null,
+   "rds": "=G1.G4",
+   "category": "pv",
+   "parent": "PV-C1",
+   "name_es": "Bloque FV 04",
+   "name_en": "PV block 04",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C1",
+    "BUS-PV-LV-C1",
+    "PV-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B05",
+   "legacy_id": null,
+   "rds": "=G1.G5",
+   "category": "pv",
+   "parent": "PV-C1",
+   "name_es": "Bloque FV 05",
+   "name_en": "PV block 05",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C1",
+    "BUS-PV-LV-C1",
+    "PV-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-C2",
+   "legacy_id": "PV-ARR-2",
+   "rds": "=G2",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector FV 2",
+   "name_en": "PV collector circuit 2",
+   "role_es": "Cable de media tensión que une en cadena las estaciones de sus bloques con las celdas de la subestación.",
+   "role_en": "Medium-voltage cable that chains the stations of its blocks to the substation switchgear.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.mv_stations_per_feeder_count",
+    "substation.mv_pv_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-PV2",
+    "BUS-PV-MV-C2",
+    "CB-30-PV2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B06",
+   "legacy_id": null,
+   "rds": "=G2.G1",
+   "category": "pv",
+   "parent": "PV-C2",
+   "name_es": "Bloque FV 06",
+   "name_en": "PV block 06",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C2",
+    "BUS-PV-LV-C2",
+    "PV-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B07",
+   "legacy_id": null,
+   "rds": "=G2.G2",
+   "category": "pv",
+   "parent": "PV-C2",
+   "name_es": "Bloque FV 07",
+   "name_en": "PV block 07",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C2",
+    "BUS-PV-LV-C2",
+    "PV-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B08",
+   "legacy_id": null,
+   "rds": "=G2.G3",
+   "category": "pv",
+   "parent": "PV-C2",
+   "name_es": "Bloque FV 08",
+   "name_en": "PV block 08",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C2",
+    "BUS-PV-LV-C2",
+    "PV-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B09",
+   "legacy_id": null,
+   "rds": "=G2.G4",
+   "category": "pv",
+   "parent": "PV-C2",
+   "name_es": "Bloque FV 09",
+   "name_en": "PV block 09",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C2",
+    "BUS-PV-LV-C2",
+    "PV-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B10",
+   "legacy_id": null,
+   "rds": "=G2.G5",
+   "category": "pv",
+   "parent": "PV-C2",
+   "name_es": "Bloque FV 10",
+   "name_en": "PV block 10",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C2",
+    "BUS-PV-LV-C2",
+    "PV-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-C3",
+   "legacy_id": "PV-ARR-3",
+   "rds": "=G3",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector FV 3",
+   "name_en": "PV collector circuit 3",
+   "role_es": "Cable de media tensión que une en cadena las estaciones de sus bloques con las celdas de la subestación.",
+   "role_en": "Medium-voltage cable that chains the stations of its blocks to the substation switchgear.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.mv_stations_per_feeder_count",
+    "substation.mv_pv_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-PV3",
+    "BUS-PV-MV-C3",
+    "CB-30-PV3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B11",
+   "legacy_id": null,
+   "rds": "=G3.G1",
+   "category": "pv",
+   "parent": "PV-C3",
+   "name_es": "Bloque FV 11",
+   "name_en": "PV block 11",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C3",
+    "BUS-PV-LV-C3",
+    "PV-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B12",
+   "legacy_id": null,
+   "rds": "=G3.G2",
+   "category": "pv",
+   "parent": "PV-C3",
+   "name_es": "Bloque FV 12",
+   "name_en": "PV block 12",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C3",
+    "BUS-PV-LV-C3",
+    "PV-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B13",
+   "legacy_id": null,
+   "rds": "=G3.G3",
+   "category": "pv",
+   "parent": "PV-C3",
+   "name_es": "Bloque FV 13",
+   "name_en": "PV block 13",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C3",
+    "BUS-PV-LV-C3",
+    "PV-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B14",
+   "legacy_id": null,
+   "rds": "=G3.G4",
+   "category": "pv",
+   "parent": "PV-C3",
+   "name_es": "Bloque FV 14",
+   "name_en": "PV block 14",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C3",
+    "BUS-PV-LV-C3",
+    "PV-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B15",
+   "legacy_id": null,
+   "rds": "=G3.G5",
+   "category": "pv",
+   "parent": "PV-C3",
+   "name_es": "Bloque FV 15",
+   "name_en": "PV block 15",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C3",
+    "BUS-PV-LV-C3",
+    "PV-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-C4",
+   "legacy_id": "PV-ARR-4",
+   "rds": "=G4",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector FV 4",
+   "name_en": "PV collector circuit 4",
+   "role_es": "Cable de media tensión que une en cadena las estaciones de sus bloques con las celdas de la subestación.",
+   "role_en": "Medium-voltage cable that chains the stations of its blocks to the substation switchgear.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.mv_stations_per_feeder_count",
+    "substation.mv_pv_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-PV4",
+    "BUS-PV-MV-C4",
+    "CB-30-PV4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B16",
+   "legacy_id": null,
+   "rds": "=G4.G1",
+   "category": "pv",
+   "parent": "PV-C4",
+   "name_es": "Bloque FV 16",
+   "name_en": "PV block 16",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C4",
+    "BUS-PV-LV-C4",
+    "PV-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B17",
+   "legacy_id": null,
+   "rds": "=G4.G2",
+   "category": "pv",
+   "parent": "PV-C4",
+   "name_es": "Bloque FV 17",
+   "name_en": "PV block 17",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C4",
+    "BUS-PV-LV-C4",
+    "PV-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B18",
+   "legacy_id": null,
+   "rds": "=G4.G3",
+   "category": "pv",
+   "parent": "PV-C4",
+   "name_es": "Bloque FV 18",
+   "name_en": "PV block 18",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C4",
+    "BUS-PV-LV-C4",
+    "PV-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B19",
+   "legacy_id": null,
+   "rds": "=G4.G4",
+   "category": "pv",
+   "parent": "PV-C4",
+   "name_es": "Bloque FV 19",
+   "name_en": "PV block 19",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C4",
+    "BUS-PV-LV-C4",
+    "PV-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "PV-B20",
+   "legacy_id": null,
+   "rds": "=G4.G5",
+   "category": "pv",
+   "parent": "PV-C4",
+   "name_es": "Bloque FV 20",
+   "name_en": "PV block 20",
+   "role_es": "Seguidores a un eje con sus inversores string y una estación de media tensión que eleva su salida a la colectora.",
+   "role_en": "Single-axis trackers with their string inverters and a medium-voltage station that steps their output up to the collector.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "pv.module_power_wp",
+    "pv.modules_per_string_count",
+    "pv.tracker_config_code",
+    "pv.inverter_ac_power_kw",
+    "pv.mv_station_rating_mva",
+    "pv.mv_station_trafo_vector_group_code"
+   ],
+   "topology_refs": [
+    "TR-PV-C4",
+    "BUS-PV-LV-C4",
+    "PV-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-C1",
+   "legacy_id": "MT-FEED-BESS1",
+   "rds": "=B1",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector BESS 1",
+   "name_en": "BESS collector circuit 1",
+   "role_es": "Cable de media tensión que une los skids de sus bloques con la semibarra del BESS.",
+   "role_en": "Medium-voltage cable that links the skids of its blocks to the BESS bus section.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.blocks_per_feeder_count",
+    "substation.mv_bess_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-BESS1",
+    "BUS-BESS-MV-C1",
+    "CB-30-BESS1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B01",
+   "legacy_id": null,
+   "rds": "=B1.G1",
+   "category": "bess",
+   "parent": "BESS-C1",
+   "name_es": "Bloque BESS 01",
+   "name_en": "BESS block 01",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C1",
+    "BUS-BESS-LV-C1",
+    "BESS-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B02",
+   "legacy_id": null,
+   "rds": "=B1.G2",
+   "category": "bess",
+   "parent": "BESS-C1",
+   "name_es": "Bloque BESS 02",
+   "name_en": "BESS block 02",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C1",
+    "BUS-BESS-LV-C1",
+    "BESS-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B03",
+   "legacy_id": null,
+   "rds": "=B1.G3",
+   "category": "bess",
+   "parent": "BESS-C1",
+   "name_es": "Bloque BESS 03",
+   "name_en": "BESS block 03",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C1",
+    "BUS-BESS-LV-C1",
+    "BESS-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B04",
+   "legacy_id": null,
+   "rds": "=B1.G4",
+   "category": "bess",
+   "parent": "BESS-C1",
+   "name_es": "Bloque BESS 04",
+   "name_en": "BESS block 04",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C1",
+    "BUS-BESS-LV-C1",
+    "BESS-GRP-1"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-C2",
+   "legacy_id": "MT-FEED-BESS2",
+   "rds": "=B2",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector BESS 2",
+   "name_en": "BESS collector circuit 2",
+   "role_es": "Cable de media tensión que une los skids de sus bloques con la semibarra del BESS.",
+   "role_en": "Medium-voltage cable that links the skids of its blocks to the BESS bus section.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.blocks_per_feeder_count",
+    "substation.mv_bess_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-BESS2",
+    "BUS-BESS-MV-C2",
+    "CB-30-BESS2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B05",
+   "legacy_id": null,
+   "rds": "=B2.G1",
+   "category": "bess",
+   "parent": "BESS-C2",
+   "name_es": "Bloque BESS 05",
+   "name_en": "BESS block 05",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C2",
+    "BUS-BESS-LV-C2",
+    "BESS-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B06",
+   "legacy_id": null,
+   "rds": "=B2.G2",
+   "category": "bess",
+   "parent": "BESS-C2",
+   "name_es": "Bloque BESS 06",
+   "name_en": "BESS block 06",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C2",
+    "BUS-BESS-LV-C2",
+    "BESS-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B07",
+   "legacy_id": null,
+   "rds": "=B2.G3",
+   "category": "bess",
+   "parent": "BESS-C2",
+   "name_es": "Bloque BESS 07",
+   "name_en": "BESS block 07",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C2",
+    "BUS-BESS-LV-C2",
+    "BESS-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B08",
+   "legacy_id": null,
+   "rds": "=B2.G4",
+   "category": "bess",
+   "parent": "BESS-C2",
+   "name_es": "Bloque BESS 08",
+   "name_en": "BESS block 08",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C2",
+    "BUS-BESS-LV-C2",
+    "BESS-GRP-2"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-C3",
+   "legacy_id": null,
+   "rds": "=B3",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector BESS 3",
+   "name_en": "BESS collector circuit 3",
+   "role_es": "Cable de media tensión que une los skids de sus bloques con la semibarra del BESS.",
+   "role_en": "Medium-voltage cable that links the skids of its blocks to the BESS bus section.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.blocks_per_feeder_count",
+    "substation.mv_bess_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-BESS3",
+    "BUS-BESS-MV-C3",
+    "CB-30-BESS3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B09",
+   "legacy_id": null,
+   "rds": "=B3.G1",
+   "category": "bess",
+   "parent": "BESS-C3",
+   "name_es": "Bloque BESS 09",
+   "name_en": "BESS block 09",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C3",
+    "BUS-BESS-LV-C3",
+    "BESS-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B10",
+   "legacy_id": null,
+   "rds": "=B3.G2",
+   "category": "bess",
+   "parent": "BESS-C3",
+   "name_es": "Bloque BESS 10",
+   "name_en": "BESS block 10",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C3",
+    "BUS-BESS-LV-C3",
+    "BESS-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B11",
+   "legacy_id": null,
+   "rds": "=B3.G3",
+   "category": "bess",
+   "parent": "BESS-C3",
+   "name_es": "Bloque BESS 11",
+   "name_en": "BESS block 11",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C3",
+    "BUS-BESS-LV-C3",
+    "BESS-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B12",
+   "legacy_id": null,
+   "rds": "=B3.G4",
+   "category": "bess",
+   "parent": "BESS-C3",
+   "name_es": "Bloque BESS 12",
+   "name_en": "BESS block 12",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C3",
+    "BUS-BESS-LV-C3",
+    "BESS-GRP-3"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-C4",
+   "legacy_id": null,
+   "rds": "=B4",
+   "category": "collector_mv",
+   "parent": null,
+   "name_es": "Circuito colector BESS 4",
+   "name_en": "BESS collector circuit 4",
+   "role_es": "Cable de media tensión que une los skids de sus bloques con la semibarra del BESS.",
+   "role_en": "Medium-voltage cable that links the skids of its blocks to the BESS bus section.",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.blocks_per_feeder_count",
+    "substation.mv_bess_feeder_length_km",
+    "substation.mv_cable_max_i_ka"
+   ],
+   "topology_refs": [
+    "MT-FEED-BESS4",
+    "BUS-BESS-MV-C4",
+    "CB-30-BESS4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B13",
+   "legacy_id": null,
+   "rds": "=B4.G1",
+   "category": "bess",
+   "parent": "BESS-C4",
+   "name_es": "Bloque BESS 13",
+   "name_en": "BESS block 13",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C4",
+    "BUS-BESS-LV-C4",
+    "BESS-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B14",
+   "legacy_id": null,
+   "rds": "=B4.G2",
+   "category": "bess",
+   "parent": "BESS-C4",
+   "name_es": "Bloque BESS 14",
+   "name_en": "BESS block 14",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C4",
+    "BUS-BESS-LV-C4",
+    "BESS-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B15",
+   "legacy_id": null,
+   "rds": "=B4.G3",
+   "category": "bess",
+   "parent": "BESS-C4",
+   "name_es": "Bloque BESS 15",
+   "name_en": "BESS block 15",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C4",
+    "BUS-BESS-LV-C4",
+    "BESS-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  },
+  {
+   "id": "BESS-B16",
+   "legacy_id": null,
+   "rds": "=B4.G4",
+   "category": "bess",
+   "parent": "BESS-C4",
+   "name_es": "Bloque BESS 16",
+   "name_en": "BESS block 16",
+   "role_es": "Contenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).",
+   "role_en": "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming).",
+   "voltage_level": "mv_30kv",
+   "spec_refs": [
+    "bess.containers_per_block_count",
+    "bess.container_power_mw",
+    "bess.container_energy_mwh",
+    "bess.chemistry_code",
+    "bess.block_skid_rating_mva",
+    "bess.control_mode_code"
+   ],
+   "topology_refs": [
+    "TR-BESS-C4",
+    "BUS-BESS-LV-C4",
+    "BESS-GRP-4"
+   ],
+   "model3d": null,
+   "camera_preset": null
+  }
+ ]
+}

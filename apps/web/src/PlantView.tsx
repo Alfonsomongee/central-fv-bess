@@ -1,7 +1,9 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
+import { EquipmentSheet } from "./equipment/EquipmentSheet";
+import { equipmentRects } from "./equipment/sheet";
 import { useDocumentLocale, useMessages } from "./i18n";
 import { cameraPose } from "./scene/cameras";
 import { PlantScene } from "./scene/PlantScene";
@@ -30,6 +32,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const layout = useSceneData((s) => s.layout);
   const registry = useSceneData((s) => s.registry);
   const loadScene = useSceneData((s) => s.load);
+  const catalogue = useSceneData((s) => s.equipment);
+  const selectedId = useStoryStore((s) => s.equipment);
+  const setEquipment = useStoryStore((s) => s.setEquipment);
   const chapter = useStoryStore((s) => s.chapter);
   const enteredChapter = useStoryStore((s) => s.enteredChapter);
   const chapterEntry = useStoryStore((s) => s.chapterEntry);
@@ -42,13 +47,25 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
 
   useStoryUrl(intro ? null : run);
 
-  // ← → move between chapters (PRODUCT §5), except while a control that uses them has focus.
+  // A shared link may name equipment that does not exist (any more): open the plant without it.
+  const selected = selectedId !== null ? (catalogue?.byId.get(selectedId) ?? null) : null;
+  useEffect(() => {
+    if (catalogue && selectedId !== null && !catalogue.byId.has(selectedId)) setEquipment(null);
+  }, [catalogue, selectedId, setEquipment]);
+  const selection = useMemo(
+    () => (selected && catalogue && layout ? equipmentRects(selected.id, catalogue, layout) : []),
+    [selected, catalogue, layout],
+  );
+
+  // Esc closes what is open (PRODUCT §3.4); ← → move between chapters (PRODUCT §5), except
+  // while a control that uses them has focus.
   useEffect(() => {
     if (intro || !run) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
-      const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (e.key === "ArrowRight") goToChapter(run, c + 1);
+      const { chapter: c, goToChapter, equipment, setEquipment: select } = useStoryStore.getState();
+      if (e.key === "Escape" && equipment !== null) select(null);
+      else if (e.key === "ArrowRight") goToChapter(run, c + 1);
       else if (e.key === "ArrowLeft") goToChapter(run, c - 1);
     };
     window.addEventListener("keydown", onKey);
@@ -76,6 +93,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 fly: !intro && entryAnimated,
                 autoRotate: intro && !prefersReducedMotion(),
               }}
+              selection={intro ? [] : selection}
+              onPick={(id) => {
+                if (!intro) setEquipment(id);
+              }}
             />
           </Suspense>
         )}
@@ -83,7 +104,18 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       {ready && intro && <IntroOverlay run={run} registry={registry} />}
       {ready && !intro && (
         <>
-          <StoryPanel chapter={chapter} run={run} registry={registry} />
+          <StoryPanel chapter={chapter} run={run} registry={registry} dimmed={selected !== null} />
+          {selected && (
+            <EquipmentSheet
+              equipment={selected}
+              registry={registry}
+              run={run}
+              step={step}
+              onClose={() => {
+                setEquipment(null);
+              }}
+            />
+          )}
           <div className="hud">
             <StoryValues run={run} registry={registry} step={step} />
             <Timeline run={run} step={step} chapter={chapter} />
