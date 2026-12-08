@@ -65,13 +65,13 @@ body {
   border-color: var(--color-text-secondary);
 }
 
-/* Chapter: one column on the left over a soft veil, not a card (DESIGN §0). */
+/* Chapter: one column on the left over a soft veil, not a card (DESIGN §0: <= 46 chars desktop). */
 .story {
   position: fixed;
   top: calc(var(--topbar-h) + var(--space-3));
   left: var(--space-3);
   z-index: 1;
-  max-width: 46ch;
+  max-width: 33ch;
   padding: var(--space-2) var(--space-3);
   background: var(--color-veil);
   border-left: 1px solid var(--color-line);
@@ -97,8 +97,10 @@ body {
 }
 
 .story__headline-value {
+  font-family: var(--font-mono);
   font-size: var(--fs-xl);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .story__headline-label {
@@ -148,6 +150,7 @@ body {
 
 .values__value {
   margin: 0;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -187,14 +190,15 @@ body {
 }
 
 .timeline__button:disabled {
-  color: var(--color-line);
+  color: var(--color-text-secondary);
+  opacity: 0.5;
   cursor: default;
 }
 
 .timeline__play {
   display: flex;
   gap: var(--space-1);
-  align-items: baseline;
+  align-items: center;
 }
 
 .timeline__speed {
@@ -216,7 +220,7 @@ body {
 
 .timeline__marks {
   position: absolute;
-  inset: auto 0 0 0;
+  inset: auto var(--space-1) 0 var(--space-1);
   height: var(--space-2);
   margin: 0;
   padding: 0;
@@ -263,7 +267,7 @@ body {
   .story {
     right: var(--space-2);
     left: var(--space-2);
-    max-width: 38ch;
+    max-width: 32ch;
   }
 }
 
@@ -277,8 +281,21 @@ body {
   transition: opacity var(--motion-base) var(--easing);
 }
 
+/* DESIGN §0 & §4: when a sheet is open, keep only the chapter title as a dimmed breadcrumb
+   at full veil contrast (WCAG AA), freeing focus and keeping panel coverage under 35 %. */
 .story--dimmed {
-  opacity: 0.45;
+  padding: var(--space-1) var(--space-2);
+}
+
+.story--dimmed .story__title {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
+}
+
+.story--dimmed .story__body,
+.story--dimmed .story__headline {
+  display: none;
 }
 
 /* Equipment sheet: right-hand panel; bottom sheet on mobile (PRODUCT §5). */
@@ -287,7 +304,7 @@ body {
   top: calc(var(--topbar-h) + var(--space-3));
   right: var(--space-3);
   z-index: 2;
-  width: 34ch;
+  width: 36ch;
   max-height: calc(100% - var(--topbar-h) - 18 * var(--space-1));
   overflow: hidden auto;
   padding: var(--space-2) var(--space-3);
@@ -355,14 +372,25 @@ body {
 
 .sheet__now-value {
   margin: 0 0 var(--space-1);
+  font-family: var(--font-mono);
   font-size: var(--fs-lg);
   font-variant-numeric: tabular-nums;
 }
 
 .sheet__trend {
   display: block;
-  max-width: 100%;
-  height: auto;
+  width: 100%;
+  height: calc(6 * var(--space-1));
+}
+
+.sheet__trend-meta {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .sheet__note {
@@ -378,6 +406,7 @@ body {
 .sheet__fact {
   display: flex;
   gap: var(--space-2);
+  align-items: baseline;
   justify-content: space-between;
   padding: var(--space-1) 0;
 }
@@ -393,17 +422,19 @@ body {
   gap: var(--space-1);
   align-items: baseline;
   margin: 0;
+  font-family: var(--font-mono);
   text-align: right;
 }
 
 .sheet__code {
   font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
+  overflow-wrap: break-word;
 }
 
 .sheet__source {
   color: var(--color-text-secondary);
+  font-family: var(--font-sans);
   font-size: var(--fs-xs);
 }
 

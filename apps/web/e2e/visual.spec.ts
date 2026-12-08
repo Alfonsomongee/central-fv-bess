@@ -13,7 +13,7 @@ const HUD_OPTIONS = {
 
 const SCENE_OPTIONS = {
   maxDiffPixelRatio: IS_LINUX ? 0.02 : 0.05,
-  threshold: 0.2,
+  threshold: 0.1,
 } as const;
 
 // Deterministic captures: no intro auto-rotation, no camera flights, no CSS transitions.

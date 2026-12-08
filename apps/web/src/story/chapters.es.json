@@ -22,8 +22,8 @@
     },
     {
       "title": "Atardecer",
-      "body": "Con el sol puesto, la energía sube a {price}. La batería descarga {discharge} hacia la red. De media vende a {sellPrice} la energía que cargó cuando valía {buyPrice}.",
-      "headlineLabel": "precio medio de descarga"
+      "body": "Con el sol puesto, la energía sube a {price}. La batería descarga {discharge} hacia la red. De media vende a {sellPrice} la energía que cargó a {buyPrice} (diferencial de {spread}).",
+      "headlineLabel": "diferencial frente a la carga"
     },
     {
       "title": "El balance",

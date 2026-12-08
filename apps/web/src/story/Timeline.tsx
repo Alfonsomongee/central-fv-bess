@@ -1,7 +1,7 @@
 import type { RunData } from "../data/run";
 import { useMessages } from "../i18n";
 import { PLAYBACK_SPEED } from "./playback";
-import { CHAPTERS, chapterStep, FIRST_CHAPTER, LAST_CHAPTER } from "./story";
+import { CHAPTERS, chapterStep, DEFAULT_CHAPTER, LAST_CHAPTER } from "./story";
 import { useStoryStore } from "./storyStore";
 
 /**
@@ -21,9 +21,9 @@ export function Timeline({ run, step, chapter }: { run: RunData; step: number; c
           type="button"
           className="timeline__button"
           aria-label={t.previousChapter}
-          disabled={chapter <= FIRST_CHAPTER}
+          disabled={chapter <= DEFAULT_CHAPTER}
           onClick={() => {
-            goToChapter(run, chapter - 1);
+            goToChapter(run, Math.max(DEFAULT_CHAPTER, chapter - 1));
           }}
         >
           ◀

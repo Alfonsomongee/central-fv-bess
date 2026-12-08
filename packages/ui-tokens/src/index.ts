@@ -55,8 +55,8 @@ export const color = {
   textSecondary: "#AEB4BA",
   /** Hairlines (1 px) instead of boxes (DESIGN §4). */
   line: "#4A5157",
-  /** Soft dark veil behind text over the scene: not a card (DESIGN §0). */
-  veil: "rgba(16, 18, 20, 0.62)",
+  /** Soft dark veil behind text over the scene: not a card (DESIGN §0). High enough opacity for WCAG AA/AAA over sunlit gravel. */
+  veil: "rgba(16, 18, 20, 0.84)",
 } as const;
 
 /**
@@ -93,8 +93,25 @@ export const sceneMaterial = {
   containerShell: "#D9D7D0",
   /** Dry grassland soil of the Vega del Guadiana in late spring. */
   ground: "#7A7363",
-  /** Gravel pads (substation) and roads. */
+  /** Gravel pads (substation, BESS yard) and roads. */
   gravel: "#8E8C86",
+} as const;
+
+/**
+ * Desaturated sky and horizon tones by solar elevation (DESIGN §2.3, §6).
+ * Kept neutral and restrained so the sky never competes with the plant or UI.
+ */
+export const sceneSky = {
+  /** Deep night (elevation <= -12 deg). */
+  night: "#14181E",
+  /** Civil and nautical twilight (-12 deg < elevation <= 0 deg). */
+  twilight: "#272E3A",
+  /** Dry Extremadura clear-sky horizon during daylight. */
+  day: "#9DA7B2",
+  /** Grazing warm residual light tint during twilight and sunrise. */
+  warmHorizon: "#D4B896",
+  /** Cool sky hemisphere tint at night so plant geometry remains legible. */
+  nightHemisphere: "#90A0B8",
 } as const;
 
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */

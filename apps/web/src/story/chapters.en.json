@@ -22,8 +22,8 @@
     },
     {
       "title": "Evening",
-      "body": "After sunset energy rises to {price}. The battery discharges {discharge} into the grid. On average it sells at {sellPrice} the energy it charged when it was worth {buyPrice}.",
-      "headlineLabel": "average discharge price"
+      "body": "After sunset energy rises to {price}. The battery discharges {discharge} into the grid. On average it sells at {sellPrice} the energy it charged at {buyPrice} (a {spread} spread).",
+      "headlineLabel": "captured spread over charging"
     },
     {
       "title": "The balance",
