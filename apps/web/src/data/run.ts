@@ -1,0 +1,211 @@
+/**
+ * Published simulation run (Parquet + manifest written by `vega run launch-day`).
+ * Every number the UI shows comes from here or from the registry (CLAUDE.md rule 1).
+ */
+import { decompress as decompressZstd } from "fzstd";
+import { parquetReadObjects, type AsyncBuffer, type Compressors } from "hyparquet";
+
+/** Run published for the launch (docs/DAY_SELECTION.md). */
+export const PUBLISHED_RUN_DATE = "2026-05-26";
+
+/** Numeric columns of the run Parquet (units in the name, sign convention of CLAUDE.md rule 4). */
+export const NUMERIC_SIGNALS = [
+  "ghi_w_per_m2",
+  "poa_effective_w_per_m2",
+  "solar_elevation_deg",
+  "solar_azimuth_deg",
+  "tracker_angle_deg",
+  "temp_air_c",
+  "pv_temp_cell_c",
+  "p_pv_available_mw",
+  "p_pv_ac_available_mw",
+  "p_pv_mw",
+  "p_pv_clipped_mw",
+  "p_pv_curtailed_market_mw",
+  "p_pv_curtailed_ppc_mw",
+  "p_bess_mw",
+  "soc_pct",
+  "bess_energy_mwh",
+  "bess_temp_cell_c",
+  "p_aux_mw",
+  "p_losses_mw",
+  "p_poi_mw",
+  "q_pv_mvar",
+  "q_bess_mvar",
+  "q_poi_mvar",
+  "v_poi_pu",
+  "v_gis_30_pu",
+  "max_trafo_loading_pct",
+  "max_line_loading_pct",
+  "price_es_eur_per_mwh",
+  "revenue_step_eur",
+  "revenue_cum_eur",
+] as const;
+
+export const FLAG_SIGNALS = ["bess_thermal_alarm", "poi_limit_active"] as const;
+
+export type NumericSignal = (typeof NUMERIC_SIGNALS)[number];
+export type FlagSignal = (typeof FLAG_SIGNALS)[number];
+
+/** Fields of `<date>.manifest.json` that the web reads. */
+export interface RunManifest {
+  readonly run_id: string;
+  readonly date: string;
+  readonly steps: number;
+  readonly timestep_min: number;
+  readonly timezone_display: string;
+  readonly engine_version: string;
+  readonly registry_hash: string;
+  readonly topology_hash: string;
+  readonly fictional_plant_disclaimer: string;
+  readonly illustrative_parameters: readonly string[];
+  /** Chapter key → local time "HH:MM" (PRODUCT §6). */
+  readonly chapters: Readonly<Record<string, string>>;
+  readonly kpis: Readonly<Record<string, number>>;
+}
+
+export interface RunData {
+  readonly manifest: RunManifest;
+  readonly steps: number;
+  readonly timeUtc: readonly Date[];
+  /** Local time "HH:MM" in `manifest.timezone_display`, as written by the engine. */
+  readonly localTime: readonly string[];
+  readonly numeric: Readonly<Record<NumericSignal, Float64Array>>;
+  readonly flags: Readonly<Record<FlagSignal, readonly boolean[]>>;
+}
+
+export class RunFormatError extends Error {
+  override name = "RunFormatError";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function requireString(obj: Record<string, unknown>, key: string): string {
+  const v = obj[key];
+  if (typeof v !== "string") throw new RunFormatError(`manifest.${key} must be a string`);
+  return v;
+}
+
+function requireNumber(obj: Record<string, unknown>, key: string): number {
+  const v = obj[key];
+  if (typeof v !== "number" || !Number.isFinite(v)) {
+    throw new RunFormatError(`manifest.${key} must be a finite number`);
+  }
+  return v;
+}
+
+function requireRecordOf<T>(
+  obj: Record<string, unknown>,
+  key: string,
+  guard: (v: unknown) => v is T,
+): Record<string, T> {
+  const v = obj[key];
+  if (!isRecord(v)) throw new RunFormatError(`manifest.${key} must be an object`);
+  for (const [k, item] of Object.entries(v)) {
+    if (!guard(item)) throw new RunFormatError(`manifest.${key}.${k} has the wrong type`);
+  }
+  return v as Record<string, T>;
+}
+
+const isString = (v: unknown): v is string => typeof v === "string";
+const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+export function parseManifest(json: unknown): RunManifest {
+  if (!isRecord(json)) throw new RunFormatError("manifest must be a JSON object");
+  const illustrative = json.illustrative_parameters;
+  if (!Array.isArray(illustrative) || !illustrative.every(isString)) {
+    throw new RunFormatError("manifest.illustrative_parameters must be a list of strings");
+  }
+  return {
+    run_id: requireString(json, "run_id"),
+    date: requireString(json, "date"),
+    steps: requireNumber(json, "steps"),
+    timestep_min: requireNumber(json, "timestep_min"),
+    timezone_display: requireString(json, "timezone_display"),
+    engine_version: requireString(json, "engine_version"),
+    registry_hash: requireString(json, "registry_hash"),
+    topology_hash: requireString(json, "topology_hash"),
+    fictional_plant_disclaimer: requireString(json, "fictional_plant_disclaimer"),
+    illustrative_parameters: illustrative,
+    chapters: requireRecordOf(json, "chapters", isString),
+    kpis: requireRecordOf(json, "kpis", isFiniteNumber),
+  };
+}
+
+/** Builds column arrays from Parquet rows and checks them against the manifest. */
+export function parseRun(manifestJson: unknown, rows: readonly Record<string, unknown>[]): RunData {
+  const manifest = parseManifest(manifestJson);
+  if (rows.length !== manifest.steps) {
+    throw new RunFormatError(`Parquet has ${String(rows.length)} rows, manifest says ${String(manifest.steps)}`);
+  }
+  const n = rows.length;
+  const numeric = Object.fromEntries(
+    NUMERIC_SIGNALS.map((s) => [s, new Float64Array(n)]),
+  ) as Record<NumericSignal, Float64Array>;
+  const flags = Object.fromEntries(FLAG_SIGNALS.map((s) => [s, new Array<boolean>(n)])) as Record<
+    FlagSignal,
+    boolean[]
+  >;
+  const timeUtc = new Array<Date>(n);
+  const localTime = new Array<string>(n);
+
+  rows.forEach((row, i) => {
+    for (const s of NUMERIC_SIGNALS) {
+      const v = row[s];
+      if (typeof v !== "number" || !Number.isFinite(v)) {
+        throw new RunFormatError(`row ${String(i)}: ${s} is not a finite number`);
+      }
+      numeric[s][i] = v;
+    }
+    for (const s of FLAG_SIGNALS) {
+      const v = row[s];
+      if (typeof v !== "boolean") throw new RunFormatError(`row ${String(i)}: ${s} is not boolean`);
+      flags[s][i] = v;
+    }
+    const t = row.timestamp_utc;
+    if (!(t instanceof Date)) throw new RunFormatError(`row ${String(i)}: timestamp_utc is not a timestamp`);
+    timeUtc[i] = t;
+    const lt = row.local_time;
+    if (typeof lt !== "string") throw new RunFormatError(`row ${String(i)}: local_time is not a string`);
+    localTime[i] = lt;
+  });
+
+  const stepMs = manifest.timestep_min * 60_000;
+  for (let i = 1; i < n; i++) {
+    const prev = timeUtc[i - 1];
+    const cur = timeUtc[i];
+    if (prev === undefined || cur === undefined || cur.getTime() - prev.getTime() !== stepMs) {
+      throw new RunFormatError(`timestamps are not evenly spaced at step ${String(i)}`);
+    }
+  }
+  return { manifest, steps: n, timeUtc, localTime, numeric, flags };
+}
+
+/** Index of the step whose local time is `hhmm` ("HH:MM"), or -1. */
+export function stepFromLocalTime(run: RunData, hhmm: string): number {
+  return run.localTime.indexOf(hhmm);
+}
+
+/** The engine writes zstd Parquet (ARCHITECTURE §4.3); only that codec is bundled (ADR 0008). */
+const compressors: Compressors = { ZSTD: (input) => decompressZstd(input) };
+
+export async function readRunParquet(file: AsyncBuffer): Promise<Record<string, unknown>[]> {
+  return (await parquetReadObjects({ file, compressors })) as Record<string, unknown>[];
+}
+
+/** Fetches and parses a published run from `apps/web/public/runs/`. */
+export async function loadRun(date: string, baseUrl = `${import.meta.env.BASE_URL}runs/`): Promise<RunData> {
+  const [manifestRes, parquetRes] = await Promise.all([
+    fetch(`${baseUrl}${date}.manifest.json`),
+    fetch(`${baseUrl}${date}.parquet`),
+  ]);
+  if (!manifestRes.ok) throw new Error(`manifest ${date}: HTTP ${String(manifestRes.status)}`);
+  if (!parquetRes.ok) throw new Error(`parquet ${date}: HTTP ${String(parquetRes.status)}`);
+  const [manifestJson, buffer] = await Promise.all([
+    manifestRes.json() as Promise<unknown>,
+    parquetRes.arrayBuffer(),
+  ]);
+  return parseRun(manifestJson, await readRunParquet(buffer));
+}
