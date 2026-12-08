@@ -81,8 +81,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     };
   }, [intro, run]);
 
-  const failed = runStatus === "error" || sceneStatus === "error";
-  const ready = run && layout && registry;
+  const registryMismatch = Boolean(run && registry && run.manifest.registry_hash !== registry.registryHash);
+  const failed = runStatus === "error" || sceneStatus === "error" || registryMismatch;
+  const ready = !registryMismatch && run && layout && registry;
   return (
     <>
       <TopBar />

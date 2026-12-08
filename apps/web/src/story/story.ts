@@ -83,10 +83,10 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     camera: "overview",
     headline: "charge",
     values: {
-      pvAvailable: sig("p_pv_available_mw", "MW"),
-      access: reg("poi.access_capacity_mw", "MW"),
       price: sig("price_es_eur_per_mwh", "€/MWh", 2),
+      pvAcAvailable: sig("p_pv_ac_available_mw", "MW"),
       charge: sig("p_bess_mw", "MW", 0, true),
+      curtailed: sig("p_pv_curtailed_market_mw", "MW"),
     },
   },
   {

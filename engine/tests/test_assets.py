@@ -60,6 +60,11 @@ def test_equipment_catalogue_is_valid(reg: Registry, topo: PlantTopology) -> Non
         ('rds: "=E1.TA1"', 'rds: "=E1.WD1"', "already used"),
         ("legacy_id: POI-REE", "legacy_id: NOT-IN-LEGACY", "not in data/legacy"),
         ("Frontera entre la planta", "Frontera de 120 MW entre la planta", "contains a figure"),
+        (
+            "Transformador principal",
+            "Transformador principal 30/220 kV",
+            "contains a domain quantity",
+        ),
     ],
 )
 def test_bad_references_are_rejected(

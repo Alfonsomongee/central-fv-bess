@@ -113,8 +113,13 @@ describe("chapter times and headlines", () => {
 });
 
 describe("URL state", () => {
-  it("reads cap, t and eq", () => {
+  it("reads cap, t and eq (including underscores matching equipment.schema.json)", () => {
     expect(parseStoryQuery("?cap=3&t=13:15&eq=BESS-B07")).toEqual({ cap: 3, t: "13:15", eq: "BESS-B07" });
+    expect(parseStoryQuery("?eq=AUX_01")).toEqual({ cap: null, t: null, eq: "AUX_01" });
+  });
+
+  it("matches registry_hash between the published run manifest and registry.json", () => {
+    expect(run.manifest.registry_hash).toBe(registry.registryHash);
   });
 
   it("ignores malformed or out-of-range fields instead of failing", () => {

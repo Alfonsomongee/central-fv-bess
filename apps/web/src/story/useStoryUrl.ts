@@ -18,7 +18,12 @@ export function useStoryUrl(run: RunData | null): boolean {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!run || applied.current) return;
+    if (!run) {
+      applied.current = false;
+      setReady(false);
+      return;
+    }
+    if (applied.current) return;
     applied.current = true;
     const q = parseStoryQuery(window.location.search);
     const story = useStoryStore.getState();

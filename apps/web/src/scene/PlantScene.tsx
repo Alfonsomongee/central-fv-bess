@@ -241,15 +241,14 @@ function Site({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
   // Wide enough that the ground reaches the horizon from the overview camera.
   const margin = (Math.max(...xs) - Math.min(...xs)) * 4;
   const ground: Rect = [Math.min(...xs) - margin, Math.min(...zs) - margin, Math.max(...xs) + margin, Math.max(...zs) + margin];
-  // Gravel apron beneath the BESS yard so containers sit grounded on a pad like the substation.
-  const bessApron = 4;
+  // Gravel pad matching the exact BESS block union from layout.json (verified non-overlapping by the engine).
   const bessPad: Rect | null =
     layout.bessBlocks.length > 0
       ? [
-          Math.min(...layout.bessBlocks.map((b) => b.rect[0])) - bessApron,
-          Math.min(...layout.bessBlocks.map((b) => b.rect[1])) - bessApron,
-          Math.max(...layout.bessBlocks.map((b) => b.rect[2])) + bessApron,
-          Math.max(...layout.bessBlocks.map((b) => b.rect[3])) + bessApron,
+          Math.min(...layout.bessBlocks.map((b) => b.rect[0])),
+          Math.min(...layout.bessBlocks.map((b) => b.rect[1])),
+          Math.max(...layout.bessBlocks.map((b) => b.rect[2])),
+          Math.max(...layout.bessBlocks.map((b) => b.rect[3])),
         ]
       : null;
   const line = layout.line.map(([e, n]): [number, number, number] => {
