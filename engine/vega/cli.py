@@ -22,6 +22,7 @@ from vega.data.day_selection import DEFAULT_CACHE_DIR
 from vega.grid import build_plant_network, run_power_flow
 from vega.layout import DEFAULT_LAYOUT_JSON_PATH, compute_field_layout, layout_to_json
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
+from vega.registry.export import DEFAULT_REGISTRY_JSON_PATH, registry_to_json
 from vega.registry.generated import Kind
 from vega.sim import (
     DEFAULT_LAUNCH_DAY,
@@ -52,6 +53,21 @@ def _registry_check(args: argparse.Namespace) -> int:
         f"{len(reg.keys_of_kind(Kind.illustrative))} illustrative"
     )
     print(f"registry_hash: {reg.registry_hash}")
+    return 0
+
+
+def _registry_export(args: argparse.Namespace) -> int:
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    if not reg.ok:
+        for issue in reg.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    doc = registry_to_json(reg)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"OK: {len(doc['parameters'])} parameters -> {out}")
+    print(f"registry_hash: {doc['registry_hash']}")
     return 0
 
 
@@ -172,6 +188,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--illustrative", action="store_true", help="list parameters with kind illustrative"
     )
     check.set_defaults(handler=_registry_check)
+
+    reg_export = registry_sub.add_parser(
+        "export", help="write the registry as JSON (apps/web/public/registry/registry.json)"
+    )
+    reg_export.add_argument("--out", default=str(DEFAULT_REGISTRY_JSON_PATH), help="output JSON")
+    reg_export.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    reg_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    reg_export.set_defaults(handler=_registry_export)
 
     topology = sub.add_parser("topology", help="electrical topology (data/topology/plant.yaml)")
     topology_sub = topology.add_subparsers(dest="topology_command", required=True)

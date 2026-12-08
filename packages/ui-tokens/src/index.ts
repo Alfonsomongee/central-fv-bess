@@ -80,6 +80,19 @@ export const voltageLevel = {
 
 export type VoltageLevel = keyof typeof voltageLevel;
 
+/**
+ * Base colours of the scene materials (DESIGN §2.3), used by the 3D asset generators
+ * (assets-src). Orientative and desaturated; pending a measured reference (OPEN_QUESTIONS).
+ */
+export const sceneMaterial = {
+  /** Solar glass with anti-reflective coating over dark cells. */
+  moduleGlass: "#27303A",
+  /** Hot-dip galvanised steel (torque tube, piles). */
+  galvanisedSteel: "#A3A8AB",
+  /** Painted container shell. */
+  containerShell: "#D9D7D0",
+} as const;
+
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */
 export const motion = {
   fastMs: 120,

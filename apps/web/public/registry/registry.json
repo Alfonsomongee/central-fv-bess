@@ -1,0 +1,1544 @@
+{
+ "registry_hash": "78e9cbfe2bd4c15e70782848320e18d50ac997007855fd2a7a31ee3042c59397",
+ "parameters": {
+  "asset.module_thickness_m": {
+   "value": 0.035,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; grosor del módulo con marco en el modelo 3D del seguidor.",
+   "source_url": null,
+   "decided_in": null
+  },
+  "asset.pile_section_m": {
+   "value": 0.15,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; lado de la sección del hincado del seguidor en el modelo 3D.",
+   "source_url": null,
+   "decided_in": null
+  },
+  "asset.pile_spacing_m": {
+   "value": 8.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; separación entre hincados a lo largo del eje del seguidor en el modelo 3D.",
+   "source_url": null,
+   "decided_in": null
+  },
+  "asset.torque_tube_side_m": {
+   "value": 0.12,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; lado del tubo de torsión cuadrado del seguidor en el modelo 3D.",
+   "source_url": null,
+   "decided_in": null
+  },
+  "bess.aux_active_pct": {
+   "value": 0.5,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, incremento de auxiliares proporcional a |P| (bombas y chiller de refrigeración líquida)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.aux_standby_pct": {
+   "value": 0.35,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, consumo de servicios auxiliares en reposo (% de P_nom: BMS, control y climatización base)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.block_count": {
+   "value": 16.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, 16 bloques de 4 contenedores",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "bess.block_skid_rating_mva": {
+   "value": 6.6,
+   "unit": "MVA",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, skid MT 0,69/30 kV de ~6,6 MVA por bloque",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "bess.block_skid_trafo_i0_pct": {
+   "value": 0.15,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, corriente de vacío típica de transformador de skid BESS de 6,6 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.block_skid_trafo_pfe_kw": {
+   "value": 5.5,
+   "unit": "kW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, pérdidas en vacío típicas de transformador de skid BESS de 6,6 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.block_skid_trafo_vector_group_code": {
+   "value": "Dyn11",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, grupo de conexión estándar de transformador de skid BESS 0,69/30 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.block_skid_trafo_vk_pct": {
+   "value": 6.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, tensión de cortocircuito típica de transformador de skid BESS 0,69/30 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.block_skid_trafo_vkr_pct": {
+   "value": 0.8,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, componente resistiva típica de cortocircuito en transformador de skid BESS",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.blocks_per_feeder_count": {
+   "value": 4.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, 16 bloques (ADR 0002) repartidos en 4 circuitos colectores MT",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.cell_temp_alarm_c": {
+   "value": 45.0,
+   "unit": "°C",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, umbral preventivo de alarma térmica de celda LFP",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.cell_temp_nominal_c": {
+   "value": 28.0,
+   "unit": "°C",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, consigna nominal de temperatura de celda bajo refrigeración líquida",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.chemistry_code": {
+   "value": "LFP",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, química de celdas de litio-ferrofosfato (LFP) utility-scale",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.container_ac_voltage_v": {
+   "value": 690.0,
+   "unit": "V",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, skid MT 0,69/30 kV por bloque",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "bess.container_count": {
+   "value": 64.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, 64 recintos AC-block con huella de 20 ft",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "bess.container_energy_mwh": {
+   "value": 6.0,
+   "unit": "MWh",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001 y ADR 0005, energía nominal BOL por recinto AC-block con huella de 20 ft",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "bess.container_height_m": {
+   "value": 2.9,
+   "unit": "m",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, altura exterior de recinto BESS con huella de 20 ft High-Cube",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.container_length_m": {
+   "value": 6.06,
+   "unit": "m",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, longitud exterior de recinto BESS con huella de 20 ft",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.container_mass_t": {
+   "value": 46.0,
+   "unit": "t",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, masa operativa estimada para recinto con huella de 20 ft de clase 6,0–6,25 MWh",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.container_power_mw": {
+   "value": 1.5,
+   "unit": "MW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, AC-block con huella de 20 ft",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "bess.container_width_m": {
+   "value": 2.44,
+   "unit": "m",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, anchura exterior de recinto BESS con huella de 20 ft",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.containers_per_block_count": {
+   "value": 4.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, 16 bloques de 4 contenedores",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "bess.control_mode_code": {
+   "value": "gfm_vsm",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, control grid-forming (máquina síncrona virtual)",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "bess.coupling_code": {
+   "value": "ac",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, BESS acoplado en AC; sin DC/DC en el campo FV",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "bess.duration_h": {
+   "value": 4.0,
+   "unit": "h",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, duración nominal del BESS (384 MWh / 96 MW)",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "bess.energy_basis_code": {
+   "value": "nominal_bol",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, definición de los 6,0 MWh por contenedor (384 MWh totales) como energía nominal BOL",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.energy_mwh": {
+   "value": 384.0,
+   "unit": "MWh",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002 y ADR 0005, energía nominal instalada (BOL) del BESS",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "bess.mv_feeder_count": {
+   "value": 4.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.power_mw": {
+   "value": 96.0,
+   "unit": "MW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, dimensionado del BESS",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "bess.rte_ac_pct": {
+   "value": 88.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, rendimiento ida y vuelta AC-AC en bornes del PCS (LFP 4 h con refrigeración líquida)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.soc_max_pct": {
+   "value": 95.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, límite superior de la ventana operativa de SoC",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.soc_min_pct": {
+   "value": 5.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, límite inferior de la ventana operativa de SoC",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "bess.thermal_ambient_coupling_ratio": {
+   "value": 0.08,
+   "unit": "1",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; sensibilidad ilustrativa de la temperatura de equilibrio de celda a la temperatura ambiente (condensador del chiller).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "bess.thermal_load_exponent_ratio": {
+   "value": 1.5,
+   "unit": "1",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; exponente ilustrativo de la carga relativa |P|/P_nom en la subida térmica de equilibrio.",
+   "source_url": null,
+   "decided_in": null
+  },
+  "bess.thermal_rise_full_load_c": {
+   "value": 3.5,
+   "unit": "°C",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; incremento ilustrativo de la temperatura de equilibrio de celda sobre la consigna a potencia nominal.",
+   "source_url": null,
+   "decided_in": null
+  },
+  "bess.thermal_time_constant_h": {
+   "value": 0.75,
+   "unit": "h",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; constante de tiempo ilustrativa del modelo térmico RC de un nodo del bloque BESS con refrigeración líquida.",
+   "source_url": null,
+   "decided_in": null
+  },
+  "gfm.damping_bess_min_pct": {
+   "value": 10.0,
+   "unit": "%",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.damping_mpe_min_pct": {
+   "value": 5.0,
+   "unit": "%",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.energy_reserve_s": {
+   "value": 1.5,
+   "unit": "s",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.fault_current_duration_ms": {
+   "value": 500.0,
+   "unit": "ms",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.fault_current_min_pu": {
+   "value": 1.2,
+   "unit": "pu",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.h_default_s": {
+   "value": 5.0,
+   "unit": "s",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.h_max_s": {
+   "value": 10.0,
+   "unit": "s",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.h_min_s": {
+   "value": 0.1,
+   "unit": "s",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.h_proposed_s": {
+   "value": 6.0,
+   "unit": "s",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.island_response_max_ms": {
+   "value": 5.0,
+   "unit": "ms",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.island_settling_max_ms": {
+   "value": 15.0,
+   "unit": "ms",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.passivity_max_freq_hz": {
+   "value": 2500.0,
+   "unit": "Hz",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.phase_jump_ip_min_pct": {
+   "value": 50.0,
+   "unit": "%",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.rocof_limit_hz_per_s": {
+   "value": 2.0,
+   "unit": "Hz/s",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.settling_time_ms": {
+   "value": 60.0,
+   "unit": "ms",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.tm_proposed_s": {
+   "value": 12.0,
+   "unit": "s",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; propuesta específica del operador del sistema)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.voltage_step_t90_inst_ms": {
+   "value": 10.0,
+   "unit": "ms",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.voltage_step_t90_posseq_ms": {
+   "value": 30.0,
+   "unit": "ms",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.xeff_default_pu": {
+   "value": 0.25,
+   "unit": "pu",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún; pendiente de resolución DGPEM)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.xeff_max_poc_hv_pu": {
+   "value": 0.5,
+   "unit": "pu",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "gfm.xeff_max_uge_lv_pu": {
+   "value": 0.27,
+   "unit": "pu",
+   "kind": "normative",
+   "verified": true,
+   "source": "Propuesta técnica REE ET-GFM nov-2025 (no vinculante aún)",
+   "source_url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "decided_in": null
+  },
+  "grid.evacuation_line_c_nf_per_km": {
+   "value": 10.0,
+   "unit": "nF/km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, capacidad fase-tierra típica de línea aérea 220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "grid.evacuation_line_length_km": {
+   "value": 2.0,
+   "unit": "km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, longitud de línea aérea corta de evacuación 220 kV hasta el POI ficticio",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "grid.evacuation_line_max_i_ka": {
+   "value": 0.7,
+   "unit": "kA",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, intensidad máxima admisible típica de la línea de evacuación 220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "grid.evacuation_line_r_ohm_per_km": {
+   "value": 0.06,
+   "unit": "Ω/km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, resistencia serie típica de línea aérea simple circuito 220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "grid.evacuation_line_x_ohm_per_km": {
+   "value": 0.38,
+   "unit": "Ω/km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, reactancia inductiva típica de línea aérea simple circuito 220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "grid.nominal_frequency_hz": {
+   "value": 50.0,
+   "unit": "Hz",
+   "kind": "normative",
+   "verified": true,
+   "source": "Orden TED/749/2020 (BOE-A-2020-8965); frecuencia nominal del sistema eléctrico peninsular",
+   "source_url": "https://www.boe.es/boe/dias/2020/08/01/pdfs/BOE-A-2020-8965.pdf",
+   "decided_in": null
+  },
+  "grid.poi_voltage_setpoint_pu": {
+   "value": 1.0,
+   "unit": "pu",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, consigna de tensión nominal en el POI para el caso base",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "grid.sc_voltage_factor_cmax_ratio": {
+   "value": 1.1,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0007, factor de tensión c_max de IEC 60909-0 (Tabla 1, redes > 1 kV) para la impedancia de la alimentación de red Z_th = c_max·U_n²/S''_k",
+   "source_url": null,
+   "decided_in": "ADR-0007"
+  },
+  "grid.scr_normal_ratio": {
+   "value": 4.5,
+   "unit": "1",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; relación de cortocircuito ilustrativa de red normal en el POI ficticio (ADR 0005).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "grid.scr_weak_ratio": {
+   "value": 1.6,
+   "unit": "1",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; relación de cortocircuito ilustrativa de red débil en el POI ficticio (ADR 0005).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "grid.x_over_r_ratio": {
+   "value": 10.0,
+   "unit": "1",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; relación X/R ilustrativa del equivalente de red en 220 kV (ADR 0005).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "layout.bess_block_gap_m": {
+   "value": 10.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; separación entre bloques BESS del patio (ADR 0010).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "layout.bess_container_gap_m": {
+   "value": 3.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; la separación real la fijan el análisis de incendio del fabricante y la normativa (ADR 0010).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "layout.block_tracker_columns_count": {
+   "value": 3.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0010, 219 seguidores por bloque = 3 columnas N-S × 73 filas E-O",
+   "source_url": null,
+   "decided_in": "ADR-0010"
+  },
+  "layout.blocks_east_west_count": {
+   "value": 5.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0010, un circuito colector por fila E-O de bloques",
+   "source_url": null,
+   "decided_in": "ADR-0010"
+  },
+  "layout.fence_setback_m": {
+   "value": 10.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; distancia del vallado a la estructura más exterior. Depende de la normativa municipal (ADR 0010).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "layout.internal_road_width_m": {
+   "value": 6.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; ancho de los viales internos entre bloques (ADR 0010).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "layout.substation_depth_m": {
+   "value": 80.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; huella N-S del recinto de la subestación en la escena (ADR 0010, enmienda W2-4).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "layout.substation_width_m": {
+   "value": 120.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; huella E-O del recinto de la subestación (AIS 220 kV, transformador y GIS) en la escena (ADR 0010, enmienda W2-4).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "layout.tracker_column_gap_m": {
+   "value": 6.0,
+   "unit": "m",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; pasillo de mantenimiento entre columnas de seguidores de un bloque (ADR 0010).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "market.bess_cycle_cost_eur_per_mwh": {
+   "value": 0.0,
+   "unit": "€/MWh",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, coste marginal de degradación por ciclado en la función objetivo (caso base)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "market.final_soc_min_pct": {
+   "value": 20.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, condición cíclica SoC_fin ≥ SoC_inicio al cierre de la jornada (24:00)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "market.initial_soc_pct": {
+   "value": 20.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, estado de carga inicial del día simulado (00:00)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "market.timestep_min": {
+   "value": 15.0,
+   "unit": "min",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, resolución temporal de 15 min alineada con el mercado diario europeo (desde 01-10-2025)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "poi.access_capacity_mw": {
+   "value": 120.0,
+   "unit": "MW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, acceso en el POI",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "poi.hybrid_limit_timer_s": {
+   "value": 30.0,
+   "unit": "s",
+   "kind": "normative",
+   "verified": true,
+   "source": "RD 1064/2026 (BOE-A-2026-24926, vigor 01-01-2027); temporización del control coordinado de acceso en instalaciones híbridas",
+   "source_url": "https://www.boe.es/eli/es/rd/2026/11/26/1064",
+   "decided_in": null
+  },
+  "poi.reactive_q_over_p_min_ratio": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Orden TED/749/2020 (BOE-A-2020-8965); capacidad mínima de potencia reactiva Q/Pmax en el POI para MPE tipo D",
+   "source_url": "https://www.boe.es/boe/dias/2020/08/01/pdfs/BOE-A-2020-8965.pdf",
+   "decided_in": null
+  },
+  "poi.voltage_kv": {
+   "value": 220.0,
+   "unit": "kV",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, acceso en el POI",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "ppc.charge_from_grid_default_flag": {
+   "value": false,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002 y ADR 0005, prioridad de carga del BESS desde la generación FV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "ppc.poi_ramp_rate_pct_per_min": {
+   "value": 10.0,
+   "unit": "%/min",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, rampa operativa normal en el POI (12 MW/min sobre 120 MW)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "ppc.reactive_control_mode_code": {
+   "value": "voltage_q_combined",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, esquema combinado de control de tensión y potencia reactiva en el POI",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "ppc.voltage_droop_pct": {
+   "value": 4.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0007, estatismo del control de tensión en el POI (desviación de tensión que pide toda la reactiva Q_max)",
+   "source_url": null,
+   "decided_in": "ADR-0007"
+  },
+  "pv.ac_power_mw": {
+   "value": 120.0,
+   "unit": "MW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, FV AC igual al acceso en el POI",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "pv.albedo_ratio": {
+   "value": 0.22,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, albedo típico de suelo agrícola y dehesa en la Vega del Guadiana",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.bifaciality_effective_ratio": {
+   "value": 0.68,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, factor de bifacialidad efectivo (−15 % sobre nominal según ADR 0001)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.bifaciality_nominal_ratio": {
+   "value": 0.8,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, factor de bifacialidad nominal de módulo TOPCon",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.dc_ac_ratio": {
+   "value": 1.35,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, 162 MWp / 120 MW",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "pv.dc_availability_loss_pct": {
+   "value": 1.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, indisponibilidad y pérdidas menores DC/sistema (pérdidas AC se calculan en vega.grid)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.dc_mismatch_loss_pct": {
+   "value": 1.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, pérdida por desajuste entre módulos y cadenas",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.dc_power_mwp": {
+   "value": 162.0,
+   "unit": "MWp",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, FV DC",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "pv.dc_soiling_loss_pct": {
+   "value": 2.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, pérdida media por suciedad en campo FV en clima mediterráneo interior",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.dc_wiring_loss_pct": {
+   "value": 1.5,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, pérdidas óhmicas en cableado DC hasta inversores string",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.faiman_u0_w_per_m2_k": {
+   "value": 25.0,
+   "unit": "W/(m²*K)",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, parámetro térmico Faiman u0 de referencia (pvlib open-rack)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.faiman_u1_w_per_m2_k_per_ms": {
+   "value": 6.84,
+   "unit": "W/(m²*K*(m/s))",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, parámetro térmico Faiman u1 de referencia (pvlib open-rack)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.iam_martin_ruiz_ar_ratio": {
+   "value": 0.16,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0007, coeficiente de pérdidas angulares a_r del modelo de Martin y Ruiz (2001) para vidrio frontal estándar, valor por defecto de pvlib.iam.martin_ruiz",
+   "source_url": null,
+   "decided_in": "ADR-0007"
+  },
+  "pv.inverter_ac_power_kw": {
+   "value": 300.0,
+   "unit": "kW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, inversor string utility-scale de 1500 Vdc / 800 Vac",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.inverter_ac_voltage_v": {
+   "value": 800.0,
+   "unit": "V",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, tensión nominal AC de inversor string de 1500 Vdc",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.inverter_apparent_power_kva": {
+   "value": 350.0,
+   "unit": "kVA",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, potencia aparente nominal del inversor string (S/P = 1,167 ≥ 1,15)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.inverter_efficiency_pct": {
+   "value": 98.6,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, rendimiento europeo/ponderado de inversor string de 800 Vac",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.inverter_s_over_p_min_ratio": {
+   "value": 1.15,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, sobredimensionamiento aparente mínimo para cumplir Q/Pmax = ±0,3 en el POI de forma autónoma",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.inverter_topology_code": {
+   "value": "string",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, inversores string agrupados en estaciones MT",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "pv.module_length_m": {
+   "value": 2.38,
+   "unit": "m",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, formato estándar de módulo bifacial utility-scale de ~660 Wp",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.module_power_wp": {
+   "value": 660.0,
+   "unit": "Wp",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, módulo bifacial TOPCon clase 620–720 Wp",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.module_technology_code": {
+   "value": "bifacial_topcon",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, módulo bifacial TOPCon de la clase 620–720 Wp",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "pv.module_temp_coeff_pdc_pct_per_k": {
+   "value": -0.3,
+   "unit": "%/K",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, coeficiente de temperatura de potencia máxima para células n-type TOPCon",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.module_width_m": {
+   "value": 1.3,
+   "unit": "m",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, formato estándar de módulo bifacial utility-scale de ~660 Wp",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.modules_per_string_count": {
+   "value": 28.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, longitud de cadena estándar en sistema de 1500 Vdc",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_feeder_count": {
+   "value": 4.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, 4 circuitos colectores MT de 30 kV alineados con PRODUCT §7",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_station_rating_mva": {
+   "value": 7.0,
+   "unit": "MVA",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, estación MT de 7,0 MVA (20 inversores string × 350 kVA)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_station_trafo_i0_pct": {
+   "value": 0.15,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, corriente de vacío típica de transformador BT/MT de 7,0 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_station_trafo_pfe_kw": {
+   "value": 5.5,
+   "unit": "kW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, pérdidas en vacío típicas de transformador BT/MT de 7,0 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_station_trafo_vector_group_code": {
+   "value": "Dyn11",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, grupo de conexión estándar de transformador elevador de estación MT",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_station_trafo_vk_pct": {
+   "value": 6.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, tensión de cortocircuito típica de transformador BT/MT de 7,0 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_station_trafo_vkr_pct": {
+   "value": 0.8,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, componente resistiva típica de cortocircuito en transformador de estación MT",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.mv_stations_per_feeder_count": {
+   "value": 5.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005 y vega.pv.layout (400 inversores / 20 por estación / 4 circuitos = 5 estaciones/circuito)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.string_max_voltage_v": {
+   "value": 1500.0,
+   "unit": "V",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, tensión máxima de sistema IEC utility-scale",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.tracker_axis_height_m": {
+   "value": 1.5,
+   "unit": "m",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, altura típica del eje de giro sobre el terreno para seguidor 1P bifacial",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.tracker_config_code": {
+   "value": "1p_single_axis_ns_backtracking",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, seguidor 1P a un eje N-S con backtracking",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "pv.tracker_gcr_ratio": {
+   "value": 0.38,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, relación de cobertura de suelo (GCR) para seguidor 1P en Extremadura",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "pv.tracker_max_tilt_deg": {
+   "value": 60.0,
+   "unit": "°",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, rango mecánico ±60° de seguidor 1P con backtracking",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "references.ardila_bess_energy_mwh": {
+   "value": 72.2,
+   "unit": "MWh",
+   "kind": "market",
+   "verified": true,
+   "source": "Endesa, hibridación Ardila, Fregenal de la Sierra (Badajoz); nota de prensa de construcción (04-11-2026)",
+   "source_url": "https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares",
+   "decided_in": null
+  },
+  "references.ardila_bess_power_mw": {
+   "value": 36.1,
+   "unit": "MW",
+   "kind": "market",
+   "verified": true,
+   "source": "Endesa, hibridación Ardila, Fregenal de la Sierra (Badajoz); nota de prensa de construcción (04-11-2026)",
+   "source_url": "https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares",
+   "decided_in": null
+  },
+  "references.ardila_container_energy_mwh": {
+   "value": 6.02,
+   "unit": "MWh",
+   "kind": "market",
+   "verified": true,
+   "source": "Endesa, hibridación Ardila; 12 contenedores de 6,02 MWh (04-11-2026)",
+   "source_url": "https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares",
+   "decided_in": null
+  },
+  "references.container_20ft_class_high_energy_mwh": {
+   "value": 6.9,
+   "unit": "MWh",
+   "kind": "market",
+   "verified": true,
+   "source": "AC-block de 20 ft con PCS integrado, clase 2025; nota de prensa de fabricante (06-06-2025)",
+   "source_url": "https://www.sungrowpower.com/en/newsdetail/6491",
+   "decided_in": null
+  },
+  "references.container_20ft_class_low_energy_mwh": {
+   "value": 6.25,
+   "unit": "MWh",
+   "kind": "market",
+   "verified": true,
+   "source": "Contenedor BESS de 20 ft, clase 2024–2025; nota de prensa de fabricante (09-04-2024)",
+   "source_url": "https://www.catl.com/en/news/6232.html",
+   "decided_in": null
+  },
+  "references.gaetana_bess_power_mw": {
+   "value": 120.0,
+   "unit": "MW",
+   "kind": "market",
+   "verified": true,
+   "source": "BESS Gaetana, La Roca de la Sierra (Badajoz); anuncio de información pública en el BOE",
+   "source_url": "https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf",
+   "decided_in": null
+  },
+  "references.gaetana_pv_mw": {
+   "value": 166.4,
+   "unit": "MW",
+   "kind": "market",
+   "verified": true,
+   "source": "BESS Gaetana, La Roca de la Sierra (Badajoz); anuncio de información pública en el BOE",
+   "source_url": "https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf",
+   "decided_in": null
+  },
+  "references.san_servan_bess_energy_mwh": {
+   "value": 160.0,
+   "unit": "MWh",
+   "kind": "market",
+   "verified": true,
+   "source": "ALM HIB San Serván 2020, Mérida (Badajoz); anuncio de información pública en el BOE",
+   "source_url": "https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf",
+   "decided_in": null
+  },
+  "references.san_servan_bess_power_mw": {
+   "value": 40.0,
+   "unit": "MW",
+   "kind": "market",
+   "verified": true,
+   "source": "ALM HIB San Serván 2020, Mérida (Badajoz); anuncio de información pública en el BOE",
+   "source_url": "https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf",
+   "decided_in": null
+  },
+  "references.san_servan_pv_mw": {
+   "value": 43.2,
+   "unit": "MW",
+   "kind": "market",
+   "verified": true,
+   "source": "ALM HIB San Serván 2020, Mérida (Badajoz); FV existente en el anuncio del BOE",
+   "source_url": "https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf",
+   "decided_in": null
+  },
+  "references.trujillo_bess_energy_mwh": {
+   "value": 400.0,
+   "unit": "MWh",
+   "kind": "market",
+   "verified": true,
+   "source": "Zelestra y EDP, hibridación de Trujillo (Cáceres); prensa sectorial (05-10-2026)",
+   "source_url": "https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/",
+   "decided_in": null
+  },
+  "references.trujillo_pv_dc_mwp": {
+   "value": 170.0,
+   "unit": "MWp",
+   "kind": "market",
+   "verified": true,
+   "source": "Zelestra y EDP, hibridación de Trujillo (Cáceres); prensa sectorial (05-10-2026)",
+   "source_url": "https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/",
+   "decided_in": null
+  },
+  "regulation.po_7_4_2026_code": {
+   "value": "BOE-A-2026-15127",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Resolución CNMC de 30 de junio de 2026, modificación de los P.O. 7.4 y 14.4 (control de tensión)",
+   "source_url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127",
+   "decided_in": null
+  },
+  "regulation.rd_1064_2026_code": {
+   "value": "BOE-A-2026-24926",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Real Decreto 1064/2026, de 26 de noviembre, requisitos mínimos de diseño, equipamiento, funcionamiento y seguridad para conexión a red",
+   "source_url": "https://www.boe.es/eli/es/rd/2026/11/26/1064",
+   "decided_in": null
+  },
+  "regulation.rd_1183_2020_code": {
+   "value": "BOE-A-2020-17278",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Real Decreto 1183/2020, de 29 de diciembre, de acceso y conexión a las redes de transporte y distribución",
+   "source_url": "https://www.boe.es/eli/es/rd/2020/12/29/1183",
+   "decided_in": null
+  },
+  "regulation.rd_88_2026_code": {
+   "value": "BOE-A-2026-3212",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Real Decreto 88/2026, de 11 de febrero, Reglamento general de suministro, comercialización y agregación",
+   "source_url": "https://www.boe.es/eli/es/rd/2026/02/11/88",
+   "decided_in": null
+  },
+  "regulation.rd_997_2025_code": {
+   "value": "BOE-A-2025-22434",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Real Decreto 997/2025, de 5 de noviembre, medidas urgentes para el refuerzo del sistema eléctrico",
+   "source_url": "https://www.boe.es/eli/es/rd/2025/11/05/997",
+   "decided_in": null
+  },
+  "regulation.rdl_7_2026_code": {
+   "value": "BOE-A-2026-6544",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Real Decreto-ley 7/2026, de 20 de marzo, Plan Integral de Respuesta a la Crisis en Oriente Medio",
+   "source_url": "https://www.boe.es/eli/es/rdl/2026/03/20/7",
+   "decided_in": null
+  },
+  "regulation.ted_749_2020_code": {
+   "value": "BOE-A-2020-8965",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Orden TED/749/2020, de 16 de julio, requisitos técnicos de conexión (desarrollo nacional del RfG UE 2016/631)",
+   "source_url": "https://www.boe.es/eli/es/o/2020/07/16/ted749",
+   "decided_in": null
+  },
+  "regulation.ted_82_2026_code": {
+   "value": "BOE-A-2026-3213",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Orden TED/82/2026, de 9 de febrero, modificación de la Orden TED/749/2020",
+   "source_url": "https://www.boe.es/eli/es/o/2026/02/09/ted82",
+   "decided_in": null
+  },
+  "regulation.ted_966_2026_code": {
+   "value": "BOE-A-2026-19329",
+   "unit": "1",
+   "kind": "normative",
+   "verified": true,
+   "source": "Orden TED/966/2026, de 15 de septiembre, creación del mercado de capacidad peninsular",
+   "source_url": "https://www.boe.es/eli/es/o/2026/09/15/ted966",
+   "decided_in": null
+  },
+  "site.latitude_deg": {
+   "value": 38.92,
+   "unit": "°",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, emplazamiento en el término de Mérida (Badajoz)",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "site.longitude_deg": {
+   "value": -6.34,
+   "unit": "°",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0002, emplazamiento en el término de Mérida (Badajoz)",
+   "source_url": null,
+   "decided_in": "ADR-0002"
+  },
+  "substation.mv_bess_feeder_length_km": {
+   "value": 0.6,
+   "unit": "km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, longitud equivalente de circuito colector MT del BESS junto a la SET",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.mv_cable_c_nf_per_km": {
+   "value": 340.0,
+   "unit": "nF/km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, capacidad fase-tierra típica de cable subterráneo XLPE 18/30 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.mv_cable_max_i_ka": {
+   "value": 0.72,
+   "unit": "kA",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, intensidad máxima admisible típica para circuito colector de 30 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.mv_cable_r_ohm_per_km": {
+   "value": 0.05,
+   "unit": "Ω/km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, resistencia típica de cable subterráneo MT 30 kV Al de gran sección (≈630 mm²)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.mv_cable_x_ohm_per_km": {
+   "value": 0.105,
+   "unit": "Ω/km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, reactancia inductiva típica de cable subterráneo MT 30 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.mv_pv_feeder_length_km": {
+   "value": 1.5,
+   "unit": "km",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, longitud equivalente de circuito colector MT del campo FV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.mv_voltage_kv": {
+   "value": 30.0,
+   "unit": "kV",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, subestación 30/220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "substation.transformer_i0_pct": {
+   "value": 0.08,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, corriente de vacío típica de transformador de 150 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_pfe_kw": {
+   "value": 70.0,
+   "unit": "kW",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, pérdidas en vacío típicas de transformador de 150 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_rating_mva": {
+   "value": 150.0,
+   "unit": "MVA",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0001, subestación 30/220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0001"
+  },
+  "substation.transformer_tap_max_count": {
+   "value": 8.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, posición máxima de OLTC (+10 % con pasos de 1,25 %)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_tap_min_count": {
+   "value": -8.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, posición mínima de OLTC (−10 % con pasos de 1,25 %)",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_tap_neutral_count": {
+   "value": 0.0,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, toma neutra del OLTC en operación base",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_tap_step_pct": {
+   "value": 1.25,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, escalón estándar de cambiador de tomas en carga OLTC",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_vector_group_code": {
+   "value": "YNd11",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, grupo de conexión estándar para transformador elevador 30/220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_vk_pct": {
+   "value": 12.0,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, tensión de cortocircuito típica de transformador elevador 150 MVA 30/220 kV",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  },
+  "substation.transformer_vkr_pct": {
+   "value": 0.35,
+   "unit": "%",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0005, componente resistiva típica de cortocircuito en transformador de 150 MVA",
+   "source_url": null,
+   "decided_in": "ADR-0005"
+  }
+ }
+}

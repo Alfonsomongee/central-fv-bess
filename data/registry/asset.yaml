@@ -1,0 +1,27 @@
+# Detalle visual de los activos 3D paramétricos (ADR 0003, W2-5). Solo forma del modelo 3D:
+# no entra en el modelo eléctrico ni en los KPIs del run. Sin fuente: docs/OPEN_QUESTIONS.md.
+asset.module_thickness_m:
+  value: 0.035
+  unit: m
+  kind: illustrative
+  source: Sin fuente; grosor del módulo con marco en el modelo 3D del seguidor.
+  typical_range: [0.030, 0.040]
+  verified: false
+asset.torque_tube_side_m:
+  value: 0.12
+  unit: m
+  kind: illustrative
+  source: Sin fuente; lado del tubo de torsión cuadrado del seguidor en el modelo 3D.
+  verified: false
+asset.pile_section_m:
+  value: 0.15
+  unit: m
+  kind: illustrative
+  source: Sin fuente; lado de la sección del hincado del seguidor en el modelo 3D.
+  verified: false
+asset.pile_spacing_m:
+  value: 8.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; separación entre hincados a lo largo del eje del seguidor en el modelo 3D.
+  verified: false

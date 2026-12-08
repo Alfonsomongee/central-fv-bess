@@ -1,0 +1,19 @@
+{
+  "name": "@vega/assets-src",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node generators/build.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vega/ui-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "gltf-validator": "2.0.0-dev.3.10"
+  }
+}

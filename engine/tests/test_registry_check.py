@@ -204,3 +204,15 @@ def test_cli_registry_check(dirs: tuple[Path, Path], capsys: pytest.CaptureFixtu
 
     _write(reg, "bess.yaml", VALID.replace("unit: MW", "unit: kW"))
     assert main(["registry", "check", "--dir", str(reg), "--adr-dir", str(adr)]) == 1
+
+
+def test_published_registry_json_matches_a_fresh_export() -> None:
+    """apps/web/public/registry/registry.json is what the web and asset generators read (W2-5)."""
+    import json
+
+    from vega.registry.export import DEFAULT_REGISTRY_JSON_PATH, registry_to_json
+
+    reg = load_registry()
+    assert reg.ok
+    saved = json.loads(DEFAULT_REGISTRY_JSON_PATH.read_text(encoding="utf-8"))
+    assert saved == registry_to_json(reg)
