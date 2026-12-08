@@ -93,12 +93,13 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 4,
     manifestKey: "4_evening_discharge_local",
     camera: "bess",
-    headline: "sellPrice",
+    headline: "spread",
     values: {
       price: sig("price_es_eur_per_mwh", "€/MWh"),
       discharge: sig("p_bess_mw", "MW"),
       sellPrice: kpi("bess_avg_discharge_price_eur_per_mwh", "€/MWh"),
       buyPrice: kpi("bess_avg_charge_price_eur_per_mwh", "€/MWh"),
+      spread: kpi("bess_captured_spread_eur_per_mwh", "€/MWh"),
     },
   },
   {

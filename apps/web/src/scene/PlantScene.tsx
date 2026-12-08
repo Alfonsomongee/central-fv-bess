@@ -4,9 +4,9 @@
  */
 import { Line, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { color, sceneMaterial } from "@vega/ui-tokens";
+import { color, sceneMaterial, sceneSky } from "@vega/ui-tokens";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { Euler, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferGeometry, type InstancedMesh, type Material } from "three";
+import { Color, Euler, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferGeometry, type InstancedMesh, type Material } from "three";
 import { trackerCentres, type FieldLayout, type Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
@@ -235,6 +235,17 @@ function Site({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
   // Wide enough that the ground reaches the horizon from the overview camera.
   const margin = (Math.max(...xs) - Math.min(...xs)) * 4;
   const ground: Rect = [Math.min(...xs) - margin, Math.min(...zs) - margin, Math.max(...xs) + margin, Math.max(...zs) + margin];
+  // Gravel apron beneath the BESS yard so containers sit grounded on a pad like the substation.
+  const bessApron = 4;
+  const bessPad: Rect | null =
+    layout.bessBlocks.length > 0
+      ? [
+          Math.min(...layout.bessBlocks.map((b) => b.rect[0])) - bessApron,
+          Math.min(...layout.bessBlocks.map((b) => b.rect[1])) - bessApron,
+          Math.max(...layout.bessBlocks.map((b) => b.rect[2])) + bessApron,
+          Math.max(...layout.bessBlocks.map((b) => b.rect[3])) + bessApron,
+        ]
+      : null;
   const line = layout.line.map(([e, n]): [number, number, number] => {
     const [x, z] = toScene(e, n);
     return [x, 0.05, z];
@@ -250,24 +261,80 @@ function Site({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
         }}
       />
       <Pad rect={layout.substation} fill={sceneMaterial.gravel} lift={0.02} />
+      {bessPad && (
+        <Pad
+          rect={bessPad}
+          fill={sceneMaterial.gravel}
+          lift={0.02}
+          onClick={(xEast, zNorth) => {
+            onPick(blockAt(layout, xEast, zNorth));
+          }}
+        />
+      )}
       <Line points={outline(layout.fence, 0.05)} color={color.line} lineWidth={1} />
       <Line points={line} color={color.line} lineWidth={1} />
     </>
   );
 }
 
+const SKY_NIGHT = new Color(sceneSky.night);
+const SKY_TWILIGHT = new Color(sceneSky.twilight);
+const SKY_DAY = new Color(sceneSky.day);
+const LIGHT_DAY = new Color(color.textPrimary);
+const LIGHT_WARM = new Color(sceneSky.warmHorizon);
+const LIGHT_NIGHT = new Color(sceneSky.nightHemisphere);
+
+/** Desaturated sky/horizon tone driven strictly by solar elevation from the run (DESIGN §6). */
+function skyHexForElevation(elDeg: number): string {
+  if (elDeg <= -12) return sceneSky.night;
+  if (elDeg <= 0) return `#${SKY_NIGHT.clone().lerp(SKY_TWILIGHT, (elDeg + 12) / 12).getHexString()}`;
+  if (elDeg < 20) return `#${SKY_TWILIGHT.clone().lerp(SKY_DAY, elDeg / 20).getHexString()}`;
+  return sceneSky.day;
+}
+
 function Sun({ run, step, target }: { run: RunData; step: number; target: Vector3 }) {
   const az = valueAt(run, "solar_azimuth_deg", step);
   const el = valueAt(run, "solar_elevation_deg", step);
-  const dir = new Vector3(...sunDirection(az, el));
-  const day = Math.max(0, dir.dot(UP));
-  const pos = target.clone().add(dir.multiplyScalar(5000));
   const sun = useMemo(() => new Object3D(), []);
   sun.position.copy(target);
+
+  if (el > 0) {
+    const dir = new Vector3(...sunDirection(az, el));
+    const day = Math.max(0, dir.dot(UP));
+    const warmth = Math.max(0, 1 - el / 18);
+    const sunColor = `#${LIGHT_DAY.clone().lerp(LIGHT_WARM, warmth * 0.7).getHexString()}`;
+    const pos = target.clone().add(dir.multiplyScalar(5000));
+    return (
+      <>
+        <hemisphereLight args={[color.textPrimary, sceneMaterial.ground, 0.45 + 0.5 * day]} />
+        <directionalLight color={sunColor} position={pos} target={sun} intensity={1.1 + 1.9 * day} />
+        <primitive object={sun} />
+      </>
+    );
+  }
+
+  if (el > -12) {
+    // Civil and nautical twilight (e.g. 22:00 May dusk in Extremadura): warm grazing residual light along sunset azimuth.
+    const twilight = (el + 12) / 12;
+    const dir = new Vector3(...sunDirection(az, 6));
+    const pos = target.clone().add(dir.multiplyScalar(5000));
+    const skyTint = `#${LIGHT_NIGHT.clone().lerp(LIGHT_WARM, twilight * 0.65).getHexString()}`;
+    return (
+      <>
+        <hemisphereLight args={[skyTint, sceneMaterial.ground, 0.48 + 0.25 * twilight]} />
+        <directionalLight color={sceneSky.warmHorizon} position={pos} target={sun} intensity={0.75 * twilight} />
+        <primitive object={sun} />
+      </>
+    );
+  }
+
+  // Deep night: restrained cool fill so plant geometry remains legible without losing nighttime mood.
+  const moonDir = new Vector3(...sunDirection(215, 32));
+  const moonPos = target.clone().add(moonDir.multiplyScalar(5000));
   return (
     <>
-      <hemisphereLight args={[color.textPrimary, sceneMaterial.ground, 0.25 + 0.6 * day]} />
-      <directionalLight position={pos} target={sun} intensity={day > 0 ? 0.6 + 2.4 * day : 0} />
+      <hemisphereLight args={[sceneSky.nightHemisphere, sceneMaterial.ground, 0.48]} />
+      <directionalLight color={sceneSky.nightHemisphere} position={moonPos} target={sun} intensity={0.35} />
       <primitive object={sun} />
     </>
   );
@@ -408,9 +475,11 @@ export function PlantScene({
   const cancelFlight = useRef<() => void>(() => undefined);
   // Initial framing only: later poses are flown by CameraRig, not re-applied as props.
   const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
+  const skyHex = skyHexForElevation(valueAt(run, "solar_elevation_deg", step));
   return (
     <Canvas frameloop="demand" camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }} dpr={[1, 2]}>
-      <color attach="background" args={[color.sceneBg]} />
+      <color attach="background" args={[skyHex]} />
+      <fog attach="fog" args={[skyHex, width * 1.1, width * 3.8]} />
       <Sun run={run} step={step} target={target} />
       <Site layout={layout} onPick={onPick} />
       <Suspense fallback={null}>

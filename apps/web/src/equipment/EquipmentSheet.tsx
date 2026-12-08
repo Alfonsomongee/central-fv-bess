@@ -1,5 +1,5 @@
 import { color } from "@vega/ui-tokens";
-import { formatQuantity } from "@vega/units";
+import { formatNumber, formatQuantity } from "@vega/units";
 import type { Equipment } from "../data/equipment";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
@@ -9,6 +9,18 @@ import { sheetFacts, sheetSignal, sparklinePoints, sparklineZero } from "./sheet
 
 const TREND_W = 240;
 const TREND_H = 40;
+const TREND_PAD = 2;
+
+function seriesBounds(values: ArrayLike<number>): readonly [number, number] {
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i] ?? 0;
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  return [min, max];
+}
 
 /**
  * Equipment sheet (PRODUCT §5): right-hand panel on desktop, bottom sheet on mobile. Esc, the
@@ -33,6 +45,7 @@ export function EquipmentSheet({
   const signal = sheetSignal(equipment);
   const series = signal ? run.numeric[signal.signal] : null;
   const zero = series ? sparklineZero(series, TREND_H) : null;
+  const bounds = series && series.length > 0 ? seriesBounds(series) : null;
   const cursorX = run.steps > 1 ? (step / (run.steps - 1)) * TREND_W : 0;
   return (
     <aside className="sheet" aria-labelledby="sheet-title">
@@ -60,9 +73,8 @@ export function EquipmentSheet({
           </p>
           <svg
             className="sheet__trend"
-            viewBox={`0 0 ${String(TREND_W)} ${String(TREND_H)}`}
-            width={TREND_W}
-            height={TREND_H}
+            viewBox={`0 ${String(-TREND_PAD)} ${String(TREND_W)} ${String(TREND_H + TREND_PAD * 2)}`}
+            preserveAspectRatio="none"
             role="img"
             aria-label={t.sheetDay}
           >
@@ -70,6 +82,17 @@ export function EquipmentSheet({
             <polyline points={sparklinePoints(series, TREND_W, TREND_H)} fill="none" stroke={color.textSecondary} strokeWidth={1} />
             <line x1={cursorX} x2={cursorX} y1={0} y2={TREND_H} stroke={color.textPrimary} strokeWidth={1} />
           </svg>
+          {bounds && (
+            <p className="sheet__trend-meta">
+              <span>
+                {run.localTime[0]} – {run.localTime[run.steps - 1]}
+              </span>
+              <span>
+                {formatNumber(bounds[0], { digits: signal.digits, locale })} …{" "}
+                {formatQuantity(bounds[1], signal.unit, { digits: signal.digits, locale })}
+              </span>
+            </p>
+          )}
           {signal.scope === "plant" && <p className="sheet__note">{t.sheetScopePlant}</p>}
         </section>
       )}

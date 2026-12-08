@@ -8,7 +8,7 @@ import { useDocumentLocale, useMessages } from "./i18n";
 import { cameraPose } from "./scene/cameras";
 import { PlantScene } from "./scene/PlantScene";
 import { IntroOverlay } from "./story/IntroOverlay";
-import { chapterSpec } from "./story/story";
+import { chapterSpec, DEFAULT_CHAPTER } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
 import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
@@ -73,7 +73,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       const { chapter: c, goToChapter, equipment, setEquipment: select } = useStoryStore.getState();
       if (e.key === "Escape" && equipment !== null) select(null);
       else if (e.key === "ArrowRight") goToChapter(run, c + 1);
-      else if (e.key === "ArrowLeft") goToChapter(run, c - 1);
+      else if (e.key === "ArrowLeft") goToChapter(run, Math.max(DEFAULT_CHAPTER, c - 1));
     };
     window.addEventListener("keydown", onKey);
     return () => {

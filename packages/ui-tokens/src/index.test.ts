@@ -75,6 +75,19 @@ const CVD: Record<string, Mat3> = {
 /** Minimum OKLab distance between any two voltage colours (ADR 0009). */
 const MIN_VOLTAGE_DELTA_OKLAB = 0.1;
 
+function compositeOver(rgba: string, bgHex: string): string {
+  const m = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(rgba);
+  if (!m) throw new Error(`unexpected rgba: ${rgba}`);
+  const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const a = Number(m[4]);
+  const [br, bg, bb] = [1, 3, 5].map((i) => parseInt(bgHex.slice(i, i + 2), 16)) as [number, number, number];
+  const mix = (fg: number, bgc: number) =>
+    Math.round(fg * a + bgc * (1 - a))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${mix(r, br)}${mix(g, bg)}${mix(b, bb)}`;
+}
+
 describe("ui-tokens", () => {
   it("uses the DESIGN §3 type scale exactly", () => {
     expect(Object.values(fontSize)).toEqual([12, 13, 15, 18, 24]);
@@ -84,10 +97,13 @@ describe("ui-tokens", () => {
     for (const v of Object.values(space)) expect(v % GRID_PX).toBe(0);
   });
 
-  it("meets WCAG contrast on the darkest backgrounds (DESIGN §2.1)", () => {
-    // Text over the scene sits on a dark veil; the worst case is the scene background.
+  it("meets WCAG contrast on the darkest backgrounds and on the veil over bright sunlit surfaces (DESIGN §2.1)", () => {
+    // Text over the scene sits on a dark veil; check both dark scene background and sunlit gravel/containers.
+    const veilOverSunlit = compositeOver(color.veil, "#D8D7D5");
     expect(contrast(color.textPrimary, color.sceneBg)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textSecondary, color.sceneBg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.textPrimary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
+    expect(contrast(color.textSecondary, veilOverSunlit)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(color.textPrimary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
   });
 

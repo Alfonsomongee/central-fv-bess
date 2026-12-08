@@ -11,12 +11,13 @@ import { useLocale, useMessages } from "../i18n";
 export function StoryValues({ run, registry, step }: { run: RunData; registry: Registry; step: number }) {
   const t = useMessages();
   const locale = useLocale();
-  const q = (v: number, unit: Parameters<typeof formatQuantity>[1]) => formatQuantity(v, unit, { digits: 0, locale });
+  const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) =>
+    formatQuantity(v, unit, { digits, locale });
   const limit = registryNumber(registry, "poi.access_capacity_mw");
   const rows: [string, string][] = [
-    [t.valuePv, q(valueAt(run, "p_pv_mw", step), "MW")],
-    [t.valueBess, `${q(valueAt(run, "p_bess_mw", step), "MW")} · ${q(valueAt(run, "soc_pct", step), "%")}`],
-    [t.valuePoi, `${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 0, locale })} / ${q(limit, "MW")}`],
+    [t.valuePv, q(valueAt(run, "p_pv_mw", step), "MW", 1)],
+    [t.valueBess, `${q(valueAt(run, "p_bess_mw", step), "MW", 1)} · ${q(valueAt(run, "soc_pct", step), "%", 0)}`],
+    [t.valuePoi, `${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} / ${q(limit, "MW", 0)}`],
     [t.valuePrice, formatQuantity(valueAt(run, "price_es_eur_per_mwh", step), "€/MWh", { digits: 2, locale })],
     [t.valueTime, run.localTime[step] ?? ""],
   ];
