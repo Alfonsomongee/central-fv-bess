@@ -80,7 +80,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const controlNames = await controls.evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
     expect(controlNames.length).toBeGreaterThanOrEqual(1);
     expect(controlNames.length).toBeLessThanOrEqual(5);
-    expect(controlNames).toEqual(["language", "chapters", "timeline"]);
+    expect(controlNames).toEqual(["view-switch", "language", "chapters", "timeline"]);
 
     // Every visible persistent interactive element on /planta belongs to a counted data-control group.
     const uncounted = await page.evaluate(() => {
@@ -133,6 +133,42 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".topbar__disclaimer")).toContainText("fictional");
     expect(await page.locator("[data-control]:visible").count()).toBeLessThanOrEqual(5);
     expect(await page.locator(".values__item:visible").count()).toBeLessThanOrEqual(5);
+
+    assertZeroErrors(errors);
+  });
+
+  test("renders ISA-101 control room /sala-de-control with SLD, 4 uPlot trends, events and timeline sync", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/sala-de-control?t=14:00", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
+    await expect(page.locator(".sld__svg")).toBeVisible();
+    await expect(page.locator(".cr-trend canvas")).toHaveCount(4);
+    expect(await page.locator(".cr-events__row").count()).toBeGreaterThanOrEqual(8);
+
+    // Capture full control room screenshot at 14:00 (2D HTML/SVG/Canvas).
+    await expect.soft(page).toHaveScreenshot("control-room-1400.png", {
+      maxDiffPixelRatio: IS_LINUX ? 0.005 : 0.03,
+    });
+
+    // Jumping to an event moves the synchronized timeline.
+    await page.locator(".cr-events__jump").last().click();
+    await expect(page.locator(".cr-strip")).toContainText("2026-05-26");
+
+    assertZeroErrors(errors);
+  });
+
+  test("serves English control room /en/sala-de-control without errors", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/en/sala-de-control?t=22:00", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".topbar__disclaimer")).toContainText("fictional");
+    await expect(page.locator(".cr-trend canvas")).toHaveCount(4);
 
     assertZeroErrors(errors);
   });

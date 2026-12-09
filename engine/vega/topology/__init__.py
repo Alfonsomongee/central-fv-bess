@@ -10,9 +10,11 @@ from vega.topology.check import (
     resolve_kv,
     resolve_str,
 )
+from vega.topology.export import DEFAULT_TOPOLOGY_JSON_PATH, topology_to_json
 from vega.topology.generated import PlantTopology
 
 __all__ = [
+    "DEFAULT_TOPOLOGY_JSON_PATH",
     "DEFAULT_TOPOLOGY_PATH",
     "PlantTopology",
     "TopologyIssue",
@@ -22,4 +24,5 @@ __all__ = [
     "resolve_int",
     "resolve_kv",
     "resolve_str",
+    "topology_to_json",
 ]

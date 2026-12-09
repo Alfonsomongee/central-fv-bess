@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { color, cssVariables, fontSize, GRID_PX, space, voltageLevel } from "./index";
+import { alarm, color, cssVariables, fontSize, GRID_PX, space, voltageLevel } from "./index";
 
 /** WCAG relative luminance of an sRGB hex colour. */
 function luminance(hex: string): number {
@@ -105,11 +105,25 @@ describe("ui-tokens", () => {
     expect(contrast(color.textPrimary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textSecondary, veilOverSunlit)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(color.textPrimary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
+    expect(contrast(color.textPrimary, color.controlRoomSurface)).toBeGreaterThanOrEqual(7);
+    expect(contrast(color.textSecondary, color.controlRoomBg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.textSecondary, color.controlRoomSurface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.controlRoomNormal, color.controlRoomBg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.controlRoomNormal, color.controlRoomSurface)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps voltage-level colours visible on the scene (WCAG 1.4.11, ADR 0009)", () => {
+  it("keeps ISA-18.2 alarm colours at WCAG AA contrast in the control room (DESIGN §2.1)", () => {
+    for (const hex of Object.values(alarm)) {
+      expect(contrast(hex, color.controlRoomBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex, color.controlRoomSurface)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps voltage-level colours visible on the scene and in the control room (WCAG 1.4.11, ADR 0009)", () => {
     for (const hex of Object.values(voltageLevel)) {
       expect(contrast(hex, color.sceneBg)).toBeGreaterThanOrEqual(3);
+      expect(contrast(hex, color.controlRoomBg)).toBeGreaterThanOrEqual(3);
+      expect(contrast(hex, color.controlRoomSurface)).toBeGreaterThanOrEqual(3);
     }
   });
 
