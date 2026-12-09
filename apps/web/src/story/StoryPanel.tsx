@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
+import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
-import { chapterHeadline, chapterTexts, fillChapterText, formatResolved, LAST_CHAPTER, type ResolvedValue } from "./story";
+import {
+  chapterHeadline,
+  chapterSpec,
+  chapterTexts,
+  fillChapterText,
+  formatResolved,
+  LAST_CHAPTER,
+  type ResolvedValue,
+} from "./story";
 
 function Figure({ value }: { value: ResolvedValue }) {
   const t = useMessages();
@@ -25,11 +34,13 @@ export function StoryPanel({
   chapter,
   run,
   registry,
+  event = null,
   dimmed = false,
 }: {
   chapter: number;
   run: RunData;
   registry: Registry;
+  event?: EventData | null;
   /** DESIGN §0: when a sheet opens, the chapter steps back. */
   dimmed?: boolean;
 }) {
@@ -54,8 +65,10 @@ export function StoryPanel({
 
   const text = chapterTexts[locale][chapter];
   if (!text) return null;
-  const parts = fillChapterText(text.body, chapter, run, registry);
-  const headline = chapterHeadline(chapter, run, registry);
+  const spec = chapterSpec(chapter);
+  if (spec.isEvent && !event) return null;
+  const parts = fillChapterText(text.body, chapter, run, registry, event);
+  const headline = chapterHeadline(chapter, run, registry, event);
   const howHref = locale === "en" ? "/en/como-esta-hecho" : "/como-esta-hecho";
   const seen = new Set<string>();
   const toggleTerm = (term: ActiveGlossaryTerm) => {
@@ -100,6 +113,7 @@ export function StoryPanel({
           <span className="story__headline-label">{text.headlineLabel}</span>
         </p>
       )}
+      {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
       {!dimmed && chapter === LAST_CHAPTER && (
         <p className="story__next-doc">
           <Link className="story__doc-link" href={howHref}>

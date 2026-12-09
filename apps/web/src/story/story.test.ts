@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { asyncBufferFromFile } from "hyparquet";
 import { beforeAll, describe, expect, it } from "vitest";
+import { parseEvent, PUBLISHED_EVENT_ID, readEventParquet, type EventData } from "../data/event";
 import { parseRegistry, type Registry } from "../data/registry";
 import { parseRun, PUBLISHED_RUN_DATE, readRunParquet, type RunData } from "../data/run";
 import { valueAt } from "../data/store";
@@ -12,6 +13,7 @@ import {
   chapterStep,
   chapterTexts,
   DEFAULT_CHAPTER,
+  EVENT_CHAPTER,
   fillChapterText,
   formatResolved,
   placeholders,
@@ -23,11 +25,14 @@ import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryT
 const pub = new URL("../../public/", import.meta.url);
 let run: RunData;
 let registry: Registry;
+let eventData: EventData;
 
 beforeAll(async () => {
   const rows = await readRunParquet(await asyncBufferFromFile(fileURLToPath(new URL(`runs/${PUBLISHED_RUN_DATE}.parquet`, pub))));
   run = parseRun(JSON.parse(await readFile(new URL(`runs/${PUBLISHED_RUN_DATE}.manifest.json`, pub), "utf8")), rows);
   registry = parseRegistry(JSON.parse(await readFile(new URL("registry/registry.json", pub), "utf8")));
+  const evRows = await readEventParquet(await asyncBufferFromFile(fileURLToPath(new URL(`runs/${PUBLISHED_EVENT_ID}.parquet`, pub))));
+  eventData = parseEvent(JSON.parse(await readFile(new URL(`runs/${PUBLISHED_EVENT_ID}.manifest.json`, pub), "utf8")), evRows);
 });
 
 describe("chapter texts", () => {
@@ -58,10 +63,10 @@ describe("chapter texts", () => {
     }
   });
 
-  it("fills every placeholder with a finite value from the run or the registry", () => {
+  it("fills every placeholder with a finite value from the run, event or registry", () => {
     for (const c of CHAPTERS) {
       for (const texts of Object.values(chapterTexts)) {
-        const parts = fillChapterText(texts[c.id]?.body ?? "", c.id, run, registry);
+        const parts = fillChapterText(texts[c.id]?.body ?? "", c.id, run, registry, eventData);
         const out = parts.map((p) => ("text" in p ? p.text : formatResolved(p.value, "es"))).join("");
         expect(out).not.toMatch(/[{}]/);
         for (const p of parts) if ("value" in p) expect(Number.isFinite(p.value.value)).toBe(true);
@@ -86,13 +91,13 @@ describe("chapter times and headlines", () => {
     expect(valueAt(run, "solar_elevation_deg", s - 1)).toBeLessThanOrEqual(0);
   });
 
-  it("maps a time step to the last chapter that has started", () => {
+  it("maps a time step to the last day chapter (1–5) that has started", () => {
     expect(chapterAtStep(run, 0)).toBe(DEFAULT_CHAPTER);
-    for (const c of CHAPTERS) {
-      if (c.manifestKey === null) continue;
+    const timed = CHAPTERS.filter((c) => c.manifestKey !== null);
+    for (const c of timed) {
       expect(chapterAtStep(run, chapterStep(run, c.id))).toBe(c.id);
     }
-    expect(chapterAtStep(run, run.steps - 1)).toBe(CHAPTERS.at(-1)?.id);
+    expect(chapterAtStep(run, run.steps - 1)).toBe(timed.at(-1)?.id);
   });
 
   it("takes the midday headline from the run: the battery charges (p_bess_mw < 0)", () => {
@@ -101,8 +106,11 @@ describe("chapter times and headlines", () => {
     expect(h?.value ?? 0).toBeGreaterThan(0);
   });
 
-  it("takes the balance headline from the manifest KPIs", () => {
+  it("takes the balance and event headlines from their manifests (event marked illustrative)", () => {
     expect(chapterHeadline(5, run, registry)?.value).toBe(run.manifest.kpis.bess_discharged_mwh);
+    const evH = chapterHeadline(EVENT_CHAPTER, run, registry, eventData);
+    expect(evH?.value).toBe(eventData.manifest.kpis.p_bess_gfm_delta_mw);
+    expect(evH?.illustrative).toBe(true);
     expect(chapterHeadline(0, run, registry)).toBeNull();
   });
 

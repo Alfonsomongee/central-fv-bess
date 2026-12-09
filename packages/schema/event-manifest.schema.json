@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/event-manifest.schema.json",
+  "title": "EventManifest",
+  "description": "Metadata, provenance, validation checks and KPIs for a published RMS dynamic event run (ADR 0011, VALIDATION §2.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "model_scope",
+    "fictional_plant_disclaimer",
+    "engine_version",
+    "andes_version",
+    "registry_hash",
+    "gfm_model",
+    "gfl_model",
+    "timestep_ms",
+    "export_step_ms",
+    "window_duration_s",
+    "contingency_time_s",
+    "steps",
+    "illustrative_parameters",
+    "assumptions",
+    "validation_checks",
+    "kpis"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_scope": {
+      "type": "string",
+      "description": "Explicit boundary statement: phasor RMS, never EMT.",
+      "minLength": 1
+    },
+    "fictional_plant_disclaimer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "andes_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "gfm_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gfl_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestep_ms": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "export_step_ms": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "window_duration_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "contingency_time_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "illustrative_parameters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solver", "system_equivalent", "gfm_control", "gfl_control", "limits"],
+      "properties": {
+        "solver": { "type": "string" },
+        "system_equivalent": { "type": "string" },
+        "gfm_control": { "type": "string" },
+        "gfl_control": { "type": "string" },
+        "limits": { "type": "string" }
+      }
+    },
+    "validation_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gfm_converged",
+        "gfl_converged",
+        "step_halving_nadir_diff_pct",
+        "step_halving_pass",
+        "gfm_params_in_et_gfm_range"
+      ],
+      "properties": {
+        "gfm_converged": { "type": "boolean" },
+        "gfl_converged": { "type": "boolean" },
+        "step_halving_nadir_diff_pct": { "type": "number", "minimum": 0 },
+        "step_halving_pass": { "type": "boolean" },
+        "gfm_params_in_et_gfm_range": { "type": "boolean" }
+      }
+    },
+    "kpis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contingency_trip_mw",
+        "bess_initial_power_mw",
+        "nominal_frequency_hz",
+        "f_nadir_gfm_hz",
+        "f_nadir_gfl_hz",
+        "f_nadir_improvement_mhz",
+        "t_nadir_gfm_s",
+        "t_nadir_gfl_s",
+        "rocof_gfm_hz_per_s",
+        "rocof_gfl_hz_per_s",
+        "p_bess_gfm_peak_mw",
+        "p_bess_gfl_peak_mw",
+        "p_bess_gfm_delta_mw",
+        "p_bess_gfl_delta_mw",
+        "v_poi_gfm_min_pu",
+        "v_poi_gfl_min_pu"
+      ],
+      "properties": {
+        "contingency_trip_mw": { "type": "number" },
+        "bess_initial_power_mw": { "type": "number" },
+        "nominal_frequency_hz": { "type": "number" },
+        "f_nadir_gfm_hz": { "type": "number" },
+        "f_nadir_gfl_hz": { "type": "number" },
+        "f_nadir_improvement_mhz": { "type": "number" },
+        "t_nadir_gfm_s": { "type": "number" },
+        "t_nadir_gfl_s": { "type": "number" },
+        "rocof_gfm_hz_per_s": { "type": "number" },
+        "rocof_gfl_hz_per_s": { "type": "number" },
+        "p_bess_gfm_peak_mw": { "type": "number" },
+        "p_bess_gfl_peak_mw": { "type": "number" },
+        "p_bess_gfm_delta_mw": { "type": "number" },
+        "p_bess_gfl_delta_mw": { "type": "number" },
+        "v_poi_gfm_min_pu": { "type": "number" },
+        "v_poi_gfl_min_pu": { "type": "number" }
+      }
+    }
+  }
+}

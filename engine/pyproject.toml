@@ -5,6 +5,7 @@ description = "Simulation engine for the fictional Vega del Guadiana PV + BESS h
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "andes>=2.0",
     "numpy>=2.0",
     "pandas>=2.2",
     "pandapower>=3.0",
@@ -58,6 +59,7 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
 "vega/registry/generated.py" = ["E501"]
 "vega/topology/generated.py" = ["E501"]
 "vega/assets/generated.py" = ["E501"]
+"vega/dynamics/generated.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -65,7 +67,7 @@ strict = true
 files = ["vega"]
 
 [[tool.mypy.overrides]]
-module = ["pandas", "pandas.*", "pandapower", "pandapower.*", "pvlib", "pvlib.*", "pyarrow", "pyarrow.*", "scipy", "scipy.*"]
+module = ["andes", "andes.*", "pandas", "pandas.*", "pandapower", "pandapower.*", "pvlib", "pvlib.*", "pyarrow", "pyarrow.*", "scipy", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

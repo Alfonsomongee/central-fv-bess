@@ -20,6 +20,7 @@ from vega.data import (
     run_day_selection,
 )
 from vega.data.day_selection import DEFAULT_CACHE_DIR
+from vega.dynamics import run_gfm_vs_gfl_event, write_event_artifacts
 from vega.grid import build_plant_network, run_power_flow
 from vega.layout import DEFAULT_LAYOUT_JSON_PATH, compute_field_layout, layout_to_json
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
@@ -222,6 +223,29 @@ def _run_launch_day(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_event(args: argparse.Namespace) -> int:
+    output = run_gfm_vs_gfl_event(
+        registry_dir=Path(args.registry_dir),
+        adr_dir=Path(args.adr_dir),
+    )
+    pq_path, mf_path = write_event_artifacts(output, out_dir=Path(args.out_dir))
+    kpis = output.manifest["kpis"]
+    checks = output.manifest["validation_checks"]
+    print(
+        f"OK: {output.event_id} ({output.manifest['steps']} steps, "
+        f"ANDES {output.manifest['andes_version']}) -> "
+        f"{pq_path} ({pq_path.stat().st_size} bytes), {mf_path}"
+    )
+    print(
+        f"GFM ({output.manifest['gfm_model']}): nadir {kpis['f_nadir_gfm_hz']:.4f} Hz, "
+        f"RoCoF {kpis['rocof_gfm_hz_per_s']:.4f} Hz/s, "
+        f"BESS +{kpis['p_bess_gfm_delta_mw']:.2f} MW | "
+        f"GFL ({output.manifest['gfl_model']}): nadir {kpis['f_nadir_gfl_hz']:.4f} Hz, "
+        f"step-halving diff {checks['step_halving_nadir_diff_pct']:.5f} %"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="vega", description=__doc__)
     parser.add_argument("--version", action="version", version=f"vega {__version__}")
@@ -344,6 +368,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     launch.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     launch.set_defaults(handler=_run_launch_day)
+
+    event = run_sub.add_parser(
+        "event",
+        help="simulate RMS GFM vs GFL contingency in ANDES and write Parquet + manifest (ADR 0011)",
+    )
+    event.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    event.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    event.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    event.set_defaults(handler=_run_event)
     return parser
 
 

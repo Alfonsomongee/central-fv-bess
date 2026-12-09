@@ -167,10 +167,9 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
     assert _num(reg, "market.final_soc_min_pct") <= _num(reg, "bess.soc_max_pct") < 100.0
     assert _num(reg, "bess.cell_temp_nominal_c") < _num(reg, "bess.cell_temp_alarm_c")
     assert 80.0 < _num(reg, "bess.rte_ac_pct") < 100.0
-    # After ADR 0005 and T8 layout derivation, the 3 external-grid parameters remain
-    # illustrative, plus the 4 BESS RC thermal coefficients moved out of code after the
-    # week-1 independent review (they only drive bess_temp_cell_c), plus the 7 scene-only
-    # layout values of ADR 0010 and the 4 visual-detail asset values of W2-5.
+    # After ADR 0005, T8, W2-5 and ADR 0011: 3 external-grid parameters, 4 BESS RC thermal
+    # coefficients, 7 scene-only layout values, 4 visual-detail asset values, and 10 RMS
+    # dynamics system-equivalent/contingency parameters remain explicitly illustrative.
     assert reg.keys_of_kind(Kind.illustrative) == [
         "asset.module_thickness_m",
         "asset.pile_section_m",
@@ -180,6 +179,16 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
         "bess.thermal_load_exponent_ratio",
         "bess.thermal_rise_full_load_c",
         "bess.thermal_time_constant_h",
+        "dynamics.bess_initial_power_mw",
+        "dynamics.contingency_trip_mw",
+        "dynamics.gfl_converter_lag_s",
+        "dynamics.gfm_damping_dd_pu",
+        "dynamics.gfm_rf_pu",
+        "dynamics.sys_equiv_d_pu",
+        "dynamics.sys_equiv_droop_ratio",
+        "dynamics.sys_equiv_h_s",
+        "dynamics.sys_equiv_initial_load_mw",
+        "dynamics.sys_equiv_sn_mva",
         "grid.scr_normal_ratio",
         "grid.scr_weak_ratio",
         "grid.x_over_r_ratio",

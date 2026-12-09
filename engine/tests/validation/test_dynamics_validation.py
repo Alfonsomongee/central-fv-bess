@@ -1,0 +1,293 @@
+"""Validation benchmarks for RMS dynamics in ANDES (VALIDATION §2.4, ADR 0011).
+
+Covers all five required benchmarks:
+1. Official ANDES solar/inverter example (`ieee14/ieee14_solar.xlsx`) reproduces without error.
+2. Single-generator analytical RoCoF: ``RoCoF_0 = -dP * f_0 / (2 * H * S)`` within <= 1 %.
+3. VSM (`REGF2`) disturbance response vs analytical 2nd-order swing equation within <= 5 %.
+4. GFM parameters (`H_v`, `x_eff`, `P_max`, `RoCoF`) within verified REE ET-GFM ranges.
+5. Step-halving numerical stability (`10 ms -> 5 ms`): frequency nadir diff <= 0.1 %.
+Plus sign/monotonicity invariants and published event artifact freshness.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+
+import andes
+import numpy as np
+import pandas as pd
+import pytest
+
+from vega.dynamics import (
+    DEFAULT_EVENT_ID,
+    DEFAULT_RUNS_DIR,
+    DynamicsConfig,
+    EventManifest,
+    run_gfm_vs_gfl_event,
+    run_single_case,
+)
+from vega.registry.check import load_registry
+
+
+def test_andes_official_ieee14_solar_case_runs() -> None:
+    """VALIDATION §2.4 #1: reproduce an official ANDES inverter-based case cleanly."""
+    case = andes.get_case("ieee14/ieee14_solar.xlsx")
+    ss = andes.run(case, routine="tds", no_output=True, default_config=True)
+    assert ss is not None
+    assert ss.exit_code == 0
+    assert len(ss.dae.ts.t) > 50
+    assert float(ss.dae.ts.t[-1]) >= 19.0
+    assert np.all(np.isfinite(ss.dae.ts.x))
+
+
+def test_single_generator_analytical_rocof() -> None:
+    """VALIDATION §2.4 #2: initial RoCoF matches ``-dP * f0 / (2 * H * S)`` within <= 1 %."""
+    f0_hz = 50.0
+    s_gen_mva = 1000.0
+    h_s = 5.0
+    dp_mw = 50.0
+
+    ss = andes.System(default_config=True, no_output=True)
+    ss.config.freq = f0_hz
+    ss.config.mva = 100.0
+    ss.add("Bus", idx=1, name="B1", Vn=220.0, v0=1.0, a0=0.0)
+    ss.add("Bus", idx=2, name="B2", Vn=220.0, v0=1.0, a0=0.0)
+    ss.add(
+        "Line",
+        idx=1,
+        bus1=1,
+        bus2=2,
+        r=0.0,
+        x=0.05,
+        b=0.0,
+        Sn=100.0,
+        Vn1=220.0,
+        Vn2=220.0,
+        fn=f0_hz,
+    )
+    ss.add("Slack", idx="SL1", bus=1, p0=4.5, q0=0.0, v0=1.0, a0=0.0, Sn=s_gen_mva)
+    ss.add("PQ", idx="L1", bus=2, p0=4.5, q0=0.0)
+    ss.add(
+        "GENCLS",
+        idx="G1",
+        bus=1,
+        gen="SL1",
+        Sn=s_gen_mva,
+        Vn=220.0,
+        fn=f0_hz,
+        M=2.0 * h_s,
+        D=0.0,
+        xd1=0.2,
+    )
+    ss.add(
+        "Alter",
+        idx=1,
+        model="PQ",
+        dev="L1",
+        src="Ppf",
+        attr="v",
+        method="+",
+        amount=dp_mw / 100.0,
+        t=1.0,
+    )
+    ss.PQ.config.pq2z = 0
+    ss.PQ.config.p2p = 1.0
+    ss.PQ.config.p2z = 0.0
+    ss.setup()
+    ss.PFlow.run()
+    ss.TDS.config.tf = 2.0
+    ss.TDS.config.fixt = 1
+    ss.TDS.config.tstep = 0.005
+    ss.TDS.run()
+
+    assert ss.exit_code == 0
+    t = ss.dae.ts.t
+    f_hz = ss.dae.ts.x[:, ss.GENCLS.omega.a[0]] * f0_hz
+    i0 = int(np.searchsorted(t, 1.01))
+    i1 = int(np.searchsorted(t, 1.21))
+    rocof_sim = float((f_hz[i1] - f_hz[i0]) / (t[i1] - t[i0]))
+    rocof_exact = (-dp_mw * f0_hz) / (2.0 * h_s * s_gen_mva)
+    rel_err_pct = abs(rocof_sim - rocof_exact) / abs(rocof_exact) * 100.0
+    assert rel_err_pct <= 1.0, f"RoCoF error {rel_err_pct:.4f}% > 1%"
+
+
+def test_regf2_vsm_second_order_step_response() -> None:
+    """VALIDATION §2.4 #3: REGF2 VSM matches linearized 2nd-order swing equation within <= 5 %."""
+    f0_hz = 50.0
+    x1, x2 = 0.40, 4.0
+    m_vsm = 10.0  # 2 * H_v (H_v = 5 s)
+    wdrp = 0.02  # D_eff = 1 / wdrp = 50 pu
+    p0_pu = 0.5
+
+    ss = andes.System(default_config=True, no_output=True)
+    ss.config.freq = f0_hz
+    ss.config.mva = 100.0
+    ss.PQ.config.pq2z = 0
+    ss.PQ.config.p2p = 1.0
+    ss.PQ.config.p2z = 0.0
+    ss.add("Bus", idx=1, name="INF", Vn=220.0, v0=1.0, a0=0.0)
+    ss.add("Bus", idx=2, name="BESS", Vn=220.0, v0=1.0, a0=0.0)
+    ss.add(
+        "Line", idx=1, bus1=1, bus2=2, r=0.0, x=x1, b=0.0, Sn=100.0, Vn1=220.0, Vn2=220.0, fn=f0_hz
+    )
+    ss.add(
+        "Line", idx=2, bus1=1, bus2=2, r=0.0, x=x2, b=0.0, Sn=100.0, Vn1=220.0, Vn2=220.0, fn=f0_hz
+    )
+    ss.add("Slack", idx="SL_INF", bus=1, p0=0.0, q0=0.0, v0=1.0, a0=0.0, Sn=1e6)
+    ss.add("PV", idx="BESS_PV", bus=2, p0=p0_pu, q0=0.0, v0=1.0, Sn=100.0)
+    ss.add("PQ", idx="L1", bus=1, p0=p0_pu, q0=0.0)
+    ss.add(
+        "GENCLS",
+        idx="G_INF",
+        bus=1,
+        gen="SL_INF",
+        Sn=1e6,
+        Vn=220.0,
+        fn=f0_hz,
+        M=1e6,
+        D=0.0,
+        xd1=1e-4,
+    )
+    ss.add("Toggle", idx=1, model="Line", dev=2, t=1.0)
+    ss.add(
+        "REGF2",
+        idx="VSM1",
+        bus=2,
+        gen="BESS_PV",
+        Sn=100.0,
+        fn=f0_hz,
+        mf=m_vsm,
+        dd=0.0,
+        wdrp=wdrp,
+        xf=0.05,
+        rf=0.0,
+        Qdrp=0.0,
+        KPv=20.0,
+        KIv=200.0,
+        KPi=2.0,
+        KIi=200.0,
+        Tr=0.001,
+        Te=0.001,
+        Tpm=0.001,
+        Pmax=1.2,
+        Pmin=-1.2,
+    )
+    ss.setup()
+    ss.PFlow.run()
+    ss.TDS.config.tf = 4.0
+    ss.TDS.config.fixt = 1
+    ss.TDS.config.tstep = 0.002
+    ss.TDS.run()
+
+    assert ss.exit_code == 0
+    t = ss.dae.ts.t
+    pe = ss.dae.ts.y[:, ss.REGF2.Pe.a[0]]
+    mask = t >= 1.005
+    tp = t[mask] - 1.0
+    p_post = pe[mask]
+
+    w0 = 2.0 * math.pi * f0_hz
+    x_pre = x1 * x2 / (x1 + x2)
+    a2_post = math.asin(p0_pu * x1)
+    k_s = math.cos(a2_post) / x1
+    omega_n = math.sqrt(w0 * k_s / m_vsm)
+    zeta = (1.0 / wdrp) / (2.0 * math.sqrt(m_vsm * w0 * k_s))
+    omega_d = omega_n * math.sqrt(1.0 - zeta**2)
+    dp0 = p0_pu * (x_pre / x1 - 1.0)
+    p_exact = p0_pu + dp0 * np.exp(-zeta * omega_n * tp) * (
+        np.cos(omega_d * tp) + (zeta / math.sqrt(1.0 - zeta**2)) * np.sin(omega_d * tp)
+    )
+
+    nrmse_pct = float(np.sqrt(np.mean((p_post - p_exact) ** 2)) / abs(dp0) * 100.0)
+    overshoot_sim = float(np.max(p_post) - p0_pu)
+    overshoot_exact = float(np.max(p_exact) - p0_pu)
+    overshoot_err_pct = abs(overshoot_sim - overshoot_exact) / overshoot_exact * 100.0
+    assert nrmse_pct <= 5.0, f"VSM NRMSE {nrmse_pct:.2f}% > 5%"
+    assert overshoot_err_pct <= 5.0, f"VSM overshoot error {overshoot_err_pct:.2f}% > 5%"
+
+
+def test_gfm_parameters_within_ree_et_gfm_ranges() -> None:
+    """VALIDATION §2.4 #4: GFM parameters lie within verified REE ET-GFM ranges."""
+    reg = load_registry()
+    assert reg.ok
+    cfg = DynamicsConfig.from_registry(reg)
+    h_min = float(reg.parameters["gfm.h_min_s"].value)
+    h_max = float(reg.parameters["gfm.h_max_s"].value)
+    xeff_max = float(reg.parameters["gfm.xeff_max_uge_lv_pu"].value)
+
+    assert h_min <= cfg.gfm_h_s <= h_max
+    assert 0.10 <= cfg.gfm_xeff_pu <= xeff_max
+    assert 0.0 < cfg.bess_p_max_pu <= 1.0
+    assert cfg.gfm_model_code == "REGF2"
+    assert cfg.gfl_model_code == "REGCP1"
+
+
+def test_gfm_vs_gfl_contingency_and_step_halving() -> None:
+    """VALIDATION §2.4 #5 + invariants: GFM improves nadir/RoCoF & step-halving <= 0.1 %."""
+    reg = load_registry()
+    assert reg.ok
+    cfg = DynamicsConfig.from_registry(reg)
+
+    gfm_5ms = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s)
+    gfm_10ms = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s * 2.0)
+    gfl_5ms = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s)
+
+    assert gfm_5ms.converged
+    assert gfm_10ms.converged
+    assert gfl_5ms.converged
+
+    # Step-halving stability (VALIDATION §2.4: <= 0.1 % nadir diff).
+    nadir_diff_pct = abs(gfm_5ms.f_nadir_hz - gfm_10ms.f_nadir_hz) / gfm_5ms.f_nadir_hz * 100.0
+    assert nadir_diff_pct <= 0.1, f"step-halving nadir diff {nadir_diff_pct:.4f}% > 0.1%"
+
+    # Physical ordering: GFM arrests frequency drop faster and delivers active-power surge.
+    assert gfm_5ms.f_nadir_hz > gfl_5ms.f_nadir_hz
+    assert abs(gfm_5ms.rocof_hz_per_s) < abs(gfl_5ms.rocof_hz_per_s)
+    assert gfm_5ms.p_bess_peak_mw > gfl_5ms.p_bess_peak_mw + 3.0
+    assert gfm_5ms.p_bess_peak_mw <= cfg.bess_power_mw + 1e-3
+
+    # RoCoF remains well below ET-GFM non-limiting threshold (2 Hz/s).
+    rocof_limit = float(reg.parameters["gfm.rocof_limit_hz_per_s"].value)
+    assert abs(gfm_5ms.rocof_hz_per_s) < rocof_limit
+
+
+def test_published_event_artifact_is_fresh() -> None:
+    """Published event Parquet + manifest match schema, registry_hash and deterministic run."""
+    pq_path = DEFAULT_RUNS_DIR / f"{DEFAULT_EVENT_ID}.parquet"
+    mf_path = DEFAULT_RUNS_DIR / f"{DEFAULT_EVENT_ID}.manifest.json"
+    assert pq_path.is_file(), f"missing {pq_path}; run `vega run event`"
+    assert mf_path.is_file(), f"missing {mf_path}; run `vega run event`"
+
+    raw = json.loads(mf_path.read_text(encoding="utf-8"))
+    parsed = EventManifest.model_validate(raw)
+    reg = load_registry()
+    assert parsed.registry_hash == reg.registry_hash
+    assert parsed.validation_checks.gfm_converged
+    assert parsed.validation_checks.gfl_converged
+    assert parsed.validation_checks.step_halving_pass
+    assert parsed.validation_checks.gfm_params_in_et_gfm_range
+    assert "RMS" in parsed.model_scope
+    assert "EMT" in parsed.model_scope
+
+    df = pd.read_parquet(pq_path)
+    assert len(df) == parsed.steps
+    expected_cols = {
+        "t_s",
+        "f_gfm_hz",
+        "f_gfl_hz",
+        "p_bess_gfm_mw",
+        "p_bess_gfl_mw",
+        "v_poi_gfm_pu",
+        "v_poi_gfl_pu",
+    }
+    assert expected_cols.issubset(set(df.columns))
+    assert not df.isna().any().any()
+
+    fresh = run_gfm_vs_gfl_event()
+    assert fresh.manifest["kpis"]["f_nadir_gfm_hz"] == pytest.approx(
+        parsed.kpis.f_nadir_gfm_hz, abs=1e-4
+    )
+    assert fresh.manifest["kpis"]["f_nadir_gfl_hz"] == pytest.approx(
+        parsed.kpis.f_nadir_gfl_hz, abs=1e-4
+    )

@@ -1,0 +1,61 @@
+{
+  "andes_version": "2.0.0",
+  "assumptions": {
+    "gfl_control": "Generic WECC grid-following inverter (REGCP1) synchronized via PLL1 under identical initial dispatch and grid contingency.",
+    "gfm_control": "Generic EPRI/WECC virtual synchronous machine model (REGF2) parameterized within verified REE ET-GFM draft ranges (H_v, x_Eff, Pmax/Pmin).",
+    "limits": "Phasor RMS only: no EMT switching, harmonics, sub-cycle fault-current clamping or vendor-specific black-box controllers.",
+    "solver": "ANDES positive-sequence RMS time-domain simulation with fixed 5 ms integration step, verified against 10 ms step-halving (VALIDATION §2.4).",
+    "system_equivalent": "Illustrative reduced synchronous grid equivalent (GENROU + TGOV1) coupled to the 220 kV POI through Thevenin impedance derived from SCR and X/R."
+  },
+  "contingency_time_s": 1.0,
+  "engine_version": "0.1.0",
+  "event_id": "event-gfm-vs-gfl",
+  "export_step_ms": 10.0,
+  "fictional_plant_disclaimer": "Planta híbrida ficticia Vega del Guadiana (Mérida); equivalente de red externa y contingencia ilustrativos (ADR 0011).",
+  "gfl_model": "REGCP1",
+  "gfm_model": "REGF2",
+  "illustrative_parameters": [
+    "dynamics.bess_initial_power_mw",
+    "dynamics.contingency_trip_mw",
+    "dynamics.gfl_converter_lag_s",
+    "dynamics.gfm_damping_dd_pu",
+    "dynamics.gfm_rf_pu",
+    "dynamics.sys_equiv_d_pu",
+    "dynamics.sys_equiv_droop_ratio",
+    "dynamics.sys_equiv_h_s",
+    "dynamics.sys_equiv_initial_load_mw",
+    "dynamics.sys_equiv_sn_mva",
+    "grid.scr_normal_ratio",
+    "grid.x_over_r_ratio"
+  ],
+  "kpis": {
+    "bess_initial_power_mw": 48.0,
+    "contingency_trip_mw": 120.0,
+    "f_nadir_gfl_hz": 49.4178,
+    "f_nadir_gfm_hz": 49.4548,
+    "f_nadir_improvement_mhz": 36.98,
+    "nominal_frequency_hz": 50.0,
+    "p_bess_gfl_delta_mw": 0.14,
+    "p_bess_gfl_peak_mw": 48.14,
+    "p_bess_gfm_delta_mw": 7.76,
+    "p_bess_gfm_peak_mw": 55.76,
+    "rocof_gfl_hz_per_s": -0.5559,
+    "rocof_gfm_hz_per_s": -0.5238,
+    "t_nadir_gfl_s": 2.925,
+    "t_nadir_gfm_s": 2.94,
+    "v_poi_gfl_min_pu": 0.8758,
+    "v_poi_gfm_min_pu": 0.9804
+  },
+  "model_scope": "Simulación fasorial RMS en secuencia positiva (ANDES, modelos genéricos WECC/EPRI). No representa transitorios electromagnéticos (EMT), armónicos ni modelos de fabricante.",
+  "registry_hash": "0ec6a98b93fcae8c51528a4081b0fdff564c528eef35fc3f25eebcac7473f268",
+  "steps": 1201,
+  "timestep_ms": 5.0,
+  "validation_checks": {
+    "gfl_converged": true,
+    "gfm_converged": true,
+    "gfm_params_in_et_gfm_range": true,
+    "step_halving_nadir_diff_pct": 6e-06,
+    "step_halving_pass": true
+  },
+  "window_duration_s": 12.0
+}

@@ -1,4 +1,5 @@
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useEventStore } from "./data/event";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
@@ -9,13 +10,17 @@ import { useDocumentLocale, useMessages } from "./i18n";
 import { cameraPose } from "./scene/cameras";
 import { PlantScene } from "./scene/PlantScene";
 import { IntroOverlay } from "./story/IntroOverlay";
-import { chapterSpec, DEFAULT_CHAPTER } from "./story/story";
+import { chapterSpec, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
 import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
 import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
 import { TopBar } from "./TopBar";
+
+const EventChartPanel = lazy(() =>
+  import("./story/EventChartPanel").then((m) => ({ default: m.EventChartPanel })),
+);
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
@@ -40,11 +45,17 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const enteredChapter = useStoryStore((s) => s.enteredChapter);
   const chapterEntry = useStoryStore((s) => s.chapterEntry);
   const entryAnimated = useStoryStore((s) => s.entryAnimated);
+  const event = useEventStore((s) => s.event);
+  const loadEvent = useEventStore((s) => s.load);
 
   useEffect(() => {
     void loadRun(PUBLISHED_RUN_DATE);
     void loadScene();
   }, [loadRun, loadScene]);
+
+  useEffect(() => {
+    if (!intro && chapter === EVENT_CHAPTER) void loadEvent();
+  }, [intro, chapter, loadEvent]);
 
   const urlReady = useStoryUrl(intro ? null : run);
   const [frameReady, setFrameReady] = useState(false);
@@ -148,7 +159,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       {ready && intro && <IntroOverlay run={run} registry={registry} />}
       {ready && !intro && urlReady && (
         <>
-          <StoryPanel chapter={chapter} run={run} registry={registry} dimmed={sidePanelOpen} />
+          <StoryPanel chapter={chapter} run={run} registry={registry} event={event} dimmed={sidePanelOpen} />
           {directoryOpen && catalogue ? (
             <EquipmentDirectory
               catalogue={catalogue}
@@ -161,24 +172,29 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 setDirectoryOpen(false);
               }}
             />
+          ) : selected ? (
+            <EquipmentSheet
+              equipment={selected}
+              registry={registry}
+              run={run}
+              step={step}
+              onClose={() => {
+                setEquipment(null);
+              }}
+              onOpenDirectory={
+                catalogue
+                  ? () => {
+                      setDirectoryOpen(true);
+                    }
+                  : undefined
+              }
+            />
           ) : (
-            selected && (
-              <EquipmentSheet
-                equipment={selected}
-                registry={registry}
-                run={run}
-                step={step}
-                onClose={() => {
-                  setEquipment(null);
-                }}
-                onOpenDirectory={
-                  catalogue
-                    ? () => {
-                        setDirectoryOpen(true);
-                      }
-                    : undefined
-                }
-              />
+            chapter === EVENT_CHAPTER &&
+            event && (
+              <Suspense fallback={null}>
+                <EventChartPanel event={event} />
+              </Suspense>
             )
           )}
           <div className="hud">

@@ -12,6 +12,7 @@ export const UNITS = [
   "kV",
   "pu",
   "Hz",
+  "mHz",
   "Hz/s",
   "°C",
   "%",
