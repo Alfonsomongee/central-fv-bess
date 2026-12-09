@@ -4,8 +4,8 @@
  */
 import { create } from "zustand";
 import type { RunData } from "../data/run";
-import { useRunStore } from "../data/store";
-import { advancePlayhead, CHAPTER_TRANSITION_MS, transitionStep } from "./playback";
+import { getPlayhead, setPlayheadImmediate, useRunStore } from "../data/store";
+import { advancePlayhead, CHAPTER_TRANSITION_MS, transitionPlayhead } from "./playback";
 import { chapterAtStep, chapterStep, DEFAULT_CHAPTER, FIRST_CHAPTER, LAST_CHAPTER } from "./story";
 
 /** DESIGN §5: cuts instead of flights when the user asks for less motion. */
@@ -57,17 +57,27 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
     const fly = animate && !prefersReducedMotion();
     set((s) => ({ chapter, enteredChapter: chapter, playing: false, chapterEntry: s.chapterEntry + 1, entryAnimated: fly }));
     const runStore = useRunStore.getState();
-    const from = runStore.step;
+    const from = getPlayhead();
     const to = chapterStep(run, chapter);
-    if (!fly || from === to) {
+    if (!fly || Math.abs(from - to) < 1e-4) {
       runStore.setStep(to);
       return;
     }
     const start = performance.now();
     const tick = (now: number) => {
       const elapsed = now - start;
-      useRunStore.getState().setStep(transitionStep(from, to, elapsed));
-      frame = elapsed < CHAPTER_TRANSITION_MS ? requestAnimationFrame(tick) : null;
+      const pos = transitionPlayhead(from, to, elapsed);
+      const discrete = Math.round(pos);
+      if (discrete !== useRunStore.getState().step) {
+        useRunStore.setState({ step: discrete });
+      }
+      setPlayheadImmediate(pos, run.steps);
+      if (elapsed < CHAPTER_TRANSITION_MS) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        frame = null;
+        useRunStore.getState().setStep(to);
+      }
     };
     frame = requestAnimationFrame(tick);
   },
@@ -81,9 +91,11 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   play: (run) => {
     stopFrames();
     const runStore = useRunStore.getState();
-    // From the end of the day, start again at midnight.
-    let position = runStore.step >= run.steps - 1 ? 0 : runStore.step;
-    runStore.setStep(position);
+    // From the end of the day, start again at midnight; otherwise resume smoothly from the playhead.
+    const startPos = runStore.step >= run.steps - 1 ? 0 : Math.max(runStore.step, getPlayhead());
+    let position = startPos >= run.steps - 1 ? 0 : startPos;
+    if (position === 0 && runStore.step !== 0) runStore.setStep(0);
+    setPlayheadImmediate(position, run.steps);
     set({ playing: true });
     let last = performance.now();
     const tick = (now: number) => {
@@ -92,12 +104,14 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
       position = next.position;
       const step = Math.floor(position);
       if (step !== useRunStore.getState().step) {
-        useRunStore.getState().setStep(step);
+        useRunStore.setState({ step });
         const chapter = chapterAtStep(run, step);
         if (chapter !== get().chapter) set({ chapter });
       }
+      setPlayheadImmediate(position, run.steps);
       if (next.ended) {
         frame = null;
+        useRunStore.getState().setStep(run.steps - 1);
         set({ playing: false });
       } else {
         frame = requestAnimationFrame(tick);
