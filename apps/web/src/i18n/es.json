@@ -148,5 +148,20 @@
   "hiwRegulationHeading": "Marco normativo español (verificado en BOE)",
   "hiwDataSourcesHeading": "Series de terceros usadas en el run publicado",
   "hiwRepoHeading": "Licencias y código abierto",
-  "hiwLicensesText": "Código bajo licencia Apache-2.0; documentación, registro propio, topología y modelos 3D generados bajo CC BY 4.0. Tipografía IBM Plex autoalojada bajo SIL OFL 1.1. Ningún equipo utiliza marcas comerciales reales."
+  "hiwLicensesText": "Código bajo licencia Apache-2.0; documentación, registro propio, topología y modelos 3D generados bajo CC BY 4.0. Tipografía IBM Plex autoalojada bajo SIL OFL 1.1. Ningún equipo utiliza marcas comerciales reales.",
+  "glossaryClose": "Cerrar definición",
+  "dirSkipLink": "Abrir directorio de equipos",
+  "dirTitle": "Directorio de equipos",
+  "dirClose": "Cerrar directorio",
+  "dirSearchPlaceholder": "Buscar por equipo, código o función…",
+  "dirEmpty": "Ningún equipo coincide con la búsqueda.",
+  "dirOpenFromSheet": "Todos los equipos →",
+  "dirCatGrid": "Red y evacuación",
+  "dirCatSubstationHv": "Subestación AT",
+  "dirCatSubstationMv": "Celdas MT",
+  "dirCatControl": "Control y supervisión",
+  "dirCatSite": "Instrumentación",
+  "dirCatCollector": "Circuitos colectores MT",
+  "dirCatPv": "Bloques fotovoltaicos",
+  "dirCatBess": "Bloques BESS"
 }

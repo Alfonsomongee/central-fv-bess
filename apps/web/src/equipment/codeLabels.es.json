@@ -1,0 +1,12 @@
+{
+  "codes": {
+    "1p_single_axis_ns_backtracking": "Seguidor 1P eje N–S con backtracking",
+    "gfm_vsm": "Formación de red (VSM)",
+    "voltage_q_combined": "Combinado tensión–reactiva (P.O. 7.4)",
+    "LFP": "Litio-ferrofosfato (LFP)",
+    "ac": "Acoplamiento AC",
+    "nominal_bol": "Nominal inicio de vida (BOL)",
+    "string": "Inversores string",
+    "bifacial_topcon": "Bifacial TOPCon"
+  }
+}
