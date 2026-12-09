@@ -4,6 +4,7 @@
  * (CLAUDE.md rule 1), and formatted with @vega/units.
  */
 import { formatQuantity, type Locale, type Unit } from "@vega/units";
+import type { EventData, EventKpiKey } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { NumericSignal, RunData } from "../data/run";
 import { stepFromLocalTime } from "../data/run";
@@ -18,7 +19,8 @@ export type CameraPreset = "overview" | "field" | "bess";
 export type ValueSource =
   | { readonly kind: "signal"; readonly signal: NumericSignal; readonly negate?: boolean }
   | { readonly kind: "registry"; readonly key: string }
-  | { readonly kind: "kpi"; readonly key: string };
+  | { readonly kind: "kpi"; readonly key: string }
+  | { readonly kind: "eventKpi"; readonly key: EventKpiKey };
 
 export interface ValueSpec {
   readonly source: ValueSource;
@@ -28,8 +30,10 @@ export interface ValueSpec {
 
 export interface ChapterSpec {
   readonly id: number;
-  /** Key of `manifest.chapters` with the chapter's local time; null for the intro (sunrise). */
+  /** Key of `manifest.chapters` with the chapter's local time; null for intro & RMS event chapter. */
   readonly manifestKey: string | null;
+  /** True for Chapter 6 (slow-motion 12 s RMS dynamic event, outside the 24 h timeline). */
+  readonly isEvent?: boolean;
   readonly camera: CameraPreset;
   /** Name of the value shown as the chapter's headline number, if any. */
   readonly headline: string | null;
@@ -49,6 +53,7 @@ const sig = (signal: NumericSignal, unit: Unit, digits = 0, negate = false): Val
 });
 const reg = (key: string, unit: Unit, digits = 0): ValueSpec => ({ source: { kind: "registry", key }, unit, digits });
 const kpi = (key: string, unit: Unit, digits = 0): ValueSpec => ({ source: { kind: "kpi", key }, unit, digits });
+const evKpi = (key: EventKpiKey, unit: Unit, digits = 1): ValueSpec => ({ source: { kind: "eventKpi", key }, unit, digits });
 
 export const CHAPTERS: readonly ChapterSpec[] = [
   {
@@ -113,10 +118,25 @@ export const CHAPTERS: readonly ChapterSpec[] = [
       avoided: kpi("curtailment_avoided_by_bess_mwh", "MWh"),
     },
   },
+  {
+    id: 6,
+    manifestKey: null,
+    isEvent: true,
+    camera: "bess",
+    headline: "bessSurge",
+    values: {
+      trip: evKpi("contingency_trip_mw", "MW", 0),
+      bessSurge: evKpi("p_bess_gfm_delta_mw", "MW", 1),
+      fGfm: evKpi("f_nadir_gfm_hz", "Hz", 2),
+      fGfl: evKpi("f_nadir_gfl_hz", "Hz", 2),
+    },
+  },
 ];
 
 export const FIRST_CHAPTER = 0;
 export const LAST_CHAPTER = CHAPTERS.length - 1;
+/** Chapter 6 shows the slow-motion ANDES RMS contingency (ADR 0011). */
+export const EVENT_CHAPTER = 6;
 /** Chapter `/planta` opens at when the URL names none (chapter 0 is the intro at `/`). */
 export const DEFAULT_CHAPTER = 1;
 
@@ -140,7 +160,9 @@ export function sunriseStep(run: RunData): number {
 
 /** Step at which a chapter is told. */
 export function chapterStep(run: RunData, id: number): number {
-  const key = chapterSpec(id).manifestKey;
+  const spec = chapterSpec(id);
+  if (spec.isEvent) return chapterStep(run, 4);
+  const key = spec.manifestKey;
   if (key === null) return sunriseStep(run);
   const hhmm = run.manifest.chapters[key];
   if (hhmm === undefined) throw new RangeError(`manifest has no chapter ${key}`);
@@ -167,7 +189,13 @@ export interface ResolvedValue {
   readonly illustrative: boolean;
 }
 
-export function resolveValue(spec: ValueSpec, run: RunData, registry: Registry, step: number): ResolvedValue {
+export function resolveValue(
+  spec: ValueSpec,
+  run: RunData,
+  registry: Registry,
+  step: number,
+  event?: EventData | null,
+): ResolvedValue {
   const s = spec.source;
   let value: number;
   let illustrative = false;
@@ -178,6 +206,11 @@ export function resolveValue(spec: ValueSpec, run: RunData, registry: Registry, 
     if (typeof p?.value !== "number") throw new RangeError(`registry ${s.key} is not a number`);
     value = p.value;
     illustrative = p.kind === "illustrative";
+  } else if (s.kind === "eventKpi") {
+    if (!event) throw new RangeError(`event data required for ${s.key}`);
+    value = event.manifest.kpis[s.key];
+    // External synchronous grid equivalent and contingency are explicitly illustrative (ADR 0011).
+    illustrative = true;
   } else {
     const v = run.manifest.kpis[s.key];
     if (v === undefined) throw new RangeError(`manifest has no kpi ${s.key}`);
@@ -198,7 +231,13 @@ export function placeholders(text: string): string[] {
 export type TextPart = { readonly text: string } | { readonly value: ResolvedValue; readonly name: string };
 
 /** Splits a chapter text into literal text and resolved values (so values can be marked up). */
-export function fillChapterText(text: string, id: number, run: RunData, registry: Registry): TextPart[] {
+export function fillChapterText(
+  text: string,
+  id: number,
+  run: RunData,
+  registry: Registry,
+  event?: EventData | null,
+): TextPart[] {
   const spec = chapterSpec(id);
   const step = clampStep(chapterStep(run, id), run.steps);
   const parts: TextPart[] = [];
@@ -208,17 +247,22 @@ export function fillChapterText(text: string, id: number, run: RunData, registry
     const vs = spec.values[name];
     if (!vs) throw new RangeError(`chapter ${String(id)}: unknown placeholder {${name}}`);
     if (m.index > last) parts.push({ text: text.slice(last, m.index) });
-    parts.push({ name, value: resolveValue(vs, run, registry, step) });
+    parts.push({ name, value: resolveValue(vs, run, registry, step, event) });
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts;
 }
 
-export function chapterHeadline(id: number, run: RunData, registry: Registry): ResolvedValue | null {
+export function chapterHeadline(
+  id: number,
+  run: RunData,
+  registry: Registry,
+  event?: EventData | null,
+): ResolvedValue | null {
   const spec = chapterSpec(id);
   if (spec.headline === null) return null;
   const vs = spec.values[spec.headline];
   if (!vs) throw new RangeError(`chapter ${String(id)}: headline ${spec.headline} is not defined`);
-  return resolveValue(vs, run, registry, chapterStep(run, id));
+  return resolveValue(vs, run, registry, chapterStep(run, id), event);
 }

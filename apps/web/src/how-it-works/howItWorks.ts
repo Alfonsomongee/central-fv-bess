@@ -131,6 +131,15 @@ export const ADRS: readonly AdrEntry[] = [
       en: "Full-scale layout of the PV field, BESS yard and substation",
     },
   },
+  {
+    id: "ADR-0011",
+    file: "0011-dinamica-rms-andes-regf2.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0011-dinamica-rms-andes-regf2.md`,
+    title: {
+      es: "Dinámica RMS del evento con ANDES 2.0 (REGF2 frente a REGCP1)",
+      en: "RMS event dynamics with ANDES 2.0 (REGF2 vs REGCP1)",
+    },
+  },
 ];
 
 export function adrHref(decidedIn: string | null): string | null {

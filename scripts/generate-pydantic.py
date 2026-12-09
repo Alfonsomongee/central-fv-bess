@@ -15,6 +15,7 @@ SCHEMAS: tuple[tuple[str, str], ...] = (
     ("../packages/schema/registry.schema.json", "vega/registry/generated.py"),
     ("../packages/schema/topology.schema.json", "vega/topology/generated.py"),
     ("../packages/schema/equipment.schema.json", "vega/assets/generated.py"),
+    ("../packages/schema/event-manifest.schema.json", "vega/dynamics/generated.py"),
 )
 
 

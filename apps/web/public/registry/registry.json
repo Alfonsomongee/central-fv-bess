@@ -1,5 +1,5 @@
 {
- "registry_hash": "78e9cbfe2bd4c15e70782848320e18d50ac997007855fd2a7a31ee3042c59397",
+ "registry_hash": "0ec6a98b93fcae8c51528a4081b0fdff564c528eef35fc3f25eebcac7473f268",
  "parameters": {
   "asset.module_thickness_m": {
    "value": 0.035,
@@ -360,6 +360,150 @@
    "source": "Sin fuente; constante de tiempo ilustrativa del modelo térmico RC de un nodo del bloque BESS con refrigeración líquida.",
    "source_url": null,
    "decided_in": null
+  },
+  "dynamics.bess_initial_power_mw": {
+   "value": 48.0,
+   "unit": "MW",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; despacho inicial del BESS al 50 % de potencia nominal antes de la contingencia para preservar margen de subida inercial y primaria (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.contingency_time_s": {
+   "value": 1.0,
+   "unit": "s",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0011, instante de disparo de la unidad externa tras 1 s de estado estacionario previo",
+   "source_url": null,
+   "decided_in": "ADR-0011"
+  },
+  "dynamics.contingency_trip_mw": {
+   "value": 120.0,
+   "unit": "MW",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; pérdida brusca de generación del sistema equivalente (igual en magnitud a la capacidad de acceso de la planta; ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.gfl_converter_lag_s": {
+   "value": 0.02,
+   "unit": "s",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; constante de tiempo de corriente Tg del inversor seguidor de red REGCP1 (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.gfl_model_code": {
+   "value": "REGCP1",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0011, modelo genérico WECC de inversor grid-following con PLL1 en ANDES para contraste",
+   "source_url": null,
+   "decided_in": "ADR-0011"
+  },
+  "dynamics.gfm_damping_dd_pu": {
+   "value": 20.0,
+   "unit": "pu",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; ganancia de amortiguamiento virtual dd en REGF2 ajustada para amortiguamiento sobreamortiguado del transitorio (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.gfm_freq_droop_ratio": {
+   "value": 0.04,
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0011, estatismo frecuencia-potencia wdrp del VSM REGF2 dentro del rango habitual europeo (2 %–12 %)",
+   "source_url": null,
+   "decided_in": "ADR-0011"
+  },
+  "dynamics.gfm_model_code": {
+   "value": "REGF2",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0011, modelo genérico EPRI/WECC de máquina síncrona virtual en secuencia positiva en ANDES",
+   "source_url": null,
+   "decided_in": "ADR-0011"
+  },
+  "dynamics.gfm_rf_pu": {
+   "value": 0.01,
+   "unit": "pu",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; resistencia virtual efectiva rf del modelo REGF2 en base del BESS (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.sys_equiv_d_pu": {
+   "value": 2.0,
+   "unit": "pu",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; coeficiente de amortiguamiento de carga/generador del sistema síncrono equivalente (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.sys_equiv_droop_ratio": {
+   "value": 0.05,
+   "unit": "1",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; estatismo primario R del regulador de turbina equivalente TGOV1 (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.sys_equiv_h_s": {
+   "value": 4.0,
+   "unit": "s",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; constante de inercia H del sistema síncrono equivalente reducido en escenario de baja inercia (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.sys_equiv_initial_load_mw": {
+   "value": 648.0,
+   "unit": "MW",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; carga activa inicial del sistema equivalente (480 MW síncrono + 120 MW unidad que dispara + 48 MW BESS; ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.sys_equiv_sn_mva": {
+   "value": 1200.0,
+   "unit": "MVA",
+   "kind": "illustrative",
+   "verified": false,
+   "source": "Sin fuente; potencia aparente del generador síncrono equivalente reducido (GENROU) para representar una pérdida local de generación en red con penetración renovable alta (ADR 0011).",
+   "source_url": null,
+   "decided_in": null
+  },
+  "dynamics.timestep_ms": {
+   "value": 5.0,
+   "unit": "ms",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0011, paso de integración fijo de ANDES TDS (contrastado con paso doble 10 ms en VALIDATION §2.4)",
+   "source_url": null,
+   "decided_in": "ADR-0011"
+  },
+  "dynamics.window_duration_s": {
+   "value": 12.0,
+   "unit": "s",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0011, ventana total de observación del transitorio de frecuencia (nadir y recuperación primaria)",
+   "source_url": null,
+   "decided_in": "ADR-0011"
   },
   "gfm.damping_bess_min_pct": {
    "value": 10.0,

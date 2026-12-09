@@ -206,6 +206,19 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
+  test("renders Chapter 6 RMS dynamic event (GFM vs GFL) with explicit no-EMT notice", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=6", ".event-panel");
+
+    await expect(page.locator(".story__title")).toContainText("6 · El evento");
+    await expect(page.locator(".story__rms-note")).toContainText("RMS");
+    await expect(page.locator(".story__rms-note")).toContainText("EMT");
+    await expect(page.locator(".event-panel__scope")).toContainText("REGF2");
+    await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
+    await expect(page.locator(".event-plot canvas")).toHaveCount(2);
+
+    assertZeroErrors(errors);
+  });
+
   test("renders methodology page /como-esta-hecho with searchable registry and /en mirror", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/como-esta-hecho", { waitUntil: "domcontentloaded" });
@@ -244,6 +257,7 @@ const VIEWS = [
   { name: "cap-3", url: "/planta?cap=3", waitFor: ".story__headline" },
   { name: "cap-4", url: "/planta?cap=4", waitFor: ".story__headline" },
   { name: "cap-5", url: "/planta?cap=5", waitFor: ".story__headline" },
+  { name: "cap-6", url: "/planta?cap=6", waitFor: ".event-panel" },
   { name: "cap-3-eq-pv-b03", url: "/planta?cap=3&eq=PV-B03", waitFor: ".sheet" },
 ] as const;
 

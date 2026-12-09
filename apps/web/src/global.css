@@ -1465,3 +1465,188 @@ body {
     border-left: none;
   }
 }
+
+/* ============================================================================
+   Chapter 6 · RMS Dynamic Event Panel (ADR 0011, PRODUCT §6)
+   ============================================================================ */
+.story__rms-note {
+  margin: var(--space-1) 0 0;
+  padding: 6px var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  border-left: 2px solid var(--color-alarm-p3);
+}
+
+.event-panel {
+  position: fixed;
+  top: calc(var(--topbar-h) + var(--space-3));
+  right: var(--space-3);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: min(460px, 44vw);
+  max-height: calc(100% - var(--topbar-h) - 16 * var(--space-1));
+  overflow: hidden auto;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-veil);
+  border-left: 1px solid var(--color-line);
+}
+
+.event-panel__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.event-panel__scope {
+  margin: 2px 0 0;
+  color: var(--color-alarm-p3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.event-panel__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.event-panel__leg-item {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.event-panel__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+}
+
+.event-panel__swatch--gfm {
+  background: var(--color-vl-mv30);
+}
+
+.event-panel__swatch--gfl {
+  border-top: 2px dashed var(--color-text-secondary);
+  height: 0;
+}
+
+.event-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.event-kpi dt {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.event-kpi dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.event-kpi__sub {
+  color: var(--color-text-secondary);
+}
+
+.event-plot {
+  padding-top: 4px;
+}
+
+.event-plot__head {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.event-plot__title {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.event-plot__vals {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.event-plot__gfm {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.event-plot__gfl {
+  color: var(--color-text-secondary);
+}
+
+.event-plot__canvas {
+  width: 100%;
+  min-height: 112px;
+}
+
+.event-controls {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-line);
+}
+
+.event-controls__btn {
+  padding: 4px var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.event-controls__btn:hover,
+.event-controls__btn:focus-visible {
+  border-color: var(--color-text);
+}
+
+.event-controls__range {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--color-text);
+}
+
+.event-controls__time {
+  min-width: 6ch;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .event-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 55%;
+    border-top: 1px solid var(--color-line);
+    border-left: none;
+  }
+}

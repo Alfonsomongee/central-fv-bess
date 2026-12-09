@@ -47,4 +47,4 @@ Reglas que se derivan:
 - El CI (Linux y Windows sin Smart App Control) usa las mismas versiones fijadas que el autor, de modo
   que lo que pasa en CI también pasa en local.
 - Subir scipy, mypy o añadir highspy exige repetir la comprobación y actualizar esta ADR.
-- ANDES queda como riesgo abierto para la semana 3 (OPEN_QUESTIONS).
+- Enmienda 2026-12-09 (ADR 0011): comprobado que `andes==2.0.0` instala y ejecuta PFlow + TDS con `scipy==1.16.3` sin bloqueo; pasa a dependencia directa de `engine` con validación automática en CI Linux y Windows.

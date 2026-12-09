@@ -240,12 +240,12 @@ def run_launch_day(
         "engine_version": __version__,
         "registry_hash": reg.registry_hash,
         "topology_hash": topo_res.topology_hash,
-        # Layout (ADR 0010) and 3D asset (ADR 0003) values only shape the scene; they never
-        # enter the run.
+        # Layout (ADR 0010), 3D asset (ADR 0003) and RMS event dynamics (ADR 0011) values do not
+        # enter the quasi-static daily run.
         "illustrative_parameters": [
             k
             for k in reg.keys_of_kind(Kind.illustrative)
-            if not k.startswith(("layout.", "asset."))
+            if not k.startswith(("layout.", "asset.", "dynamics."))
         ],
         "sources": {
             "weather": {

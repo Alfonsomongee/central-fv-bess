@@ -241,6 +241,50 @@
         "matches": ["YNd11", "Dyn11"],
         "def": "IEC transformer winding vector group specifying star (Y/y), delta (D/d), neutral (N/n) and clock phase shift."
       }
+    },
+    {
+      "id": "gfm",
+      "es": {
+        "matches": ["grid-forming", "formación de red"],
+        "def": "Control de inversor como fuente de tensión interna que aporta respuesta inercial instantánea sin esperar a un lazo PLL."
+      },
+      "en": {
+        "matches": ["grid-forming"],
+        "def": "Inverter control acting as an internal voltage source providing instantaneous inertial response without waiting on a PLL."
+      }
+    },
+    {
+      "id": "gfl",
+      "es": {
+        "matches": ["grid-following"],
+        "def": "Control de inversor como fuente de corriente sincronizada al ángulo de la red mediante un lazo de enganche de fase (PLL)."
+      },
+      "en": {
+        "matches": ["grid-following"],
+        "def": "Inverter control acting as a current source synchronized to the grid voltage angle through a phase-locked loop (PLL)."
+      }
+    },
+    {
+      "id": "rms",
+      "es": {
+        "matches": ["RMS fasorial", "RMS"],
+        "def": "Simulación dinámica en valores eficaces (secuencia positiva a frecuencia fundamental) adecuada para estabilidad de frecuencia y tensión."
+      },
+      "en": {
+        "matches": ["phasor RMS", "RMS"],
+        "def": "Root-mean-square positive-sequence dynamic simulation suitable for frequency and voltage stability studies."
+      }
+    },
+    {
+      "id": "emt",
+      "es": {
+        "matches": ["EMT"],
+        "def": "Transitorios electromagnéticos instantáneos (armónicos, conmutación y protecciones subciclo), fuera del alcance de este modelo."
+      },
+      "en": {
+        "matches": ["EMT"],
+        "def": "Electromagnetic transients (harmonics, semiconductor switching and sub-cycle protection), outside this model's scope."
+      }
     }
   ]
 }

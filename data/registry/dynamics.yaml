@@ -1,0 +1,117 @@
+# Parámetros del evento dinámico fasorial RMS en ANDES (ADR 0011, VALIDATION §2.4).
+# Frontera: simulación fasorial RMS con modelos genéricos WECC/EPRI (REGF2 vs REGCP1), nunca EMT.
+# Los parámetros del equivalente síncrono externo y de la contingencia son explícitamente illustrative.
+dynamics.sys_equiv_sn_mva:
+  value: 1200.0
+  unit: MVA
+  kind: illustrative
+  source: Sin fuente; potencia aparente del generador síncrono equivalente reducido (GENROU) para representar una pérdida local de generación en red con penetración renovable alta (ADR 0011).
+  typical_range: [600.0, 3000.0]
+  verified: false
+dynamics.sys_equiv_h_s:
+  value: 4.0
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de inercia H del sistema síncrono equivalente reducido en escenario de baja inercia (ADR 0011).
+  typical_range: [2.5, 6.0]
+  verified: false
+dynamics.sys_equiv_d_pu:
+  value: 2.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; coeficiente de amortiguamiento de carga/generador del sistema síncrono equivalente (ADR 0011).
+  typical_range: [0.0, 4.0]
+  verified: false
+dynamics.sys_equiv_droop_ratio:
+  value: 0.05
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; estatismo primario R del regulador de turbina equivalente TGOV1 (ADR 0011).
+  typical_range: [0.04, 0.08]
+  verified: false
+dynamics.sys_equiv_initial_load_mw:
+  value: 648.0
+  unit: MW
+  kind: illustrative
+  source: Sin fuente; carga activa inicial del sistema equivalente (480 MW síncrono + 120 MW unidad que dispara + 48 MW BESS; ADR 0011).
+  typical_range: [400.0, 1000.0]
+  verified: false
+dynamics.contingency_trip_mw:
+  value: 120.0
+  unit: MW
+  kind: illustrative
+  source: Sin fuente; pérdida brusca de generación del sistema equivalente (igual en magnitud a la capacidad de acceso de la planta; ADR 0011).
+  typical_range: [60.0, 200.0]
+  verified: false
+dynamics.contingency_time_s:
+  value: 1.0
+  unit: s
+  kind: design
+  source: ADR 0011, instante de disparo de la unidad externa tras 1 s de estado estacionario previo
+  decided_in: ADR-0011
+  verified: false
+dynamics.window_duration_s:
+  value: 12.0
+  unit: s
+  kind: design
+  source: ADR 0011, ventana total de observación del transitorio de frecuencia (nadir y recuperación primaria)
+  decided_in: ADR-0011
+  verified: false
+dynamics.timestep_ms:
+  value: 5.0
+  unit: ms
+  kind: design
+  source: ADR 0011, paso de integración fijo de ANDES TDS (contrastado con paso doble 10 ms en VALIDATION §2.4)
+  typical_range: [1.0, 10.0]
+  decided_in: ADR-0011
+  verified: false
+dynamics.bess_initial_power_mw:
+  value: 48.0
+  unit: MW
+  kind: illustrative
+  source: Sin fuente; despacho inicial del BESS al 50 % de potencia nominal antes de la contingencia para preservar margen de subida inercial y primaria (ADR 0011).
+  typical_range: [0.0, 60.0]
+  verified: false
+dynamics.gfm_model_code:
+  value: REGF2
+  unit: "1"
+  kind: design
+  source: ADR 0011, modelo genérico EPRI/WECC de máquina síncrona virtual en secuencia positiva en ANDES
+  decided_in: ADR-0011
+  verified: false
+dynamics.gfl_model_code:
+  value: REGCP1
+  unit: "1"
+  kind: design
+  source: ADR 0011, modelo genérico WECC de inversor grid-following con PLL1 en ANDES para contraste
+  decided_in: ADR-0011
+  verified: false
+dynamics.gfm_freq_droop_ratio:
+  value: 0.04
+  unit: "1"
+  kind: design
+  source: ADR 0011, estatismo frecuencia-potencia wdrp del VSM REGF2 dentro del rango habitual europeo (2 %–12 %)
+  typical_range: [0.02, 0.12]
+  decided_in: ADR-0011
+  verified: false
+dynamics.gfm_damping_dd_pu:
+  value: 20.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia de amortiguamiento virtual dd en REGF2 ajustada para amortiguamiento sobreamortiguado del transitorio (ADR 0011).
+  typical_range: [5.0, 40.0]
+  verified: false
+dynamics.gfm_rf_pu:
+  value: 0.01
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; resistencia virtual efectiva rf del modelo REGF2 en base del BESS (ADR 0011).
+  typical_range: [0.005, 0.03]
+  verified: false
+dynamics.gfl_converter_lag_s:
+  value: 0.02
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo de corriente Tg del inversor seguidor de red REGCP1 (ADR 0011).
+  typical_range: [0.01, 0.05]
+  verified: false

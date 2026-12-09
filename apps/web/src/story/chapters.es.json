@@ -29,6 +29,11 @@
       "title": "El balance",
       "body": "En el día la planta entrega {export} a la red y la batería desplaza {discharged} de horas baratas a caras. Frente a un escenario sin batería (contrafactual), evita recortar {avoided}. El despacho supone previsión perfecta en un día extremo.",
       "headlineLabel": "desplazados por la batería"
+    },
+    {
+      "title": "El evento",
+      "body": "Ante una pérdida brusca de {trip} en la red equivalente, el BESS en modo grid-forming inyecta {bessSurge} adicionales al instante y frena la caída de frecuencia en {fGfm}, frente a {fGfl} en grid-following (modelo RMS fasorial, sin EMT).",
+      "headlineLabel": "aporte adicional en grid-forming"
     }
   ]
 }

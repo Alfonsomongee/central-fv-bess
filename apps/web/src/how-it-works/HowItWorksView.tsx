@@ -332,7 +332,13 @@ export function HowItWorksView() {
                     <tr key={r.key}>
                       <td className="hiw-mono">{r.key}</td>
                       <td className="hiw-mono figure--illustrative">{r.valueText}</td>
-                      <td>{r.inPublishedRun ? t.hiwScopeInRun : t.hiwScopeSceneOnly}</td>
+                      <td>
+                        {r.inPublishedRun
+                          ? t.hiwScopeInRun
+                          : r.key.startsWith("dynamics.")
+                            ? t.hiwScopeEvent
+                            : t.hiwScopeSceneOnly}
+                      </td>
                       <td>{r.source}</td>
                     </tr>
                   ))}

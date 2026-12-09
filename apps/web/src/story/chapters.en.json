@@ -29,6 +29,11 @@
       "title": "The balance",
       "body": "Over the day the plant delivers {export} to the grid and the battery shifts {discharged} from cheap to dear hours. Compared with a scenario without battery (counterfactual), it avoids curtailing {avoided}. Dispatch assumes perfect foresight on an extreme day.",
       "headlineLabel": "shifted by the battery"
+    },
+    {
+      "title": "The event",
+      "body": "After a sudden {trip} loss in the equivalent grid, the BESS in grid-forming mode injects {bessSurge} of extra power instantaneously and arrests the frequency drop at {fGfm}, versus {fGfl} in grid-following mode (phasor RMS model, no EMT).",
+      "headlineLabel": "extra output in grid-forming"
     }
   ]
 }
