@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
 from vega.cli import main
 from vega.registry.check import Registry, load_registry
-from vega.topology import DEFAULT_TOPOLOGY_PATH, load_topology
+from vega.topology import (
+    DEFAULT_TOPOLOGY_JSON_PATH,
+    DEFAULT_TOPOLOGY_PATH,
+    load_topology,
+    topology_to_json,
+)
 
 
 @pytest.fixture(scope="module")
@@ -96,3 +102,23 @@ def test_cli_topology_check(capsys: pytest.CaptureFixture[str]) -> None:
     assert code == 0
     assert "buses: 20" in out
     assert "topology_hash:" in out
+
+
+def test_published_topology_json_is_fresh(reg: Registry) -> None:
+    res = load_topology(DEFAULT_TOPOLOGY_PATH, registry=reg)
+    assert res.ok and res.topology is not None
+    expected = topology_to_json(res.topology, reg, res.topology_hash)
+    assert DEFAULT_TOPOLOGY_JSON_PATH.is_file(), (
+        "Run `uv run --directory engine python -m vega topology export`"
+    )
+    published = json.loads(DEFAULT_TOPOLOGY_JSON_PATH.read_text(encoding="utf-8"))
+    assert published == expected
+
+
+def test_cli_topology_export(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out_file = tmp_path / "topology.json"
+    code = main(["topology", "export", "--out", str(out_file)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "topology_hash:" in out
+    assert out_file.is_file()

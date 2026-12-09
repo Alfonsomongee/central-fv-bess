@@ -31,7 +31,12 @@ from vega.sim import (
     run_launch_day,
     write_launch_day_artifacts,
 )
-from vega.topology import DEFAULT_TOPOLOGY_PATH, load_topology
+from vega.topology import (
+    DEFAULT_TOPOLOGY_JSON_PATH,
+    DEFAULT_TOPOLOGY_PATH,
+    load_topology,
+    topology_to_json,
+)
 
 
 def _registry_check(args: argparse.Namespace) -> int:
@@ -158,6 +163,28 @@ def _topology_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def _topology_export(args: argparse.Namespace) -> int:
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    if not reg.ok:
+        for reg_issue in reg.issues:
+            print(f"  {reg_issue}", file=sys.stderr)
+        return 1
+    res = load_topology(Path(args.file), registry=reg)
+    if res.issues or res.topology is None:
+        for topo_issue in res.issues:
+            print(f"  {topo_issue}", file=sys.stderr)
+        return 1
+    doc = topology_to_json(res.topology, reg, res.topology_hash)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+    print(f"OK: {len(doc['buses'])} buses, {len(doc['switches'])} switches -> {out}")
+    print(f"topology_hash: {doc['topology_hash']}")
+    return 0
+
+
 def _select_day(args: argparse.Namespace) -> int:
     res = run_day_selection(
         start_date=date.fromisoformat(args.start),
@@ -231,6 +258,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     topo_check.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     topo_check.set_defaults(handler=_topology_check)
+    topo_export = topology_sub.add_parser(
+        "export", help="write apps/web/public/topology/topology.json for the control room SLD"
+    )
+    topo_export.add_argument("--file", default=str(DEFAULT_TOPOLOGY_PATH), help="topology YAML")
+    topo_export.add_argument("--out", default=str(DEFAULT_TOPOLOGY_JSON_PATH), help="output JSON")
+    topo_export.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    topo_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    topo_export.set_defaults(handler=_topology_export)
 
     assets = sub.add_parser("assets", help="selectable equipment (data/assets/equipment.yaml)")
     assets_sub = assets.add_subparsers(dest="assets_command", required=True)

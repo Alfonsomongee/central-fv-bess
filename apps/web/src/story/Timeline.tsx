@@ -8,7 +8,17 @@ import { useStoryStore } from "./storyStore";
  * Two of the five persistent control groups (PRODUCT §3.2): previous/next chapter (`chapters`),
  * and the timeline of the day with play/pause (`timeline`).
  */
-export function Timeline({ run, step, chapter }: { run: RunData; step: number; chapter: number }) {
+export function Timeline({
+  run,
+  step,
+  chapter,
+  showChapters = true,
+}: {
+  run: RunData;
+  step: number;
+  chapter: number;
+  showChapters?: boolean;
+}) {
   const t = useMessages();
   const playing = useStoryStore((s) => s.playing);
   const { goToChapter, scrubTo, play, pause } = useStoryStore.getState();
@@ -16,30 +26,32 @@ export function Timeline({ run, step, chapter }: { run: RunData; step: number; c
   const marks = CHAPTERS.filter((c) => c.manifestKey !== null).map((c) => ({ id: c.id, step: chapterStep(run, c.id) }));
   return (
     <div className="timeline">
-      <div className="timeline__group" data-control="chapters">
-        <button
-          type="button"
-          className="timeline__button"
-          aria-label={t.previousChapter}
-          disabled={chapter <= DEFAULT_CHAPTER}
-          onClick={() => {
-            goToChapter(run, Math.max(DEFAULT_CHAPTER, chapter - 1));
-          }}
-        >
-          ◀
-        </button>
-        <button
-          type="button"
-          className="timeline__button"
-          aria-label={t.nextChapter}
-          disabled={chapter >= LAST_CHAPTER}
-          onClick={() => {
-            goToChapter(run, chapter + 1);
-          }}
-        >
-          ▶
-        </button>
-      </div>
+      {showChapters && (
+        <div className="timeline__group" data-control="chapters">
+          <button
+            type="button"
+            className="timeline__button"
+            aria-label={t.previousChapter}
+            disabled={chapter <= DEFAULT_CHAPTER}
+            onClick={() => {
+              goToChapter(run, Math.max(DEFAULT_CHAPTER, chapter - 1));
+            }}
+          >
+            ◀
+          </button>
+          <button
+            type="button"
+            className="timeline__button"
+            aria-label={t.nextChapter}
+            disabled={chapter >= LAST_CHAPTER}
+            onClick={() => {
+              goToChapter(run, chapter + 1);
+            }}
+          >
+            ▶
+          </button>
+        </div>
+      )}
       <div className="timeline__group timeline__group--grow" data-control="timeline">
         <div className="timeline__track">
           <input

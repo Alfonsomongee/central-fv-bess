@@ -47,6 +47,10 @@ export const fontWeight = {
 export const color = {
   /** Control-room background, "#1E2226 orientativo" in DESIGN §2.1. */
   controlRoomBg: "#1E2226",
+  /** Slightly lifted neutral panel surface inside the ISA-101 control room. */
+  controlRoomSurface: "#252A30",
+  /** Normal-state equipment and process lines in ISA-101 neutral grey. */
+  controlRoomNormal: "#8A929A",
   /** Scene clear colour before the sky is drawn. */
   sceneBg: "#2A2F33",
   /** Primary text on the scene veil and on dark backgrounds (WCAG AAA on `veil`). */
@@ -58,6 +62,24 @@ export const color = {
   /** Soft dark veil behind text over the scene: not a card (DESIGN §0). High enough opacity for WCAG AA/AAA over sunlit gravel. */
   veil: "rgba(16, 18, 20, 0.84)",
 } as const;
+
+/**
+ * Alarm priorities (ISA-18.2, DESIGN §2.1): red, amber, yellow, cyan/blue.
+ * Used exclusively in the control room for abnormal states or regime events, always paired with
+ * a redundant text/shape marker (P1–P4) so colour is never the sole cue.
+ */
+export const alarm = {
+  /** Priority 1 — critical / thermal or trip alarm (red). */
+  p1: "#F07B74",
+  /** Priority 2 — high / active plant limit (amber). */
+  p2: "#E8AA5E",
+  /** Priority 3 — medium / market or curtailment regime (yellow). */
+  p3: "#DFCB6B",
+  /** Priority 4 — diagnostic / operational transition (cyan/blue). */
+  p4: "#75C6DB",
+} as const;
+
+export type AlarmPriority = 1 | 2 | 3 | 4;
 
 /**
  * One colour per voltage level for the 3D layers, the single-line diagram and the legend
@@ -150,6 +172,18 @@ export function cssVariables(): Record<string, string> {
     "--color-line": color.line,
     "--color-veil": color.veil,
     "--color-scene-bg": color.sceneBg,
+    "--color-control-bg": color.controlRoomBg,
+    "--color-control-surface": color.controlRoomSurface,
+    "--color-control-normal": color.controlRoomNormal,
+    "--color-alarm-p1": alarm.p1,
+    "--color-alarm-p2": alarm.p2,
+    "--color-alarm-p3": alarm.p3,
+    "--color-alarm-p4": alarm.p4,
+    "--color-vl-dc1500": voltageLevel.dc1500,
+    "--color-vl-lv-ac": voltageLevel.lvAc,
+    "--color-vl-mv30": voltageLevel.mv30,
+    "--color-vl-hv220": voltageLevel.hv220,
+    "--color-vl-control": voltageLevel.control,
     "--topbar-h": `${String(layout.topBarPx)}px`,
     "--motion-base": `${String(motion.baseMs)}ms`,
     "--easing": motion.easing,

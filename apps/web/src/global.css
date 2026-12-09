@@ -50,9 +50,43 @@ body {
   border-left: 1px solid var(--color-line);
 }
 
-.topbar__lang {
+.topbar__actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
   margin-left: auto;
-  padding: 0 var(--space-1);
+}
+
+.topbar__switch {
+  display: flex;
+  border: 1px solid var(--color-line);
+}
+
+.topbar__tab {
+  padding: 2px var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  transition: color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
+}
+
+.topbar__tab + .topbar__tab {
+  border-left: 1px solid var(--color-line);
+}
+
+.topbar__tab:hover,
+.topbar__tab:focus-visible {
+  color: var(--color-text);
+}
+
+.topbar__tab--active {
+  color: var(--color-text);
+  font-weight: 500;
+  background: var(--color-control-surface);
+}
+
+.topbar__lang {
+  padding: 2px var(--space-1);
   color: var(--color-text);
   font-size: var(--fs-xs);
   letter-spacing: 0.06em;
@@ -452,7 +486,439 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story {
+  .story,
+  .topbar__tab {
     transition: none;
+  }
+}
+
+/* ============================================================================
+   Control Room `/sala-de-control` (ISA-101, PRODUCT §7, DESIGN §2.1 & §4)
+   ============================================================================ */
+.cr-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: var(--topbar-h);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-control-bg);
+  color: var(--color-text);
+}
+
+.cr-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px var(--space-3);
+  background: var(--color-control-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.cr-strip__kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.cr-kpi {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.cr-kpi__label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+}
+
+.cr-kpi__value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-strip__model {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.cr-main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cr-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 0;
+}
+
+.cr-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-control-surface);
+  border: 1px solid var(--color-line);
+}
+
+.cr-panel--sld {
+  flex: 0 0 auto;
+}
+
+.cr-panel__header {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.cr-panel__title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.cr-panel__count {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-panel__footnote {
+  margin: 0;
+  padding: 5px var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  border-top: 1px solid var(--color-line);
+}
+
+/* Single-line diagram SVG */
+.sld__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+
+.sld__legend-item {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.sld__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+}
+
+.sld__svg {
+  display: block;
+  width: 100%;
+  max-height: 356px;
+  height: auto;
+  background: var(--color-control-bg);
+}
+
+.sld__interactive {
+  cursor: pointer;
+  outline: none;
+}
+
+.sld__interactive:hover text,
+.sld__interactive:focus-visible text {
+  fill: var(--color-text);
+}
+
+.sld__interactive:focus-visible rect,
+.sld__interactive:focus-visible circle {
+  stroke: var(--color-text);
+}
+
+.sld__bus-label {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.sld__label {
+  fill: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sld__val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sld__val-sm {
+  fill: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sld__subval {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sld__sym {
+  fill: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.sld__micro {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* 4 synchronized uPlot trends */
+.cr-trends {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  min-height: 0;
+}
+
+.cr-trend {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-control-surface);
+  border: 1px solid var(--color-line);
+}
+
+.cr-trend__header {
+  padding: 6px var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.cr-trend__top {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cr-trend__title {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cr-trend__readout {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cr-trend__legend {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  margin-top: 3px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  overflow: hidden;
+}
+
+.cr-trend__legend-item {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.cr-trend__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 0;
+  border-top: 2px solid currentColor;
+}
+
+.cr-trend__swatch--dashed {
+  border-top-style: dashed;
+}
+
+.cr-trend__plot {
+  flex: 1;
+  min-height: 120px;
+  padding: 4px 0;
+  background: var(--color-control-bg);
+}
+
+.cr-trend__plot .uplot {
+  font-family: var(--font-mono);
+}
+
+/* Chronological ISA-18.2 event list */
+.cr-panel--events {
+  flex: 1;
+  min-height: 0;
+}
+
+.cr-events__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.cr-events__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+
+.cr-events__table th,
+.cr-events__table td {
+  padding: 5px var(--space-1);
+  text-align: left;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: baseline;
+}
+
+.cr-events__table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-control-surface);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.cr-events__row--current {
+  background: var(--color-control-bg);
+  box-shadow: inset 3px 0 0 var(--color-text);
+}
+
+.cr-events__row--future {
+  color: var(--color-text-secondary);
+}
+
+.cr-events__mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cr-events__jump {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: none;
+  text-decoration: underline dotted var(--color-line);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cr-events__jump:hover,
+.cr-events__jump:focus-visible {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text);
+}
+
+.cr-prio {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cr-prio--p1 {
+  color: var(--color-alarm-p1);
+}
+
+.cr-prio--p2 {
+  color: var(--color-alarm-p2);
+}
+
+.cr-prio--p3 {
+  color: var(--color-alarm-p3);
+}
+
+.cr-prio--p4 {
+  color: var(--color-alarm-p4);
+}
+
+.cr-footer {
+  padding: 6px var(--space-3) var(--space-1);
+  background: var(--color-control-surface);
+  border-top: 1px solid var(--color-line);
+}
+
+@media (max-width: 1024px) {
+  .cr-page {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .cr-main {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .cr-trends {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .cr-trend__plot {
+    height: 180px;
+  }
+
+  .cr-events__scroll {
+    max-height: 240px;
+  }
+}
+
+@media (max-width: 767px) {
+  .topbar {
+    padding: 0 var(--space-2);
+  }
+
+  .topbar__disclaimer {
+    display: inline;
+    font-size: var(--fs-xs);
+  }
+
+  .cr-strip,
+  .cr-main,
+  .cr-footer {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
   }
 }
