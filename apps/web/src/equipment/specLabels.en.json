@@ -33,6 +33,13 @@
     "bess.container_energy_mwh": "Energy per container",
     "bess.chemistry_code": "Cell chemistry",
     "bess.block_skid_rating_mva": "MV skid rating",
-    "bess.control_mode_code": "Control mode"
+    "bess.control_mode_code": "Control mode",
+    "pv.dc_power_mwp": "PV peak power (DC)",
+    "pv.ac_power_mw": "PV AC output rating",
+    "pv.tracker_gcr_ratio": "Ground coverage ratio (GCR)",
+    "bess.power_mw": "BESS rated power",
+    "bess.energy_mwh": "BESS installed energy (BOL)",
+    "bess.duration_h": "BESS rated duration",
+    "bess.rte_ac_pct": "AC-AC round-trip efficiency"
   }
 }

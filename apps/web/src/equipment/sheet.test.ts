@@ -1,3 +1,4 @@
+import { THIN_NBSP } from "@vega/units";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -75,7 +76,7 @@ describe("sheet facts", () => {
     if (!p || typeof p.value !== "number") throw new Error("missing key");
     const es = formatRegistryValue(p, "es", words).text;
     expect(es).toContain(String(p.value).replace(".", ","));
-    expect(es.endsWith(String.fromCharCode(160) + p.unit)).toBe(true);
+    expect(es.endsWith(THIN_NBSP + p.unit)).toBe(true);
     const ratio = registry.parameters["grid.scr_weak_ratio"];
     if (!ratio) throw new Error("missing key");
     expect(formatRegistryValue(ratio, "en", words).text).toBe(String(ratio.value));

@@ -74,8 +74,9 @@ Tres destinos, no más. Sin menú hamburguesa, sin barra lateral permanente, sin
 - **Selección de equipo**: tocar un equipo lo resalta y abre una **ficha** a la derecha (en móvil,
   hoja inferior): nombre, qué hace en una frase, 3–5 datos con unidad y fuente (icono discreto que
   lleva al registro), su valor ahora mismo y una mini-tendencia del día. Esc o tocar fuera la cierra.
-- **Términos técnicos** (SoC, GFM, POI…): subrayado punteado la primera vez; al tocarlo, definición
-  de una línea. No hay botón de glosario.
+- **Términos técnicos** (SoC, GFM, POI…): subrayado sólido sutil la primera vez (distinto del
+  punteado reservado a valores ilustrativos); al tocarlo, definición de una línea. No hay botón de
+  glosario.
 - **Disclaimer** "Planta ficticia" siempre visible en la barra superior, en texto, sin modal.
 
 ## 6. Capítulos del lanzamiento (un día real + un evento)

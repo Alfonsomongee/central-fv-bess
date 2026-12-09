@@ -5,6 +5,52 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-09
+### Añadido (semana 3 — profundidad, dinámica RMS y lanzamiento)
+- **Sala de control ISA-101 (`/sala-de-control` y `/en/sala-de-control`, W3-1, PR #34)**:
+  - `vega topology export` publica `apps/web/public/topology/topology.json` con `topology_hash` y
+    `registry_hash`, comprobado en CI (`engine/tests/test_topology.py`).
+  - Esquema unifilar IEC 60617 generado desde la topología (`SingleLineDiagram.tsx`, llegada del
+    `TR-30-220` a `BUS-GIS-30-A`, acoplamiento `52`, tensión pu en ambas semibarras, reactiva de FV
+    y BESS, y enlace directo a la ficha de cada equipo), 4 tendencias `uPlot` sincronizadas con
+    paleta neutra ISA-101 (`TrendCharts.tsx`), lista de eventos ISA-18.2 (`EventList.tsx`, `events.ts`)
+    y conmutador `Escena | Sala` sincronizado por URL `?t=`.
+- **Página de metodología (`/como-esta-hecho` y `/en/como-esta-hecho`, W3-2, PR #35)**:
+  - Lectura en columna única con resumen de diseño y etiquetas legibles, ADR `0001`–`0011`, KPIs del
+    run `2026-05-26` y contrafactual solo FV, estado de validación, desglose de los 57 parámetros
+    `illustrative` por alcance (run diario, evento RMS, ambos o escena 3D), registro buscable de los
+    219 parámetros (`≤ 2` clics a fuente), normativa verificada en BOE y licencias.
+- **Glosario contextual, etiquetas legibles y directorio accesible (W3-3, PR #36)**:
+  - Glosario técnico ES/EN de primera aparición en prosa (`apps/web/src/glossary/`), etiquetas
+    legibles ES/EN para códigos del registro (`codeLabels.{es,en}.json`) y directorio de 52 equipos
+    navegable por teclado (`EquipmentDirectory.tsx` + enlace `.skip-directory`).
+- **Dinámica fasorial RMS con ANDES `2.0.0` y Capítulo 6 «El evento» (W3-4, ADR 0011, PR #37) [modelo]**:
+  - `andes>=2.0` como dependencia directa en `engine/pyproject.toml` (Linux y Windows CI).
+  - `data/registry/dynamics.yaml` (48 parámetros: 39 `illustrative` + 9 `design`), esquema
+    `packages/schema/event-manifest.schema.json` (TS + Pydantic), `engine/vega/dynamics/`, CLI
+    `vega run event` → `event-gfm-vs-gfl.{parquet,manifest.json}` y 6 tests de `VALIDATION §2.4`
+    (`test_dynamics_validation.py`).
+  - Red de 3 barras con impedancia Thévenin externa e impedancia serie interna de planta desde el
+    registro (`x_Eff` total visto en POI `0,397 pu ≤ 0,50 pu` ET-GFM), `GENROU + TGOV1 + SEXS` AVR,
+    **`REGF2 + PLL2` (50 Hz)** frente a **`REGCP1 + REECA1 + PLL1`** (`49,53 Hz` vs `49,42 Hz`,
+    `+111 mHz`, pico BESS `74,7 MW` frente a `48,1 MW`, estabilidad verificada hasta `t = 30 s` y
+    paso a la mitad `5 ms → 2,5 ms` en `0,00017 %`).
+  - Capítulo 6 y panel perezoso `EventChartPanel.tsx` con declaración explícita RMS ≠ EMT.
+- **Móvil, caída a vídeo, `render:video` y Open Graph (W3-5, PR #38)**:
+  - Sonda WebGL2 y rendimiento de fotogramas (`capability.ts` → `high | low | video`),
+    `VideoFallback.tsx`, deslizamiento vertical entre capítulos en móvil, etiquetas OG/Twitter en
+    `index.html`, y pipeline determinista `scripts/render-video.mjs` (`pnpm render:video` →
+    `apps/web/public/og.png`, `apps/web/public/media/day-fallback.mp4` y `dist/media/post-vega-4x5.mp4`).
+- **Cierre y auditorías independientes de semana 3 (W3-6, PR #39)**:
+  - Correcciones completas tras auditorías limpias de `independent-reviewer` y `design-critic`
+    (estabilidad RMS 30 s con `SEXS` + `REECA1` + `PLL2 50 Hz` + conversión de base + impedancia
+    interna, 0 literales físicos en `event.py`, paleta ISA-101 estricta, `IBM Plex Mono 500`,
+    espacio fino `\u202F` en `@vega/units`, WCAG AAA `≥ 7:1` en `textSecondary`, cobertura flotante
+    Capítulo 6 `26,14 %`, `og.png` limpio sin cromo web, Lighthouse **100/100** en las 4 vistas,
+    **59,9 fps** en GPU de escritorio y `444,0 / 450 kB` JS+CSS gzip).
+  - Actualizados `docs/MODEL_CARD.md`, `docs/OPEN_QUESTIONS.md`, `docs/HANDOFF.md` y devlog
+    `docs/devlog/2026-12-09-semana-3-sala-dinamica-y-lanzamiento.md`.
+
 ## [0.2.0] - 2026-12-08
 ### Añadido (semana 2)
 - Cierre de semana 2 (W2-9, PRs #30–#33):

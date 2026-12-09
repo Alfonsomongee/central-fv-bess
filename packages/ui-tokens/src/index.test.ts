@@ -101,13 +101,13 @@ describe("ui-tokens", () => {
     // Text over the scene sits on a dark veil; check both dark scene background and sunlit gravel/containers.
     const veilOverSunlit = compositeOver(color.veil, "#D8D7D5");
     expect(contrast(color.textPrimary, color.sceneBg)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textSecondary, color.sceneBg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.textSecondary, color.sceneBg)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textPrimary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textSecondary, veilOverSunlit)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.textSecondary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textPrimary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textPrimary, color.controlRoomSurface)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textSecondary, color.controlRoomBg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(color.textSecondary, color.controlRoomSurface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.textSecondary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
+    expect(contrast(color.textSecondary, color.controlRoomSurface)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.controlRoomNormal, color.controlRoomBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(color.controlRoomNormal, color.controlRoomSurface)).toBeGreaterThanOrEqual(4.5);
   });

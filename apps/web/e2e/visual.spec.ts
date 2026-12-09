@@ -190,7 +190,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     // Jumping to an event moves the synchronized timeline.
     await page.locator(".cr-events__jump").last().click();
-    await expect(page.locator(".cr-strip")).toContainText("2026-05-26");
+    await expect(page.locator(".cr-strip")).toContainText("26/05/2026");
 
     assertZeroErrors(errors);
   });

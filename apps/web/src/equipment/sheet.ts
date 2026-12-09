@@ -3,7 +3,7 @@
  * their source, the value now and a trend of the day from the run. Pure functions, tested in
  * sheet.test.ts; the component only lays them out.
  */
-import { formatNumber, formatQuantity, UNITS, type Locale, type Unit } from "@vega/units";
+import { formatNumber, formatQuantity, THIN_NBSP, UNITS, type Locale, type Unit } from "@vega/units";
 import type { Equipment, EquipmentCatalogue } from "../data/equipment";
 import type { FieldLayout, Rect } from "../data/layout";
 import type { Registry, RegistryParameter } from "../data/registry";
@@ -28,8 +28,6 @@ export const codeLabels: Record<Locale, Readonly<Record<string, string>>> = {
   es: codeLabelsEs.codes,
   en: codeLabelsEn.codes,
 };
-
-const NBSP = " ";
 
 function isUnit(u: string): u is Unit {
   return (UNITS as readonly string[]).includes(u);
@@ -64,7 +62,7 @@ export function formatRegistryValue(
   const opts = { digits: decimalsOf(p.value), locale };
   if (p.unit === "1") return { text: formatNumber(p.value, opts), code: false };
   if (isUnit(p.unit)) return { text: formatQuantity(p.value, p.unit, opts), code: false };
-  return { text: `${formatNumber(p.value, opts)}${NBSP}${p.unit}`, code: false };
+  return { text: `${formatNumber(p.value, opts)}${THIN_NBSP}${p.unit}`, code: false };
 }
 
 /** Where a fact can be checked: its published source, else its line of the registry in the repo. */

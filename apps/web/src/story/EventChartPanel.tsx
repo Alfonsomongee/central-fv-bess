@@ -1,4 +1,4 @@
-import { alarm, color, fontFamily, voltageLevel } from "@vega/ui-tokens";
+import { color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef, useState } from "react";
 import uPlot from "uplot";
@@ -30,6 +30,7 @@ function EventMiniPlot({
   cursorIdx,
   gfmLabel,
   gflLabel,
+  illustrativeTitle,
   locale,
   onSelectIdx,
 }: {
@@ -43,6 +44,7 @@ function EventMiniPlot({
   cursorIdx: number;
   gfmLabel: string;
   gflLabel: string;
+  illustrativeTitle: string;
   locale: Locale;
   onSelectIdx: (idx: number) => void;
 }) {
@@ -57,12 +59,12 @@ function EventMiniPlot({
     const host = hostRef.current;
     if (!host) return;
     const width = Math.max(240, Math.floor(host.clientWidth));
-    const height = 112;
+    const height = 94;
 
     const opts: uPlot.Options = {
       width,
       height,
-      padding: [8, 12, 0, 4],
+      padding: [6, 20, 0, 2],
       legend: { show: false },
       cursor: {
         drag: { x: false, y: false },
@@ -78,23 +80,31 @@ function EventMiniPlot({
           stroke: color.textSecondary,
           grid: { stroke: color.line, width: 1 },
           ticks: { stroke: color.line, width: 1, size: 4 },
-          font: `10px ${fontFamily.mono}`,
-          size: 20,
-          values: (_u, vals) => vals.map((v) => `${formatNumber(v, { digits: 0, locale })} s`),
+          font: `12px ${fontFamily.mono}`,
+          size: 22,
+          splits: (_u, _axisIdx, scaleMin, scaleMax) => {
+            const span = scaleMax - scaleMin;
+            const step = span / 4;
+            return [scaleMin, scaleMin + step, scaleMin + step * 2, scaleMin + step * 3, scaleMax];
+          },
+          values: (_u, vals) => vals.map((v) => formatQuantity(v, "s", { digits: 0, locale })),
         },
         {
           side: SIDE_LEFT,
           stroke: color.textSecondary,
           grid: { stroke: color.line, width: 1 },
           ticks: { stroke: color.line, width: 1, size: 4 },
-          font: `10px ${fontFamily.mono}`,
-          size: 46,
+          font: `12px ${fontFamily.mono}`,
+          size: 56,
+          label: unit,
+          labelSize: 12,
+          labelFont: `12px ${fontFamily.mono}`,
           values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: unit === "Hz" ? 2 : 0, locale })),
         },
       ],
       series: [
         {},
-        { label: gfmLabel, stroke: voltageLevel.mv30, width: 2, points: { show: false } },
+        { label: gfmLabel, stroke: color.textPrimary, width: 2, points: { show: false } },
         { label: gflLabel, stroke: color.textSecondary, width: 1.5, dash: [4, 3], points: { show: false } },
       ],
       hooks: {
@@ -103,9 +113,9 @@ function EventMiniPlot({
             const { ctx } = u;
             const { top, height: plotH } = u.bbox;
             ctx.save();
-            // Trip instant marker
+            // Trip instant marker (neutral hairline; ISA-18.2 alarm colours belong only to control room).
             const xTrip = u.valToPos(tripSec, "x", true);
-            ctx.strokeStyle = alarm.p3;
+            ctx.strokeStyle = color.textSecondary;
             ctx.lineWidth = 1;
             ctx.setLineDash([3, 3]);
             ctx.beginPath();
@@ -113,7 +123,7 @@ function EventMiniPlot({
             ctx.lineTo(xTrip, top + plotH);
             ctx.stroke();
 
-            // Active playback/scrubber cursor
+            // Active scrubber cursor
             const tCur = tArr[cursorRef.current] ?? 0;
             const xCur = u.valToPos(tCur, "x", true);
             ctx.setLineDash([]);
@@ -138,6 +148,7 @@ function EventMiniPlot({
       if (idx >= 0 && idx < tArr.length) onSelectIdx(idx);
     };
     plot.over.addEventListener("click", onClick);
+    plot.over.style.cursor = "crosshair";
 
     const ro = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -167,9 +178,13 @@ function EventMiniPlot({
       <div className="event-plot__head">
         <span className="event-plot__title">{title}</span>
         <span className="event-plot__vals">
-          <span className="event-plot__gfm">{formatQuantity(gfmVal, unit, { digits, locale })}</span>
+          <span className="event-plot__gfm figure--illustrative" title={illustrativeTitle}>
+            GFM {formatQuantity(gfmVal, unit, { digits, locale })}
+          </span>
           {" · "}
-          <span className="event-plot__gfl">{formatQuantity(gflVal, unit, { digits, locale })}</span>
+          <span className="event-plot__gfl figure--illustrative" title={illustrativeTitle}>
+            GFL {formatQuantity(gflVal, unit, { digits, locale })}
+          </span>
         </span>
       </div>
       <div className="event-plot__canvas" ref={hostRef} />
@@ -194,39 +209,12 @@ export function EventChartPanel({ event }: { event: EventData }) {
     [numeric.t_s, kpis.t_nadir_gfm_s],
   );
   const [cursorIdx, setCursorIdx] = useState(initialIdx);
-  const [playing, setPlaying] = useState(false);
 
   const tArr = useMemo(() => Array.from(numeric.t_s), [numeric.t_s]);
   const fGfm = useMemo(() => Array.from(numeric.f_gfm_hz), [numeric.f_gfm_hz]);
   const fGfl = useMemo(() => Array.from(numeric.f_gfl_hz), [numeric.f_gfl_hz]);
   const pGfm = useMemo(() => Array.from(numeric.p_bess_gfm_mw), [numeric.p_bess_gfm_mw]);
   const pGfl = useMemo(() => Array.from(numeric.p_bess_gfl_mw), [numeric.p_bess_gfl_mw]);
-
-  // Real-time 1x slow-motion playback across the 12-second dynamic window.
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    let last = performance.now();
-    let posSec = numeric.t_s[cursorIdx] ?? 0;
-    if (posSec >= manifest.window_duration_s - 0.05) posSec = 0;
-
-    const tick = (now: number) => {
-      const dtSec = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      posSec = Math.min(manifest.window_duration_s, posSec + dtSec);
-      const nextIdx = cursorIndexForTime(numeric.t_s, posSec);
-      setCursorIdx(nextIdx);
-      if (posSec >= manifest.window_duration_s) {
-        setPlaying(false);
-        return;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-    };
-  }, [playing, manifest.window_duration_s, numeric.t_s]);
 
   const curSec = numeric.t_s[cursorIdx] ?? 0;
 
@@ -238,7 +226,7 @@ export function EventChartPanel({ event }: { event: EventData }) {
             {t.eventPanelTitle}
           </h2>
           <p className="event-panel__scope">
-            ANDES {manifest.andes_version} · {manifest.gfm_model} vs {manifest.gfl_model} · {t.eventNoEmtBadge}
+            ANDES {manifest.andes_version} · {manifest.gfm_model} {t.eventVs} {manifest.gfl_model} · {t.eventNoEmtBadge}
           </p>
         </div>
       </header>
@@ -271,7 +259,7 @@ export function EventChartPanel({ event }: { event: EventData }) {
             {formatQuantity(kpis.rocof_gfm_hz_per_s, "Hz/s", { digits: 2, locale })}
             <span className="event-kpi__sub">
               {" "}
-              vs {formatNumber(kpis.rocof_gfl_hz_per_s, { digits: 2, locale })}
+              {t.eventVs} {formatQuantity(kpis.rocof_gfl_hz_per_s, "Hz/s", { digits: 2, locale })}
             </span>
           </dd>
         </div>
@@ -281,7 +269,7 @@ export function EventChartPanel({ event }: { event: EventData }) {
             {formatQuantity(kpis.p_bess_gfm_peak_mw, "MW", { digits: 1, locale })}
             <span className="event-kpi__sub">
               {" "}
-              vs {formatNumber(kpis.p_bess_gfl_peak_mw, { digits: 1, locale })}
+              {t.eventVs} {formatQuantity(kpis.p_bess_gfl_peak_mw, "MW", { digits: 1, locale })}
             </span>
           </dd>
         </div>
@@ -290,7 +278,7 @@ export function EventChartPanel({ event }: { event: EventData }) {
       <EventMiniPlot
         title={t.eventPlotFreq}
         unit="Hz"
-        digits={3}
+        digits={2}
         tArr={tArr}
         gfmArr={fGfm}
         gflArr={fGfl}
@@ -298,11 +286,9 @@ export function EventChartPanel({ event }: { event: EventData }) {
         cursorIdx={cursorIdx}
         gfmLabel={t.eventGfmLabel}
         gflLabel={t.eventGflLabel}
+        illustrativeTitle={t.illustrative}
         locale={locale}
-        onSelectIdx={(idx) => {
-          setPlaying(false);
-          setCursorIdx(idx);
-        }}
+        onSelectIdx={setCursorIdx}
       />
 
       <EventMiniPlot
@@ -316,24 +302,13 @@ export function EventChartPanel({ event }: { event: EventData }) {
         cursorIdx={cursorIdx}
         gfmLabel={t.eventGfmLabel}
         gflLabel={t.eventGflLabel}
+        illustrativeTitle={t.illustrative}
         locale={locale}
-        onSelectIdx={(idx) => {
-          setPlaying(false);
-          setCursorIdx(idx);
-        }}
+        onSelectIdx={setCursorIdx}
       />
 
       <div className="event-controls">
-        <button
-          type="button"
-          className="event-controls__btn"
-          aria-pressed={playing}
-          onClick={() => {
-            setPlaying((p) => !p);
-          }}
-        >
-          {playing ? t.pause : t.eventPlay}
-        </button>
+        <span className="event-controls__label">{t.eventCursorLabel}</span>
         <input
           type="range"
           className="event-controls__range"
@@ -344,7 +319,6 @@ export function EventChartPanel({ event }: { event: EventData }) {
           aria-label={t.eventTimeScrub}
           aria-valuetext={formatQuantity(curSec, "s", { digits: 2, locale })}
           onChange={(e) => {
-            setPlaying(false);
             setCursorIdx(Number(e.currentTarget.value));
           }}
         />

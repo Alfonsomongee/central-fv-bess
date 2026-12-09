@@ -5,10 +5,10 @@
  * 3. BESS power and SoC
  * 4. OMIE day-ahead price
  *
- * Clicking any chart scrubs the shared simulation clock; the vertical cursor tracks `step`
- * via a draw hook so playback stays smooth with zero DOM churn.
+ * Strictly ISA-101 neutral greys for all normal-state series and static reference lines;
+ * ISA-18.2 alarm amber appears on the POI limit line only while `poi_limit_active` is binding.
  */
-import { alarm, color, voltageLevel } from "@vega/ui-tokens";
+import { alarm, color } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef } from "react";
 import uPlot from "uplot";
@@ -42,13 +42,12 @@ function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlo
         (u) => {
           const ctx = u.ctx;
           ctx.save();
-          // Reset any dash pattern left by dashed data series.
           ctx.setLineDash([]);
-          // Optional zero reference hairline (e.g. OMIE 0 €/MWh or BESS 0 MW)
+          // Static zero reference hairline (ISA-101 neutral grey, never alarm yellow).
           if (zeroLineAxis) {
             const y0 = u.valToPos(0, zeroLineAxis, true);
             if (Number.isFinite(y0) && y0 >= u.bbox.top && y0 <= u.bbox.top + u.bbox.height) {
-              ctx.strokeStyle = alarm.p3;
+              ctx.strokeStyle = color.controlRoomNormal;
               ctx.lineWidth = 1;
               ctx.setLineDash([4, 4]);
               ctx.beginPath();
@@ -170,16 +169,20 @@ function TrendPlot({
   );
 }
 
-const AXIS_FONT = '11px "IBM Plex Mono", ui-monospace, monospace';
+const AXIS_FONT = '12px "IBM Plex Mono", ui-monospace, monospace';
 const GRID_STROKE = "rgba(74, 81, 87, 0.45)";
 
 function xAxis(localTime: readonly string[]): uPlot.Axis {
+  const last = Math.max(0, localTime.length - 1);
+  const q1 = Math.round(last / 4);
+  const q2 = Math.round(last / 2);
+  const q3 = Math.round((3 * last) / 4);
   return {
     stroke: color.textSecondary,
     font: AXIS_FONT,
     grid: { stroke: GRID_STROKE, width: 1 },
     ticks: { stroke: color.line, width: 1, size: 4 },
-    splits: () => [0, 24, 48, 72, Math.max(0, localTime.length - 1)],
+    splits: () => [0, q1, q2, q3, last],
     values: (_u, vals) => vals.map((v) => localTime[Math.round(v)] ?? ""),
   };
 }
@@ -192,7 +195,7 @@ function yAxis(label: string, locale: Locale, position: "left" | "right" = "left
   return {
     scale,
     side: position === "left" ? SIDE_LEFT : SIDE_RIGHT,
-    size: 46,
+    size: 48,
     stroke: color.textSecondary,
     font: AXIS_FONT,
     grid: position === "left" ? { stroke: GRID_STROKE, width: 1 } : { show: false },
@@ -219,17 +222,22 @@ export function TrendCharts({
   const locale = useLocale();
   const trends = useMemo(() => buildTrendsData(run, registry), [run, registry]);
   const xAx = useMemo(() => xAxis(run.localTime), [run.localTime]);
+  const poiLimitActive = run.flags.poi_limit_active[step] === true;
+  const limitStroke = poiLimitActive ? alarm.p2 : color.controlRoomNormal;
 
   const poiData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.poiMw, trends.poiLimitMw], [trends]);
   const poiSeries = useMemo<uPlot.Series[]>(
     () => [
       { stroke: color.textPrimary, width: 1.8 },
-      { stroke: alarm.p2, width: 1.2, dash: [5, 4] },
+      { stroke: limitStroke, width: 1.2, dash: [5, 4] },
     ],
-    [],
+    [limitStroke],
   );
   const poiAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("MW", locale)], [xAx, locale]);
-  const poiScales = useMemo<uPlot.Scales>(() => ({ y: { range: [-15, trends.accessLimitMw * 1.12] } }), [trends.accessLimitMw]);
+  const poiScales = useMemo<uPlot.Scales>(() => {
+    const minPoi = Math.min(0, ...trends.poiMw);
+    return { y: { range: [minPoi - trends.accessLimitMw * 0.08, trends.accessLimitMw * 1.12] } };
+  }, [trends.accessLimitMw, trends.poiMw]);
 
   const pvData = useMemo<uPlot.AlignedData>(
     () => [trends.x, trends.pvActualMw, trends.pvAcAvailMw, trends.pvAvailMw],
@@ -238,7 +246,7 @@ export function TrendCharts({
   const pvSeries = useMemo<uPlot.Series[]>(
     () => [
       { stroke: color.textPrimary, width: 1.8 },
-      { stroke: voltageLevel.dc1500, width: 1.3, dash: [5, 3] },
+      { stroke: color.textSecondary, width: 1.3, dash: [5, 3] },
       { stroke: color.controlRoomNormal, width: 1.1, dash: [2, 3] },
     ],
     [],
@@ -249,8 +257,8 @@ export function TrendCharts({
   const bessData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.bessMw, trends.socPct], [trends]);
   const bessSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: voltageLevel.mv30, width: 1.8, scale: "y" },
-      { stroke: color.textPrimary, width: 1.4, dash: [4, 3], scale: "soc" },
+      { stroke: color.textPrimary, width: 1.8, scale: "y" },
+      { stroke: color.textSecondary, width: 1.4, dash: [4, 3], scale: "soc" },
     ],
     [],
   );
@@ -285,7 +293,7 @@ export function TrendCharts({
         readout={`${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} / ${q(trends.accessLimitMw, "MW", 0)}`}
         legend={[
           { label: t.trendPoiActual, color: color.textPrimary },
-          { label: t.trendPoiLimit, color: alarm.p2, dashed: true },
+          { label: t.trendPoiLimit, color: limitStroke, dashed: true },
         ]}
         data={poiData}
         series={poiSeries}
@@ -300,7 +308,7 @@ export function TrendCharts({
         readout={`${q(valueAt(run, "p_pv_mw", step), "MW", 1)} / ${q(valueAt(run, "p_pv_ac_available_mw", step), "MW", 1)}`}
         legend={[
           { label: t.trendPvActual, color: color.textPrimary },
-          { label: t.trendPvAcAvail, color: voltageLevel.dc1500, dashed: true },
+          { label: t.trendPvAcAvail, color: color.textSecondary, dashed: true },
           { label: t.trendPvDcAvail, color: color.controlRoomNormal, dashed: true },
         ]}
         data={pvData}
@@ -315,8 +323,8 @@ export function TrendCharts({
         title={t.trendBessTitle}
         readout={`${q(valueAt(run, "p_bess_mw", step), "MW", 1)} · ${q(valueAt(run, "soc_pct", step), "%", 0)}`}
         legend={[
-          { label: t.trendBessPower, color: voltageLevel.mv30 },
-          { label: t.trendBessSoc, color: color.textPrimary, dashed: true },
+          { label: t.trendBessPower, color: color.textPrimary },
+          { label: t.trendBessSoc, color: color.textSecondary, dashed: true },
         ]}
         data={bessData}
         series={bessSeries}
@@ -333,7 +341,7 @@ export function TrendCharts({
         readout={q(valueAt(run, "price_es_eur_per_mwh", step), "€/MWh", 2)}
         legend={[
           { label: t.trendPriceOmie, color: color.textPrimary },
-          { label: t.trendPriceZero, color: alarm.p3, dashed: true },
+          { label: t.trendPriceZero, color: color.controlRoomNormal, dashed: true },
         ]}
         data={priceData}
         series={priceSeries}

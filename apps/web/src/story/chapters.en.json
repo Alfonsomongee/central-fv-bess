@@ -32,7 +32,7 @@
     },
     {
       "title": "The event",
-      "body": "After a sudden {trip} loss in the equivalent grid, the BESS in grid-forming mode injects {bessSurge} of extra power instantaneously and arrests the frequency drop at {fGfm}, versus {fGfl} in grid-following mode (phasor RMS model, no EMT).",
+      "body": "After a sudden {trip} loss in the equivalent grid, the BESS in grid-forming mode injects {bessSurge} of extra power in the opening seconds of the transient and arrests frequency at {fGfm}, versus {fGfl} in grid-following (RMS model, no EMT).",
       "headlineLabel": "extra output in grid-forming"
     }
   ]

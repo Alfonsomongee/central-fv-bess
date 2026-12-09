@@ -55,8 +55,8 @@ export const color = {
   sceneBg: "#2A2F33",
   /** Primary text on the scene veil and on dark backgrounds (WCAG AAA on `veil`). */
   textPrimary: "#ECEEF0",
-  /** Secondary text (labels, units) on dark backgrounds (WCAG AA on `veil`). */
-  textSecondary: "#AEB4BA",
+  /** Secondary text (labels, units) on dark backgrounds (WCAG AAA >= 7:1 on `veil` and control room). */
+  textSecondary: "#BCC3CA",
   /** Hairlines (1 px) instead of boxes (DESIGN §4). */
   line: "#4A5157",
   /** Soft dark veil behind text over the scene: not a card (DESIGN §0). High enough opacity for WCAG AA/AAA over sunlit gravel. */
@@ -124,8 +124,8 @@ export const sceneMaterial = {
  * Kept neutral and restrained so the sky never competes with the plant or UI.
  */
 export const sceneSky = {
-  /** Deep night (elevation <= -12 deg). */
-  night: "#14181E",
+  /** Deep night (elevation <= -12 deg), lifted slightly so the plant silhouette stays readable. */
+  night: "#1B222C",
   /** Civil and nautical twilight (-12 deg < elevation <= 0 deg). */
   twilight: "#272E3A",
   /** Dry Extremadura clear-sky horizon during daylight. */

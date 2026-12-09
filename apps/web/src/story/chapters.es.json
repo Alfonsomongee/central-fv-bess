@@ -32,7 +32,7 @@
     },
     {
       "title": "El evento",
-      "body": "Ante una pérdida brusca de {trip} en la red equivalente, el BESS en modo grid-forming inyecta {bessSurge} adicionales al instante y frena la caída de frecuencia en {fGfm}, frente a {fGfl} en grid-following (modelo RMS fasorial, sin EMT).",
+      "body": "Ante una pérdida brusca de {trip} en red, el BESS en grid-forming aporta {bessSurge} adicionales en el arranque del transitorio y frena la frecuencia en {fGfm}, frente a {fGfl} en grid-following (RMS, sin EMT).",
       "headlineLabel": "aporte adicional en grid-forming"
     }
   ]

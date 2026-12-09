@@ -28,10 +28,14 @@ export function GlossaryRuns({
   const segments: GlossarySegment[] = annotateGlossary(text, locale, seen);
   return (
     <>
-      {segments.map((seg, idx) =>
-        seg.kind === "text" ? (
-          <span key={idx}>{seg.text}</span>
-        ) : (
+      {segments.map((seg, idx) => {
+        if (seg.kind === "text") {
+          const nextIsTerm = segments[idx + 1]?.kind === "term";
+          // Keep opening parenthesis/quote bound to an immediately following glossary button.
+          const content = nextIsTerm && /[([«“"]$/.test(seg.text) ? `${seg.text}\u2060` : seg.text;
+          return <span key={idx}>{content}</span>;
+        }
+        return (
           <button
             key={`${seg.id}-${String(idx)}`}
             type="button"
@@ -43,8 +47,8 @@ export function GlossaryRuns({
           >
             {seg.text}
           </button>
-        ),
-      )}
+        );
+      })}
     </>
   );
 }

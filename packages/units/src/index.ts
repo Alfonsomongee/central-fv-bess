@@ -35,7 +35,8 @@ export interface FormatOptions {
   readonly locale: Locale;
 }
 
-const NBSP = " ";
+/** Thin no-break space between value and unit (DESIGN §3). */
+export const THIN_NBSP = "\u202F";
 
 /** Formats a bare number (no unit), e.g. the value before "/ 120 MW" of a limit. */
 export function formatNumber(value: number, options: FormatOptions): string {
@@ -60,5 +61,5 @@ export function formatQuantity(value: number, unit: Unit, options: FormatOptions
   if (!Number.isFinite(value)) {
     throw new RangeError(`formatQuantity: non-finite value ${String(value)}`);
   }
-  return `${formatNumber(value, options)}${NBSP}${unit}`;
+  return `${formatNumber(value, options)}${THIN_NBSP}${unit}`;
 }

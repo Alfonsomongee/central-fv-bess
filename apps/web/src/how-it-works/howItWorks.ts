@@ -4,15 +4,17 @@
  * literals live here or in the view component.
  */
 import type { Locale } from "@vega/units";
+import type { EventManifest } from "../data/event";
 import type { Registry, RegistryParameter } from "../data/registry";
 import type { RunManifest } from "../data/run";
-import { formatRegistryValue, REPO_URL, sourceHref } from "../equipment/sheet";
+import { formatRegistryValue, REPO_URL, sourceHref, specLabels } from "../equipment/sheet";
 
 export type ParameterKind = RegistryParameter["kind"];
 export type KindFilter = "all" | ParameterKind;
 
 export interface RegistryRow {
   readonly key: string;
+  readonly label: string | null;
   readonly valueText: string;
   readonly isCode: boolean;
   readonly kind: ParameterKind;
@@ -21,6 +23,7 @@ export interface RegistryRow {
   readonly href: string;
   readonly decidedIn: string | null;
   readonly inPublishedRun: boolean;
+  readonly inEventRun: boolean;
 }
 
 export interface RegistryCounts {
@@ -152,14 +155,17 @@ export function buildRegistryRows(
   manifest: RunManifest,
   locale: Locale,
   words: { readonly yes: string; readonly no: string },
+  eventManifest: EventManifest | null = null,
 ): RegistryRow[] {
   const inRun = new Set(manifest.illustrative_parameters);
+  const inEvent = new Set(eventManifest?.illustrative_parameters ?? []);
   return Object.entries(registry.parameters)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, param]) => {
       const formatted = formatRegistryValue(param, locale, words);
       return {
         key,
+        label: specLabels[locale][key] ?? null,
         valueText: formatted.text,
         isCode: formatted.code,
         kind: param.kind,
@@ -168,6 +174,7 @@ export function buildRegistryRows(
         href: sourceHref(key, param),
         decidedIn: param.decided_in,
         inPublishedRun: inRun.has(key),
+        inEventRun: inEvent.has(key),
       };
     });
 }

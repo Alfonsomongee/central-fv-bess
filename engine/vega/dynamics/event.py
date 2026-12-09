@@ -1,7 +1,7 @@
 """RMS dynamic contingency simulation (GFM REGF2 vs GFL REGCP1) using ANDES (ADR 0011).
 
-Scope boundary: positive-sequence phasor RMS dynamics (5 ms fixed integration step) with
-generic WECC/EPRI inverter models, never electromagnetic transients (EMT) or vendor models.
+Scope boundary: positive-sequence phasor RMS dynamics (fixed integration step) with generic
+WECC/EPRI inverter models, never electromagnetic transients (EMT) or vendor models.
 Sign convention: ``p_bess_mw > 0`` discharging toward the grid (matches ``CLAUDE.md``).
 """
 
@@ -35,37 +35,8 @@ DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 EXPORT_STRIDE = 2
 # System base power for ANDES per-unit conversions (MVA).
 SYSTEM_BASE_MVA = 100.0
-# Post-contingency RoCoF measurement window after trip instant (s): 10 ms to 510 ms (500 ms window).
-ROCOF_START_OFFSET_S = 0.01  # literal-ok: standard 500 ms post-trip RoCoF window start offset
-ROCOF_END_OFFSET_S = 0.51  # literal-ok: standard 500 ms post-trip RoCoF window end offset
-# Step-halving tolerance from VALIDATION §2.4 (0.1 % on frequency nadir).
-STEP_HALVING_MAX_DIFF_PCT = 0.1  # literal-ok: VALIDATION §2.4 step-halving tolerance (%)
-# Lower bound of ET-GFM x_Eff configurable range (data/registry/gfm.yaml typical_range min).
-ET_GFM_XEFF_MIN_PU = 0.10  # literal-ok: REE ET-GFM §4.1.1 x_Eff lower bound (pu)
-
-# Standard generic IEEE/Kundur synchronous machine (GENROU) and turbine-governor (TGOV1)
-# subtransient/time constants for the illustrative reduced grid equivalent (ADR 0011).
-_GENROU_XD = 1.8  # literal-ok: generic Kundur GENROU d-axis synchronous reactance (pu)
-_GENROU_XQ = 1.7  # literal-ok: generic Kundur GENROU q-axis synchronous reactance (pu)
-_GENROU_XD1 = 0.3  # literal-ok: generic Kundur GENROU d-axis transient reactance (pu)
-_GENROU_XQ1 = 0.55  # literal-ok: generic Kundur GENROU q-axis transient reactance (pu)
-_GENROU_XD2 = 0.25  # literal-ok: generic Kundur GENROU d-axis subtransient reactance (pu)
-_GENROU_XQ2 = 0.25  # literal-ok: generic Kundur GENROU q-axis subtransient reactance (pu)
-_GENROU_XL = 0.15  # literal-ok: generic Kundur GENROU leakage reactance (pu)
-_GENROU_TD10 = (
-    8.0  # literal-ok: generic Kundur GENROU d-axis open-circuit transient time constant (s)
-)
-_GENROU_TQ10 = (
-    0.4  # literal-ok: generic Kundur GENROU q-axis open-circuit transient time constant (s)
-)
-_GENROU_TD20 = 0.03  # literal-ok: generic Kundur GENROU d-axis subtransient time constant (s)
-_GENROU_TQ20 = 0.05  # literal-ok: generic Kundur GENROU q-axis subtransient time constant (s)
-_TGOV1_VMAX = 1.2  # literal-ok: generic TGOV1 maximum valve position (pu)
-_TGOV1_T1 = 0.5  # literal-ok: generic TGOV1 governor lag time constant (s)
-_TGOV1_T2 = 2.0  # literal-ok: generic TGOV1 reheater lead time constant (s)
-_TGOV1_T3 = 7.0  # literal-ok: generic TGOV1 reheater lag time constant (s)
-_PLL_KP = 50.0  # literal-ok: standard WECC PLL1 proportional gain
-_PLL_KI = 500.0  # literal-ok: standard WECC PLL1 integral gain
+# Voltage-freeze disable threshold for REECA1 in frequency-event mode (no LVRT fault freezing).
+_REEC_V_UNBOUNDED_PU = 1e3  # literal-ok: non-binding voltage limit to keep REECA1 in P-control mode
 
 
 @dataclass(frozen=True)
@@ -74,34 +45,87 @@ class DynamicsConfig:
 
     f_nom_hz: float
     v_poi_kv: float
+    mv_voltage_kv: float
     scr_normal: float
     x_over_r: float
     c_max_ratio: float
     poi_access_mw: float
+    # Internal plant series impedance ingredients (bess.yaml, substation.yaml, grid.yaml)
     bess_power_mw: float
     bess_s_nom_mva: float
     bess_p_max_pu: float
     bess_initial_power_mw: float
+    bess_mv_feeder_count: float
+    bess_skid_vk_pct: float
+    bess_skid_vkr_pct: float
+    mv_cable_r_ohm_per_km: float
+    mv_cable_x_ohm_per_km: float
+    mv_bess_feeder_length_km: float
+    main_trafo_sn_mva: float
+    main_trafo_vk_pct: float
+    main_trafo_vkr_pct: float
+    evac_line_length_km: float
+    evac_line_r_ohm_per_km: float
+    evac_line_x_ohm_per_km: float
+    # GFM / REE ET-GFM bounds and REGF2 settings
     gfm_h_s: float
     gfm_h_min_s: float
     gfm_h_max_s: float
     gfm_xeff_pu: float
-    gfm_xeff_max_pu: float
+    gfm_xeff_min_pu: float
+    gfm_xeff_max_uge_pu: float
+    gfm_xeff_max_poc_hv_pu: float
+    gfm_damping_bess_min_pct: float
     gfm_freq_droop_ratio: float
     gfm_damping_dd_pu: float
     gfm_rf_pu: float
+    gfm_plim_tpm_s: float
+    gfm_plim_kp_pu: float
+    gfm_plim_ki_pu: float
+    gfm_pll_kp_pu: float
+    gfm_pll_ki_pu: float
+    # GFL REGCP1 + REECA1 + PLL1 settings
     gfl_converter_lag_s: float
+    gfl_pll_kp_pu: float
+    gfl_pll_ki_pu: float
+    gfl_reec_tp_s: float
+    gfl_reec_imax_pu: float
     gfm_model_code: str
     gfl_model_code: str
+    # Reduced synchronous grid equivalent (GENROU + TGOV1 + SEXS)
     sys_equiv_sn_mva: float
     sys_equiv_h_s: float
     sys_equiv_d_pu: float
     sys_equiv_droop_ratio: float
     sys_equiv_initial_load_mw: float
+    sys_equiv_xd_pu: float
+    sys_equiv_xq_pu: float
+    sys_equiv_xd1_pu: float
+    sys_equiv_xq1_pu: float
+    sys_equiv_xd2_pu: float
+    sys_equiv_xq2_pu: float
+    sys_equiv_xl_pu: float
+    sys_equiv_td10_s: float
+    sys_equiv_tq10_s: float
+    sys_equiv_td20_s: float
+    sys_equiv_tq20_s: float
+    sys_equiv_gov_vmax_pu: float
+    sys_equiv_gov_t1_s: float
+    sys_equiv_gov_t2_s: float
+    sys_equiv_gov_t3_s: float
+    sys_equiv_avr_tatb_ratio: float
+    sys_equiv_avr_tb_s: float
+    sys_equiv_avr_gain_pu: float
+    sys_equiv_avr_te_s: float
+    sys_equiv_avr_emax_pu: float
+    # Contingency & integration window
     contingency_trip_mw: float
     contingency_time_s: float
     window_duration_s: float
     timestep_s: float
+    rocof_start_offset_s: float
+    rocof_window_duration_s: float
+    step_halving_max_diff_pct: float
 
     @classmethod
     def from_registry(cls, reg: Registry) -> DynamicsConfig:
@@ -111,11 +135,16 @@ class DynamicsConfig:
         def text(key: str) -> str:
             return str(reg.parameters[key].value)
 
+        xeff_range = reg.parameters["gfm.xeff_default_pu"].typical_range
+        if xeff_range is None:
+            raise ValueError("gfm.xeff_default_pu must declare typical_range in gfm.yaml")
+
         bess_power_mw = num("bess.power_mw")
         bess_s_nom_mva = num("bess.block_count") * num("bess.block_skid_rating_mva")
         return cls(
             f_nom_hz=num("grid.nominal_frequency_hz"),
             v_poi_kv=num("poi.voltage_kv"),
+            mv_voltage_kv=num("substation.mv_voltage_kv"),
             scr_normal=num("grid.scr_normal_ratio"),
             x_over_r=num("grid.x_over_r_ratio"),
             c_max_ratio=num("grid.sc_voltage_factor_cmax_ratio"),
@@ -124,15 +153,39 @@ class DynamicsConfig:
             bess_s_nom_mva=bess_s_nom_mva,
             bess_p_max_pu=bess_power_mw / bess_s_nom_mva,
             bess_initial_power_mw=num("dynamics.bess_initial_power_mw"),
+            bess_mv_feeder_count=num("bess.mv_feeder_count"),
+            bess_skid_vk_pct=num("bess.block_skid_trafo_vk_pct"),
+            bess_skid_vkr_pct=num("bess.block_skid_trafo_vkr_pct"),
+            mv_cable_r_ohm_per_km=num("substation.mv_cable_r_ohm_per_km"),
+            mv_cable_x_ohm_per_km=num("substation.mv_cable_x_ohm_per_km"),
+            mv_bess_feeder_length_km=num("substation.mv_bess_feeder_length_km"),
+            main_trafo_sn_mva=num("substation.transformer_rating_mva"),
+            main_trafo_vk_pct=num("substation.transformer_vk_pct"),
+            main_trafo_vkr_pct=num("substation.transformer_vkr_pct"),
+            evac_line_length_km=num("grid.evacuation_line_length_km"),
+            evac_line_r_ohm_per_km=num("grid.evacuation_line_r_ohm_per_km"),
+            evac_line_x_ohm_per_km=num("grid.evacuation_line_x_ohm_per_km"),
             gfm_h_s=num("gfm.h_default_s"),
             gfm_h_min_s=num("gfm.h_min_s"),
             gfm_h_max_s=num("gfm.h_max_s"),
             gfm_xeff_pu=num("gfm.xeff_default_pu"),
-            gfm_xeff_max_pu=num("gfm.xeff_max_uge_lv_pu"),
+            gfm_xeff_min_pu=float(xeff_range[0]),
+            gfm_xeff_max_uge_pu=num("gfm.xeff_max_uge_lv_pu"),
+            gfm_xeff_max_poc_hv_pu=num("gfm.xeff_max_poc_hv_pu"),
+            gfm_damping_bess_min_pct=num("gfm.damping_bess_min_pct"),
             gfm_freq_droop_ratio=num("dynamics.gfm_freq_droop_ratio"),
             gfm_damping_dd_pu=num("dynamics.gfm_damping_dd_pu"),
             gfm_rf_pu=num("dynamics.gfm_rf_pu"),
+            gfm_plim_tpm_s=num("dynamics.gfm_plim_tpm_s"),
+            gfm_plim_kp_pu=num("dynamics.gfm_plim_kp_pu"),
+            gfm_plim_ki_pu=num("dynamics.gfm_plim_ki_pu"),
+            gfm_pll_kp_pu=num("dynamics.gfm_pll_kp_pu"),
+            gfm_pll_ki_pu=num("dynamics.gfm_pll_ki_pu"),
             gfl_converter_lag_s=num("dynamics.gfl_converter_lag_s"),
+            gfl_pll_kp_pu=num("dynamics.gfl_pll_kp_pu"),
+            gfl_pll_ki_pu=num("dynamics.gfl_pll_ki_pu"),
+            gfl_reec_tp_s=num("dynamics.gfl_reec_tp_s"),
+            gfl_reec_imax_pu=num("dynamics.gfl_reec_imax_pu"),
             gfm_model_code=text("dynamics.gfm_model_code"),
             gfl_model_code=text("dynamics.gfl_model_code"),
             sys_equiv_sn_mva=num("dynamics.sys_equiv_sn_mva"),
@@ -140,11 +193,71 @@ class DynamicsConfig:
             sys_equiv_d_pu=num("dynamics.sys_equiv_d_pu"),
             sys_equiv_droop_ratio=num("dynamics.sys_equiv_droop_ratio"),
             sys_equiv_initial_load_mw=num("dynamics.sys_equiv_initial_load_mw"),
+            sys_equiv_xd_pu=num("dynamics.sys_equiv_xd_pu"),
+            sys_equiv_xq_pu=num("dynamics.sys_equiv_xq_pu"),
+            sys_equiv_xd1_pu=num("dynamics.sys_equiv_xd1_pu"),
+            sys_equiv_xq1_pu=num("dynamics.sys_equiv_xq1_pu"),
+            sys_equiv_xd2_pu=num("dynamics.sys_equiv_xd2_pu"),
+            sys_equiv_xq2_pu=num("dynamics.sys_equiv_xq2_pu"),
+            sys_equiv_xl_pu=num("dynamics.sys_equiv_xl_pu"),
+            sys_equiv_td10_s=num("dynamics.sys_equiv_td10_s"),
+            sys_equiv_tq10_s=num("dynamics.sys_equiv_tq10_s"),
+            sys_equiv_td20_s=num("dynamics.sys_equiv_td20_s"),
+            sys_equiv_tq20_s=num("dynamics.sys_equiv_tq20_s"),
+            sys_equiv_gov_vmax_pu=num("dynamics.sys_equiv_gov_vmax_pu"),
+            sys_equiv_gov_t1_s=num("dynamics.sys_equiv_gov_t1_s"),
+            sys_equiv_gov_t2_s=num("dynamics.sys_equiv_gov_t2_s"),
+            sys_equiv_gov_t3_s=num("dynamics.sys_equiv_gov_t3_s"),
+            sys_equiv_avr_tatb_ratio=num("dynamics.sys_equiv_avr_tatb_ratio"),
+            sys_equiv_avr_tb_s=num("dynamics.sys_equiv_avr_tb_s"),
+            sys_equiv_avr_gain_pu=num("dynamics.sys_equiv_avr_gain_pu"),
+            sys_equiv_avr_te_s=num("dynamics.sys_equiv_avr_te_s"),
+            sys_equiv_avr_emax_pu=num("dynamics.sys_equiv_avr_emax_pu"),
             contingency_trip_mw=num("dynamics.contingency_trip_mw"),
             contingency_time_s=num("dynamics.contingency_time_s"),
             window_duration_s=num("dynamics.window_duration_s"),
             timestep_s=num("dynamics.timestep_ms") / 1000.0,
+            rocof_start_offset_s=num("dynamics.rocof_window_start_offset_s"),
+            rocof_window_duration_s=num("dynamics.rocof_window_duration_s"),
+            step_halving_max_diff_pct=num("dynamics.step_halving_max_diff_pct"),
         )
+
+
+def plant_series_impedance_pu(cfg: DynamicsConfig) -> tuple[float, float]:
+    """Equivalent series ``(r, x)`` on ``SYSTEM_BASE_MVA`` from BESS LV terminals to 220 kV POI.
+
+    Aggregates the 16 parallel BESS block skids, 4 parallel 30 kV BESS collector feeders, main
+    step-up transformer ``TR-30-220`` and 220 kV evacuation line ``OHL-220KV`` from the registry.
+    """
+    r_skid = (cfg.bess_skid_vkr_pct / 100.0) * (SYSTEM_BASE_MVA / cfg.bess_s_nom_mva)
+    x_skid = math.sqrt(
+        (cfg.bess_skid_vk_pct / 100.0) ** 2 - (cfg.bess_skid_vkr_pct / 100.0) ** 2
+    ) * (SYSTEM_BASE_MVA / cfg.bess_s_nom_mva)
+
+    z_base_mv = cfg.mv_voltage_kv**2 / SYSTEM_BASE_MVA
+    r_mv = (
+        cfg.mv_cable_r_ohm_per_km * cfg.mv_bess_feeder_length_km / cfg.bess_mv_feeder_count
+    ) / z_base_mv
+    x_mv = (
+        cfg.mv_cable_x_ohm_per_km * cfg.mv_bess_feeder_length_km / cfg.bess_mv_feeder_count
+    ) / z_base_mv
+
+    r_tr = (cfg.main_trafo_vkr_pct / 100.0) * (SYSTEM_BASE_MVA / cfg.main_trafo_sn_mva)
+    x_tr = math.sqrt(
+        (cfg.main_trafo_vk_pct / 100.0) ** 2 - (cfg.main_trafo_vkr_pct / 100.0) ** 2
+    ) * (SYSTEM_BASE_MVA / cfg.main_trafo_sn_mva)
+
+    z_base_hv = cfg.v_poi_kv**2 / SYSTEM_BASE_MVA
+    r_ohl = (cfg.evac_line_r_ohm_per_km * cfg.evac_line_length_km) / z_base_hv
+    x_ohl = (cfg.evac_line_x_ohm_per_km * cfg.evac_line_length_km) / z_base_hv
+
+    return (r_skid + r_mv + r_tr + r_ohl, x_skid + x_mv + x_tr + x_ohl)
+
+
+def total_xeff_at_poi_pu(cfg: DynamicsConfig) -> float:
+    """Total effective reactance seen from the 220 kV POI on BESS apparent-power base (pu)."""
+    _, x_plant_sys = plant_series_impedance_pu(cfg)
+    return cfg.gfm_xeff_pu + x_plant_sys * (cfg.bess_s_nom_mva / SYSTEM_BASE_MVA)
 
 
 @dataclass(frozen=True)
@@ -179,9 +292,11 @@ def run_single_case(
     *,
     mode: Literal["gfm", "gfl"],
     timestep_s: float | None = None,
+    window_duration_s: float | None = None,
 ) -> CaseTrace:
-    """Build and integrate one ANDES RMS contingency case (GFM REGF2 or GFL REGCP1)."""
+    """Build and integrate one ANDES RMS contingency case (GFM REGF2 or GFL REGCP1 + REECA1)."""
     dt_s = cfg.timestep_s if timestep_s is None else timestep_s
+    tf_s = cfg.window_duration_s if window_duration_s is None else window_duration_s
 
     ss = andes.System(default_config=True, no_output=True)
     ss.config.freq = cfg.f_nom_hz
@@ -190,11 +305,13 @@ def run_single_case(
     ss.PQ.config.p2p = 1.0
     ss.PQ.config.p2z = 0.0
 
-    # Two-bus reduced transmission equivalent: Bus 1 = synchronous grid source, Bus 2 = POI 220 kV.
+    # Three-bus reduced positive-sequence network:
+    # Bus 1 = synchronous grid source, Bus 2 = 220 kV POI, Bus 3 = aggregated BESS AC terminals.
     ss.add("Bus", idx=1, name="GRID-SRC", Vn=cfg.v_poi_kv, v0=1.0, a0=0.0)
     ss.add("Bus", idx=2, name="POI-220", Vn=cfg.v_poi_kv, v0=1.0, a0=0.0)
+    ss.add("Bus", idx=3, name="BESS-AC", Vn=cfg.v_poi_kv, v0=1.0, a0=0.0)
 
-    # Thevenin impedance at 220 kV from SCR and X/R (IEC 60909 c_max factor, ADR 0007).
+    # External grid Thevenin impedance at 220 kV from SCR and X/R (IEC 60909 c_max, ADR 0007).
     s_sc_mva = cfg.scr_normal * cfg.poi_access_mw
     z_th_pu = cfg.c_max_ratio * SYSTEM_BASE_MVA / s_sc_mva
     r_th_pu = z_th_pu / math.sqrt(1.0 + cfg.x_over_r**2)
@@ -206,6 +323,22 @@ def run_single_case(
         bus2=2,
         r=r_th_pu,
         x=x_th_pu,
+        b=0.0,
+        Sn=SYSTEM_BASE_MVA,
+        Vn1=cfg.v_poi_kv,
+        Vn2=cfg.v_poi_kv,
+        fn=cfg.f_nom_hz,
+    )
+
+    # Aggregated internal plant impedance between 220 kV POI and BESS LV terminals.
+    r_plant_pu, x_plant_pu = plant_series_impedance_pu(cfg)
+    ss.add(
+        "Line",
+        idx=2,
+        bus1=2,
+        bus2=3,
+        r=r_plant_pu,
+        x=x_plant_pu,
         b=0.0,
         Sn=SYSTEM_BASE_MVA,
         Vn1=cfg.v_poi_kv,
@@ -236,7 +369,7 @@ def run_single_case(
     ss.add(
         "PV",
         idx="BESS_PV",
-        bus=2,
+        bus=3,
         p0=cfg.bess_initial_power_mw / SYSTEM_BASE_MVA,
         q0=0.0,
         v0=1.0,
@@ -254,63 +387,118 @@ def run_single_case(
         fn=cfg.f_nom_hz,
         M=2.0 * cfg.sys_equiv_h_s,
         D=cfg.sys_equiv_d_pu,
-        xd=_GENROU_XD,
-        xq=_GENROU_XQ,
-        xd1=_GENROU_XD1,
-        xq1=_GENROU_XQ1,
-        xd2=_GENROU_XD2,
-        xq2=_GENROU_XQ2,
-        xl=_GENROU_XL,
-        Td10=_GENROU_TD10,
-        Tq10=_GENROU_TQ10,
-        Td20=_GENROU_TD20,
-        Tq20=_GENROU_TQ20,
+        xd=cfg.sys_equiv_xd_pu,
+        xq=cfg.sys_equiv_xq_pu,
+        xd1=cfg.sys_equiv_xd1_pu,
+        xq1=cfg.sys_equiv_xq1_pu,
+        xd2=cfg.sys_equiv_xd2_pu,
+        xq2=cfg.sys_equiv_xq2_pu,
+        xl=cfg.sys_equiv_xl_pu,
+        Td10=cfg.sys_equiv_td10_s,
+        Tq10=cfg.sys_equiv_tq10_s,
+        Td20=cfg.sys_equiv_td20_s,
+        Tq20=cfg.sys_equiv_tq20_s,
     )
     ss.add(
         "TGOV1",
         idx=1,
         syn="G_SYS",
         R=cfg.sys_equiv_droop_ratio,
-        VMAX=_TGOV1_VMAX,
+        VMAX=cfg.sys_equiv_gov_vmax_pu,
         VMIN=0.0,
-        T1=_TGOV1_T1,
-        T2=_TGOV1_T2,
-        T3=_TGOV1_T3,
+        T1=cfg.sys_equiv_gov_t1_s,
+        T2=cfg.sys_equiv_gov_t2_s,
+        T3=cfg.sys_equiv_gov_t3_s,
         Dt=0.0,
+    )
+    ss.add(
+        "SEXS",
+        idx=1,
+        syn="G_SYS",
+        TATB=cfg.sys_equiv_avr_tatb_ratio,
+        TB=cfg.sys_equiv_avr_tb_s,
+        K=cfg.sys_equiv_avr_gain_pu,
+        TE=cfg.sys_equiv_avr_te_s,
+        EMIN=-cfg.sys_equiv_avr_emax_pu,
+        EMAX=cfg.sys_equiv_avr_emax_pu,
     )
     ss.add("Toggle", idx=1, model="StaticGen", dev="TRIP_UNIT", t=cfg.contingency_time_s)
 
     if mode == "gfm":
+        # Explicit 50 Hz PLL2 for REGF2 auxiliary damping (avoids ANDES default 60 Hz auto-PLL2).
+        ss.add(
+            "PLL2",
+            idx="PLL_GFM",
+            bus=3,
+            fn=cfg.f_nom_hz,
+            Kp=cfg.gfm_pll_kp_pu,
+            Ki=cfg.gfm_pll_ki_pu,
+        )
+        # REGF2 mf and wdrp do not carry power=True in ANDES, so convert from BESS MVA base
+        # (S_bess = 105.6 MVA) onto SYSTEM_BASE_MVA (100 MVA) explicitly.
+        bess_to_sys = cfg.bess_s_nom_mva / SYSTEM_BASE_MVA
         ss.add(
             "REGF2",
             idx="BESS_INV",
-            bus=2,
+            bus=3,
             gen="BESS_PV",
+            pll="PLL_GFM",
             Sn=cfg.bess_s_nom_mva,
             fn=cfg.f_nom_hz,
-            mf=2.0 * cfg.gfm_h_s,
+            mf=2.0 * cfg.gfm_h_s * bess_to_sys,
             dd=cfg.gfm_damping_dd_pu,
-            wdrp=cfg.gfm_freq_droop_ratio,
+            wdrp=cfg.gfm_freq_droop_ratio / bess_to_sys,
             xf=cfg.gfm_xeff_pu,
             rf=cfg.gfm_rf_pu,
+            Tpm=cfg.gfm_plim_tpm_s,
+            KPplim=cfg.gfm_plim_kp_pu,
+            KIplim=cfg.gfm_plim_ki_pu,
             Pmax=cfg.bess_p_max_pu,
             Pmin=-cfg.bess_p_max_pu,
         )
     else:
-        ss.add("PLL1", idx="PLL_BESS", bus=2, fn=cfg.f_nom_hz, Kp=_PLL_KP, Ki=_PLL_KI)
+        ss.add(
+            "PLL1",
+            idx="PLL_BESS",
+            bus=3,
+            fn=cfg.f_nom_hz,
+            Kp=cfg.gfl_pll_kp_pu,
+            Ki=cfg.gfl_pll_ki_pu,
+        )
         ss.add(
             "REGCP1",
             idx="BESS_INV",
-            bus=2,
+            bus=3,
             gen="BESS_PV",
             pll="PLL_BESS",
             Sn=cfg.bess_s_nom_mva,
             Tg=cfg.gfl_converter_lag_s,
         )
+        # Attach WECC REECA1 electrical controller so the GFL inverter holds active-power command
+        # across small voltage dips instead of behaving as an unregulated constant-current injector.
+        ss.add(
+            "REECA1",
+            idx="REEC_BESS",
+            reg="BESS_INV",
+            bus=3,
+            Sn=cfg.bess_s_nom_mva,
+            PFFLAG=0,
+            VFLAG=0,
+            QFLAG=0,
+            PFLAG=0,
+            PQFLAG=0,
+            VMAX=_REEC_V_UNBOUNDED_PU,
+            VMIN=-_REEC_V_UNBOUNDED_PU,
+            Imax=cfg.gfl_reec_imax_pu,
+            Tp=cfg.gfl_reec_tp_s,
+            Tpord=cfg.gfl_reec_tp_s,
+            PMAX=cfg.bess_p_max_pu,
+            PMIN=-cfg.bess_p_max_pu,
+        )
 
     ss.setup()
     ss.PFlow.run()
-    ss.TDS.config.tf = cfg.window_duration_s
+    ss.TDS.config.tf = tf_s
     ss.TDS.config.fixt = 1
     ss.TDS.config.tstep = dt_s
     ss.TDS.run()
@@ -326,8 +514,13 @@ def run_single_case(
     f_nadir_hz = float(f_hz[nadir_idx])
     t_nadir_s = float(t_s[nadir_idx])
 
-    i0 = int(np.searchsorted(t_s, cfg.contingency_time_s + ROCOF_START_OFFSET_S))
-    i1 = int(np.searchsorted(t_s, cfg.contingency_time_s + ROCOF_END_OFFSET_S))
+    i0 = int(np.searchsorted(t_s, cfg.contingency_time_s + cfg.rocof_start_offset_s))
+    i1 = int(
+        np.searchsorted(
+            t_s,
+            cfg.contingency_time_s + cfg.rocof_start_offset_s + cfg.rocof_window_duration_s,
+        )
+    )
     rocof = float((f_hz[i1] - f_hz[i0]) / (t_s[i1] - t_s[i0]))
 
     p_bess_peak = float(np.max(p_bess_mw))
@@ -350,12 +543,24 @@ def run_single_case(
     )
 
 
+def _nadir_excursion_diff_pct(
+    base_f_nadir_hz: float,
+    fine_f_nadir_hz: float,
+    f_nom_hz: float,
+) -> float:
+    """Relative step-halving error (%) normalized by frequency excursion ``f_nom - f_nadir``."""
+    excursion = abs(f_nom_hz - base_f_nadir_hz)
+    if excursion <= 1e-9:
+        return 0.0
+    return abs(base_f_nadir_hz - fine_f_nadir_hz) / excursion * 100.0
+
+
 def run_gfm_vs_gfl_event(
     *,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
 ) -> EventOutput:
-    """Run paired GFM vs GFL RMS contingency, check step-halving, and assemble manifest."""
+    """Run paired GFM vs GFL RMS contingency, check dt/2 step-halving on both, assemble manifest."""
     reg = load_registry(registry_dir, adr_dir)
     if not reg.ok:
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
@@ -363,20 +568,26 @@ def run_gfm_vs_gfl_event(
     cfg = DynamicsConfig.from_registry(reg)
     gfm = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s)
     gfl = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s)
-    gfm_coarse = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s * 2.0)
+    gfm_half = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s / 2.0)
+    gfl_half = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s / 2.0)
 
-    if not (gfm.converged and gfl.converged and gfm_coarse.converged):
+    if not (gfm.converged and gfl.converged and gfm_half.converged and gfl_half.converged):
         raise RuntimeError("ANDES RMS event simulation failed to converge")
 
-    nadir_diff_pct = abs(gfm.f_nadir_hz - gfm_coarse.f_nadir_hz) / gfm.f_nadir_hz * 100.0
-    step_halving_pass = nadir_diff_pct <= STEP_HALVING_MAX_DIFF_PCT
+    gfm_diff_pct = _nadir_excursion_diff_pct(gfm.f_nadir_hz, gfm_half.f_nadir_hz, cfg.f_nom_hz)
+    gfl_diff_pct = _nadir_excursion_diff_pct(gfl.f_nadir_hz, gfl_half.f_nadir_hz, cfg.f_nom_hz)
+    nadir_diff_pct = max(gfm_diff_pct, gfl_diff_pct)
+    step_halving_pass = nadir_diff_pct <= cfg.step_halving_max_diff_pct
+
+    x_eff_poi_pu = total_xeff_at_poi_pu(cfg)
     gfm_params_ok = (
         cfg.gfm_h_min_s <= cfg.gfm_h_s <= cfg.gfm_h_max_s
-        and ET_GFM_XEFF_MIN_PU <= cfg.gfm_xeff_pu <= cfg.gfm_xeff_max_pu
+        and cfg.gfm_xeff_min_pu <= cfg.gfm_xeff_pu <= cfg.gfm_xeff_max_uge_pu
+        and x_eff_poi_pu <= cfg.gfm_xeff_max_poc_hv_pu
         and 0.0 < cfg.bess_p_max_pu <= 1.0
     )
 
-    # Interpolate both traces onto a clean uniform 10 ms export grid [0, window_duration_s].
+    # Interpolate both traces onto a clean uniform export grid [0, window_duration_s].
     export_dt_s = cfg.timestep_s * EXPORT_STRIDE
     n_export = round(cfg.window_duration_s / export_dt_s) + 1
     t_grid = np.linspace(0.0, cfg.window_duration_s, n_export)
@@ -399,6 +610,9 @@ def run_gfm_vs_gfl_event(
         if k.startswith("dynamics.") or k in {"grid.scr_normal_ratio", "grid.x_over_r_ratio"}
     )
 
+    dt_ms = round(cfg.timestep_s * 1000.0, 3)
+    half_dt_ms = round(dt_ms / 2.0, 3)
+    v_poi_kv_str = f"{cfg.v_poi_kv:g}"
     manifest_dict: dict[str, Any] = {
         "event_id": DEFAULT_EVENT_ID,
         "model_scope": (
@@ -415,7 +629,7 @@ def run_gfm_vs_gfl_event(
         "registry_hash": reg.registry_hash,
         "gfm_model": cfg.gfm_model_code,
         "gfl_model": cfg.gfl_model_code,
-        "timestep_ms": round(cfg.timestep_s * 1000.0, 3),
+        "timestep_ms": dt_ms,
         "export_step_ms": round(export_dt_s * 1000.0, 3),
         "window_duration_s": cfg.window_duration_s,
         "contingency_time_s": cfg.contingency_time_s,
@@ -423,20 +637,25 @@ def run_gfm_vs_gfl_event(
         "illustrative_parameters": illustrative_keys,
         "assumptions": {
             "solver": (
-                "ANDES positive-sequence RMS time-domain simulation with fixed 5 ms integration "
-                "step, verified against 10 ms step-halving (VALIDATION §2.4)."
+                f"ANDES positive-sequence RMS time-domain simulation with fixed {dt_ms:g} ms "
+                f"integration step, verified against {half_dt_ms:g} ms step-halving on both GFM "
+                "and GFL normalized by Δf_nadir (VALIDATION §2.4)."
             ),
             "system_equivalent": (
-                "Illustrative reduced synchronous grid equivalent (GENROU + TGOV1) coupled to the "
-                "220 kV POI through Thevenin impedance derived from SCR and X/R."
+                "Illustrative reduced synchronous grid equivalent (GENROU + TGOV1 + SEXS AVR) "
+                f"coupled to the {v_poi_kv_str} kV POI through Thevenin impedance (SCR, X/R) and "
+                "to the BESS AC terminals through aggregated plant impedance (skids, MV feeders, "
+                "TR-30-220 and OHL-220KV)."
             ),
             "gfm_control": (
-                "Generic EPRI/WECC virtual synchronous machine model (REGF2) parameterized within "
-                "verified REE ET-GFM draft ranges (H_v, x_Eff, Pmax/Pmin)."
+                f"Generic EPRI/WECC virtual synchronous machine ({cfg.gfm_model_code} + 50 Hz "
+                f"PLL2) parameterized within verified REE ET-GFM draft ranges (H_v, x_Eff at "
+                f"terminals and {x_eff_poi_pu:.3f} pu <= {cfg.gfm_xeff_max_poc_hv_pu:g} pu at "
+                f"{v_poi_kv_str} kV POI, Pmax/Pmin)."
             ),
             "gfl_control": (
-                "Generic WECC grid-following inverter (REGCP1) synchronized via PLL1 under "
-                "identical initial dispatch and grid contingency."
+                f"Generic WECC grid-following inverter ({cfg.gfl_model_code} + REECA1 + PLL1) "
+                "holding active-power reference under identical initial dispatch and contingency."
             ),
             "limits": (
                 "Phasor RMS only: no EMT switching, harmonics, sub-cycle fault-current clamping "

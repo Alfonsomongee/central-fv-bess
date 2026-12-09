@@ -14,7 +14,7 @@ export function TopBar() {
   const prefix = locale === "en" ? "/en" : "";
   const isControlRoom = path === "/sala-de-control" || path === "/en/sala-de-control";
   const isHowItWorks = path === "/como-esta-hecho" || path === "/en/como-esta-hecho";
-  const isPlant = path === "/" || path === "/en" || path === "/planta" || path === "/en/planta";
+  const isPlant = path === "/planta" || path === "/en/planta";
   const currentLocalTime = run?.localTime[step] ?? null;
   const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 
@@ -56,7 +56,8 @@ export function TopBar() {
           className="topbar__lang"
           data-control="language"
           href={langHref}
-          aria-label={t.otherLanguageName}
+          title={t.otherLanguageName}
+          aria-label={`${t.otherLanguageShort} — ${t.otherLanguageName}`}
           hrefLang={locale === "es" ? "en" : "es"}
         >
           {t.otherLanguageShort}

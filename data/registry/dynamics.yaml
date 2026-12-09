@@ -1,6 +1,7 @@
 # Parámetros del evento dinámico fasorial RMS en ANDES (ADR 0011, VALIDATION §2.4).
 # Frontera: simulación fasorial RMS con modelos genéricos WECC/EPRI (REGF2 vs REGCP1), nunca EMT.
-# Los parámetros del equivalente síncrono externo y de la contingencia son explícitamente illustrative.
+# Los parámetros del equivalente síncrono externo, del AVR/turbina, de los lazos de control genéricos
+# y de la contingencia son explícitamente illustrative; las elecciones de ventana y estatismo son design.
 dynamics.sys_equiv_sn_mva:
   value: 1200.0
   unit: MVA
@@ -36,6 +37,146 @@ dynamics.sys_equiv_initial_load_mw:
   source: Sin fuente; carga activa inicial del sistema equivalente (480 MW síncrono + 120 MW unidad que dispara + 48 MW BESS; ADR 0011).
   typical_range: [400.0, 1000.0]
   verified: false
+dynamics.sys_equiv_xd_pu:
+  value: 1.8
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; reactancia síncrona eje d típica de generador térmico equivalente GENROU (orden Kundur; ADR 0011).
+  typical_range: [1.4, 2.2]
+  verified: false
+dynamics.sys_equiv_xq_pu:
+  value: 1.7
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; reactancia síncrona eje q típica de generador térmico equivalente GENROU (orden Kundur; ADR 0011).
+  typical_range: [1.3, 2.1]
+  verified: false
+dynamics.sys_equiv_xd1_pu:
+  value: 0.3
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; reactancia transitoria eje d típica de generador térmico equivalente GENROU (ADR 0011).
+  typical_range: [0.2, 0.4]
+  verified: false
+dynamics.sys_equiv_xq1_pu:
+  value: 0.55
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; reactancia transitoria eje q típica de generador térmico equivalente GENROU (ADR 0011).
+  typical_range: [0.35, 0.75]
+  verified: false
+dynamics.sys_equiv_xd2_pu:
+  value: 0.25
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; reactancia subtransitoria eje d típica de generador térmico equivalente GENROU (ADR 0011).
+  typical_range: [0.18, 0.3]
+  verified: false
+dynamics.sys_equiv_xq2_pu:
+  value: 0.25
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; reactancia subtransitoria eje q típica de generador térmico equivalente GENROU (ADR 0011).
+  typical_range: [0.18, 0.3]
+  verified: false
+dynamics.sys_equiv_xl_pu:
+  value: 0.15
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; reactancia de dispersión típica de generador térmico equivalente GENROU (ADR 0011).
+  typical_range: [0.1, 0.2]
+  verified: false
+dynamics.sys_equiv_td10_s:
+  value: 8.0
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo transitoria en circuito abierto eje d de GENROU equivalente (ADR 0011).
+  typical_range: [4.0, 10.0]
+  verified: false
+dynamics.sys_equiv_tq10_s:
+  value: 0.4
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo transitoria en circuito abierto eje q de GENROU equivalente (ADR 0011).
+  typical_range: [0.3, 1.0]
+  verified: false
+dynamics.sys_equiv_td20_s:
+  value: 0.03
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo subtransitoria eje d de GENROU equivalente (ADR 0011).
+  typical_range: [0.02, 0.05]
+  verified: false
+dynamics.sys_equiv_tq20_s:
+  value: 0.05
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo subtransitoria eje q de GENROU equivalente (ADR 0011).
+  typical_range: [0.03, 0.08]
+  verified: false
+dynamics.sys_equiv_gov_vmax_pu:
+  value: 1.2
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; apertura máxima de válvula del regulador equivalente TGOV1 (ADR 0011).
+  typical_range: [1.05, 1.3]
+  verified: false
+dynamics.sys_equiv_gov_t1_s:
+  value: 0.5
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo del servomotor del regulador equivalente TGOV1 (ADR 0011).
+  typical_range: [0.2, 0.8]
+  verified: false
+dynamics.sys_equiv_gov_t2_s:
+  value: 2.0
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de adelanto del recalentador del regulador equivalente TGOV1 (ADR 0011).
+  typical_range: [1.0, 3.0]
+  verified: false
+dynamics.sys_equiv_gov_t3_s:
+  value: 7.0
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de retardo del recalentador del regulador equivalente TGOV1 (ADR 0011).
+  typical_range: [4.0, 10.0]
+  verified: false
+dynamics.sys_equiv_avr_tatb_ratio:
+  value: 0.1
+  unit: "1"
+  kind: illustrative
+  source: Sin fuente; relación TA/TB del regulador automático de tensión equivalente SEXS sobre GENROU (ADR 0011).
+  typical_range: [0.05, 0.25]
+  verified: false
+dynamics.sys_equiv_avr_tb_s:
+  value: 10.0
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo TB del filtro de adelanto-retraso del AVR equivalente SEXS (ADR 0011).
+  typical_range: [5.0, 15.0]
+  verified: false
+dynamics.sys_equiv_avr_gain_pu:
+  value: 100.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia proporcional K del AVR equivalente SEXS para sostener la tensión de red en régimen post-contingencia (ADR 0011).
+  typical_range: [50.0, 200.0]
+  verified: false
+dynamics.sys_equiv_avr_te_s:
+  value: 0.05
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo de excitación TE del AVR equivalente SEXS (ADR 0011).
+  typical_range: [0.02, 0.2]
+  verified: false
+dynamics.sys_equiv_avr_emax_pu:
+  value: 5.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; techo de tensión de campo EMAX del AVR equivalente SEXS (ADR 0011).
+  typical_range: [3.0, 6.0]
+  verified: false
 dynamics.contingency_trip_mw:
   value: 120.0
   unit: MW
@@ -61,8 +202,30 @@ dynamics.timestep_ms:
   value: 5.0
   unit: ms
   kind: design
-  source: ADR 0011, paso de integración fijo de ANDES TDS (contrastado con paso doble 10 ms en VALIDATION §2.4)
+  source: ADR 0011, paso de integración fijo de ANDES TDS (contrastado con paso reducido a la mitad 2,5 ms en VALIDATION §2.4)
   typical_range: [1.0, 10.0]
+  decided_in: ADR-0011
+  verified: false
+dynamics.rocof_window_start_offset_s:
+  value: 0.01
+  unit: s
+  kind: design
+  source: ADR 0011, desfase inicial tras el disparo para medir el RoCoF en una ventana estándar de 500 ms
+  decided_in: ADR-0011
+  verified: false
+dynamics.rocof_window_duration_s:
+  value: 0.5
+  unit: s
+  kind: design
+  source: ADR 0011, ventana estándar de 500 ms para medir la derivada inicial de frecuencia (RoCoF)
+  typical_range: [0.2, 1.0]
+  decided_in: ADR-0011
+  verified: false
+dynamics.step_halving_max_diff_pct:
+  value: 0.1
+  unit: "%"
+  kind: design
+  source: ADR 0011 y VALIDATION §2.4, tolerancia máxima sobre Δf_nadir al reducir el paso de integración a la mitad (5 ms → 2,5 ms)
   decided_in: ADR-0011
   verified: false
 dynamics.bess_initial_power_mw:
@@ -83,23 +246,23 @@ dynamics.gfl_model_code:
   value: REGCP1
   unit: "1"
   kind: design
-  source: ADR 0011, modelo genérico WECC de inversor grid-following con PLL1 en ANDES para contraste
+  source: ADR 0011, modelo genérico WECC de inversor grid-following con REECA1 y PLL1 en ANDES para contraste
   decided_in: ADR-0011
   verified: false
 dynamics.gfm_freq_droop_ratio:
   value: 0.04
   unit: "1"
   kind: design
-  source: ADR 0011, estatismo frecuencia-potencia wdrp del VSM REGF2 dentro del rango habitual europeo (2 %–12 %)
+  source: ADR 0011, estatismo frecuencia-potencia wdrp del VSM REGF2 en base del BESS dentro del rango habitual europeo (2 %–12 %)
   typical_range: [0.02, 0.12]
   decided_in: ADR-0011
   verified: false
 dynamics.gfm_damping_dd_pu:
-  value: 20.0
+  value: 0.11
   unit: pu
   kind: illustrative
-  source: Sin fuente; ganancia de amortiguamiento virtual dd en REGF2 ajustada para amortiguamiento sobreamortiguado del transitorio (ADR 0011).
-  typical_range: [5.0, 40.0]
+  source: Sin fuente; ganancia de amortiguamiento auxiliar dd por defecto del memorando EPRI en REGF2 (ADR 0011).
+  typical_range: [0.0, 2.0]
   verified: false
 dynamics.gfm_rf_pu:
   value: 0.01
@@ -108,10 +271,73 @@ dynamics.gfm_rf_pu:
   source: Sin fuente; resistencia virtual efectiva rf del modelo REGF2 en base del BESS (ADR 0011).
   typical_range: [0.005, 0.03]
   verified: false
+dynamics.gfm_plim_tpm_s:
+  value: 0.01
+  unit: s
+  kind: illustrative
+  source: Sin fuente; retardo de entrada Tpm del limitador de potencia activa de REGF2 ajustado para evitar deriva estacionaria fuera de límite (ADR 0011).
+  typical_range: [0.005, 0.03]
+  verified: false
+dynamics.gfm_plim_kp_pu:
+  value: 5.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia proporcional KPplim del limitador de potencia activa de REGF2 (ADR 0011).
+  typical_range: [1.0, 10.0]
+  verified: false
+dynamics.gfm_plim_ki_pu:
+  value: 2.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia integral KIplim del limitador de potencia activa de REGF2 para mantener el estatismo estacionario dentro de ±2 % fuera de saturación (ADR 0011).
+  typical_range: [0.5, 10.0]
+  verified: false
+dynamics.gfm_pll_kp_pu:
+  value: 0.1
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia proporcional del PLL2 auxiliar de amortiguamiento de REGF2 configurado a 50 Hz (ADR 0011).
+  typical_range: [0.05, 1.0]
+  verified: false
+dynamics.gfm_pll_ki_pu:
+  value: 0.1
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia integral del PLL2 auxiliar de amortiguamiento de REGF2 configurado a 50 Hz (ADR 0011).
+  typical_range: [0.05, 1.0]
+  verified: false
 dynamics.gfl_converter_lag_s:
   value: 0.02
   unit: s
   kind: illustrative
   source: Sin fuente; constante de tiempo de corriente Tg del inversor seguidor de red REGCP1 (ADR 0011).
   typical_range: [0.01, 0.05]
+  verified: false
+dynamics.gfl_pll_kp_pu:
+  value: 50.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia proporcional estándar del PLL1 de sincronización del inversor seguidor de red REGCP1 (ADR 0011).
+  typical_range: [20.0, 80.0]
+  verified: false
+dynamics.gfl_pll_ki_pu:
+  value: 500.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; ganancia integral estándar del PLL1 de sincronización del inversor seguidor de red REGCP1 (ADR 0011).
+  typical_range: [200.0, 1000.0]
+  verified: false
+dynamics.gfl_reec_tp_s:
+  value: 0.02
+  unit: s
+  kind: illustrative
+  source: Sin fuente; constante de tiempo del filtro de potencia activa Tp y orden de potencia Tpord en el controlador eléctrico REECA1 de REGCP1 (ADR 0011).
+  typical_range: [0.01, 0.05]
+  verified: false
+dynamics.gfl_reec_imax_pu:
+  value: 10.0
+  unit: pu
+  kind: illustrative
+  source: Sin fuente; límite de corriente del controlador REECA1 fijado por encima de la operación nominal para mantener potencia activa constante sin recorte espurio en contingencias de frecuencia (ADR 0011).
+  typical_range: [1.2, 10.0]
   verified: false

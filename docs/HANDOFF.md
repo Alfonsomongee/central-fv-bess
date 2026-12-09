@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-08, Antigravity (Gemini 4).
+Última actualización: 2026-12-09, Antigravity (Gemini 4).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -35,9 +35,15 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | W2-6 escena (campo instanciado, sol y seguidores del run) | hecho | PR #27 (`d19c53e`) |
 | W2-7 relato (capítulos 0–5, línea de tiempo ×600, 5 valores, URL, intro) | hecho | PR #28 (`e2c36cf`) |
 | W2-8 ficha de equipo (`vega assets export`, selección en la escena, `?eq=`) | hecho | PR #29 (`e0d0c63`) |
-| W2-9 cierre semana 2 (Playwright + FPS, `design-critic`, `independent-reviewer`, devlog) | hecho (pendiente confirmación del autor para tag `v0.2`) | PRs #30, #31, #32 y #33 |
+| W2-9 cierre semana 2 (Playwright + FPS, `design-critic`, `independent-reviewer`, devlog) | hecho | PRs #30–#33 |
+| W3-1 sala de control ISA-101 (`/sala-de-control`, `topology.json`, SLD, 4 uPlot, eventos) | hecho | PR #34 (`94da35e`) |
+| W3-2 página metodología (`/como-esta-hecho`, registro buscable, KPIs, contrafactual) | hecho | PR #35 (`513f461`) |
+| W3-3 glosario inline, etiquetas legibles ES/EN y directorio accesible de 52 equipos | hecho | PR #36 (`2258890`) |
+| W3-4 dinámica RMS con ANDES `2.0.0` (ADR 0011, `REGF2` vs `REGCP1`, Capítulo 6) | hecho (aprobado Plan A) | PR #37 (`0629817`) |
+| W3-5 móvil, sonda WebGL + vídeo fallback, `render:video`, `og.png`, vídeo 4:5 | hecho | PR #38 (`b2a5ca4`) |
+| W3-6 cierre semana 3 (auditorías `independent-reviewer` + `design-critic`, Lighthouse, FPS, devlog `v1.0`) | hecho (pendiente confirmación del autor para tag `v1.0`) | PR #39 (`chore/week3-review-close-w3-6`) |
 
-Siguiente paso: **Confirmación del autor para crear y subir el tag `v0.2`**, y a continuación **Semana 3 — Profundidad y pulido** (`docs/ROADMAP.md`: sala de control `/sala-de-control` estilo ISA-101, capítulo 6 dinámico RMS con ANDES — o plan B si §2.4 no pasa el 3.er día —, página `/como-esta-hecho`, móvil con caída a vídeo y desplazamiento vertical entre capítulos, vídeo 4:5 y OG image, pruebas con personas). Decisiones pendientes del autor antes o durante la semana 3: (1) 5 vs 6 `spec_refs` en la ficha (`bess.control_mode_code` grid-forming queda fuera); (2) textos legibles ES/EN para códigos del registro; (3) series por bloque/circuito (requiere puerta de modelo); (4) directorio de equipos navegable por teclado (`DESIGN §8`); (5) revisar los 3 valores de diseño de ADR 0007; (6) desplazamiento vertical entre capítulos en móvil. Además, siguen sin generar los activos 3D de capa 2 (estación MT, skid BESS, subestación/AIS/trafo) por falta de dimensiones en el registro (`OPEN_QUESTIONS.md`).
+Siguiente paso: **Confirmación explícita del autor para crear y subir el tag `v1.0`** (y despliegue/pruebas presenciales con personas en la URL publicada). Quedan para actualizaciones posteriores (`docs/ROADMAP.md` y `docs/OPEN_QUESTIONS.md`): activos 3D de capa 2 tras definir sus dimensiones en el registro, simulación anual 8760 h con degradación BESS (actualización 2), eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -78,7 +84,7 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
   - mypy fijado en 1.18, sin binarios;
   - HiGHS solo a través de `scipy.optimize.milp`;
   - scipy `>=1.16,<1.17` (1.18 está bloqueado y rompe pvlib y pandapower);
-  - ANDES no arranca aquí (riesgo abierto, ver OPEN_QUESTIONS).
+  - `andes>=2.0` (`2.0.0`, ADR 0011): instalado y en verde en Windows local y en CI Linux/Windows.
   Antes de añadir una dependencia compilada, comprueba que se importa.
 - `gh` (GitHub CLI 2.106) instalado con `winget install --id GitHub.cli --scope user`, con sesión en
   el keyring. No queda en el `PATH` de shells abiertos antes de instalarlo: ruta completa
@@ -115,6 +121,28 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-09 — Antigravity (Gemini 4) — Semana 3 completa (`W3-1`..`W3-6`, cierre `v1.0`)
+- Rama / PR / commit:
+  - PR #34 (`94da35e`): W3-1 sala de control ISA-101 (`/sala-de-control`, `topology.json`, SLD IEC 60617, 4 tendencias `uPlot`, eventos ISA-18.2).
+  - PR #35 (`513f461`): W3-2 página metodología `/como-esta-hecho` (registro buscable, contrafactual, fuentes BOE, licencias).
+  - PR #36 (`2258890`): W3-3 glosario contextual ES/EN, etiquetas legibles para códigos del registro y directorio accesible de 52 equipos (`DESIGN §8`).
+  - PR #37 (`0629817`): W3-4 dinámica RMS con `andes>=2.0` (`ADR-0011`, aprobado Plan A por el autor), `REGF2` vs `REGCP1`, Capítulo 6 «El evento» y tests `VALIDATION §2.4`.
+  - PR #38 (`b2a5ca4`): W3-5 adaptación móvil, sonda WebGL2 + caída a vídeo (`day-fallback.mp4`), `og.png`, `render:video` y vídeo 4:5 subtítulado (`dist/media/post-vega-4x5.mp4`).
+  - PR #39 (`chore/week3-review-close-w3-6`): W3-6 correcciones completas tras auditorías independientes (`independent-reviewer` + `design-critic`), verificación de 2.ª pasada, capturas Linux, `MODEL_CARD.md`, `OPEN_QUESTIONS.md`, devlog semana 3 y `CHANGELOG.md` (`[1.0.0]`).
+- Hecho:
+  - **Física RMS (`ANDES 2.0.0`, `event.py` + `dynamics.yaml`)**: añadidos AVR `SEXS` en `G_SYS`, controlador eléctrico `REECA1` en `REGCP1`, `PLL2` explícito a `50 Hz` en `REGF2`, conversión de base `S_bess / S_sys`, ajuste `dd = 0,11` / `Tpm = 0,01` / `KIplim = 2,0`, e impedancia serie interna de planta desde el registro (`r_plant = 0,0110 pu`, `x_plant = 0,1396 pu`; `x_Eff` total en POI `0,397 pu ≤ 0,50 pu` ET-GFM). Eliminados los 17 literales físicos del código; 6 pruebas en `test_dynamics_validation.py` cubriendo los 5 contrastes de `VALIDATION §2.4` + estabilidad a `30 s` (`V_POI ∈ [0,967, 1,002] pu`, estatismo estacionario `0,44 %` sobre `P_total` / `2,37 %` sobre `ΔP`, amortiguamiento en producción `ζ = 13,8 % ≥ 10 %`) y paso a la mitad `5 ms → 2,5 ms` sobre `Δf_nadir` en GFM y GFL (`0,00017 %`).
+  - **Pulido UI, ISA-101 y accesibilidad**: paleta estrictamente neutra ISA-101 en `/sala-de-control` (sin colores de tensión ni alarma en curvas normales o referencias estáticas), `TR-30-220` conectado a `BUS-GIS-30-A`, SLD con fuente renderizada `≥ 12,27 px`, eventos futuros atenuados, `IBM Plex Mono 500`, espacio fino `\u202F` en `@vega/units`, `textSecondary` `#BCC3CA` (`WCAG AAA ≥ 7:1`), Capítulo 6 compacto (`26,14 %` cobertura flotante, sin botón `Reproducir` duplicado, `frente a` en ES), `.sheet` con `32 px` libres sobre `.hud`, `<Highlight>` a cota de suelo (`0,15 m`), escena nocturna legible en Capítulo 5, `og.png` limpio sin cromo web, y **Lighthouse Accesibilidad 100/100** en las 4 vistas.
+  - **Rendimiento y presupuesto**: **59,9 fps** en reproducción ×600 y **59,9 fps** en vuelos `1→5` (`0` frames `> 33 ms`, Intel Graphics D3D11 `1280×720`); **`444,0 kB / 450 kB`** JS+CSS gzip y **`98,2 kB / 120 kB`** fuentes woff2.
+  - **Documentación**: `docs/MODEL_CARD.md`, `docs/OPEN_QUESTIONS.md`, `docs/adr/0011-dinamica-rms-andes-regf2.md`, `docs/devlog/2026-12-09-semana-3-sala-dinamica-y-lanzamiento.md`, `CHANGELOG.md` (`[1.0.0]`) y `docs/HANDOFF.md`.
+- No hecho o a medias (y por qué):
+  - **Tag `v1.0`**: todavía NO creado ni subido; pendiente de confirmación explícita del autor.
+  - Pruebas presenciales con 3–5 personas reales (`ROADMAP.md` W3-6): requieren URL pública desplegada y coordinación humana fuera del agente.
+- Decisiones tomadas (y si necesitan ADR):
+  - Enmendada `ADR-0011` con la red de 3 barras (`GENROU + TGOV1 + SEXS`, `REGF2 + PLL2 50 Hz`, `REGCP1 + REECA1 + PLL1`) y los parámetros de `data/registry/dynamics.yaml`. Sin dependencias nuevas respecto a PR #37.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: confirmación para etiquetar y subir `v1.0`; ver `docs/OPEN_QUESTIONS.md` para futuras actualizaciones (capa 2 3D, año 8760 h y degradación, revisión de ADR 0007).
+- Salida de `pnpm check`: verde (`164` pytest + `103` vitest + `ruff` + `mypy --strict vega` + `tsc` + `eslint` + `check:literals` 0 hits en 77 ficheros + `check:budget` `444,0 / 450 kB` y `98,2 / 120 kB` + CI Linux `visual` 17/17, 18 capturas).
 
 ### 2026-12-08 — Antigravity (Gemini 4) — W2-9 (cierre de semana 2: Playwright, FPS, `design-critic`, `independent-reviewer`, devlog)
 - Rama / PR / commit:

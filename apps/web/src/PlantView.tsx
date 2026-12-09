@@ -47,6 +47,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const enteredChapter = useStoryStore((s) => s.enteredChapter);
   const chapterEntry = useStoryStore((s) => s.chapterEntry);
   const entryAnimated = useStoryStore((s) => s.entryAnimated);
+  const eventStatus = useEventStore((s) => s.status);
   const event = useEventStore((s) => s.event);
   const loadEvent = useEventStore((s) => s.load);
 
@@ -110,6 +111,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, [intro, run, directoryOpen]);
 
   const registryMismatch = Boolean(run && registry && run.manifest.registry_hash !== registry.registryHash);
+  const eventMismatch = Boolean(event && registry && event.manifest.registry_hash !== registry.registryHash);
+  const eventFailed = !intro && chapter === EVENT_CHAPTER && (eventStatus === "error" || eventMismatch);
+  const validEvent = eventMismatch ? null : event;
   const failed = runStatus === "error" || sceneStatus === "error" || registryMismatch;
   const ready = !registryMismatch && run && layout && registry;
   const sidePanelOpen = selected !== null || directoryOpen;
@@ -204,7 +208,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       {!cleanRender && ready && intro && <IntroOverlay run={run} registry={registry} />}
       {!cleanRender && ready && !intro && urlReady && (
         <>
-          <StoryPanel chapter={chapter} run={run} registry={registry} event={event} dimmed={sidePanelOpen} />
+          <StoryPanel chapter={chapter} run={run} registry={registry} event={validEvent} dimmed={sidePanelOpen} />
           {directoryOpen && catalogue ? (
             <EquipmentDirectory
               catalogue={catalogue}
@@ -236,9 +240,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             />
           ) : (
             chapter === EVENT_CHAPTER &&
-            event && (
+            validEvent && (
               <Suspense fallback={null}>
-                <EventChartPanel event={event} />
+                <EventChartPanel event={validEvent} />
               </Suspense>
             )
           )}
@@ -251,6 +255,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       {failed && (
         <p className="run-error" role="alert">
           {t.runLoadError}
+        </p>
+      )}
+      {!failed && eventFailed && (
+        <p className="run-error" role="alert">
+          {t.eventLoadError}
         </p>
       )}
     </>
