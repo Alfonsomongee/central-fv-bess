@@ -47,6 +47,27 @@ export const FLAG_SIGNALS = ["bess_thermal_alarm", "poi_limit_active"] as const;
 export type NumericSignal = (typeof NUMERIC_SIGNALS)[number];
 export type FlagSignal = (typeof FLAG_SIGNALS)[number];
 
+export interface RunSourceInfo {
+  readonly file: string;
+  readonly provider: string;
+  readonly license: string;
+}
+
+export interface RunCounterfactualInfo {
+  readonly label: string;
+  readonly definition: string;
+  readonly kpi_keys: readonly string[];
+}
+
+export interface RunValidationChecks {
+  readonly all_power_flows_converged: boolean;
+  readonly final_soc_pct: number;
+  readonly max_p_poi_mw: number;
+  readonly max_power_balance_error_pu: number;
+  readonly max_soc_pct: number;
+  readonly min_soc_pct: number;
+}
+
 /** Fields of `<date>.manifest.json` that the web reads. */
 export interface RunManifest {
   readonly run_id: string;
@@ -62,6 +83,11 @@ export interface RunManifest {
   /** Chapter key → local time "HH:MM" (PRODUCT §6). */
   readonly chapters: Readonly<Record<string, string>>;
   readonly kpis: Readonly<Record<string, number>>;
+  readonly sources?: Readonly<Record<string, RunSourceInfo>>;
+  readonly assumptions?: Readonly<Record<string, string | number>>;
+  readonly counterfactual_pv_only?: RunCounterfactualInfo;
+  readonly validation_checks?: RunValidationChecks;
+  readonly layout?: Readonly<Record<string, number>>;
 }
 
 export interface RunData {
@@ -112,12 +138,76 @@ function requireRecordOf<T>(
 const isString = (v: unknown): v is string => typeof v === "string";
 const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
+function parseOptionalSources(raw: unknown): Record<string, RunSourceInfo> | undefined {
+  if (!isRecord(raw)) return undefined;
+  const out: Record<string, RunSourceInfo> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (isRecord(v) && isString(v.file) && isString(v.provider) && isString(v.license)) {
+      out[k] = { file: v.file, provider: v.provider, license: v.license };
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function parseOptionalAssumptions(raw: unknown): Record<string, string | number> | undefined {
+  if (!isRecord(raw)) return undefined;
+  const out: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (isString(v) || isFiniteNumber(v)) out[k] = v;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function parseOptionalCounterfactual(raw: unknown): RunCounterfactualInfo | undefined {
+  if (!isRecord(raw)) return undefined;
+  if (!isString(raw.label) || !isString(raw.definition) || !Array.isArray(raw.kpi_keys) || !raw.kpi_keys.every(isString)) {
+    return undefined;
+  }
+  return { label: raw.label, definition: raw.definition, kpi_keys: raw.kpi_keys };
+}
+
+function parseOptionalValidationChecks(raw: unknown): RunValidationChecks | undefined {
+  if (!isRecord(raw)) return undefined;
+  if (
+    typeof raw.all_power_flows_converged !== "boolean" ||
+    !isFiniteNumber(raw.final_soc_pct) ||
+    !isFiniteNumber(raw.max_p_poi_mw) ||
+    !isFiniteNumber(raw.max_power_balance_error_pu) ||
+    !isFiniteNumber(raw.max_soc_pct) ||
+    !isFiniteNumber(raw.min_soc_pct)
+  ) {
+    return undefined;
+  }
+  return {
+    all_power_flows_converged: raw.all_power_flows_converged,
+    final_soc_pct: raw.final_soc_pct,
+    max_p_poi_mw: raw.max_p_poi_mw,
+    max_power_balance_error_pu: raw.max_power_balance_error_pu,
+    max_soc_pct: raw.max_soc_pct,
+    min_soc_pct: raw.min_soc_pct,
+  };
+}
+
+function parseOptionalNumericMap(raw: unknown): Record<string, number> | undefined {
+  if (!isRecord(raw)) return undefined;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (isFiniteNumber(v)) out[k] = v;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export function parseManifest(json: unknown): RunManifest {
   if (!isRecord(json)) throw new RunFormatError("manifest must be a JSON object");
   const illustrative = json.illustrative_parameters;
   if (!Array.isArray(illustrative) || !illustrative.every(isString)) {
     throw new RunFormatError("manifest.illustrative_parameters must be a list of strings");
   }
+  const sources = parseOptionalSources(json.sources);
+  const assumptions = parseOptionalAssumptions(json.assumptions);
+  const counterfactual = parseOptionalCounterfactual(json.counterfactual_pv_only);
+  const validationChecks = parseOptionalValidationChecks(json.validation_checks);
+  const layout = parseOptionalNumericMap(json.layout);
   return {
     run_id: requireString(json, "run_id"),
     date: requireString(json, "date"),
@@ -131,6 +221,11 @@ export function parseManifest(json: unknown): RunManifest {
     illustrative_parameters: illustrative,
     chapters: requireRecordOf(json, "chapters", isString),
     kpis: requireRecordOf(json, "kpis", isFiniteNumber),
+    ...(sources ? { sources } : {}),
+    ...(assumptions ? { assumptions } : {}),
+    ...(counterfactual ? { counterfactual_pv_only: counterfactual } : {}),
+    ...(validationChecks ? { validation_checks: validationChecks } : {}),
+    ...(layout ? { layout } : {}),
   };
 }
 

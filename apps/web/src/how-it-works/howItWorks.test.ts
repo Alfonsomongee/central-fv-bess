@@ -1,0 +1,56 @@
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import { parseRegistry } from "../data/registry";
+import { parseManifest } from "../data/run";
+import { ADRS, buildRegistryRows, countRegistry, filterRegistryRows, PLANT_SUMMARY_KEYS } from "./howItWorks";
+
+const registry = parseRegistry(
+  JSON.parse(await readFile(new URL("../../public/registry/registry.json", import.meta.url), "utf8")) as unknown,
+);
+const manifest = parseManifest(
+  JSON.parse(await readFile(new URL("../../public/runs/2026-05-26.manifest.json", import.meta.url), "utf8")) as unknown,
+);
+
+describe("how-it-works data layer", () => {
+  it("parses full run provenance (sources, assumptions, counterfactual, validation_checks, layout)", () => {
+    expect(manifest.sources?.market?.provider).toContain("OMIE");
+    expect(manifest.sources?.weather?.provider).toContain("Open-Meteo");
+    expect(manifest.counterfactual_pv_only?.kpi_keys.length).toBeGreaterThanOrEqual(4);
+    expect(manifest.validation_checks?.all_power_flows_converged).toBe(true);
+    expect(manifest.layout?.tracker_count).toBeGreaterThan(0);
+  });
+
+  it("summarizes every registry parameter and counts illustrative parameters in the run accurately", () => {
+    const rows = buildRegistryRows(registry, manifest, "es", { yes: "sí", no: "no" });
+    const counts = countRegistry(rows);
+    expect(counts.total).toBe(Object.keys(registry.parameters).length);
+    expect(counts.normative + counts.market + counts.design + counts.illustrative).toBe(counts.total);
+    expect(counts.illustrativeInRun).toBe(manifest.illustrative_parameters.length);
+    expect(counts.verified).toBeGreaterThanOrEqual(40);
+  });
+
+  it("has every plant summary key present in the published registry", () => {
+    for (const key of PLANT_SUMMARY_KEYS) {
+      expect(registry.parameters[key], key).toBeDefined();
+    }
+  });
+
+  it("filters registry rows by kind and free-text query", () => {
+    const rows = buildRegistryRows(registry, manifest, "en", { yes: "yes", no: "no" });
+    const normative = filterRegistryRows(rows, "normative", "");
+    expect(normative.every((r) => r.kind === "normative")).toBe(true);
+    expect(normative.length).toBeGreaterThan(20);
+
+    const rd1064 = filterRegistryRows(rows, "all", "1064/2026");
+    expect(rd1064.some((r) => r.key === "regulation.rd_1064_2026_code")).toBe(true);
+  });
+
+  it("lists all ADRs 0001..0010 with ES and EN titles", () => {
+    expect(ADRS).toHaveLength(10);
+    for (const a of ADRS) {
+      expect(a.href).toMatch(/^https:\/\/github\.com\//);
+      expect(a.title.es.length).toBeGreaterThan(10);
+      expect(a.title.en.length).toBeGreaterThan(10);
+    }
+  });
+});
