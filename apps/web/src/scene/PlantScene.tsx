@@ -176,7 +176,7 @@ function BessYard({ layout, onPick }: { layout: FieldLayout; onPick: Pick }) {
   );
 }
 
-/** Outline of the selected equipment's blocks, just above the trackers' reach. */
+/** Outline of the selected equipment's blocks along the ground perimeter. */
 function Highlight({ rects, lift }: { rects: readonly Rect[]; lift: number }) {
   return (
     <>

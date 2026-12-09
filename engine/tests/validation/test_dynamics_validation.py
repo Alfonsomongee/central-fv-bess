@@ -384,13 +384,15 @@ def test_regf2_vsm_second_order_step_response_and_prod_damping() -> None:
 
     assert ss_prod.exit_code == 0
     t_p = np.asarray(ss_prod.dae.ts.t, dtype=float)
-    dp_p = np.asarray(ss_prod.dae.ts.y[:, ss_prod.REGF2.Pe.a[0]], dtype=float)[t_p >= 1.005] - p0_pu
-    i_trough = int(np.argmin(dp_p))
-    a1 = abs(float(dp_p[i_trough]))
-    i_crest = i_trough + int(np.argmax(dp_p[i_trough:]))
-    a2 = abs(float(dp_p[i_crest]))
-    assert a1 > a2 > 0.0
-    dec_half = math.log(a1 / a2)
+    # Measure consecutive oscillatory extrema after inner-loop settling (t >= 1.1 s) so the fast
+    # initial transient does not bias the electromechanical logarithmic-decrement damping ratio.
+    dp_osc = np.asarray(ss_prod.dae.ts.y[:, ss_prod.REGF2.Pe.a[0]], dtype=float)[t_p >= 1.1] - p0_pu
+    i_crest = int(np.argmax(dp_osc))
+    a_crest = abs(float(dp_osc[i_crest]))
+    i_trough = i_crest + int(np.argmin(dp_osc[i_crest:]))
+    a_trough = abs(float(dp_osc[i_trough]))
+    assert a_crest > a_trough > 0.0
+    dec_half = math.log(a_crest / a_trough)
     zeta_meas_pct = (dec_half / math.sqrt(math.pi**2 + dec_half**2)) * 100.0
     assert zeta_meas_pct >= cfg.gfm_damping_bess_min_pct, (
         f"Prod REGF2 damping {zeta_meas_pct:.2f}% < ET-GFM min {cfg.gfm_damping_bess_min_pct}%"
@@ -458,17 +460,23 @@ def test_gfm_vs_gfl_contingency_step_halving_and_30s_stability() -> None:
     gfm_30s = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s, window_duration_s=30.0)
     gfl_30s = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s, window_duration_s=30.0)
     assert gfm_30s.converged and gfl_30s.converged
-    assert 0.95 <= gfm_30s.v_poi_min_pu <= 1.05
-    assert 0.95 <= gfl_30s.v_poi_min_pu <= 1.05
+    assert float(np.min(gfm_30s.v_poi_pu)) >= 0.95 and float(np.max(gfm_30s.v_poi_pu)) <= 1.05
+    assert float(np.min(gfl_30s.v_poi_pu)) >= 0.95 and float(np.max(gfl_30s.v_poi_pu)) <= 1.05
     # Analytical steady-state droop: ΔP_ss = -(S_bess / wdrp) * (Δf_ss / f0).
     df_ss = float(gfm_30s.f_hz[-1]) - cfg.f_nom_hz
-    p_ss_expected = cfg.bess_initial_power_mw - (cfg.bess_s_nom_mva / cfg.gfm_freq_droop_ratio) * (
-        df_ss / cfg.f_nom_hz
-    )
-    p_ss_err_pct = abs(float(gfm_30s.p_bess_mw[-1]) - p_ss_expected) / p_ss_expected * 100.0
+    dp_ss_expected = -(cfg.bess_s_nom_mva / cfg.gfm_freq_droop_ratio) * (df_ss / cfg.f_nom_hz)
+    p_ss_expected = cfg.bess_initial_power_mw + dp_ss_expected
+    p_ss_actual = float(gfm_30s.p_bess_mw[-1])
+    dp_ss_actual = p_ss_actual - cfg.bess_initial_power_mw
+    p_ss_err_pct = abs(p_ss_actual - p_ss_expected) / p_ss_expected * 100.0
+    dp_ss_err_pct = abs(dp_ss_actual - dp_ss_expected) / abs(dp_ss_expected) * 100.0
     assert p_ss_err_pct <= 2.0, (
-        f"GFM 30 s droop P={gfm_30s.p_bess_mw[-1]:.2f} MW vs analytical {p_ss_expected:.2f} MW "
+        f"GFM 30 s droop P={p_ss_actual:.2f} MW vs analytical {p_ss_expected:.2f} MW "
         f"({p_ss_err_pct:.2f}%)"
+    )
+    assert dp_ss_err_pct <= 3.0, (
+        f"GFM 30 s droop ΔP={dp_ss_actual:.2f} MW vs analytical {dp_ss_expected:.2f} MW "
+        f"({dp_ss_err_pct:.2f}%)"
     )
 
 

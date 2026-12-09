@@ -5,7 +5,7 @@
  * Single reading column, semantic tables (DESIGN §8), zero hardcoded physical figures:
  * every value is read from `registry.json` or the published run manifest.
  */
-import { formatNumber, formatQuantity } from "@vega/units";
+import { formatNumber, formatQuantity, THIN_NBSP } from "@vega/units";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useEventStore } from "../data/event";
@@ -307,7 +307,12 @@ export function HowItWorksView() {
               <dl className="hiw-checks">
                 <div className="hiw-meta__item">
                   <dt>{t.hiwCheckBalance}</dt>
-                  <dd className="hiw-mono">{run.manifest.validation_checks.max_power_balance_error_pu.toExponential(2)} pu</dd>
+                  <dd className="hiw-mono">
+                    {`${run.manifest.validation_checks.max_power_balance_error_pu
+                      .toExponential(2)
+                      .replace(".", locale === "es" ? "," : ".")
+                      .replace("-", "−")}${THIN_NBSP}pu`}
+                  </dd>
                 </div>
                 <div className="hiw-meta__item">
                   <dt>{t.hiwCheckMaxPoi}</dt>

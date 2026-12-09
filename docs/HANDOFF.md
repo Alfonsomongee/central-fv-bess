@@ -84,7 +84,7 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
   - mypy fijado en 1.18, sin binarios;
   - HiGHS solo a través de `scipy.optimize.milp`;
   - scipy `>=1.16,<1.17` (1.18 está bloqueado y rompe pvlib y pandapower);
-  - ANDES no arranca aquí (riesgo abierto, ver OPEN_QUESTIONS).
+  - `andes>=2.0` (`2.0.0`, ADR 0011): instalado y en verde en Windows local y en CI Linux/Windows.
   Antes de añadir una dependencia compilada, comprueba que se importa.
 - `gh` (GitHub CLI 2.106) instalado con `winget install --id GitHub.cli --scope user`, con sesión en
   el keyring. No queda en el `PATH` de shells abiertos antes de instalarlo: ruta completa
@@ -131,9 +131,9 @@ Formato de cada entrada:
   - PR #38 (`b2a5ca4`): W3-5 adaptación móvil, sonda WebGL2 + caída a vídeo (`day-fallback.mp4`), `og.png`, `render:video` y vídeo 4:5 subtítulado (`dist/media/post-vega-4x5.mp4`).
   - PR #39 (`chore/week3-review-close-w3-6`): W3-6 correcciones completas tras auditorías independientes (`independent-reviewer` + `design-critic`), verificación de 2.ª pasada, capturas Linux, `MODEL_CARD.md`, `OPEN_QUESTIONS.md`, devlog semana 3 y `CHANGELOG.md` (`[1.0.0]`).
 - Hecho:
-  - **Física RMS (`ANDES 2.0.0`, `event.py` + `dynamics.yaml`)**: añadidos AVR `SEXS` en `G_SYS`, controlador eléctrico `REECA1` en `REGCP1`, `PLL2` explícito a `50 Hz` en `REGF2`, conversión de base `S_bess / S_sys`, ajuste `dd = 0,11` / `Tpm = 0,01` / `KIplim = 2,0`, e impedancia serie interna de planta desde el registro (`r_plant = 0,0110 pu`, `x_plant = 0,1396 pu`; `x_Eff` total en POI `0,397 pu ≤ 0,50 pu` ET-GFM). Eliminados los 17 literales físicos del código; 6 pruebas en `test_dynamics_validation.py` cubriendo los 5 contrastes de `VALIDATION §2.4` + estabilidad a `30 s` (`V_POI ∈ [0,967, 1,000] pu`, estatismo estacionario dentro del `0,4 %`) y paso a la mitad `5 ms → 2,5 ms` sobre `Δf_nadir` en GFM y GFL (`0,00017 %`).
+  - **Física RMS (`ANDES 2.0.0`, `event.py` + `dynamics.yaml`)**: añadidos AVR `SEXS` en `G_SYS`, controlador eléctrico `REECA1` en `REGCP1`, `PLL2` explícito a `50 Hz` en `REGF2`, conversión de base `S_bess / S_sys`, ajuste `dd = 0,11` / `Tpm = 0,01` / `KIplim = 2,0`, e impedancia serie interna de planta desde el registro (`r_plant = 0,0110 pu`, `x_plant = 0,1396 pu`; `x_Eff` total en POI `0,397 pu ≤ 0,50 pu` ET-GFM). Eliminados los 17 literales físicos del código; 6 pruebas en `test_dynamics_validation.py` cubriendo los 5 contrastes de `VALIDATION §2.4` + estabilidad a `30 s` (`V_POI ∈ [0,967, 1,002] pu`, estatismo estacionario `0,44 %` sobre `P_total` / `2,37 %` sobre `ΔP`, amortiguamiento en producción `ζ = 13,8 % ≥ 10 %`) y paso a la mitad `5 ms → 2,5 ms` sobre `Δf_nadir` en GFM y GFL (`0,00017 %`).
   - **Pulido UI, ISA-101 y accesibilidad**: paleta estrictamente neutra ISA-101 en `/sala-de-control` (sin colores de tensión ni alarma en curvas normales o referencias estáticas), `TR-30-220` conectado a `BUS-GIS-30-A`, SLD con fuente renderizada `≥ 12,27 px`, eventos futuros atenuados, `IBM Plex Mono 500`, espacio fino `\u202F` en `@vega/units`, `textSecondary` `#BCC3CA` (`WCAG AAA ≥ 7:1`), Capítulo 6 compacto (`26,14 %` cobertura flotante, sin botón `Reproducir` duplicado, `frente a` en ES), `.sheet` con `32 px` libres sobre `.hud`, `<Highlight>` a cota de suelo (`0,15 m`), escena nocturna legible en Capítulo 5, `og.png` limpio sin cromo web, y **Lighthouse Accesibilidad 100/100** en las 4 vistas.
-  - **Rendimiento y presupuesto**: **59,9 fps** en reproducción ×600 y **59,9 fps** en vuelos `1→5` (`0` frames `> 33 ms`, Intel Graphics D3D11 `1280×720`); **`443,9 kB / 450 kB`** JS+CSS gzip y **`98,2 kB / 120 kB`** fuentes woff2.
+  - **Rendimiento y presupuesto**: **59,9 fps** en reproducción ×600 y **59,9 fps** en vuelos `1→5` (`0` frames `> 33 ms`, Intel Graphics D3D11 `1280×720`); **`444,0 kB / 450 kB`** JS+CSS gzip y **`98,2 kB / 120 kB`** fuentes woff2.
   - **Documentación**: `docs/MODEL_CARD.md`, `docs/OPEN_QUESTIONS.md`, `docs/adr/0011-dinamica-rms-andes-regf2.md`, `docs/devlog/2026-12-09-semana-3-sala-dinamica-y-lanzamiento.md`, `CHANGELOG.md` (`[1.0.0]`) y `docs/HANDOFF.md`.
 - No hecho o a medias (y por qué):
   - **Tag `v1.0`**: todavía NO creado ni subido; pendiente de confirmación explícita del autor.
@@ -142,7 +142,7 @@ Formato de cada entrada:
   - Enmendada `ADR-0011` con la red de 3 barras (`GENROU + TGOV1 + SEXS`, `REGF2 + PLL2 50 Hz`, `REGCP1 + REECA1 + PLL1`) y los parámetros de `data/registry/dynamics.yaml`. Sin dependencias nuevas respecto a PR #37.
 - Desviaciones de CLAUDE.md o del plan: ninguna.
 - Preguntas abiertas para el autor: confirmación para etiquetar y subir `v1.0`; ver `docs/OPEN_QUESTIONS.md` para futuras actualizaciones (capa 2 3D, año 8760 h y degradación, revisión de ADR 0007).
-- Salida de `pnpm check`: verde (`164` pytest + `103` vitest + `ruff` + `mypy --strict vega` + `tsc` + `eslint` + `check:literals` 0 hits en 77 ficheros + `check:budget` `443,9 / 450 kB` y `98,2 / 120 kB` + CI Linux `visual` 17/17, 18 capturas).
+- Salida de `pnpm check`: verde (`164` pytest + `103` vitest + `ruff` + `mypy --strict vega` + `tsc` + `eslint` + `check:literals` 0 hits en 77 ficheros + `check:budget` `444,0 / 450 kB` y `98,2 / 120 kB` + CI Linux `visual` 17/17, 18 capturas).
 
 ### 2026-12-08 — Antigravity (Gemini 4) — W2-9 (cierre de semana 2: Playwright, FPS, `design-critic`, `independent-reviewer`, devlog)
 - Rama / PR / commit:

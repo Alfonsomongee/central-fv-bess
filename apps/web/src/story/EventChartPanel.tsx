@@ -64,7 +64,7 @@ function EventMiniPlot({
     const opts: uPlot.Options = {
       width,
       height,
-      padding: [6, 10, 0, 2],
+      padding: [6, 20, 0, 2],
       legend: { show: false },
       cursor: {
         drag: { x: false, y: false },

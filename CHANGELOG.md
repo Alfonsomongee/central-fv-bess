@@ -47,7 +47,7 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
     interna, 0 literales físicos en `event.py`, paleta ISA-101 estricta, `IBM Plex Mono 500`,
     espacio fino `\u202F` en `@vega/units`, WCAG AAA `≥ 7:1` en `textSecondary`, cobertura flotante
     Capítulo 6 `26,14 %`, `og.png` limpio sin cromo web, Lighthouse **100/100** en las 4 vistas,
-    **59,9 fps** en GPU de escritorio y `443,9 / 450 kB` JS+CSS gzip).
+    **59,9 fps** en GPU de escritorio y `444,0 / 450 kB` JS+CSS gzip).
   - Actualizados `docs/MODEL_CARD.md`, `docs/OPEN_QUESTIONS.md`, `docs/HANDOFF.md` y devlog
     `docs/devlog/2026-12-09-semana-3-sala-dinamica-y-lanzamiento.md`.
 

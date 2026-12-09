@@ -168,7 +168,7 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
     assert _num(reg, "bess.cell_temp_nominal_c") < _num(reg, "bess.cell_temp_alarm_c")
     assert 80.0 < _num(reg, "bess.rte_ac_pct") < 100.0
     # After ADR 0005, T8, W2-5 and ADR 0011 (revised W3-6): 3 external-grid parameters, 4 BESS RC
-    # thermal coefficients, 7 scene-only layout values, 4 visual-detail asset values, and 38 RMS
+    # thermal coefficients, 7 scene-only layout values, 4 visual-detail asset values, and 39 RMS
     # dynamics system-equivalent/controller/contingency parameters remain explicitly illustrative.
     assert reg.keys_of_kind(Kind.illustrative) == [
         "asset.module_thickness_m",

@@ -54,14 +54,14 @@ Baterías ejecutadas el 2026-12-09 sobre `chore/week3-review-close-w3-6` (PR #39
 
 | Prueba | Referencia | Resultado | Tolerancia |
 |---|---|---|---|
-| `engine/tests/validation/test_dynamics_validation.py` (6 tests) | `VALIDATION §2.4`, ADR 0011 | 6 passed: `ieee14_solar.xlsx` cuantitativo (`60,00 Hz`, `35,0 MW`); `GENCLS + TGOV1` vs ODE analítica (`RoCoF` `0,71 %`, `Δf_nadir` `0,007 %`); `REGF2` 2.º orden `≤ 5 %` y producción `ζ = 19,1 % ≥ 10 %`; rangos REE ET-GFM (`x_Eff` POI `0,397 ≤ 0,50 pu`); paso a la mitad `5 → 2,5 ms` **`0,00017 %`** en GFM/GFL; estabilidad a `30 s` (`V_POI ∈ [0,967, 1,000] pu`, estatismo `0,4 %`) | `≤ 1 %` / `≤ 5 %` / `≤ 0,1 %` |
+| `engine/tests/validation/test_dynamics_validation.py` (6 tests) | `VALIDATION §2.4`, ADR 0011 | 6 passed: `ieee14_solar.xlsx` cuantitativo (`60,00 Hz`, `35,0 MW`); `GENCLS + TGOV1` vs ODE analítica (`RoCoF` `0,71 %`, `Δf_nadir` `0,007 %`); `REGF2` 2.º orden `≤ 5 %` y producción `ζ = 13,8 % ≥ 10 %`; rangos REE ET-GFM (`x_Eff` POI `0,397 ≤ 0,50 pu`); paso a la mitad `5 → 2,5 ms` **`0,00017 %`** en GFM/GFL; estabilidad a `30 s` (`V_POI ∈ [0,967, 1,002] pu`, estatismo `0,44 %` sobre `P_total` / `2,37 %` sobre `ΔP`) | `≤ 1 %` / `≤ 5 %` / `≤ 0,1 %` |
 | `engine/tests/` (suite completa) | `VALIDATION §1–§2.6` | 164 passed en Linux y Windows (`ruff`, `mypy --strict vega`, `vega registry/topology/assets check`, 0 literales no anotados) | según `VALIDATION.md` |
 | `apps/web` + `packages/` + `assets-src` (`vitest`) | tests unitarios y de datos | 103 passed (78 web, 10 `ui-tokens` WCAG AAA `≥ 7:1` y daltonismo OKLab, 9 `assets-src`, 6 `units` con `\u202F`) | exacto |
 | `scripts/check-no-domain-literals.mjs` | `CLAUDE.md` #1 | 0 literales en 77 ficheros (`.ts/.tsx/.js/.json`) | 0 literales |
-| `pnpm check:budget` | `apps/web/budget.json` | **`443,9 kB`** / `450 kB` JS+CSS gzip; **`98,2 kB`** / `120 kB` fuentes woff2 (con `IBM Plex Mono 500`) | `≤ 450 kB` / `≤ 120 kB` |
+| `pnpm check:budget` | `apps/web/budget.json` | **`444,0 kB`** / `450 kB` JS+CSS gzip; **`98,2 kB`** / `120 kB` fuentes woff2 (con `IBM Plex Mono 500`) | `≤ 450 kB` / `≤ 120 kB` |
 | `pnpm test:visual` (CI Linux, Playwright) | `PRODUCT §3, §5, §12` | 17 passed: 0 errores consola/`pageerror`/HTTP `≥ 400`, 5 grupos `[data-control]` (`≤ 5`), 5 valores (`≤ 5`), glosario, directorio 52 equipos, móvil `390×844` + vídeo fallback sin scroll horizontal, sala de control, `/como-esta-hecho` y 18 capturas de referencia Linux | exacto HUD / `≤ 2 %` escena |
 | `pnpm --filter @vega/web test:fps` (local Windows GPU) | `PRODUCT §12` | Intel Graphics D3D11 (`1280×720`): **59,9 fps** en reproducción ×600 (p95 `16,8 ms`, max `17,3 ms`, 0 frames `> 33 ms`) y **59,9 fps** en vuelos `1→5` (peor p95 `16,8 ms`, 0 frames caídos) | 60 fps escritorio |
-| Lighthouse Accesibilidad (Chrome headless) | `DESIGN §8`, `PRODUCT §12` | **100/100** en las 4 vistas (`/planta?cap=3`, `/planta?cap=6`, `/sala-de-control?t=14:00`, `/como-esta-hecho`) | `≥ 90` |
+| Lighthouse Accesibilidad (Chrome headless) | `DESIGN §8`, `PRODUCT §12` | **100/100** en las 4 vistas (`/planta?cap=3`, `/planta?cap=6`, `/sala-de-control?t=14:00`, `/como-esta-hecho`) | `≥ 95` |
 | `pnpm render:video` (Playwright + ffmpeg) | `PRODUCT §9–§10` | `og.png` (`302,1 kB`, `1200×627` sin cromo web), `day-fallback.mp4` (`1,06 MB`, `960×540`), `post-vega-4x5.mp4` (`2,16 MB`, `1080×1350`, 48 s con subtítulos ES) | reproducible |
 | `design-critic` y `independent-reviewer` (2.ª pasada limpia) | `DESIGN §1`, `VALIDATION §3` | **0 hallazgos bloqueantes** en ambas revisiones (Capítulo 6 cobertura flotante `26,14 % ≤ 35 %`, `.sheet` `32 px` sobre `.hud`, SLD fuente renderizada `≥ 12,27 px`) | 0 bloqueantes |
 
@@ -120,7 +120,7 @@ Renderizadas directamente desde la aplicación (CI Linux, `1280×720`, sin retoq
 ## 6. Borrador de post
 > Publico la v1.0 de Vega del Guadiana: gemelo digital abierto de una planta híbrida ficticia
 > (162 MWp FV + BESS 96 MW / 384 MWh grid-forming, acceso compartido de 120 MW en 220 kV en Mérida).
-> La planta es inventada; la meteorología (Open-Meteo/ERA5), los precios horarios de OMIE del
+> La planta es inventada; la meteorología (Open-Meteo/ERA5), los precios cuartohorarios de OMIE del
 > 26-05-2026 y la normativa del BOE (RD 1183/2020, Orden TED/749/2020, RD 1064/2026 y la propuesta
 > técnica REE ET-GFM) son reales.
 >
@@ -134,7 +134,7 @@ Renderizadas directamente desde la aplicación (CI Linux, `1280×720`, sin retoq
 > 3. `/como-esta-hecho`, glosario en contexto, directorio accesible de 52 equipos y móvil con caída
 >    automática a vídeo pre-renderizado.
 >
-> Números de cierre: 164 tests Python + 103 tests TS + 17 pruebas Playwright (18 capturas), 443,9 kB JS+CSS gzip
+> Números de cierre: 164 tests Python + 103 tests TS + 17 pruebas Playwright (18 capturas), 444,0 kB JS+CSS gzip
 > (límite 450 kB), 100/100 en accesibilidad Lighthouse en las 4 vistas y 59,9 fps en escritorio.
 > Todo el código (Apache-2.0), registro, modelos 3D y validación abierta:
 > https://github.com/Alfonsomongee/central-fv-bess
