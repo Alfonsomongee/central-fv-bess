@@ -109,11 +109,13 @@ function Field({
   layout,
   registry,
   trackerAngleDeg,
+  showPiles,
   onPick,
 }: {
   layout: FieldLayout;
   registry: Registry;
   trackerAngleDeg: number;
+  showPiles: boolean;
   onPick: Pick;
 }) {
   const trackerParts = useAssetParts("tracker-1p");
@@ -127,13 +129,14 @@ function Field({
     [centres, axisHeight, trackerAngleDeg],
   );
   const piles = useMemo(() => {
+    if (!showPiles) return [];
     const out: Matrix4[] = [];
     for (const { c, len } of centres) {
       const n = Math.max(2, Math.round(len / pileSpacing) + 1);
       for (let k = 0; k < n; k++) out.push(matrixAt(c[0], 0, c[1] - len / 2 + (k * len) / (n - 1)));
     }
     return out;
-  }, [centres, pileSpacing]);
+  }, [centres, pileSpacing, showPiles]);
 
   const blockIds = useMemo(() => layout.pvBlocks.map((b) => b.id), [layout]);
   const counts = useMemo(() => layout.pvBlocks.map((b) => b.rows * b.columns), [layout]);
@@ -146,7 +149,7 @@ function Field({
           onPick(blockOfInstance(blockIds, counts, i));
         }}
       />
-      <Instanced parts={pileParts} matrices={piles} />
+      {showPiles && piles.length > 0 && <Instanced parts={pileParts} matrices={piles} />}
     </>
   );
 }
@@ -458,7 +461,9 @@ export function PlantScene({
   selection,
   onPick,
   readyKey,
+  quality = "high",
   onFrameReady,
+  onContextLost,
 }: {
   layout: FieldLayout;
   registry: Registry;
@@ -471,8 +476,12 @@ export function PlantScene({
   onPick: Pick;
   /** Changes when switching between intro and plant so frame readiness is re-signalled. */
   readyKey: string;
+  /** Reduced LOD on mobile / slow GPUs omits sub-pixel tracker piles and locks DPR to 1. */
+  quality?: "high" | "low";
   /** Called after the glTF assets have loaded and the first frames have rendered. */
   onFrameReady?: () => void;
+  /** Called if the browser loses the WebGL context so the view can fall back to video. */
+  onContextLost?: () => void;
 }) {
   const [cx0, cz0] = toScene((layout.fence[0] + layout.fence[2]) / 2, (layout.fence[1] + layout.fence[3]) / 2);
   const target = useMemo(() => new Vector3(cx0, 0, cz0), [cx0, cz0]);
@@ -482,13 +491,30 @@ export function PlantScene({
   const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
   const skyHex = skyHexForElevation(valueAt(run, "solar_elevation_deg", step));
   return (
-    <Canvas frameloop="demand" camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }} dpr={[1, 2]}>
+    <Canvas
+      frameloop="demand"
+      camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }}
+      dpr={quality === "low" ? 1 : [1, 2]}
+      onCreated={({ gl }) => {
+        if (!onContextLost) return;
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          onContextLost();
+        });
+      }}
+    >
       <color attach="background" args={[skyHex]} />
       <fog attach="fog" args={[skyHex, width * 1.1, width * 3.8]} />
       <Sun run={run} step={step} target={target} />
       <Site layout={layout} onPick={onPick} />
       <Suspense fallback={null}>
-        <Field layout={layout} registry={registry} trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)} onPick={onPick} />
+        <Field
+          layout={layout}
+          registry={registry}
+          trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)}
+          showPiles={quality === "high"}
+          onPick={onPick}
+        />
         <BessYard layout={layout} onPick={onPick} />
         {onFrameReady && <FrameReadySignal readyKey={readyKey} onReady={onFrameReady} />}
       </Suspense>

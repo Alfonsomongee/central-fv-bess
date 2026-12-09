@@ -39,6 +39,15 @@ body {
   inset: 0;
 }
 
+.scene__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--color-scene-bg);
+}
+
 .run-error {
   position: fixed;
   top: calc(var(--topbar-h) + var(--space-3));
@@ -1648,5 +1657,64 @@ body {
     max-height: 55%;
     border-top: 1px solid var(--color-line);
     border-left: none;
+  }
+
+  .cr-page {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .cr-main {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .cr-trends {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+}
+
+/* Mobile ergonomics (PRODUCT §9): thumb-height controls, compact topbar, vertical chapter swipe */
+@media (max-width: 767px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--topbar-h);
+    padding: 6px var(--space-2);
+    gap: 4px var(--space-1);
+    font-size: var(--fs-xs);
+  }
+
+  .topbar__actions {
+    gap: 6px;
+  }
+
+  .story {
+    top: calc(var(--topbar-h) + var(--space-3));
+    right: var(--space-2);
+    left: var(--space-2);
+    max-width: none;
+    padding: var(--space-1) var(--space-2);
+    touch-action: pan-y;
+  }
+
+  .hud {
+    padding: var(--space-1) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .values {
+    gap: 4px var(--space-2);
+    font-size: var(--fs-xs);
+  }
+
+  .timeline__button {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .timeline__speed {
+    display: none;
   }
 }
