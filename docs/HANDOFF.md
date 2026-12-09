@@ -142,7 +142,7 @@ Formato de cada entrada:
   - Enmendada `ADR-0011` con la red de 3 barras (`GENROU + TGOV1 + SEXS`, `REGF2 + PLL2 50 Hz`, `REGCP1 + REECA1 + PLL1`) y los parámetros de `data/registry/dynamics.yaml`. Sin dependencias nuevas respecto a PR #37.
 - Desviaciones de CLAUDE.md o del plan: ninguna.
 - Preguntas abiertas para el autor: confirmación para etiquetar y subir `v1.0`; ver `docs/OPEN_QUESTIONS.md` para futuras actualizaciones (capa 2 3D, año 8760 h y degradación, revisión de ADR 0007).
-- Salida de `pnpm check`: verde (`164` pytest + `103` vitest + `ruff` + `mypy --strict vega` + `tsc` + `eslint` + `check:literals` 0 hits en 77 ficheros + `check:budget` `443,9 / 450 kB` y `98,2 / 120 kB` + CI Linux `visual` 18/18).
+- Salida de `pnpm check`: verde (`164` pytest + `103` vitest + `ruff` + `mypy --strict vega` + `tsc` + `eslint` + `check:literals` 0 hits en 77 ficheros + `check:budget` `443,9 / 450 kB` y `98,2 / 120 kB` + CI Linux `visual` 17/17, 18 capturas).
 
 ### 2026-12-08 — Antigravity (Gemini 4) — W2-9 (cierre de semana 2: Playwright, FPS, `design-critic`, `independent-reviewer`, devlog)
 - Rama / PR / commit:

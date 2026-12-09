@@ -59,7 +59,7 @@ Baterías ejecutadas el 2026-12-09 sobre `chore/week3-review-close-w3-6` (PR #39
 | `apps/web` + `packages/` + `assets-src` (`vitest`) | tests unitarios y de datos | 103 passed (78 web, 10 `ui-tokens` WCAG AAA `≥ 7:1` y daltonismo OKLab, 9 `assets-src`, 6 `units` con `\u202F`) | exacto |
 | `scripts/check-no-domain-literals.mjs` | `CLAUDE.md` #1 | 0 literales en 77 ficheros (`.ts/.tsx/.js/.json`) | 0 literales |
 | `pnpm check:budget` | `apps/web/budget.json` | **`443,9 kB`** / `450 kB` JS+CSS gzip; **`98,2 kB`** / `120 kB` fuentes woff2 (con `IBM Plex Mono 500`) | `≤ 450 kB` / `≤ 120 kB` |
-| `pnpm test:visual` (CI Linux, Playwright) | `PRODUCT §3, §5, §12` | 18 passed: 0 errores consola/`pageerror`/HTTP `≥ 400`, 5 grupos `[data-control]` (`≤ 5`), 5 valores (`≤ 5`), glosario, directorio 52 equipos, móvil `390×844` + vídeo fallback sin scroll horizontal, sala de control, `/como-esta-hecho` y 18 capturas de referencia Linux | exacto HUD / `≤ 2 %` escena |
+| `pnpm test:visual` (CI Linux, Playwright) | `PRODUCT §3, §5, §12` | 17 passed: 0 errores consola/`pageerror`/HTTP `≥ 400`, 5 grupos `[data-control]` (`≤ 5`), 5 valores (`≤ 5`), glosario, directorio 52 equipos, móvil `390×844` + vídeo fallback sin scroll horizontal, sala de control, `/como-esta-hecho` y 18 capturas de referencia Linux | exacto HUD / `≤ 2 %` escena |
 | `pnpm --filter @vega/web test:fps` (local Windows GPU) | `PRODUCT §12` | Intel Graphics D3D11 (`1280×720`): **59,9 fps** en reproducción ×600 (p95 `16,8 ms`, max `17,3 ms`, 0 frames `> 33 ms`) y **59,9 fps** en vuelos `1→5` (peor p95 `16,8 ms`, 0 frames caídos) | 60 fps escritorio |
 | Lighthouse Accesibilidad (Chrome headless) | `DESIGN §8`, `PRODUCT §12` | **100/100** en las 4 vistas (`/planta?cap=3`, `/planta?cap=6`, `/sala-de-control?t=14:00`, `/como-esta-hecho`) | `≥ 90` |
 | `pnpm render:video` (Playwright + ffmpeg) | `PRODUCT §9–§10` | `og.png` (`302,1 kB`, `1200×627` sin cromo web), `day-fallback.mp4` (`1,06 MB`, `960×540`), `post-vega-4x5.mp4` (`2,16 MB`, `1080×1350`, 48 s con subtítulos ES) | reproducible |
@@ -134,7 +134,7 @@ Renderizadas directamente desde la aplicación (CI Linux, `1280×720`, sin retoq
 > 3. `/como-esta-hecho`, glosario en contexto, directorio accesible de 52 equipos y móvil con caída
 >    automática a vídeo pre-renderizado.
 >
-> Números de cierre: 164 tests Python + 103 tests TS + 18 pruebas Playwright, 443,9 kB JS+CSS gzip
+> Números de cierre: 164 tests Python + 103 tests TS + 17 pruebas Playwright (18 capturas), 443,9 kB JS+CSS gzip
 > (límite 450 kB), 100/100 en accesibilidad Lighthouse en las 4 vistas y 59,9 fps en escritorio.
 > Todo el código (Apache-2.0), registro, modelos 3D y validación abierta:
 > https://github.com/Alfonsomongee/central-fv-bess
