@@ -6,7 +6,11 @@ const ControlRoomView = lazy(() =>
   import("./control-room/ControlRoomView").then((m) => ({ default: m.ControlRoomView })),
 );
 
-/** Routes of PRODUCT §4: intro `/`, plant `/planta`, control room `/sala-de-control`, and `/en/...`. */
+const HowItWorksView = lazy(() =>
+  import("./how-it-works/HowItWorksView").then((m) => ({ default: m.HowItWorksView })),
+);
+
+/** Routes of PRODUCT §4: intro `/`, plant `/planta`, control room `/sala-de-control`, `/como-esta-hecho` and `/en/...`. */
 export function App() {
   return (
     <Switch>
@@ -30,6 +34,16 @@ export function App() {
       <Route path="/en/sala-de-control">
         <Suspense fallback={null}>
           <ControlRoomView />
+        </Suspense>
+      </Route>
+      <Route path="/como-esta-hecho">
+        <Suspense fallback={null}>
+          <HowItWorksView />
+        </Suspense>
+      </Route>
+      <Route path="/en/como-esta-hecho">
+        <Suspense fallback={null}>
+          <HowItWorksView />
         </Suspense>
       </Route>
       <Route>

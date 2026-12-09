@@ -12,10 +12,16 @@ export const UNITS = [
   "kV",
   "pu",
   "Hz",
+  "Hz/s",
   "°C",
   "%",
   "€/MWh",
+  "€",
   "W/m²",
+  "km",
+  "h",
+  "s",
+  "ms",
 ] as const;
 
 export type Unit = (typeof UNITS)[number];

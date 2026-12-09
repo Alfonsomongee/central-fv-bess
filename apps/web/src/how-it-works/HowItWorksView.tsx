@@ -1,0 +1,494 @@
+/**
+ * Methodology, validation, sources, limits and searchable parameter registry
+ * (`/como-esta-hecho` and `/en/como-esta-hecho`, PRODUCT §4, §8 & §12).
+ *
+ * Single reading column, semantic tables (DESIGN §8), zero hardcoded physical figures:
+ * every value is read from `registry.json` or the published run manifest.
+ */
+import { formatNumber, formatQuantity } from "@vega/units";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "wouter";
+import { PUBLISHED_RUN_DATE } from "../data/run";
+import { useSceneData } from "../data/sceneData";
+import { useRunStore } from "../data/store";
+import { REPO_URL } from "../equipment/sheet";
+import { useDocumentLocale, useLocale, useMessages } from "../i18n";
+import { TopBar } from "../TopBar";
+import {
+  ADRS,
+  adrHref,
+  buildRegistryRows,
+  countRegistry,
+  filterRegistryRows,
+  PLANT_SUMMARY_KEYS,
+  type KindFilter,
+  type ParameterKind,
+} from "./howItWorks";
+
+export function HowItWorksView() {
+  const t = useMessages();
+  const locale = useLocale();
+  useDocumentLocale();
+
+  const runStatus = useRunStore((s) => s.status);
+  const run = useRunStore((s) => s.run);
+  const loadRun = useRunStore((s) => s.load);
+
+  const sceneStatus = useSceneData((s) => s.status);
+  const registry = useSceneData((s) => s.registry);
+  const loadScene = useSceneData((s) => s.load);
+
+  const [kindFilter, setKindFilter] = useState<KindFilter>("all");
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    void loadRun(PUBLISHED_RUN_DATE);
+    void loadScene();
+  }, [loadRun, loadScene]);
+
+  const hashMismatch = Boolean(run && registry && run.manifest.registry_hash !== registry.registryHash);
+  const failed = runStatus === "error" || sceneStatus === "error" || hashMismatch;
+  const ready = !hashMismatch && run && registry;
+
+  const words = useMemo(() => ({ yes: t.yes, no: t.no }), [t.yes, t.no]);
+  const allRows = useMemo(
+    () => (ready ? buildRegistryRows(registry, run.manifest, locale, words) : []),
+    [ready, registry, run, locale, words],
+  );
+  const counts = useMemo(() => countRegistry(allRows), [allRows]);
+  const rowByKey = useMemo(() => new Map(allRows.map((r) => [r.key, r])), [allRows]);
+
+  const summaryRows = useMemo(
+    () => PLANT_SUMMARY_KEYS.map((k) => rowByKey.get(k)).filter((r): r is NonNullable<typeof r> => r !== undefined),
+    [rowByKey],
+  );
+  const illustrativeRows = useMemo(() => allRows.filter((r) => r.kind === "illustrative"), [allRows]);
+  const regulationRows = useMemo(() => allRows.filter((r) => r.key.startsWith("regulation.")), [allRows]);
+  const filteredRows = useMemo(() => filterRegistryRows(allRows, kindFilter, query), [allRows, kindFilter, query]);
+
+  const kindLabel = (k: ParameterKind): string => {
+    if (k === "normative") return t.hiwKindNormative;
+    if (k === "market") return t.hiwKindMarket;
+    if (k === "design") return t.hiwKindDesign;
+    return t.hiwKindIllustrative;
+  };
+
+  const q = (v: number | undefined, unit: Parameters<typeof formatQuantity>[1], digits = 1): string =>
+    v === undefined ? "—" : formatQuantity(v, unit, { digits, locale });
+
+  const plantHref = locale === "en" ? "/en/planta" : "/planta";
+  const controlHref = locale === "en" ? "/en/sala-de-control" : "/sala-de-control";
+
+  return (
+    <div className="hiw-page" data-hiw-status={ready ? "ready" : failed ? "error" : "loading"}>
+      <TopBar />
+      {failed && (
+        <p className="run-error" role="alert">
+          {t.runLoadError}
+        </p>
+      )}
+      {ready && (
+        <main className="hiw-main">
+          <header className="hiw-hero">
+            <p className="hiw-eyebrow">{t.hiwEyebrow}</p>
+            <h1 className="hiw-title">{t.hiwTitle}</h1>
+            <p className="hiw-lead">{t.hiwLead}</p>
+            <div className="hiw-notice" role="note">
+              <p className="hiw-notice__text">{t.hiwScopeNotFor}</p>
+              <p className="hiw-notice__text">{t.hiwModelBoundary}</p>
+            </div>
+            <dl className="hiw-meta">
+              <div className="hiw-meta__item">
+                <dt>{t.hiwMetaRun}</dt>
+                <dd className="hiw-mono">{run.manifest.run_id}</dd>
+              </div>
+              <div className="hiw-meta__item">
+                <dt>{t.hiwMetaEngine}</dt>
+                <dd className="hiw-mono">{run.manifest.engine_version}</dd>
+              </div>
+              <div className="hiw-meta__item">
+                <dt>{t.hiwMetaRegistry}</dt>
+                <dd className="hiw-mono">{run.manifest.registry_hash.slice(0, 12)}</dd>
+              </div>
+              <div className="hiw-meta__item">
+                <dt>{t.hiwMetaTopology}</dt>
+                <dd className="hiw-mono">{run.manifest.topology_hash.slice(0, 12)}</dd>
+              </div>
+              <div className="hiw-meta__item">
+                <dt>{t.hiwMetaParams}</dt>
+                <dd className="hiw-mono">
+                  {counts.total} ({counts.verified} {t.hiwVerifiedShort}, {counts.illustrative} {t.hiwIllustrativeShort})
+                </dd>
+              </div>
+            </dl>
+          </header>
+
+          {/* 1. Plant design & ADRs */}
+          <section className="hiw-section" aria-labelledby="hiw-design">
+            <h2 id="hiw-design" className="hiw-h2">
+              {t.hiwDesignHeading}
+            </h2>
+            <p className="hiw-p">{t.hiwDesignIntro}</p>
+            <div className="hiw-table-wrap">
+              <table className="hiw-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t.hiwColKey}</th>
+                    <th scope="col">{t.hiwColValue}</th>
+                    <th scope="col">{t.hiwColKind}</th>
+                    <th scope="col">{t.hiwColSource}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {summaryRows.map((r) => (
+                    <tr key={r.key}>
+                      <td className="hiw-mono">{r.key}</td>
+                      <td className="hiw-mono">{r.valueText}</td>
+                      <td>{kindLabel(r.kind)}</td>
+                      <td>
+                        <a className="hiw-link" href={r.href} target="_blank" rel="noreferrer">
+                          {r.decidedIn ?? t.sheetSource}
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="hiw-h3">{t.hiwAdrHeading}</h3>
+            <ul className="hiw-list">
+              {ADRS.map((a) => (
+                <li key={a.id} className="hiw-list__item">
+                  <a className="hiw-link hiw-mono" href={a.href} target="_blank" rel="noreferrer">
+                    {a.id}
+                  </a>
+                  <span> — {a.title[locale]}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* 2. Published day, results & declared biases */}
+          <section className="hiw-section" aria-labelledby="hiw-day">
+            <h2 id="hiw-day" className="hiw-h2">
+              {t.hiwDayHeading} ({run.manifest.date})
+            </h2>
+            <p className="hiw-p">{t.hiwDayIntro}</p>
+            <div className="hiw-table-wrap">
+              <table className="hiw-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t.hiwColMetric}</th>
+                    <th scope="col">{t.hiwColValue}</th>
+                    <th scope="col">{t.hiwColNotes}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{t.hiwKpiExport}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.poi_net_export_mwh, "MWh", 1)}</td>
+                    <td>{t.hiwKpiExportNote}</td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwKpiBessShifted}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.bess_discharged_mwh, "MWh", 1)}</td>
+                    <td>
+                      {t.hiwKpiCycles}: {formatNumber(run.manifest.kpis.bess_equivalent_cycles ?? 0, { digits: 2, locale })}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwKpiSpread}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.bess_captured_spread_eur_per_mwh, "€/MWh", 2)}</td>
+                    <td>
+                      {q(run.manifest.kpis.bess_avg_charge_price_eur_per_mwh, "€/MWh", 2)} →{" "}
+                      {q(run.manifest.kpis.bess_avg_discharge_price_eur_per_mwh, "€/MWh", 2)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwKpiHybridRev}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.hybrid_revenue_eur, "€", 2)}</td>
+                    <td>{t.hiwKpiUpperBoundNote}</td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwKpiPvOnlyRev}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.pv_only_revenue_eur, "€", 2)}</td>
+                    <td>{t.hiwKpiCounterfactualNote}</td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwKpiAvoidedCurt}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.curtailment_avoided_by_bess_mwh, "MWh", 1)}</td>
+                    <td>{t.hiwKpiCounterfactualNote}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="hiw-h3">{t.hiwLimitsHeading}</h3>
+            <ul className="hiw-list">
+              <li className="hiw-list__item">{t.hiwLimitForesight}</li>
+              <li className="hiw-list__item">{t.hiwLimitExtremeDay}</li>
+              <li className="hiw-list__item">{t.hiwLimitDegradation}</li>
+              <li className="hiw-list__item">{t.hiwLimitPvgisGap}</li>
+              <li className="hiw-list__item">{t.hiwLimitNoEmt}</li>
+            </ul>
+          </section>
+
+          {/* 3. Models & validation */}
+          <section className="hiw-section" aria-labelledby="hiw-validation">
+            <h2 id="hiw-validation" className="hiw-h2">
+              {t.hiwValHeading}
+            </h2>
+            <p className="hiw-p">{t.hiwValIntro}</p>
+            <div className="hiw-table-wrap">
+              <table className="hiw-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t.hiwColBlock}</th>
+                    <th scope="col">{t.hiwColTool}</th>
+                    <th scope="col">{t.hiwColStatus}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{t.valuePv}</td>
+                    <td className="hiw-mono">pvlib (singleaxis, Perez, infinite_sheds, Martin-Ruiz, Faiman, PVWatts)</td>
+                    <td>{t.hiwValPvStatus}</td>
+                  </tr>
+                  <tr>
+                    <td>{t.valueBess}</td>
+                    <td className="hiw-mono">vega.bess (SoC, AC-AC RTE, aux, RC thermal)</td>
+                    <td>{t.hiwValBessStatus}</td>
+                  </tr>
+                  <tr>
+                    <td>PPC + AC Grid</td>
+                    <td className="hiw-mono">vega.ppc + pandapower (Newton-Raphson, Thevenin, Q/V droop, IEC 60909)</td>
+                    <td>{t.hiwValGridStatus}</td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwBlockMarket}</td>
+                    <td className="hiw-mono">HiGHS (scipy.optimize.milp)</td>
+                    <td>{t.hiwValMarketStatus}</td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwBlockDynamics}</td>
+                    <td className="hiw-mono">ANDES (WECC REGF2 / REGCP1 / GENROU — RMS)</td>
+                    <td>{t.hiwValDynamicsStatus}</td>
+                  </tr>
+                  <tr>
+                    <td>{t.hiwBlockAssets}</td>
+                    <td className="hiw-mono">@gltf-transform + gltf-validator + vega.layout</td>
+                    <td>{t.hiwValAssetsStatus}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {run.manifest.validation_checks && (
+              <dl className="hiw-checks">
+                <div className="hiw-meta__item">
+                  <dt>{t.hiwCheckBalance}</dt>
+                  <dd className="hiw-mono">{run.manifest.validation_checks.max_power_balance_error_pu.toExponential(2)} pu</dd>
+                </div>
+                <div className="hiw-meta__item">
+                  <dt>{t.hiwCheckMaxPoi}</dt>
+                  <dd className="hiw-mono">{q(run.manifest.validation_checks.max_p_poi_mw, "MW", 2)}</dd>
+                </div>
+                <div className="hiw-meta__item">
+                  <dt>{t.hiwCheckSocRange}</dt>
+                  <dd className="hiw-mono">
+                    {q(run.manifest.validation_checks.min_soc_pct, "%", 1)} –{" "}
+                    {q(run.manifest.validation_checks.max_soc_pct, "%", 1)}
+                  </dd>
+                </div>
+                <div className="hiw-meta__item">
+                  <dt>{t.hiwCheckConverged}</dt>
+                  <dd className="hiw-mono">
+                    {run.manifest.validation_checks.all_power_flows_converged ? t.yes : t.no} ({run.manifest.steps}/{run.manifest.steps})
+                  </dd>
+                </div>
+              </dl>
+            )}
+          </section>
+
+          {/* 4. Illustrative parameters (full transparency) */}
+          <section className="hiw-section" aria-labelledby="hiw-illustrative">
+            <h2 id="hiw-illustrative" className="hiw-h2">
+              {t.hiwIllustrativeHeading} ({counts.illustrative})
+            </h2>
+            <p className="hiw-p">{t.hiwIllustrativeIntro}</p>
+            <div className="hiw-table-wrap">
+              <table className="hiw-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t.hiwColKey}</th>
+                    <th scope="col">{t.hiwColValue}</th>
+                    <th scope="col">{t.hiwColScope}</th>
+                    <th scope="col">{t.hiwColSource}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {illustrativeRows.map((r) => (
+                    <tr key={r.key}>
+                      <td className="hiw-mono">{r.key}</td>
+                      <td className="hiw-mono figure--illustrative">{r.valueText}</td>
+                      <td>{r.inPublishedRun ? t.hiwScopeInRun : t.hiwScopeSceneOnly}</td>
+                      <td>{r.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* 5. Searchable full parameter registry (verify any figure in <= 2 clicks) */}
+          <section className="hiw-section" aria-labelledby="hiw-registry">
+            <h2 id="hiw-registry" className="hiw-h2">
+              {t.hiwRegistryHeading} ({counts.total})
+            </h2>
+            <p className="hiw-p">{t.hiwRegistryIntro}</p>
+            <div className="hiw-filter-bar">
+              <div className="hiw-filter-pills" role="group" aria-label={t.hiwFilterByKind}>
+                {(["all", "normative", "market", "design", "illustrative"] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={kindFilter === k ? "hiw-pill hiw-pill--active" : "hiw-pill"}
+                    aria-pressed={kindFilter === k}
+                    onClick={() => {
+                      setKindFilter(k);
+                    }}
+                  >
+                    {k === "all" ? `${t.hiwKindAll} (${String(counts.total)})` : `${kindLabel(k)} (${String(counts[k])})`}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                className="hiw-search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.currentTarget.value);
+                }}
+                placeholder={t.hiwSearchPlaceholder}
+                aria-label={t.hiwSearchPlaceholder}
+              />
+            </div>
+
+            <div className="hiw-table-wrap hiw-table-wrap--scroll">
+              <table className="hiw-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t.hiwColKey}</th>
+                    <th scope="col">{t.hiwColValue}</th>
+                    <th scope="col">{t.hiwColKind}</th>
+                    <th scope="col">{t.hiwColVerified}</th>
+                    <th scope="col">{t.hiwColSource}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRows.map((r) => {
+                    const adrUrl = adrHref(r.decidedIn);
+                    return (
+                      <tr key={r.key}>
+                        <td className="hiw-mono">{r.key}</td>
+                        <td className={r.kind === "illustrative" ? "hiw-mono figure--illustrative" : "hiw-mono"}>{r.valueText}</td>
+                        <td>{kindLabel(r.kind)}</td>
+                        <td className="hiw-mono">{r.verified ? t.yes : t.no}</td>
+                        <td>
+                          {r.source}{" "}
+                          <a className="hiw-link" href={r.href} target="_blank" rel="noreferrer">
+                            [{t.sheetSource}]
+                          </a>
+                          {adrUrl && r.decidedIn && (
+                            <>
+                              {" "}
+                              <a className="hiw-link hiw-mono" href={adrUrl} target="_blank" rel="noreferrer">
+                                [{r.decidedIn}]
+                              </a>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* 6. Verified Spanish regulation, third-party data licenses, repo */}
+          <section className="hiw-section" aria-labelledby="hiw-sources">
+            <h2 id="hiw-sources" className="hiw-h2">
+              {t.hiwSourcesHeading}
+            </h2>
+            <h3 className="hiw-h3">{t.hiwRegulationHeading}</h3>
+            <ul className="hiw-list">
+              {regulationRows.map((r) => (
+                <li key={r.key} className="hiw-list__item">
+                  <a className="hiw-link hiw-mono" href={r.href} target="_blank" rel="noreferrer">
+                    {r.valueText}
+                  </a>
+                  <span> — {r.source}</span>
+                </li>
+              ))}
+            </ul>
+
+            {run.manifest.sources && (
+              <>
+                <h3 className="hiw-h3">{t.hiwDataSourcesHeading}</h3>
+                <ul className="hiw-list">
+                  {Object.entries(run.manifest.sources).map(([key, src]) => (
+                    <li key={key} className="hiw-list__item">
+                      <strong>{src.provider}</strong> — {src.license} (
+                      <a className="hiw-link hiw-mono" href={`${REPO_URL}/blob/main/${src.file}`} target="_blank" rel="noreferrer">
+                        {src.file}
+                      </a>
+                      )
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            <h3 className="hiw-h3">{t.hiwRepoHeading}</h3>
+            <p className="hiw-p">{t.hiwLicensesText}</p>
+            <ul className="hiw-list">
+              <li className="hiw-list__item">
+                <a className="hiw-link" href={REPO_URL} target="_blank" rel="noreferrer">
+                  {REPO_URL}
+                </a>
+              </li>
+              <li className="hiw-list__item">
+                <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/MODEL_CARD.md`} target="_blank" rel="noreferrer">
+                  docs/MODEL_CARD.md
+                </a>
+                {" · "}
+                <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/VALIDATION.md`} target="_blank" rel="noreferrer">
+                  docs/VALIDATION.md
+                </a>
+                {" · "}
+                <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/DAY_SELECTION.md`} target="_blank" rel="noreferrer">
+                  docs/DAY_SELECTION.md
+                </a>
+                {" · "}
+                <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/LICENSING.md`} target="_blank" rel="noreferrer">
+                  docs/LICENSING.md
+                </a>
+              </li>
+            </ul>
+
+            <nav className="hiw-back-nav" aria-label={t.navViewSwitch}>
+              <Link className="hiw-back-link" href={plantHref}>
+                ← {t.navScene}
+              </Link>
+              <Link className="hiw-back-link" href={controlHref}>
+                {t.navControlRoom} →
+              </Link>
+            </nav>
+          </section>
+        </main>
+      )}
+    </div>
+  );
+}

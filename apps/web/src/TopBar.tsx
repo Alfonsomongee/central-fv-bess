@@ -13,12 +13,14 @@ export function TopBar() {
 
   const prefix = locale === "en" ? "/en" : "";
   const isControlRoom = path === "/sala-de-control" || path === "/en/sala-de-control";
+  const isHowItWorks = path === "/como-esta-hecho" || path === "/en/como-esta-hecho";
   const isPlant = path === "/" || path === "/en" || path === "/planta" || path === "/en/planta";
   const currentLocalTime = run?.localTime[step] ?? null;
   const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 
   const sceneHref = `${prefix}/planta${isPlant ? (search ? `?${search}` : "") : timeQuery}`;
   const controlRoomHref = `${prefix}/sala-de-control${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
+  const howItWorksHref = `${prefix}/como-esta-hecho`;
   const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}`;
 
   return (
@@ -42,6 +44,14 @@ export function TopBar() {
             {t.navControlRoom}
           </Link>
         </nav>
+        <Link
+          className={isHowItWorks ? "topbar__meta topbar__meta--active" : "topbar__meta"}
+          data-control="how-it-works"
+          href={howItWorksHref}
+          aria-current={isHowItWorks ? "page" : undefined}
+        >
+          {t.navHowItWorks}
+        </Link>
         <Link
           className="topbar__lang"
           data-control="language"
