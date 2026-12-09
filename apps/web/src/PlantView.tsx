@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEventStore } from "./data/event";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
@@ -8,7 +8,9 @@ import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { useDocumentLocale, useMessages } from "./i18n";
 import { cameraPose } from "./scene/cameras";
+import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
+import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
 import { chapterSpec, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
@@ -58,15 +60,18 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, [intro, chapter, loadEvent]);
 
   const urlReady = useStoryUrl(intro ? null : run);
+  const { quality, forceVideo } = useSceneQuality();
+  const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
   const [frameReady, setFrameReady] = useState(false);
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
   useEffect(() => {
     setFrameReady(false);
     setDirectoryOpen(false);
-  }, [intro]);
+  }, [intro, quality]);
 
   // A shared link may name equipment that does not exist (any more): open the plant without it.
   const selected = selectedId !== null ? (catalogue?.byId.get(selectedId) ?? null) : null;
@@ -108,10 +113,43 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const failed = runStatus === "error" || sceneStatus === "error" || registryMismatch;
   const ready = !registryMismatch && run && layout && registry;
   const sidePanelOpen = selected !== null || directoryOpen;
+
+  // Vertical swipe on mobile moves between chapters (PRODUCT §5 & §9) without interfering with
+  // sheets, directory scrolling or timeline drags.
+  useEffect(() => {
+    if (intro || !run || sidePanelOpen) return;
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest(".sheet, .directory, .event-panel, .timeline__range")) return;
+      const touch = e.touches[0];
+      if (touch) touchOrigin.current = { x: touch.clientX, y: touch.clientY };
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const start = touchOrigin.current;
+      touchOrigin.current = null;
+      if (!start) return;
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+      const { chapter: c, goToChapter } = useStoryStore.getState();
+      if (dy < 0) goToChapter(run, c + 1);
+      else goToChapter(run, Math.max(DEFAULT_CHAPTER, c - 1));
+    };
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [intro, run, sidePanelOpen]);
+
   return (
     <>
-      <TopBar />
-      {ready && !intro && urlReady && catalogue && (
+      {!cleanRender && <TopBar />}
+      {!cleanRender && ready && !intro && urlReady && catalogue && (
         <button
           type="button"
           className="skip-directory"
@@ -128,36 +166,43 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         aria-label={t.sceneLabel}
         data-run-status={runStatus}
         data-scene-status={sceneStatus}
+        data-scene-quality={quality}
         data-frame-ready={frameReady ? "true" : "false"}
       >
         {ready && (intro || urlReady) && (
-          <Suspense fallback={null}>
-            <PlantScene
-              layout={layout}
-              registry={registry}
-              run={run}
-              step={step}
-              camera={{
-                pose: cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
-                entry: intro ? 0 : chapterEntry,
-                fly: !intro && entryAnimated,
-                autoRotate: intro && !prefersReducedMotion(),
-              }}
-              selection={intro ? [] : selection}
-              onPick={(id) => {
-                if (!intro) {
-                  setDirectoryOpen(false);
-                  setEquipment(id);
-                }
-              }}
-              readyKey={intro ? "intro" : "plant"}
-              onFrameReady={handleFrameReady}
-            />
-          </Suspense>
+          quality === "video" ? (
+            <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
+          ) : (
+            <Suspense fallback={null}>
+              <PlantScene
+                layout={layout}
+                registry={registry}
+                run={run}
+                step={step}
+                quality={quality}
+                camera={{
+                  pose: cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
+                  entry: intro ? 0 : chapterEntry,
+                  fly: !intro && entryAnimated,
+                  autoRotate: intro && !prefersReducedMotion(),
+                }}
+                selection={intro ? [] : selection}
+                onPick={(id) => {
+                  if (!intro) {
+                    setDirectoryOpen(false);
+                    setEquipment(id);
+                  }
+                }}
+                readyKey={intro ? "intro" : "plant"}
+                onFrameReady={handleFrameReady}
+                onContextLost={forceVideo}
+              />
+            </Suspense>
+          )
         )}
       </div>
-      {ready && intro && <IntroOverlay run={run} registry={registry} />}
-      {ready && !intro && urlReady && (
+      {!cleanRender && ready && intro && <IntroOverlay run={run} registry={registry} />}
+      {!cleanRender && ready && !intro && urlReady && (
         <>
           <StoryPanel chapter={chapter} run={run} registry={registry} event={event} dimmed={sidePanelOpen} />
           {directoryOpen && catalogue ? (

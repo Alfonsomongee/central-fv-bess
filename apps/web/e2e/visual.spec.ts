@@ -219,6 +219,29 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
+  test("supports mobile viewport (390x844) and deterministic video fallback (?quality=video) with zero blank screens", async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/planta?cap=3&quality=video", { waitUntil: "domcontentloaded" });
+    const scene = page.locator('.scene[data-run-status="ready"][data-scene-quality="video"][data-frame-ready="true"]');
+    await expect(scene).toBeVisible();
+    await expect(page.locator(".scene__video")).toBeVisible();
+    await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
+    await expect(page.locator(".story__title")).toContainText("3 · Mediodía");
+
+    // No horizontal overflow at 390px mobile width.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+
+    // Chapters and equipment sheet still work identically on top of the video fallback.
+    await page.locator('[data-control="chapters"] button').nth(1).click();
+    await expect(page.locator(".story__title")).toContainText("4 ·");
+
+    assertZeroErrors(errors);
+  });
+
   test("renders methodology page /como-esta-hecho with searchable registry and /en mirror", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/como-esta-hecho", { waitUntil: "domcontentloaded" });

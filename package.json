@@ -18,7 +18,8 @@
     "check:engine": "uv run --directory engine python -m ruff check . && uv run --directory engine python -m ruff format --check . && uv run --directory engine python -m mypy vega && uv run --directory engine python -m pytest -q",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:literals && pnpm check:engine",
     "schema:gen": "pnpm --filter @vega/schema schema:gen && uv run --directory engine python ../scripts/generate-pydantic.py",
-    "assets:build": "pnpm --filter @vega/assets-src build"
+    "assets:build": "pnpm --filter @vega/assets-src build",
+    "render:video": "node scripts/render-video.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
