@@ -32,8 +32,18 @@ export function easeOut(t: number): number {
   return 1 - (1 - c) ** 3;
 }
 
+/** Fractional playhead position `elapsedMs` into a transition from `from` to `to`. */
+export function transitionPlayhead(
+  from: number,
+  to: number,
+  elapsedMs: number,
+  durationMs = CHAPTER_TRANSITION_MS,
+): number {
+  if (durationMs <= 0) return to;
+  return from + (to - from) * easeOut(elapsedMs / durationMs);
+}
+
 /** Step shown `elapsedMs` into a transition from `from` to `to`. */
 export function transitionStep(from: number, to: number, elapsedMs: number, durationMs = CHAPTER_TRANSITION_MS): number {
-  if (durationMs <= 0) return to;
-  return Math.round(from + (to - from) * easeOut(elapsedMs / durationMs));
+  return Math.round(transitionPlayhead(from, to, elapsedMs, durationMs));
 }

@@ -61,18 +61,22 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, [intro, chapter, loadEvent]);
 
   const urlReady = useStoryUrl(intro ? null : run);
-  const { quality, forceVideo } = useSceneQuality();
   const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
   const [frameReady, setFrameReady] = useState(false);
+  const { quality, forceVideo } = useSceneQuality(frameReady);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
+  const sceneMountedRef = useRef(false);
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
   useEffect(() => {
     setFrameReady(false);
+    sceneMountedRef.current = false;
+  }, [quality]);
+  useEffect(() => {
     setDirectoryOpen(false);
-  }, [intro, quality]);
+  }, [intro]);
 
   // A shared link may name equipment that does not exist (any more): open the plant without it.
   const selected = selectedId !== null ? (catalogue?.byId.get(selectedId) ?? null) : null;
@@ -117,6 +121,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const failed = runStatus === "error" || sceneStatus === "error" || registryMismatch;
   const ready = !registryMismatch && run && layout && registry;
   const sidePanelOpen = selected !== null || directoryOpen;
+  // Once the 3D scene has mounted on `/` (intro), keep it mounted across the single-render
+  // handoff to `/planta` before `urlReady` flips true so the WebGL context is never torn down.
+  if (ready && (intro || urlReady)) sceneMountedRef.current = true;
+  const showScene = Boolean(ready && (intro || urlReady || sceneMountedRef.current));
 
   // Vertical swipe on mobile moves between chapters (PRODUCT §5 & §9) without interfering with
   // sheets, directory scrolling or timeline drags.
@@ -173,7 +181,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         data-scene-quality={quality}
         data-frame-ready={frameReady ? "true" : "false"}
       >
-        {ready && (intro || urlReady) && (
+        {showScene && ready && (
           quality === "video" ? (
             <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
           ) : (
@@ -182,7 +190,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 layout={layout}
                 registry={registry}
                 run={run}
-                step={step}
                 quality={quality}
                 camera={{
                   pose: cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
@@ -197,7 +204,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                     setEquipment(id);
                   }
                 }}
-                readyKey={intro ? "intro" : "plant"}
+                readyKey={quality}
                 onFrameReady={handleFrameReady}
                 onContextLost={forceVideo}
               />

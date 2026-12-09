@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { parseEvent, PUBLISHED_EVENT_ID, readEventParquet, type EventData } from "../data/event";
 import { parseRegistry, type Registry } from "../data/registry";
 import { parseRun, PUBLISHED_RUN_DATE, readRunParquet, type RunData } from "../data/run";
-import { valueAt } from "../data/store";
+import { sampleAzimuthDeg, sampleSignal, valueAt } from "../data/store";
 import {
   CHAPTERS,
   chapterAtStep,
@@ -19,7 +19,7 @@ import {
   placeholders,
   sunriseStep,
 } from "./story";
-import { advancePlayhead, CHAPTER_TRANSITION_MS, easeOut, PLAYBACK_SPEED, stepsPerMs, transitionStep } from "./playback";
+import { advancePlayhead, CHAPTER_TRANSITION_MS, easeOut, PLAYBACK_SPEED, stepsPerMs, transitionPlayhead, transitionStep } from "./playback";
 import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryTime } from "./urlState";
 
 const pub = new URL("../../public/", import.meta.url);
@@ -180,5 +180,17 @@ describe("playback", () => {
       prev = s;
     }
     expect(easeOut(2)).toBe(1);
+    expect(transitionPlayhead(16, 20, CHAPTER_TRANSITION_MS / 2)).toBeGreaterThan(18);
+    expect(transitionPlayhead(16, 20, CHAPTER_TRANSITION_MS / 2)).toBeLessThan(20);
+  });
+
+  it("interpolates run signals and wraps solar azimuth along the shortest arc", () => {
+    const s = sunriseStep(run);
+    const mid = sampleSignal(run, "solar_elevation_deg", s + 0.5);
+    const expected = (valueAt(run, "solar_elevation_deg", s) + valueAt(run, "solar_elevation_deg", s + 1)) / 2;
+    expect(mid).toBeCloseTo(expected, 9);
+    const azMid = sampleAzimuthDeg(run, s + 0.5);
+    expect(azMid).toBeGreaterThanOrEqual(0);
+    expect(azMid).toBeLessThan(360);
   });
 });

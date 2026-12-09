@@ -111,6 +111,36 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
+  test("preserves interactive 3D WebGL canvas from intro / to /planta and during playback", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/", ".intro__enter");
+
+    // Entering the plant from `/` must never drop WebGL into VideoFallback.
+    await page.locator(".intro__enter").click();
+    await page.waitForURL("**/planta**");
+    const scene = page.locator('.scene[data-run-status="ready"][data-scene-status="ready"]');
+    await expect(scene).toHaveAttribute("data-scene-quality", "high");
+    await expect(page.locator(".scene canvas")).toBeVisible();
+    await expect(page.locator(".scene__video")).toHaveCount(0);
+
+    // Clicking Reproducir starts playback while keeping the 3D canvas alive and orbitable.
+    const playBtn = page.locator(".timeline__play");
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(400);
+    await expect(scene).toHaveAttribute("data-scene-quality", "high");
+    await expect(page.locator(".scene canvas")).toBeVisible();
+
+    await page.mouse.move(640, 400);
+    await page.mouse.down();
+    await page.mouse.move(780, 320, { steps: 6 });
+    await page.mouse.up();
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".scene canvas")).toBeVisible();
+
+    assertZeroErrors(errors);
+  });
+
   test("opens equipment sheet via ?eq=PV-B03, shows readable code labels, dims story, and closes on Escape", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?cap=3&eq=PV-B03", ".sheet");
 

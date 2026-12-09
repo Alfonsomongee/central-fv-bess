@@ -6,11 +6,25 @@ import { Line, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { color, sceneMaterial, sceneSky } from "@vega/ui-tokens";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { Color, Euler, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferGeometry, type InstancedMesh, type Material } from "three";
+import {
+  Color,
+  DirectionalLight,
+  Euler,
+  Fog,
+  HemisphereLight,
+  Matrix4,
+  Mesh,
+  Object3D,
+  Quaternion,
+  Vector3,
+  type BufferGeometry,
+  type InstancedMesh,
+  type Material,
+} from "three";
 import { trackerCentres, type FieldLayout, type Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
-import { valueAt } from "../data/store";
+import { getPlayhead, sampleAzimuthDeg, sampleSignal, subscribePlayhead } from "../data/store";
 import { blockAt, blockOfInstance } from "../equipment/sheet";
 import { CHAPTER_TRANSITION_MS, easeOut } from "../story/playback";
 import type { CameraPose } from "./cameras";
@@ -108,13 +122,13 @@ type Pick = (equipmentId: string | null) => void;
 function Field({
   layout,
   registry,
-  trackerAngleDeg,
+  run,
   showPiles,
   onPick,
 }: {
   layout: FieldLayout;
   registry: Registry;
-  trackerAngleDeg: number;
+  run: RunData;
   showPiles: boolean;
   onPick: Pick;
 }) {
@@ -122,12 +136,87 @@ function Field({
   const pileParts = useAssetParts("tracker-pile");
   const axisHeight = registryNumber(registry, "pv.tracker_axis_height_m");
   const pileSpacing = registryNumber(registry, "asset.pile_spacing_m");
+  const dom = useThree((st) => st.gl.domElement);
+  const invalidate = useThree((st) => st.invalidate);
 
-  const centres = useMemo(() => layout.pvBlocks.flatMap((b) => trackerCentres(b).map((c) => ({ c, len: b.trackerLengthM }))), [layout]);
-  const trackers = useMemo(
-    () => centres.map(({ c }) => matrixAt(c[0], axisHeight, c[1], trackerRotationZ(trackerAngleDeg))),
-    [centres, axisHeight, trackerAngleDeg],
+  const centres = useMemo(
+    () =>
+      layout.pvBlocks.flatMap((b) =>
+        trackerCentres(b).map((c) => {
+          const [sx, sz] = toScene(c[0], c[1]);
+          return { c, sx, sz, len: b.trackerLengthM };
+        }),
+      ),
+    [layout],
   );
+  const trackerRefs = useRef<(InstancedMesh | null)[]>([]);
+  const lastAngleRef = useRef<number>(Number.NaN);
+
+  const initTrackerMatrices = (angleDeg: number) => {
+    const rotZ = trackerRotationZ(angleDeg);
+    const cos = Math.cos(rotZ);
+    const sin = Math.sin(rotZ);
+    for (const mesh of trackerRefs.current) {
+      if (!mesh) continue;
+      const arr = mesh.instanceMatrix.array;
+      for (let i = 0; i < centres.length; i++) {
+        const pt = centres[i];
+        if (!pt) continue;
+        const o = i * 16;
+        arr[o + 0] = cos;
+        arr[o + 1] = sin;
+        arr[o + 2] = 0;
+        arr[o + 3] = 0;
+        arr[o + 4] = -sin;
+        arr[o + 5] = cos;
+        arr[o + 6] = 0;
+        arr[o + 7] = 0;
+        arr[o + 8] = 0;
+        arr[o + 9] = 0;
+        arr[o + 10] = 1;
+        arr[o + 11] = 0;
+        arr[o + 12] = pt.sx;
+        arr[o + 13] = axisHeight;
+        arr[o + 14] = pt.sz;
+        arr[o + 15] = 1;
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+    lastAngleRef.current = angleDeg;
+  };
+
+  const updateTrackerRotation = (angleDeg: number) => {
+    const rotZ = trackerRotationZ(angleDeg);
+    const cos = Math.cos(rotZ);
+    const sin = Math.sin(rotZ);
+    for (const mesh of trackerRefs.current) {
+      if (!mesh) continue;
+      const arr = mesh.instanceMatrix.array;
+      for (let i = 0; i < centres.length; i++) {
+        const o = i * 16;
+        arr[o + 0] = cos;
+        arr[o + 1] = sin;
+        arr[o + 4] = -sin;
+        arr[o + 5] = cos;
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    lastAngleRef.current = angleDeg;
+  };
+
+  useLayoutEffect(() => {
+    initTrackerMatrices(sampleSignal(run, "tracker_angle_deg", getPlayhead()));
+    invalidate();
+  }, [centres, axisHeight, run, trackerParts, invalidate]);
+
+  useFrame(() => {
+    const angleDeg = sampleSignal(run, "tracker_angle_deg", getPlayhead());
+    if (Math.abs(angleDeg - lastAngleRef.current) > 1e-4) {
+      updateTrackerRotation(angleDeg);
+    }
+  });
+
   const piles = useMemo(() => {
     if (!showPiles) return [];
     const out: Matrix4[] = [];
@@ -142,13 +231,27 @@ function Field({
   const counts = useMemo(() => layout.pvBlocks.map((b) => b.rows * b.columns), [layout]);
   return (
     <>
-      <Instanced
-        parts={trackerParts}
-        matrices={trackers}
-        onPick={(i) => {
-          onPick(blockOfInstance(blockIds, counts, i));
-        }}
-      />
+      {trackerParts.map((p, i) => (
+        <instancedMesh
+          key={i}
+          ref={(el) => {
+            trackerRefs.current[i] = el;
+          }}
+          args={[p.geometry, p.material, centres.length]}
+          frustumCulled={false}
+          onClick={(e: ThreeEvent<MouseEvent>) => {
+            if (e.delta > CLICK_MAX_DRAG_PX || e.instanceId === undefined) return;
+            e.stopPropagation();
+            onPick(blockOfInstance(blockIds, counts, e.instanceId));
+          }}
+          onPointerOver={() => {
+            dom.style.cursor = "pointer";
+          }}
+          onPointerOut={() => {
+            dom.style.cursor = "";
+          }}
+        />
+      ))}
       {showPiles && piles.length > 0 && <Instanced parts={pileParts} matrices={piles} />}
     </>
   );
@@ -291,61 +394,113 @@ const SKY_DAY = new Color(sceneSky.day);
 const LIGHT_DAY = new Color(color.textPrimary);
 const LIGHT_WARM = new Color(sceneSky.warmHorizon);
 const LIGHT_NIGHT = new Color(sceneSky.nightHemisphere);
+const SCRATCH_SKY = new Color();
+const SCRATCH_SUN = new Color();
+const SCRATCH_HEMI = new Color();
+const SCRATCH_DIR = new Vector3();
 
-/** Desaturated sky/horizon tone driven strictly by solar elevation from the run (DESIGN §6). */
-function skyHexForElevation(elDeg: number): string {
-  if (elDeg <= -12) return sceneSky.night;
-  if (elDeg <= 0) return `#${SKY_NIGHT.clone().lerp(SKY_TWILIGHT, (elDeg + 12) / 12).getHexString()}`;
-  if (elDeg < 20) return `#${SKY_TWILIGHT.clone().lerp(SKY_DAY, elDeg / 20).getHexString()}`;
-  return sceneSky.day;
+/** Writes desaturated sky/horizon tone driven strictly by solar elevation into `out` (DESIGN §6). */
+function writeSkyColor(elDeg: number, out: Color): Color {
+  if (elDeg <= -12) return out.copy(SKY_NIGHT);
+  if (elDeg <= 0) return out.copy(SKY_NIGHT).lerp(SKY_TWILIGHT, (elDeg + 12) / 12);
+  if (elDeg < 20) return out.copy(SKY_TWILIGHT).lerp(SKY_DAY, elDeg / 20);
+  return out.copy(SKY_DAY);
 }
 
-function Sun({ run, step, target }: { run: RunData; step: number; target: Vector3 }) {
-  const az = valueAt(run, "solar_azimuth_deg", step);
-  const el = valueAt(run, "solar_elevation_deg", step);
-  const sun = useMemo(() => new Object3D(), []);
-  sun.position.copy(target);
+/** Smooth 60 fps sun, hemisphere fill, sky clear colour and fog driven by fractional playhead. */
+function SunAndSky({ run, target, width }: { run: RunData; target: Vector3; width: number }) {
+  const scene = useThree((st) => st.scene);
+  const invalidate = useThree((st) => st.invalidate);
+  const hemiRef = useRef<HemisphereLight>(null);
+  const dirRef = useRef<DirectionalLight>(null);
+  const sunTarget = useMemo(() => new Object3D(), []);
+  const bgColor = useMemo(() => new Color(sceneSky.day), []);
+  const fogObj = useMemo(() => new Fog(sceneSky.day, width * 1.1, width * 3.8), [width]);
+  const lastPosRef = useRef(Number.NaN);
 
-  if (el > 0) {
-    const dir = new Vector3(...sunDirection(az, el));
-    const day = Math.max(0, dir.dot(UP));
-    const warmth = Math.max(0, 1 - el / 18);
-    const sunColor = `#${LIGHT_DAY.clone().lerp(LIGHT_WARM, warmth * 0.7).getHexString()}`;
-    const pos = target.clone().add(dir.multiplyScalar(5000));
-    return (
-      <>
-        <hemisphereLight args={[color.textPrimary, sceneMaterial.ground, 0.45 + 0.5 * day]} />
-        <directionalLight color={sunColor} position={pos} target={sun} intensity={1.1 + 1.9 * day} />
-        <primitive object={sun} />
-      </>
-    );
-  }
+  sunTarget.position.copy(target);
 
-  if (el > -12) {
-    // Civil and nautical twilight (e.g. 22:00 May dusk in Extremadura): warm grazing residual light along sunset azimuth.
-    const twilight = (el + 12) / 12;
-    const dir = new Vector3(...sunDirection(az, 6));
-    const pos = target.clone().add(dir.multiplyScalar(5000));
-    const skyTint = `#${LIGHT_NIGHT.clone().lerp(LIGHT_WARM, twilight * 0.65).getHexString()}`;
-    return (
-      <>
-        <hemisphereLight args={[skyTint, sceneMaterial.ground, 0.48 + 0.25 * twilight]} />
-        <directionalLight color={sceneSky.warmHorizon} position={pos} target={sun} intensity={0.75 * twilight} />
-        <primitive object={sun} />
-      </>
-    );
-  }
+  const applyAt = (pos: number) => {
+    const az = sampleAzimuthDeg(run, pos);
+    const el = sampleSignal(run, "solar_elevation_deg", pos);
+    writeSkyColor(el, SCRATCH_SKY);
+    bgColor.copy(SCRATCH_SKY);
+    fogObj.color.copy(SCRATCH_SKY);
+    scene.background = bgColor;
+    scene.fog = fogObj;
 
-  // Deep night: legible cool moonlight fill so the plant silhouette stays clear while preserving night mood.
-  const moonDir = new Vector3(...sunDirection(215, 32));
-  const moonPos = target.clone().add(moonDir.multiplyScalar(5000));
+    const hemi = hemiRef.current;
+    const dir = dirRef.current;
+    if (!hemi || !dir) return;
+
+    if (el > 0) {
+      const [dx, dy, dz] = sunDirection(az, el);
+      SCRATCH_DIR.set(dx, dy, dz);
+      const day = Math.max(0, SCRATCH_DIR.dot(UP));
+      const warmth = Math.max(0, 1 - el / 18);
+      SCRATCH_SUN.copy(LIGHT_DAY).lerp(LIGHT_WARM, warmth * 0.7);
+      hemi.color.copy(LIGHT_DAY);
+      hemi.intensity = 0.45 + 0.5 * day;
+      dir.color.copy(SCRATCH_SUN);
+      dir.intensity = 1.1 + 1.9 * day;
+      dir.position.copy(target).addScaledVector(SCRATCH_DIR, 5000);
+    } else if (el > -12) {
+      const twilight = (el + 12) / 12;
+      const [dx, dy, dz] = sunDirection(az, 6);
+      SCRATCH_DIR.set(dx, dy, dz);
+      SCRATCH_HEMI.copy(LIGHT_NIGHT).lerp(LIGHT_WARM, twilight * 0.65);
+      hemi.color.copy(SCRATCH_HEMI);
+      hemi.intensity = 0.48 + 0.25 * twilight;
+      dir.color.copy(LIGHT_WARM);
+      dir.intensity = 0.75 * twilight;
+      dir.position.copy(target).addScaledVector(SCRATCH_DIR, 5000);
+    } else {
+      const [dx, dy, dz] = sunDirection(215, 32);
+      SCRATCH_DIR.set(dx, dy, dz);
+      hemi.color.copy(LIGHT_NIGHT);
+      hemi.intensity = 0.85;
+      dir.color.copy(LIGHT_NIGHT);
+      dir.intensity = 0.65;
+      dir.position.copy(target).addScaledVector(SCRATCH_DIR, 5000);
+    }
+    lastPosRef.current = pos;
+  };
+
+  useLayoutEffect(() => {
+    applyAt(getPlayhead());
+    invalidate();
+    return () => {
+      scene.fog = null;
+    };
+  }, [run, target, width, scene, fogObj, invalidate]);
+
+  useFrame(() => {
+    const pos = getPlayhead();
+    if (Math.abs(pos - lastPosRef.current) > 1e-5) {
+      applyAt(pos);
+    }
+  });
+
   return (
     <>
-      <hemisphereLight args={[sceneSky.nightHemisphere, sceneMaterial.ground, 0.85]} />
-      <directionalLight color={sceneSky.nightHemisphere} position={moonPos} target={sun} intensity={0.65} />
-      <primitive object={sun} />
+      <hemisphereLight ref={hemiRef} args={[color.textPrimary, sceneMaterial.ground, 0.8]} />
+      <directionalLight ref={dirRef} color={color.textPrimary} target={sunTarget} intensity={2.0} />
+      <primitive object={sunTarget} />
     </>
   );
+}
+
+/** Triggers on-demand WebGL frames whenever the fractional playhead moves (0 % idle GPU). */
+function PlayheadDriver() {
+  const invalidate = useThree((st) => st.invalidate);
+  useEffect(
+    () =>
+      subscribePlayhead(() => {
+        invalidate();
+      }),
+    [invalidate],
+  );
+  return null;
 }
 
 interface OrbitLike {
@@ -358,9 +513,10 @@ function isOrbit(c: unknown): c is OrbitLike {
 }
 
 /**
- * Moves camera and orbit target to a chapter's framing (PRODUCT §5: ≤ 1.5 s, eased, no bounce).
+ * Moves camera and orbit target along a smooth elevated Bezier arc to a chapter's framing
+ * (PRODUCT §5: ≤ 1.5 s, eased, no bounce; DESIGN §5: smooth curves).
  * A new `entry` starts a flight; `fly: false` cuts (first view, prefers-reduced-motion). Any
- * user drag cancels the flight.
+ * user drag cancels the flight immediately so OrbitControls stays free.
  */
 function CameraRig({
   pose,
@@ -378,7 +534,14 @@ function CameraRig({
   const camera = useThree((st) => st.camera);
   const controls = useThree((st) => st.controls);
   const invalidate = useThree((st) => st.invalidate);
-  const flight = useRef<{ p0: Vector3; t0: Vector3; p1: Vector3; t1: Vector3; start: number } | null>(null);
+  const flight = useRef<{
+    p0: Vector3;
+    pMid: Vector3;
+    p1: Vector3;
+    t0: Vector3;
+    t1: Vector3;
+    start: number;
+  } | null>(null);
   cancel.current = () => {
     flight.current = null;
   };
@@ -394,7 +557,12 @@ function CameraRig({
       invalidate();
       return;
     }
-    flight.current = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, start: performance.now() };
+    const p0 = camera.position.clone();
+    const dist = p0.distanceTo(p1);
+    const arcLift = Math.min(180, dist * 0.16);
+    const pMid = p0.clone().lerp(p1, 0.5);
+    pMid.y = Math.max(p0.y, p1.y, pMid.y) + arcLift;
+    flight.current = { p0, pMid, p1, t0: controls.target.clone(), t1, start: performance.now() };
     invalidate();
     // pose is derived from the entry; only a new entry starts a flight.
   }, [entry, controls, invalidate]);
@@ -406,7 +574,13 @@ function CameraRig({
     const f = flight.current;
     if (!f || !isOrbit(controls)) return;
     const k = easeOut((performance.now() - f.start) / CHAPTER_TRANSITION_MS);
-    camera.position.lerpVectors(f.p0, f.p1, k);
+    const u = 1 - k;
+    // Quadratic Bezier: B(k) = (1-k)^2 p0 + 2(1-k)k pMid + k^2 p1.
+    camera.position.set(
+      u * u * f.p0.x + 2 * u * k * f.pMid.x + k * k * f.p1.x,
+      u * u * f.p0.y + 2 * u * k * f.pMid.y + k * k * f.p1.y,
+      u * u * f.p0.z + 2 * u * k * f.pMid.z + k * k * f.p1.z,
+    );
     controls.target.lerpVectors(f.t0, f.t1, k);
     controls.update();
     if (k >= 1) flight.current = null;
@@ -456,7 +630,6 @@ export function PlantScene({
   layout,
   registry,
   run,
-  step,
   camera,
   selection,
   onPick,
@@ -468,19 +641,18 @@ export function PlantScene({
   layout: FieldLayout;
   registry: Registry;
   run: RunData;
-  step: number;
   camera: SceneCamera;
   /** Plan rectangles of the selected equipment, outlined in the scene. */
   selection: readonly Rect[];
   /** Click on a block (its equipment id) or on empty ground (null). */
   onPick: Pick;
-  /** Changes when switching between intro and plant so frame readiness is re-signalled. */
+  /** Changes when switching quality tier so frame readiness is re-signalled. */
   readyKey: string;
   /** Reduced LOD on mobile / slow GPUs omits sub-pixel tracker piles and locks DPR to 1. */
   quality?: "high" | "low";
   /** Called after the glTF assets have loaded and the first frames have rendered. */
   onFrameReady?: () => void;
-  /** Called if the browser loses the WebGL context so the view can fall back to video. */
+  /** Called only on genuine unexpected WebGL context loss (never on intentional React unmount). */
   onContextLost?: () => void;
 }) {
   const [cx0, cz0] = toScene((layout.fence[0] + layout.fence[2]) / 2, (layout.fence[1] + layout.fence[3]) / 2);
@@ -489,29 +661,47 @@ export function PlantScene({
   const cancelFlight = useRef<() => void>(() => undefined);
   // Initial framing only: later poses are flown by CameraRig, not re-applied as props.
   const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
-  const skyHex = skyHexForElevation(valueAt(run, "solar_elevation_deg", step));
+  const onContextLostRef = useRef(onContextLost);
+  onContextLostRef.current = onContextLost;
+  const unmountedRef = useRef(false);
+  const detachContextLostRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      // Mark unmounting BEFORE R3F calls gl.forceContextLoss() during Canvas cleanup.
+      unmountedRef.current = true;
+      detachContextLostRef.current?.();
+      detachContextLostRef.current = null;
+    };
+  }, []);
+
   return (
     <Canvas
       frameloop="demand"
       camera={{ position: [...camera.pose.position], fov: 40, near: 1, far: width * 10 }}
       dpr={quality === "low" ? 1 : [1, 2]}
       onCreated={({ gl }) => {
-        if (!onContextLost) return;
-        gl.domElement.addEventListener("webglcontextlost", (e) => {
+        const el = gl.domElement;
+        const handleLost = (e: Event) => {
+          if (unmountedRef.current) return;
           e.preventDefault();
-          onContextLost();
-        });
+          onContextLostRef.current?.();
+        };
+        el.addEventListener("webglcontextlost", handleLost);
+        detachContextLostRef.current = () => {
+          el.removeEventListener("webglcontextlost", handleLost);
+        };
       }}
     >
-      <color attach="background" args={[skyHex]} />
-      <fog attach="fog" args={[skyHex, width * 1.1, width * 3.8]} />
-      <Sun run={run} step={step} target={target} />
+      <PlayheadDriver />
+      <SunAndSky run={run} target={target} width={width} />
       <Site layout={layout} onPick={onPick} />
       <Suspense fallback={null}>
         <Field
           layout={layout}
           registry={registry}
-          trackerAngleDeg={valueAt(run, "tracker_angle_deg", step)}
+          run={run}
           showPiles={quality === "high"}
           onPick={onPick}
         />

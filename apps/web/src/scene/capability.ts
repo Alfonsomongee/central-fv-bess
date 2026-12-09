@@ -65,10 +65,14 @@ export function downgradeForFps(current: SceneQuality, avgFps: number): SceneQua
 }
 
 /**
- * Resolves the rendering quality tier on mount and runs a 2-second rAF probe when WebGL is
- * active (skipped under `prefers-reduced-motion` or explicit `?quality=` override).
+ * Resolves the rendering quality tier on mount and runs a 2-second rAF probe once the scene's
+ * first WebGL frames are ready (skipped under `prefers-reduced-motion`, desktop or explicit
+ * `?quality=` override) so initial glTF/shader compilation stutter never triggers a false fallback.
  */
-export function useSceneQuality(): { readonly quality: SceneQuality; readonly forceVideo: () => void } {
+export function useSceneQuality(probeReady = true): {
+  readonly quality: SceneQuality;
+  readonly forceVideo: () => void;
+} {
   const [override] = useState<SceneQuality | null>(() =>
     typeof window === "undefined" ? null : parseQualityOverride(window.location.search),
   );
@@ -81,7 +85,7 @@ export function useSceneQuality(): { readonly quality: SceneQuality; readonly fo
   );
 
   useEffect(() => {
-    if (override !== null || quality === "video" || prefersReducedMotion()) return;
+    if (!probeReady || override !== null || quality === "video" || prefersReducedMotion()) return;
     if (!isMobileDevice()) return;
     let raf = 0;
     let frames = 0;
@@ -101,7 +105,7 @@ export function useSceneQuality(): { readonly quality: SceneQuality; readonly fo
     return () => {
       cancelAnimationFrame(raf);
     };
-  }, [override, quality]);
+  }, [probeReady, override, quality]);
 
   return {
     quality,
