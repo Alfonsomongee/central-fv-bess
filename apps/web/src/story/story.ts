@@ -13,7 +13,7 @@ import chaptersEn from "./chapters.en.json";
 import chaptersEs from "./chapters.es.json";
 
 /** Camera framings of the scene (scene/cameras.ts). */
-export type CameraPreset = "overview" | "field" | "bess";
+export type CameraPreset = "overview" | "field" | "bess" | "event";
 
 /** Where a figure of a chapter comes from. Signals are read at the chapter's own step. */
 export type ValueSource =
@@ -122,7 +122,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 6,
     manifestKey: null,
     isEvent: true,
-    camera: "bess",
+    camera: "event",
     headline: "bessSurge",
     values: {
       trip: evKpi("contingency_trip_mw", "MW", 0),

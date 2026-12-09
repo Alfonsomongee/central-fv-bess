@@ -133,19 +133,54 @@ export async function fetchEvent(eventId: string = PUBLISHED_EVENT_ID): Promise<
   return parseEvent(mfRaw, rows);
 }
 
+export type EventControlMode = "gfm" | "gfl";
+
+/** Slow-motion factor for Chapter 6 RMS playback (12 s event played over 24 s real time). */
+export const EVENT_PLAYBACK_SPEED = 0.5;
+
+export function cursorIndexForEventTime(tArr: Float64Array, tSec: number): number {
+  let lo = 0;
+  let hi = Math.max(0, tArr.length - 1);
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((tArr[mid] ?? 0) < tSec) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 interface EventStoreState {
   status: "idle" | "loading" | "ready" | "error";
   event: EventData | null;
   error: string | null;
+  /** Active inverter control mode highlighted in both EventChartPanel and the 3D scene. */
+  mode: EventControlMode;
+  /** Active sample index into the 12 s RMS trace (initialized at the GFM frequency nadir). */
+  cursorIdx: number;
+  /** True while slow-motion Chapter 6 RMS playback is advancing. */
+  playing: boolean;
   load: (eventId?: string) => Promise<void>;
+  setMode: (mode: EventControlMode) => void;
+  setCursorIdx: (idx: number) => void;
+  playEvent: () => void;
+  pauseEvent: () => void;
 }
 
 let inFlight: Promise<void> | null = null;
+let eventFrame: number | null = null;
+
+function stopEventFrames(): void {
+  if (eventFrame !== null) cancelAnimationFrame(eventFrame);
+  eventFrame = null;
+}
 
 export const useEventStore = create<EventStoreState>()((set, get) => ({
   status: "idle",
   event: null,
   error: null,
+  mode: "gfm",
+  cursorIdx: 0,
+  playing: false,
   load: async (eventId = PUBLISHED_EVENT_ID) => {
     const cur = get();
     if (cur.status === "ready" && cur.event?.manifest.event_id === eventId) return;
@@ -153,7 +188,8 @@ export const useEventStore = create<EventStoreState>()((set, get) => ({
     set({ status: "loading", error: null });
     inFlight = fetchEvent(eventId)
       .then((event) => {
-        set({ status: "ready", event, error: null });
+        const nadirIdx = cursorIndexForEventTime(event.numeric.t_s, event.manifest.kpis.t_nadir_gfm_s);
+        set({ status: "ready", event, error: null, cursorIdx: nadirIdx, playing: false });
       })
       .catch((err: unknown) => {
         set({ status: "error", error: err instanceof Error ? err.message : String(err) });
@@ -162,5 +198,46 @@ export const useEventStore = create<EventStoreState>()((set, get) => ({
         inFlight = null;
       });
     return inFlight;
+  },
+  setMode: (mode) => {
+    set({ mode });
+  },
+  setCursorIdx: (idx) => {
+    stopEventFrames();
+    const ev = get().event;
+    const clamped = ev ? Math.min(Math.max(0, Math.round(idx)), ev.steps - 1) : 0;
+    set({ cursorIdx: clamped, playing: false });
+  },
+  playEvent: () => {
+    const ev = get().event;
+    if (!ev) return;
+    stopEventFrames();
+    const tArr = ev.numeric.t_s;
+    const curT = tArr[get().cursorIdx] ?? 0;
+    const endT = tArr[ev.steps - 1] ?? ev.manifest.window_duration_s;
+    // When starting from the default nadir or near the end, rewind just before the t = 1 s trip
+    // so the user immediately sees the pre-fault steady state and the disturbance wave arrive.
+    const preTripT = Math.max(0, ev.manifest.contingency_time_s - 0.55);
+    let simT = curT >= ev.manifest.kpis.t_nadir_gfm_s - 0.1 || curT >= endT - 0.2 ? preTripT : curT;
+    set({ cursorIdx: cursorIndexForEventTime(tArr, simT), playing: true });
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dtSec = Math.max(0, (now - last) / 1000) * EVENT_PLAYBACK_SPEED;
+      last = now;
+      simT = Math.min(endT, simT + dtSec);
+      const nextIdx = cursorIndexForEventTime(tArr, simT);
+      if (nextIdx !== get().cursorIdx) set({ cursorIdx: nextIdx });
+      if (simT >= endT) {
+        eventFrame = null;
+        set({ playing: false });
+      } else {
+        eventFrame = requestAnimationFrame(tick);
+      }
+    };
+    eventFrame = requestAnimationFrame(tick);
+  },
+  pauseEvent: () => {
+    stopEventFrames();
+    set({ playing: false });
   },
 }));

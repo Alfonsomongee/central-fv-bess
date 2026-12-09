@@ -41,9 +41,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | W3-3 glosario inline, etiquetas legibles ES/EN y directorio accesible de 52 equipos | hecho | PR #36 (`2258890`) |
 | W3-4 dinámica RMS con ANDES `2.0.0` (ADR 0011, `REGF2` vs `REGCP1`, Capítulo 6) | hecho (aprobado Plan A) | PR #37 (`0629817`) |
 | W3-5 móvil, sonda WebGL + vídeo fallback, `render:video`, `og.png`, vídeo 4:5 | hecho | PR #38 (`b2a5ca4`) |
-| W3-6 cierre semana 3 (auditorías `independent-reviewer` + `design-critic`, Lighthouse, FPS, devlog `v1.0`) | hecho (pendiente confirmación del autor para tag `v1.0`) | PR #39 (`chore/week3-review-close-w3-6`) |
+| W3-6 cierre semana 3 (auditorías `independent-reviewer` + `design-critic`, Lighthouse, FPS, devlog `v1.0`) | hecho | PR #39 (`chore/week3-review-close-w3-6`) |
+| Bloque 0 — Fix `webglcontextlost` (`/` → `/planta`) + reproducción continua 60 fps + vuelos Bézier | hecho | PR #40 (`fix/3d-playback-and-context-loss`) |
+| Bloques 1–2 — Escena 3D fotorrealista (11 `.glb`, cielo Rayleigh/Mie + PMREM, SET 30/220 kV + catenaria, flujos 3D ADR 0009, corte 3D BESS, sync RMS Cap. 6, ADR 0012) | hecho | PR #41 (`feat/3d-photorealism-and-substation`) |
 
-Siguiente paso: **Confirmación explícita del autor para crear y subir el tag `v1.0`** (y despliegue/pruebas presenciales con personas en la URL publicada). Quedan para actualizaciones posteriores (`docs/ROADMAP.md` y `docs/OPEN_QUESTIONS.md`): activos 3D de capa 2 tras definir sus dimensiones en el registro, simulación anual 8760 h con degradación BESS (actualización 2), eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
+Siguiente paso: **Confirmación explícita del autor** sobre si continuar con el **Bloque 3** (comparador contrafactual interactivo en escena/HUD, selector de días adicionales y vídeo 4:5 animado a 30 fps sobre la nueva escena 3D) o etiquetar `v1.1` sobre `main`. Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -121,6 +123,30 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-09 — Antigravity (Gemini 4) — Bloques 0, 1 y 2: estabilidad 3D/60 fps, escena fotorrealista, flujos ADR 0009, corte 3D BESS y sync RMS (ADR 0012)
+- Rama / PR / commit:
+  - PR #40 (`fix/3d-playback-and-context-loss`, fusionado en `main`): fix de `webglcontextlost` en la transición `/` → `/planta` + playhead continuo a 60 fps + vuelos de cámara en curva Bézier cuadrática + test E2E de regresión.
+  - PR #41 (`feat/3d-photorealism-and-substation`): ADR 0012, 23 nuevas dimensiones visuales `asset.*` en `data/registry/asset.yaml`, 11 activos `.glb` paramétricos, cielo físico Rayleigh/Mie + PMREM + sombras dinámicas, subestación 30/220 kV + catenaria 220 kV, flujos 3D por nivel de tensión (ADR 0009), corte 3D animado del contenedor BESS y sincronización 3D del transitorio RMS en Capítulo 6.
+- Hecho:
+  - **Bloque 0 (PR #40)**: eliminada la pérdida irreversible del contexto WebGL al pasar de `/` a `/planta` (`sceneMountedRef` en `PlantView.tsx` + guarda de desmontaje en `PlantScene.tsx` + retraso de la sonda móvil hasta `frameReady`); añadida interpolación fraccional del `playhead` a 60 fps (`store.ts`, `storyStore.ts`, `playback.ts`), rotación de seguidores sin asignaciones en `Field` y vuelos de cámara en curva Bézier cuadrática (`cameras.ts`).
+  - **Bloque 1 — Fotorrealismo y planta completa (PR #41)**:
+    - `ADR-0012` + 23 claves solo-escena en `data/registry/asset.yaml` (`242` parámetros en total, `80` ilustrativos, `34` solo-escena; sin cambios en el modelo físico ni en resultados numéricos; re-exportados `registry.json`, `layout.json`, `equipment.json`, `topology.json` y runs con el nuevo `registry_hash`).
+    - 11 activos `.glb` paramétricos generados en `assets-src/generators/build.ts`: `tracker-1p` (losa optimizada con UVs métricos para 60 fps), `tracker-pile`, `bess-container`, `bess-cutaway`, `bess-skid`, `mv-station`, `tr-30-220`, `substation-ais`, `substation-gis`, `ohl-tower-220kv` y `meteo-station`.
+    - Cielo GLSL Rayleigh/Mie + IBL `PMREMGenerator` con caché de 3 tramos (`night`/`twilight`/`day`), sombras direccionales dinámicas `1536×1536`, proyectores nocturnos sobre BESS/subestación, texturas PBR deterministas (`textures.ts`: suelo extremeño, grava, módulos TOPCon con marco y celdas en UVs métricos), viales internos de `6 m`, vallado perimetral 3D, horizonte de sierras extremeñas y subestación 30/220 kV + línea aérea con catenarias y 5 apoyos seleccionables.
+    - Regenerados `apps/web/public/og.png` y `apps/web/public/media/day-fallback.mp4` sobre la nueva escena 3D.
+  - **Bloque 2 — Flujos 3D, corte BESS y sincronización RMS (PR #41)**:
+    - `EnergyFlows.tsx`: colectores FV 30 kV (azul ADR 0009, pulso ámbar con recorte por mercado), colectores BESS 30 kV bidireccionales, catenaria 220 kV (rojo ADR 0009) y barras luminosas de SoC en los 64 contenedores.
+    - `BessCutaway.tsx` + `EquipmentSheet.tsx`: botón contextual `Ver interior 3D` en cualquier bloque BESS que eleva/desvanece la envolvente exterior y muestra 8 racks LFP con barras de SoC vivas, colector de refrigeración líquida, embarrado de cobre PCS y botellas contra incendios (`Esc` cierra).
+    - `EventChartPanel.tsx` + `data/event.ts` + `EnergyFlows.tsx`: selector `Grid-forming (REGF2)` frente a `Grid-following (REGCP1)` y reproducción `×0,5` sincronizados en tiempo real con el pulso BESS 3D, frente de perturbación en la línea de 220 kV desde `t = 1,0 s` y halo inercial GFM alrededor de `TR-30-220`.
+  - **Rendimiento y presupuesto**: **60,0 fps** en reproducción ×600 (`max 17,1 ms`, `0` frames `> 33 ms`) y **59,6 fps** en vuelos `1→5` (`worstP95 16,8 ms`, `0` frames `> 33 ms`) en Intel Graphics D3D11 `1280×720`; **`456,6 kB / 475 kB`** JS+CSS gzip (`budget.json` ampliado documentado en ADR 0012) y **`98,2 kB / 120 kB`** fuentes woff2.
+- No hecho o a medias (y por qué):
+  - **Bloque 3** (comparador contrafactual en 3D/HUD, selector multi-día y vídeo 4:5 animado a 30 fps) no pedido todavía; alcance explícito del autor limitado a Bloques 0, 1 y 2.
+- Decisiones tomadas (y si necesitan ADR):
+  - Formalizada `docs/adr/0012-escena-3d-fotorrealista-activos-y-flujos.md` (23 parámetros visuales `asset.*`, 11 `.glb`, techo JS+CSS gzip `450 → 475 kB`, cielo GLSL sin HDR externo).
+- Desviaciones de CLAUDE.md o del plan: ninguna (presupuesto de `5/5` grupos `[data-control]` en `/planta`, `0` literales de dominio, `0` marcas comerciales, aviso RMS ≠ EMT explícito).
+- Preguntas abiertas para el autor: decidir si avanzar al Bloque 3 o etiquetar `v1.1`.
+- Salida de `pnpm check`: verde (`164` pytest + `129` vitest + `ruff` + `mypy vega` + `tsc` + `eslint` + `check:literals` 0 hits en 83 ficheros + `check:budget` `456,6 / 475 kB` y `98,2 / 120 kB` + `test:fps` `60,0 / 59,6 fps` + Playwright E2E).
 
 ### 2026-12-09 — Antigravity (Gemini 4) — Semana 3 completa (`W3-1`..`W3-6`, cierre `v1.0`)
 - Rama / PR / commit:

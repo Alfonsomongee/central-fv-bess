@@ -24,7 +24,10 @@ interface StoryState {
   entryAnimated: boolean;
   /** Selected equipment id (`?eq=`), shown in the equipment sheet (W2-8). */
   equipment: string | null;
+  /** BESS block id currently opened in interactive 3D cutaway inspection (ADR 0012). */
+  cutawayBlockId: string | null;
   setEquipment: (id: string | null) => void;
+  setCutawayBlockId: (id: string | null) => void;
   /** Enter a chapter: time (and camera) move to it. `animate: false` cuts. */
   goToChapter: (run: RunData, id: number, animate?: boolean) => void;
   /** Drag on the timeline: the chapter follows the time. */
@@ -47,15 +50,33 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   chapterEntry: 0,
   entryAnimated: false,
   equipment: null,
+  cutawayBlockId: null,
   setEquipment: (equipment) => {
-    set({ equipment });
+    set((s) => ({
+      equipment,
+      cutawayBlockId: equipment !== null && s.cutawayBlockId === equipment ? s.cutawayBlockId : null,
+    }));
+  },
+  setCutawayBlockId: (cutawayBlockId) => {
+    set((s) => ({
+      cutawayBlockId,
+      chapterEntry: s.chapterEntry + 1,
+      entryAnimated: !prefersReducedMotion(),
+    }));
   },
 
   goToChapter: (run, id, animate = true) => {
     const chapter = Math.min(Math.max(id, FIRST_CHAPTER), LAST_CHAPTER);
     stopFrames();
     const fly = animate && !prefersReducedMotion();
-    set((s) => ({ chapter, enteredChapter: chapter, playing: false, chapterEntry: s.chapterEntry + 1, entryAnimated: fly }));
+    set((s) => ({
+      chapter,
+      enteredChapter: chapter,
+      playing: false,
+      cutawayBlockId: null,
+      chapterEntry: s.chapterEntry + 1,
+      entryAnimated: fly,
+    }));
     const runStore = useRunStore.getState();
     const from = getPlayhead();
     const to = chapterStep(run, chapter);

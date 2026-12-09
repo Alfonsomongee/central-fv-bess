@@ -52,8 +52,8 @@ describe("how-it-works data layer", () => {
     expect(rd1064.some((r) => r.key === "regulation.rd_1064_2026_code")).toBe(true);
   });
 
-  it("lists all ADRs 0001..0011 with ES and EN titles", () => {
-    expect(ADRS).toHaveLength(11);
+  it("lists all ADRs 0001..0012 with ES and EN titles", () => {
+    expect(ADRS).toHaveLength(12);
     for (const a of ADRS) {
       expect(a.href).toMatch(/^https:\/\/github\.com\//);
       expect(a.title.es.length).toBeGreaterThan(10);

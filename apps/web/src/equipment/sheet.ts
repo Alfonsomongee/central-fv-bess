@@ -8,6 +8,7 @@ import type { Equipment, EquipmentCatalogue } from "../data/equipment";
 import type { FieldLayout, Rect } from "../data/layout";
 import type { Registry, RegistryParameter } from "../data/registry";
 import type { NumericSignal } from "../data/run";
+import { substationPlan } from "../scene/substationLayout";
 import codeLabelsEn from "./codeLabels.en.json";
 import codeLabelsEs from "./codeLabels.es.json";
 import labelsEn from "./specLabels.en.json";
@@ -133,10 +134,24 @@ export function sheetSignal(eq: Equipment): SheetSignal | null {
   return null;
 }
 
-/** Blocks of the layout drawn as the equipment: the block itself, or every block of a circuit. */
-export function equipmentRects(id: string, catalogue: EquipmentCatalogue, layout: FieldLayout): Rect[] {
+/** Blocks or substation footprints outlined in the scene for the selected equipment. */
+export function equipmentRects(
+  id: string,
+  catalogue: EquipmentCatalogue,
+  layout: FieldLayout,
+  registry?: Registry,
+): Rect[] {
   const blocks = [...layout.pvBlocks, ...layout.bessBlocks];
-  return blocks.filter((b) => b.id === id || catalogue.byId.get(b.id)?.parent === id).map((b) => b.rect);
+  const matched = blocks.filter((b) => b.id === id || catalogue.byId.get(b.id)?.parent === id).map((b) => b.rect);
+  if (matched.length > 0 || !registry) return matched;
+  const plan = substationPlan(layout, registry);
+  if (id === "TR-30-220") return [plan.trafoRect];
+  if (id === "AIS-220KV") return [plan.aisRect];
+  if (id === "GIS-30KV") return [plan.gisRect];
+  if (id === "MET-STATION") return [plan.meteoRect];
+  if (id === "POI-REE") return [plan.poiRect];
+  if (id === "OHL-220KV") return [plan.ohlRect];
+  return [];
 }
 
 /**

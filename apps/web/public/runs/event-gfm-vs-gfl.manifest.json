@@ -76,7 +76,7 @@
     "v_poi_gfm_min_pu": 0.9736
   },
   "model_scope": "Simulación fasorial RMS en secuencia positiva (ANDES, modelos genéricos WECC/EPRI). No representa transitorios electromagnéticos (EMT), armónicos ni modelos de fabricante.",
-  "registry_hash": "8a8db308a1fc072c08f6bd28ff921e7a80cdeaa4db915b12eeb55ec825993a12",
+  "registry_hash": "5a9fdd9d02134fc529577cae8ec91a4ee2d844baccb6e7164e56d02ee7eb5ec4",
   "steps": 1201,
   "timestep_ms": 5.0,
   "validation_checks": {

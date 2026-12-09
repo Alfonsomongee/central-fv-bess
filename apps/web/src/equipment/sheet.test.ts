@@ -150,10 +150,14 @@ describe("scene picking", () => {
     expect(blockAt(layout, 0, 0)).toBeNull();
   });
 
-  it("outlines a block, or every block of a collector circuit", () => {
-    expect(equipmentRects("PV-B07", catalogue, layout)).toHaveLength(1);
+  it("outlines a block, every block of a collector circuit, or substation hero equipment", () => {
+    expect(equipmentRects("PV-B07", catalogue, layout, registry)).toHaveLength(1);
     const circuit = [...catalogue.byId.values()].filter((e) => e.parent === "PV-C2").length;
-    expect(equipmentRects("PV-C2", catalogue, layout)).toHaveLength(circuit);
-    expect(equipmentRects("EMS-SCADA", catalogue, layout)).toEqual([]);
+    expect(equipmentRects("PV-C2", catalogue, layout, registry)).toHaveLength(circuit);
+    expect(equipmentRects("TR-30-220", catalogue, layout, registry)).toHaveLength(1);
+    expect(equipmentRects("AIS-220KV", catalogue, layout, registry)).toHaveLength(1);
+    expect(equipmentRects("GIS-30KV", catalogue, layout, registry)).toHaveLength(1);
+    expect(equipmentRects("MET-STATION", catalogue, layout, registry)).toHaveLength(1);
+    expect(equipmentRects("EMS-SCADA", catalogue, layout, registry)).toEqual([]);
   });
 });

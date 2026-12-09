@@ -181,5 +181,8 @@
   "eventPlotBess": "BESS active power",
   "eventVs": "vs",
   "eventCursorLabel": "Time",
-  "eventTimeScrub": "Dynamic event time"
+  "eventTimeScrub": "Dynamic event time",
+  "eventModeSwitchLabel": "BESS control mode shown in the 3D scene",
+  "sheetCutawayOpen": "View 3D cutaway",
+  "sheetCutawayClose": "Close 3D cutaway"
 }

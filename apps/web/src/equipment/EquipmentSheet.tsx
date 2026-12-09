@@ -35,6 +35,9 @@ export function EquipmentSheet({
   step,
   onClose,
   onOpenDirectory,
+  cutawayAvailable = false,
+  cutawayOpen = false,
+  onToggleCutaway,
 }: {
   equipment: Equipment;
   registry: Registry;
@@ -42,6 +45,9 @@ export function EquipmentSheet({
   step: number;
   onClose: () => void;
   onOpenDirectory?: (() => void) | undefined;
+  cutawayAvailable?: boolean;
+  cutawayOpen?: boolean;
+  onToggleCutaway?: (() => void) | undefined;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -166,11 +172,23 @@ export function EquipmentSheet({
         />
       )}
 
-      {onOpenDirectory && (
+      {(onOpenDirectory || (cutawayAvailable && onToggleCutaway)) && (
         <footer className="sheet__footer">
-          <button type="button" className="sheet__dir-btn" onClick={onOpenDirectory}>
-            {t.dirOpenFromSheet}
-          </button>
+          {cutawayAvailable && onToggleCutaway && (
+            <button
+              type="button"
+              className={cutawayOpen ? "sheet__cutaway-btn sheet__cutaway-btn--active" : "sheet__cutaway-btn"}
+              aria-pressed={cutawayOpen}
+              onClick={onToggleCutaway}
+            >
+              {cutawayOpen ? t.sheetCutawayClose : t.sheetCutawayOpen}
+            </button>
+          )}
+          {onOpenDirectory && (
+            <button type="button" className="sheet__dir-btn" onClick={onOpenDirectory}>
+              {t.dirOpenFromSheet}
+            </button>
+          )}
         </footer>
       )}
     </aside>

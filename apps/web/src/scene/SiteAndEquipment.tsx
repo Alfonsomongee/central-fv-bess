@@ -1,0 +1,558 @@
+/**
+ * Realistic site terrain, compacted gravel pads & internal 6 m roads, 3D perimeter fence posts,
+ * distant Extremadura horizon silhouette, full clickable 30/220 kV substation (AIS, TR-30-220,
+ * GIS, MET-STATION), 220 kV evacuation towers with sagging catenary conductors, 20 PV MV stations
+ * and 16 BESS MV skids (ADR 0010 & ADR 0012).
+ */
+import { useGLTF } from "@react-three/drei";
+import { useThree, type ThreeEvent } from "@react-three/fiber";
+import { sceneMaterial } from "@vega/ui-tokens";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import {
+  BufferGeometry,
+  CatmullRomCurve3,
+  CylinderGeometry,
+  DoubleSide,
+  Euler,
+  Float32BufferAttribute,
+  Matrix4,
+  Mesh,
+  Quaternion,
+  TubeGeometry,
+  Vector3,
+  type InstancedMesh,
+  type Material,
+} from "three";
+import type { FieldLayout, Point, Rect } from "../data/layout";
+import { registryNumber, type Registry } from "../data/registry";
+import { blockAt, blockOfInstance } from "../equipment/sheet";
+import { fromScene, toScene } from "./frame";
+import { substationPlan } from "./substationLayout";
+import type { GroundTextureSet } from "./textures";
+
+const ASSET_URL = `${import.meta.env.BASE_URL}assets/`;
+const CLICK_MAX_DRAG_PX = 4;
+
+type Pick = (equipmentId: string | null) => void;
+
+interface Part {
+  readonly geometry: BufferGeometry;
+  readonly material: Material;
+}
+
+export function useAssetParts(name: string): Part[] {
+  const gltf = useGLTF(`${ASSET_URL}${name}.glb`, false);
+  return useMemo(() => {
+    const parts: Part[] = [];
+    gltf.scene.traverse((o) => {
+      if (o instanceof Mesh) {
+        const mesh = o as Mesh<BufferGeometry, Material>;
+        parts.push({ geometry: mesh.geometry, material: mesh.material });
+      }
+    });
+    return parts;
+  }, [gltf]);
+}
+
+function matrixAt(xEast: number, y: number, zNorth: number, rotY = 0): Matrix4 {
+  const [x, z] = toScene(xEast, zNorth);
+  const q = new Quaternion().setFromEuler(new Euler(0, rotY, 0));
+  return new Matrix4().compose(new Vector3(x, y, z), q, new Vector3(1, 1, 1));
+}
+
+function StaticInstanced({
+  parts,
+  matrices,
+  castShadow = true,
+  receiveShadow = true,
+  onPick,
+}: {
+  parts: Part[];
+  matrices: readonly Matrix4[];
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+  onPick?: (instance: number) => void;
+}) {
+  const refs = useRef<(InstancedMesh | null)[]>([]);
+  const dom = useThree((st) => st.gl.domElement);
+  const invalidate = useThree((st) => st.invalidate);
+
+  useLayoutEffect(() => {
+    for (const mesh of refs.current) {
+      if (!mesh) continue;
+      matrices.forEach((m, i) => {
+        mesh.setMatrixAt(i, m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+    invalidate();
+  }, [matrices, invalidate]);
+
+  if (matrices.length === 0) return null;
+  return (
+    <>
+      {parts.map((p, i) => (
+        <instancedMesh
+          key={i}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          args={[p.geometry, p.material, matrices.length]}
+          castShadow={castShadow}
+          receiveShadow={receiveShadow}
+          frustumCulled={false}
+          {...(onPick && {
+            onClick: (e: ThreeEvent<MouseEvent>) => {
+              if (e.delta > CLICK_MAX_DRAG_PX || e.instanceId === undefined) return;
+              e.stopPropagation();
+              onPick(e.instanceId);
+            },
+            onPointerOver: () => {
+              dom.style.cursor = "pointer";
+            },
+            onPointerOut: () => {
+              dom.style.cursor = "";
+            },
+          })}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Single placed glTF equipment assembly (e.g. TR-30-220, AIS-220KV, GIS-30KV, MET-STATION). */
+function SingleAsset({
+  name,
+  at,
+  equipmentId,
+  onPick,
+  rotY = 0,
+}: {
+  name: string;
+  at: Point;
+  equipmentId: string;
+  onPick: Pick;
+  rotY?: number;
+}) {
+  const parts = useAssetParts(name);
+  const dom = useThree((st) => st.gl.domElement);
+  const [sx, sz] = toScene(at[0], at[1]);
+  return (
+    <group
+      position={[sx, 0, sz]}
+      rotation={[0, rotY, 0]}
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        if (e.delta > CLICK_MAX_DRAG_PX) return;
+        e.stopPropagation();
+        onPick(equipmentId);
+      }}
+      onPointerOver={() => {
+        dom.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        dom.style.cursor = "";
+      }}
+    >
+      {parts.map((p, i) => (
+        <mesh key={i} geometry={p.geometry} material={p.material} castShadow receiveShadow />
+      ))}
+    </group>
+  );
+}
+
+/** Gently rolling distant Extremadura horizon silhouette ring so the landscape meets the sky naturally. */
+function HorizonRing({ center, radius }: { center: Point; radius: number }) {
+  const geom = useMemo(() => {
+    const segs = 96;
+    const positions: number[] = [];
+    const indices: number[] = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const x = Math.cos(a) * radius;
+      const z = Math.sin(a) * radius;
+      // Soft deterministic Sierra de San Serván / Extremadura rolling ridges (35..115 m at ~5 km)
+      const ridge =
+        48 +
+        28 * Math.sin(a * 3 + 0.6) +
+        19 * Math.sin(a * 7 - 1.1) +
+        11 * Math.cos(a * 13 + 2.2) +
+        7 * Math.sin(a * 21);
+      positions.push(x, -6, z, x, Math.max(18, ridge), z);
+    }
+    for (let i = 0; i < segs; i++) {
+      const i0 = i * 2;
+      indices.push(i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    return g;
+  }, [radius]);
+
+  const [cx, cz] = toScene(center[0], center[1]);
+  return (
+    <mesh position={[cx, 0, cz]} geometry={geom}>
+      <meshStandardMaterial color={sceneMaterial.horizonHill} roughness={1} metalness={0} side={DoubleSide} />
+    </mesh>
+  );
+}
+
+/** Instanced 3D galvanized fence posts and subtle top/mid rails along `layout.fence`. */
+function PerimeterFence({ fence, registry }: { fence: Rect; registry: Registry }) {
+  const height = registryNumber(registry, "asset.fence_height_m");
+  const spacing = registryNumber(registry, "asset.fence_post_spacing_m");
+  const postGeom = useMemo(() => {
+    const g = new CylinderGeometry(0.045, 0.045, height, 6);
+    g.translate(0, height / 2, 0);
+    return g;
+  }, [height]);
+
+  const { postMatrices, railGeoms } = useMemo(() => {
+    const [x0, z0, x1, z1] = fence;
+    const corners: readonly [Point, Point, Point, Point] = [
+      [x0, z0],
+      [x1, z0],
+      [x1, z1],
+      [x0, z1],
+    ];
+    const mats: Matrix4[] = [];
+    const rails: BufferGeometry[] = [];
+    for (let s = 0; s < 4; s++) {
+      const a = corners[s];
+      const b = corners[(s + 1) % 4];
+      if (!a || !b) continue;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const count = Math.max(2, Math.floor(len / spacing));
+      for (let k = 0; k < count; k++) {
+        const t = k / count;
+        mats.push(matrixAt(a[0] + (b[0] - a[0]) * t, 0, a[1] + (b[1] - a[1]) * t));
+      }
+      const [ax, az] = toScene(a[0], a[1]);
+      const [bx, bz] = toScene(b[0], b[1]);
+      for (const ry of [height * 0.52, height * 0.96]) {
+        const curve = new CatmullRomCurve3([new Vector3(ax, ry, az), new Vector3(bx, ry, bz)]);
+        rails.push(new TubeGeometry(curve, 1, 0.028, 4, false));
+      }
+    }
+    return { postMatrices: mats, railGeoms: rails };
+  }, [fence, height, spacing]);
+
+  const ref = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    postMatrices.forEach((m, i) => {
+      mesh.setMatrixAt(i, m);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [postMatrices]);
+
+  return (
+    <group>
+      <instancedMesh ref={ref} args={[postGeom, undefined, postMatrices.length]} frustumCulled={false}>
+        <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.75} roughness={0.45} />
+      </instancedMesh>
+      {railGeoms.map((g, i) => (
+        <mesh key={i} geometry={g}>
+          <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.7} roughness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Realistic compacted gravel pads and internal 6 m road network derived from `layout.json`. */
+function TerrainAndRoads({
+  layout,
+  registry,
+  textures,
+  onPick,
+}: {
+  layout: FieldLayout;
+  registry: Registry;
+  textures: GroundTextureSet | null;
+  onPick: Pick;
+}) {
+  const roadW = registryNumber(registry, "layout.internal_road_width_m");
+
+  const { groundRect, bessPad, roads, horizonCenter, horizonRadius } = useMemo(() => {
+    const xs = [layout.fence[0], layout.fence[2], layout.substation[0], ...layout.bessBlocks.map((b) => b.rect[0])];
+    const zs = [layout.fence[3], ...layout.line.map((p) => p[1])];
+    const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+    const margin = span * 2.4;
+    const gRect: Rect = [Math.min(...xs) - margin, Math.min(...zs) - margin, Math.max(...xs) + margin, Math.max(...zs) + margin];
+
+    const bPad: Rect | null =
+      layout.bessBlocks.length > 0
+        ? [
+            Math.min(...layout.bessBlocks.map((b) => b.rect[0])) - 4,
+            Math.min(...layout.bessBlocks.map((b) => b.rect[1])) - 4,
+            Math.max(...layout.bessBlocks.map((b) => b.rect[2])) + 4,
+            Math.max(...layout.bessBlocks.map((b) => b.rect[3])) + 4,
+          ]
+        : null;
+
+    // Derive internal E-O collector avenues (south edge of every feeder row) and main N-S spine road
+    const roadRects: Rect[] = [];
+    const seenZ = new Set<number>();
+    const minBlockX = Math.min(...layout.pvBlocks.map((b) => b.rect[0]));
+    const maxBlockX = Math.max(...layout.pvBlocks.map((b) => b.rect[2]));
+    for (const b of layout.pvBlocks) {
+      const rz = Math.round(b.station[1] * 10) / 10;
+      if (!seenZ.has(rz)) {
+        seenZ.add(rz);
+        roadRects.push([minBlockX - roadW, b.station[1] - roadW / 2, maxBlockX + roadW, b.station[1] + roadW / 2]);
+      }
+    }
+    // Central N-S access road from substation north gate up through the PV blocks
+    const subCx = (layout.substation[0] + layout.substation[2]) / 2;
+    roadRects.push([subCx - roadW / 2, layout.substation[3], subCx + roadW / 2, layout.fence[3] - 4]);
+    // Service corridor linking substation to BESS yard
+    if (bPad) {
+      roadRects.push([bPad[2], layout.substation[1], layout.substation[0], layout.substation[3]]);
+    }
+
+    const hc: Point = [(layout.fence[0] + layout.fence[2]) / 2, (layout.fence[1] + layout.fence[3]) / 2];
+    return { groundRect: gRect, bessPad: bPad, roads: roadRects, horizonCenter: hc, horizonRadius: span * 2.15 };
+  }, [layout, roadW]);
+
+  const renderRect = (
+    rect: Rect,
+    lift: number,
+    isGravel: boolean,
+    key: string,
+    clickHandler?: (xEast: number, zNorth: number) => void,
+  ) => {
+    const [x0, z0] = toScene(rect[0], rect[1]);
+    const [x1, z1] = toScene(rect[2], rect[3]);
+    const w = Math.abs(x1 - x0);
+    const d = Math.abs(z1 - z0);
+    return (
+      <mesh
+        key={key}
+        position={[(x0 + x1) / 2, lift, (z0 + z1) / 2]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+        onClick={(e) => {
+          if (!clickHandler || e.delta > CLICK_MAX_DRAG_PX) return;
+          clickHandler(...fromScene(e.point.x, e.point.z));
+        }}
+      >
+        <planeGeometry args={[w, d]} />
+        <meshStandardMaterial
+          color={textures ? "#FFFFFF" : isGravel ? sceneMaterial.gravel : sceneMaterial.ground}
+          map={isGravel ? textures?.gravelMap ?? null : textures?.soilMap ?? null}
+          bumpMap={isGravel ? textures?.gravelBump ?? null : textures?.soilBump ?? null}
+          bumpScale={isGravel ? 0.18 : 0.28}
+          roughness={isGravel ? 0.94 : 0.97}
+          metalness={0}
+          polygonOffset={lift > 0}
+          polygonOffsetFactor={lift > 0 ? -2 : 0}
+          polygonOffsetUnits={lift > 0 ? -2 : 0}
+        />
+      </mesh>
+    );
+  };
+
+  return (
+    <group>
+      {renderRect(groundRect, 0, false, "ground", (xEast, zNorth) => {
+        onPick(blockAt(layout, xEast, zNorth));
+      })}
+      {roads.map((r, i) => renderRect(r, 0.05, true, `road-${String(i)}`))}
+      {renderRect(layout.substation, 0.08, true, "substation-pad")}
+      {bessPad &&
+        renderRect(bessPad, 0.08, true, "bess-pad", (xEast, zNorth) => {
+          onPick(blockAt(layout, xEast, zNorth));
+        })}
+      <PerimeterFence fence={layout.fence} registry={registry} />
+      <HorizonRing center={horizonCenter} radius={horizonRadius} />
+    </group>
+  );
+}
+
+/** Sagging 3-phase catenary conductors + earth wire connecting AIS 220 kV across all towers to POI. */
+function EvacuationCatenaries({
+  layout,
+  registry,
+  onPick,
+}: {
+  layout: FieldLayout;
+  registry: Registry;
+  onPick: Pick;
+}) {
+  const dom = useThree((st) => st.gl.domElement);
+  const plan = useMemo(() => substationPlan(layout, registry), [layout, registry]);
+  const towerH = registryNumber(registry, "asset.ohl_tower_height_m");
+  const armSpan = registryNumber(registry, "asset.ohl_tower_arm_span_m");
+  const aisW = registryNumber(registry, "asset.ais_yard_width_m");
+  const aisD = registryNumber(registry, "asset.ais_yard_depth_m");
+  const aisH = registryNumber(registry, "asset.ais_gantry_height_m");
+
+  const { conductorGeoms, earthGeoms } = useMemo(() => {
+    const cond: BufferGeometry[] = [];
+    const earth: BufferGeometry[] = [];
+
+    // 3 phase attachment offsets on each tower (lower-west, lower-east, upper-west matching ohl-tower-220kv.glb)
+    const lowerY = towerH * 0.66 - 2.35;
+    const upperY = towerH * 0.82 - 2.35;
+    const phaseOffsets: readonly [number, number][] = [
+      [-(armSpan / 2 - 0.18), lowerY],
+      [armSpan / 2 - 0.18, lowerY],
+      [-(armSpan * 0.44 - 0.18), upperY],
+    ];
+    const aisPhaseXs = [-aisW * 0.24, aisW * 0.24, 0];
+    const aisSouthZ = plan.aisCenter[1] - aisD / 2 + 0.65;
+    const aisCondY = aisH * 0.68 - 1.4;
+
+    const addSpan = (p0: Vector3, p1: Vector3, sagM: number, radius: number, out: BufferGeometry[]) => {
+      const pts: Vector3[] = [];
+      const steps = 10;
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const p = new Vector3().lerpVectors(p0, p1, u);
+        p.y -= 4 * sagM * u * (1 - u);
+        pts.push(p);
+      }
+      out.push(new TubeGeometry(new CatmullRomCurve3(pts), 12, radius, 5, false));
+    };
+
+    const towers = plan.towerPoints;
+    const firstTower = towers[0];
+    if (firstTower) {
+      // Slack spans from AIS south portal to tower #0
+      for (let ph = 0; ph < 3; ph++) {
+        const pair = phaseOffsets[ph];
+        if (!pair) continue;
+        const [ox, oy] = pair;
+        const [sx0, sz0] = toScene(plan.aisCenter[0] + (aisPhaseXs[ph] ?? 0), aisSouthZ);
+        const [sx1, sz1] = toScene(firstTower[0] + ox, firstTower[1]);
+        addSpan(new Vector3(sx0, aisCondY, sz0), new Vector3(sx1, oy, sz1), 1.4, 0.055, cond);
+      }
+      // HV jumper spans from AIS north portal to TR-30-220 220 kV bushings
+      const aisNorthZ = plan.aisCenter[1] + aisD / 2 - 0.65;
+      const trL = registryNumber(registry, "asset.main_trafo_length_m");
+      const trW = registryNumber(registry, "asset.main_trafo_width_m");
+      const trH = registryNumber(registry, "asset.main_trafo_height_m");
+      const trXs = [-trL * 0.54 * 0.32, trL * 0.54 * 0.32, 0];
+      for (let ph = 0; ph < 3; ph++) {
+        const [sx0, sz0] = toScene(plan.aisCenter[0] + (aisPhaseXs[ph] ?? 0), aisNorthZ);
+        const [sx1, sz1] = toScene(plan.trafoCenter[0] + (trXs[ph] ?? 0), plan.trafoCenter[1] - trW * 0.52 * 0.47);
+        addSpan(new Vector3(sx0, aisCondY, sz0), new Vector3(sx1, trH - 0.1, sz1), 0.75, 0.05, cond);
+      }
+    }
+
+    // Main 333 m spans between consecutive 220 kV towers down to the POI
+    for (let i = 0; i < towers.length - 1; i++) {
+      const tA = towers[i];
+      const tB = towers[i + 1];
+      if (!tA || !tB) continue;
+      for (const [ox, oy] of phaseOffsets) {
+        const [ax, az] = toScene(tA[0] + ox, tA[1]);
+        const [bx, bz] = toScene(tB[0] + ox, tB[1]);
+        addSpan(new Vector3(ax, oy, az), new Vector3(bx, oy, bz), 7.5, 0.06, cond);
+      }
+      const [eax, eaz] = toScene(tA[0], tA[1]);
+      const [ebx, ebz] = toScene(tB[0], tB[1]);
+      addSpan(new Vector3(eax, towerH - 0.15, eaz), new Vector3(ebx, towerH - 0.15, ebz), 5.2, 0.032, earth);
+    }
+
+    return { conductorGeoms: cond, earthGeoms: earth };
+  }, [plan, towerH, armSpan, aisW, aisD, aisH, registry]);
+
+  return (
+    <group
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        if (e.delta > CLICK_MAX_DRAG_PX) return;
+        e.stopPropagation();
+        onPick("OHL-220KV");
+      }}
+      onPointerOver={() => {
+        dom.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        dom.style.cursor = "";
+      }}
+    >
+      {conductorGeoms.map((g, i) => (
+        <mesh key={`c-${String(i)}`} geometry={g}>
+          <meshStandardMaterial color={sceneMaterial.darkMetal} metalness={0.75} roughness={0.4} />
+        </mesh>
+      ))}
+      {earthGeoms.map((g, i) => (
+        <mesh key={`e-${String(i)}`} geometry={g}>
+          <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.8} roughness={0.45} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Complete Layer-1 & Layer-2 plant infrastructure: substation, OHL towers, MV stations and BESS skids. */
+export function PlantInfrastructure({
+  layout,
+  registry,
+  textures,
+  onPick,
+}: {
+  layout: FieldLayout;
+  registry: Registry;
+  textures: GroundTextureSet | null;
+  onPick: Pick;
+}) {
+  const plan = useMemo(() => substationPlan(layout, registry), [layout, registry]);
+  const mvParts = useAssetParts("mv-station");
+  const skidParts = useAssetParts("bess-skid");
+  const towerParts = useAssetParts("ohl-tower-220kv");
+
+  const mvMatrices = useMemo(() => layout.pvBlocks.map((b) => matrixAt(b.station[0], 0.05, b.station[1])), [layout]);
+  const mvIds = useMemo(() => layout.pvBlocks.map((b) => b.id), [layout]);
+  const mvCounts = useMemo(() => layout.pvBlocks.map(() => 1), [layout]);
+
+  const skidMatrices = useMemo(() => layout.bessBlocks.map((b) => matrixAt(b.skid[0], 0.08, b.skid[1])), [layout]);
+  const skidIds = useMemo(() => layout.bessBlocks.map((b) => b.id), [layout]);
+  const skidCounts = useMemo(() => layout.bessBlocks.map(() => 1), [layout]);
+
+  const towerMatrices = useMemo(() => plan.towerPoints.map(([x, z]) => matrixAt(x, 0, z)), [plan]);
+
+  return (
+    <>
+      <TerrainAndRoads layout={layout} registry={registry} textures={textures} onPick={onPick} />
+
+      {/* Substation hero equipment (AIS, main transformer, GIS, weather station) */}
+      <SingleAsset name="substation-ais" at={plan.aisCenter} equipmentId="AIS-220KV" onPick={onPick} />
+      <SingleAsset name="tr-30-220" at={plan.trafoCenter} equipmentId="TR-30-220" onPick={onPick} />
+      <SingleAsset name="substation-gis" at={plan.gisCenter} equipmentId="GIS-30KV" onPick={onPick} />
+      <SingleAsset name="meteo-station" at={plan.meteoCenter} equipmentId="MET-STATION" onPick={onPick} />
+
+      {/* PV MV stations & BESS MV skids */}
+      <StaticInstanced
+        parts={mvParts}
+        matrices={mvMatrices}
+        onPick={(i) => {
+          onPick(blockOfInstance(mvIds, mvCounts, i));
+        }}
+      />
+      <StaticInstanced
+        parts={skidParts}
+        matrices={skidMatrices}
+        onPick={(i) => {
+          onPick(blockOfInstance(skidIds, skidCounts, i));
+        }}
+      />
+
+      {/* Overhead evacuation line towers + sagging catenaries */}
+      <StaticInstanced
+        parts={towerParts}
+        matrices={towerMatrices}
+        onPick={(i) => {
+          onPick(i === plan.towerPoints.length - 1 ? "POI-REE" : "OHL-220KV");
+        }}
+      />
+      <EvacuationCatenaries layout={layout} registry={registry} onPick={onPick} />
+    </>
+  );
+}

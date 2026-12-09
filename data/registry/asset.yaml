@@ -25,3 +25,141 @@ asset.pile_spacing_m:
   kind: illustrative
   source: Sin fuente; separación entre hincados a lo largo del eje del seguidor en el modelo 3D.
   verified: false
+asset.mv_station_length_m:
+  value: 5.6
+  unit: m
+  kind: illustrative
+  source: Sin fuente; longitud E-O de la estación MT fotovoltaica (transformador e inversores) en la escena 3D (ADR 0012).
+  verified: false
+asset.mv_station_width_m:
+  value: 2.8
+  unit: m
+  kind: illustrative
+  source: Sin fuente; anchura N-S de la estación MT fotovoltaica en el vial sur del bloque (ADR 0012).
+  verified: false
+asset.mv_station_height_m:
+  value: 3.1
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura de la estación MT fotovoltaica en la escena 3D (ADR 0012).
+  verified: false
+asset.bess_skid_length_m:
+  value: 2.6
+  unit: m
+  kind: illustrative
+  source: Sin fuente; longitud E-O del skid MT central de cada bloque BESS en el hueco de 3 m entre contenedores (ADR 0012).
+  verified: false
+asset.bess_skid_width_m:
+  value: 2.6
+  unit: m
+  kind: illustrative
+  source: Sin fuente; anchura N-S del skid MT central de cada bloque BESS (ADR 0012).
+  verified: false
+asset.bess_skid_height_m:
+  value: 2.8
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura del skid MT central del bloque BESS en la escena 3D (ADR 0012).
+  verified: false
+asset.main_trafo_length_m:
+  value: 11.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; longitud E-O del transformador principal con bancos de radiadores y muros cortafuegos (ADR 0012).
+  verified: false
+asset.main_trafo_width_m:
+  value: 6.4
+  unit: m
+  kind: illustrative
+  source: Sin fuente; anchura N-S del transformador principal incluyendo cubeto y pasatapas (ADR 0012).
+  verified: false
+asset.main_trafo_height_m:
+  value: 7.4
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura total del transformador principal hasta la punta de los pasatapas de alta tensión (ADR 0012).
+  verified: false
+asset.ais_yard_width_m:
+  value: 34.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; anchura E-O del pórtico del parque intemperie AIS en la subestación (ADR 0012).
+  verified: false
+asset.ais_yard_depth_m:
+  value: 26.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; profundidad N-S del parque intemperie AIS entre pórticos de línea y transformador (ADR 0012).
+  verified: false
+asset.ais_gantry_height_m:
+  value: 15.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura de los pórticos de celosía del parque AIS (ADR 0012).
+  verified: false
+asset.gis_building_length_m:
+  value: 26.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; longitud E-O del edificio GIS de media tensión y sala de control (ADR 0012).
+  verified: false
+asset.gis_building_width_m:
+  value: 12.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; anchura N-S del edificio GIS y sala de control (ADR 0012).
+  verified: false
+asset.gis_building_height_m:
+  value: 6.5
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura del edificio GIS y sala de control hasta el peto de cubierta (ADR 0012).
+  verified: false
+asset.ohl_tower_base_m:
+  value: 6.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; ancho de base del apoyo metálico de celosía de la línea de evacuación (ADR 0012).
+  verified: false
+asset.ohl_tower_arm_span_m:
+  value: 11.4
+  unit: m
+  kind: illustrative
+  source: Sin fuente; envergadura E-O de las crucetas del apoyo de alta tensión (ADR 0012).
+  verified: false
+asset.ohl_tower_height_m:
+  value: 30.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura total hasta la cúpula del cable de guarda del apoyo de alta tensión (ADR 0012).
+  verified: false
+asset.ohl_tower_span_m:
+  value: 333.33
+  unit: m
+  kind: illustrative
+  source: Sin fuente; vano medio entre apoyos a lo largo de la línea aérea de evacuación (ADR 0012).
+  verified: false
+asset.meteo_base_m:
+  value: 2.4
+  unit: m
+  kind: illustrative
+  source: Sin fuente; huella de la estación meteorológica en la subestación (ADR 0012).
+  verified: false
+asset.meteo_mast_height_m:
+  value: 10.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura del mástil de la estación meteorológica (ADR 0012).
+  verified: false
+asset.fence_height_m:
+  value: 2.4
+  unit: m
+  kind: illustrative
+  source: Sin fuente; altura del vallado perimetral del campo fotovoltaico (ADR 0012).
+  verified: false
+asset.fence_post_spacing_m:
+  value: 12.0
+  unit: m
+  kind: illustrative
+  source: Sin fuente; separación entre postes del vallado perimetral en la escena 3D (ADR 0012).
+  verified: false

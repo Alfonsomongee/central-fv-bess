@@ -7,7 +7,7 @@ import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { useDocumentLocale, useMessages } from "./i18n";
-import { cameraPose } from "./scene/cameras";
+import { cameraPose, cutawayCameraPose } from "./scene/cameras";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
@@ -43,6 +43,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const catalogue = useSceneData((s) => s.equipment);
   const selectedId = useStoryStore((s) => s.equipment);
   const setEquipment = useStoryStore((s) => s.setEquipment);
+  const cutawayBlockId = useStoryStore((s) => s.cutawayBlockId);
+  const setCutawayBlockId = useStoryStore((s) => s.setCutawayBlockId);
   const chapter = useStoryStore((s) => s.chapter);
   const enteredChapter = useStoryStore((s) => s.enteredChapter);
   const chapterEntry = useStoryStore((s) => s.chapterEntry);
@@ -84,8 +86,16 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     if (catalogue && selectedId !== null && !catalogue.byId.has(selectedId)) setEquipment(null);
   }, [catalogue, selectedId, setEquipment]);
   const selection = useMemo(
-    () => (selected && catalogue && layout ? equipmentRects(selected.id, catalogue, layout) : []),
-    [selected, catalogue, layout],
+    () => (selected && catalogue && layout ? equipmentRects(selected.id, catalogue, layout, registry ?? undefined) : []),
+    [selected, catalogue, layout, registry],
+  );
+  const selectedBessBlock = useMemo(
+    () => (selected && layout ? layout.bessBlocks.find((b) => b.id === selected.id) ?? null : null),
+    [selected, layout],
+  );
+  const cutawayBlock = useMemo(
+    () => (cutawayBlockId && layout ? layout.bessBlocks.find((b) => b.id === cutawayBlockId) ?? null : null),
+    [cutawayBlockId, layout],
   );
 
   // Esc closes what is open (PRODUCT §3.4); ← → move between chapters (PRODUCT §5), except
@@ -99,7 +109,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           setDirectoryOpen(false);
           return;
         }
-        const { equipment, setEquipment: select } = useStoryStore.getState();
+        const { cutawayBlockId: cut, setCutawayBlockId: setCut, equipment, setEquipment: select } = useStoryStore.getState();
+        if (cut !== null) {
+          setCut(null);
+          return;
+        }
         if (equipment !== null) select(null);
         return;
       }
@@ -192,12 +206,17 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 run={run}
                 quality={quality}
                 camera={{
-                  pose: cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
+                  pose:
+                    !intro && cutawayBlock
+                      ? cutawayCameraPose(cutawayBlock)
+                      : cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
                   entry: intro ? 0 : chapterEntry,
                   fly: !intro && entryAnimated,
                   autoRotate: intro && !prefersReducedMotion(),
                 }}
                 selection={intro ? [] : selection}
+                isEventChapter={!intro && chapter === EVENT_CHAPTER}
+                cutawayBlockId={intro ? null : cutawayBlockId}
                 onPick={(id) => {
                   if (!intro) {
                     setDirectoryOpen(false);
@@ -237,6 +256,15 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               onClose={() => {
                 setEquipment(null);
               }}
+              cutawayAvailable={selectedBessBlock !== null && quality !== "video"}
+              cutawayOpen={cutawayBlockId === selected.id}
+              onToggleCutaway={
+                selectedBessBlock && quality !== "video"
+                  ? () => {
+                      setCutawayBlockId(cutawayBlockId === selected.id ? null : selected.id);
+                    }
+                  : undefined
+              }
               onOpenDirectory={
                 catalogue
                   ? () => {
