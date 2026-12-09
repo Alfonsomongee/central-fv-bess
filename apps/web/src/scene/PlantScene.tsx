@@ -336,13 +336,13 @@ function Sun({ run, step, target }: { run: RunData; step: number; target: Vector
     );
   }
 
-  // Deep night: restrained cool fill so plant geometry remains legible without losing nighttime mood.
+  // Deep night: legible cool moonlight fill so the plant silhouette stays clear while preserving night mood.
   const moonDir = new Vector3(...sunDirection(215, 32));
   const moonPos = target.clone().add(moonDir.multiplyScalar(5000));
   return (
     <>
-      <hemisphereLight args={[sceneSky.nightHemisphere, sceneMaterial.ground, 0.48]} />
-      <directionalLight color={sceneSky.nightHemisphere} position={moonPos} target={sun} intensity={0.35} />
+      <hemisphereLight args={[sceneSky.nightHemisphere, sceneMaterial.ground, 0.85]} />
+      <directionalLight color={sceneSky.nightHemisphere} position={moonPos} target={sun} intensity={0.65} />
       <primitive object={sun} />
     </>
   );
@@ -518,7 +518,7 @@ export function PlantScene({
         <BessYard layout={layout} onPick={onPick} />
         {onFrameReady && <FrameReadySignal readyKey={readyKey} onReady={onFrameReady} />}
       </Suspense>
-      <Highlight rects={selection} lift={registryNumber(registry, "pv.tracker_axis_height_m") * 2} />
+      <Highlight rects={selection} lift={0.15} />
       <OrbitControls
         makeDefault
         target={initialTarget}

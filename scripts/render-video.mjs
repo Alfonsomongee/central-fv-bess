@@ -105,18 +105,50 @@ function fmtEs(n, digits = 0) {
 
 async function renderOgImage(browser, baseUrl) {
   const outPath = path.join(PUBLIC_DIR, "og.png");
+  const reg = JSON.parse(await readFile(path.join(PUBLIC_DIR, "registry", "registry.json"), "utf8")).parameters;
+  const pvMwp = fmtEs(reg["pv.dc_power_mwp"].value, 0);
+  const bessMw = fmtEs(reg["bess.power_mw"].value, 0);
+  const bessMwh = fmtEs(reg["bess.energy_mwh"].value, 0);
+  const accessMw = fmtEs(reg["poi.access_capacity_mw"].value, 0);
+
   const context = await browser.newContext({
     viewport: { width: 1200, height: 627 },
     reducedMotion: "reduce",
     deviceScaleFactor: 1,
   });
   const page = await context.newPage();
-  await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
-  await waitSceneReady(page, ".intro__enter");
-  // Keep topbar (name + fictional disclaimer) and clean sunrise plant framing; hide action buttons.
+  // Clean morning overview scene (entire plant at 09:00) without web chrome (topbar/buttons/glossary underlines).
+  await page.goto(`${baseUrl}/planta?cap=3&t=09:00&quality=high`, { waitUntil: "domcontentloaded" });
+  await waitSceneReady(page, ".story");
   await page.addStyleTag({
-    content: ".intro__enter, .topbar__actions { display: none !important; }",
+    content: ".topbar, .story, .hud, .skip-directory { display: none !important; }",
   });
+  await page.evaluate(
+    ({ pv, bMw, bMwh, acc }) => {
+      const card = document.createElement("div");
+      card.setAttribute(
+        "style",
+        [
+          "position:fixed",
+          "left:36px",
+          "bottom:36px",
+          "z-index:10",
+          "padding:18px 24px",
+          "background:rgba(16,18,20,0.84)",
+          "border-left:2px solid #BCC3CA",
+          'font-family:"IBM Plex Sans",system-ui,sans-serif',
+          "color:#ECEEF0",
+          "max-width:680px",
+        ].join(";"),
+      );
+      card.innerHTML =
+        `<div style="font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:#BCC3CA;margin-bottom:6px">Planta híbrida ficticia · Mérida (Badajoz)</div>` +
+        `<div style="font-size:32px;font-weight:500;line-height:1.15;margin-bottom:8px">Vega del Guadiana</div>` +
+        `<div style="font-size:16px;color:#BCC3CA;font-family:'IBM Plex Mono',ui-monospace,monospace">${pv} MWp FV · ${bMw} MW / ${bMwh} MWh BESS grid-forming · ${acc} MW POI</div>`;
+      document.body.appendChild(card);
+    },
+    { pv: pvMwp, bMw: bessMw, bMwh: bessMwh, acc: accessMw },
+  );
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.screenshot({ path: outPath, type: "png" });
   await context.close();
@@ -269,7 +301,7 @@ async function renderPostVideo(browser, baseUrl, tmpDir) {
       url: "/planta?cap=6&quality=high",
       waitFor: ".event-panel",
       durationSec: 6,
-      subtitle: `Evento RMS (ANDES, sin EMT): grid-forming inyecta +${bessDelta} MW y frena en ${fGfm} Hz vs ${fGfl} Hz en GFL.`,
+      subtitle: `Evento RMS (ANDES, sin EMT): grid-forming inyecta +${bessDelta} MW y frena en ${fGfm} Hz frente a ${fGfl} Hz en GFL.`,
     },
     {
       url: "/sala-de-control?t=14:00",

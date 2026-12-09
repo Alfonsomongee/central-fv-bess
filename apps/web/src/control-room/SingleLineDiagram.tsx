@@ -3,8 +3,8 @@
  * (ARCHITECTURE §4.2, PRODUCT §7, DESIGN §2.1 & §2.2, ADR 0009).
  *
  * Uses IEC 60617 symbols, ISA-101 neutral greys for normal state, ADR 0009 voltage-level
- * colours always paired with explicit voltage labels, and ISA-18.2 colours only for active
- * limits or alarms.
+ * colours strictly on busbars/conductors paired with explicit voltage labels, and ISA-18.2
+ * colours only for active limits or alarms.
  */
 import { alarm, color, voltageLevel } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
@@ -32,7 +32,7 @@ function Breaker({ x, y, sw, labelX }: { x: number; y: number; sw: TopologySwitc
       />
       {closed && <rect x={x - 2.5} y={y - 2.5} width={5} height={5} fill={stroke} />}
       {labelX !== undefined && (
-        <text x={labelX} y={y + 3.5} className="sld__micro" textAnchor={labelX > x ? "start" : "end"}>
+        <text x={labelX} y={y + 4} className="sld__micro" textAnchor={labelX > x ? "start" : "end"}>
           {code}
         </text>
       )}
@@ -46,19 +46,19 @@ function poly(pts: readonly (readonly [number, number])[]): string {
 
 function FlowArrow({ x, y, dir, stroke }: { x: number; y: number; dir: FlowDirection; stroke: string }) {
   if (dir === "zero") {
-    return <circle cx={x} cy={y} r={2.2} fill={color.controlRoomNormal} />;
+    return <circle cx={x} cy={y} r={2.4} fill={color.controlRoomNormal} />;
   }
   const pts =
     dir === "up"
       ? poly([
           [x, y - 5],
-          [x - 4, y + 3],
-          [x + 4, y + 3],
+          [x - 4.2, y + 3.5],
+          [x + 4.2, y + 3.5],
         ])
       : poly([
           [x, y + 5],
-          [x - 4, y - 3],
-          [x + 4, y - 3],
+          [x - 4.2, y - 3.5],
+          [x + 4.2, y - 3.5],
         ]);
   return <polygon points={pts} fill={stroke} />;
 }
@@ -132,12 +132,14 @@ export function SingleLineDiagram({
   const mvLabel = fmtKv(snap.mvVoltageKv, locale);
   const pvLvLabel = snap.pvBranches[0] ? fmtKv(snap.pvBranches[0].lvVoltageKv, locale) : "";
   const bessLvLabel = snap.bessBranches[0] ? fmtKv(snap.bessBranches[0].lvVoltageKv, locale) : "";
+  const feederCount = Math.max(snap.pvBranches.length, snap.bessBranches.length);
 
-  const pvXs = [58, 128, 198, 268] as const;
-  const bessXs = [372, 442, 512, 582] as const;
+  const pvXs = [56, 128, 200, 272] as const;
+  const bessXs = [368, 440, 512, 584] as const;
 
   const renderFeeder = (b: FeederBranch, x: number, idx: number, kind: "pv" | "bess") => {
-    const arrowColor = b.flow === "down" ? voltageLevel.mv30 : color.textPrimary;
+    // Normal-state flow arrows use ISA-101 neutrals only (never voltage-level or alarm hues).
+    const arrowColor = b.flow === "down" ? color.textSecondary : color.textPrimary;
     return (
       <g
         key={b.injection.id}
@@ -157,17 +159,17 @@ export function SingleLineDiagram({
       >
         <title>{`${b.injection.name[locale]} (${b.injection.rds}) — ${t.sldOpenSheet}`}</title>
         {/* MV drop from GIS busbar to feeder transformer */}
-        <line x1={x} y1={242} x2={x} y2={296} stroke={voltageLevel.mv30} strokeWidth={1.6} />
-        <Breaker x={x} y={260} sw={b.breaker} />
-        <FlowArrow x={x} y={280} dir={b.flow} stroke={arrowColor} />
+        <line x1={x} y1={246} x2={x} y2={298} stroke={voltageLevel.mv30} strokeWidth={1.6} />
+        <Breaker x={x} y={264} sw={b.breaker} />
+        <FlowArrow x={x} y={283} dir={b.flow} stroke={arrowColor} />
         {/* MV/LV feeder transformer */}
-        <TrafoSymbol cx={x} cy={307} r={7} hvColor={voltageLevel.mv30} lvColor={voltageLevel.lvAc} />
+        <TrafoSymbol cx={x} cy={310} r={7.5} hvColor={voltageLevel.mv30} lvColor={voltageLevel.lvAc} />
         {/* LV drop to inverter/PCS group */}
-        <line x1={x} y1={319} x2={x} y2={339} stroke={voltageLevel.lvAc} strokeWidth={1.6} />
+        <line x1={x} y1={322} x2={x} y2={342} stroke={voltageLevel.lvAc} strokeWidth={1.6} />
         {kind === "pv" ? (
           <g>
-            <circle cx={x} cy={352} r={13} fill={color.controlRoomSurface} stroke={color.controlRoomNormal} strokeWidth={1.5} />
-            <text x={x} y={356} className="sld__sym" textAnchor="middle">
+            <circle cx={x} cy={356} r={14} fill={color.controlRoomSurface} stroke={color.controlRoomNormal} strokeWidth={1.5} />
+            <text x={x} y={360} className="sld__sym" textAnchor="middle">
               {t.valuePv}
               {idx + 1}
             </text>
@@ -175,24 +177,21 @@ export function SingleLineDiagram({
         ) : (
           <g>
             <rect
-              x={x - 16}
-              y={339}
-              width={32}
-              height={26}
+              x={x - 17}
+              y={342}
+              width={34}
+              height={28}
               fill={color.controlRoomSurface}
               stroke={snap.bessThermalAlarm ? alarm.p1 : color.controlRoomNormal}
               strokeWidth={1.5}
             />
-            <text x={x} y={356} className="sld__sym" textAnchor="middle">
+            <text x={x} y={360} className="sld__sym" textAnchor="middle">
               B{idx + 1}
             </text>
           </g>
         )}
-        <text x={x} y={380} className="sld__val-sm" textAnchor="middle">
-          {formatNumber(b.pMw, { digits: 1, locale })}
-        </text>
-        <text x={x} y={392} className="sld__micro" textAnchor="middle">
-          MW
+        <text x={x} y={388} className="sld__val-sm" textAnchor="middle">
+          {q(b.pMw, "MW", 1)}
         </text>
       </g>
     );
@@ -239,11 +238,11 @@ export function SingleLineDiagram({
         >
           <title>{`${topology.externalGrid.name[locale]} — ${t.sldOpenSheet}`}</title>
           {/* External transmission grid symbol */}
-          <rect x={286} y={10} width={68} height={22} fill={color.controlRoomSurface} stroke={voltageLevel.hv220} strokeWidth={1.4} />
+          <rect x={274} y={8} width={92} height={24} fill={color.controlRoomSurface} stroke={voltageLevel.hv220} strokeWidth={1.5} />
           <text x={320} y={24} className="sld__label" textAnchor="middle">
             {t.sldGrid}
           </text>
-          <text x={364} y={24} className="sld__micro">
+          <text x={374} y={24} className="sld__micro sld__illustrative">
             SCR {formatNumber(snap.scrNormal, { digits: 1, locale })} ({t.sldIllustrativeShort})
           </text>
           <line x1={320} y1={32} x2={320} y2={52} stroke={voltageLevel.hv220} strokeWidth={2} />
@@ -256,7 +255,7 @@ export function SingleLineDiagram({
             {formatNumber(snap.pPoiMw, { digits: 1, locale })} / {q(snap.poiAccessMw, "MW", 0)}
             {snap.poiLimitActive ? " [P2]" : ""}
           </text>
-          <text x={418} y={65} className="sld__subval">
+          <text x={418} y={67} className="sld__subval">
             Q {q(snap.qPoiMvar, "Mvar", 1)} · {q(snap.vPoiPu, "pu", 3)}
           </text>
         </g>
@@ -266,7 +265,7 @@ export function SingleLineDiagram({
           className="sld__interactive"
           role="link"
           tabIndex={0}
-          aria-label={`OHL-220KV (${formatNumber(snap.evacLine.lengthKm, { digits: 1, locale })} km)`}
+          aria-label={`OHL-220KV (${q(snap.evacLine.lengthKm, "km", 1)})`}
           onClick={() => {
             openEquipment("OHL-220KV");
           }}
@@ -279,20 +278,26 @@ export function SingleLineDiagram({
         >
           <title>{`${snap.evacLine.name[locale]} — ${t.sldOpenSheet}`}</title>
           <line x1={320} y1={52} x2={320} y2={114} stroke={voltageLevel.hv220} strokeWidth={2} />
-          <FlowArrow x={320} y={72} dir={snap.poiFlow} stroke={snap.poiFlow === "down" ? alarm.p3 : color.textPrimary} />
-          <Breaker x={320} y={96} sw={snap.cbLine} labelX={332} />
+          {/* Normal auxiliary/loss import stays ISA-101 neutral (never alarm yellow). */}
+          <FlowArrow
+            x={320}
+            y={72}
+            dir={snap.poiFlow}
+            stroke={snap.poiFlow === "down" ? color.controlRoomNormal : color.textPrimary}
+          />
+          <Breaker x={320} y={96} sw={snap.cbLine} labelX={334} />
           <text x={306} y={78} className="sld__micro" textAnchor="end">
-            {snap.evacLine.id} · {formatNumber(snap.evacLine.lengthKm, { digits: 1, locale })} km
+            {snap.evacLine.id} · {q(snap.evacLine.lengthKm, "km", 1)}
           </text>
         </g>
 
         {/* AIS HV busbar */}
-        <line x1={250} y1={114} x2={390} y2={114} stroke={voltageLevel.hv220} strokeWidth={3.5} />
-        <text x={242} y={118} className="sld__bus-label" textAnchor="end">
+        <line x1={246} y1={114} x2={394} y2={114} stroke={voltageLevel.hv220} strokeWidth={3.5} />
+        <text x={238} y={118} className="sld__bus-label" textAnchor="end">
           AIS · {hvLabel}
         </text>
 
-        {/* Main Step-Up Transformer (TR-30-220) + HV/MV Breakers */}
+        {/* Main Step-Up Transformer (TR-30-220) -> BUS-GIS-30-A (per data/topology/plant.yaml) */}
         <g
           className="sld__interactive"
           role="link"
@@ -310,17 +315,23 @@ export function SingleLineDiagram({
         >
           <title>{`${snap.mainTrafo.name[locale]} — ${t.sldOpenSheet}`}</title>
           <line x1={320} y1={114} x2={320} y2={156} stroke={voltageLevel.hv220} strokeWidth={2} />
-          <Breaker x={320} y={134} sw={snap.cbTrafoHv} labelX={332} />
+          <Breaker x={320} y={134} sw={snap.cbTrafoHv} labelX={334} />
           <TrafoSymbol cx={320} cy={173} r={14} hvColor={voltageLevel.hv220} lvColor={voltageLevel.mv30} oltc={snap.mainTrafo.hasOltc} />
           <text x={346} y={168} className="sld__label">
             {snap.mainTrafo.id} · {q(snap.mainTrafo.snMva, "MVA", 0)}
           </text>
-          <text x={346} y={182} className="sld__micro">
+          <text x={346} y={184} className="sld__micro">
             {snap.mainTrafo.vectorGroup}
             {snap.mainTrafo.hasOltc ? " · OLTC" : ""}
           </text>
-          <line x1={320} y1={194} x2={320} y2={242} stroke={voltageLevel.mv30} strokeWidth={2} />
-          <Breaker x={320} y={214} sw={snap.cbTrafoMv} labelX={332} />
+          {/* MV arrival into GIS busbar A (left of coupler CB-30-COUP) */}
+          <polyline
+            points="320,194 320,206 286,206 286,246"
+            fill="none"
+            stroke={voltageLevel.mv30}
+            strokeWidth={2}
+          />
+          <Breaker x={286} y={222} sw={snap.cbTrafoMv} labelX={300} />
         </g>
 
         {/* GIS MV Busbars A (PV) and B (BESS) + Coupler */}
@@ -340,37 +351,37 @@ export function SingleLineDiagram({
           }}
         >
           <title>{`GIS ${mvLabel} — ${t.sldOpenSheet}`}</title>
-          <line x1={32} y1={242} x2={308} y2={242} stroke={voltageLevel.mv30} strokeWidth={3.5} />
-          <line x1={332} y1={242} x2={608} y2={242} stroke={voltageLevel.mv30} strokeWidth={3.5} />
-          <line x1={308} y1={242} x2={332} y2={242} stroke={voltageLevel.mv30} strokeWidth={2} />
-          <Breaker x={320} y={242} sw={snap.cbCoupler} />
-          <text x={32} y={234} className="sld__bus-label">
-            GIS A · {mvLabel} ({t.valuePv})
+          <line x1={22} y1={246} x2={308} y2={246} stroke={voltageLevel.mv30} strokeWidth={3.5} />
+          <line x1={332} y1={246} x2={618} y2={246} stroke={voltageLevel.mv30} strokeWidth={3.5} />
+          <line x1={308} y1={246} x2={332} y2={246} stroke={voltageLevel.mv30} strokeWidth={2} />
+          <Breaker x={320} y={246} sw={snap.cbCoupler} />
+          <text x={22} y={236} className="sld__bus-label">
+            GIS A · {mvLabel} ({t.valuePv}) · {q(snap.vGisPu, "pu", 3)}
           </text>
-          <text x={608} y={234} className="sld__bus-label" textAnchor="end">
+          <text x={618} y={236} className="sld__bus-label" textAnchor="end">
             GIS B · {mvLabel} ({t.valueBess}) · {q(snap.vGisPu, "pu", 3)}
           </text>
         </g>
 
         {/* 4 PV Feeders + 4 BESS Feeders */}
-        {snap.pvBranches.map((b, i) => renderFeeder(b, pvXs[i] ?? 58, i, "pv"))}
-        {snap.bessBranches.map((b, i) => renderFeeder(b, bessXs[i] ?? 372, i, "bess"))}
+        {snap.pvBranches.map((b, i) => renderFeeder(b, pvXs[i] ?? 56, i, "pv"))}
+        {snap.bessBranches.map((b, i) => renderFeeder(b, bessXs[i] ?? 368, i, "bess"))}
 
         {/* Branch totals strip */}
-        <line x1={32} y1={404} x2={294} y2={404} stroke={color.line} strokeWidth={1} />
-        <text x={32} y={420} className="sld__subval">
-          {t.sldPvTotal}: {q(snap.pPvMw, "MW", 1)} · Q {q(snap.qPvMvar, "Mvar", 1)} · {pvLvLabel}
+        <line x1={22} y1={402} x2={306} y2={402} stroke={color.line} strokeWidth={1} />
+        <text x={22} y={420} className="sld__subval">
+          {t.sldPvTotal}: {q(snap.pPvMw, "MW", 1)} · Q {q(snap.qPvMvar, "Mvar", 1)}
         </text>
 
-        <line x1={346} y1={404} x2={608} y2={404} stroke={color.line} strokeWidth={1} />
-        <text x={346} y={420} className="sld__subval">
-          {t.sldBessTotal}: {q(snap.pBessMw, "MW", 1)} · SoC {q(snap.socPct, "%", 0)} · {bessLvLabel}
+        <line x1={334} y1={402} x2={618} y2={402} stroke={color.line} strokeWidth={1} />
+        <text x={334} y={420} className="sld__subval">
+          {t.valueBess}: {q(snap.pBessMw, "MW", 1)} · Q {q(snap.qBessMvar, "Mvar", 1)} · SoC {q(snap.socPct, "%", 0)}
         </text>
       </svg>
 
       <p className="cr-panel__footnote">
-        {t.sldSymmetricNote} · {t.sldMaxLoading} {q(snap.maxTrafoLoadingPct, "%", 0)} ({t.sldMaxLine}{" "}
-        {q(snap.maxLineLoadingPct, "%", 0)})
+        {t.sldSymmetricNote.replace("{count}", String(feederCount))} · {t.sldMaxLoading}{" "}
+        {q(snap.maxTrafoLoadingPct, "%", 0)} ({t.sldMaxLine} {q(snap.maxLineLoadingPct, "%", 0)})
       </p>
     </section>
   );

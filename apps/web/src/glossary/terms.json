@@ -180,11 +180,11 @@
       "id": "vsm",
       "es": {
         "matches": ["VSM"],
-        "def": "Virtual Synchronous Machine: control formador de red que emula inercia y amortiguamiento sin lazo PLL."
+        "def": "Virtual Synchronous Machine: control formador de red que emula inercia y amortiguamiento sin depender de un PLL para sincronizarse."
       },
       "en": {
         "matches": ["VSM"],
-        "def": "Virtual Synchronous Machine: grid-forming converter control emulating inertia and damping without a PLL."
+        "def": "Virtual Synchronous Machine: grid-forming converter control emulating inertia and damping without relying on a PLL for synchronization."
       }
     },
     {
@@ -246,11 +246,11 @@
       "id": "gfm",
       "es": {
         "matches": ["grid-forming", "formación de red"],
-        "def": "Control de inversor como fuente de tensión interna que aporta respuesta inercial instantánea sin esperar a un lazo PLL."
+        "def": "Control de inversor como fuente de tensión interna que aporta respuesta inercial directa sin depender de un lazo PLL para sincronizarse."
       },
       "en": {
         "matches": ["grid-forming"],
-        "def": "Inverter control acting as an internal voltage source providing instantaneous inertial response without waiting on a PLL."
+        "def": "Inverter control acting as an internal voltage source providing direct inertial response without relying on a PLL for synchronization."
       }
     },
     {

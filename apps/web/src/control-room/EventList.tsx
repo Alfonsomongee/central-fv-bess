@@ -39,8 +39,8 @@ export function EventList({
     const box = scrollRef.current;
     const row = activeRowRef.current;
     if (!box || !row) return;
-    const targetTop = Math.max(0, row.offsetTop - box.clientHeight / 2 + row.clientHeight / 2);
-    box.scrollTop = targetTop;
+    const theadH = box.querySelector("thead")?.getBoundingClientRect().height ?? 26;
+    box.scrollTop = Math.max(0, row.offsetTop - theadH);
   }, [activeIndex]);
 
   return (

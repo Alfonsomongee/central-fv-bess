@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
 import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
@@ -11,7 +10,6 @@ import {
   chapterTexts,
   fillChapterText,
   formatResolved,
-  LAST_CHAPTER,
   type ResolvedValue,
 } from "./story";
 
@@ -69,14 +67,21 @@ export function StoryPanel({
   if (spec.isEvent && !event) return null;
   const parts = fillChapterText(text.body, chapter, run, registry, event);
   const headline = chapterHeadline(chapter, run, registry, event);
-  const howHref = locale === "en" ? "/en/como-esta-hecho" : "/como-esta-hecho";
   const seen = new Set<string>();
   const toggleTerm = (term: ActiveGlossaryTerm) => {
     setActiveTerm((prev) => (prev?.id === term.id ? null : term));
   };
 
+  const cls = [
+    "story",
+    dimmed ? "story--dimmed" : "",
+    spec.isEvent && !dimmed ? "story--event" : "",
+  ]
+    .join(" ")
+    .trim();
+
   return (
-    <section className={dimmed ? "story story--dimmed" : "story"} aria-live="polite">
+    <section className={cls} aria-live="polite">
       <h1 className="story__title">
         {chapter} · {text.title}
       </h1>
@@ -114,13 +119,6 @@ export function StoryPanel({
         </p>
       )}
       {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
-      {!dimmed && chapter === LAST_CHAPTER && (
-        <p className="story__next-doc">
-          <Link className="story__doc-link" href={howHref}>
-            → {t.navHowItWorks}
-          </Link>
-        </p>
-      )}
     </section>
   );
 }

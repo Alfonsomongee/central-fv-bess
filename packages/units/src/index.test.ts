@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { formatNumber, formatQuantity } from "./index";
+import { formatNumber, formatQuantity, THIN_NBSP } from "./index";
 
-const NBSP = " ";
+const NBSP = THIN_NBSP;
 const MINUS = "−";
 
 describe("formatQuantity", () => {

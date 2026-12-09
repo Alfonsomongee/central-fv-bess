@@ -33,6 +33,13 @@
     "bess.container_energy_mwh": "Energía por contenedor",
     "bess.chemistry_code": "Química de la celda",
     "bess.block_skid_rating_mva": "Potencia del skid MT",
-    "bess.control_mode_code": "Modo de control"
+    "bess.control_mode_code": "Modo de control",
+    "pv.dc_power_mwp": "Potencia FV pico (DC)",
+    "pv.ac_power_mw": "Potencia FV en alterna (AC)",
+    "pv.tracker_gcr_ratio": "Relación de cobertura del terreno (GCR)",
+    "bess.power_mw": "Potencia nominal del BESS",
+    "bess.energy_mwh": "Energía nominal instalada (BOL)",
+    "bess.duration_h": "Duración nominal del BESS",
+    "bess.rte_ac_pct": "Rendimiento ida y vuelta AC-AC"
   }
 }

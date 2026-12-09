@@ -167,9 +167,9 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
     assert _num(reg, "market.final_soc_min_pct") <= _num(reg, "bess.soc_max_pct") < 100.0
     assert _num(reg, "bess.cell_temp_nominal_c") < _num(reg, "bess.cell_temp_alarm_c")
     assert 80.0 < _num(reg, "bess.rte_ac_pct") < 100.0
-    # After ADR 0005, T8, W2-5 and ADR 0011: 3 external-grid parameters, 4 BESS RC thermal
-    # coefficients, 7 scene-only layout values, 4 visual-detail asset values, and 10 RMS
-    # dynamics system-equivalent/contingency parameters remain explicitly illustrative.
+    # After ADR 0005, T8, W2-5 and ADR 0011 (revised W3-6): 3 external-grid parameters, 4 BESS RC
+    # thermal coefficients, 7 scene-only layout values, 4 visual-detail asset values, and 38 RMS
+    # dynamics system-equivalent/controller/contingency parameters remain explicitly illustrative.
     assert reg.keys_of_kind(Kind.illustrative) == [
         "asset.module_thickness_m",
         "asset.pile_section_m",
@@ -182,13 +182,42 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
         "dynamics.bess_initial_power_mw",
         "dynamics.contingency_trip_mw",
         "dynamics.gfl_converter_lag_s",
+        "dynamics.gfl_pll_ki_pu",
+        "dynamics.gfl_pll_kp_pu",
+        "dynamics.gfl_reec_imax_pu",
+        "dynamics.gfl_reec_tp_s",
         "dynamics.gfm_damping_dd_pu",
+        "dynamics.gfm_plim_ki_pu",
+        "dynamics.gfm_plim_kp_pu",
+        "dynamics.gfm_plim_tpm_s",
+        "dynamics.gfm_pll_ki_pu",
+        "dynamics.gfm_pll_kp_pu",
         "dynamics.gfm_rf_pu",
+        "dynamics.sys_equiv_avr_emax_pu",
+        "dynamics.sys_equiv_avr_gain_pu",
+        "dynamics.sys_equiv_avr_tatb_ratio",
+        "dynamics.sys_equiv_avr_tb_s",
+        "dynamics.sys_equiv_avr_te_s",
         "dynamics.sys_equiv_d_pu",
         "dynamics.sys_equiv_droop_ratio",
+        "dynamics.sys_equiv_gov_t1_s",
+        "dynamics.sys_equiv_gov_t2_s",
+        "dynamics.sys_equiv_gov_t3_s",
+        "dynamics.sys_equiv_gov_vmax_pu",
         "dynamics.sys_equiv_h_s",
         "dynamics.sys_equiv_initial_load_mw",
         "dynamics.sys_equiv_sn_mva",
+        "dynamics.sys_equiv_td10_s",
+        "dynamics.sys_equiv_td20_s",
+        "dynamics.sys_equiv_tq10_s",
+        "dynamics.sys_equiv_tq20_s",
+        "dynamics.sys_equiv_xd1_pu",
+        "dynamics.sys_equiv_xd2_pu",
+        "dynamics.sys_equiv_xd_pu",
+        "dynamics.sys_equiv_xl_pu",
+        "dynamics.sys_equiv_xq1_pu",
+        "dynamics.sys_equiv_xq2_pu",
+        "dynamics.sys_equiv_xq_pu",
         "grid.scr_normal_ratio",
         "grid.scr_weak_ratio",
         "grid.x_over_r_ratio",

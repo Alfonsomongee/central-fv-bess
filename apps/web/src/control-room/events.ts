@@ -53,6 +53,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
   let hitSocMax = false;
   let hitSocMin = false;
   let hitFullCharge = false;
+  let hitFullDischarge = false;
   let peakPoiStep = -1;
   let peakPoiVal = -Infinity;
 
@@ -153,7 +154,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     }
     prevMktCurt = mktCurt;
 
-    // Priority 4: Operational transitions (PV start/stop, clipping, BESS charge/discharge/SoC bounds)
+    // Priority 4: Plant-level operational transitions (aggregate PV and BESS totals from the run)
     const pvOn = pPv > EPS_POWER;
     if (pvOn && !prevPvOn) {
       if (!pvEverStarted) {
@@ -162,7 +163,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
           i,
           4,
           "PV_GEN_START",
-          "PV-C1",
+          "PV",
           `Inicio de generación FV (${fmt(pPv, "MW", 1, "es")})`,
           `PV generation starts (${fmt(pPv, "MW", 1, "en")})`,
         );
@@ -171,13 +172,13 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
           i,
           4,
           "PV_GEN_RESUME",
-          "PV-C1",
+          "PV",
           `Reanudación de generación FV (${fmt(pPv, "MW", 1, "es")})`,
           `PV generation resumes (${fmt(pPv, "MW", 1, "en")})`,
         );
       }
     } else if (!pvOn && prevPvOn) {
-      push(i, 4, "PV_GEN_STOP", "PV-C1", "Parada de generación FV", "PV generation stops");
+      push(i, 4, "PV_GEN_STOP", "PV", "Parada de generación FV", "PV generation stops");
     }
     prevPvOn = pvOn;
 
@@ -187,7 +188,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
         i,
         4,
         "PV_CLIP_ON",
-        "PV-C1",
+        "PV",
         `Inversores FV en saturación AC (${fmt(pClip, "MW", 1, "es")} recortados)`,
         `PV inverter AC clipping starts (${fmt(pClip, "MW", 1, "en")} clipped)`,
       );
@@ -202,7 +203,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
           i,
           4,
           "BESS_CHG_START",
-          "BESS-C1",
+          "BESS",
           `BESS inicia carga desde FV (${fmt(-pBess, "MW", 1, "es")})`,
           `BESS starts charging from PV (${fmt(-pBess, "MW", 1, "en")})`,
         );
@@ -211,7 +212,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
           i,
           4,
           "BESS_DIS_START",
-          "BESS-C1",
+          "BESS",
           `BESS inicia descarga a red (${fmt(pBess, "MW", 1, "es")} a ${fmt(eur, "€/MWh", 2, "es")})`,
           `BESS starts discharging to grid (${fmt(pBess, "MW", 1, "en")} at ${fmt(eur, "€/MWh", 2, "en")})`,
         );
@@ -220,7 +221,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
           i,
           4,
           "BESS_CHG_STOP",
-          "BESS-C1",
+          "BESS",
           `Fin de carga BESS (SoC ${fmt(sPct, "%", 0, "es")})`,
           `BESS charging ends (SoC ${fmt(sPct, "%", 0, "en")})`,
         );
@@ -229,7 +230,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
           i,
           4,
           "BESS_DIS_STOP",
-          "BESS-C1",
+          "BESS",
           `Fin de descarga BESS (SoC ${fmt(sPct, "%", 0, "es")})`,
           `BESS discharging ends (SoC ${fmt(sPct, "%", 0, "en")})`,
         );
@@ -243,9 +244,21 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
         i,
         3,
         "BESS_CHG_MAX",
-        "BESS-C1",
+        "BESS",
         `BESS a potencia máxima de carga (${fmt(-pBess, "MW", 1, "es")})`,
         `BESS at full charge power (${fmt(-pBess, "MW", 1, "en")})`,
+      );
+    }
+
+    if (!hitFullDischarge && pBess >= bessPowerNom * FULL_LOAD_FRACTION) {
+      hitFullDischarge = true;
+      push(
+        i,
+        3,
+        "BESS_DIS_MAX",
+        "BESS",
+        `BESS a potencia máxima de descarga (${fmt(pBess, "MW", 1, "es")})`,
+        `BESS at full discharge power (${fmt(pBess, "MW", 1, "en")})`,
       );
     }
 
@@ -255,7 +268,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
         i,
         3,
         "BESS_SOC_MAX",
-        "BESS-C1",
+        "BESS",
         `BESS alcanza SoC máximo (${fmt(sPct, "%", 0, "es")})`,
         `BESS reaches maximum SoC (${fmt(sPct, "%", 0, "en")})`,
       );
@@ -267,7 +280,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
         i,
         3,
         "BESS_SOC_MIN",
-        "BESS-C1",
+        "BESS",
         `BESS alcanza SoC mínimo (${fmt(sPct, "%", 0, "es")})`,
         `BESS reaches minimum SoC (${fmt(sPct, "%", 0, "en")})`,
       );

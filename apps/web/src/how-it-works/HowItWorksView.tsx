@@ -8,6 +8,7 @@
 import { formatNumber, formatQuantity } from "@vega/units";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
+import { useEventStore } from "../data/event";
 import { PUBLISHED_RUN_DATE } from "../data/run";
 import { useSceneData } from "../data/sceneData";
 import { useRunStore } from "../data/store";
@@ -38,22 +39,31 @@ export function HowItWorksView() {
   const registry = useSceneData((s) => s.registry);
   const loadScene = useSceneData((s) => s.load);
 
+  const eventStatus = useEventStore((s) => s.status);
+  const event = useEventStore((s) => s.event);
+  const loadEvent = useEventStore((s) => s.load);
+
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
 
   useEffect(() => {
     void loadRun(PUBLISHED_RUN_DATE);
     void loadScene();
-  }, [loadRun, loadScene]);
+    void loadEvent();
+  }, [loadRun, loadScene, loadEvent]);
 
-  const hashMismatch = Boolean(run && registry && run.manifest.registry_hash !== registry.registryHash);
-  const failed = runStatus === "error" || sceneStatus === "error" || hashMismatch;
+  const hashMismatch = Boolean(
+    registry &&
+      ((run && run.manifest.registry_hash !== registry.registryHash) ||
+        (event && event.manifest.registry_hash !== registry.registryHash)),
+  );
+  const failed = runStatus === "error" || sceneStatus === "error" || eventStatus === "error" || hashMismatch;
   const ready = !hashMismatch && run && registry;
 
   const words = useMemo(() => ({ yes: t.yes, no: t.no }), [t.yes, t.no]);
   const allRows = useMemo(
-    () => (ready ? buildRegistryRows(registry, run.manifest, locale, words) : []),
-    [ready, registry, run, locale, words],
+    () => (ready ? buildRegistryRows(registry, run.manifest, locale, words, event?.manifest ?? null) : []),
+    [ready, registry, run, event, locale, words],
   );
   const counts = useMemo(() => countRegistry(allRows), [allRows]);
   const rowByKey = useMemo(() => new Map(allRows.map((r) => [r.key, r])), [allRows]);
@@ -120,6 +130,12 @@ export function HowItWorksView() {
                   {counts.total} ({counts.verified} {t.hiwVerifiedShort}, {counts.illustrative} {t.hiwIllustrativeShort})
                 </dd>
               </div>
+              <div className="hiw-meta__item">
+                <dt>{t.hiwMetaDynamics}</dt>
+                <dd className="hiw-mono">
+                  {event ? `ANDES ${event.manifest.andes_version} · ${event.manifest.gfm_model}` : "ANDES · RMS"}
+                </dd>
+              </div>
             </dl>
           </header>
 
@@ -142,7 +158,10 @@ export function HowItWorksView() {
                 <tbody>
                   {summaryRows.map((r) => (
                     <tr key={r.key}>
-                      <td className="hiw-mono">{r.key}</td>
+                      <td>
+                        {r.label && <span className="hiw-param-label">{r.label}</span>}
+                        <span className="hiw-mono hiw-param-key">{r.key}</span>
+                      </td>
                       <td className="hiw-mono">{r.valueText}</td>
                       <td>{kindLabel(r.kind)}</td>
                       <td>
@@ -207,12 +226,12 @@ export function HowItWorksView() {
                   </tr>
                   <tr>
                     <td>{t.hiwKpiHybridRev}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.hybrid_revenue_eur, "€", 2)}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.hybrid_revenue_eur, "€", 0)}</td>
                     <td>{t.hiwKpiUpperBoundNote}</td>
                   </tr>
                   <tr>
                     <td>{t.hiwKpiPvOnlyRev}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.pv_only_revenue_eur, "€", 2)}</td>
+                    <td className="hiw-mono">{q(run.manifest.kpis.pv_only_revenue_eur, "€", 0)}</td>
                     <td>{t.hiwKpiCounterfactualNote}</td>
                   </tr>
                   <tr>
@@ -333,11 +352,13 @@ export function HowItWorksView() {
                       <td className="hiw-mono">{r.key}</td>
                       <td className="hiw-mono figure--illustrative">{r.valueText}</td>
                       <td>
-                        {r.inPublishedRun
-                          ? t.hiwScopeInRun
-                          : r.key.startsWith("dynamics.")
-                            ? t.hiwScopeEvent
-                            : t.hiwScopeSceneOnly}
+                        {r.inPublishedRun && r.inEventRun
+                          ? t.hiwScopeBothRuns
+                          : r.inPublishedRun
+                            ? t.hiwScopeInRun
+                            : r.inEventRun || r.key.startsWith("dynamics.")
+                              ? t.hiwScopeEvent
+                              : t.hiwScopeSceneOnly}
                       </td>
                       <td>{r.source}</td>
                     </tr>

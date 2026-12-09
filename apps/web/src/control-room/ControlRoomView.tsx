@@ -106,6 +106,14 @@ export function ControlRoomView() {
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 1) =>
     formatQuantity(v, unit, { digits, locale });
 
+  const formatRunDate = (isoDate: string): string => {
+    const parts = isoDate.split("-");
+    if (locale === "es" && parts.length === 3) {
+      return `${parts[2] ?? ""}/${parts[1] ?? ""}/${parts[0] ?? ""}`;
+    }
+    return isoDate;
+  };
+
   return (
     <div className="cr-page" data-cr-status={ready ? "ready" : failed ? "error" : "loading"}>
       <TopBar />
@@ -156,7 +164,7 @@ export function ControlRoomView() {
               <div className="cr-kpi">
                 <dt className="cr-kpi__label">{t.valueTime}</dt>
                 <dd className="cr-kpi__value">
-                  {run.manifest.date} · {run.localTime[step]}
+                  {formatRunDate(run.manifest.date)} · {run.localTime[step]}
                 </dd>
               </div>
             </dl>

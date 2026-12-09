@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { parseEventManifest } from "../data/event";
 import { parseRegistry } from "../data/registry";
 import { parseManifest } from "../data/run";
 import { ADRS, buildRegistryRows, countRegistry, filterRegistryRows, PLANT_SUMMARY_KEYS } from "./howItWorks";
@@ -9,6 +10,9 @@ const registry = parseRegistry(
 );
 const manifest = parseManifest(
   JSON.parse(await readFile(new URL("../../public/runs/2026-05-26.manifest.json", import.meta.url), "utf8")) as unknown,
+);
+const eventManifest = parseEventManifest(
+  JSON.parse(await readFile(new URL("../../public/runs/event-gfm-vs-gfl.manifest.json", import.meta.url), "utf8")) as unknown,
 );
 
 describe("how-it-works data layer", () => {
@@ -20,13 +24,16 @@ describe("how-it-works data layer", () => {
     expect(manifest.layout?.tracker_count).toBeGreaterThan(0);
   });
 
-  it("summarizes every registry parameter and counts illustrative parameters in the run accurately", () => {
-    const rows = buildRegistryRows(registry, manifest, "es", { yes: "sí", no: "no" });
+  it("summarizes every registry parameter and counts illustrative parameters in both runs accurately", () => {
+    const rows = buildRegistryRows(registry, manifest, "es", { yes: "sí", no: "no" }, eventManifest);
     const counts = countRegistry(rows);
     expect(counts.total).toBe(Object.keys(registry.parameters).length);
     expect(counts.normative + counts.market + counts.design + counts.illustrative).toBe(counts.total);
     expect(counts.illustrativeInRun).toBe(manifest.illustrative_parameters.length);
     expect(counts.verified).toBeGreaterThanOrEqual(40);
+    const scr = rows.find((r) => r.key === "grid.scr_normal_ratio");
+    expect(scr?.inPublishedRun).toBe(true);
+    expect(scr?.inEventRun).toBe(true);
   });
 
   it("has every plant summary key present in the published registry", () => {
