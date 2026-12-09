@@ -143,6 +143,15 @@ export const ADRS: readonly AdrEntry[] = [
       en: "RMS event dynamics with ANDES 2.0 (REGF2 vs REGCP1)",
     },
   },
+  {
+    id: "ADR-0012",
+    file: "0012-escena-3d-fotorrealista-activos-y-flujos.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0012-escena-3d-fotorrealista-activos-y-flujos.md`,
+    title: {
+      es: "Escena 3D fotorrealista, subestación completa, flujos ADR 0009 y despiece BESS",
+      en: "Photorealistic 3D scene, full substation, ADR 0009 flows and BESS cutaway",
+    },
+  },
 ];
 
 export function adrHref(decidedIn: string | null): string | null {

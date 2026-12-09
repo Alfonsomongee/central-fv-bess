@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parseLayout } from "../data/layout";
 import { CHAPTERS } from "../story/story";
-import { cameraPose } from "./cameras";
+import { cameraPose, cutawayCameraPose } from "./cameras";
 import { toScene } from "./frame";
 
 const layout = parseLayout(
@@ -36,5 +36,13 @@ describe("chapter cameras", () => {
       return fx >= Math.min(x0, x1) && fx <= Math.max(x0, x1) && fz >= b.rect[1] && fz <= b.rect[3];
     });
     expect(inBlock).toBe(true);
+  });
+
+  it("frames the front container of a BESS block cleanly for 3D cutaway inspection", () => {
+    const first = layout.bessBlocks[0];
+    if (!first) throw new Error("no BESS block");
+    const pose = cutawayCameraPose(first);
+    expect(pose.position[1]).toBeGreaterThan(pose.target[1]);
+    expect(pose.target[1]).toBeGreaterThan(0);
   });
 });

@@ -45,7 +45,7 @@ Previsto, todavía no implementado:
 | §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI a través de `Z_th` + tensión POI vs solución analítica de fuente tras `Z_th` (red normal y débil, 6 puntos) | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6` calculado desde la impedancia del flujo de cargas; tensión POI dentro de `0,5 %`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-08 | `0.1.0` |
 | §2.4 | Dinámica RMS ANDES `2.0.0` (`test_dynamics_validation.py`, 6 pruebas): (1) caso oficial `ieee14_solar.xlsx` cuantitativo (`f`, `V`, `P_FV`); (2) `GENCLS + TGOV1` vs ODE analítica de 2.º orden (`RoCoF_0` y `Δf_nadir`); (3) VSM `REGF2` vs 2.º orden + amortiguamiento medido en producción (`ζ ≥ 10 %` ET-GFM); (4) parámetros GFM en rangos REE ET-GFM (`x_Eff` terminales `0,25 ≤ 0,27 pu` y POI `0,397 ≤ 0,50 pu`); (5) paso a la mitad `5 ms → 2,5 ms` sobre `Δf_nadir` en GFM y GFL + estabilidad a `30 s` y estatismo estacionario | pasado: `ieee14_solar` `exit=0` (`60,00 Hz`, `35,0 MW`); `RoCoF` `0,71 %` y `Δf_nadir` `0,007 %` (`≤ 1 %`); VSM 2.º orden `≤ 5 %` y `REGF2` producción `ζ = 13,8 % ≥ 10 %` (extremos oscilatorios tras `t ≥ 1,1 s`); paso a la mitad **`0,00017 %`** (`≤ 0,1 %`); estabilidad a `30 s` (`V_POI ∈ [0,967, 1,002] pu`, estatismo estacionario `0,44 %` sobre `P_total` / `2,37 %` sobre `ΔP`) | ≤ 1 % / ≤ 5 % / ≤ 0,1 % | 2026-12-09 | `0.1.0` (`andes 2.0.0`) |
 | §2.5 | Arbitraje MILP vs enumeración `3^6` (6 h) + prohibición carga/descarga simultánea a precios negativos + recálculo independiente del ingreso publicado `2026-05-26` (solo Parquet + CSV de OMIE, sin código de `vega`) | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `57.525,76 €` sobre `p_poi_mw`: diferencia `< 0,5 %`) | exacto / ≤ 0,5 % | 2026-12-08 | `0.1.0` |
-| §2.6 | Activos 3D paramétricos (`tracker-1p.glb`, `tracker-pile.glb`, `bess-container.glb`) + implantación `layout.json` (`test_layout_geometry.py` y `assets-src/generators/assets.test.ts`) | pasado (`gltf-validator` 0 errores, bounding box `≤ 4,8e-8` relativo, determinismo byte a byte; 4.380 seguidores, 20 bloques FV, 64 contenedores BESS sin solapes, línea `2,0 km`, frescura de `layout.json`, `registry.json` y `equipment.json`) | 0 errores / ≤ 1 % / exacto | 2026-12-08 | `0.2.0` |
+| §2.6 | Activos 3D paramétricos (`tracker-1p`, `tracker-pile`, `bess-container`, `bess-cutaway`, `bess-skid`, `mv-station`, `tr-30-220`, `substation-ais`, `substation-gis`, `ohl-tower-220kv`, `meteo-station`) + implantación `layout.json` (`test_layout_geometry.py` y `assets-src/generators/assets.test.ts`; ADR 0012) | pasado (`gltf-validator` 0 errores en los 11 `.glb`, cajas envolventes `≤ 1 %`, determinismo byte a byte; 4.380 seguidores, 20 bloques FV, 64 contenedores BESS sin solapes, línea `2,0 km`, frescura de `layout.json`, `registry.json` y `equipment.json`) | 0 errores / ≤ 1 % / exacto | 2026-12-09 | `0.2.0` |
 
 Cifras del run diario `2026-05-26` (resultado bajo las hipótesis de «Sesgos»): `57.526 €` híbrida
 (`57.525,76 €` exacto en manifiesto) frente a `12.735 €` (`12.734,91 €`) del **contrafactual** solo
@@ -59,10 +59,10 @@ Cifras del evento dinámico RMS `event-gfm-vs-gfl` (equivalente externo ilustrat
 `+111 mHz` bajo los parámetros ilustrativos declarados.
 
 ## Parámetros ilustrativos que influyen en resultados publicados
-Lista generada por `vega registry check --illustrative` (actualizada al cierre `v1.0`). Estado
-actual: **57 parámetros `illustrative`** sobre 219 totales del registro (`7` intervienen en el run
+Lista generada por `vega registry check --illustrative` (actualizada tras ADR 0012). Estado
+actual: **80 parámetros `illustrative`** sobre 242 totales del registro (`7` intervienen en el run
 diario `vega-launch-2026-05-26`, `41` en el evento RMS `event-gfm-vs-gfl` — con `2` compartidos en
-ambos — y `11` solo en la escena 3D e implantación; `7 + 41 − 2 + 11 = 57`):
+ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`):
 - Compartidos entre run diario y evento RMS (`2`):
   - `grid.scr_normal_ratio` (`4,5`) y `grid.x_over_r_ratio` (`10,0`) — equivalente de red de
     transporte ficticia en 220 kV.
@@ -77,9 +77,9 @@ ambos — y `11` solo en la escena 3D e implantación; `7 + 41 − 2 + 11 = 57`)
     lazos genéricos GFM `REGF2 + PLL2` (`dynamics.gfm_damping_dd_pu`, `dynamics.gfm_rf_pu`,
     `dynamics.gfm_plim_*`, `dynamics.gfm_pll_*`, `7` parámetros) y GFL `REGCP1 + REECA1 + PLL1`
     (`dynamics.gfl_*`, `5` parámetros).
-- Solo en la escena 3D (`11`, fuera de los manifiestos de simulación):
-  - `layout.*` (`7` parámetros de `data/registry/layout.yaml`) y `asset.*` (`4` parámetros de
-    `data/registry/asset.yaml`).
+- Solo en la escena 3D (`34`, fuera de los manifiestos de simulación):
+  - `layout.*` (`7` parámetros de `data/registry/layout.yaml`) y `asset.*` (`27` parámetros de
+    `data/registry/asset.yaml`, ADR 0012).
 
 ## Sesgos y riesgos conocidos
 - **Módulo FV**: con el TOPCon del registro (−0,30 %/K, PVWatts sin pérdida por baja irradiancia)

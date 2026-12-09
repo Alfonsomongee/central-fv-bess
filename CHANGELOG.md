@@ -4,6 +4,45 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Corregido
+- **Estabilidad del contexto WebGL y reproducción fluida a 60 fps (Bloque 0, PR #40)**:
+  - `<PlantScene>` permanece montado al navegar desde `/` («Entrar en la planta») a `/planta`, y el
+    listener `webglcontextlost` ignora desmontajes intencionados de React para no caer nunca al vídeo
+    de respaldo en equipos con GPU.
+  - Sonda rAF en móvil aplazada hasta `frameReady` para evitar degradaciones falsas por la carga
+    inicial de `.glb` y shaders.
+  - Cabezal fraccionario continuo (`sampleSignal`, `sampleAzimuthDeg`, `transitionPlayhead`) que
+    interpola sol, cielo y los 4.380 seguidores a 60 fps sin re-renders de React, más vuelos de
+    cámara en arco cuadrático suave.
+
+### Añadido
+- **Escena 3D fotorrealista, subestación completa y activos paramétricos (Bloque 1, ADR 0012)**:
+  - 23 dimensiones geométricas de escena añadidas en `data/registry/asset.yaml` (`kind: illustrative`,
+    sin efecto en el modelo físico) y 11 activos `.glb` validados con `gltf-validator` (`VALIDATION §2.6`):
+    `tracker-1p` (con marco anodizado, correas y actuador), `tracker-pile` (perfil H),
+    `bess-container` (corrugado, puertas, rejillas HVAC y ventiladores), `bess-cutaway`, `bess-skid`,
+    `mv-station`, `tr-30-220` (150 MVA con radiadores, conservador, pasatapas de porcelana y muros
+    cortafuegos), `substation-ais` (pórticos de celosía e interruptores 220 kV), `substation-gis`,
+    `ohl-tower-220kv` (apoyos de celosía con catenarias de 2 km) y `meteo-station`.
+  - Cielo físico atmosférico en GLSL (dispersión Rayleigh/Mie, disco solar, crepúsculo y estrellas),
+    mapa de entorno PMREM (IBL), tone mapping ACES Filmic, sombras proyectadas dinámicas enfocadas en
+    el objetivo de cámara, alumbrado nocturno sobrio en subestación y patio BESS, texturas PBR
+    procedurales deterministas (suelo de secano extremeño, grava compactada, células TOPCon), viales
+    internos de 6 m, vallado perimetral 3D y horizonte lejano.
+  - Todos los equipos protagonistas de subestación, evacuación e instrumentación son clicables en 3D
+    y abren su ficha (`TR-30-220`, `AIS-220KV`, `GIS-30KV`, `OHL-220KV`, `POI-REE`, `MET-STATION`).
+- **Flujos de energía 3D ADR 0009, despiece animado BESS y sincronización RMS (Bloque 2, ADR 0012)**:
+  - Flujos eléctricos 3D vivos sobre las colectoras de 30 kV (`#82B3E5`), línea de evacuación 220 kV
+    (`#C68F8A`), indicador de recorte por mercado (`#E9BB7C`) y barras arquitectónicas de `SoC` sobre
+    los 64 contenedores BESS.
+  - Despiece 3D animado del contenedor BESS desde el botón contextual «Ver interior 3D» en
+    `EquipmentSheet` (8 racks LFP con barras de SoC en vivo, colectores de refrigeración líquida,
+    PCS con barras de cobre y cilindros de extinción).
+  - Capítulo 6 «El evento» sincronizado con el 3D: conmutador `Grid-forming (REGF2)` frente a
+    `Grid-following (REGCP1)`, reproducción en cámara lenta `×0,5`, frente de onda recorriendo la
+    línea 220 kV en `t = 1,0 s` y pulso de aporte inercial en torno a `TR-30-220` y el patio BESS.
+  - Presupuesto JS+CSS gzip actualizado en `apps/web/budget.json` de `450` a `475 kB` (actual:
+    `456,4 kB`) por los nuevos módulos de cielo físico, infraestructura, flujos 3D y despiece.
 
 ## [1.0.0] - 2026-12-09
 ### Añadido (semana 3 — profundidad, dinámica RMS y lanzamiento)

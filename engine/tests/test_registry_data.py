@@ -167,11 +167,35 @@ def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
     assert _num(reg, "market.final_soc_min_pct") <= _num(reg, "bess.soc_max_pct") < 100.0
     assert _num(reg, "bess.cell_temp_nominal_c") < _num(reg, "bess.cell_temp_alarm_c")
     assert 80.0 < _num(reg, "bess.rte_ac_pct") < 100.0
-    # After ADR 0005, T8, W2-5 and ADR 0011 (revised W3-6): 3 external-grid parameters, 4 BESS RC
-    # thermal coefficients, 7 scene-only layout values, 4 visual-detail asset values, and 39 RMS
-    # dynamics system-equivalent/controller/contingency parameters remain explicitly illustrative.
+    # After ADR 0005, T8, W2-5, ADR 0011 (revised W3-6) and ADR 0012: 3 external-grid parameters,
+    # 4 BESS RC thermal coefficients, 7 scene-only layout values, 27 scene-only 3D asset geometry
+    # values, and 39 RMS dynamics system-equivalent/controller/contingency parameters remain
+    # explicitly illustrative.
     assert reg.keys_of_kind(Kind.illustrative) == [
+        "asset.ais_gantry_height_m",
+        "asset.ais_yard_depth_m",
+        "asset.ais_yard_width_m",
+        "asset.bess_skid_height_m",
+        "asset.bess_skid_length_m",
+        "asset.bess_skid_width_m",
+        "asset.fence_height_m",
+        "asset.fence_post_spacing_m",
+        "asset.gis_building_height_m",
+        "asset.gis_building_length_m",
+        "asset.gis_building_width_m",
+        "asset.main_trafo_height_m",
+        "asset.main_trafo_length_m",
+        "asset.main_trafo_width_m",
+        "asset.meteo_base_m",
+        "asset.meteo_mast_height_m",
         "asset.module_thickness_m",
+        "asset.mv_station_height_m",
+        "asset.mv_station_length_m",
+        "asset.mv_station_width_m",
+        "asset.ohl_tower_arm_span_m",
+        "asset.ohl_tower_base_m",
+        "asset.ohl_tower_height_m",
+        "asset.ohl_tower_span_m",
         "asset.pile_section_m",
         "asset.pile_spacing_m",
         "asset.torque_tube_side_m",

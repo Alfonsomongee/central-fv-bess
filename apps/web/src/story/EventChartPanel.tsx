@@ -1,23 +1,12 @@
 import { color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import type { EventData } from "../data/event";
+import { EVENT_PLAYBACK_SPEED, useEventStore, type EventControlMode, type EventData } from "../data/event";
 import { useLocale, useMessages } from "../i18n";
 
 const SIDE_LEFT = 3 as unknown as uPlot.Axis.Side;
-
-function cursorIndexForTime(tArr: Float64Array, tSec: number): number {
-  let lo = 0;
-  let hi = tArr.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if ((tArr[mid] ?? 0) < tSec) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
 
 function EventMiniPlot({
   title,
@@ -28,6 +17,7 @@ function EventMiniPlot({
   gflArr,
   tripSec,
   cursorIdx,
+  activeMode,
   gfmLabel,
   gflLabel,
   illustrativeTitle,
@@ -42,6 +32,7 @@ function EventMiniPlot({
   gflArr: number[];
   tripSec: number;
   cursorIdx: number;
+  activeMode: EventControlMode;
   gfmLabel: string;
   gflLabel: string;
   illustrativeTitle: string;
@@ -104,8 +95,20 @@ function EventMiniPlot({
       ],
       series: [
         {},
-        { label: gfmLabel, stroke: color.textPrimary, width: 2, points: { show: false } },
-        { label: gflLabel, stroke: color.textSecondary, width: 1.5, dash: [4, 3], points: { show: false } },
+        {
+          label: gfmLabel,
+          stroke: activeMode === "gfm" ? color.textPrimary : color.textSecondary,
+          width: activeMode === "gfm" ? 2.2 : 1.3,
+          ...(activeMode === "gfm" ? {} : { dash: [4, 3] }),
+          points: { show: false },
+        },
+        {
+          label: gflLabel,
+          stroke: activeMode === "gfl" ? color.textPrimary : color.textSecondary,
+          width: activeMode === "gfl" ? 2.2 : 1.3,
+          ...(activeMode === "gfl" ? {} : { dash: [4, 3] }),
+          points: { show: false },
+        },
       ],
       hooks: {
         draw: [
@@ -164,7 +167,7 @@ function EventMiniPlot({
       plot.destroy();
       plotRef.current = null;
     };
-  }, [data, gflLabel, gfmLabel, locale, onSelectIdx, tArr, tripSec, unit]);
+  }, [activeMode, data, gflLabel, gfmLabel, locale, onSelectIdx, tArr, tripSec, unit]);
 
   useEffect(() => {
     plotRef.current?.redraw(false);
@@ -203,12 +206,20 @@ export function EventChartPanel({ event }: { event: EventData }) {
   const { manifest, numeric, steps } = event;
   const { kpis } = manifest;
 
-  // Deterministic initial cursor at the GFM frequency nadir so snapshots & first paint tell the story.
-  const initialIdx = useMemo(
-    () => cursorIndexForTime(numeric.t_s, kpis.t_nadir_gfm_s),
-    [numeric.t_s, kpis.t_nadir_gfm_s],
+  const mode = useEventStore((s) => s.mode);
+  const cursorIdx = useEventStore((s) => s.cursorIdx);
+  const playing = useEventStore((s) => s.playing);
+  const setMode = useEventStore((s) => s.setMode);
+  const setCursorIdx = useEventStore((s) => s.setCursorIdx);
+  const playEvent = useEventStore((s) => s.playEvent);
+  const pauseEvent = useEventStore((s) => s.pauseEvent);
+
+  useEffect(
+    () => () => {
+      pauseEvent();
+    },
+    [pauseEvent],
   );
-  const [cursorIdx, setCursorIdx] = useState(initialIdx);
 
   const tArr = useMemo(() => Array.from(numeric.t_s), [numeric.t_s]);
   const fGfm = useMemo(() => Array.from(numeric.f_gfm_hz), [numeric.f_gfm_hz]);
@@ -231,15 +242,29 @@ export function EventChartPanel({ event }: { event: EventData }) {
         </div>
       </header>
 
-      <div className="event-panel__legend">
-        <span className="event-panel__leg-item">
+      <div className="event-panel__modes" role="group" aria-label={t.eventModeSwitchLabel}>
+        <button
+          type="button"
+          className={mode === "gfm" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+          aria-pressed={mode === "gfm"}
+          onClick={() => {
+            setMode("gfm");
+          }}
+        >
           <span className="event-panel__swatch event-panel__swatch--gfm" />
           {t.eventGfmLabel} ({manifest.gfm_model})
-        </span>
-        <span className="event-panel__leg-item">
+        </button>
+        <button
+          type="button"
+          className={mode === "gfl" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+          aria-pressed={mode === "gfl"}
+          onClick={() => {
+            setMode("gfl");
+          }}
+        >
           <span className="event-panel__swatch event-panel__swatch--gfl" />
           {t.eventGflLabel} ({manifest.gfl_model})
-        </span>
+        </button>
       </div>
 
       <dl className="event-kpis" aria-label={t.eventKpisLabel}>
@@ -284,6 +309,7 @@ export function EventChartPanel({ event }: { event: EventData }) {
         gflArr={fGfl}
         tripSec={manifest.contingency_time_s}
         cursorIdx={cursorIdx}
+        activeMode={mode}
         gfmLabel={t.eventGfmLabel}
         gflLabel={t.eventGflLabel}
         illustrativeTitle={t.illustrative}
@@ -300,6 +326,7 @@ export function EventChartPanel({ event }: { event: EventData }) {
         gflArr={pGfl}
         tripSec={manifest.contingency_time_s}
         cursorIdx={cursorIdx}
+        activeMode={mode}
         gfmLabel={t.eventGfmLabel}
         gflLabel={t.eventGflLabel}
         illustrativeTitle={t.illustrative}
@@ -308,7 +335,17 @@ export function EventChartPanel({ event }: { event: EventData }) {
       />
 
       <div className="event-controls">
-        <span className="event-controls__label">{t.eventCursorLabel}</span>
+        <button
+          type="button"
+          className="event-controls__play"
+          aria-pressed={playing}
+          onClick={() => {
+            if (playing) pauseEvent();
+            else playEvent();
+          }}
+        >
+          {playing ? t.pause : `${t.play} ×${formatNumber(EVENT_PLAYBACK_SPEED, { digits: 1, locale })}`}
+        </button>
         <input
           type="range"
           className="event-controls__range"

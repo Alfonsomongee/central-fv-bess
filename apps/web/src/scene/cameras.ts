@@ -1,9 +1,8 @@
 /**
- * Camera framings of the chapters (PRODUCT §5: each chapter moves the camera for the user).
- * Built from layout.json, so they follow the plant if the layout changes. Distances are
- * framing choices of the view, not plant data.
+ * Cinematic camera framings of the chapters and BESS cutaway (PRODUCT §5, ADR 0012).
+ * Built strictly from `layout.json`, so framings follow the plant if the layout changes.
  */
-import type { FieldLayout, Rect } from "../data/layout";
+import type { BessBlock, FieldLayout, Rect } from "../data/layout";
 import type { CameraPreset } from "../story/story";
 import { toScene } from "./frame";
 
@@ -32,26 +31,52 @@ function union(rects: readonly Rect[]): Rect {
 }
 
 export function cameraPose(preset: CameraPreset, layout: FieldLayout): CameraPose {
-  const fenceW = layout.fence[2] - layout.fence[0];
   if (preset === "field") {
-    // The northernmost PV block, seen from the south along the tracker axes,
-    // so the tilt of the rows reads in profile against the open horizon.
+    // Low grazing sunrise view along a front PV block so backtracking shadows, reflective solar
+    // glass, MV station and the physical morning horizon all read together.
     const block = [...layout.pvBlocks].sort((a, b) => b.rect[3] - a.rect[3])[0];
     if (!block) throw new RangeError("layout has no PV blocks");
     const [cx, cz] = centre(block.rect);
-    const span = block.rect[2] - block.rect[0];
-    return { target: at(cx, 0, cz), position: at(cx + span * 0.15, span * 0.12, cz - span * 0.35) };
+    return { target: at(cx, 0, cz), position: at(cx + 46, 17, cz - 92) };
   }
+
   if (preset === "bess") {
+    // South-west 3/4 view across the BESS yard looking north-east so the 64 containers, 16 MV
+    // skids, TR-30-220, AIS 220 kV gantries and background PV field compose one clear frame.
     const yard = union(layout.bessBlocks.map((b) => b.rect));
     const [cx, cz] = centre(yard);
     const span = Math.max(yard[2] - yard[0], yard[3] - yard[1]);
-    return { target: at(cx, 0, cz), position: at(cx - span * 0.9, span * 0.7, cz - span * 1.3) };
+    return { target: at(cx, 0, cz), position: at(cx - span * 0.78, 28, cz - span * 0.88) };
   }
-  // Overview from the south-east, high enough to read the rows (PRODUCT §6, chapter 0).
-  const [cx, cz] = centre(layout.fence);
+
+  if (preset === "event") {
+    // Chapter 6 RMS event framing: BESS yard, TR-30-220, AIS 220 kV and first evacuation towers
+    // centered cleanly between left narrative panel and right EventChartPanel.
+    const [sx, sz] = centre(layout.substation);
+    const yard = union(layout.bessBlocks.map((b) => b.rect));
+    const [bx, bz] = centre(yard);
+    const tx = sx * 0.56 + bx * 0.44;
+    const tz = (sz + bz) * 0.5 - 12;
+    return { target: at(tx, 0, tz), position: at(tx - 92, 44, tz - 168) };
+  }
+
+  // Heroic 3/4 overview from south-east of the substation looking across AIS 220 kV, TR-30-220,
+  // BESS yard and the full 223 ha PV field under the physical Extremadura sky.
+  const [sx, sz] = centre(layout.substation);
   return {
-    target: at(cx, 0, cz),
-    position: at(cx + fenceW * 0.45, fenceW * 0.35, layout.substation[1] - fenceW * 0.15),
+    target: at(sx - 35, 0, sz + 220),
+    position: at(sx + 340, 148, sz - 290),
+  };
+}
+
+/** Close-up engineering cutaway framing on the front-south container of a selected BESS block. */
+export function cutawayCameraPose(block: BessBlock): CameraPose {
+  // Choose the southernmost, westernmost container so the open front (-Z) faces the camera cleanly.
+  const sorted = [...block.containers].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  const c = sorted[0] ?? block.rect;
+  const [cx, cz] = centre(c);
+  return {
+    target: at(cx, 1.45, cz),
+    position: at(cx - 5.2, 3.2, cz - 7.8),
   };
 }

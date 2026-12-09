@@ -108,15 +108,33 @@ export type VoltageLevel = keyof typeof voltageLevel;
  */
 export const sceneMaterial = {
   /** Solar glass with anti-reflective coating over dark cells. */
-  moduleGlass: "#27303A",
-  /** Hot-dip galvanised steel (torque tube, piles). */
-  galvanisedSteel: "#A3A8AB",
-  /** Painted container shell. */
-  containerShell: "#D9D7D0",
+  moduleGlass: "#232E3B",
+  /** Anodised aluminium PV module frame. */
+  moduleFrame: "#9EA5AC",
+  /** Hot-dip galvanised steel (torque tube, piles, lattice towers, gantries). */
+  galvanisedSteel: "#A6ACB0",
+  /** Painted container shell and MV enclosures. */
+  containerShell: "#D7D5CE",
   /** Dry grassland soil of the Vega del Guadiana in late spring. */
-  ground: "#7A7363",
-  /** Gravel pads (substation, BESS yard) and roads. */
-  gravel: "#8E8C86",
+  ground: "#877B62",
+  /** Gravel pads (substation, BESS yard) and compacted internal roads. */
+  gravel: "#9A968E",
+  /** Precast concrete plinths, blast walls and GIS building facade. */
+  concrete: "#A8A59E",
+  /** Industrial painted steel for power transformer tank and cooling radiators. */
+  transformerTank: "#687078",
+  /** Brown glazed HV/MV porcelain bushings and insulator strings. */
+  porcelain: "#7E5643",
+  /** Dark painted steel for HVAC louvers, cabinets, switchgear and conductors. */
+  darkMetal: "#3A4046",
+  /** Internal copper busbars inside the BESS cutaway PCS bay. */
+  copper: "#9E6E4B",
+  /** Liquid-cooling manifold piping inside the BESS cutaway. */
+  coolant: "#5B8FA8",
+  /** Internal LFP battery rack cabinets in the BESS cutaway. */
+  rackBody: "#454C54",
+  /** Muted distant Extremadura hill silhouette along the horizon. */
+  horizonHill: "#6A6D68",
 } as const;
 
 /**

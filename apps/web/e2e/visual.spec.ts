@@ -236,7 +236,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
-  test("renders Chapter 6 RMS dynamic event (GFM vs GFL) with explicit no-EMT notice", async ({ page }) => {
+  test("renders Chapter 6 RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and 3D mode switch", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?cap=6", ".event-panel");
 
     await expect(page.locator(".story__title")).toContainText("6 · El evento");
@@ -246,6 +246,26 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
     await expect(page.locator(".event-plot canvas")).toHaveCount(2);
 
+    // Toggle GFM -> GFL mode and trigger slow-motion RMS playback cleanly.
+    const gflBtn = page.locator(".event-mode-btn").nth(1);
+    await gflBtn.click();
+    await expect(gflBtn).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".event-controls__play").click();
+    await expect(page.locator(".event-controls__play")).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".event-controls__play").click();
+    await expect(page.locator(".event-controls__play")).toHaveAttribute("aria-pressed", "false");
+
+    assertZeroErrors(errors);
+  });
+
+  test("opens interactive 3D cutaway from a BESS block equipment sheet and closes on Escape", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=4&eq=BESS-B01", ".sheet");
+    const cutBtn = page.locator(".sheet__cutaway-btn");
+    await expect(cutBtn).toBeVisible();
+    await cutBtn.click();
+    await expect(cutBtn).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(cutBtn).toHaveAttribute("aria-pressed", "false");
     assertZeroErrors(errors);
   });
 

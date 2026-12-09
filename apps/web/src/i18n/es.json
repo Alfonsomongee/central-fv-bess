@@ -181,5 +181,8 @@
   "eventPlotBess": "Potencia activa del BESS",
   "eventVs": "frente a",
   "eventCursorLabel": "Instante",
-  "eventTimeScrub": "Instante del evento dinámico"
+  "eventTimeScrub": "Instante del evento dinámico",
+  "eventModeSwitchLabel": "Modo de control del BESS en la escena 3D",
+  "sheetCutawayOpen": "Ver interior 3D",
+  "sheetCutawayClose": "Cerrar interior 3D"
 }

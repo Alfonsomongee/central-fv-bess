@@ -1306,9 +1306,32 @@ body {
 }
 
 .sheet__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: space-between;
   margin-top: var(--space-1);
   padding-top: var(--space-1);
   border-top: 1px solid var(--color-line);
+}
+
+.sheet__cutaway-btn {
+  padding: 4px var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 1px solid var(--color-text-secondary);
+  cursor: pointer;
+  transition: border-color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
+}
+
+.sheet__cutaway-btn:hover,
+.sheet__cutaway-btn:focus-visible,
+.sheet__cutaway-btn--active {
+  border-color: var(--color-text);
+  background: var(--color-control-surface);
 }
 
 .sheet__dir-btn {
@@ -1562,18 +1585,53 @@ body {
   font-size: var(--fs-xs);
 }
 
-.event-panel__legend {
+.event-panel__modes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
+  gap: 6px;
 }
 
-.event-panel__leg-item {
+.event-mode-btn {
   display: inline-flex;
   gap: 6px;
   align-items: center;
+  padding: 3px var(--space-1);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+  transition: color var(--motion-base) var(--easing), border-color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
+}
+
+.event-mode-btn:hover,
+.event-mode-btn:focus-visible,
+.event-mode-btn--active {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
+}
+
+.event-mode-btn--active {
+  background: var(--color-control-surface);
+  font-weight: 500;
+}
+
+.event-controls__play {
+  padding: 3px var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.event-controls__play:hover,
+.event-controls__play:focus-visible {
+  border-color: var(--color-text-secondary);
 }
 
 .event-panel__swatch {
