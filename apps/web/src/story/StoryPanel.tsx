@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
+import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
 import { chapterHeadline, chapterTexts, fillChapterText, formatResolved, LAST_CHAPTER, type ResolvedValue } from "./story";
 
@@ -33,19 +35,63 @@ export function StoryPanel({
 }) {
   const t = useMessages();
   const locale = useLocale();
+  const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
+
+  useEffect(() => {
+    setActiveTerm(null);
+  }, [chapter, locale, dimmed]);
+
+  useEffect(() => {
+    if (!activeTerm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveTerm(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [activeTerm]);
+
   const text = chapterTexts[locale][chapter];
   if (!text) return null;
   const parts = fillChapterText(text.body, chapter, run, registry);
   const headline = chapterHeadline(chapter, run, registry);
   const howHref = locale === "en" ? "/en/como-esta-hecho" : "/como-esta-hecho";
+  const seen = new Set<string>();
+  const toggleTerm = (term: ActiveGlossaryTerm) => {
+    setActiveTerm((prev) => (prev?.id === term.id ? null : term));
+  };
+
   return (
     <section className={dimmed ? "story story--dimmed" : "story"} aria-live="polite">
       <h1 className="story__title">
         {chapter} · {text.title}
       </h1>
       <p className="story__body">
-        {parts.map((p, i) => ("text" in p ? <span key={i}>{p.text}</span> : <Figure key={i} value={p.value} />))}
+        {parts.map((p, i) =>
+          "text" in p ? (
+            <GlossaryRuns
+              key={i}
+              text={p.text}
+              locale={locale}
+              seen={seen}
+              activeId={activeTerm?.id ?? null}
+              onToggle={toggleTerm}
+            />
+          ) : (
+            <Figure key={i} value={p.value} />
+          ),
+        )}
       </p>
+      {!dimmed && activeTerm && (
+        <GlossaryDefinition
+          term={activeTerm}
+          closeLabel={t.glossaryClose}
+          onClose={() => {
+            setActiveTerm(null);
+          }}
+        />
+      )}
       {headline && (
         <p className="story__headline">
           <span className="story__headline-value">

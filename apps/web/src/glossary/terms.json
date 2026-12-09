@@ -1,0 +1,246 @@
+{
+  "terms": [
+    {
+      "id": "tracker",
+      "es": {
+        "matches": ["seguidores solares", "seguidores a un eje", "seguidores"],
+        "def": "Estructura móvil de un eje norte–sur que gira los módulos fotovoltaicos siguiendo la trayectoria solar."
+      },
+      "en": {
+        "matches": ["solar trackers", "single-axis trackers", "trackers"],
+        "def": "Single-axis north–south mounting structure that rotates solar modules to track the sun."
+      }
+    },
+    {
+      "id": "backtracking",
+      "es": {
+        "matches": ["backtracking"],
+        "def": "Control del seguidor que reduce el ángulo al amanecer y atardecer para evitar sombras entre filas."
+      },
+      "en": {
+        "matches": ["backtracking"],
+        "def": "Tracker control that tilts rows back at low sun angles so adjacent rows do not shade each other."
+      }
+    },
+    {
+      "id": "grid_access",
+      "es": {
+        "matches": ["acceso a la red", "límite de acceso"],
+        "def": "Potencia máxima de inyección autorizada por el operador del sistema en el punto de conexión compartido."
+      },
+      "en": {
+        "matches": ["grid access", "access limit"],
+        "def": "Maximum active-power export authorized by the transmission system operator at the shared interconnection."
+      }
+    },
+    {
+      "id": "ac",
+      "es": {
+        "matches": ["alterna"],
+        "def": "Corriente alterna trifásica a frecuencia de red obtenida tras los inversores."
+      },
+      "en": {
+        "matches": ["AC"],
+        "def": "Three-phase alternating current at grid frequency after inverter conversion."
+      }
+    },
+    {
+      "id": "curtailment",
+      "es": {
+        "matches": ["recortan", "recortar"],
+        "def": "Reducción deliberada de generación fotovoltaica disponible cuando el precio es nulo o negativo o se satura el acceso."
+      },
+      "en": {
+        "matches": ["curtailed", "curtailing"],
+        "def": "Deliberate reduction of available solar output when market prices turn non-positive or grid access saturates."
+      }
+    },
+    {
+      "id": "spread",
+      "es": {
+        "matches": ["diferencial"],
+        "def": "Diferencia entre el precio medio al que descarga la batería y el precio al que cargó."
+      },
+      "en": {
+        "matches": ["spread"],
+        "def": "Difference between the average price at which the battery discharges and the price at which it charged."
+      }
+    },
+    {
+      "id": "counterfactual",
+      "es": {
+        "matches": ["contrafactual"],
+        "def": "Escenario de referencia sin batería bajo la misma meteorología y precios; no representa operación real."
+      },
+      "en": {
+        "matches": ["counterfactual"],
+        "def": "Reference scenario without storage under identical weather and prices; not real plant operation."
+      }
+    },
+    {
+      "id": "perfect_foresight",
+      "es": {
+        "matches": ["previsión perfecta"],
+        "def": "Hipótesis de cota superior donde el optimizador conoce todo el día de precios y sol por adelantado."
+      },
+      "en": {
+        "matches": ["perfect foresight"],
+        "def": "Upper-bound assumption where the optimizer knows the full day of prices and solar irradiance in advance."
+      }
+    },
+    {
+      "id": "poi",
+      "es": {
+        "matches": ["POI"],
+        "def": "Point of Interconnection: frontera eléctrica donde la planta evacúa y mide energía hacia la red de transporte."
+      },
+      "en": {
+        "matches": ["POI"],
+        "def": "Point of Interconnection: boundary node where the hybrid plant exports and meters energy into the transmission grid."
+      }
+    },
+    {
+      "id": "bess",
+      "es": {
+        "matches": ["BESS"],
+        "def": "Battery Energy Storage System: sistema estacionario de baterías con inversores bidireccionales acoplado a red."
+      },
+      "en": {
+        "matches": ["BESS"],
+        "def": "Battery Energy Storage System: utility-scale battery bank with bidirectional inverters coupled to the grid."
+      }
+    },
+    {
+      "id": "ppc",
+      "es": {
+        "matches": ["PPC"],
+        "def": "Power Plant Controller: controlador maestro que coordina potencia activa y reactiva de FV y BESS en el POI."
+      },
+      "en": {
+        "matches": ["PPC"],
+        "def": "Power Plant Controller: master controller coordinating PV and BESS active and reactive power at the POI."
+      }
+    },
+    {
+      "id": "ems",
+      "es": {
+        "matches": ["EMS"],
+        "def": "Energy Management System: programa cuándo carga y descarga la batería según las señales económicas de mercado."
+      },
+      "en": {
+        "matches": ["EMS"],
+        "def": "Energy Management System: schedules battery charging and discharging according to market price signals."
+      }
+    },
+    {
+      "id": "scada",
+      "es": {
+        "matches": ["SCADA"],
+        "def": "Sistema de supervisión local que recoge telemetría, gestiona alarmas y registra el histórico de la planta."
+      },
+      "en": {
+        "matches": ["SCADA"],
+        "def": "Supervisory Control and Data Acquisition: local plant telemetry, alarm management and historian."
+      }
+    },
+    {
+      "id": "ais",
+      "es": {
+        "matches": ["AIS"],
+        "def": "Air-Insulated Switchgear: parque de alta tensión a la intemperie con aislamiento en aire."
+      },
+      "en": {
+        "matches": ["AIS"],
+        "def": "Air-Insulated Switchgear: outdoor high-voltage switchyard insulated by ambient air clearances."
+      }
+    },
+    {
+      "id": "gis",
+      "es": {
+        "matches": ["GIS"],
+        "def": "Gas-Insulated Switchgear: aparamenta compacta blindada en envolvente metálica para media tensión."
+      },
+      "en": {
+        "matches": ["GIS"],
+        "def": "Gas-Insulated Switchgear: compact metal-enclosed switchgear assembly for medium voltage."
+      }
+    },
+    {
+      "id": "lfp",
+      "es": {
+        "matches": ["LFP"],
+        "def": "Litio-ferrofosfato: química de celda estacionaria elegida por estabilidad térmica y larga vida útil."
+      },
+      "en": {
+        "matches": ["LFP"],
+        "def": "Lithium iron phosphate: stationary battery chemistry chosen for thermal stability and long cycle life."
+      }
+    },
+    {
+      "id": "vsm",
+      "es": {
+        "matches": ["VSM"],
+        "def": "Virtual Synchronous Machine: control formador de red que emula inercia y amortiguamiento sin lazo PLL."
+      },
+      "en": {
+        "matches": ["VSM"],
+        "def": "Virtual Synchronous Machine: grid-forming converter control emulating inertia and damping without a PLL."
+      }
+    },
+    {
+      "id": "po_7_4",
+      "es": {
+        "matches": ["P.O. 7.4"],
+        "def": "Procedimiento de Operación 7.4 de la CNMC que regula el servicio de control dinámico de tensión y reactiva."
+      },
+      "en": {
+        "matches": ["P.O. 7.4"],
+        "def": "Spanish CNMC Operating Procedure 7.4 governing the dynamic voltage and reactive power service."
+      }
+    },
+    {
+      "id": "oltc",
+      "es": {
+        "matches": ["regulador en carga", "OLTC"],
+        "def": "Cambiador de tomas en carga: ajusta la relación de transformación del transformador sin interrumpir el servicio."
+      },
+      "en": {
+        "matches": ["on-load tap changer", "OLTC"],
+        "def": "Mechanism adjusting a power transformer's turns ratio under load without interrupting service."
+      }
+    },
+    {
+      "id": "string_inverters",
+      "es": {
+        "matches": ["inversores string"],
+        "def": "Inversores distribuidos en campo que convierten la corriente continua de varios strings FV a corriente alterna."
+      },
+      "en": {
+        "matches": ["string inverters"],
+        "def": "Distributed field inverters converting DC output from groups of PV strings into AC power."
+      }
+    },
+    {
+      "id": "irradiance",
+      "es": {
+        "matches": ["irradiancia"],
+        "def": "Potencia solar incidente por unidad de superficie."
+      },
+      "en": {
+        "matches": ["irradiance"],
+        "def": "Incident solar radiative power per unit surface area."
+      }
+    },
+    {
+      "id": "vector_group",
+      "es": {
+        "matches": ["YNd11", "Dyn11"],
+        "def": "Grupo de conexión IEC del transformador: indica estrella (Y/y), triángulo (D/d), neutro (N/n) y desfase horario."
+      },
+      "en": {
+        "matches": ["YNd11", "Dyn11"],
+        "def": "IEC transformer winding vector group specifying star (Y/y), delta (D/d), neutral (N/n) and clock phase shift."
+      }
+    }
+  ]
+}

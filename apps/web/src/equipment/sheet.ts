@@ -8,6 +8,8 @@ import type { Equipment, EquipmentCatalogue } from "../data/equipment";
 import type { FieldLayout, Rect } from "../data/layout";
 import type { Registry, RegistryParameter } from "../data/registry";
 import type { NumericSignal } from "../data/run";
+import codeLabelsEn from "./codeLabels.en.json";
+import codeLabelsEs from "./codeLabels.es.json";
 import labelsEn from "./specLabels.en.json";
 import labelsEs from "./specLabels.es.json";
 
@@ -20,6 +22,11 @@ export const REPO_URL = "https://github.com/Alfonsomongee/central-fv-bess";
 export const specLabels: Record<Locale, Readonly<Record<string, string>>> = {
   es: labelsEs.labels,
   en: labelsEn.labels,
+};
+
+export const codeLabels: Record<Locale, Readonly<Record<string, string>>> = {
+  es: codeLabelsEs.codes,
+  en: codeLabelsEn.codes,
 };
 
 const NBSP = " ";
@@ -37,8 +44,10 @@ function decimalsOf(v: number): number {
 
 export interface FormattedValue {
   readonly text: string;
-  /** Codes (vector group, chemistry…) are identifiers, shown in monospace. */
+  /** Codes (vector group, BOE id…) are identifiers, shown in monospace. */
   readonly code: boolean;
+  /** Underlying registry code when `text` is a human-readable localized label. */
+  readonly rawCode?: string;
 }
 
 export function formatRegistryValue(
@@ -47,7 +56,11 @@ export function formatRegistryValue(
   words: { readonly yes: string; readonly no: string },
 ): FormattedValue {
   if (typeof p.value === "boolean") return { text: p.value ? words.yes : words.no, code: false };
-  if (typeof p.value === "string") return { text: p.value, code: true };
+  if (typeof p.value === "string") {
+    const readable = codeLabels[locale][p.value];
+    if (readable !== undefined) return { text: readable, code: false, rawCode: p.value };
+    return { text: p.value, code: true };
+  }
   const opts = { digits: decimalsOf(p.value), locale };
   if (p.unit === "1") return { text: formatNumber(p.value, opts), code: false };
   if (isUnit(p.unit)) return { text: formatQuantity(p.value, p.unit, opts), code: false };

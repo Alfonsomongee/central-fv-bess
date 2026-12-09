@@ -1206,3 +1206,262 @@ body {
 .hiw-back-link:focus-visible {
   border-color: var(--color-text);
 }
+
+/* ============================================================================
+   Inline technical glossary (PRODUCT §5) & keyboard equipment directory (DESIGN §8)
+   ============================================================================ */
+.glossary-term {
+  display: inline;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.glossary-term:hover,
+.glossary-term:focus-visible,
+.glossary-term--open {
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-text);
+}
+
+.glossary-term:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.glossary-def {
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: var(--space-1) 0 0;
+  padding: 6px var(--space-1);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  background: var(--color-control-surface);
+  border-left: 2px solid var(--color-text-secondary);
+}
+
+.glossary-def__term {
+  font-weight: 500;
+}
+
+.glossary-def__close {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.glossary-def__close:hover,
+.glossary-def__close:focus-visible {
+  color: var(--color-text);
+}
+
+.sheet__label-val {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+}
+
+.sheet__footer {
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-line);
+}
+
+.sheet__dir-btn {
+  padding: 2px 0;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+}
+
+.sheet__dir-btn:hover,
+.sheet__dir-btn:focus-visible {
+  color: var(--color-text);
+  border-bottom-color: var(--color-text-secondary);
+}
+
+/* Visually hidden until keyboard focus (DESIGN §8: zero extra visual chrome). */
+.skip-directory {
+  position: fixed;
+  top: calc(var(--topbar-h) + var(--space-1));
+  left: var(--space-3);
+  z-index: 3;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: var(--color-control-surface);
+  border: 0;
+  cursor: pointer;
+}
+
+.skip-directory:focus,
+.skip-directory:focus-visible {
+  width: auto;
+  height: auto;
+  padding: 6px var(--space-2);
+  overflow: visible;
+  clip-path: none;
+  border: 1px solid var(--color-text);
+}
+
+/* Accessible equipment directory drawer: mirrors .sheet geometry and veil. */
+.directory {
+  position: fixed;
+  top: calc(var(--topbar-h) + var(--space-3));
+  right: var(--space-3);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 36ch;
+  max-height: calc(100% - var(--topbar-h) - 18 * var(--space-1));
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-veil);
+  border-left: 1px solid var(--color-line);
+}
+
+.directory__header {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.directory__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.directory__count {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.directory__search-wrap {
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.directory__search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: var(--color-control-surface);
+  border: 1px solid var(--color-line);
+}
+
+.directory__search:focus-visible {
+  outline: none;
+  border-color: var(--color-text);
+}
+
+.directory__list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding-right: 2px;
+}
+
+.directory__empty {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.directory__group {
+  margin-top: var(--space-2);
+}
+
+.directory__group:first-child {
+  margin-top: var(--space-1);
+}
+
+.directory__group-title {
+  margin: 0 0 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.directory__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directory__item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 6px var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.directory__item:hover,
+.directory__item:focus-visible,
+.directory__item--active {
+  background: var(--color-control-surface);
+}
+
+.directory__item:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: -1px;
+}
+
+.directory__item-name {
+  font-size: var(--fs-sm);
+}
+
+.directory__item-meta {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 767px) {
+  .directory {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 65%;
+    border-top: 1px solid var(--color-line);
+    border-left: none;
+  }
+}

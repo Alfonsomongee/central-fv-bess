@@ -9,6 +9,7 @@ import { NUMERIC_SIGNALS } from "../data/run";
 import {
   blockAt,
   blockOfInstance,
+  codeLabels,
   equipmentRects,
   formatRegistryValue,
   MAX_SHEET_FACTS,
@@ -78,9 +79,17 @@ describe("sheet facts", () => {
     const ratio = registry.parameters["grid.scr_weak_ratio"];
     if (!ratio) throw new Error("missing key");
     expect(formatRegistryValue(ratio, "en", words).text).toBe(String(ratio.value));
-    const code = registry.parameters["bess.chemistry_code"];
-    if (!code) throw new Error("missing key");
-    expect(formatRegistryValue(code, "es", words)).toEqual({ text: code.value, code: true });
+    const chem = registry.parameters["bess.chemistry_code"];
+    if (!chem || typeof chem.value !== "string") throw new Error("missing key");
+    expect(formatRegistryValue(chem, "es", words)).toEqual({
+      text: codeLabels.es[chem.value],
+      code: false,
+      rawCode: chem.value,
+    });
+    const vectorGroup = registry.parameters["substation.transformer_vector_group_code"];
+    if (!vectorGroup || typeof vectorGroup.value !== "string") throw new Error("missing key");
+    expect(formatRegistryValue(vectorGroup, "es", words)).toEqual({ text: vectorGroup.value, code: true });
+    expect(Object.keys(codeLabels.en).sort()).toEqual(Object.keys(codeLabels.es).sort());
   });
 
   it("links to the published source, or else to the registry file that exists in the repo", () => {

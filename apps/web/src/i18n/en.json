@@ -148,5 +148,20 @@
   "hiwRegulationHeading": "Spanish regulatory framework (verified on BOE)",
   "hiwDataSourcesHeading": "Third-party series used in the published run",
   "hiwRepoHeading": "Licenses and open-source code",
-  "hiwLicensesText": "Code licensed under Apache-2.0; documentation, own registry, topology and generated 3D models under CC BY 4.0. Self-hosted IBM Plex typography under SIL OFL 1.1. No real equipment brands are used."
+  "hiwLicensesText": "Code licensed under Apache-2.0; documentation, own registry, topology and generated 3D models under CC BY 4.0. Self-hosted IBM Plex typography under SIL OFL 1.1. No real equipment brands are used.",
+  "glossaryClose": "Close definition",
+  "dirSkipLink": "Open equipment directory",
+  "dirTitle": "Equipment directory",
+  "dirClose": "Close directory",
+  "dirSearchPlaceholder": "Search by asset, code or role…",
+  "dirEmpty": "No equipment matches the search.",
+  "dirOpenFromSheet": "All equipment →",
+  "dirCatGrid": "Grid and evacuation",
+  "dirCatSubstationHv": "HV substation",
+  "dirCatSubstationMv": "MV switchgear",
+  "dirCatControl": "Control and monitoring",
+  "dirCatSite": "Site instrumentation",
+  "dirCatCollector": "MV collector circuits",
+  "dirCatPv": "Photovoltaic blocks",
+  "dirCatBess": "BESS blocks"
 }

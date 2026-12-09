@@ -1,0 +1,12 @@
+{
+  "codes": {
+    "1p_single_axis_ns_backtracking": "1P N–S single-axis tracker with backtracking",
+    "gfm_vsm": "Grid-forming (VSM)",
+    "voltage_q_combined": "Combined voltage–reactive (P.O. 7.4)",
+    "LFP": "Lithium iron phosphate (LFP)",
+    "ac": "AC-coupled",
+    "nominal_bol": "Nominal beginning of life (BOL)",
+    "string": "String inverters",
+    "bifacial_topcon": "Bifacial TOPCon"
+  }
+}

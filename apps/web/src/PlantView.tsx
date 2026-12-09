@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
+import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { useDocumentLocale, useMessages } from "./i18n";
@@ -47,11 +48,13 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
 
   const urlReady = useStoryUrl(intro ? null : run);
   const [frameReady, setFrameReady] = useState(false);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
   useEffect(() => {
     setFrameReady(false);
+    setDirectoryOpen(false);
   }, [intro]);
 
   // A shared link may name equipment that does not exist (any more): open the plant without it.
@@ -69,24 +72,45 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   useEffect(() => {
     if (intro || !run) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
-      const { chapter: c, goToChapter, equipment, setEquipment: select } = useStoryStore.getState();
-      if (e.key === "Escape" && equipment !== null) select(null);
-      else if (e.key === "ArrowRight") goToChapter(run, c + 1);
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Escape") {
+        if (directoryOpen) {
+          setDirectoryOpen(false);
+          return;
+        }
+        const { equipment, setEquipment: select } = useStoryStore.getState();
+        if (equipment !== null) select(null);
+        return;
+      }
+      if (isTyping(e.target)) return;
+      const { chapter: c, goToChapter } = useStoryStore.getState();
+      if (e.key === "ArrowRight") goToChapter(run, c + 1);
       else if (e.key === "ArrowLeft") goToChapter(run, Math.max(DEFAULT_CHAPTER, c - 1));
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [intro, run]);
+  }, [intro, run, directoryOpen]);
 
   const registryMismatch = Boolean(run && registry && run.manifest.registry_hash !== registry.registryHash);
   const failed = runStatus === "error" || sceneStatus === "error" || registryMismatch;
   const ready = !registryMismatch && run && layout && registry;
+  const sidePanelOpen = selected !== null || directoryOpen;
   return (
     <>
       <TopBar />
+      {ready && !intro && urlReady && catalogue && (
+        <button
+          type="button"
+          className="skip-directory"
+          onClick={() => {
+            setDirectoryOpen(true);
+          }}
+        >
+          {t.dirSkipLink} ({catalogue.byId.size})
+        </button>
+      )}
       <div
         className="scene"
         role="img"
@@ -110,7 +134,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               }}
               selection={intro ? [] : selection}
               onPick={(id) => {
-                if (!intro) setEquipment(id);
+                if (!intro) {
+                  setDirectoryOpen(false);
+                  setEquipment(id);
+                }
               }}
               readyKey={intro ? "intro" : "plant"}
               onFrameReady={handleFrameReady}
@@ -121,17 +148,38 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       {ready && intro && <IntroOverlay run={run} registry={registry} />}
       {ready && !intro && urlReady && (
         <>
-          <StoryPanel chapter={chapter} run={run} registry={registry} dimmed={selected !== null} />
-          {selected && (
-            <EquipmentSheet
-              equipment={selected}
-              registry={registry}
-              run={run}
-              step={step}
+          <StoryPanel chapter={chapter} run={run} registry={registry} dimmed={sidePanelOpen} />
+          {directoryOpen && catalogue ? (
+            <EquipmentDirectory
+              catalogue={catalogue}
+              selectedId={selectedId}
+              onSelect={(id) => {
+                setDirectoryOpen(false);
+                setEquipment(id);
+              }}
               onClose={() => {
-                setEquipment(null);
+                setDirectoryOpen(false);
               }}
             />
+          ) : (
+            selected && (
+              <EquipmentSheet
+                equipment={selected}
+                registry={registry}
+                run={run}
+                step={step}
+                onClose={() => {
+                  setEquipment(null);
+                }}
+                onOpenDirectory={
+                  catalogue
+                    ? () => {
+                        setDirectoryOpen(true);
+                      }
+                    : undefined
+                }
+              />
+            )
           )}
           <div className="hud">
             <StoryValues run={run} registry={registry} step={step} />

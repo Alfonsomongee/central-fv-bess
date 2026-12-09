@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { color } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity } from "@vega/units";
 import type { Equipment } from "../data/equipment";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
+import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
 import { sheetFacts, sheetSignal, sparklinePoints, sparklineZero } from "./sheet";
 
@@ -32,21 +34,34 @@ export function EquipmentSheet({
   run,
   step,
   onClose,
+  onOpenDirectory,
 }: {
   equipment: Equipment;
   registry: Registry;
   run: RunData;
   step: number;
   onClose: () => void;
+  onOpenDirectory?: (() => void) | undefined;
 }) {
   const t = useMessages();
   const locale = useLocale();
+  const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
+
+  useEffect(() => {
+    setActiveTerm(null);
+  }, [equipment.id, locale]);
+
   const facts = sheetFacts(equipment, registry, locale, { yes: t.yes, no: t.no });
   const signal = sheetSignal(equipment);
   const series = signal ? run.numeric[signal.signal] : null;
   const zero = series ? sparklineZero(series, TREND_H) : null;
   const bounds = series && series.length > 0 ? seriesBounds(series) : null;
   const cursorX = run.steps > 1 ? (step / (run.steps - 1)) * TREND_W : 0;
+  const seen = new Set<string>();
+  const toggleTerm = (term: ActiveGlossaryTerm) => {
+    setActiveTerm((prev) => (prev?.id === term.id ? null : term));
+  };
+
   return (
     <aside className="sheet" aria-labelledby="sheet-title">
       <header className="sheet__header">
@@ -62,7 +77,15 @@ export function EquipmentSheet({
           ×
         </button>
       </header>
-      <p className="sheet__role">{equipment.role[locale]}</p>
+      <p className="sheet__role">
+        <GlossaryRuns
+          text={equipment.role[locale]}
+          locale={locale}
+          seen={seen}
+          activeId={activeTerm?.id ?? null}
+          onToggle={toggleTerm}
+        />
+      </p>
 
       {signal && series && (
         <section className="sheet__now" aria-label={t.sheetNow}>
@@ -104,10 +127,25 @@ export function EquipmentSheet({
               <dt className="sheet__fact-label">{f.label}</dt>
               <dd className="sheet__fact-value">
                 <span
-                  className={[f.value.code ? "sheet__code" : "figure", f.illustrative ? "figure--illustrative" : ""].join(" ").trim()}
-                  title={f.illustrative ? t.illustrative : undefined}
+                  className={[
+                    f.value.code ? "sheet__code" : f.value.rawCode ? "sheet__label-val" : "figure",
+                    f.illustrative ? "figure--illustrative" : "",
+                  ]
+                    .join(" ")
+                    .trim()}
+                  title={f.illustrative ? t.illustrative : f.value.rawCode}
                 >
-                  {f.value.text}
+                  {f.value.code || f.value.rawCode ? (
+                    <GlossaryRuns
+                      text={f.value.text}
+                      locale={locale}
+                      seen={seen}
+                      activeId={activeTerm?.id ?? null}
+                      onToggle={toggleTerm}
+                    />
+                  ) : (
+                    f.value.text
+                  )}
                 </span>
                 <a className="sheet__source" href={f.href} target="_blank" rel="noreferrer" title={f.source}>
                   {t.sheetSource}
@@ -116,6 +154,24 @@ export function EquipmentSheet({
             </div>
           ))}
         </dl>
+      )}
+
+      {activeTerm && (
+        <GlossaryDefinition
+          term={activeTerm}
+          closeLabel={t.glossaryClose}
+          onClose={() => {
+            setActiveTerm(null);
+          }}
+        />
+      )}
+
+      {onOpenDirectory && (
+        <footer className="sheet__footer">
+          <button type="button" className="sheet__dir-btn" onClick={onOpenDirectory}>
+            {t.dirOpenFromSheet}
+          </button>
+        </footer>
       )}
     </aside>
   );

@@ -82,15 +82,17 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     expect(controlNames.length).toBeLessThanOrEqual(5);
     expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "chapters", "timeline"]);
 
-    // Every visible persistent interactive element on /planta belongs to a counted data-control group.
+    // Every visible persistent interactive element on /planta belongs to a counted data-control group
+    // (inline prose glossary terms per PRODUCT §5 and sr-only skip links per DESIGN §8 are not toolbar controls).
     const uncounted = await page.evaluate(() => {
       const interactive = [...document.querySelectorAll("button, a[href], input, select, textarea")];
       return interactive
         .filter((el) => {
-          if (el.closest(".sheet")) return false;
+          if (el.closest(".sheet") || el.closest(".directory")) return false;
+          if (el.classList.contains("glossary-term")) return false;
           const style = window.getComputedStyle(el);
           const rect = el.getBoundingClientRect();
-          return style.visibility !== "hidden" && style.display !== "none" && rect.width > 0 && rect.height > 0;
+          return style.visibility !== "hidden" && style.display !== "none" && rect.width > 1 && rect.height > 1;
         })
         .filter((el) => !el.closest("[data-control]"))
         .map((el) => `${el.tagName}.${el.className}`);
@@ -109,10 +111,12 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
-  test("opens equipment sheet via ?eq=PV-B03, dims story, and closes on Escape", async ({ page }) => {
+  test("opens equipment sheet via ?eq=PV-B03, shows readable code labels, dims story, and closes on Escape", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?cap=3&eq=PV-B03", ".sheet");
 
     await expect(page.locator(".sheet__ids")).toContainText("PV-B03");
+    await expect(page.locator(".sheet")).toContainText("Seguidor 1P eje N–S con backtracking");
+    await expect(page.locator(".sheet")).not.toContainText("1p_single_axis_ns_backtracking");
     await expect(page.locator(".story")).toHaveClass(/story--dimmed/);
     // Fact budget of PRODUCT §5: 3–5 facts.
     const factsCount = await page.locator(".sheet__fact").count();
@@ -122,6 +126,35 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await page.keyboard.press("Escape");
     await expect(page.locator(".sheet")).toBeHidden();
     await expect(page.locator(".story")).not.toHaveClass(/story--dimmed/);
+
+    assertZeroErrors(errors);
+  });
+
+  test("reveals one-line inline glossary definition on tap and supports keyboard equipment directory (PRODUCT §5, DESIGN §8)", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+
+    // Inline technical term in chapter 3 prose reveals a one-line definition on click and closes on Escape.
+    const firstTerm = page.locator(".story .glossary-term").first();
+    await expect(firstTerm).toBeVisible();
+    await firstTerm.click();
+    await expect(page.locator(".story .glossary-def")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".story .glossary-def")).toBeHidden();
+
+    // Keyboard skip link opens the 52-equipment directory, filters, and opens the same EquipmentSheet.
+    await page.locator(".skip-directory").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".directory")).toBeVisible();
+    await expect(page.locator(".directory__count")).toContainText("52 / 52");
+    await page.locator(".directory__search").fill("PPC-POI");
+    await page.locator(".directory__item").first().click();
+    await expect(page.locator(".directory")).toBeHidden();
+    await expect(page.locator(".sheet")).toBeVisible();
+    await expect(page.locator(".sheet__ids")).toContainText("PPC-POI");
+    await expect(page.locator(".sheet")).toContainText("P.O. 7.4");
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".sheet")).toBeHidden();
 
     assertZeroErrors(errors);
   });
