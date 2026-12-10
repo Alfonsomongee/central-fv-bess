@@ -158,7 +158,10 @@ equipment:
     role_es: "Mide la irradiancia y la temperatura con las que se compara la producción de la planta."
     role_en: "Measures the irradiance and temperature that the plant output is compared against."
     voltage_level: control
-    spec_refs: []
+    spec_refs:
+      - site.latitude_deg
+      - site.longitude_deg
+      - pv.albedo_ratio
     topology_refs: []
     model3d: null
     camera_preset: null
@@ -202,7 +205,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C1
       - BUS-PV-LV-C1
@@ -226,7 +228,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C1
       - BUS-PV-LV-C1
@@ -250,7 +251,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C1
       - BUS-PV-LV-C1
@@ -274,7 +274,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C1
       - BUS-PV-LV-C1
@@ -298,7 +297,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C1
       - BUS-PV-LV-C1
@@ -343,7 +341,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C2
       - BUS-PV-LV-C2
@@ -367,7 +364,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C2
       - BUS-PV-LV-C2
@@ -391,7 +387,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C2
       - BUS-PV-LV-C2
@@ -415,7 +410,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C2
       - BUS-PV-LV-C2
@@ -439,7 +433,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C2
       - BUS-PV-LV-C2
@@ -484,7 +477,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C3
       - BUS-PV-LV-C3
@@ -508,7 +500,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C3
       - BUS-PV-LV-C3
@@ -532,7 +523,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C3
       - BUS-PV-LV-C3
@@ -556,7 +546,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C3
       - BUS-PV-LV-C3
@@ -580,7 +569,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C3
       - BUS-PV-LV-C3
@@ -625,7 +613,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C4
       - BUS-PV-LV-C4
@@ -649,7 +636,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C4
       - BUS-PV-LV-C4
@@ -673,7 +659,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C4
       - BUS-PV-LV-C4
@@ -697,7 +682,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C4
       - BUS-PV-LV-C4
@@ -721,7 +705,6 @@ equipment:
       - pv.tracker_config_code
       - pv.inverter_ac_power_kw
       - pv.mv_station_rating_mva
-      - pv.mv_station_trafo_vector_group_code
     topology_refs:
       - TR-PV-C4
       - BUS-PV-LV-C4
@@ -763,12 +746,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C1
       - BUS-BESS-LV-C1
@@ -787,12 +769,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C1
       - BUS-BESS-LV-C1
@@ -811,12 +792,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C1
       - BUS-BESS-LV-C1
@@ -835,12 +815,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C1
       - BUS-BESS-LV-C1
@@ -880,12 +859,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C2
       - BUS-BESS-LV-C2
@@ -904,12 +882,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C2
       - BUS-BESS-LV-C2
@@ -928,12 +905,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C2
       - BUS-BESS-LV-C2
@@ -952,12 +928,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C2
       - BUS-BESS-LV-C2
@@ -997,12 +972,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C3
       - BUS-BESS-LV-C3
@@ -1021,12 +995,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C3
       - BUS-BESS-LV-C3
@@ -1045,12 +1018,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C3
       - BUS-BESS-LV-C3
@@ -1069,12 +1041,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C3
       - BUS-BESS-LV-C3
@@ -1114,12 +1085,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C4
       - BUS-BESS-LV-C4
@@ -1138,12 +1108,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C4
       - BUS-BESS-LV-C4
@@ -1162,12 +1131,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C4
       - BUS-BESS-LV-C4
@@ -1186,12 +1154,11 @@ equipment:
     role_en: "Battery containers with their power conversion and a medium-voltage skid; it forms the grid voltage (grid-forming)."
     voltage_level: mv_30kv
     spec_refs:
-      - bess.containers_per_block_count
+      - bess.control_mode_code
+      - bess.chemistry_code
       - bess.container_power_mw
       - bess.container_energy_mwh
-      - bess.chemistry_code
       - bess.block_skid_rating_mva
-      - bess.control_mode_code
     topology_refs:
       - TR-BESS-C4
       - BUS-BESS-LV-C4

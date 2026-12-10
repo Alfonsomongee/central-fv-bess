@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../a11y/useDialogFocus";
 import { color } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity } from "@vega/units";
 import type { Equipment } from "../data/equipment";
@@ -49,6 +50,9 @@ export function EquipmentSheet({
   cutawayOpen?: boolean;
   onToggleCutaway?: (() => void) | undefined;
 }) {
+  const rootRef = useRef<HTMLElement>(null);
+  // Non-modal side panel: focus moves into it on open and back to the opener on close (DESIGN §8).
+  useDialogFocus(rootRef);
   const t = useMessages();
   const locale = useLocale();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
@@ -69,7 +73,7 @@ export function EquipmentSheet({
   };
 
   return (
-    <aside className="sheet" aria-labelledby="sheet-title">
+    <aside ref={rootRef} className="sheet" aria-labelledby="sheet-title" tabIndex={-1}>
       <header className="sheet__header">
         <div>
           <h2 id="sheet-title" className="sheet__title">

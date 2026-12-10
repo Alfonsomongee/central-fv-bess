@@ -182,13 +182,24 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await page.locator(".skip-directory").focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".directory")).toBeVisible();
+    await expect(page.locator(".directory")).toHaveAttribute("aria-modal", "true");
+    await expect(page.locator(".directory__search")).toBeFocused();
     await expect(page.locator(".directory__count")).toContainText("52 / 52");
+    // Shift+Tab from the first field stays inside the modal list (focus trap).
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".directory")))).toBe(true);
+    // Esc closes it and gives focus back to what opened it.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".directory")).toBeHidden();
+    await expect(page.locator(".skip-directory")).toBeFocused();
+    await page.keyboard.press("Enter");
     await page.locator(".directory__search").fill("PPC-POI");
     await page.locator(".directory__item").first().click();
     await expect(page.locator(".directory")).toBeHidden();
     await expect(page.locator(".sheet")).toBeVisible();
     await expect(page.locator(".sheet__ids")).toContainText("PPC-POI");
     await expect(page.locator(".sheet")).toContainText("P.O. 7.4");
+    await expect(page.locator(".sheet")).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(page.locator(".sheet")).toBeHidden();
@@ -249,6 +260,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".story__title")).toContainText("6 · El evento");
     await expect(page.locator(".story__rms-note")).toContainText("RMS");
     await expect(page.locator(".story__rms-note")).toContainText("EMT");
+    // Sources of the chapter's figures in <= 2 clicks (PRODUCT §1, PRE_LAUNCH_AUDIT 1.3).
+    await expect(page.locator(".story__source")).toHaveAttribute("href", "/como-esta-hecho#hiw-validation");
     await expect(page.locator(".event-panel__scope")).toContainText("REGF2");
     await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
     await expect(page.locator(".event-plot canvas")).toHaveCount(2);
@@ -275,6 +288,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
   test("opens interactive 3D cutaway from a BESS block equipment sheet and closes on Escape", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?cap=4&eq=BESS-B01", ".sheet");
+    // The grid-forming control mode is one of the five facts of every BESS block (PRE_LAUNCH_AUDIT 1.4).
+    await expect(page.locator(".sheet__facts")).toContainText("VSM");
     const cutBtn = page.locator(".sheet__cutaway-btn");
     await expect(cutBtn).toBeVisible();
     await cutBtn.click();
@@ -365,4 +380,56 @@ test.describe("visual reference captures", () => {
       assertZeroErrors(errors);
     });
   }
+});
+
+test.describe("idle rendering (frameloop=\"demand\", PRE_LAUNCH_AUDIT 1.2)", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("issues no WebGL draw calls at rest with the power-flow layer on", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+    // Let the chapter camera flight and any pending invalidations settle.
+    await page.waitForTimeout(2500);
+    const drawCalls = await page.evaluate(
+      (ms) =>
+        new Promise<number>((resolve) => {
+          const canvas = document.querySelector<HTMLCanvasElement>(".scene canvas");
+          const gl = canvas?.getContext("webgl2");
+          if (!gl) {
+            resolve(-1);
+            return;
+          }
+          let calls = 0;
+          const wrap = (name: "drawArrays" | "drawElements" | "drawArraysInstanced" | "drawElementsInstanced") => {
+            const original = gl[name].bind(gl) as (...args: unknown[]) => void;
+            (gl as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
+              calls += 1;
+              original(...args);
+            };
+            return () => {
+              (gl as unknown as Record<string, unknown>)[name] = original;
+            };
+          };
+          const restore = [
+            wrap("drawArrays"),
+            wrap("drawElements"),
+            wrap("drawArraysInstanced"),
+            wrap("drawElementsInstanced"),
+          ];
+          setTimeout(() => {
+            restore.forEach((r) => {
+              r();
+            });
+            resolve(calls);
+          }, ms);
+        }),
+      2000,
+    );
+    expect(drawCalls, "draw calls during 2 s at rest").toBe(0);
+
+    // Playback still renders.
+    await page.locator(".timeline__play").click();
+    await expect(page.locator(".timeline__play")).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".timeline__play").click();
+    assertZeroErrors(errors);
+  });
 });

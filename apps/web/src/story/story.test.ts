@@ -15,6 +15,7 @@ import {
   DEFAULT_CHAPTER,
   EVENT_CHAPTER,
   fillChapterText,
+  flowsVisible,
   formatResolved,
   placeholders,
   sunriseStep,
@@ -192,5 +193,14 @@ describe("playback", () => {
     const azMid = sampleAzimuthDeg(run, s + 0.5);
     expect(azMid).toBeGreaterThanOrEqual(0);
     expect(azMid).toBeLessThan(360);
+  });
+});
+
+describe("power-flow layer visibility (PRODUCT §3.3, PRE_LAUNCH_AUDIT 1.2)", () => {
+  it("is on only in the chapters that need it, or while the day plays", () => {
+    const withFlows = CHAPTERS.filter((c) => flowsVisible(c.id, false)).map((c) => c.id);
+    expect(withFlows).toEqual([3, 4, EVENT_CHAPTER]);
+    expect(CHAPTERS.every((c) => flowsVisible(c.id, true))).toBe(true);
+    expect(flowsVisible(99, false)).toBe(false);
   });
 });

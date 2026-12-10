@@ -40,6 +40,9 @@
     "bess.power_mw": "Potencia nominal del BESS",
     "bess.energy_mwh": "Energía nominal instalada (BOL)",
     "bess.duration_h": "Duración nominal del BESS",
-    "bess.rte_ac_pct": "Rendimiento ida y vuelta AC-AC"
+    "bess.rte_ac_pct": "Rendimiento ida y vuelta AC-AC",
+    "site.latitude_deg": "Latitud",
+    "site.longitude_deg": "Longitud (positiva al este)",
+    "pv.albedo_ratio": "Albedo del suelo"
   }
 }

@@ -1,6 +1,7 @@
 import { Link, useLocation, useSearch } from "wouter";
 import { useRunStore } from "./data/store";
 import { otherLocalePath, useLocale, useMessages } from "./i18n";
+import { useLiveHeightVar } from "./layout/useLiveHeightVar";
 
 /** Thin top bar (PRODUCT §5). The fictional-plant disclaimer is never hidden. */
 export function TopBar() {
@@ -21,10 +22,14 @@ export function TopBar() {
   const sceneHref = `${prefix}/planta${isPlant ? (search ? `?${search}` : "") : timeQuery}`;
   const controlRoomHref = `${prefix}/sala-de-control${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
   const howItWorksHref = `${prefix}/como-esta-hecho`;
+  // On narrow screens the bar wraps to two lines: publish its real height so the chapter text is
+  // placed below it instead of under it (PRE_LAUNCH_AUDIT 1.3).
+  const barRef = useLiveHeightVar("--topbar-live-h");
+
   const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}`;
 
   return (
-    <header className="topbar">
+    <header className="topbar" ref={barRef}>
       <span className="topbar__name">{t.plantName}</span>
       <span className="topbar__disclaimer">&nbsp;·&nbsp;{t.fictionalPlant}</span>
       <div className="topbar__actions">

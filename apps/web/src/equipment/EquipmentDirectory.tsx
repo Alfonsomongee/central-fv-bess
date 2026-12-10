@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useDialogFocus } from "../a11y/useDialogFocus";
 import type { EquipmentCatalogue } from "../data/equipment";
 import { useLocale, useMessages } from "../i18n";
 import { groupEquipment, type DirectoryCategory } from "./directory";
@@ -43,16 +44,15 @@ export function EquipmentDirectory({
   const locale = useLocale();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  const rootRef = useRef<HTMLElement>(null);
+  // Modal list (DESIGN §8): focus starts in the search box, Tab stays inside, Esc/close returns it.
+  useDialogFocus(rootRef, { trap: true, initial: inputRef });
 
   const groups = useMemo(() => groupEquipment(catalogue, locale, query), [catalogue, locale, query]);
   const totalShown = groups.reduce((acc, g) => acc + g.items.length, 0);
 
   return (
-    <aside className="directory" role="dialog" aria-labelledby="directory-title">
+    <aside ref={rootRef} className="directory" role="dialog" aria-modal="true" aria-labelledby="directory-title">
       <header className="directory__header">
         <div>
           <h2 id="directory-title" className="directory__title">

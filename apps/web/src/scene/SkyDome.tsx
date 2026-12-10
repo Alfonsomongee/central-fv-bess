@@ -16,12 +16,14 @@ import {
   PMREMGenerator,
   PointLight,
   ShaderMaterial,
+  SRGBColorSpace,
   Vector3,
   type Texture,
 } from "three";
 import type { FieldLayout } from "../data/layout";
 import type { RunData } from "../data/run";
 import { getPlayhead, sampleAzimuthDeg, sampleSignal } from "../data/store";
+import { fogDensity, horizonColor, type Rgb } from "./atmosphere";
 import { sunDirection, toScene } from "./frame";
 import { buildSkyEnvironment } from "./textures";
 
@@ -29,9 +31,10 @@ const UP = new Vector3(0, 1, 0);
 const LIGHT_DAY = new Color(color.textPrimary);
 const LIGHT_WARM = new Color(sceneSky.warmHorizon);
 const LIGHT_NIGHT = new Color(sceneSky.nightHemisphere);
+const HEMI_DAY = new Color(sceneSky.dayHemisphere);
+const SCRATCH_HORIZON: Rgb = { r: 0, g: 0, b: 0 };
 const SCRATCH_SUN = new Color();
 const SCRATCH_HEMI = new Color();
-const SCRATCH_FOG = new Color();
 const SCRATCH_DIR = new Vector3();
 const SCRATCH_TARGET = new Vector3();
 
@@ -47,6 +50,7 @@ void main() {
 const SKY_FRAG = /* glsl */ `
 uniform vec3 uSunDir;
 uniform float uSunEl;
+uniform vec3 uHorizon; // shared with the scene fog (atmosphere.ts)
 varying vec3 vWorldDir;
 
 float hash21(vec2 p) {
@@ -67,16 +71,11 @@ void main() {
 
   // Desaturated Extremadura clear sky palette (restrained, zero cartoon cyan)
   vec3 zenithNight = vec3(0.055, 0.082, 0.135);
-  vec3 horizNight  = vec3(0.115, 0.155, 0.220);
-
   vec3 zenithTwil  = vec3(0.11, 0.17, 0.28);
-  vec3 horizTwil   = vec3(0.56, 0.43, 0.34);
-
   vec3 zenithDay   = vec3(0.22, 0.38, 0.59);
-  vec3 horizDay    = vec3(0.73, 0.78, 0.82);
 
   vec3 zenith = zenithNight * night + zenithTwil * twilight + zenithDay * day;
-  vec3 horiz  = horizNight  * night + horizTwil  * twilight + horizDay  * day;
+  vec3 horiz  = uHorizon;
 
   // Rayleigh vertical sky gradient
   float grad = pow(1.0 - hPos, 2.4);
@@ -144,7 +143,7 @@ export function SkyAndLighting({
   const subLightRef = useRef<PointLight>(null);
   const bessLightRef = useRef<PointLight>(null);
   const sunTarget = useMemo(() => new Object3D(), []);
-  const fogObj = useMemo(() => new FogExp2(sceneSky.day, 0.00018), []);
+  const fogObj = useMemo(() => new FogExp2(sceneSky.horizonDay, fogDensity(90)), []);
   const skyMat = useMemo(
     () =>
       new ShaderMaterial({
@@ -155,6 +154,7 @@ export function SkyAndLighting({
         uniforms: {
           uSunDir: { value: new Vector3(0.4, 0.6, -0.5) },
           uSunEl: { value: 30 },
+          uHorizon: { value: new Vector3() },
         },
       }),
     [],
@@ -220,20 +220,12 @@ export function SkyAndLighting({
     (skyMat.uniforms.uSunDir?.value as Vector3 | undefined)?.copy(SCRATCH_DIR);
     if (skyMat.uniforms.uSunEl) skyMat.uniforms.uSunEl.value = el;
 
-    // Matching atmospheric fog tint & gentle density
-    const day = Math.min(1, Math.max(0, (el + 2) / 22));
-    const twil = Math.min(1, Math.max(0, (el + 12) / 14)) * (1 - day * 0.75);
-    if (el <= -10) {
-      SCRATCH_FOG.set(sceneSky.night);
-      fogObj.density = 0.00016;
-    } else if (el < 14) {
-      SCRATCH_FOG.set(sceneSky.twilight).lerp(LIGHT_WARM, twil * 0.42).lerp(new Color("#BFC8CF"), day * 0.7);
-      fogObj.density = 0.00017;
-    } else {
-      SCRATCH_FOG.set("#BFC8CF");
-      fogObj.density = 0.00013;
-    }
-    fogObj.color.copy(SCRATCH_FOG);
+    // Horizon haze: the sky gradient and the fog share one colour, so distant terrain and
+    // the horizon ridge dissolve into the sky instead of reading as a band.
+    const hz = horizonColor(el, SCRATCH_HORIZON);
+    (skyMat.uniforms.uHorizon?.value as Vector3 | undefined)?.set(hz.r, hz.g, hz.b);
+    fogObj.color.setRGB(hz.r, hz.g, hz.b, SRGBColorSpace);
+    fogObj.density = fogDensity(el);
     scene.fog = fogObj;
 
     updateEnvironment(el, az);
@@ -273,7 +265,7 @@ export function SkyAndLighting({
         const sunElev = Math.max(0, SCRATCH_DIR.dot(UP));
         const warmth = Math.max(0, 1 - el / 20);
         SCRATCH_SUN.copy(LIGHT_DAY).lerp(LIGHT_WARM, warmth * 0.68);
-        hemi.color.set("#DCE6F2");
+        hemi.color.copy(HEMI_DAY);
         hemi.intensity = 0.42 + 0.36 * sunElev;
         dir.color.copy(SCRATCH_SUN);
         dir.intensity = 1.25 + 1.85 * sunElev;
@@ -327,7 +319,7 @@ export function SkyAndLighting({
       <mesh position={[subX, 0, subZ]} material={skyMat} frustumCulled={false} renderOrder={-10}>
         <sphereGeometry args={[width * 4.4, 32, 20]} />
       </mesh>
-      <hemisphereLight ref={hemiRef} args={["#DCE6F2", sceneMaterial.ground, 0.72]} />
+      <hemisphereLight ref={hemiRef} args={[sceneSky.dayHemisphere, sceneMaterial.ground, 0.72]} />
       <directionalLight
         ref={dirRef}
         color={color.textPrimary}

@@ -26,12 +26,14 @@ import {
 import type { FieldLayout, Point, Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import { blockAt, blockOfInstance } from "../equipment/sheet";
+import { ANTI_TILING_CACHE_KEY, patchAntiTiling } from "./antiTiling";
 import { fromScene, toScene } from "./frame";
 import { substationPlan } from "./substationLayout";
 import type { GroundTextureSet } from "./textures";
 
 const ASSET_URL = `${import.meta.env.BASE_URL}assets/`;
 const CLICK_MAX_DRAG_PX = 4;
+const antiTilingKey = () => ANTI_TILING_CACHE_KEY;
 
 type Pick = (equipmentId: string | null) => void;
 
@@ -352,6 +354,9 @@ function TerrainAndRoads({
           polygonOffset={lift > 0}
           polygonOffsetFactor={lift > 0 ? -2 : 0}
           polygonOffsetUnits={lift > 0 ? -2 : 0}
+          {...(!isGravel && textures
+            ? { onBeforeCompile: patchAntiTiling, customProgramCacheKey: antiTilingKey }
+            : {})}
         />
       </mesh>
     );

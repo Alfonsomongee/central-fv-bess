@@ -35,6 +35,11 @@ export interface ChapterSpec {
   /** True for Chapter 6 (slow-motion 12 s RMS dynamic event, outside the 24 h timeline). */
   readonly isEvent?: boolean;
   readonly camera: CameraPreset;
+  /**
+   * Whether the 3D power-flow layer is on in this chapter (PRODUCT §3.3: the chapter switches the
+   * layers it needs). Outside these chapters the layer only appears while the day is playing.
+   */
+  readonly showFlows?: boolean;
   /** Name of the value shown as the chapter's headline number, if any. */
   readonly headline: string | null;
   readonly values: Readonly<Record<string, ValueSpec>>;
@@ -86,6 +91,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 3,
     manifestKey: "3_midday_charge_local",
     camera: "overview",
+    showFlows: true,
     headline: "charge",
     values: {
       price: sig("price_es_eur_per_mwh", "€/MWh", 2),
@@ -98,6 +104,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 4,
     manifestKey: "4_evening_discharge_local",
     camera: "bess",
+    showFlows: true,
     headline: "spread",
     values: {
       price: sig("price_es_eur_per_mwh", "€/MWh"),
@@ -123,6 +130,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     manifestKey: null,
     isEvent: true,
     camera: "event",
+    showFlows: true,
     headline: "bessSurge",
     values: {
       trip: evKpi("contingency_trip_mw", "MW", 0),
@@ -149,6 +157,11 @@ export function chapterSpec(id: number): ChapterSpec {
   const spec = CHAPTERS[id];
   if (!spec) throw new RangeError(`no chapter ${String(id)}`);
   return spec;
+}
+
+/** Whether the 3D power-flow layer is shown for a chapter, given the day's playback state. */
+export function flowsVisible(id: number, playing: boolean): boolean {
+  return playing || CHAPTERS[id]?.showFlows === true;
 }
 
 /** First step with the sun above the horizon (the intro's "flight at sunrise"). */

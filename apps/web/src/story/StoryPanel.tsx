@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
@@ -8,6 +9,7 @@ import {
   chapterHeadline,
   chapterSpec,
   chapterTexts,
+  DEFAULT_CHAPTER,
   fillChapterText,
   formatResolved,
   type ResolvedValue,
@@ -27,6 +29,12 @@ function Figure({ value }: { value: ResolvedValue }) {
   );
 }
 
+/** Sections of `/como-esta-hecho` a chapter points to, for its figures' sources (≤ 2 clicks). */
+const SOURCE_ANCHORS: Readonly<Partial<Record<number, "hiw-day" | "hiw-validation">>> = {
+  5: "hiw-day",
+  6: "hiw-validation",
+};
+
 /** Chapter title, one column of text and the headline number (PRODUCT §5). */
 export function StoryPanel({
   chapter,
@@ -34,6 +42,8 @@ export function StoryPanel({
   registry,
   event = null,
   dimmed = false,
+  directoryCount = null,
+  onOpenDirectory,
 }: {
   chapter: number;
   run: RunData;
@@ -41,6 +51,9 @@ export function StoryPanel({
   event?: EventData | null;
   /** DESIGN §0: when a sheet opens, the chapter steps back. */
   dimmed?: boolean;
+  /** Size of the equipment directory, to offer it in the first chapter (DESIGN §8). */
+  directoryCount?: number | null;
+  onOpenDirectory?: () => void;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -65,6 +78,7 @@ export function StoryPanel({
   if (!text) return null;
   const spec = chapterSpec(chapter);
   if (spec.isEvent && !event) return null;
+  const anchor = SOURCE_ANCHORS[chapter];
   const parts = fillChapterText(text.body, chapter, run, registry, event);
   const headline = chapterHeadline(chapter, run, registry, event);
   const seen = new Set<string>();
@@ -119,6 +133,19 @@ export function StoryPanel({
         </p>
       )}
       {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
+      {!dimmed && chapter === DEFAULT_CHAPTER && onOpenDirectory && directoryCount !== null && (
+        <p className="story__hint">
+          {t.storyDirectoryHint}{" "}
+          <button type="button" className="story__hint-link" onClick={onOpenDirectory}>
+            {t.storyDirectoryLink.replace("{count}", String(directoryCount))}
+          </button>
+        </p>
+      )}
+      {!dimmed && anchor !== undefined && (
+        <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/como-esta-hecho#${anchor}`}>
+          {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}
+        </Link>
+      )}
     </section>
   );
 }
