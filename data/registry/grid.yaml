@@ -85,10 +85,11 @@ grid.evacuation_line_max_i_ka:
 grid.sc_voltage_factor_cmax_ratio:
   value: 1.1
   unit: "1"
-  kind: design
+  kind: normative
   source: IEC 60909-0:2016, Tabla 1 (factor de tensión c, redes > 1 kV, c_max = 1,10; c_min = 1,00), según su reproducción en Kruse et al., «Vectorized Calculation of Short Circuit Currents Considering Distributed Generation – An Open Source Implementation of IEC 60909», arXiv:1802.01502, Tabla I, y en la documentación de pandapower v3.3.0 (shortcircuit/ikss); norma original no consultada (de pago). Usado para Z_th = c_max·U_n²/S''_k (ADR 0007)
-  source_url: https://ar5iv.labs.arxiv.org/html/1802.01502
-  rationale: Verificado el 2026-12-10 con dos fuentes secundarias coherentes que citan IEC 60909-0:2016; pandapower usa el mismo valor en su cálculo IEC 60909.
+  source_url: https://arxiv.org/abs/1802.01502
+  section: IEC 60909-0:2016, Tabla 1 (reproducida en arXiv:1802.01502, Tabla I)
+  rationale: Verificado el 2026-12-10 con dos fuentes secundarias coherentes que citan IEC 60909-0:2016 (política de ADR 0013 para normas de pago); pandapower usa el mismo valor en su cálculo IEC 60909.
   decided_in: ADR-0007
   verified: true
   verified_on: 2026-12-10

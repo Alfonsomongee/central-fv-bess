@@ -1,5 +1,5 @@
 {
- "registry_hash": "a13afa5241e745ff71d4bbf60324449cef51ed422059894925d5f381d5d42964",
+ "registry_hash": "46fc3f231879e622a98c5d3df5daf5f69a88917d933f099c06fd711b896c82d5",
  "parameters": {
   "asset.ais_gantry_height_m": {
    "value": 15.0,
@@ -1255,10 +1255,10 @@
   "grid.sc_voltage_factor_cmax_ratio": {
    "value": 1.1,
    "unit": "1",
-   "kind": "design",
+   "kind": "normative",
    "verified": true,
    "source": "IEC 60909-0:2016, Tabla 1 (factor de tensión c, redes > 1 kV, c_max = 1,10; c_min = 1,00), según su reproducción en Kruse et al., «Vectorized Calculation of Short Circuit Currents Considering Distributed Generation – An Open Source Implementation of IEC 60909», arXiv:1802.01502, Tabla I, y en la documentación de pandapower v3.3.0 (shortcircuit/ikss); norma original no consultada (de pago). Usado para Z_th = c_max·U_n²/S''_k (ADR 0007)",
-   "source_url": "https://ar5iv.labs.arxiv.org/html/1802.01502",
+   "source_url": "https://arxiv.org/abs/1802.01502",
    "decided_in": "ADR-0007"
   },
   "grid.scr_normal_ratio": {
