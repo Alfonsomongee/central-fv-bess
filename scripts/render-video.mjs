@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* global document, requestAnimationFrame, HTMLInputElement, HTMLElement, Event */
+/* global window, document, requestAnimationFrame, setTimeout, HTMLInputElement, HTMLElement, Event */
 /**
  * Deterministic Playwright + ffmpeg media pipeline (ARCHITECTURE §7.4, PRODUCT §9–10).
  *
@@ -258,6 +258,42 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 const FPS = 30;
 const FRAME_MS = 1000 / FPS;
 
+/**
+ * Virtual clock for the page's main world: once enabled, `performance.now()` and
+ * `requestAnimationFrame` advance only when the script says so. Playwright's own clock
+ * (`page.clock`) also freezes the frames its screenshots wait for, so it cannot be used here.
+ */
+const VIRTUAL_CLOCK_SCRIPT = `(() => {
+  const nativeNow = performance.now.bind(performance);
+  const nativeRaf = window.requestAnimationFrame.bind(window);
+  const nativeCancel = window.cancelAnimationFrame.bind(window);
+  let now = null;
+  let nextId = 1;
+  const queue = new Map();
+  performance.now = () => (now === null ? nativeNow() : now);
+  window.requestAnimationFrame = (cb) => {
+    if (now === null) return nativeRaf(cb);
+    const id = -nextId++;
+    queue.set(id, cb);
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => {
+    if (!queue.delete(id)) nativeCancel(id);
+  };
+  window.__vegaClock = {
+    enable() { now = nativeNow(); },
+    advance(ms) {
+      const end = now + ms;
+      while (now < end - 1e-6) {
+        now = Math.min(end, now + 1000 / 60);
+        const due = [...queue.values()];
+        queue.clear();
+        for (const cb of due) cb(now);
+      }
+    },
+  };
+})();`;
+
 /** Runs `fn` on the page without Playwright actionability checks (they wait on rAF, which is faked). */
 async function pageClick(page, selector, index = 0) {
   await page.evaluate(
@@ -272,13 +308,14 @@ async function pageClick(page, selector, index = 0) {
 
 /**
  * Captures `seconds` of video at 30 fps from a page whose clock is faked: every frame advances
- * the page clock by `speed` frame periods, so rAF-driven playback and camera flights render
+ * the virtual page clock by `speed` frame periods, so rAF-driven playback and camera flights render
  * exactly as they would live, independent of how long each screenshot takes.
  */
 async function captureFrames(page, framesDir, state, seconds, speed = 1) {
   const n = Math.round(seconds * FPS);
   for (let i = 0; i < n; i++) {
-    await page.clock.runFor(FRAME_MS * speed);
+    await page.evaluate((ms) => window.__vegaClock.advance(ms), FRAME_MS * speed);
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 0)));
     const file = path.join(framesDir, `f_${String(state.frame).padStart(5, "0")}.jpg`);
     await page.screenshot({ path: file, type: "jpeg", quality: 92 });
     state.frame += 1;
@@ -349,10 +386,11 @@ async function renderPostVideo(browser, baseUrl, tmpDir) {
   // 2–6. The story: real camera moves (motion allowed) and real playback on a faked clock.
   {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+    await context.addInitScript(VIRTUAL_CLOCK_SCRIPT);
     const page = await context.newPage();
     await page.goto(`${baseUrl}/planta?cap=1&quality=high`, { waitUntil: "domcontentloaded" });
     await waitSceneReady(page, ".ruler__mark");
-    await page.clock.install();
+    await page.evaluate(() => window.__vegaClock.enable());
     for (const chapter of [2, 3, 4, 5]) {
       await pageClick(page, ".ruler__mark", chapter - 1);
       await captureFrames(page, framesDir, state, FLY_S);
@@ -370,6 +408,7 @@ async function renderPostVideo(browser, baseUrl, tmpDir) {
   // 7. Control room: the afternoon in playback.
   {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+    await context.addInitScript(VIRTUAL_CLOCK_SCRIPT);
     const page = await context.newPage();
     await page.goto(`${baseUrl}/sala-de-control?t=12:00`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".sld__svg", { timeout: 20000 });
@@ -377,7 +416,7 @@ async function renderPostVideo(browser, baseUrl, tmpDir) {
       await document.fonts.ready;
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     });
-    await page.clock.install();
+    await page.evaluate(() => window.__vegaClock.enable());
     await pageClick(page, ".timeline__play");
     await captureFrames(page, framesDir, state, segments[6].durationSec, 4);
     await context.close();
