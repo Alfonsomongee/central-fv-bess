@@ -108,6 +108,13 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await page.locator('[data-control="chapters"] button').nth(1).click();
     await expect(page.locator(".story__title")).toContainText("4 ·");
 
+    // Chapter marks on the ruler are clickable and name their chapter (PRE_LAUNCH_AUDIT 1.1).
+    const marks = page.locator(".ruler__mark");
+    await expect(marks).toHaveCount(5);
+    await marks.nth(1).click();
+    await expect(page.locator(".story__title")).toContainText("2 ·");
+    await expect(marks.nth(1)).toHaveAttribute("aria-current", "step");
+
     assertZeroErrors(errors);
   });
 
@@ -250,10 +257,18 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const gflBtn = page.locator(".event-mode-btn").nth(1);
     await gflBtn.click();
     await expect(gflBtn).toHaveAttribute("aria-pressed", "true");
-    await page.locator(".event-controls__play").click();
-    await expect(page.locator(".event-controls__play")).toHaveAttribute("aria-pressed", "true");
-    await page.locator(".event-controls__play").click();
-    await expect(page.locator(".event-controls__play")).toHaveAttribute("aria-pressed", "false");
+    // Chapter 6 reuses the persistent ruler and play button (no duplicated slider in the panel).
+    await expect(page.locator(".event-panel input[type=range]")).toHaveCount(0);
+    await expect(page.locator(".timeline__event-mark")).toHaveAttribute("aria-current", "step");
+    const controlNames = await page
+      .locator("[data-control]:visible")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
+    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "chapters", "timeline"]);
+    const playBtn = page.locator(".timeline__play");
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute("aria-pressed", "true");
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute("aria-pressed", "false");
 
     assertZeroErrors(errors);
   });
@@ -350,4 +365,56 @@ test.describe("visual reference captures", () => {
       assertZeroErrors(errors);
     });
   }
+});
+
+test.describe("idle rendering (frameloop=\"demand\", PRE_LAUNCH_AUDIT 1.2)", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("issues no WebGL draw calls at rest with the power-flow layer on", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+    // Let the chapter camera flight and any pending invalidations settle.
+    await page.waitForTimeout(2500);
+    const drawCalls = await page.evaluate(
+      (ms) =>
+        new Promise<number>((resolve) => {
+          const canvas = document.querySelector<HTMLCanvasElement>(".scene canvas");
+          const gl = canvas?.getContext("webgl2");
+          if (!gl) {
+            resolve(-1);
+            return;
+          }
+          let calls = 0;
+          const wrap = (name: "drawArrays" | "drawElements" | "drawArraysInstanced" | "drawElementsInstanced") => {
+            const original = gl[name].bind(gl) as (...args: unknown[]) => void;
+            (gl as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
+              calls += 1;
+              original(...args);
+            };
+            return () => {
+              (gl as unknown as Record<string, unknown>)[name] = original;
+            };
+          };
+          const restore = [
+            wrap("drawArrays"),
+            wrap("drawElements"),
+            wrap("drawArraysInstanced"),
+            wrap("drawElementsInstanced"),
+          ];
+          setTimeout(() => {
+            restore.forEach((r) => {
+              r();
+            });
+            resolve(calls);
+          }, ms);
+        }),
+      2000,
+    );
+    expect(drawCalls, "draw calls during 2 s at rest").toBe(0);
+
+    // Playback still renders.
+    await page.locator(".timeline__play").click();
+    await expect(page.locator(".timeline__play")).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".timeline__play").click();
+    assertZeroErrors(errors);
+  });
 });
