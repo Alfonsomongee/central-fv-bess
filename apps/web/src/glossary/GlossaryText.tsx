@@ -26,31 +26,69 @@ export function GlossaryRuns({
   onToggle: (term: ActiveGlossaryTerm) => void;
 }) {
   const segments: GlossarySegment[] = annotateGlossary(text, locale, seen);
+  const parts = bindPunctuation(segments);
   return (
     <>
-      {segments.map((seg, idx) => {
-        if (seg.kind === "text") {
-          const nextIsTerm = segments[idx + 1]?.kind === "term";
-          // Keep opening parenthesis/quote bound to an immediately following glossary button.
-          const content = nextIsTerm && /[([«“"]$/.test(seg.text) ? `${seg.text}\u2060` : seg.text;
-          return <span key={idx}>{content}</span>;
-        }
-        return (
+      {parts.map((part, idx) => {
+        if (part.kind === "text") return <span key={idx}>{part.text}</span>;
+        const { term } = part;
+        const button = (
           <button
-            key={`${seg.id}-${String(idx)}`}
             type="button"
-            className={activeId === seg.id ? "glossary-term glossary-term--open" : "glossary-term"}
-            aria-expanded={activeId === seg.id}
+            className={activeId === term.id ? "glossary-term glossary-term--open" : "glossary-term"}
+            aria-expanded={activeId === term.id}
             onClick={() => {
-              onToggle({ id: seg.id, label: seg.text, definition: seg.definition });
+              onToggle({ id: term.id, label: term.text, definition: term.definition });
             }}
           >
-            {seg.text}
+            {term.text}
           </button>
+        );
+        if (!part.before && !part.after) return <span key={`${term.id}-${String(idx)}`}>{button}</span>;
+        // Punctuation that touches a term stays on its line: no orphan "(" or ")" (PRE_LAUNCH_AUDIT 1.3).
+        return (
+          <span key={`${term.id}-${String(idx)}`} className="glossary-bind">
+            {part.before}
+            {button}
+            {part.after}
+          </span>
         );
       })}
     </>
   );
+}
+
+type TermSegment = Extract<GlossarySegment, { kind: "term" }>;
+
+export type BoundPart =
+  | { readonly kind: "text"; readonly text: string }
+  | { readonly kind: "term"; readonly term: TermSegment; readonly before: string; readonly after: string };
+
+const OPENERS = /[([«“"¿¡]+$/;
+const CLOSERS = /^[)\]»”".,;:!?]+/;
+
+/** Moves opening punctuation right before a term and closing punctuation right after it into the term. */
+export function bindPunctuation(segments: readonly GlossarySegment[]): BoundPart[] {
+  const out: BoundPart[] = [];
+  let carry = "";
+  segments.forEach((seg, i) => {
+    if (seg.kind === "term") {
+      const next = segments[i + 1];
+      const after = next?.kind === "text" ? (CLOSERS.exec(next.text)?.[0] ?? "") : "";
+      out.push({ kind: "term", term: seg, before: carry, after });
+      carry = "";
+      return;
+    }
+    let text = seg.text;
+    const prev = segments[i - 1];
+    if (prev?.kind === "term") text = text.replace(CLOSERS, "");
+    const nextIsTerm = segments[i + 1]?.kind === "term";
+    const opener = nextIsTerm ? (OPENERS.exec(text)?.[0] ?? "") : "";
+    if (opener) text = text.slice(0, -opener.length);
+    if (text) out.push({ kind: "text", text });
+    carry = opener;
+  });
+  return out;
 }
 
 /** One-line definition revealed on demand beneath the paragraph or spec row. */

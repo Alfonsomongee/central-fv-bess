@@ -7,6 +7,7 @@ import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { useDocumentLocale, useMessages } from "./i18n";
+import { useLiveHeightVar } from "./layout/useLiveHeightVar";
 import { cameraPose, cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
@@ -71,6 +72,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const sceneMountedRef = useRef(false);
+  // Chapter 6 stacks the event panel above the HUD on narrow screens (global.css).
+  const hudRef = useLiveHeightVar("--hud-live-h");
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
@@ -295,7 +298,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               </Suspense>
             )
           )}
-          <div className="hud">
+          <div className="hud" ref={hudRef}>
             <StoryValues run={run} registry={registry} step={step} />
             <Timeline run={run} step={step} chapter={chapter} />
           </div>

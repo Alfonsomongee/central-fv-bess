@@ -31,7 +31,8 @@ import type { FieldLayout, Point } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { getPlayhead, sampleSignal } from "../data/store";
-import { prefersReducedMotion } from "../story/storyStore";
+import { flowsVisible } from "../story/story";
+import { prefersReducedMotion, useStoryStore } from "../story/storyStore";
 import { toScene } from "./frame";
 import { substationPlan } from "./substationLayout";
 
@@ -50,21 +51,34 @@ uniform float uSecondaryMix;
 uniform float uPhase;
 uniform float uActivity;
 uniform float uPulses;
+uniform float uAmbient;
 varying vec2 vUv;
 
 void main() {
   // Smooth travelling directional wavelets along the tube's longitudinal coordinate vUv.x
   float wave = fract(vUv.x * uPulses - uPhase);
   float pulse = smoothstep(0.0, 0.22, wave) * (1.0 - smoothstep(0.32, 0.62, wave));
-  float baseLine = 0.22 + 0.34 * uActivity;
+  float baseLine = (0.16 + 0.3 * uActivity) * (0.55 + 0.45 * uAmbient);
   float alpha = clamp((baseLine + pulse * 0.72 * uActivity) * smoothstep(0.0, 0.04, uActivity + 0.03), 0.0, 0.94);
 
   vec3 col = mix(uColor, uSecondaryColor, uSecondaryMix * smoothstep(0.3, 0.7, sin(vUv.x * 24.0) * 0.5 + 0.5));
-  col = mix(col, vec3(0.95, 0.97, 1.0), pulse * 0.38 * uActivity);
+  // Pulses lift the luminance of the voltage-level colour itself (no white "neon" mix), scaled by
+  // the ambient light so the layer does not glow over a night scene (PRE_LAUNCH_AUDIT 1.2).
+  col *= 1.0 + pulse * 0.28 * uActivity * uAmbient;
 
   gl_FragColor = vec4(col, alpha);
 }
 `;
+
+/** Sun elevations (deg) between which the flow layer fades from its night to its day intensity. */
+const AMBIENT_NIGHT_ELEVATION_DEG = -6;
+const AMBIENT_DAY_ELEVATION_DEG = 10;
+
+function ambientFromElevation(elevationDeg: number): number {
+  const x = (elevationDeg - AMBIENT_NIGHT_ELEVATION_DEG) / (AMBIENT_DAY_ELEVATION_DEG - AMBIENT_NIGHT_ELEVATION_DEG);
+  const c = Math.min(1, Math.max(0, x));
+  return c * c * (3 - 2 * c);
+}
 
 function createFlowMaterial(hex: string, pulses: number, secondaryHex: string = hex): ShaderMaterial {
   return new ShaderMaterial({
@@ -79,6 +93,7 @@ function createFlowMaterial(hex: string, pulses: number, secondaryHex: string = 
       uPhase: { value: 0.35 },
       uActivity: { value: 0 },
       uPulses: { value: pulses },
+      uAmbient: { value: 1 },
     },
   });
 }
@@ -212,6 +227,10 @@ export function EnergyFlows({
   const eventMode = useEventStore((s) => s.mode);
   const eventCursorIdx = useEventStore((s) => s.cursorIdx);
   const eventPlaying = useEventStore((s) => s.playing);
+  const storyPlaying = useStoryStore((s) => s.playing);
+  const enteredChapter = useStoryStore((s) => s.enteredChapter);
+  // PRODUCT §3.3 / DESIGN §2.3: the electrical layer is contextual, not always on.
+  const visible = flowsVisible(enteredChapter, storyPlaying);
 
   const plan = useMemo(() => substationPlan(layout, registry), [layout, registry]);
   const pvAcRated = registryNumber(registry, "pv.ac_power_mw");
@@ -370,16 +389,17 @@ export function EnergyFlows({
     [pvMat, bessMat, hvMat, waveMat, surgeRingMat],
   );
 
-  // Trigger a frame whenever Chapter 6 event cursor/mode changes
+  // Trigger a frame whenever the layer toggles or the Chapter 6 event cursor/mode changes.
   useEffect(() => {
     invalidate();
-  }, [isEventChapter, eventMode, eventCursorIdx, eventPlaying, invalidate]);
+  }, [visible, isEventChapter, eventMode, eventCursorIdx, eventPlaying, invalidate]);
 
   const phasePvRef = useRef(0.35);
   const phaseBessRef = useRef(0.35);
   const phaseHvRef = useRef(0.35);
 
   useFrame((_, delta) => {
+    if (!visible) return;
     const reduced = prefersReducedMotion();
     const dt = reduced ? 0 : Math.min(delta, 0.05);
     const pos = getPlayhead();
@@ -431,6 +451,11 @@ export function EnergyFlows({
       phaseHvRef.current = (phaseHvRef.current + dt * poiDir * (0.4 + 1.8 * poiFrac)) % 1000;
     }
 
+    const ambient = ambientFromElevation(sampleSignal(run, "solar_elevation_deg", pos));
+    for (const mat of [pvMat, bessMat, hvMat]) {
+      if (mat.uniforms.uAmbient) mat.uniforms.uAmbient.value = ambient;
+    }
+
     if (pvMat.uniforms.uActivity) pvMat.uniforms.uActivity.value = pvFrac;
     if (pvMat.uniforms.uSecondaryMix) pvMat.uniforms.uSecondaryMix.value = curtFrac;
     if (pvMat.uniforms.uPhase) pvMat.uniforms.uPhase.value = reduced ? 0.35 : phasePvRef.current;
@@ -472,14 +497,18 @@ export function EnergyFlows({
       }
     }
 
-    // Keep animating gently on non-reduced-motion desktop while any electrical flow is active
-    if (!reduced && (pvFrac > 0.02 || bessFrac > 0.02 || poiFrac > 0.02 || eventPlaying)) {
+    // frameloop="demand": the day's playback and camera moves already request frames (PlayheadDriver,
+    // OrbitControls), so pulses advance only then. The slow-motion event drives its own frames.
+    // At rest nothing here asks for another frame (PRE_LAUNCH_AUDIT 1.2).
+    if (!reduced && isEventChapter && eventPlaying) {
       invalidate();
     }
   });
 
   return (
     <group>
+      <BessSocStrips layout={layout} registry={registry} run={run} hiddenBlockId={cutawayBlockId} />
+      <group visible={visible}>
       {pvGeoms.map((g, i) => (
         <mesh key={`pv-flow-${String(i)}`} geometry={g} material={pvMat} renderOrder={2} />
       ))}
@@ -488,7 +517,6 @@ export function EnergyFlows({
       ))}
       <mesh geometry={hvTieGeom} material={bessMat} renderOrder={2} />
       <mesh geometry={ohlFlowGeom} material={hvMat} renderOrder={2} />
-      <BessSocStrips layout={layout} registry={registry} run={run} hiddenBlockId={cutawayBlockId} />
 
       {/* Chapter 6 RMS disturbance wavefront traveling north along the evacuation line */}
       <mesh ref={waveRef} visible={false} material={waveMat} renderOrder={3}>
@@ -498,6 +526,7 @@ export function EnergyFlows({
       <mesh ref={surgeRingRef} visible={false} rotation={[-Math.PI / 2, 0, 0]} material={surgeRingMat} renderOrder={3}>
         <ringGeometry args={[0.88, 1.0, 40]} />
       </mesh>
+      </group>
     </group>
   );
 }
