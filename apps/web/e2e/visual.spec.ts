@@ -90,6 +90,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
         .filter((el) => {
           if (el.closest(".sheet") || el.closest(".directory")) return false;
           if (el.classList.contains("glossary-term")) return false;
+          // Contextual comparator of chapters 3 and 5 (PRODUCT §3.2, §5): not a persistent control.
+          if (el.closest(".story__compare")) return false;
           const style = window.getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           return style.visibility !== "hidden" && style.display !== "none" && rect.width > 1 && rect.height > 1;
@@ -103,6 +105,14 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const valuesCount = await page.locator(".values__item:visible").count();
     expect(valuesCount).toBeGreaterThanOrEqual(1);
     expect(valuesCount).toBeLessThanOrEqual(5);
+
+    // Counterfactual comparator (PRODUCT §5): «Sin batería» swaps text and values, and the URL keeps it.
+    await page.locator(".story__compare-btn").nth(1).click();
+    await expect(page.locator(".story__body")).toContainText("contrafactual");
+    await expect(page.locator(".values")).toContainText("Fuera de servicio");
+    await expect(page).toHaveURL(/cf=1/);
+    await page.locator(".story__compare-btn").nth(0).click();
+    await expect(page.locator(".values")).not.toContainText("Fuera de servicio");
 
     // Chapter navigation works cleanly without errors.
     await page.locator('[data-control="chapters"] button').nth(1).click();

@@ -12,6 +12,8 @@ export interface ControlRoomTrendsData {
   /** Step index 0..steps-1 used as uPlot x-axis. */
   readonly x: number[];
   readonly poiMw: number[];
+  /** POI export of the counterfactual day without BESS (labelled as such in the legend). */
+  readonly poiPvOnlyMw: number[];
   readonly poiLimitMw: number[];
   readonly pvActualMw: number[];
   readonly pvAcAvailMw: number[];
@@ -35,6 +37,7 @@ export function buildTrendsData(run: RunData, registry: Registry): ControlRoomTr
   return {
     x,
     poiMw: Array.from(run.numeric.p_poi_mw),
+    poiPvOnlyMw: Array.from(run.numeric.pv_only_p_poi_mw),
     poiLimitMw: Array.from({ length: n }, () => accessLimitMw),
     pvActualMw: Array.from(run.numeric.p_pv_mw),
     pvAcAvailMw: Array.from(run.numeric.p_pv_ac_available_mw),

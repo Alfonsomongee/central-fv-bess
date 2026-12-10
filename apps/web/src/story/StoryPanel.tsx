@@ -12,8 +12,10 @@ import {
   DEFAULT_CHAPTER,
   fillChapterText,
   formatResolved,
+  hasCounterfactual,
   type ResolvedValue,
 } from "./story";
+import { counterfactualActive, useStoryStore } from "./storyStore";
 
 function Figure({ value }: { value: ResolvedValue }) {
   const t = useMessages();
@@ -58,10 +60,12 @@ export function StoryPanel({
   const t = useMessages();
   const locale = useLocale();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
+  const counterfactual = useStoryStore(counterfactualActive);
+  const setCounterfactual = useStoryStore((s) => s.setCounterfactual);
 
   useEffect(() => {
     setActiveTerm(null);
-  }, [chapter, locale, dimmed]);
+  }, [chapter, locale, dimmed, counterfactual]);
 
   useEffect(() => {
     if (!activeTerm) return;
@@ -79,8 +83,11 @@ export function StoryPanel({
   const spec = chapterSpec(chapter);
   if (spec.isEvent && !event) return null;
   const anchor = SOURCE_ANCHORS[chapter];
-  const parts = fillChapterText(text.body, chapter, run, registry, event);
-  const headline = chapterHeadline(chapter, run, registry, event);
+  const comparator = hasCounterfactual(chapter);
+  const cf = comparator && counterfactual && text.bodyCounterfactual !== undefined;
+  const parts = fillChapterText(cf ? (text.bodyCounterfactual ?? text.body) : text.body, chapter, run, registry, event);
+  const headline = chapterHeadline(chapter, run, registry, event, cf);
+  const headlineLabel = cf ? (text.headlineLabelCounterfactual ?? text.headlineLabel) : text.headlineLabel;
   const seen = new Set<string>();
   const toggleTerm = (term: ActiveGlossaryTerm) => {
     setActiveTerm((prev) => (prev?.id === term.id ? null : term));
@@ -90,6 +97,7 @@ export function StoryPanel({
     "story",
     dimmed ? "story--dimmed" : "",
     spec.isEvent && !dimmed ? "story--event" : "",
+    cf ? "story--counterfactual" : "",
   ]
     .join(" ")
     .trim();
@@ -115,6 +123,31 @@ export function StoryPanel({
           ),
         )}
       </p>
+      {!dimmed && comparator && (
+        // Contextual control of chapters 3 and 5 only (PRODUCT §3.2, §5): not a persistent control.
+        <div className="story__compare" role="group" aria-label={t.compareLabel}>
+          <button
+            type="button"
+            className="story__compare-btn"
+            aria-pressed={!cf}
+            onClick={() => {
+              setCounterfactual(false);
+            }}
+          >
+            {t.compareWithBess}
+          </button>
+          <button
+            type="button"
+            className="story__compare-btn"
+            aria-pressed={cf}
+            onClick={() => {
+              setCounterfactual(true);
+            }}
+          >
+            {t.compareWithoutBess}
+          </button>
+        </div>
+      )}
       {!dimmed && activeTerm && (
         <GlossaryDefinition
           term={activeTerm}
@@ -129,7 +162,7 @@ export function StoryPanel({
           <span className="story__headline-value">
             <Figure value={headline} />
           </span>
-          <span className="story__headline-label">{text.headlineLabel}</span>
+          <span className="story__headline-label">{headlineLabel}</span>
         </p>
       )}
       {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}

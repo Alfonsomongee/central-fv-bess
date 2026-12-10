@@ -1,5 +1,5 @@
 /**
- * Shareable state of the main view (PRODUCT §3.7, §4): `?cap=3&t=13:15&eq=BESS-B07`.
+ * Shareable state of the main view (PRODUCT §3.7, §4): `?cap=3&t=13:15&eq=BESS-B07&cf=1`.
  * Chapter, local time of the run and selected equipment. Anything malformed is ignored rather
  * than shown as an error: a bad link still opens the plant.
  */
@@ -12,6 +12,8 @@ export interface StoryQuery {
   readonly t: string | null;
   /** Equipment id of data/assets/equipment.yaml (W2-8). */
   readonly eq: string | null;
+  /** «Sin batería» side of the chapter comparator (`cf=1`, PRODUCT §5). */
+  readonly cf?: boolean;
 }
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -27,6 +29,7 @@ export function parseStoryQuery(search: string): StoryQuery {
     cap: cap !== null && cap >= FIRST_CHAPTER && cap <= LAST_CHAPTER ? cap : null,
     t: t !== null && HHMM.test(t) ? t : null,
     eq: eq !== null && EQUIPMENT_ID.test(eq) ? eq : null,
+    ...(q.get("cf") === "1" ? { cf: true } : {}),
   };
 }
 
@@ -36,6 +39,7 @@ export function serializeStoryQuery(s: StoryQuery): string {
   if (s.cap !== null) parts.push(`cap=${String(s.cap)}`);
   if (s.t !== null) parts.push(`t=${s.t}`);
   if (s.eq !== null) parts.push(`eq=${encodeURIComponent(s.eq)}`);
+  if (s.cf === true) parts.push("cf=1");
   return parts.join("&");
 }
 

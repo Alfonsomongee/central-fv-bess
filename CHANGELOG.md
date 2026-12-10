@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Comparador contrafactual (auditoría 2.3)
+- Capítulos 3 y 5: conmutador «Con batería / Sin batería (contrafactual)» que cambia texto, número
+  protagonista, valores y flujos 3D al día sin batería (misma planta y red, recorte total con
+  precio ≤ 0 €/MWh). Compartible con `?cf=1`.
+- Sala de control: la tendencia de P en el POI añade la serie sin batería, discontinua y etiquetada.
+- Motor: el Parquet del run publica las series por paso del contrafactual (`pv_only_*`) y la KPI
+  `pv_only_poi_net_export_mwh`; `PRODUCT.md` §3.2, §5, §6 y §7 recogen el comparador.
+- Registro: `c_max = 1,10` (IEC 60909-0) marcado como verificado.
+
 ### Fuentes y atribuciones (parte sin puerta de la auditoría 2.4)
 - `/como-esta-hecho` muestra la atribución obligatoria de PVGIS bajo la tabla del contraste y la de
   Copernicus C3S (ERA5) con su exención bajo las series de terceros.

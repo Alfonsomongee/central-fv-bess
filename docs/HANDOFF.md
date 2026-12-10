@@ -54,9 +54,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Auditoría 2.1 — encinas de dehesa fuera del vallado y fusión de mallas (línea, vallado); báculos, arquetas y bordillos no hechos | hecho en parte | PR #49 (`48383e9`) |
 | Auditoría 2.2 — sala de control (recorte sombreado, filtro de prioridad) y `/como-esta-hecho` (enlaces, tabla PVGIS desde `vega validation export`) | hecho | PR #49 (`48383e9`) |
 | Auditoría 2.4 (parte sin puerta) — atribuciones PVGIS y ERA5/Copernicus verificadas y visibles en `/como-esta-hecho`; c_max = 1,10 confirmado con fuentes secundarias (el `verified: true` espera a la próxima regeneración de runs) | hecho | PR de `docs/block2-source-checks` |
-| Auditoría 2.3 (contrafactual) y 2.4 (ADR de tolerancias) | pendiente: puerta del autor | — |
+| Auditoría 2.3 — comparador «Con batería / Sin batería» en capítulos 3 y 5 (texto, número, valores y flujos 3D) y serie contrafactual en la tendencia P POI de la sala de control; 4 columnas `pv_only_*` nuevas en el Parquet; `PRODUCT.md` §3.2, §5, §6 y §7 enmendado (aprobado por el autor); `c_max` pasa a `verified: true` | hecho | PR de `feat/counterfactual-comparator` |
+| Auditoría 2.4 (ADR de tolerancias) | pendiente: puerta del autor | — |
 
-Siguiente paso: el autor decide 2.3 (comparador contrafactual: cambia el esquema del Parquet y `PRODUCT.md`), 2.4 (ADR de tolerancias), 3.1 (pipeline D-1) y si se crea el tag `v1.1` (no se crea sin su confirmación). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
+Siguiente paso: el autor decide 2.4 (ADR de tolerancias), 3.1 (pipeline D-1) y si se crea el tag `v1.1` (no se crea sin su confirmación). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -134,6 +135,22 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 2.3, comparador contrafactual
+- Autorizado por el autor («2.3 counterfactual»): cambio de esquema del Parquet y de `PRODUCT.md`.
+- Motor: el run publica por paso el escenario sin batería que antes solo daba KPIs
+  (`pv_only_p_pv_mw`, `pv_only_p_pv_curtailed_mw`, `pv_only_p_poi_mw`, `pv_only_revenue_cum_eur`),
+  la KPI `pv_only_poi_net_export_mwh` y una comprobación del límite de acceso en el contrafactual.
+  Las KPIs del run híbrido no cambian. Test de consistencia en `test_launch_day_run.py` (series que
+  suman sus KPIs, recorte total con precio ≤ 0, cero recorte con precio > 0, POI ≤ acceso).
+- Registro: `grid.sc_voltage_factor_cmax_ratio` pasa a `verified: true` (fuentes secundarias de IEC
+  60909-0), aprovechando que este PR regenera los 18 artefactos atados a `registry_hash`.
+- Web: conmutador contextual «Con batería / Sin batería (contrafactual)» solo en los capítulos 3 y 5.
+  Cambia texto, número protagonista, los 5 valores (BESS «Fuera de servicio · contrafactual») y los
+  flujos 3D; se apaga al cambiar de capítulo o reproducir; `?cf=1` en la URL. La sala de control
+  añade la serie contrafactual discontinua y etiquetada a la tendencia P POI. El test visual exime
+  el conmutador del recuento de controles persistentes (PRODUCT §3.2 enmendado).
+- Pendiente (puerta del autor): ADR de tolerancias de 2.4, 3.1 y tag `v1.1`.
 
 ### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 2.4, parte sin puerta (fuentes y atribuciones)
 - Hecho: verificados con el subagente `source-verifier` el texto de atribución de ERA5/Copernicus

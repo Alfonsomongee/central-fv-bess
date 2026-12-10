@@ -18,7 +18,9 @@
     {
       "title": "Midday",
       "body": "Energy sells at {price}, so exporting to the grid loses money. Out of {pvAcAvailable} AC the solar field could deliver, the battery absorbs {charge} and {curtailed} are curtailed by price.",
-      "headlineLabel": "absorbed by the battery"
+      "headlineLabel": "absorbed by the battery",
+      "bodyCounterfactual": "Without the battery (counterfactual), at {price} exporting does not pay and there is nowhere to store the energy: the {cfCurtailed} the PV could deliver in AC are curtailed. Same plant and grid, with the battery out of service.",
+      "headlineLabelCounterfactual": "curtailed without the battery"
     },
     {
       "title": "Evening",
@@ -28,7 +30,9 @@
     {
       "title": "The balance",
       "body": "Over the day the plant delivers {export} to the grid and the battery shifts {discharged} from cheap to dear hours. Compared with a scenario without battery (counterfactual), it avoids curtailing {avoided}. Dispatch assumes perfect foresight on an extreme day.",
-      "headlineLabel": "shifted by the battery"
+      "headlineLabel": "shifted by the battery",
+      "bodyCounterfactual": "Without the battery (counterfactual), the plant would deliver {cfExport} to the grid and curtail {cfCurtailed}. Over the day it would earn {cfRevenue}, against {revenue} with the battery, under the same perfect-foresight assumption on an extreme day.",
+      "headlineLabelCounterfactual": "curtailed without the battery"
     },
     {
       "title": "The event",

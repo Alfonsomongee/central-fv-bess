@@ -32,7 +32,7 @@ import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { getPlayhead, sampleSignal } from "../data/store";
 import { flowsVisible } from "../story/story";
-import { prefersReducedMotion, useStoryStore } from "../story/storyStore";
+import { counterfactualActive, prefersReducedMotion, useStoryStore } from "../story/storyStore";
 import { toScene } from "./frame";
 import { substationPlan } from "./substationLayout";
 
@@ -229,6 +229,8 @@ export function EnergyFlows({
   const eventPlaying = useEventStore((s) => s.playing);
   const storyPlaying = useStoryStore((s) => s.playing);
   const enteredChapter = useStoryStore((s) => s.enteredChapter);
+  // «Sin batería» side of the chapter comparator (PRODUCT §5): counterfactual flows, BESS idle.
+  const counterfactual = useStoryStore(counterfactualActive);
   // PRODUCT §3.3 / DESIGN §2.3: the electrical layer is contextual, not always on.
   const visible = flowsVisible(enteredChapter, storyPlaying);
 
@@ -389,10 +391,11 @@ export function EnergyFlows({
     [pvMat, bessMat, hvMat, waveMat, surgeRingMat],
   );
 
-  // Trigger a frame whenever the layer toggles or the Chapter 6 event cursor/mode changes.
+  // Trigger a frame whenever the layer toggles, the comparator side changes or the Chapter 6 event
+  // cursor/mode changes.
   useEffect(() => {
     invalidate();
-  }, [visible, isEventChapter, eventMode, eventCursorIdx, eventPlaying, invalidate]);
+  }, [visible, counterfactual, isEventChapter, eventMode, eventCursorIdx, eventPlaying, invalidate]);
 
   const phasePvRef = useRef(0.35);
   const phaseBessRef = useRef(0.35);
@@ -404,10 +407,10 @@ export function EnergyFlows({
     const dt = reduced ? 0 : Math.min(delta, 0.05);
     const pos = getPlayhead();
 
-    let pPv = sampleSignal(run, "p_pv_mw", pos);
-    let pCurt = sampleSignal(run, "p_pv_curtailed_market_mw", pos);
-    let pBess = sampleSignal(run, "p_bess_mw", pos);
-    let pPoi = sampleSignal(run, "p_poi_mw", pos);
+    let pPv = sampleSignal(run, counterfactual ? "pv_only_p_pv_mw" : "p_pv_mw", pos);
+    let pCurt = sampleSignal(run, counterfactual ? "pv_only_p_pv_curtailed_mw" : "p_pv_curtailed_market_mw", pos);
+    let pBess = counterfactual ? 0 : sampleSignal(run, "p_bess_mw", pos);
+    let pPoi = sampleSignal(run, counterfactual ? "pv_only_p_poi_mw" : "p_poi_mw", pos);
 
     // On Chapter 6, drive BESS & HV evacuation flows directly from the ANDES RMS event trace!
     let eventWaveActive = false;

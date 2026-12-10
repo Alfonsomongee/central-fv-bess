@@ -4,6 +4,7 @@ import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
+import { counterfactualActive, useStoryStore } from "./storyStore";
 
 /** Below this magnitude (MW) a power is read as zero: rounding noise of the dispatch. */
 const POWER_DEADBAND_MW = 0.05;
@@ -38,23 +39,25 @@ function SocBar({ soc, min, max }: { soc: number; min: number; max: number }) {
  * The five values of the main view (PRODUCT §3.6, §5), at the current time step. Each carries its
  * context (DESIGN §4): PV against the AC power available when some is curtailed, the battery with
  * its state and its SoC inside the operating window, the POI against its access limit and, when the
- * plant imports, what that import is.
+ * plant imports, what that import is. On the «Sin batería» side of the comparator (PRODUCT §5) PV and
+ * POI come from the counterfactual series and the battery reads as out of service.
  */
 export function StoryValues({ run, registry, step }: { run: RunData; registry: Registry; step: number }) {
   const t = useMessages();
   const locale = useLocale();
+  const cf = useStoryStore(counterfactualActive);
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) =>
     formatQuantity(v, unit, { digits, locale });
   const limit = registryNumber(registry, "poi.access_capacity_mw");
   const socMin = registryNumber(registry, "bess.soc_min_pct");
   const socMax = registryNumber(registry, "bess.soc_max_pct");
 
-  const pPv = valueAt(run, "p_pv_mw", step);
+  const pPv = valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", step);
   const unused = pvUnusedMw(pPv, valueAt(run, "p_pv_ac_available_mw", step));
   const pBess = valueAt(run, "p_bess_mw", step);
   const soc = valueAt(run, "soc_pct", step);
   const state = bessState(pBess);
-  const pPoi = valueAt(run, "p_poi_mw", step);
+  const pPoi = valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", step);
   const stateLabel = { charge: t.valueBessCharging, discharge: t.valueBessDischarging, idle: t.valueBessIdle }[state];
 
   const rows: { label: string; value: ReactNode; context?: ReactNode }[] = [
@@ -63,19 +66,22 @@ export function StoryValues({ run, registry, step }: { run: RunData; registry: R
       value: q(pPv, "MW", 1),
       context: unused > 0 ? t.valuePvUnused.replace("{mw}", q(unused, "MW", 1)) : undefined,
     },
-    {
-      label: t.valueBess,
-      value: (
-        <>
-          {q(pBess, "MW", 1)} · {q(soc, "%", 0)} <SocBar soc={soc} min={socMin} max={socMax} />
-        </>
-      ),
-      context: stateLabel,
-    },
+    cf
+      ? { label: t.valueBess, value: t.valueBessOffline, context: t.valueCounterfactual }
+      : {
+          label: t.valueBess,
+          value: (
+            <>
+              {q(pBess, "MW", 1)} · {q(soc, "%", 0)} <SocBar soc={soc} min={socMin} max={socMax} />
+            </>
+          ),
+          context: stateLabel,
+        },
     {
       label: t.valuePoi,
       value: `${formatNumber(pPoi, { digits: 1, locale })} / ${q(limit, "MW", 0)}`,
-      context: pPoi < -POWER_DEADBAND_MW ? t.valuePoiImport : undefined,
+      // The counterfactual has no BESS auxiliaries: a small import there is network losses only.
+      context: pPoi < -POWER_DEADBAND_MW ? (cf ? t.valuePoiImportLosses : t.valuePoiImport) : undefined,
     },
     {
       label: t.valuePrice,

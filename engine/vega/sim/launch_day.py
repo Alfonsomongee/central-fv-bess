@@ -175,6 +175,12 @@ def run_launch_day(
     pv_only_export_mwh = 0.0
     pv_only_curt_mwh = 0.0
     pv_only_net = build_plant_network(topo_res.topology, reg, grid_strength="normal")
+    # Per-step series of the counterfactual, published next to the hybrid ones (audit 2.3) so the
+    # web can compare both days on the same axes; the KPIs below are their daily sums.
+    cf_p_pv = np.zeros(len(df))
+    cf_p_curt = np.zeros(len(df))
+    cf_p_poi = np.zeros(len(df))
+    cf_rev_cum = np.zeros(len(df))
     for idx in range(len(df)):
         price_t = float(prices[idx])
         # Apples-to-apples with the MILP: curtail zero/negative-price quarters (<= 0 EUR/MWh).
@@ -190,8 +196,21 @@ def run_launch_day(
             p_bess_net_mw=0.0,
             bess_s_nom_mva=0.0,
         ).power_flow
+        if pf_cf.p_poi_mw > p_access_mw + 1e-6:
+            raise AssertionError(
+                f"Counterfactual POI limit violated at {df.index[idx]}: {pf_cf.p_poi_mw:.4f} MW"
+            )
         pv_only_export_mwh += pf_cf.p_poi_mw * dt_h
         pv_only_rev_eur += price_t * pf_cf.p_poi_mw * dt_h
+        cf_p_pv[idx] = p_pv_cf
+        cf_p_curt[idx] = float(pv_ac_avail[idx]) - p_pv_cf
+        cf_p_poi[idx] = pf_cf.p_poi_mw
+        cf_rev_cum[idx] = pv_only_rev_eur
+
+    df["pv_only_p_pv_mw"] = cf_p_pv
+    df["pv_only_p_pv_curtailed_mw"] = cf_p_curt
+    df["pv_only_p_poi_mw"] = cf_p_poi
+    df["pv_only_revenue_cum_eur"] = cf_rev_cum
 
     # 5. Summary KPIs and chapter anchors (PRODUCT §6).
     p_bess_arr = df["p_bess_mw"].to_numpy(dtype=float)
@@ -290,8 +309,15 @@ def run_launch_day(
                 "all available AC power in quarters with price > 0 EUR/MWh and is fully "
                 "curtailed when price <= 0 EUR/MWh (including quarters at exactly 0)."
             ),
+            "columns": [
+                "pv_only_p_pv_mw",
+                "pv_only_p_pv_curtailed_mw",
+                "pv_only_p_poi_mw",
+                "pv_only_revenue_cum_eur",
+            ],
             "kpi_keys": [
                 "pv_only_revenue_eur",
+                "pv_only_poi_net_export_mwh",
                 "pv_only_curtailed_mwh",
                 "bess_added_revenue_eur",
                 "bess_added_revenue_pct",
@@ -332,6 +358,7 @@ def run_launch_day(
                 2,
             ),
             "pv_only_curtailed_mwh": round(pv_only_curt_mwh, 3),
+            "pv_only_poi_net_export_mwh": round(pv_only_export_mwh, 3),
             "curtailment_avoided_by_bess_mwh": round(
                 pv_only_curt_mwh - float(df["p_pv_curtailed_market_mw"].sum() * dt_h), 3
             ),

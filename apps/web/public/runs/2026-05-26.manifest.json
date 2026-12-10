@@ -15,9 +15,16 @@
     "5_daily_balance_local": "23:45"
   },
   "counterfactual_pv_only": {
+    "columns": [
+      "pv_only_p_pv_mw",
+      "pv_only_p_pv_curtailed_mw",
+      "pv_only_p_poi_mw",
+      "pv_only_revenue_cum_eur"
+    ],
     "definition": "Same plant and grid model with the BESS offline (no auxiliaries). PV exports all available AC power in quarters with price > 0 EUR/MWh and is fully curtailed when price <= 0 EUR/MWh (including quarters at exactly 0).",
     "kpi_keys": [
       "pv_only_revenue_eur",
+      "pv_only_poi_net_export_mwh",
       "pv_only_curtailed_mwh",
       "bess_added_revenue_eur",
       "bess_added_revenue_pct",
@@ -59,6 +66,7 @@
     "pv_curtailed_market_mwh": 381.589,
     "pv_curtailed_ppc_mwh": 0.0,
     "pv_only_curtailed_mwh": 750.0,
+    "pv_only_poi_net_export_mwh": 496.934,
     "pv_only_revenue_eur": 12734.91
   },
   "layout": {
@@ -82,7 +90,7 @@
     "tracker_count": 4380,
     "tracker_length_m": 72.8
   },
-  "registry_hash": "5a9fdd9d02134fc529577cae8ec91a4ee2d844baccb6e7164e56d02ee7eb5ec4",
+  "registry_hash": "a13afa5241e745ff71d4bbf60324449cef51ed422059894925d5f381d5d42964",
   "run_id": "vega-launch-2026-05-26",
   "sources": {
     "market": {

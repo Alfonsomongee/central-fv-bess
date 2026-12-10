@@ -6,7 +6,7 @@ import { create } from "zustand";
 import type { RunData } from "../data/run";
 import { getPlayhead, setPlayheadImmediate, useRunStore } from "../data/store";
 import { advancePlayhead, CHAPTER_TRANSITION_MS, transitionPlayhead } from "./playback";
-import { chapterAtStep, chapterStep, DEFAULT_CHAPTER, FIRST_CHAPTER, LAST_CHAPTER } from "./story";
+import { chapterAtStep, chapterStep, DEFAULT_CHAPTER, FIRST_CHAPTER, hasCounterfactual, LAST_CHAPTER } from "./story";
 
 /** DESIGN §5: cuts instead of flights when the user asks for less motion. */
 export function prefersReducedMotion(): boolean {
@@ -28,6 +28,12 @@ interface StoryState {
   framedEquipment: string | null;
   /** BESS block id currently opened in interactive 3D cutaway inspection (ADR 0012). */
   cutawayBlockId: string | null;
+  /**
+   * «Sin batería» side of the chapter comparator (PRODUCT §5). Only meaningful in chapters that
+   * offer it; read it through `counterfactualActive`.
+   */
+  counterfactual: boolean;
+  setCounterfactual: (on: boolean) => void;
   setEquipment: (id: string | null) => void;
   /** Select an equipment and fly the camera to it (directory, shared link). */
   focusEquipment: (id: string) => void;
@@ -56,6 +62,10 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   equipment: null,
   framedEquipment: null,
   cutawayBlockId: null,
+  counterfactual: false,
+  setCounterfactual: (on) => {
+    set((s) => ({ counterfactual: on && hasCounterfactual(s.chapter) && !s.playing }));
+  },
   setEquipment: (equipment) => {
     set((s) => ({
       equipment,
@@ -90,6 +100,7 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
       playing: false,
       cutawayBlockId: null,
       framedEquipment: null,
+      counterfactual: false,
       chapterEntry: s.chapterEntry + 1,
       entryAnimated: fly,
     }));
@@ -122,7 +133,8 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   scrubTo: (run, step) => {
     stopFrames();
     useRunStore.getState().setStep(step);
-    set({ playing: false, chapter: chapterAtStep(run, useRunStore.getState().step) });
+    const chapter = chapterAtStep(run, useRunStore.getState().step);
+    set((s) => ({ playing: false, chapter, counterfactual: s.counterfactual && chapter === s.chapter }));
   },
 
   play: (run) => {
@@ -133,7 +145,7 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
     let position = startPos >= run.steps - 1 ? 0 : startPos;
     if (position === 0 && runStore.step !== 0) runStore.setStep(0);
     setPlayheadImmediate(position, run.steps);
-    set({ playing: true });
+    set({ playing: true, counterfactual: false });
     let last = performance.now();
     const tick = (now: number) => {
       const next = advancePlayhead(position, now - last, run.manifest.timestep_min, run.steps);
@@ -162,3 +174,8 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
     set({ playing: false });
   },
 }));
+
+/** Whether the scene, values and text show the counterfactual day without BESS (PRODUCT §5). */
+export function counterfactualActive(s: Pick<StoryState, "counterfactual" | "chapter" | "playing">): boolean {
+  return s.counterfactual && !s.playing && hasCounterfactual(s.chapter);
+}
