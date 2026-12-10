@@ -236,7 +236,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,IBM Plex Sans,34,&H00F0EEEC,&H00F0EEEC,&H20101214,&HB8101214,0,0,0,0,100,100,0,0,3,12,0,2,56,56,96,1
+Style: Sub,IBM Plex Sans,34,&H00F0EEEC,&H00F0EEEC,&H20101214,&HB8101214,0,0,0,0,100,100,0,0,3,12,0,2,56,56,190,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -397,6 +397,11 @@ async function renderPostVideo(browser, baseUrl, tmpDir) {
     for (const chapter of [2, 3, 4, 5]) {
       await pageClick(page, ".ruler__mark", chapter - 1);
       await captureFrames(page, framesDir, state, FLY_S);
+      if (chapter === 5) {
+        // The balance sits at the end of the day: playing from there would wrap to midnight.
+        await captureFrames(page, framesDir, state, PLAY_S);
+        continue;
+      }
       await pageClick(page, ".timeline__play");
       await captureFrames(page, framesDir, state, PLAY_S, 4);
       await pageClick(page, ".timeline__play");

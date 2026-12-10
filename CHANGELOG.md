@@ -4,6 +4,23 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Prelanzamiento — Bloque 1 de `docs/PRE_LAUNCH_AUDIT.md` (PRs #43–#47 y `feat/launch-media`)
+- **Línea de tiempo**: regla cronológica con perfil FV, precio OMIE, banda de precio ≤ 0, hitos de
+  capítulo y corte de eje hacia el evento RMS; un solo control de reproducción también en el cap. 6.
+- **Rendimiento**: 0 draw calls con la escena en reposo (antes 348 en 2 s); flujos solo en los
+  capítulos que los explican o reproduciendo; 60 fps reproduciendo y 59,2 fps en el peor vuelo.
+- **HUD**: valores con contexto (recorte, carga/descarga, ventana de SoC, auxiliares y pérdidas),
+  intro con día real, rango de precio y motores, enlaces a la fuente en cap. 5 y 6, nota única de
+  cifras ilustrativas en el cap. 6; en pantallas estrechas el panel del evento ya no tapa el HUD.
+- **Fichas de equipo**: máximo 5 datos, el modo de control VSM visible en los 16 bloques BESS,
+  datos de la estación meteorológica; la lista de equipos encuadra el equipo y es un diálogo modal
+  con foco atrapado.
+- **Escena**: suelo sin repetición visible (muestreo biescala) y bruma de horizonte compartida por
+  cielo y niebla; colores de la escena en `@vega/ui-tokens`.
+- **Difusión**: vídeo 4:5 animado a 30 fps con vuelos y reproducción reales, `og.png` al amanecer,
+  URLs absolutas de Open Graph, favicon SVG y README con demo, validación y reproducción.
+- Presupuesto: 462,4 / 475 kB JS+CSS gzip; 98,2 / 120 kB fuentes.
+
 ### Corregido
 - **Estabilidad del contexto WebGL y reproducción fluida a 60 fps (Bloque 0, PR #40)**:
   - `<PlantScene>` permanece montado al navegar desde `/` («Entrar en la planta») a `/planta`, y el
