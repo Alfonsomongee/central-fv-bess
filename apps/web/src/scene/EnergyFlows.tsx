@@ -95,12 +95,13 @@ void main() {
 
   float edge = 1.0 - smoothstep(1.0 - 2.0 * fwidth(across), 1.0, across);
   float light = 0.55 + 0.45 * uAmbient;
-  float trace = uTrace * light;
+  // The idle route keeps its contrast at night: a cable with no power still reads as a cable.
+  float trace = uTrace;
   // A route stretched to its minimum on-screen width is drawn lighter, as a hint of where it runs.
   float farFade = mix(1.0, 0.75, smoothstep(1.0, 6.0, vWiden));
   float alpha = edge * farFade * clamp(trace + packet * flowing * (0.45 + 0.5 * uActivity) * light, 0.0, 0.95);
 
-  vec3 traceCol = mix(uColor, uAltColor, uAltMix) * 0.7;
+  vec3 traceCol = mix(uColor, uAltColor, uAltMix) * 0.85;
   vec3 col = mix(traceCol, uColor * (1.0 + 0.2 * uActivity * uAmbient), packet * flowing);
   gl_FragColor = vec4(col, alpha);
 }
@@ -410,12 +411,12 @@ export function EnergyFlows({
   );
 
   const pvMat = useMemo(
-    () => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 22, chevron: 0.22, trace: 0.16, altHex: voltageLevel.dc1500 }),
+    () => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 22, chevron: 0.22, trace: 0.34, altHex: voltageLevel.dc1500 }),
     [],
   );
-  const bessMat = useMemo(() => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 14, chevron: 0.22, trace: 0.16 }), []);
-  const linkMat = useMemo(() => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 9, chevron: 0.22, trace: 0.16 }), []);
-  const hvMat = useMemo(() => createFlowMaterial({ minPx: 1.1, hex: voltageLevel.hv220, spacingM: 40, chevron: 0, trace: 0.1 }), []);
+  const bessMat = useMemo(() => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 14, chevron: 0.22, trace: 0.34 }), []);
+  const linkMat = useMemo(() => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 9, chevron: 0.22, trace: 0.34 }), []);
+  const hvMat = useMemo(() => createFlowMaterial({ minPx: 1.1, hex: voltageLevel.hv220, spacingM: 40, chevron: 0, trace: 0.24 }), []);
   const waveMat = useMemo(
     () =>
       new MeshBasicMaterial({

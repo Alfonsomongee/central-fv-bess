@@ -35,11 +35,6 @@ export interface ChapterSpec {
   /** True for Chapter 6 (slow-motion 12 s RMS dynamic event, outside the 24 h timeline). */
   readonly isEvent?: boolean;
   readonly camera: CameraPreset;
-  /**
-   * Whether the 3D power-flow layer is on in this chapter (PRODUCT §3.3: the chapter switches the
-   * layers it needs). Outside these chapters the layer only appears while the day is playing.
-   */
-  readonly showFlows?: boolean;
   /** Name of the value shown as the chapter's headline number, if any. */
   readonly headline: string | null;
   /**
@@ -99,7 +94,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 3,
     manifestKey: "3_midday_charge_local",
     camera: "overview",
-    showFlows: true,
     headline: "charge",
     counterfactualHeadline: "cfCurtailed",
     values: {
@@ -114,7 +108,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 4,
     manifestKey: "4_evening_discharge_local",
     camera: "bess",
-    showFlows: true,
     headline: "spread",
     values: {
       price: sig("price_es_eur_per_mwh", "€/MWh"),
@@ -145,7 +138,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     manifestKey: null,
     isEvent: true,
     camera: "event",
-    showFlows: true,
     headline: "bessSurge",
     values: {
       trip: evKpi("contingency_trip_mw", "MW", 0),
@@ -179,9 +171,13 @@ export function hasCounterfactual(id: number): boolean {
   return CHAPTERS[id]?.counterfactualHeadline !== undefined;
 }
 
-/** Whether the 3D power-flow layer is shown for a chapter, given the day's playback state. */
+/**
+ * Whether the 3D power-flow layer is shown. Every chapter of the day needs it (the visitor enters
+ * at chapter 1 and should see where the power goes); with no power the routes stay as a still,
+ * faint trace, so an idle circuit reads as idle rather than hidden.
+ */
 export function flowsVisible(id: number, playing: boolean): boolean {
-  return playing || CHAPTERS[id]?.showFlows === true;
+  return playing || CHAPTERS[id] !== undefined;
 }
 
 /** First step with the sun above the horizon (the intro's "flight at sunrise"). */

@@ -237,9 +237,8 @@ describe("playback", () => {
 });
 
 describe("power-flow layer visibility (PRODUCT §3.3, PRE_LAUNCH_AUDIT 1.2)", () => {
-  it("is on only in the chapters that need it, or while the day plays", () => {
-    const withFlows = CHAPTERS.filter((c) => flowsVisible(c.id, false)).map((c) => c.id);
-    expect(withFlows).toEqual([3, 4, EVENT_CHAPTER]);
+  it("is on in every chapter, including chapter 1 where «Entrar en la planta» lands", () => {
+    expect(CHAPTERS.every((c) => flowsVisible(c.id, false))).toBe(true);
     expect(CHAPTERS.every((c) => flowsVisible(c.id, true))).toBe(true);
     expect(flowsVisible(99, false)).toBe(false);
   });
