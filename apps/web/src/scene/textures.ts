@@ -3,6 +3,7 @@
  * Zero external image fetches, zero randomness (fixed PRNG seed for visual-test determinism),
  * and full mipmaps + anisotropy to eliminate distant solar-panel moiré.
  */
+import { sceneSoil } from "@vega/ui-tokens";
 import {
   CanvasTexture,
   EquirectangularReflectionMapping,
@@ -65,24 +66,26 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
   const cellPair = makeCanvas(512);
   if (!soilPair || !soilBumpPair || !gravelPair || !gravelBumpPair || !cellPair) return null;
 
-  // 1. Extremadura dry spring grassland / ochre soil (multi-scale patches + fine dry-grass grain)
+  // 1. Extremadura dry spring grassland / ochre soil. Only fine and mid-scale grain lives in the
+  // tile: broad patches repeat visibly at 90x90, so large-scale variation comes from the
+  // anti-tiling shader (antiTiling.ts) instead.
   {
     const [, ctx] = soilPair;
     const [, bCtx] = soilBumpPair;
     const rand = mulberry32(20260526);
-    ctx.fillStyle = "#877B62";
+    ctx.fillStyle = sceneSoil.base;
     ctx.fillRect(0, 0, 512, 512);
     bCtx.fillStyle = "#808080";
     bCtx.fillRect(0, 0, 512, 512);
 
-    // Broad organic soil / dry grass variation patches (wrapped across tile seams)
-    const tones = ["#786E56", "#958669", "#6F6A52", "#9D8E70", "#7D765C"];
-    for (let i = 0; i < 160; i++) {
+    // Small, low-contrast tufts and bare spots (wrapped across tile seams)
+    const tones = [sceneSoil.dark, sceneSoil.light, sceneSoil.olive];
+    for (let i = 0; i < 220; i++) {
       const x = rand() * 512;
       const y = rand() * 512;
-      const r = 18 + rand() * 58;
-      const tone = tones[Math.floor(rand() * tones.length)] ?? "#877B62";
-      const alpha = 0.08 + rand() * 0.14;
+      const r = 4 + rand() * 16;
+      const tone = tones[Math.floor(rand() * tones.length)] ?? sceneSoil.base;
+      const alpha = 0.06 + rand() * 0.08;
       for (const ox of [-512, 0, 512]) {
         for (const oy of [-512, 0, 512]) {
           const g = ctx.createRadialGradient(x + ox, y + oy, r * 0.1, x + ox, y + oy, r);
