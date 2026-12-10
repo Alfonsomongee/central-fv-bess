@@ -50,9 +50,12 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Auditoría 1.3 — HUD de primera impresión, notas RMS, móvil | hecho | PR #45 |
 | Auditoría 1.4 — fichas (5 datos, VSM en BESS, `MET-STATION`), encuadre y foco | hecho | PR #46 |
 | Auditoría 1.5 — terreno anti-repetición y bruma de horizonte | hecho | PR #47 |
-| Auditoría 1.6 — vídeo 4:5 animado, `og.png` al amanecer, URLs absolutas, favicon, README; cierre documental | hecho | PR de `feat/launch-media` |
+| Auditoría 1.6 — vídeo 4:5 animado, `og.png` al amanecer, URLs absolutas, favicon, README; cierre documental | hecho | PR #48 |
+| Auditoría 2.1 — encinas de dehesa fuera del vallado y fusión de mallas (línea, vallado); báculos, arquetas y bordillos no hechos | hecho en parte | PR de `feat/block2-credibility` |
+| Auditoría 2.2 — sala de control (recorte sombreado, filtro de prioridad) y `/como-esta-hecho` (enlaces, tabla PVGIS desde `vega validation export`) | hecho | PR de `feat/block2-credibility` |
+| Auditoría 2.3 (contrafactual) y 2.4 (ADR de tolerancias) | pendiente: puerta del autor | — |
 
-Siguiente paso: el autor decide qué entra antes del lanzamiento: **Bloque 2** de `docs/PRE_LAUNCH_AUDIT.md` (2.1–2.4; 2.3 y 2.4 tienen puerta de aprobación) o **3.1** (pipeline D-1), y si se crea el tag `v1.1` (no se crea sin su confirmación). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
+Siguiente paso: el autor decide 2.3 (comparador contrafactual: cambia el esquema del Parquet y `PRODUCT.md`), 2.4 (ADR de tolerancias), 3.1 (pipeline D-1) y si se crea el tag `v1.1` (no se crea sin su confirmación). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -130,6 +133,19 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría prelanzamiento, Bloque 2 (2.1 y 2.2)
+- Rama / PR / commit: `feat/block2-credibility` (un solo PR, a petición del autor de agrupar).
+- Hecho:
+  - 2.2 Sala de control: banda neutra (token `color.trendShade`) entre «AC disponible» y «FV real» = energía recortada; filtro P1–P4 con forma + código + recuento; la rejilla de las tendencias pasa a token (`color.trendGrid`, antes literal `rgba`).
+  - 2.2 `/como-esta-hecho`: enlaces a `MODEL_CARD.md` y `VALIDATION.md` en la cabecera y tabla del contraste anual con PVGIS en tres pasos. Nuevo `vega validation export` (`engine/vega/pv/benchmark.py`) escribe `apps/web/public/validation/pvgis.json` con el mismo código que usa `test_annual_specific_yield_vs_pvgis`; test de frescura `test_published_pvgis_benchmark_matches_a_fresh_run`. La web solo lo muestra si su `registry_hash` coincide.
+  - 2.1 Encinas de dehesa (420, deterministas, fuera del vallado, la subestación y el pasillo de la línea; `scene/scenery.ts` con test), 2 draw calls instanciados. Conductores y cable de tierra de la línea, y raíles del vallado, fusionados (`mergeGeometries`): de ~30 mallas a 3.
+- Métricas: `test:fps` reproducción 59,9–60 fps, vuelos 60 fps, 0 frames > 33 ms; presupuesto 466,6 / 475 kB JS+CSS gzip, 98,2 / 120 kB woff2; vitest web 110, pytest 165.
+- No hecho o a medias (y por qué): de 2.1 quedan bordillos, báculos de alumbrado/CCTV, arquetas MT y puestas a tierra. Son equipo de planta: exigirían claves `asset.*` nuevas (enmienda de ADR 0012) y regenerar runs por el cambio de `registry_hash`, para detalles que apenas se ven a la distancia de cámara. Las encinas son paisaje (como la silueta de sierras de `HorizonRing`), no planta, y por eso no van al registro.
+- Decisiones tomadas (y si necesitan ADR): ninguna con ADR. Unidades nuevas en `@vega/units`: `kWh/m²` y `kWh/kWp`. Tokens nuevos: `color.trendGrid`, `color.trendShade`, `sceneMaterial.oakCanopy`, `sceneMaterial.oakTrunk`.
+- Desviaciones de CLAUDE.md o del plan: ninguna (sin cambios de modelo físico, esquema ni `PRODUCT.md`; 2.3 y 2.4 esperan al autor).
+- Preguntas abiertas para el autor: ¿2.3, 2.4, 3.1? ¿Tag `v1.1`?
+- Salida de `pnpm check`: verde (pytest 165; vitest web 110; literales OK en web y motor; ruff y mypy OK).
 
 ### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría prelanzamiento, Bloque 1 completo (1.1–1.6)
 - Rama / PR / commit: PRs #43 (`feat/timeline-ruler`), #44 (`perf/demand-frameloop-flows`), #45 (`feat/first-impression-hud`), #46 (`fix/equipment-sheet-a11y`), #47 (`feat/terrain-anti-tiling`) fusionados en `main`; 1.6 y este cierre en `feat/launch-media`.

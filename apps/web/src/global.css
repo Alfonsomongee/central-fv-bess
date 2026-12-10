@@ -1124,6 +1124,39 @@ body {
   border-top-style: dashed;
 }
 
+.cr-trend__swatch--fill {
+  height: 8px;
+  border-top: 0;
+}
+
+/* Priority filter in the event list header (ISA-18.2: shape + code, never colour alone) */
+.cr-prio-filter {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.cr-prio-filter__btn {
+  padding: 1px 6px;
+  border: 1px solid var(--color-line);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.cr-prio-filter__btn[aria-pressed="true"] {
+  border-color: var(--color-control-normal);
+  color: var(--color-text);
+}
+
+.cr-prio-filter__btn:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 1px;
+}
+
 .cr-trend__plot {
   flex: 1;
   min-height: 120px;
@@ -1436,6 +1469,21 @@ body {
   text-align: left;
   border-bottom: 1px solid var(--color-line);
   vertical-align: top;
+}
+
+.hiw-doclinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.hiw-table tbody th {
+  position: static;
+  background: none;
+  color: var(--color-text);
+  font-weight: 400;
 }
 
 .hiw-table th {

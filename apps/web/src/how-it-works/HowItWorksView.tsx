@@ -12,6 +12,7 @@ import { useEventStore } from "../data/event";
 import { PUBLISHED_RUN_DATE } from "../data/run";
 import { useSceneData } from "../data/sceneData";
 import { useRunStore } from "../data/store";
+import { loadPvgisBenchmark, type BenchmarkKey, type PvgisBenchmark } from "../data/validation";
 import { REPO_URL } from "../equipment/sheet";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
@@ -43,6 +44,7 @@ export function HowItWorksView() {
   const event = useEventStore((s) => s.event);
   const loadEvent = useEventStore((s) => s.load);
 
+  const [benchmark, setBenchmark] = useState<PvgisBenchmark | null>(null);
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
 
@@ -51,6 +53,20 @@ export function HowItWorksView() {
     void loadScene();
     void loadEvent();
   }, [loadRun, loadScene, loadEvent]);
+
+  useEffect(() => {
+    let alive = true;
+    loadPvgisBenchmark()
+      .then((b) => {
+        if (alive) setBenchmark(b);
+      })
+      .catch(() => {
+        // Optional section: the page stays complete without it.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const hashMismatch = Boolean(
     registry &&
@@ -83,6 +99,13 @@ export function HowItWorksView() {
   const regulationRows = useMemo(() => allRows.filter((r) => r.key.startsWith("regulation.")), [allRows]);
   const filteredRows = useMemo(() => filterRegistryRows(allRows, kindFilter, query), [allRows, kindFilter, query]);
 
+  const benchmarkLabel: Record<BenchmarkKey, string> = {
+    poa_irradiance: t.hiwPvgisRowPoa,
+    yield_without_thermal: t.hiwPvgisRowNoThermal,
+    yield_full: t.hiwPvgisRowFull,
+  };
+  const signedPct = (v: number): string => `${v > 0 ? "+" : ""}${formatQuantity(v, "%", { digits: 2, locale })}`;
+
   const kindLabel = (k: ParameterKind): string => {
     if (k === "normative") return t.hiwKindNormative;
     if (k === "market") return t.hiwKindMarket;
@@ -114,6 +137,14 @@ export function HowItWorksView() {
               <p className="hiw-notice__text">{t.hiwScopeNotFor}</p>
               <p className="hiw-notice__text">{t.hiwModelBoundary}</p>
             </div>
+            <p className="hiw-doclinks">
+              <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/MODEL_CARD.md`} target="_blank" rel="noreferrer">
+                {t.hiwLinkModelCard}
+              </a>
+              <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/VALIDATION.md`} target="_blank" rel="noreferrer">
+                {t.hiwLinkValidation}
+              </a>
+            </p>
             <dl className="hiw-meta">
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaRun}</dt>
@@ -339,6 +370,41 @@ export function HowItWorksView() {
                   </dd>
                 </div>
               </dl>
+            )}
+
+            {benchmark && benchmark.registryHash === registry.registryHash && (
+              <>
+                <h3 className="hiw-h3" id="hiw-pvgis">
+                  {t.hiwPvgisHeading} · {benchmark.reference}
+                </h3>
+                <p className="hiw-p">{t.hiwPvgisIntro}</p>
+                <div className="hiw-table-wrap">
+                  <table className="hiw-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t.hiwPvgisColQuantity}</th>
+                        <th scope="col">{t.hiwPvgisColEngine}</th>
+                        <th scope="col">{benchmark.reference}</th>
+                        <th scope="col">{t.hiwPvgisColDiff}</th>
+                        <th scope="col">
+                          {t.hiwPvgisColResult} (±{formatQuantity(benchmark.tolerancePct, "%", { digits: 0, locale })})
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {benchmark.rows.map((row) => (
+                        <tr key={row.key}>
+                          <th scope="row">{benchmarkLabel[row.key]}</th>
+                          <td className="hiw-mono">{q(row.engine, row.unit, 1)}</td>
+                          <td className="hiw-mono">{q(row.pvgis, row.unit, 1)}</td>
+                          <td className="hiw-mono">{signedPct(row.diffPct)}</td>
+                          <td>{row.withinTolerance ? t.hiwPvgisPass : t.hiwPvgisFail}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
 

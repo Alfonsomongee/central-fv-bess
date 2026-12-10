@@ -24,7 +24,12 @@ const CHART_HEIGHT = 178;
 interface SingleChartProps {
   readonly title: string;
   readonly readout: string;
-  readonly legend: readonly { readonly label: string; readonly color: string; readonly dashed?: boolean }[];
+  readonly legend: readonly {
+    readonly label: string;
+    readonly color: string;
+    readonly dashed?: boolean;
+    readonly fill?: boolean;
+  }[];
   readonly data: uPlot.AlignedData;
   readonly series: readonly uPlot.Series[];
   readonly axes: readonly uPlot.Axis[];
@@ -32,6 +37,7 @@ interface SingleChartProps {
   readonly step: number;
   readonly zeroLineAxis?: string;
   readonly rightPadding?: number;
+  readonly bands?: readonly uPlot.Band[];
   readonly onSelectStep: (step: number) => void;
 }
 
@@ -87,6 +93,7 @@ function TrendPlot({
   step,
   zeroLineAxis,
   rightPadding = 22,
+  bands,
   onSelectStep,
 }: SingleChartProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -111,6 +118,7 @@ function TrendPlot({
       scales: { x: { time: false }, ...scales },
       axes: [...axes],
       series: [{}, ...series],
+      ...(bands ? { bands: [...bands] } : {}),
       plugins: [cursorPlugin(stepRef, zeroLineAxis)],
     };
     const plot = new uPlot(opts, data, host);
@@ -139,7 +147,7 @@ function TrendPlot({
       plot.destroy();
       plotRef.current = null;
     };
-  }, [data, series, axes, scales, zeroLineAxis, rightPadding]);
+  }, [data, series, axes, scales, zeroLineAxis, rightPadding, bands]);
 
   useEffect(() => {
     plotRef.current?.redraw(false);
@@ -156,8 +164,14 @@ function TrendPlot({
           {legend.map((item) => (
             <span className="cr-trend__legend-item" key={item.label}>
               <span
-                className={item.dashed ? "cr-trend__swatch cr-trend__swatch--dashed" : "cr-trend__swatch"}
-                style={{ borderColor: item.color }}
+                className={
+                  item.fill
+                    ? "cr-trend__swatch cr-trend__swatch--fill"
+                    : item.dashed
+                      ? "cr-trend__swatch cr-trend__swatch--dashed"
+                      : "cr-trend__swatch"
+                }
+                style={item.fill ? { background: item.color } : { borderColor: item.color }}
               />
               {item.label}
             </span>
@@ -170,7 +184,7 @@ function TrendPlot({
 }
 
 const AXIS_FONT = '12px "IBM Plex Mono", ui-monospace, monospace';
-const GRID_STROKE = "rgba(74, 81, 87, 0.45)";
+const GRID_STROKE = color.trendGrid;
 
 function xAxis(localTime: readonly string[]): uPlot.Axis {
   const last = Math.max(0, localTime.length - 1);
@@ -251,6 +265,9 @@ export function TrendCharts({
     ],
     [],
   );
+  // Shade between AC available (series 2) and delivered PV (series 1): energy the plant did not
+  // deliver because of market curtailment or the POI limit (clipping is already outside AC available).
+  const pvBands = useMemo<uPlot.Band[]>(() => [{ series: [2, 1], fill: color.trendShade }], []);
   const pvAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("MW", locale)], [xAx, locale]);
   const pvScales = useMemo<uPlot.Scales>(() => ({ y: { auto: true } }), []);
 
@@ -310,9 +327,11 @@ export function TrendCharts({
           { label: t.trendPvActual, color: color.textPrimary },
           { label: t.trendPvAcAvail, color: color.textSecondary, dashed: true },
           { label: t.trendPvDcAvail, color: color.controlRoomNormal, dashed: true },
+          { label: t.trendPvNotDelivered, color: color.trendShade, fill: true },
         ]}
         data={pvData}
         series={pvSeries}
+        bands={pvBands}
         axes={pvAxes}
         scales={pvScales}
         step={step}

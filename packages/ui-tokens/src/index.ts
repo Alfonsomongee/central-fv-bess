@@ -59,6 +59,10 @@ export const color = {
   textSecondary: "#BCC3CA",
   /** Hairlines (1 px) instead of boxes (DESIGN §4). */
   line: "#4A5157",
+  /** Gridlines inside control-room trend plots: `line` at reduced opacity. */
+  trendGrid: "rgba(74, 81, 87, 0.45)",
+  /** Neutral shading of PV energy not delivered (curtailed or clipped) in the trends: ISA-101 grey, not an alarm. */
+  trendShade: "rgba(138, 146, 154, 0.22)",
   /** Soft dark veil behind text over the scene: not a card (DESIGN §0). High enough opacity for WCAG AA/AAA over sunlit gravel. */
   veil: "rgba(16, 18, 20, 0.84)",
 } as const;
@@ -134,6 +138,10 @@ export const sceneMaterial = {
   /** Internal LFP battery rack cabinets in the BESS cutaway. */
   rackBody: "#454C54",
   /** Muted distant Extremadura hill silhouette along the horizon. */
+  /** Holm oak canopy of the surrounding dehesa: dark, desaturated evergreen. */
+  oakCanopy: "#4F5641",
+  /** Holm oak bark. */
+  oakTrunk: "#4A4036",
   horizonHill: "#6A6D68",
 } as const;
 
