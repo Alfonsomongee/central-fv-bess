@@ -4,6 +4,17 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Tolerancias de validación y revisión del candidato v1.1 (auditoría 2.4)
+- ADR 0013: interpretación de «exacto» y «relativo», tolerancias que ya aplicaban los tests
+  escritas en `VALIDATION.md`, contrastes débiles declarados y política para normas de pago
+  verificadas con fuentes secundarias (`c_max` pasa a `kind: normative`).
+- El rendimiento FV anual frente a PVGIS (`+4,3 %`, fuera de `≤ 3 %`) es ahora un test
+  `xfail(strict=True)` en lugar de un test que pasaba con `diff > 0`.
+- Contrafactual: misma definición en motor, UI y MODEL_CARD (batería parada sin auxiliares,
+  transformadores energizados); cada valor contrafactual etiquetado; la escena oculta el SoC; el
+  comparador se pausa con una ficha abierta; ingresos marcados como brutos.
+- Sala de control: leyenda de P POI legible y serie contrafactual punteada. Ficha de equipo: la
+  nota de total de planta va antes del número. Textos ES/EN alineados.
 ### Comparador contrafactual (auditoría 2.3)
 - Capítulos 3 y 5: conmutador «Con batería / Sin batería (contrafactual)» que cambia texto, número
   protagonista, valores y flujos 3D al día sin batería (misma planta y red, recorte total con

@@ -84,7 +84,9 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
 ## Sesgos y riesgos conocidos
 - **Módulo FV**: con el TOPCon del registro (−0,30 %/K, PVWatts sin pérdida por baja irradiancia)
   el rendimiento anual queda un +4,3 % por encima de PVGIS (c-Si genérico); la irradiancia y el
-  resto de la cadena coinciden con PVGIS (+0,5 % y +0,02 %). Ver ADR 0007 y OPEN_QUESTIONS.
+  resto de la cadena coinciden con PVGIS (+0,5 % y +0,02 %). El contraste agrupa el término térmico
+  y el de baja irradiancia, así que no está aislado cuál pesa más. El test del rendimiento completo
+  es `xfail(strict=True)` (ADR 0013). Ver ADR 0007 y OPEN_QUESTIONS.
 - **Filas de seguidores**: `infinite_sheds` con GCR 0,38 resta un 12,9 % de irradiancia frontal
   anual frente a un seguidor aislado; la planta rinde `2.003 kWh/kWp·año` AC en el TMY de PVGIS.
   Pendiente de contraste con plantas reales.
@@ -96,8 +98,15 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
   arbitraje no descuenta desgaste de celdas.
 - **Día extremo**: el `2026-05-26` es el mejor de 47 candidatos por diferencial (DAY_SELECTION), con
   16/16 cuartos centrales ≤ 0 €/MWh. El `+352 %` no es extrapolable a un año.
-- **Contrafactual solo FV**: escenario no simulado como operación real; misma red, BESS
-  desconectado y recorte total en cuartos con precio ≤ 0 (definición en el manifiesto).
+- **Contrafactual solo FV**: escenario no simulado como operación de la planta; misma red, BESS
+  parado (sin P, sin Q y sin consumo de auxiliares) con sus transformadores energizados, y recorte
+  total en cuartos con precio ≤ 0 (definición en el manifiesto). Se publica por paso (columnas
+  `pv_only_*` del Parquet) y la web lo muestra en el comparador de los capítulos 3 y 5 y en la
+  tendencia P POI de la sala de control. Los ingresos de ambos escenarios son brutos del mercado
+  diario.
+- **Energía desplazada frente a recorte evitado**: la batería carga `381,5 MWh`, de los que
+  `368,4 MWh` son recorte evitado; el resto (`13,1 MWh`) lo carga con precio positivo por la mañana
+  para descargarlo poco después, arbitraje correcto bajo previsión perfecta.
 - **Solo mercado diario** de OMIE: sin intradiario, servicios de balance ni mecanismo de capacidad.
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).
 - Los parámetros del equivalente de red (`dynamics.sys_equiv_*`, SCR) son ilustrativos y dominan la

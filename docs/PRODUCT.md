@@ -24,7 +24,7 @@ cualquier cifra.
    capítulo anterior/siguiente, Escena ↔ Sala de control, idioma, "Cómo está hecho".
    Todo lo demás aparece **solo cuando hace falta** (al seleccionar un equipo, al entrar en un
    capítulo) y desaparece al salir. El único control contextual de capítulo es el comparador
-  «Con batería / Sin batería» de los capítulos 3 y 5 (§5).
+   «Con batería / Sin batería» de los capítulos 3 y 5 (§5).
 3. **La escena es la interfaz.** Se navega tocando la planta, no menús. Cada capítulo mueve la
    cámara, el tiempo y las capas por el usuario; nadie tiene que buscar el botón de "capa MT".
 4. **Siempre se sabe dónde se está y cómo volver.** Título del capítulo visible, una flecha atrás,

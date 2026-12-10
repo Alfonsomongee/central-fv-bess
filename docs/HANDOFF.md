@@ -54,10 +54,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Auditoría 2.1 — encinas de dehesa fuera del vallado y fusión de mallas (línea, vallado); báculos, arquetas y bordillos no hechos | hecho en parte | PR #49 (`48383e9`) |
 | Auditoría 2.2 — sala de control (recorte sombreado, filtro de prioridad) y `/como-esta-hecho` (enlaces, tabla PVGIS desde `vega validation export`) | hecho | PR #49 (`48383e9`) |
 | Auditoría 2.4 (parte sin puerta) — atribuciones PVGIS y ERA5/Copernicus verificadas y visibles en `/como-esta-hecho`; c_max = 1,10 confirmado con fuentes secundarias (el `verified: true` espera a la próxima regeneración de runs) | hecho | PR de `docs/block2-source-checks` |
-| Auditoría 2.3 — comparador «Con batería / Sin batería» en capítulos 3 y 5 (texto, número, valores y flujos 3D) y serie contrafactual en la tendencia P POI de la sala de control; 4 columnas `pv_only_*` nuevas en el Parquet; `PRODUCT.md` §3.2, §5, §6 y §7 enmendado (aprobado por el autor); `c_max` pasa a `verified: true` | hecho | PR de `feat/counterfactual-comparator` |
-| Auditoría 2.4 (ADR de tolerancias) | pendiente: puerta del autor | — |
+| Auditoría 2.3 — comparador «Con batería / Sin batería» en capítulos 3 y 5 (texto, número, valores y flujos 3D) y serie contrafactual en la tendencia P POI de la sala de control; 4 columnas `pv_only_*` nuevas en el Parquet; `PRODUCT.md` §3.2, §5, §6 y §7 enmendado (aprobado por el autor); `c_max` pasa a `verified: true` | hecho | PR #51 (`707e10f`) |
+| Auditoría 2.4 (ADR de tolerancias) — ADR 0013 y VALIDATION; PVGIS como `xfail` estricto; política de normas de pago (`c_max` pasa a `normative`); correcciones de la revisión independiente y de `design-critic` del candidato `v1.1` | hecho | PR de `fix/v1.1-review-tolerances` |
 
-Siguiente paso: el autor decide 2.4 (ADR de tolerancias), 3.1 (pipeline D-1) y si se crea el tag `v1.1` (no se crea sin su confirmación). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
+Siguiente paso: el autor decide si se crea el tag `v1.1` (no se crea sin su confirmación) y el orden del Bloque 3 (propuesta: 3.3 red débil, 3.2 baja irradiancia FV, 3.1 pipeline D-1, 3.4 año completo). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -135,6 +135,29 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 2.4 (ADR de tolerancias) y revisión del candidato v1.1
+- Pedido por el autor («ADR tolerancias y revisión»).
+- Revisión independiente (`independent-reviewer`) y de diseño (`design-critic`) sobre `main` + PR #51.
+  Sin bloqueantes. Corregido:
+  - Contrafactual: definición única en motor, manifiesto, UI y MODEL_CARD (BESS parado, sin
+    auxiliares, transformadores energizados); «Parada» y «pérdidas internas» en la UI; cada valor
+    contrafactual etiquetado; las barras de SoC de la escena se ocultan; con una ficha abierta el
+    comparador se pausa, para no mezclar escenarios; capítulo 5 dice «ingresos brutos, sin coste de
+    ciclado ni degradación».
+  - Textos: «does not pay» (EN cap. 3), «red equivalente» (ES cap. 6), nota contrafactual de
+    `/como-esta-hecho` igual en ES y EN, causa de la brecha PVGIS sin simplificar.
+  - Sala de control: leyenda P POI sin truncar («Límite», «Sin BESS · contrafactual») y serie
+    contrafactual punteada, distinta del límite discontinuo. Ficha: «total de la planta» antes del
+    número.
+  - ADR 0013 y VALIDATION: «exacto», «relativo», tolerancias de día claro, descarga, IEEE, ANDES,
+    30 s y estatismo, coherencia de artefactos; test PVGIS completo `xfail(strict=True)`; política
+    de fuentes secundarias para normas de pago (`c_max` pasa a `normative` con `section`).
+- No hecho (y por qué): captura visual del estado `cf=1` (el autor pidió no invertir en capturas);
+  esquema JSON del manifiesto del run, resumen del capítulo 5 más corto y otras sugerencias de
+  diseño de contenido (anotadas en OPEN_QUESTIONS o descartadas: el SCR ya usa coma decimal; el
+  presupuesto de controles se cuenta por `[data-control]`).
+- Pendiente (puerta del autor): tag `v1.1`; Bloque 3.
 
 ### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 2.3, comparador contrafactual
 - Autorizado por el autor («2.3 counterfactual»): cambio de esquema del Parquet y de `PRODUCT.md`.
