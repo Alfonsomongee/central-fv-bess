@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useRunStore } from "./data/store";
 import { otherLocalePath, useLocale, useMessages } from "./i18n";
@@ -21,10 +22,28 @@ export function TopBar() {
   const sceneHref = `${prefix}/planta${isPlant ? (search ? `?${search}` : "") : timeQuery}`;
   const controlRoomHref = `${prefix}/sala-de-control${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
   const howItWorksHref = `${prefix}/como-esta-hecho`;
+  // On narrow screens the bar wraps to two lines: publish its real height so the chapter text is
+  // placed below it instead of under it (PRE_LAUNCH_AUDIT 1.3).
+  const barRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const publish = () => {
+      root.style.setProperty("--topbar-live-h", `${String(Math.ceil(bar.getBoundingClientRect().height))}px`);
+    };
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(bar);
+    return () => {
+      ro.disconnect();
+    };
+  }, []);
+
   const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}`;
 
   return (
-    <header className="topbar">
+    <header className="topbar" ref={barRef}>
       <span className="topbar__name">{t.plantName}</span>
       <span className="topbar__disclaimer">&nbsp;·&nbsp;{t.fictionalPlant}</span>
       <div className="topbar__actions">

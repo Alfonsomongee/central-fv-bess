@@ -181,11 +181,11 @@ function EventMiniPlot({
       <div className="event-plot__head">
         <span className="event-plot__title">{title}</span>
         <span className="event-plot__vals">
-          <span className="event-plot__gfm figure--illustrative" title={illustrativeTitle}>
+          <span className="event-plot__gfm" title={illustrativeTitle}>
             GFM {formatQuantity(gfmVal, unit, { digits, locale })}
           </span>
           {" · "}
-          <span className="event-plot__gfl figure--illustrative" title={illustrativeTitle}>
+          <span className="event-plot__gfl" title={illustrativeTitle}>
             GFL {formatQuantity(gflVal, unit, { digits, locale })}
           </span>
         </span>
@@ -239,6 +239,13 @@ export function EventChartPanel({ event }: { event: EventData }) {
           <p className="event-panel__scope">
             ANDES {manifest.andes_version} · {manifest.gfm_model} {t.eventVs} {manifest.gfl_model} · {t.eventNoEmtBadge}
           </p>
+          {/* One explanation for the whole panel instead of a dotted mark on every live reading. */}
+          <p className="event-panel__note">
+            <span className="figure--illustrative" title={t.illustrative}>
+              {t.eventIllustrativeMark}
+            </span>{" "}
+            {t.eventIllustrativeNote}
+          </p>
         </div>
       </header>
 
@@ -270,8 +277,10 @@ export function EventChartPanel({ event }: { event: EventData }) {
       <dl className="event-kpis" aria-label={t.eventKpisLabel}>
         <div className="event-kpi">
           <dt>{t.eventKpiNadir}</dt>
-          <dd className="figure--illustrative" title={t.illustrative}>
-            {formatQuantity(kpis.f_nadir_gfm_hz, "Hz", { digits: 2, locale })}
+          <dd>
+            <span className="figure--illustrative" title={t.illustrative}>
+              {formatQuantity(kpis.f_nadir_gfm_hz, "Hz", { digits: 2, locale })}
+            </span>
             <span className="event-kpi__sub">
               {" "}
               (+{formatQuantity(kpis.f_nadir_improvement_mhz, "mHz", { digits: 0, locale })})
@@ -280,8 +289,10 @@ export function EventChartPanel({ event }: { event: EventData }) {
         </div>
         <div className="event-kpi">
           <dt>{t.eventKpiRocof}</dt>
-          <dd className="figure--illustrative" title={t.illustrative}>
-            {formatQuantity(kpis.rocof_gfm_hz_per_s, "Hz/s", { digits: 2, locale })}
+          <dd>
+            <span className="figure--illustrative" title={t.illustrative}>
+              {formatQuantity(kpis.rocof_gfm_hz_per_s, "Hz/s", { digits: 2, locale })}
+            </span>
             <span className="event-kpi__sub">
               {" "}
               {t.eventVs} {formatQuantity(kpis.rocof_gfl_hz_per_s, "Hz/s", { digits: 2, locale })}
@@ -290,8 +301,10 @@ export function EventChartPanel({ event }: { event: EventData }) {
         </div>
         <div className="event-kpi">
           <dt>{t.eventKpiBessPeak}</dt>
-          <dd className="figure--illustrative" title={t.illustrative}>
-            {formatQuantity(kpis.p_bess_gfm_peak_mw, "MW", { digits: 1, locale })}
+          <dd>
+            <span className="figure--illustrative" title={t.illustrative}>
+              {formatQuantity(kpis.p_bess_gfm_peak_mw, "MW", { digits: 1, locale })}
+            </span>
             <span className="event-kpi__sub">
               {" "}
               {t.eventVs} {formatQuantity(kpis.p_bess_gfl_peak_mw, "MW", { digits: 1, locale })}

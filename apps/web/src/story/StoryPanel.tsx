@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
@@ -26,6 +27,12 @@ function Figure({ value }: { value: ResolvedValue }) {
     <span className="figure">{text}</span>
   );
 }
+
+/** Sections of `/como-esta-hecho` a chapter points to, for its figures' sources (≤ 2 clicks). */
+const SOURCE_ANCHORS: Readonly<Partial<Record<number, "hiw-day" | "hiw-validation">>> = {
+  5: "hiw-day",
+  6: "hiw-validation",
+};
 
 /** Chapter title, one column of text and the headline number (PRODUCT §5). */
 export function StoryPanel({
@@ -65,6 +72,7 @@ export function StoryPanel({
   if (!text) return null;
   const spec = chapterSpec(chapter);
   if (spec.isEvent && !event) return null;
+  const anchor = SOURCE_ANCHORS[chapter];
   const parts = fillChapterText(text.body, chapter, run, registry, event);
   const headline = chapterHeadline(chapter, run, registry, event);
   const seen = new Set<string>();
@@ -119,6 +127,11 @@ export function StoryPanel({
         </p>
       )}
       {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
+      {!dimmed && anchor !== undefined && (
+        <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/como-esta-hecho#${anchor}`}>
+          {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}
+        </Link>
+      )}
     </section>
   );
 }

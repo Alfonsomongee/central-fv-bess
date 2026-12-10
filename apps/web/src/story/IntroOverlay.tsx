@@ -1,3 +1,4 @@
+import { formatQuantity, type Locale } from "@vega/units";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import type { Registry } from "../data/registry";
@@ -15,12 +16,25 @@ const INTRO_ANIMATED_OFFSET_STEPS = 1;
 /** Quarters after sunrise for the static reduced-motion intro (DESIGN §9: sunrise backlighting/backtracking). */
 const INTRO_STATIC_OFFSET_STEPS = 5;
 
+/** Run date `YYYY-MM-DD` as a long local date (the day is a calendar day, so no time zone shift). */
+export function formatRunDate(isoDate: string, locale: Locale): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
+}
+
 /** `/`: the plant at sunrise, chapter 0 text and one way in (PRODUCT §4, §6 chapter 0). */
 export function IntroOverlay({ run, registry }: { run: RunData; registry: Registry }) {
   const t = useMessages();
   const locale = useLocale();
   const [, navigate] = useLocation();
   const plantPath = locale === "en" ? "/en/planta" : "/planta";
+  const priceMin = run.manifest.kpis.price_min_eur_per_mwh;
+  const priceMax = run.manifest.kpis.price_max_eur_per_mwh;
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
@@ -40,6 +54,18 @@ export function IntroOverlay({ run, registry }: { run: RunData; registry: Regist
   return (
     <div className="intro">
       <StoryPanel chapter={0} run={run} registry={registry} />
+      {/* First five seconds: say this is a real day, real prices and open engineering tools. */}
+      <p className="intro__meta">
+        <span>{t.introMetaDay.replace("{date}", formatRunDate(run.manifest.date, locale))}</span>
+        {priceMin !== undefined && priceMax !== undefined && (
+          <span>
+            {t.introMetaPrice
+              .replace("{min}", formatQuantity(priceMin, "€/MWh", { digits: 2, locale }))
+              .replace("{max}", formatQuantity(priceMax, "€/MWh", { digits: 2, locale }))}
+          </span>
+        )}
+        <span>{t.introMetaEngines}</span>
+      </p>
       <a
         className="intro__enter"
         href={`${plantPath}?cap=1`}
