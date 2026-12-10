@@ -76,11 +76,12 @@ describe("chapter texts", () => {
   });
 
   it("shows the counterfactual only in its chapters and never while the day plays", () => {
-    expect(counterfactualActive({ counterfactual: true, chapter: 3, playing: false })).toBe(true);
-    expect(counterfactualActive({ counterfactual: true, chapter: 5, playing: false })).toBe(true);
-    expect(counterfactualActive({ counterfactual: true, chapter: 4, playing: false })).toBe(false);
-    expect(counterfactualActive({ counterfactual: true, chapter: 3, playing: true })).toBe(false);
-    expect(counterfactualActive({ counterfactual: false, chapter: 3, playing: false })).toBe(false);
+    expect(counterfactualActive({ counterfactual: true, chapter: 3, playing: false, equipment: null })).toBe(true);
+    expect(counterfactualActive({ counterfactual: true, chapter: 5, playing: false, equipment: null })).toBe(true);
+    expect(counterfactualActive({ counterfactual: true, chapter: 4, playing: false, equipment: null })).toBe(false);
+    expect(counterfactualActive({ counterfactual: true, chapter: 3, playing: true, equipment: null })).toBe(false);
+    expect(counterfactualActive({ counterfactual: false, chapter: 3, playing: false, equipment: null })).toBe(false);
+    expect(counterfactualActive({ counterfactual: true, chapter: 3, playing: false, equipment: "BESS-B01" })).toBe(false);
   });
 
   it("reads the counterfactual headline from the PV-only series and KPIs", () => {

@@ -1164,6 +1164,10 @@ body {
   border-top-style: dashed;
 }
 
+.cr-trend__swatch--dotted {
+  border-top-style: dotted;
+}
+
 .cr-trend__swatch--fill {
   height: 8px;
   border-top: 0;

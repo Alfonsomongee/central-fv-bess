@@ -40,7 +40,8 @@ function SocBar({ soc, min, max }: { soc: number; min: number; max: number }) {
  * context (DESIGN §4): PV against the AC power available when some is curtailed, the battery with
  * its state and its SoC inside the operating window, the POI against its access limit and, when the
  * plant imports, what that import is. On the «Sin batería» side of the comparator (PRODUCT §5) PV and
- * POI come from the counterfactual series and the battery reads as out of service.
+ * POI come from the counterfactual series, the battery reads as stopped, and every changed row
+ * says «contrafactual» so a cropped screenshot cannot pass it off as plant operation.
  */
 export function StoryValues({ run, registry, step }: { run: RunData; registry: Registry; step: number }) {
   const t = useMessages();
@@ -58,13 +59,15 @@ export function StoryValues({ run, registry, step }: { run: RunData; registry: R
   const soc = valueAt(run, "soc_pct", step);
   const state = bessState(pBess);
   const pPoi = valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", step);
+  const tagCf = (ctx: string | undefined) =>
+    cf ? (ctx === undefined ? t.valueCounterfactual : `${ctx} · ${t.valueCounterfactual}`) : ctx;
   const stateLabel = { charge: t.valueBessCharging, discharge: t.valueBessDischarging, idle: t.valueBessIdle }[state];
 
   const rows: { label: string; value: ReactNode; context?: ReactNode }[] = [
     {
       label: t.valuePv,
       value: q(pPv, "MW", 1),
-      context: unused > 0 ? t.valuePvUnused.replace("{mw}", q(unused, "MW", 1)) : undefined,
+      context: tagCf(unused > 0 ? t.valuePvUnused.replace("{mw}", q(unused, "MW", 1)) : undefined),
     },
     cf
       ? { label: t.valueBess, value: t.valueBessOffline, context: t.valueCounterfactual }
@@ -80,8 +83,9 @@ export function StoryValues({ run, registry, step }: { run: RunData; registry: R
     {
       label: t.valuePoi,
       value: `${formatNumber(pPoi, { digits: 1, locale })} / ${q(limit, "MW", 0)}`,
-      // The counterfactual has no BESS auxiliaries: a small import there is network losses only.
-      context: pPoi < -POWER_DEADBAND_MW ? (cf ? t.valuePoiImportLosses : t.valuePoiImport) : undefined,
+      // The counterfactual has no BESS auxiliaries: a small import there is the plant's own losses
+      // (no-load losses of the transformers that stay energised).
+      context: tagCf(pPoi < -POWER_DEADBAND_MW ? (cf ? t.valuePoiImportLosses : t.valuePoiImport) : undefined),
     },
     {
       label: t.valuePrice,

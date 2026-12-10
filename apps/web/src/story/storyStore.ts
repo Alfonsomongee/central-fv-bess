@@ -176,6 +176,10 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
 }));
 
 /** Whether the scene, values and text show the counterfactual day without BESS (PRODUCT §5). */
-export function counterfactualActive(s: Pick<StoryState, "counterfactual" | "chapter" | "playing">): boolean {
-  return s.counterfactual && !s.playing && hasCounterfactual(s.chapter);
+export function counterfactualActive(
+  s: Pick<StoryState, "counterfactual" | "chapter" | "playing" | "equipment">,
+): boolean {
+  // An open equipment sheet shows the plant's real (hybrid) series, so the comparator pauses while
+  // it is open and resumes when it closes: sheet, cutaway and scene never mix the two scenarios.
+  return s.counterfactual && !s.playing && s.equipment === null && hasCounterfactual(s.chapter);
 }

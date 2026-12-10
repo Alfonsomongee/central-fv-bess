@@ -106,17 +106,23 @@ function makePathTube(points: readonly [number, number, number][], radius: numbe
   return new TubeGeometry(new CatmullRomCurve3(vecs), segments, radius, 6, false);
 }
 
-/** 64 thin architectural SoC level bars along the upper front fascia of each BESS container. */
+/**
+ * 64 thin architectural SoC level bars along the upper front fascia of each BESS container. On the
+ * «Sin batería» side of the comparator (`stopped`) the battery is out of the dispatch and has no SoC
+ * to show, so the bars are hidden rather than left reading the hybrid run.
+ */
 function BessSocStrips({
   layout,
   registry,
   run,
   hiddenBlockId,
+  stopped,
 }: {
   layout: FieldLayout;
   registry: Registry;
   run: RunData;
   hiddenBlockId: string | null;
+  stopped: boolean;
 }) {
   const cLen = registryNumber(registry, "bess.container_length_m");
   const cWid = registryNumber(registry, "bess.container_width_m");
@@ -161,7 +167,7 @@ function BessSocStrips({
     for (let i = 0; i < containers.length; i++) {
       const c = containers[i];
       if (!c) continue;
-      const hidden = hiddenBlockId !== null && c.blockId === hiddenBlockId && c.isFirst;
+      const hidden = stopped || (hiddenBlockId !== null && c.blockId === hiddenBlockId && c.isFirst);
       const [sx, sz] = toScene(c.cx, c.cz - cWid / 2 - 0.025);
       if (hidden) {
         scratchScale.set(0, 0, 0);
@@ -188,7 +194,7 @@ function BessSocStrips({
 
   useLayoutEffect(() => {
     updateStrips(sampleSignal(run, "soc_pct", getPlayhead()));
-  }, [containers, hiddenBlockId, run, cH, cWid, barMaxW]);
+  }, [containers, hiddenBlockId, stopped, run, cH, cWid, barMaxW]);
 
   useFrame(() => {
     const soc = sampleSignal(run, "soc_pct", getPlayhead());
@@ -510,7 +516,7 @@ export function EnergyFlows({
 
   return (
     <group>
-      <BessSocStrips layout={layout} registry={registry} run={run} hiddenBlockId={cutawayBlockId} />
+      <BessSocStrips layout={layout} registry={registry} run={run} hiddenBlockId={cutawayBlockId} stopped={counterfactual} />
       <group visible={visible}>
       {pvGeoms.map((g, i) => (
         <mesh key={`pv-flow-${String(i)}`} geometry={g} material={pvMat} renderOrder={2} />
