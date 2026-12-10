@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-09, Antigravity (Gemini 4).
+Última actualización: 2026-12-10, Claude Code (Opus 5.5).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -44,8 +44,15 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | W3-6 cierre semana 3 (auditorías `independent-reviewer` + `design-critic`, Lighthouse, FPS, devlog `v1.0`) | hecho | PR #39 (`chore/week3-review-close-w3-6`) |
 | Bloque 0 — Fix `webglcontextlost` (`/` → `/planta`) + reproducción continua 60 fps + vuelos Bézier | hecho | PR #40 (`fix/3d-playback-and-context-loss`) |
 | Bloques 1–2 — Escena 3D fotorrealista (11 `.glb`, cielo Rayleigh/Mie + PMREM, SET 30/220 kV + catenaria, flujos 3D ADR 0009, corte 3D BESS, sync RMS Cap. 6, ADR 0012) | hecho | PR #41 (`feat/3d-photorealism-and-substation`) |
+| Auditoría prelanzamiento `docs/PRE_LAUNCH_AUDIT.md` | hecho | PR #42 |
+| Auditoría 1.1 — regla cronológica (Alternativa A) | hecho | PR #43 |
+| Auditoría 1.2 — cero draw calls en reposo, flujos solo donde el relato los usa | hecho | PR #44 |
+| Auditoría 1.3 — HUD de primera impresión, notas RMS, móvil | hecho | PR #45 |
+| Auditoría 1.4 — fichas (5 datos, VSM en BESS, `MET-STATION`), encuadre y foco | hecho | PR #46 |
+| Auditoría 1.5 — terreno anti-repetición y bruma de horizonte | hecho | PR #47 |
+| Auditoría 1.6 — vídeo 4:5 animado, `og.png` al amanecer, URLs absolutas, favicon, README; cierre documental | hecho | PR de `feat/launch-media` |
 
-Siguiente paso: **Confirmación explícita del autor** sobre si continuar con el **Bloque 3** (comparador contrafactual interactivo en escena/HUD, selector de días adicionales y vídeo 4:5 animado a 30 fps sobre la nueva escena 3D) o etiquetar `v1.1` sobre `main`. Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
+Siguiente paso: el autor decide qué entra antes del lanzamiento: **Bloque 2** de `docs/PRE_LAUNCH_AUDIT.md` (2.1–2.4; 2.3 y 2.4 tienen puerta de aprobación) o **3.1** (pipeline D-1), y si se crea el tag `v1.1` (no se crea sin su confirmación). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -123,6 +130,23 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría prelanzamiento, Bloque 1 completo (1.1–1.6)
+- Rama / PR / commit: PRs #43 (`feat/timeline-ruler`), #44 (`perf/demand-frameloop-flows`), #45 (`feat/first-impression-hud`), #46 (`fix/equipment-sheet-a11y`), #47 (`feat/terrain-anti-tiling`) fusionados en `main`; 1.6 y este cierre en `feat/launch-media`.
+- Hecho:
+  - 1.1 Regla cronológica SVG (perfil FV, precio OMIE, banda de precio ≤ 0, hitos 1–5 clicables y corte de eje `6 · RMS`); los controles del cap. 6 se unifican en la línea de tiempo. Siguen 5 grupos `[data-control]` en `/planta?cap=3`.
+  - 1.2 `EnergyFlows` sin invalidación continua: **348 → 0** draw calls en 2 s de reposo (test e2e `idle rendering`); flujos solo en cap. 3, 4 y 6 o reproduciendo; pulso atenuado de noche.
+  - 1.3 Valores con contexto (recorte FV, carga/descarga/reposo, ventana de SoC del registro, auxiliares y pérdidas), metadatos en la intro, enlaces a la fuente en cap. 5 y 6, nota ilustrativa única en el cap. 6, puntuación pegada a términos del glosario. En pantallas ≤ 900 px el panel del evento ya no tapa el HUD (regresión de #43 en móvil, corregida en #45).
+  - 1.4 `spec_refs` reordenados (máx. 5 datos; BESS empieza por `bess.control_mode_code`), `MET-STATION` con latitud, longitud y albedo; vuelo de cámara al equipo elegido en la lista; diálogo modal con foco atrapado.
+  - 1.5 Suelo con muestreo biescala anti-repetición (`antiTiling.ts`), horizonte del cielo y niebla con un solo color (`atmosphere.ts`, tokens `sceneSky.horizon*`), `SkyDome` sin literales ni `new Color()` en el bucle, paleta del suelo en `sceneSoil`.
+  - 1.6 Vídeo 4:5 capturado fotograma a fotograma a 30 fps con un reloj virtual en la página (vuelos y reproducción reales, 41 s); `og.png` con la cámara del cap. 2 a las 08:00; `og:image`/`twitter:image` absolutos y `og:url` en `https://central-fv-bess.vercel.app`; favicon SVG con colores comprobados contra los tokens; `README.md` con demo, insignias, diagrama de datos, resumen de validación de `MODEL_CARD` y reproducción en 3 comandos.
+- Métricas: `test:fps` (Intel D3D11, 1280×720) reproducción **60 fps** (0 frames > 33 ms), peor vuelo **59,2 fps** (1 frame de 33,4 ms); reposo **0** draw calls; presupuesto **462,4 / 475 kB** JS+CSS gzip y **98,2 / 120 kB** woff2; pytest 164, vitest web 107 (rama final).
+- No hecho o a medias (y por qué): Bloques 2 y 3 pendientes de la decisión del autor. El vídeo 4:5 (`dist/media/post-vega-4x5.mp4`, ~22 MB) no se versiona: se regenera con `pnpm render:video -- --only=post --gpu`.
+- Decisiones tomadas (y si necesitan ADR): ninguna que necesite ADR. Tokens nuevos en `@vega/ui-tokens` (`sceneSky.dayHemisphere`, `horizonNight/Twilight/Day`, `sceneSoil`). `render-video.mjs --gpu` usa ANGLE sobre Direct3D 11 (sin la opción, SwiftShader como en CI).
+- Desviaciones de CLAUDE.md o del plan: ninguna en modelo, esquema ni `PRODUCT.md`. Las ramas posteriores se actualizaron fusionando `main` (sin rebase ni `--force`). A petición del autor, el final del bloque se agrupó en menos ramas.
+- Entorno: la shell Bash de esta máquina usa Node 20.18 (el repo pide 22; funciona con avisos). El e2e local «preserves interactive 3D WebGL canvas from intro…» agota el tiempo en Windows también en `main`; pasa en CI Linux. Playwright `page.clock` congela los frames que esperan sus capturas: el vídeo usa su propio reloj en el mundo principal de la página.
+- Preguntas abiertas para el autor: ¿Bloque 2 (2.1–2.4) o 3.1 antes del lanzamiento? ¿Tag `v1.1`?
+- Salida de `pnpm check`: verde en cada rama antes de fusionar (pytest 164 passed; vitest web 87–107; literales OK; ruff y mypy OK).
 
 ### 2026-12-09 — Antigravity (Gemini 4) — Bloques 0, 1 y 2: estabilidad 3D/60 fps, escena fotorrealista, flujos ADR 0009, corte 3D BESS y sync RMS (ADR 0012)
 - Rama / PR / commit:
