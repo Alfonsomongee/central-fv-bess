@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Portada y capa de flujos
+- La portada ya no salta sola a la planta a los 20 s: la animación se detiene y espera a «Entrar
+  en la planta» (`PRODUCT.md` §4).
+- Los flujos de potencia se ven en todos los capítulos, también en el 1, donde se entra desde la
+  portada. Un circuito sin potencia se dibuja como un trazo tenue y quieto, también de noche.
+- Los enlaces directos (`/planta`, `/sala-de-control?day=…`, `/en/…`) ya no dan 404 en Vercel.
 ### Flujos de potencia en la escena
 - Las líneas colectoras de 30 kV se dibujan enterradas: cada circuito en su propia zanja junto a
   los viales y los pasillos de la batería, sin cruzarse con otros ni pasar sobre los seguidores,

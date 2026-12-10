@@ -137,6 +137,19 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-10 — Claude Code (Opus 5.5) — Portada sin salto automático, flujos en todos los capítulos, URL canónica
+- El autor lanzó `daily-run.yml` a mano: `live-runs` publica ayer y mañana, y producción
+  (`web-ekwi.vercel.app`) los ofrece en la sala de control.
+- Fallos de la portada, según el autor: tras «Entrar en la planta» no se veía la corriente,
+  porque el capítulo 1 no tenía la capa de flujos; y la página saltaba sola a la planta a los
+  20 s. Ahora `flowsVisible` es verdadero en todos los capítulos y la portada se pausa en vez de
+  navegar. `PRODUCT.md` §4 se ha enmendado a petición del autor.
+- El trazo de un circuito en reposo ya no se atenúa de noche.
+- URL canónica: el autor eligió mover `central-fv-bess.vercel.app` (hoy en el proyecto Vercel
+  `central-fv-bess`, la v0) al proyecto `web-ekwi`, la v1. El conector de Vercel no puede quitar
+  un dominio de un proyecto, así que el autor lo quita en el panel y después se añade a
+  `web-ekwi`. Los metadatos `og:*` ya apuntan a ese dominio.
+
 ### 2026-12-10 — Claude Code (Opus 5.5) — Realismo de los flujos de potencia 3D
 - Petición del autor: mejorar la estética y el realismo de las corrientes de la escena. PR
   visual, sin cambios de modelo ni de datos.

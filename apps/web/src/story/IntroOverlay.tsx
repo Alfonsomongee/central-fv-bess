@@ -9,7 +9,10 @@ import { StoryPanel } from "./StoryPanel";
 import { sunriseStep } from "./story";
 import { prefersReducedMotion, useStoryStore } from "./storyStore";
 
-/** Length of the intro before it hands over to the plant (PRODUCT §4: ≈ 20 s, skippable). */
+/**
+ * Length of the intro animation (PRODUCT §4: ≈ 20 s). It then holds on screen until the visitor
+ * enters the plant: the page never changes on its own.
+ */
 export const INTRO_MS = 20_000;
 /** Quarters after sunrise for the animated intro start (just after horizon, trackers tilting). */
 const INTRO_ANIMATED_OFFSET_STEPS = 1;
@@ -43,13 +46,13 @@ export function IntroOverlay({ run, registry }: { run: RunData; registry: Regist
     if (reduced) return;
     useStoryStore.getState().play(run);
     const timer = setTimeout(() => {
-      navigate(`${plantPath}?cap=1`);
+      useStoryStore.getState().pause();
     }, INTRO_MS);
     return () => {
       clearTimeout(timer);
       useStoryStore.getState().pause();
     };
-  }, [run, navigate, plantPath]);
+  }, [run]);
 
   return (
     <div className="intro">

@@ -38,7 +38,7 @@ cualquier cifra.
 
 ## 4. Arquitectura de información
 ```
-/                     Intro de cine (≈20 s, saltable) → Planta
+/                     Intro de cine (≈20 s; se queda hasta «Entrar en la planta») → Planta
 /planta               Vista principal: escena 3D + capítulos + línea de tiempo
 /planta?cap=3&t=13:15&eq=BESS-B07      estado compartible (capítulo, hora local, equipo)
 /sala-de-control      Pantalla de operación del mismo día (una sola pantalla)
