@@ -166,6 +166,8 @@
   "hiwRepoHeading": "Licencias y código abierto",
   "hiwLicensesText": "Código bajo licencia Apache-2.0; documentación, registro propio, topología y modelos 3D generados bajo CC BY 4.0. Tipografía IBM Plex autoalojada bajo SIL OFL 1.1. Ningún equipo utiliza marcas comerciales reales.",
   "glossaryClose": "Cerrar definición",
+  "storyDirectoryHint": "Toca un equipo en la escena o abre la",
+  "storyDirectoryLink": "lista de equipos ({count})",
   "dirSkipLink": "Abrir directorio de equipos",
   "dirTitle": "Directorio de equipos",
   "dirClose": "Cerrar directorio",

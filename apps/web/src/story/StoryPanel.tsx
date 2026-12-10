@@ -9,6 +9,7 @@ import {
   chapterHeadline,
   chapterSpec,
   chapterTexts,
+  DEFAULT_CHAPTER,
   fillChapterText,
   formatResolved,
   type ResolvedValue,
@@ -41,6 +42,8 @@ export function StoryPanel({
   registry,
   event = null,
   dimmed = false,
+  directoryCount = null,
+  onOpenDirectory,
 }: {
   chapter: number;
   run: RunData;
@@ -48,6 +51,9 @@ export function StoryPanel({
   event?: EventData | null;
   /** DESIGN §0: when a sheet opens, the chapter steps back. */
   dimmed?: boolean;
+  /** Size of the equipment directory, to offer it in the first chapter (DESIGN §8). */
+  directoryCount?: number | null;
+  onOpenDirectory?: () => void;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -127,6 +133,14 @@ export function StoryPanel({
         </p>
       )}
       {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
+      {!dimmed && chapter === DEFAULT_CHAPTER && onOpenDirectory && directoryCount !== null && (
+        <p className="story__hint">
+          {t.storyDirectoryHint}{" "}
+          <button type="button" className="story__hint-link" onClick={onOpenDirectory}>
+            {t.storyDirectoryLink.replace("{count}", String(directoryCount))}
+          </button>
+        </p>
+      )}
       {!dimmed && anchor !== undefined && (
         <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/como-esta-hecho#${anchor}`}>
           {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}

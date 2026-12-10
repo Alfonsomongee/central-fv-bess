@@ -182,13 +182,24 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await page.locator(".skip-directory").focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".directory")).toBeVisible();
+    await expect(page.locator(".directory")).toHaveAttribute("aria-modal", "true");
+    await expect(page.locator(".directory__search")).toBeFocused();
     await expect(page.locator(".directory__count")).toContainText("52 / 52");
+    // Shift+Tab from the first field stays inside the modal list (focus trap).
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".directory")))).toBe(true);
+    // Esc closes it and gives focus back to what opened it.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".directory")).toBeHidden();
+    await expect(page.locator(".skip-directory")).toBeFocused();
+    await page.keyboard.press("Enter");
     await page.locator(".directory__search").fill("PPC-POI");
     await page.locator(".directory__item").first().click();
     await expect(page.locator(".directory")).toBeHidden();
     await expect(page.locator(".sheet")).toBeVisible();
     await expect(page.locator(".sheet__ids")).toContainText("PPC-POI");
     await expect(page.locator(".sheet")).toContainText("P.O. 7.4");
+    await expect(page.locator(".sheet")).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(page.locator(".sheet")).toBeHidden();
@@ -277,6 +288,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
   test("opens interactive 3D cutaway from a BESS block equipment sheet and closes on Escape", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?cap=4&eq=BESS-B01", ".sheet");
+    // The grid-forming control mode is one of the five facts of every BESS block (PRE_LAUNCH_AUDIT 1.4).
+    await expect(page.locator(".sheet__facts")).toContainText("VSM");
     const cutBtn = page.locator(".sheet__cutaway-btn");
     await expect(cutBtn).toBeVisible();
     await cutBtn.click();
