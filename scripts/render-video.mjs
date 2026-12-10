@@ -11,7 +11,10 @@
  *
  * Usage:
  *   pnpm render:video
- *   node scripts/render-video.mjs --only=og|fallback|post
+ *   node scripts/render-video.mjs --only=og|fallback|post [--gpu]
+ *
+ * By default Chromium renders with SwiftShader (deterministic, like the visual tests). `--gpu`
+ * uses the local GPU instead: the 4:5 post (~1 200 frames at 1080×1350) goes from hours to minutes.
  */
 import { spawnSync } from "node:child_process";
 import { createReadStream, existsSync } from "node:fs";
@@ -478,9 +481,10 @@ async function main() {
   const onlyArg = process.argv.find((a) => a.startsWith("--only="))?.slice(7) ?? "all";
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "vega-render-"));
   const { server, baseUrl } = await startStaticServer(DIST_DIR);
+  const useGpu = process.argv.includes("--gpu");
   const browser = await chromium.launch({
     headless: true,
-    args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    args: useGpu ? [] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   try {
     if (onlyArg === "all" || onlyArg === "og") await renderOgImage(browser, baseUrl);
