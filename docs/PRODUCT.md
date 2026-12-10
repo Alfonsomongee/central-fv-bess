@@ -42,6 +42,7 @@ cualquier cifra.
 /planta               Vista principal: escena 3D + capítulos + línea de tiempo
 /planta?cap=3&t=13:15&eq=BESS-B07      estado compartible (capítulo, hora local, equipo)
 /sala-de-control      Pantalla de operación del mismo día (una sola pantalla)
+/sala-de-control?day=observed|scheduled   el mismo día real de ayer o de mañana (ADR 0014)
 /como-esta-hecho      Metodología, validación, fuentes, límites, repo
 /en/...               Mismas rutas en inglés
 ```
@@ -108,6 +109,10 @@ Una sola pantalla para quien quiera ver "lo de verdad", sincronizada con la mism
 - 4 tendencias del día: P en POI (con la serie contrafactual sin batería en trazo discontinuo y
   etiquetada), FV vs disponible, P y SoC del BESS, precio.
 - Lista de eventos del día (consignas del PPC, límites alcanzados).
+- Selector «Día» (ADR 0014): el día extremo del relato, **ayer** con irradiancia observada por
+  satélite o **mañana** como programa con previsión y precios OMIE ya publicados. Se recalculan
+  cada día; una nota dice qué es observación, qué es modelo y qué es previsión. Si no hay día
+  real válido, se muestra el día extremo y se dice. El relato de `/planta` no cambia de día.
 Estilo ISA-101: gris, el color solo para lo anormal. Sin submenús ni pantallas de detalle en el
 lanzamiento.
 
@@ -131,7 +136,7 @@ Es la página que un ingeniero escéptico abre: tiene que resistir.
 - **Después**: una actualización cada 2–3 semanas con algo nuevo y verificable (ver ROADMAP).
 
 ## 11. Fuera del lanzamiento
-Modo en vivo, subestación vecina interactiva, protocolos industriales, simulación anual completa en
+Modo en vivo segundo a segundo (los días reales diarios de la sala de control sí entran, ADR 0014), subestación vecina interactiva, protocolos industriales, simulación anual completa en
 la UI, escenarios de seguridad del BESS, comparador de configuraciones, modo VR. Entran como
 actualizaciones, cada una con su capítulo nuevo o su página, respetando el presupuesto de controles.
 

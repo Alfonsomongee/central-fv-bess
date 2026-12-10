@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Días reales diarios (auditoría 3.1, ADR 0014)
+- La sala de control ofrece, además del día extremo, **ayer** con irradiancia observada por
+  satélite y **mañana** como programa con previsión meteorológica y precios OMIE ya publicados.
+  Se recalculan cada día con el mismo motor y las mismas comprobaciones, y cada uno dice qué es
+  observación, modelo o previsión. Enlace compartible `?day=observed|scheduled`.
+- `vega run real-days` y el workflow `daily-run.yml`, que publica en la rama de datos
+  `live-runs`. Si no hay datos válidos, la web sigue con el día extremo.
 ### Tolerancias de validación y revisión del candidato v1.1 (auditoría 2.4)
 - ADR 0013: interpretación de «exacto» y «relativo», tolerancias que ya aplicaban los tests
   escritas en `VALIDATION.md`, contrastes débiles declarados y política para normas de pago

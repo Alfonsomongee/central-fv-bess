@@ -206,7 +206,7 @@ Antes de ejecutar cualquier tarea, el agente debe tener claro qué está **ya co
 - [ ] **Timeline (`1.1`):** Alternativa A *(recomendada)*, B o C.
 - [ ] **Ficha BESS (`1.4`):** Reordenar `equipment.yaml` manteniendo máximo 5 datos *(recomendada)* o enmendar `PRODUCT §5` a 6.
 - [ ] **URL canónica (`1.6`):** Confirmar `https://central-fv-bess.vercel.app` para `og:image` y `og:url`.
-- [ ] **Si entra `3.1` (`D-1`):** Opción 3A (`D-1` satelital EUMETSAT + T/viento IFS) o Opción 3B (`D-6` homogéneo ERA5).
+- [x] **`3.1` (`D-1`):** Opción 3A, ampliada con el día siguiente programado (ADR 0014, 2026-12-10). La selección vive en la sala de control, no en la línea de tiempo de `/planta`.
 
 ---
 
