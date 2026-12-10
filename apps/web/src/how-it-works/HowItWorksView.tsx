@@ -60,6 +60,13 @@ export function HowItWorksView() {
   const failed = runStatus === "error" || sceneStatus === "error" || eventStatus === "error" || hashMismatch;
   const ready = !hashMismatch && run && registry;
 
+  // Deep links from the chapters (`#hiw-day`, `#hiw-validation`): scroll once the content exists.
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, [ready]);
+
   const words = useMemo(() => ({ yes: t.yes, no: t.no }), [t.yes, t.no]);
   const allRows = useMemo(
     () => (ready ? buildRegistryRows(registry, run.manifest, locale, words, event?.manifest ?? null) : []),

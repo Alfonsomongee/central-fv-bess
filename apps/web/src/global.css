@@ -168,6 +168,40 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.story__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.story__hint-link {
+  padding: 0;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-secondary);
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.story__source {
+  display: inline-block;
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 0.2em;
+}
+
+.story__source:hover,
+.story__source:focus-visible {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text-secondary);
+}
+
 .story__headline-label {
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
@@ -217,6 +251,39 @@ body {
   margin: 0;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Short context after a value (state, curtailed power, what an import is): DESIGN §4. */
+.values__context {
+  margin-left: var(--space-1);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+}
+
+/* SoC range bar: 0–100 % track, operating window outlined, fill up to the current SoC. */
+.values__range {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+  background: var(--color-line);
+}
+
+.values__range-window {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  border-right: 1px solid var(--color-text-secondary);
+  border-left: 1px solid var(--color-text-secondary);
+}
+
+.values__range-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-text);
 }
 
 .timeline {
@@ -502,10 +569,59 @@ body {
   border-color: var(--color-text);
 }
 
+/* Narrow screens: the ruler takes its own full-width row; chapter arrows (bottom left) and the
+   event mark and play button (bottom right) share the row below it. */
+@media (max-width: 767px) {
+  .timeline {
+    position: relative;
+  }
+
+  .timeline__group--grow {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .timeline__group--grow > .ruler {
+    flex: 1 0 100%;
+  }
+
+  .timeline__group--grow > .timeline__axis-break {
+    margin-left: auto;
+  }
+
+  .timeline > [data-control="chapters"] {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+}
+
 .intro {
   position: fixed;
   inset: 0;
   pointer-events: none;
+}
+
+.intro__meta {
+  position: fixed;
+  bottom: calc(var(--space-4) + 48px);
+  left: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100vw - 2 * var(--space-3));
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-veil);
+  border-left: 1px solid var(--color-line);
+}
+
+.intro__meta span:first-child {
+  color: var(--color-text);
 }
 
 .intro__enter {
@@ -1423,6 +1539,11 @@ body {
 /* ============================================================================
    Inline technical glossary (PRODUCT §5) & keyboard equipment directory (DESIGN §8)
    ============================================================================ */
+/* A glossary term with the punctuation that touches it never breaks across lines. */
+.glossary-bind {
+  white-space: nowrap;
+}
+
 .glossary-term {
   display: inline;
   padding: 0;
@@ -1534,6 +1655,12 @@ body {
 }
 
 /* Visually hidden until keyboard focus (DESIGN §8: zero extra visual chrome). */
+/* Panels receive focus programmatically on open; the outline belongs to their controls. */
+.sheet:focus,
+.directory:focus {
+  outline: none;
+}
+
 .skip-directory {
   position: fixed;
   top: calc(var(--topbar-h) + var(--space-1));
@@ -1799,6 +1926,13 @@ body {
   font-weight: 500;
 }
 
+.event-panel__note {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
 .event-panel__swatch {
   display: inline-block;
   width: 14px;
@@ -1882,10 +2016,10 @@ body {
   .event-panel {
     top: auto;
     right: 0;
-    bottom: 0;
     left: 0;
+    bottom: var(--hud-live-h, 0px);
     width: auto;
-    max-height: 55%;
+    max-height: calc(55% - var(--hud-live-h, 0px));
     border-top: 1px solid var(--color-line);
     border-left: none;
   }
@@ -1923,7 +2057,7 @@ body {
   }
 
   .story {
-    top: calc(var(--topbar-h) + var(--space-3));
+    top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-2));
     right: var(--space-2);
     left: var(--space-2);
     max-width: none;

@@ -40,6 +40,9 @@
     "bess.power_mw": "BESS rated power",
     "bess.energy_mwh": "BESS installed energy (BOL)",
     "bess.duration_h": "BESS rated duration",
-    "bess.rte_ac_pct": "AC-AC round-trip efficiency"
+    "bess.rte_ac_pct": "AC-AC round-trip efficiency",
+    "site.latitude_deg": "Latitude",
+    "site.longitude_deg": "Longitude (positive east)",
+    "pv.albedo_ratio": "Ground albedo"
   }
 }

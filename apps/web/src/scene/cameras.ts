@@ -80,3 +80,18 @@ export function cutawayCameraPose(block: BessBlock): CameraPose {
     position: at(cx - 5.2, 3.2, cz - 7.8),
   };
 }
+
+/** Shortest framed span (m), so a single container or trafo is not filmed from a few metres. */
+const MIN_FRAMED_SPAN_M = 60;
+
+/**
+ * Framing of an equipment chosen from the directory or a shared link (DESIGN §8): a south-west
+ * 3/4 view of the union of its plan rectangles, pulled back in proportion to its size.
+ */
+export function equipmentCameraPose(rects: readonly Rect[]): CameraPose | null {
+  if (rects.length === 0) return null;
+  const box = union(rects);
+  const [cx, cz] = centre(box);
+  const span = Math.max(MIN_FRAMED_SPAN_M, box[2] - box[0], box[3] - box[1]);
+  return { target: at(cx, 0, cz), position: at(cx - span * 0.7, span * 0.55, cz - span * 0.95) };
+}

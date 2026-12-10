@@ -24,9 +24,13 @@ interface StoryState {
   entryAnimated: boolean;
   /** Selected equipment id (`?eq=`), shown in the equipment sheet (W2-8). */
   equipment: string | null;
+  /** Equipment the camera has flown to (chosen from the directory or a shared link), if any. */
+  framedEquipment: string | null;
   /** BESS block id currently opened in interactive 3D cutaway inspection (ADR 0012). */
   cutawayBlockId: string | null;
   setEquipment: (id: string | null) => void;
+  /** Select an equipment and fly the camera to it (directory, shared link). */
+  focusEquipment: (id: string) => void;
   setCutawayBlockId: (id: string | null) => void;
   /** Enter a chapter: time (and camera) move to it. `animate: false` cuts. */
   goToChapter: (run: RunData, id: number, animate?: boolean) => void;
@@ -50,11 +54,22 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   chapterEntry: 0,
   entryAnimated: false,
   equipment: null,
+  framedEquipment: null,
   cutawayBlockId: null,
   setEquipment: (equipment) => {
     set((s) => ({
       equipment,
+      framedEquipment: equipment !== null && equipment === s.framedEquipment ? s.framedEquipment : null,
       cutawayBlockId: equipment !== null && s.cutawayBlockId === equipment ? s.cutawayBlockId : null,
+    }));
+  },
+  focusEquipment: (id) => {
+    set((s) => ({
+      equipment: id,
+      framedEquipment: id,
+      cutawayBlockId: null,
+      chapterEntry: s.chapterEntry + 1,
+      entryAnimated: !prefersReducedMotion(),
     }));
   },
   setCutawayBlockId: (cutawayBlockId) => {
@@ -74,6 +89,7 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
       enteredChapter: chapter,
       playing: false,
       cutawayBlockId: null,
+      framedEquipment: null,
       chapterEntry: s.chapterEntry + 1,
       entryAnimated: fly,
     }));
