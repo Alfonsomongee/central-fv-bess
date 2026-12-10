@@ -18,7 +18,9 @@
     {
       "title": "Mediodía",
       "body": "La energía se paga a {price} y no conviene verter a la red. De los {pvAcAvailable} en alterna que la fotovoltaica podría entregar, la batería absorbe {charge} y se recortan {curtailed} por mercado.",
-      "headlineLabel": "que absorbe la batería"
+      "headlineLabel": "que absorbe la batería",
+      "bodyCounterfactual": "Sin batería (contrafactual), a {price} no compensa verter y no hay dónde guardar la energía: se recortan los {cfCurtailed} que la fotovoltaica podría entregar en alterna. Es la misma planta y la misma red con la batería fuera de servicio.",
+      "headlineLabelCounterfactual": "recortados sin batería"
     },
     {
       "title": "Atardecer",
@@ -28,7 +30,9 @@
     {
       "title": "El balance",
       "body": "En el día la planta entrega {export} a la red y la batería desplaza {discharged} de horas baratas a caras. Frente a un escenario sin batería (contrafactual), evita recortar {avoided}. El despacho supone previsión perfecta en un día extremo.",
-      "headlineLabel": "desplazados por la batería"
+      "headlineLabel": "desplazados por la batería",
+      "bodyCounterfactual": "Sin batería (contrafactual), la planta entregaría {cfExport} a la red y recortaría {cfCurtailed}. En el día ingresaría {cfRevenue}, frente a {revenue} con batería, con el mismo supuesto de previsión perfecta en un día extremo.",
+      "headlineLabelCounterfactual": "recortados sin batería"
     },
     {
       "title": "El evento",

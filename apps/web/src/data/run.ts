@@ -40,6 +40,11 @@ export const NUMERIC_SIGNALS = [
   "price_es_eur_per_mwh",
   "revenue_step_eur",
   "revenue_cum_eur",
+  // Counterfactual PV-only day (manifest `counterfactual_pv_only`): same plant, BESS offline.
+  "pv_only_p_pv_mw",
+  "pv_only_p_pv_curtailed_mw",
+  "pv_only_p_poi_mw",
+  "pv_only_revenue_cum_eur",
 ] as const;
 
 export const FLAG_SIGNALS = ["bess_thermal_alarm", "poi_limit_active"] as const;

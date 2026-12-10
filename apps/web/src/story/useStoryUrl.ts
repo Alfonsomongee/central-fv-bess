@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RunData } from "../data/run";
 import { useRunStore } from "../data/store";
 import { chapterAtStep, DEFAULT_CHAPTER } from "./story";
-import { useStoryStore } from "./storyStore";
+import { counterfactualActive, useStoryStore } from "./storyStore";
 import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryTime } from "./urlState";
 
 /** Quiet time before the URL follows a drag or playback (browsers throttle replaceState). */
@@ -32,6 +32,7 @@ export function useStoryUrl(run: RunData | null): boolean {
     story.goToChapter(run, q.cap ?? (timeStep >= 0 ? chapterAtStep(run, timeStep) : DEFAULT_CHAPTER), false);
     // A shared time wins over the chapter's own time; the chapter keeps its text and camera.
     if (timeStep >= 0) useRunStore.getState().setStep(timeStep);
+    if (q.cf === true) story.setCounterfactual(true);
     setReady(true);
   }, [run]);
 
@@ -39,11 +40,12 @@ export function useStoryUrl(run: RunData | null): boolean {
     if (!run) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const write = () => {
-      const { chapter, equipment } = useStoryStore.getState();
+      const story = useStoryStore.getState();
       const query = serializeStoryQuery({
-        cap: chapter,
+        cap: story.chapter,
         t: queryTimeFromStep(run, useRunStore.getState().step),
-        eq: equipment,
+        eq: story.equipment,
+        cf: counterfactualActive(story),
       });
       const url = `${window.location.pathname}?${query}`;
       if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", url);

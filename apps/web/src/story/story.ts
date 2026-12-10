@@ -42,6 +42,11 @@ export interface ChapterSpec {
   readonly showFlows?: boolean;
   /** Name of the value shown as the chapter's headline number, if any. */
   readonly headline: string | null;
+  /**
+   * Headline of the counterfactual reading (PRODUCT §5: comparator «Con batería / Sin batería»).
+   * Only chapters that define it offer the comparator.
+   */
+  readonly counterfactualHeadline?: string;
   readonly values: Readonly<Record<string, ValueSpec>>;
 }
 
@@ -49,6 +54,9 @@ export interface ChapterText {
   readonly title: string;
   readonly body: string;
   readonly headlineLabel: string;
+  /** Text and headline label of the counterfactual day without BESS (chapters with a comparator). */
+  readonly bodyCounterfactual?: string;
+  readonly headlineLabelCounterfactual?: string;
 }
 
 const sig = (signal: NumericSignal, unit: Unit, digits = 0, negate = false): ValueSpec => ({
@@ -93,11 +101,13 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     camera: "overview",
     showFlows: true,
     headline: "charge",
+    counterfactualHeadline: "cfCurtailed",
     values: {
       price: sig("price_es_eur_per_mwh", "€/MWh", 2),
       pvAcAvailable: sig("p_pv_ac_available_mw", "MW"),
       charge: sig("p_bess_mw", "MW", 0, true),
       curtailed: sig("p_pv_curtailed_market_mw", "MW"),
+      cfCurtailed: sig("pv_only_p_pv_curtailed_mw", "MW"),
     },
   },
   {
@@ -119,10 +129,15 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     manifestKey: "5_daily_balance_local",
     camera: "overview",
     headline: "discharged",
+    counterfactualHeadline: "cfCurtailed",
     values: {
       export: kpi("poi_net_export_mwh", "MWh"),
       discharged: kpi("bess_discharged_mwh", "MWh"),
       avoided: kpi("curtailment_avoided_by_bess_mwh", "MWh"),
+      revenue: kpi("hybrid_revenue_eur", "€"),
+      cfExport: kpi("pv_only_poi_net_export_mwh", "MWh"),
+      cfCurtailed: kpi("pv_only_curtailed_mwh", "MWh"),
+      cfRevenue: kpi("pv_only_revenue_eur", "€"),
     },
   },
   {
@@ -157,6 +172,11 @@ export function chapterSpec(id: number): ChapterSpec {
   const spec = CHAPTERS[id];
   if (!spec) throw new RangeError(`no chapter ${String(id)}`);
   return spec;
+}
+
+/** Whether a chapter offers the «Con batería / Sin batería» comparator (PRODUCT §5). */
+export function hasCounterfactual(id: number): boolean {
+  return CHAPTERS[id]?.counterfactualHeadline !== undefined;
 }
 
 /** Whether the 3D power-flow layer is shown for a chapter, given the day's playback state. */
@@ -272,10 +292,12 @@ export function chapterHeadline(
   run: RunData,
   registry: Registry,
   event?: EventData | null,
+  counterfactual = false,
 ): ResolvedValue | null {
   const spec = chapterSpec(id);
-  if (spec.headline === null) return null;
-  const vs = spec.values[spec.headline];
-  if (!vs) throw new RangeError(`chapter ${String(id)}: headline ${spec.headline} is not defined`);
+  const name = counterfactual && spec.counterfactualHeadline !== undefined ? spec.counterfactualHeadline : spec.headline;
+  if (name === null) return null;
+  const vs = spec.values[name];
+  if (!vs) throw new RangeError(`chapter ${String(id)}: headline ${name} is not defined`);
   return resolveValue(vs, run, registry, chapterStep(run, id), event);
 }

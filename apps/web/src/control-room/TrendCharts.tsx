@@ -239,11 +239,15 @@ export function TrendCharts({
   const poiLimitActive = run.flags.poi_limit_active[step] === true;
   const limitStroke = poiLimitActive ? alarm.p2 : color.controlRoomNormal;
 
-  const poiData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.poiMw, trends.poiLimitMw], [trends]);
+  const poiData = useMemo<uPlot.AlignedData>(
+    () => [trends.x, trends.poiMw, trends.poiLimitMw, trends.poiPvOnlyMw],
+    [trends],
+  );
   const poiSeries = useMemo<uPlot.Series[]>(
     () => [
       { stroke: color.textPrimary, width: 1.8 },
       { stroke: limitStroke, width: 1.2, dash: [5, 4] },
+      { stroke: color.textSecondary, width: 1.2, dash: [2, 3] },
     ],
     [limitStroke],
   );
@@ -311,6 +315,7 @@ export function TrendCharts({
         legend={[
           { label: t.trendPoiActual, color: color.textPrimary },
           { label: t.trendPoiLimit, color: limitStroke, dashed: true },
+          { label: t.trendPoiPvOnly, color: color.textSecondary, dashed: true },
         ]}
         data={poiData}
         series={poiSeries}

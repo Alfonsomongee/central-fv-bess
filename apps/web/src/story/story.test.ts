@@ -16,11 +16,13 @@ import {
   EVENT_CHAPTER,
   fillChapterText,
   flowsVisible,
+  hasCounterfactual,
   formatResolved,
   placeholders,
   sunriseStep,
 } from "./story";
 import { advancePlayhead, CHAPTER_TRANSITION_MS, easeOut, PLAYBACK_SPEED, stepsPerMs, transitionPlayhead, transitionStep } from "./playback";
+import { counterfactualActive } from "./storyStore";
 import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryTime } from "./urlState";
 
 const pub = new URL("../../public/", import.meta.url);
@@ -49,11 +51,45 @@ describe("chapter texts", () => {
 
   it("uses exactly the placeholders each chapter defines, the same in ES and EN", () => {
     for (const c of CHAPTERS) {
-      const es = placeholders(chapterTexts.es[c.id]?.body ?? "").sort();
-      const en = placeholders(chapterTexts.en[c.id]?.body ?? "").sort();
-      expect(es).toEqual(Object.keys(c.values).sort());
-      expect(en).toEqual(es);
+      const es = chapterTexts.es[c.id];
+      const en = chapterTexts.en[c.id];
+      const esBody = placeholders(es?.body ?? "").sort();
+      const esCf = placeholders(es?.bodyCounterfactual ?? "").sort();
+      expect(placeholders(en?.body ?? "").sort()).toEqual(esBody);
+      expect(placeholders(en?.bodyCounterfactual ?? "").sort()).toEqual(esCf);
+      expect([...new Set([...esBody, ...esCf])].sort()).toEqual(Object.keys(c.values).sort());
     }
+  });
+
+  it("offers the counterfactual comparator only in chapters 3 and 5, with text in both languages", () => {
+    expect(CHAPTERS.filter((c) => hasCounterfactual(c.id)).map((c) => c.id)).toEqual([3, 5]);
+    for (const c of CHAPTERS) {
+      for (const texts of Object.values(chapterTexts)) {
+        const tx = texts[c.id];
+        expect(tx?.bodyCounterfactual !== undefined).toBe(hasCounterfactual(c.id));
+        expect(tx?.headlineLabelCounterfactual !== undefined).toBe(hasCounterfactual(c.id));
+        if (tx?.bodyCounterfactual === undefined) continue;
+        const parts = fillChapterText(tx.bodyCounterfactual, c.id, run, registry, eventData);
+        expect(parts.map((p) => ("text" in p ? p.text : formatResolved(p.value, "es"))).join("")).not.toMatch(/[{}]/);
+      }
+    }
+  });
+
+  it("shows the counterfactual only in its chapters and never while the day plays", () => {
+    expect(counterfactualActive({ counterfactual: true, chapter: 3, playing: false })).toBe(true);
+    expect(counterfactualActive({ counterfactual: true, chapter: 5, playing: false })).toBe(true);
+    expect(counterfactualActive({ counterfactual: true, chapter: 4, playing: false })).toBe(false);
+    expect(counterfactualActive({ counterfactual: true, chapter: 3, playing: true })).toBe(false);
+    expect(counterfactualActive({ counterfactual: false, chapter: 3, playing: false })).toBe(false);
+  });
+
+  it("reads the counterfactual headline from the PV-only series and KPIs", () => {
+    const midday = chapterHeadline(3, run, registry, null, true);
+    const step = chapterStep(run, 3);
+    expect(midday?.value).toBe(run.numeric.pv_only_p_pv_curtailed_mw[step]);
+    expect(chapterHeadline(5, run, registry, null, true)?.value).toBe(run.manifest.kpis.pv_only_curtailed_mwh);
+    // Without the comparator the chapter keeps its own headline.
+    expect(chapterHeadline(4, run, registry, null, true)).toEqual(chapterHeadline(4, run, registry, null, false));
   });
 
   it("labels the headline only when the chapter has one", () => {
@@ -125,6 +161,9 @@ describe("URL state", () => {
   it("reads cap, t and eq (including underscores matching equipment.schema.json)", () => {
     expect(parseStoryQuery("?cap=3&t=13:15&eq=BESS-B07")).toEqual({ cap: 3, t: "13:15", eq: "BESS-B07" });
     expect(parseStoryQuery("?eq=AUX_01")).toEqual({ cap: null, t: null, eq: "AUX_01" });
+    expect(parseStoryQuery("?cap=3&cf=1")).toEqual({ cap: 3, t: null, eq: null, cf: true });
+    expect(parseStoryQuery("?cap=3&cf=yes")).toEqual({ cap: 3, t: null, eq: null });
+    expect(serializeStoryQuery({ cap: 5, t: "23:45", eq: null, cf: true })).toBe("cap=5&t=23:45&cf=1");
   });
 
   it("matches registry_hash between the published run manifest and registry.json", () => {
