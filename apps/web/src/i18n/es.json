@@ -11,6 +11,8 @@
   "previousChapter": "Capítulo anterior",
   "nextChapter": "Capítulo siguiente",
   "timeline": "Hora del día",
+  "timelineEventShort": "RMS",
+  "timelineEventCaption": "Frecuencia del sistema · grid-forming (continua) y grid-following (discontinua)",
   "chapterMarks": "Capítulos",
   "valuesLabel": "Valores en este instante",
   "valueBessCharging": "carga",

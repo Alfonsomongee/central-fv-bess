@@ -3,7 +3,7 @@ import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { EVENT_PLAYBACK_SPEED, useEventStore, type EventControlMode, type EventData } from "../data/event";
+import { useEventStore, type EventControlMode, type EventData } from "../data/event";
 import { useLocale, useMessages } from "../i18n";
 
 const SIDE_LEFT = 3 as unknown as uPlot.Axis.Side;
@@ -203,15 +203,13 @@ function EventMiniPlot({
 export function EventChartPanel({ event }: { event: EventData }) {
   const t = useMessages();
   const locale = useLocale();
-  const { manifest, numeric, steps } = event;
+  const { manifest, numeric } = event;
   const { kpis } = manifest;
 
   const mode = useEventStore((s) => s.mode);
   const cursorIdx = useEventStore((s) => s.cursorIdx);
-  const playing = useEventStore((s) => s.playing);
   const setMode = useEventStore((s) => s.setMode);
   const setCursorIdx = useEventStore((s) => s.setCursorIdx);
-  const playEvent = useEventStore((s) => s.playEvent);
   const pauseEvent = useEventStore((s) => s.pauseEvent);
 
   useEffect(
@@ -226,8 +224,6 @@ export function EventChartPanel({ event }: { event: EventData }) {
   const fGfl = useMemo(() => Array.from(numeric.f_gfl_hz), [numeric.f_gfl_hz]);
   const pGfm = useMemo(() => Array.from(numeric.p_bess_gfm_mw), [numeric.p_bess_gfm_mw]);
   const pGfl = useMemo(() => Array.from(numeric.p_bess_gfl_mw), [numeric.p_bess_gfl_mw]);
-
-  const curSec = numeric.t_s[cursorIdx] ?? 0;
 
   return (
     <aside className="event-panel" aria-labelledby="event-panel-title">
@@ -346,34 +342,6 @@ export function EventChartPanel({ event }: { event: EventData }) {
         locale={locale}
         onSelectIdx={setCursorIdx}
       />
-
-      <div className="event-controls">
-        <button
-          type="button"
-          className="event-controls__play"
-          aria-pressed={playing}
-          onClick={() => {
-            if (playing) pauseEvent();
-            else playEvent();
-          }}
-        >
-          {playing ? t.pause : `${t.play} ×${formatNumber(EVENT_PLAYBACK_SPEED, { digits: 1, locale })}`}
-        </button>
-        <input
-          type="range"
-          className="event-controls__range"
-          min={0}
-          max={steps - 1}
-          step={1}
-          value={cursorIdx}
-          aria-label={t.eventTimeScrub}
-          aria-valuetext={formatQuantity(curSec, "s", { digits: 2, locale })}
-          onChange={(e) => {
-            setCursorIdx(Number(e.currentTarget.value));
-          }}
-        />
-        <span className="event-controls__time">{formatQuantity(curSec, "s", { digits: 2, locale })}</span>
-      </div>
     </aside>
   );
 }

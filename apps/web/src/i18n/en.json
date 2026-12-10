@@ -11,6 +11,8 @@
   "previousChapter": "Previous chapter",
   "nextChapter": "Next chapter",
   "timeline": "Time of day",
+  "timelineEventShort": "RMS",
+  "timelineEventCaption": "System frequency · grid-forming (solid) and grid-following (dashed)",
   "chapterMarks": "Chapters",
   "valuesLabel": "Values at this moment",
   "valueBessCharging": "charging",

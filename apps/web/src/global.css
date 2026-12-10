@@ -320,54 +320,235 @@ body {
   font-size: var(--fs-xs);
 }
 
-.timeline__track {
+/* Chronological ruler (PRE_LAUNCH_AUDIT 1.1, Alternative A): PV silhouette, hatched band where the
+   day-ahead price is <= 0 and the stepped price line, with an invisible native range on top so
+   keyboard and screen readers keep the standard slider semantics. */
+.ruler {
   position: relative;
+  display: grid;
   flex: 1;
-  padding-bottom: var(--space-2);
+  grid-template-rows: auto var(--ruler-h) auto;
+  min-width: 0;
+  --ruler-h: 28px;
 }
 
-.timeline__track--plain {
-  padding-bottom: 0;
+/* Control room: no chapter marks above the ruler. */
+.ruler--plain {
+  grid-template-rows: var(--ruler-h) auto;
 }
 
-.timeline__bound {
+.ruler__marks {
+  position: relative;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ruler__mark-slot {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.ruler__mark {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   color: var(--color-text-secondary);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color var(--motion-base) var(--easing), color var(--motion-base) var(--easing);
+}
+
+.ruler__mark:hover,
+.ruler__mark:focus-visible {
+  color: var(--color-text);
+  border-color: var(--color-line);
+}
+
+.ruler__mark[aria-current="step"] {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
+}
+
+.ruler__event-caption {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.ruler__track {
+  position: relative;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ruler__track:focus-within {
+  outline: 1px solid var(--color-text-secondary);
+  outline-offset: 2px;
+}
+
+.ruler__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ruler__area {
+  stroke: none;
+}
+
+.ruler__area--available {
+  fill: var(--color-line);
+}
+
+.ruler__area--pv {
+  fill: var(--color-text-secondary);
+  opacity: 0.35;
+}
+
+.ruler__hatch {
+  stroke: var(--color-text);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.ruler__zero {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.ruler__price {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ruler__trip {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.ruler__freq {
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ruler__freq--gfm {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.ruler__freq--gfl {
+  stroke: var(--color-text-secondary);
+  stroke-dasharray: 4 3;
+}
+
+.timeline__range {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ruler__needle {
+  position: absolute;
+  top: -3px;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-text);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Rectangular cap of the needle. */
+.ruler__needle::before {
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 7px;
+  height: 3px;
+  background: var(--color-text);
+  content: "";
+}
+
+.ruler__needle-label {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  padding: 0 4px;
+  color: var(--color-text);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.timeline__range {
-  width: 100%;
-  margin: 0;
-  accent-color: var(--color-text);
-}
-
-.timeline__marks {
-  position: absolute;
-  inset: auto var(--space-1) 0 var(--space-1);
-  height: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  pointer-events: none;
-}
-
-.timeline__marks--event {
-  opacity: 0.45;
-}
-
-.timeline__mark {
-  position: absolute;
+  background: var(--color-veil);
   transform: translateX(-50%);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
+  visibility: hidden;
 }
 
-.timeline__mark--current {
-  color: var(--color-text);
-  font-weight: 500;
+.ruler__needle--dragging .ruler__needle-label,
+.ruler__track:focus-within .ruler__needle-label {
+  visibility: visible;
+}
+
+.ruler__ticks {
+  position: relative;
+  height: 14px;
+}
+
+.ruler__tick {
+  position: absolute;
+  top: 1px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.ruler__tick:first-child {
+  transform: none;
+}
+
+.timeline__axis-break {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.timeline__event-mark {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.timeline__event-mark[aria-current="step"] {
+  border-color: var(--color-text);
 }
 
 .intro {
@@ -424,7 +605,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .timeline__button {
+  .timeline__button,
+  .ruler__mark {
     transition: none;
   }
 }
@@ -1693,23 +1875,6 @@ body {
   font-weight: 500;
 }
 
-.event-controls__play {
-  padding: 3px var(--space-1);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  background: transparent;
-  border: 1px solid var(--color-line);
-  cursor: pointer;
-}
-
-.event-controls__play:hover,
-.event-controls__play:focus-visible {
-  border-color: var(--color-text-secondary);
-}
-
 .event-panel__note {
   margin: 4px 0 0;
   color: var(--color-text-secondary);
@@ -1794,36 +1959,6 @@ body {
 .event-plot__canvas {
   width: 100%;
   min-height: 94px;
-}
-
-.event-controls {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-  padding-top: 6px;
-  border-top: 1px solid var(--color-line);
-}
-
-.event-controls__label {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-}
-
-.event-controls__range {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  accent-color: var(--color-text);
-}
-
-.event-controls__time {
-  min-width: 6ch;
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 
 @media (max-width: 900px) {
