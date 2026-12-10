@@ -88,3 +88,31 @@ def test_published_launch_day_artifacts_are_fresh_and_valid() -> None:
     assert saved_manifest["chapters"]["4_evening_discharge_local"] >= "18:00"
     assert (REPO_ROOT / saved_manifest["sources"]["weather"]["file"]).is_file()
     assert (REPO_ROOT / saved_manifest["sources"]["market"]["file"]).is_file()
+
+    # Counterfactual PV-only series (audit 2.3): consistent with the hybrid run and its own KPIs.
+    dt_h = saved_manifest["timestep_min"] / 60.0
+    kpis = saved_manifest["kpis"]
+    assert saved_manifest["counterfactual_pv_only"]["columns"] == [
+        "pv_only_p_pv_mw",
+        "pv_only_p_pv_curtailed_mw",
+        "pv_only_p_poi_mw",
+        "pv_only_revenue_cum_eur",
+    ]
+    cf_pv = saved_df["pv_only_p_pv_mw"].to_numpy(dtype=float)
+    cf_curt = saved_df["pv_only_p_pv_curtailed_mw"].to_numpy(dtype=float)
+    avail = saved_df["p_pv_ac_available_mw"].to_numpy(dtype=float)
+    price = saved_df["price_es_eur_per_mwh"].to_numpy(dtype=float)
+    assert np.allclose(cf_pv + cf_curt, avail, rtol=0.0, atol=1e-9)
+    assert np.all(cf_curt[price > 0.0] <= 1e-9)
+    assert np.all(cf_pv[price <= 0.0] <= 1e-9)
+    assert float(saved_df["pv_only_p_poi_mw"].max()) <= p_access + 1e-6
+    # KPIs are rounded to 3 decimals (MWh) and 2 decimals (EUR) in the manifest.
+    assert abs(float(np.sum(cf_curt) * dt_h) - kpis["pv_only_curtailed_mwh"]) <= 1e-3
+    assert (
+        abs(float(saved_df["pv_only_p_poi_mw"].sum() * dt_h) - kpis["pv_only_poi_net_export_mwh"])
+        <= 1e-3
+    )
+    assert (
+        abs(float(saved_df["pv_only_revenue_cum_eur"].iloc[-1]) - kpis["pv_only_revenue_eur"])
+        <= 1e-2
+    )
