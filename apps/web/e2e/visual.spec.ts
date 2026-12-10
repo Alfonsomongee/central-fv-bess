@@ -369,9 +369,7 @@ test.describe("idle rendering (frameloop=\"demand\", PRE_LAUNCH_AUDIT 1.2)", () 
             return;
           }
           let calls = 0;
-          const wrap = <K extends "drawArrays" | "drawElements" | "drawArraysInstanced" | "drawElementsInstanced">(
-            name: K,
-          ) => {
+          const wrap = (name: "drawArrays" | "drawElements" | "drawArraysInstanced" | "drawElementsInstanced") => {
             const original = gl[name].bind(gl) as (...args: unknown[]) => void;
             (gl as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
               calls += 1;
