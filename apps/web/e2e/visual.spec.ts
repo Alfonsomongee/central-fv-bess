@@ -108,6 +108,13 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await page.locator('[data-control="chapters"] button').nth(1).click();
     await expect(page.locator(".story__title")).toContainText("4 ·");
 
+    // Chapter marks on the ruler are clickable and name their chapter (PRE_LAUNCH_AUDIT 1.1).
+    const marks = page.locator(".ruler__mark");
+    await expect(marks).toHaveCount(5);
+    await marks.nth(1).click();
+    await expect(page.locator(".story__title")).toContainText("2 ·");
+    await expect(marks.nth(1)).toHaveAttribute("aria-current", "step");
+
     assertZeroErrors(errors);
   });
 
@@ -261,10 +268,18 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const gflBtn = page.locator(".event-mode-btn").nth(1);
     await gflBtn.click();
     await expect(gflBtn).toHaveAttribute("aria-pressed", "true");
-    await page.locator(".event-controls__play").click();
-    await expect(page.locator(".event-controls__play")).toHaveAttribute("aria-pressed", "true");
-    await page.locator(".event-controls__play").click();
-    await expect(page.locator(".event-controls__play")).toHaveAttribute("aria-pressed", "false");
+    // Chapter 6 reuses the persistent ruler and play button (no duplicated slider in the panel).
+    await expect(page.locator(".event-panel input[type=range]")).toHaveCount(0);
+    await expect(page.locator(".timeline__event-mark")).toHaveAttribute("aria-current", "step");
+    const controlNames = await page
+      .locator("[data-control]:visible")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
+    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "chapters", "timeline"]);
+    const playBtn = page.locator(".timeline__play");
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute("aria-pressed", "true");
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute("aria-pressed", "false");
 
     assertZeroErrors(errors);
   });
