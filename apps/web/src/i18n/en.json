@@ -25,7 +25,7 @@
   "compareWithoutBess": "Without battery (counterfactual)",
   "valueBessOffline": "Out of service",
   "valueCounterfactual": "counterfactual",
-  "trendPoiPvOnly": "Without battery (counterfactual)",
+  "trendPoiPvOnly": "No BESS (counterf.)",
   "valuePoiImportLosses": "network losses",
   "valuePv": "PV",
   "valueBess": "BESS",
