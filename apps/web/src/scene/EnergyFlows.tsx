@@ -1,10 +1,13 @@
 /**
- * Live 3D electrical power-flow layer encoded strictly with the colour-blind-safe ADR 0009
- * voltage-level palette (mv30 #82B3E5, hv220 #C68F8A, dc1500 #E9BB7C, control #83E5EB):
- * - PV collector feeders flowing into GIS-30KV (with amber curtailment cue when market-curtailed)
- * - Bidirectional BESS collector feeders (GIS → BESS when charging; BESS → GIS when discharging)
- * - Overhead evacuation flow along the sagging HV catenary to the POI
- * - Architectural SoC telemetry strips across all 64 BESS containers
+ * Live 3D power-flow layer, coloured with the ADR 0009 voltage-level palette (mv30, hv220; amber
+ * dc1500 only as the curtailment cue):
+ * - 30 kV collectors drawn where they are: buried, one lane per circuit along the road shoulders
+ *   into the GIS cable basement (`flowRoutes.ts`), never floating over the tracker rows.
+ * - 220 kV along the three phase conductors of the evacuation line.
+ * - Power travels as discrete chevron packets in the direction of active power. Speed and packet
+ *   length grow with the circuit's loading (P / rated); with no power the route stays as a faint
+ *   static trace (DESIGN §5: process animation proportional to the real magnitude).
+ * - Architectural SoC telemetry strips across all 64 BESS containers.
  * - Synchronized Chapter 6 RMS disturbance wavefront and GFM vs GFL surge response (ADR 0012).
  */
 import { useFrame, useThree } from "@react-three/fiber";
@@ -12,6 +15,7 @@ import { color, voltageLevel } from "@vega/ui-tokens";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   BoxGeometry,
+  BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
   Color,
@@ -26,46 +30,78 @@ import {
   Vector3,
   type InstancedMesh,
 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useEventStore } from "../data/event";
-import type { FieldLayout, Point } from "../data/layout";
+import type { FieldLayout } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { getPlayhead, sampleSignal } from "../data/store";
 import { flowsVisible } from "../story/story";
 import { counterfactualActive, prefersReducedMotion, useStoryStore } from "../story/storyStore";
+import { arcLengths, flowRoutes, LANE_WIDTH_M } from "./flowRoutes";
 import { toScene } from "./frame";
-import { substationPlan } from "./substationLayout";
+import { substationPlan, type PlanPoint3 } from "./substationLayout";
 
+// `position` is the route's centre line; `aOffset` goes from it to the lane edge or tube wall.
+// Far from the camera the offset is stretched so the route never gets thinner than uMinPx
+// pixels (a 1 m trench is sub-pixel from the chapter cameras); close up it keeps its real width.
 const FLOW_VERT = /* glsl */ `
-varying vec2 vUv;
+uniform float uPxScale;
+uniform float uMinPx;
+attribute vec3 aOffset;
+attribute float aArc;
+attribute float aAcross;
+varying float vArc;
+varying float vAcross;
+varying float vWiden;
 void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec4 centre = modelViewMatrix * vec4(position, 1.0);
+  float halfW = max(length(aOffset), 1e-4);
+  float widen = max(1.0, uMinPx * uPxScale * max(-centre.z, 0.0) / halfW);
+  vArc = aArc;
+  vAcross = aAcross;
+  vWiden = widen;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position + aOffset * widen, 1.0);
 }
 `;
 
 const FLOW_FRAG = /* glsl */ `
 uniform vec3 uColor;
-uniform vec3 uSecondaryColor;
-uniform float uSecondaryMix;
-uniform float uPhase;
+uniform vec3 uAltColor;
+uniform float uAltMix;
+uniform float uOffset;
+uniform float uSpacing;
+uniform float uDuty;
+uniform float uDir;
 uniform float uActivity;
-uniform float uPulses;
+uniform float uChevron;
+uniform float uTrace;
 uniform float uAmbient;
-varying vec2 vUv;
+varying float vArc;
+varying float vAcross;
+varying float vWiden;
 
 void main() {
-  // Smooth travelling directional wavelets along the tube's longitudinal coordinate vUv.x
-  float wave = fract(vUv.x * uPulses - uPhase);
-  float pulse = smoothstep(0.0, 0.22, wave) * (1.0 - smoothstep(0.32, 0.62, wave));
-  float baseLine = (0.16 + 0.3 * uActivity) * (0.55 + 0.45 * uAmbient);
-  float alpha = clamp((baseLine + pulse * 0.72 * uActivity) * smoothstep(0.0, 0.04, uActivity + 0.03), 0.0, 0.94);
+  // 0 on the lane's centre line, 1 on its edges (tubes keep vAcross = 0.5: no chevron, no edge).
+  float across = abs(vAcross * 2.0 - 1.0);
+  float s = (vArc - uOffset) / uSpacing;
+  // Chevron: the centre of each packet leads in the direction of power.
+  float g = fract(s + uDir * across * uChevron);
+  float w = fwidth(s);
+  float packet = smoothstep(-w, w, g) * (1.0 - smoothstep(uDuty - w, uDuty + w, g));
+  // Far away, packets are smaller than a pixel: show their average instead of shimmering.
+  packet = mix(packet, uDuty, smoothstep(0.2, 0.45, w));
+  float flowing = smoothstep(0.004, 0.03, uActivity);
 
-  vec3 col = mix(uColor, uSecondaryColor, uSecondaryMix * smoothstep(0.3, 0.7, sin(vUv.x * 24.0) * 0.5 + 0.5));
-  // Pulses lift the luminance of the voltage-level colour itself (no white "neon" mix), scaled by
-  // the ambient light so the layer does not glow over a night scene (PRE_LAUNCH_AUDIT 1.2).
-  col *= 1.0 + pulse * 0.28 * uActivity * uAmbient;
+  float edge = 1.0 - smoothstep(1.0 - 2.0 * fwidth(across), 1.0, across);
+  float light = 0.55 + 0.45 * uAmbient;
+  float trace = uTrace * light;
+  // A route stretched to its minimum on-screen width is drawn lighter, as a hint of where it runs.
+  float farFade = mix(1.0, 0.75, smoothstep(1.0, 6.0, vWiden));
+  float alpha = edge * farFade * clamp(trace + packet * flowing * (0.45 + 0.5 * uActivity) * light, 0.0, 0.95);
 
+  vec3 traceCol = mix(uColor, uAltColor, uAltMix) * 0.7;
+  vec3 col = mix(traceCol, uColor * (1.0 + 0.2 * uActivity * uAmbient), packet * flowing);
   gl_FragColor = vec4(col, alpha);
 }
 `;
@@ -80,30 +116,138 @@ function ambientFromElevation(elevationDeg: number): number {
   return c * c * (3 - 2 * c);
 }
 
-function createFlowMaterial(hex: string, pulses: number, secondaryHex: string = hex): ShaderMaterial {
+/**
+ * Visual scale of packet motion (scene metres per second at full loading). Speed is proportional
+ * to P / rated inside each class; the 220 kV line is ~2 km long, so its scale is twice the 30 kV
+ * one to keep a similar crossing time. These are presentation constants, not plant data.
+ */
+const MV_SPEED_M_S = 30;
+const HV_SPEED_M_S = 60;
+
+interface FlowLook {
+  readonly minPx: number;
+  readonly hex: string;
+  readonly spacingM: number;
+  readonly chevron: number;
+  readonly trace: number;
+  readonly altHex?: string;
+}
+
+function createFlowMaterial(look: FlowLook): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: FLOW_VERT,
     fragmentShader: FLOW_FRAG,
     transparent: true,
     depthWrite: false,
+    side: DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
     uniforms: {
-      uColor: { value: new Color(hex) },
-      uSecondaryColor: { value: new Color(secondaryHex) },
-      uSecondaryMix: { value: 0 },
-      uPhase: { value: 0.35 },
+      uColor: { value: new Color(look.hex) },
+      uAltColor: { value: new Color(look.altHex ?? look.hex) },
+      uAltMix: { value: 0 },
+      uOffset: { value: 0 },
+      uSpacing: { value: look.spacingM },
+      uDuty: { value: 0.2 },
+      uDir: { value: 1 },
       uActivity: { value: 0 },
-      uPulses: { value: pulses },
+      uChevron: { value: look.chevron },
+      uTrace: { value: look.trace },
       uAmbient: { value: 1 },
+      uPxScale: { value: 0.001 },
+      uMinPx: { value: look.minPx },
     },
   });
 }
 
-function makePathTube(points: readonly [number, number, number][], radius: number, segments = 40): BufferGeometry {
-  const vecs = points.map(([xEast, y, zNorth]) => {
-    const [sx, sz] = toScene(xEast, zNorth);
-    return new Vector3(sx, y, sz);
-  });
-  return new TubeGeometry(new CatmullRomCurve3(vecs), segments, radius, 6, false);
+function toSceneVec(p: PlanPoint3): Vector3 {
+  const [sx, sz] = toScene(p[0], p[2]);
+  return new Vector3(sx, p[1], sz);
+}
+
+/** Flat strip on the ground along a polyline, mitred at corners, with arc length per vertex. */
+function ribbonGeometry(route: readonly PlanPoint3[], width: number): BufferGeometry {
+  const pts = route.map(toSceneVec);
+  const arc = arcLengths(route);
+  const n = pts.length;
+  const pos = new Float32Array(n * 2 * 3);
+  const off = new Float32Array(n * 2 * 3);
+  const aArc = new Float32Array(n * 2);
+  const aAcross = new Float32Array(n * 2);
+  const half = width / 2;
+  const dir = (a: Vector3, b: Vector3) => new Vector3(b.x - a.x, 0, b.z - a.z).normalize();
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    if (!p) continue;
+    const prev = pts[i - 1];
+    const next = pts[i + 1];
+    const dIn = prev ? dir(prev, p) : null;
+    const dOut = next ? dir(p, next) : null;
+    const d = dIn && dOut ? dIn.clone().add(dOut).normalize() : (dIn ?? dOut ?? new Vector3(1, 0, 0));
+    // Left normal in the ground plane, lengthened at a corner so the strip keeps its width.
+    const nrm = new Vector3(-d.z, 0, d.x);
+    const ref = dOut ?? dIn ?? d;
+    const cos = Math.max(0.35, Math.abs(nrm.x * -ref.z + nrm.z * ref.x));
+    nrm.multiplyScalar(half / cos);
+    pos.set([p.x, p.y, p.z, p.x, p.y, p.z], i * 6);
+    off.set([nrm.x, 0, nrm.z, -nrm.x, 0, -nrm.z], i * 6);
+    aArc[i * 2] = arc[i] ?? 0;
+    aArc[i * 2 + 1] = arc[i] ?? 0;
+    aAcross[i * 2] = 0;
+    aAcross[i * 2 + 1] = 1;
+  }
+  const index: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const a = i * 2;
+    index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(pos, 3));
+  g.setAttribute("aOffset", new BufferAttribute(off, 3));
+  g.setAttribute("aArc", new BufferAttribute(aArc, 1));
+  g.setAttribute("aAcross", new BufferAttribute(aAcross, 1));
+  g.setIndex(index);
+  g.computeBoundingSphere();
+  return g;
+}
+
+/** Sleeve around an overhead conductor, with arc length per vertex (no chevron on a tube). */
+function sleeveGeometry(route: readonly PlanPoint3[], radius: number): BufferGeometry {
+  const curve = new CatmullRomCurve3(route.map(toSceneVec));
+  const tube = new TubeGeometry(curve, Math.max(16, route.length * 3), radius, 6, false);
+  const length = curve.getLength();
+  const uv = tube.getAttribute("uv");
+  const position = tube.getAttribute("position");
+  const normal = tube.getAttribute("normal");
+  const count = uv.count;
+  const aArc = new Float32Array(count);
+  const centre = new Float32Array(count * 3);
+  const off = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    aArc[i] = uv.getX(i) * length;
+    const ox = normal.getX(i) * radius;
+    const oy = normal.getY(i) * radius;
+    const oz = normal.getZ(i) * radius;
+    off.set([ox, oy, oz], i * 3);
+    centre.set([position.getX(i) - ox, position.getY(i) - oy, position.getZ(i) - oz], i * 3);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(centre, 3));
+  g.setAttribute("aOffset", new BufferAttribute(off, 3));
+  g.setAttribute("aArc", new BufferAttribute(aArc, 1));
+  g.setAttribute("aAcross", new BufferAttribute(new Float32Array(count).fill(0.5), 1));
+  g.setIndex(tube.getIndex());
+  g.computeBoundingSphere();
+  tube.dispose();
+  return g;
+}
+
+function merged(parts: BufferGeometry[]): BufferGeometry {
+  if (parts.length === 0) return new BufferGeometry();
+  const g = mergeGeometries(parts);
+  for (const p of parts) p.dispose();
+  return g;
 }
 
 /**
@@ -244,123 +388,34 @@ export function EnergyFlows({
   const pvAcRated = registryNumber(registry, "pv.ac_power_mw");
   const bessRated = registryNumber(registry, "bess.power_mw");
   const poiRated = registryNumber(registry, "poi.access_capacity_mw");
-  const towerH = registryNumber(registry, "asset.ohl_tower_height_m");
-  const aisH = registryNumber(registry, "asset.ais_gantry_height_m");
 
-  // Build physical 3D collector & evacuation tube geometries from layout.json + substationPlan
-  const { pvGeoms, bessGeoms, hvTieGeom, ohlFlowGeom, lineStartZ, lineEndZ } = useMemo(() => {
-    const subCx = (layout.substation[0] + layout.substation[2]) / 2;
-    const gisX = plan.gisCenter[0];
-    const gisZ = plan.gisCenter[1];
-    const yMv = 0.42;
+  // Merged per class: 4 draw calls for the whole electrical layer.
+  const { pvGeom, bessGeom, linkGeom, hvGeom, lineStartZ, lineEndZ } = useMemo(() => {
+    const routes = flowRoutes(layout, plan, registry);
+    return {
+      pvGeom: merged(routes.pv.map((r) => ribbonGeometry(r, LANE_WIDTH_M))),
+      bessGeom: merged(routes.bess.map((r) => ribbonGeometry(r, LANE_WIDTH_M))),
+      linkGeom: merged(routes.link.map((r) => ribbonGeometry(r, LANE_WIDTH_M * 1.6))),
+      // Sleeve a little wider than the conductor so the packets read from the chapter cameras.
+      hvGeom: merged(routes.hv.map((r) => sleeveGeometry(r, 0.2))),
+      lineStartZ: plan.aisCenter[1],
+      lineEndZ: plan.poiCenter[1],
+    };
+  }, [layout, plan, registry]);
+  useEffect(
+    () => () => {
+      for (const g of [pvGeom, bessGeom, linkGeom, hvGeom]) g.dispose();
+    },
+    [pvGeom, bessGeom, linkGeom, hvGeom],
+  );
 
-    // 4 PV MV collector feeders (each row runs east-west along its road into central spine -> GIS)
-    const pvFeeders = new Map<number, Point[]>();
-    for (const b of layout.pvBlocks) {
-      const list = pvFeeders.get(b.feeder) ?? [];
-      list.push(b.station);
-      pvFeeders.set(b.feeder, list);
-    }
-    const pvTubes: BufferGeometry[] = [];
-    for (const stations of pvFeeders.values()) {
-      const sorted = [...stations].sort((a, b) => a[0] - b[0]);
-      const first = sorted[0];
-      const last = sorted[sorted.length - 1];
-      if (!first || !last) continue;
-      const zRow = first[1];
-      // West branch -> spine -> GIS
-      pvTubes.push(
-        makePathTube(
-          [
-            [first[0], yMv, zRow],
-            [subCx - 1.5, yMv, zRow],
-            [subCx - 1.5, yMv, gisZ + 6],
-            [gisX - 4, yMv + 0.4, gisZ],
-          ],
-          0.34,
-          44,
-        ),
-      );
-      // East branch -> spine -> GIS
-      pvTubes.push(
-        makePathTube(
-          [
-            [last[0], yMv, zRow],
-            [subCx + 1.5, yMv, zRow],
-            [subCx + 1.5, yMv, gisZ + 6],
-            [gisX + 4, yMv + 0.4, gisZ],
-          ],
-          0.34,
-          44,
-        ),
-      );
-    }
-
-    // 4 BESS MV collector feeders (each row links its 4 BESS skids eastward into GIS-30KV)
-    const bessFeeders = new Map<number, Point[]>();
-    for (const b of layout.bessBlocks) {
-      const list = bessFeeders.get(b.feeder) ?? [];
-      list.push(b.skid);
-      bessFeeders.set(b.feeder, list);
-    }
-    const bessTubes: BufferGeometry[] = [];
-    const subWestEdge = layout.substation[0] - 2;
-    for (const skids of bessFeeders.values()) {
-      const sorted = [...skids].sort((a, b) => a[0] - b[0]);
-      const westMost = sorted[0];
-      if (!westMost) continue;
-      const zRow = westMost[1];
-      bessTubes.push(
-        makePathTube(
-          [
-            [westMost[0], yMv, zRow],
-            [subWestEdge, yMv, zRow],
-            [subWestEdge + 12, yMv, gisZ],
-            [gisX - 6, yMv + 0.4, gisZ],
-          ],
-          0.3,
-          32,
-        ),
-      );
-    }
-
-    // Internal substation tie: GIS-30KV -> TR-30-220 -> AIS-220KV
-    const tie = makePathTube(
-      [
-        [gisX, 1.8, gisZ],
-        [plan.trafoCenter[0] + 6, 2.2, plan.trafoCenter[1] + 2],
-        [plan.trafoCenter[0], 4.2, plan.trafoCenter[1]],
-        [plan.aisCenter[0], aisH * 0.56, plan.aisCenter[1]],
-      ],
-      0.38,
-      24,
-    );
-
-    // Overhead HV evacuation flow ribbon following the sagging center catenary from AIS to POI
-    const condY = towerH * 0.82 - 2.35;
-    const ohlPts: [number, number, number][] = [
-      [plan.aisCenter[0], aisH * 0.68 - 1.4, plan.aisCenter[1] - 12],
-    ];
-    for (let i = 0; i < plan.towerPoints.length; i++) {
-      const t = plan.towerPoints[i];
-      if (!t) continue;
-      ohlPts.push([t[0], condY, t[1]]);
-      const next = plan.towerPoints[i + 1];
-      if (next) {
-        // Mid-span sag point
-        ohlPts.push([(t[0] + next[0]) / 2, condY - 7.5, (t[1] + next[1]) / 2]);
-      }
-    }
-    const ohl = makePathTube(ohlPts, 0.44, 72);
-
-    const startZ = plan.aisCenter[1];
-    const endZ = plan.poiCenter[1];
-    return { pvGeoms: pvTubes, bessGeoms: bessTubes, hvTieGeom: tie, ohlFlowGeom: ohl, lineStartZ: startZ, lineEndZ: endZ };
-  }, [layout, plan, towerH, aisH]);
-
-  const pvMat = useMemo(() => createFlowMaterial(voltageLevel.mv30, 14, voltageLevel.dc1500), []);
-  const bessMat = useMemo(() => createFlowMaterial(voltageLevel.mv30, 8), []);
-  const hvMat = useMemo(() => createFlowMaterial(voltageLevel.hv220, 26), []);
+  const pvMat = useMemo(
+    () => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 22, chevron: 0.22, trace: 0.16, altHex: voltageLevel.dc1500 }),
+    [],
+  );
+  const bessMat = useMemo(() => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 14, chevron: 0.22, trace: 0.16 }), []);
+  const linkMat = useMemo(() => createFlowMaterial({ minPx: 1.3, hex: voltageLevel.mv30, spacingM: 9, chevron: 0.22, trace: 0.16 }), []);
+  const hvMat = useMemo(() => createFlowMaterial({ minPx: 1.1, hex: voltageLevel.hv220, spacingM: 40, chevron: 0, trace: 0.1 }), []);
   const waveMat = useMemo(
     () =>
       new MeshBasicMaterial({
@@ -390,11 +445,12 @@ export function EnergyFlows({
     () => () => {
       pvMat.dispose();
       bessMat.dispose();
+      linkMat.dispose();
       hvMat.dispose();
       waveMat.dispose();
       surgeRingMat.dispose();
     },
-    [pvMat, bessMat, hvMat, waveMat, surgeRingMat],
+    [pvMat, bessMat, linkMat, hvMat, waveMat, surgeRingMat],
   );
 
   // Trigger a frame whenever the layer toggles, the comparator side changes or the Chapter 6 event
@@ -403,12 +459,14 @@ export function EnergyFlows({
     invalidate();
   }, [visible, counterfactual, isEventChapter, eventMode, eventCursorIdx, eventPlaying, invalidate]);
 
-  const phasePvRef = useRef(0.35);
-  const phaseBessRef = useRef(0.35);
-  const phaseHvRef = useRef(0.35);
+  // Distance (m) the packets of each class have travelled; the sign follows the power.
+  const offsetRef = useRef({ pv: 0, bess: 0, link: 0, hv: 0 });
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!visible) return;
+    // World metres per pixel at unit distance, for the minimum on-screen width of the routes.
+    const cam = state.camera as { fov?: number };
+    const pxScale = (2 * Math.tan(((cam.fov ?? 45) * Math.PI) / 360)) / Math.max(1, state.size.height);
     const reduced = prefersReducedMotion();
     const dt = reduced ? 0 : Math.min(delta, 0.05);
     const pos = getPlayhead();
@@ -447,33 +505,34 @@ export function EnergyFlows({
       }
     }
 
+    // Loading of each circuit class (P / rated) and the sense of active power along its route.
     const pvFrac = Math.min(1, Math.max(0, pPv / Math.max(1, pvAcRated)));
-    const curtFrac = Math.min(1, Math.max(0, pCurt / Math.max(1, pvAcRated * 0.35)));
-    const bessFrac = Math.min(1, Math.abs(pBess) / Math.max(1, bessRated));
-    const bessDir = pBess >= 0 ? 1 : -1; // +1 discharge (BESS -> GIS); -1 charge (GIS -> BESS)
-    const poiFrac = Math.min(1, Math.abs(pPoi) / Math.max(1, poiRated));
-    const poiDir = pPoi >= 0 ? 1 : -1;
-
-    if (!reduced) {
-      phasePvRef.current = (phasePvRef.current + dt * (0.4 + 1.5 * pvFrac)) % 1000;
-      phaseBessRef.current = (phaseBessRef.current + dt * bessDir * (0.4 + 1.8 * bessFrac)) % 1000;
-      phaseHvRef.current = (phaseHvRef.current + dt * poiDir * (0.4 + 1.8 * poiFrac)) % 1000;
-    }
+    const curtFrac = Math.min(1, Math.max(0, pCurt / Math.max(1, pvAcRated)));
+    const bessFrac = Math.min(1, Math.abs(pBess) / Math.max(1, bessRated) + gfmSurgeFrac * 0.35);
+    const poiFrac = Math.min(1, Math.abs(pPoi) / Math.max(1, poiRated) + gfmSurgeFrac * 0.3);
+    const classes = [
+      // Routes run field → GIS, skids → GIS (discharge), GIS → TR and TR → POI (export).
+      { key: "pv", mat: pvMat, frac: pvFrac, dir: 1, speed: MV_SPEED_M_S },
+      { key: "bess", mat: bessMat, frac: bessFrac, dir: pBess >= 0 ? 1 : -1, speed: MV_SPEED_M_S },
+      { key: "link", mat: linkMat, frac: poiFrac, dir: pPoi >= 0 ? 1 : -1, speed: MV_SPEED_M_S },
+      { key: "hv", mat: hvMat, frac: poiFrac, dir: pPoi >= 0 ? 1 : -1, speed: HV_SPEED_M_S },
+    ] as const;
 
     const ambient = ambientFromElevation(sampleSignal(run, "solar_elevation_deg", pos));
-    for (const mat of [pvMat, bessMat, hvMat]) {
-      if (mat.uniforms.uAmbient) mat.uniforms.uAmbient.value = ambient;
+    const offsets = offsetRef.current;
+    for (const c of classes) {
+      offsets[c.key] = (offsets[c.key] + dt * c.dir * c.speed * c.frac) % 1e5;
+      const u = c.mat.uniforms;
+      if (u.uOffset) u.uOffset.value = offsets[c.key];
+      if (u.uDir) u.uDir.value = c.dir;
+      if (u.uActivity) u.uActivity.value = c.frac;
+      // Longer packets at higher loading: denser energy, same spacing.
+      if (u.uDuty) u.uDuty.value = 0.14 + 0.3 * c.frac;
+      if (u.uAmbient) u.uAmbient.value = ambient;
+      if (u.uPxScale) u.uPxScale.value = pxScale;
     }
-
-    if (pvMat.uniforms.uActivity) pvMat.uniforms.uActivity.value = pvFrac;
-    if (pvMat.uniforms.uSecondaryMix) pvMat.uniforms.uSecondaryMix.value = curtFrac;
-    if (pvMat.uniforms.uPhase) pvMat.uniforms.uPhase.value = reduced ? 0.35 : phasePvRef.current;
-
-    if (bessMat.uniforms.uActivity) bessMat.uniforms.uActivity.value = Math.min(1, bessFrac + gfmSurgeFrac * 0.35);
-    if (bessMat.uniforms.uPhase) bessMat.uniforms.uPhase.value = reduced ? 0.35 : phaseBessRef.current;
-
-    if (hvMat.uniforms.uActivity) hvMat.uniforms.uActivity.value = Math.min(1, poiFrac + gfmSurgeFrac * 0.3);
-    if (hvMat.uniforms.uPhase) hvMat.uniforms.uPhase.value = reduced ? 0.35 : phaseHvRef.current;
+    // Market curtailment tints the idle part of the PV routes amber (capacity not delivered).
+    if (pvMat.uniforms.uAltMix) pvMat.uniforms.uAltMix.value = Math.min(1, curtFrac * 2.5);
 
     // Animate Chapter 6 grid disturbance wavefront traveling north from POI into AIS/TR
     if (waveRef.current) {
@@ -518,14 +577,10 @@ export function EnergyFlows({
     <group>
       <BessSocStrips layout={layout} registry={registry} run={run} hiddenBlockId={cutawayBlockId} stopped={counterfactual} />
       <group visible={visible}>
-      {pvGeoms.map((g, i) => (
-        <mesh key={`pv-flow-${String(i)}`} geometry={g} material={pvMat} renderOrder={2} />
-      ))}
-      {bessGeoms.map((g, i) => (
-        <mesh key={`bess-flow-${String(i)}`} geometry={g} material={bessMat} renderOrder={2} />
-      ))}
-      <mesh geometry={hvTieGeom} material={bessMat} renderOrder={2} />
-      <mesh geometry={ohlFlowGeom} material={hvMat} renderOrder={2} />
+      <mesh geometry={pvGeom} material={pvMat} renderOrder={2} frustumCulled={false} />
+      <mesh geometry={bessGeom} material={bessMat} renderOrder={2} frustumCulled={false} />
+      <mesh geometry={linkGeom} material={linkMat} renderOrder={2} frustumCulled={false} />
+      <mesh geometry={hvGeom} material={hvMat} renderOrder={2} frustumCulled={false} />
 
       {/* Chapter 6 RMS disturbance wavefront traveling north along the evacuation line */}
       <mesh ref={waveRef} visible={false} material={waveMat} renderOrder={3}>

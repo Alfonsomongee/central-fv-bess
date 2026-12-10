@@ -137,6 +137,20 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-10 — Claude Code (Opus 5.5) — Realismo de los flujos de potencia 3D
+- Petición del autor: mejorar la estética y el realismo de las corrientes de la escena. PR
+  visual, sin cambios de modelo ni de datos.
+- `scene/flowRoutes.ts` (con test): rutas enterradas por carril. Hay 8 circuitos FV (rama oeste
+  y este de cada alimentador) y 4 de batería, además del enlace GIS→TR y las 3 fases de 220 kV.
+  El test comprueba que ningún carril toca a otro.
+- `evacuationConductors` y `sampleSpan` en `substationLayout.ts` los comparten la catenaria y el
+  flujo.
+- Shader nuevo: chevrones medidos en metros de recorrido, con velocidad ∝ P/nominal y sentido
+  según el signo de P. Lleva un ancho mínimo en píxeles para que la ruta se lea desde lejos.
+  Cuidado: `active` es palabra reservada en GLSL ES.
+- Verificado en los capítulos 3, 4 y 6 a 1280×720; fps de escritorio ≥ 58,5; presupuesto de
+  469,6 kB de 475 kB.
+
 ### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 3.1, días reales diarios
 - Pedido por el autor: que el proyecto cambie con datos reales («comienza directamente con la
   implementación de este nuevo enfoque y deja como pendiente lo que estábamos desarrollando»),

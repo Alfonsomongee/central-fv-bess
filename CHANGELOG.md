@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Flujos de potencia en la escena
+- Las líneas colectoras de 30 kV se dibujan enterradas: cada circuito en su propia zanja junto a
+  los viales y los pasillos de la batería, sin cruzarse con otros ni pasar sobre los seguidores,
+  y todos llegan a la cara norte del edificio GIS. En 220 kV, el flujo recorre las tres fases de
+  la catenaria y usa la misma geometría que los conductores dibujados.
+- La potencia viaja como paquetes en chevrón en el sentido de P. Su velocidad y longitud crecen
+  con la carga del circuito. Sin potencia, la ruta queda como un trazo tenue y sin movimiento.
+  Toda la capa se dibuja en 4 llamadas de dibujo.
 ### Días reales diarios (auditoría 3.1, ADR 0014)
 - La sala de control ofrece, además del día extremo, **ayer** con irradiancia observada por
   satélite y **mañana** como programa con previsión meteorológica y precios OMIE ya publicados.

@@ -87,3 +87,102 @@ export function substationPlan(layout: FieldLayout, registry: Registry): Substat
     ohlRect,
   };
 }
+
+/** Plan point with height: `[xEastM, yUpM, zNorthM]`. */
+export type PlanPoint3 = readonly [number, number, number];
+
+/** One conductor span from `a` to `b` with a parabolic sag at mid-span (metres). */
+export interface ConductorSpan {
+  readonly a: PlanPoint3;
+  readonly b: PlanPoint3;
+  readonly sagM: number;
+}
+
+/** 220 kV conductors of the evacuation line, per phase, in plan coordinates (ADR 0012). */
+export interface EvacuationConductors {
+  /** TR-30-220 220 kV bushing → AIS north portal, one per phase. */
+  readonly jumpers: readonly ConductorSpan[];
+  /** AIS south portal → first tower, one per phase. */
+  readonly slack: readonly ConductorSpan[];
+  /** Tower-to-tower spans towards the POI, `main[phase][span]`. */
+  readonly main: readonly (readonly ConductorSpan[])[];
+  /** Earth wire on the tower peaks. */
+  readonly earth: readonly ConductorSpan[];
+  /** Height of the AIS portal conductors (the busbar across the yard runs at this height). */
+  readonly aisConductorY: number;
+}
+
+/**
+ * Attachment points of every 220 kV conductor, shared by the catenaries the scene draws and the
+ * power flow that travels along them, so both follow the same wires.
+ */
+export function evacuationConductors(plan: SubstationPlan, registry: Registry): EvacuationConductors {
+  const towerH = registryNumber(registry, "asset.ohl_tower_height_m");
+  const armSpan = registryNumber(registry, "asset.ohl_tower_arm_span_m");
+  const aisW = registryNumber(registry, "asset.ais_yard_width_m");
+  const aisD = registryNumber(registry, "asset.ais_yard_depth_m");
+  const aisH = registryNumber(registry, "asset.ais_gantry_height_m");
+  const trL = registryNumber(registry, "asset.main_trafo_length_m");
+  const trW = registryNumber(registry, "asset.main_trafo_width_m");
+  const trH = registryNumber(registry, "asset.main_trafo_height_m");
+
+  // 3 phase attachment offsets on each tower (lower-west, lower-east, upper-west matching ohl-tower-220kv.glb)
+  const lowerY = towerH * 0.66 - 2.35;
+  const upperY = towerH * 0.82 - 2.35;
+  const phaseOffsets: readonly [number, number][] = [
+    [-(armSpan / 2 - 0.18), lowerY],
+    [armSpan / 2 - 0.18, lowerY],
+    [-(armSpan * 0.44 - 0.18), upperY],
+  ];
+  const aisPhaseXs = [-aisW * 0.24, aisW * 0.24, 0];
+  const trXs = [-trL * 0.54 * 0.32, trL * 0.54 * 0.32, 0];
+  const aisSouthZ = plan.aisCenter[1] - aisD / 2 + 0.65;
+  const aisNorthZ = plan.aisCenter[1] + aisD / 2 - 0.65;
+  const aisY = aisH * 0.68 - 1.4;
+  const towers = plan.towerPoints;
+  const first = towers[0];
+
+  const jumpers: ConductorSpan[] = [];
+  const slack: ConductorSpan[] = [];
+  const main: ConductorSpan[][] = [];
+  for (let ph = 0; ph < 3; ph++) {
+    const [ox, oy] = phaseOffsets[ph] ?? [0, upperY];
+    const aisX = plan.aisCenter[0] + (aisPhaseXs[ph] ?? 0);
+    jumpers.push({
+      a: [plan.trafoCenter[0] + (trXs[ph] ?? 0), trH - 0.1, plan.trafoCenter[1] - trW * 0.52 * 0.47],
+      b: [aisX, aisY, aisNorthZ],
+      sagM: 0.75,
+    });
+    if (first) slack.push({ a: [aisX, aisY, aisSouthZ], b: [first[0] + ox, oy, first[1]], sagM: 1.4 });
+    const spans: ConductorSpan[] = [];
+    for (let i = 0; i < towers.length - 1; i++) {
+      const tA = towers[i];
+      const tB = towers[i + 1];
+      if (!tA || !tB) continue;
+      spans.push({ a: [tA[0] + ox, oy, tA[1]], b: [tB[0] + ox, oy, tB[1]], sagM: 7.5 });
+    }
+    main.push(spans);
+  }
+  const earth: ConductorSpan[] = [];
+  for (let i = 0; i < towers.length - 1; i++) {
+    const tA = towers[i];
+    const tB = towers[i + 1];
+    if (!tA || !tB) continue;
+    earth.push({ a: [tA[0], towerH - 0.15, tA[1]], b: [tB[0], towerH - 0.15, tB[1]], sagM: 5.2 });
+  }
+  return { jumpers, slack, main, earth, aisConductorY: aisY };
+}
+
+/** Points along a sagging span, `steps + 1` of them, ends included. */
+export function sampleSpan(span: ConductorSpan, steps = 10): PlanPoint3[] {
+  const pts: PlanPoint3[] = [];
+  for (let s = 0; s <= steps; s++) {
+    const u = s / steps;
+    pts.push([
+      span.a[0] + (span.b[0] - span.a[0]) * u,
+      span.a[1] + (span.b[1] - span.a[1]) * u - 4 * span.sagM * u * (1 - u),
+      span.a[2] + (span.b[2] - span.a[2]) * u,
+    ]);
+  }
+  return pts;
+}
