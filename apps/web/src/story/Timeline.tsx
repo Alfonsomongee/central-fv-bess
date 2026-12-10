@@ -204,7 +204,7 @@ export function Timeline({
         </div>
       )}
       <div className="timeline__group timeline__group--grow" data-control="timeline">
-        <div className="ruler">
+        <div className={showChapters ? "ruler" : "ruler ruler--plain"}>
           {showChapters && (
             <ol className="ruler__marks" aria-label={t.chapterMarks}>
               {!isEvent &&

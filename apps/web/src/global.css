@@ -283,6 +283,11 @@ body {
   --ruler-h: 28px;
 }
 
+/* Control room: no chapter marks above the ruler. */
+.ruler--plain {
+  grid-template-rows: var(--ruler-h) auto;
+}
+
 .ruler__marks {
   position: relative;
   height: 18px;
