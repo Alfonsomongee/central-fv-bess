@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useRunStore } from "./data/store";
 import { otherLocalePath, useLocale, useMessages } from "./i18n";
+import { useLiveHeightVar } from "./layout/useLiveHeightVar";
 
 /** Thin top bar (PRODUCT §5). The fictional-plant disclaimer is never hidden. */
 export function TopBar() {
@@ -24,21 +24,7 @@ export function TopBar() {
   const howItWorksHref = `${prefix}/como-esta-hecho`;
   // On narrow screens the bar wraps to two lines: publish its real height so the chapter text is
   // placed below it instead of under it (PRE_LAUNCH_AUDIT 1.3).
-  const barRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const bar = barRef.current;
-    if (!bar) return;
-    const root = document.documentElement;
-    const publish = () => {
-      root.style.setProperty("--topbar-live-h", `${String(Math.ceil(bar.getBoundingClientRect().height))}px`);
-    };
-    publish();
-    const ro = new ResizeObserver(publish);
-    ro.observe(bar);
-    return () => {
-      ro.disconnect();
-    };
-  }, []);
+  const barRef = useLiveHeightVar("--topbar-live-h");
 
   const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}`;
 

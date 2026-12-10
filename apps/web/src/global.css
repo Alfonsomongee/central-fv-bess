@@ -551,6 +551,33 @@ body {
   border-color: var(--color-text);
 }
 
+/* Narrow screens: the ruler takes its own full-width row; chapter arrows (bottom left) and the
+   event mark and play button (bottom right) share the row below it. */
+@media (max-width: 767px) {
+  .timeline {
+    position: relative;
+  }
+
+  .timeline__group--grow {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .timeline__group--grow > .ruler {
+    flex: 1 0 100%;
+  }
+
+  .timeline__group--grow > .timeline__axis-break {
+    margin-left: auto;
+  }
+
+  .timeline > [data-control="chapters"] {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+}
+
 .intro {
   position: fixed;
   inset: 0;
@@ -1965,10 +1992,10 @@ body {
   .event-panel {
     top: auto;
     right: 0;
-    bottom: 0;
     left: 0;
+    bottom: var(--hud-live-h, 0px);
     width: auto;
-    max-height: 55%;
+    max-height: calc(55% - var(--hud-live-h, 0px));
     border-top: 1px solid var(--color-line);
     border-left: none;
   }
