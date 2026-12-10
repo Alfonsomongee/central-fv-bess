@@ -152,6 +152,25 @@ export const sceneSky = {
   warmHorizon: "#D4B896",
   /** Cool sky hemisphere tint at night so plant geometry remains legible. */
   nightHemisphere: "#90A0B8",
+  /** Clear daytime sky hemisphere tint (ambient fill from above). */
+  dayHemisphere: "#DCE6F2",
+  /** Horizon haze at deep night; shared by the sky dome and the scene fog. */
+  horizonNight: "#1D2838",
+  /** Horizon haze during twilight; shared by the sky dome and the scene fog. */
+  horizonTwilight: "#8F6E57",
+  /** Horizon haze in clear daylight; shared by the sky dome and the scene fog. */
+  horizonDay: "#BAC7D1",
+} as const;
+
+/**
+ * Dry-grassland soil palette for the procedural ground texture (DESIGN §2.3): base tone and
+ * the low-contrast variations used for grain. Large-scale variation is added in the shader.
+ */
+export const sceneSoil = {
+  base: sceneMaterial.ground,
+  dark: "#7A7058",
+  light: "#93866A",
+  olive: "#76705A",
 } as const;
 
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */
