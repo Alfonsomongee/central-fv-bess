@@ -154,6 +154,8 @@
   "hiwRepoHeading": "Licenses and open-source code",
   "hiwLicensesText": "Code licensed under Apache-2.0; documentation, own registry, topology and generated 3D models under CC BY 4.0. Self-hosted IBM Plex typography under SIL OFL 1.1. No real equipment brands are used.",
   "glossaryClose": "Close definition",
+  "storyDirectoryHint": "Tap a piece of equipment in the scene or open the",
+  "storyDirectoryLink": "equipment list ({count})",
   "dirSkipLink": "Open equipment directory",
   "dirTitle": "Equipment directory",
   "dirClose": "Close directory",

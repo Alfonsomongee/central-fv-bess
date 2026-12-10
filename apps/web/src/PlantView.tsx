@@ -7,7 +7,7 @@ import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { useDocumentLocale, useMessages } from "./i18n";
-import { cameraPose, cutawayCameraPose } from "./scene/cameras";
+import { cameraPose, cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
@@ -49,6 +49,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const enteredChapter = useStoryStore((s) => s.enteredChapter);
   const chapterEntry = useStoryStore((s) => s.chapterEntry);
   const entryAnimated = useStoryStore((s) => s.entryAnimated);
+  const framedEquipment = useStoryStore((s) => s.framedEquipment);
+  const focusEquipment = useStoryStore((s) => s.focusEquipment);
   const eventStatus = useEventStore((s) => s.status);
   const event = useEventStore((s) => s.event);
   const loadEvent = useEventStore((s) => s.load);
@@ -209,7 +211,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                   pose:
                     !intro && cutawayBlock
                       ? cutawayCameraPose(cutawayBlock)
-                      : cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
+                      : (!intro && framedEquipment !== null && framedEquipment === selected?.id
+                          ? equipmentCameraPose(selection)
+                          : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
                   entry: intro ? 0 : chapterEntry,
                   fly: !intro && entryAnimated,
                   autoRotate: intro && !prefersReducedMotion(),
@@ -234,14 +238,24 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       {!cleanRender && ready && intro && <IntroOverlay run={run} registry={registry} />}
       {!cleanRender && ready && !intro && urlReady && (
         <>
-          <StoryPanel chapter={chapter} run={run} registry={registry} event={validEvent} dimmed={sidePanelOpen} />
+          <StoryPanel
+            chapter={chapter}
+            run={run}
+            registry={registry}
+            event={validEvent}
+            dimmed={sidePanelOpen}
+            directoryCount={catalogue ? catalogue.byId.size : null}
+            onOpenDirectory={() => {
+              setDirectoryOpen(true);
+            }}
+          />
           {directoryOpen && catalogue ? (
             <EquipmentDirectory
               catalogue={catalogue}
               selectedId={selectedId}
               onSelect={(id) => {
                 setDirectoryOpen(false);
-                setEquipment(id);
+                focusEquipment(id);
               }}
               onClose={() => {
                 setDirectoryOpen(false);

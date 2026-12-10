@@ -62,13 +62,22 @@ describe("sheet facts", () => {
     for (const eq of catalogue.byId.values()) {
       const facts = sheetFacts(eq, registry, "es", words);
       expect(facts.length).toBeLessThanOrEqual(MAX_SHEET_FACTS);
-      expect(facts.map((f) => f.key)).toEqual(eq.specRefs.slice(0, MAX_SHEET_FACTS));
+      // Nothing is cut silently: the catalogue itself lists at most five facts (PRODUCT §5).
+      expect(eq.specRefs.length).toBeLessThanOrEqual(MAX_SHEET_FACTS);
+      expect(facts.map((f) => f.key)).toEqual(eq.specRefs);
       for (const f of facts) {
         expect(f.value.text).not.toBe("");
         expect(f.source).not.toBe("");
         expect(f.href).toMatch(/^https:\/\//);
       }
     }
+  });
+
+  it("shows the grid-forming control mode on every BESS block and the site on the weather station", () => {
+    for (const eq of catalogue.byId.values()) {
+      if (eq.category === "bess") expect(eq.specRefs[0]).toBe("bess.control_mode_code");
+    }
+    expect(catalogue.byId.get("MET-STATION")?.specRefs.length).toBeGreaterThanOrEqual(3);
   });
 
   it("formats registry values with their unit and locale", () => {

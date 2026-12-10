@@ -168,6 +168,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.story__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.story__hint-link {
+  padding: 0;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-secondary);
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .story__headline-label {
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
@@ -1352,6 +1370,12 @@ body {
 }
 
 /* Visually hidden until keyboard focus (DESIGN §8: zero extra visual chrome). */
+/* Panels receive focus programmatically on open; the outline belongs to their controls. */
+.sheet:focus,
+.directory:focus {
+  outline: none;
+}
+
 .skip-directory {
   position: fixed;
   top: calc(var(--topbar-h) + var(--space-1));
