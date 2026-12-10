@@ -921,8 +921,15 @@ body {
   border: 1px solid var(--color-line);
 }
 
+/* The diagram gives up height (it scales inside its viewBox) so the event list keeps 5–6 rows. */
 .cr-panel--sld {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.cr-panel--sld .sld__svg {
+  flex: 0 1 auto;
+  min-height: 160px;
 }
 
 .cr-panel__header {
@@ -1124,6 +1131,39 @@ body {
   border-top-style: dashed;
 }
 
+.cr-trend__swatch--fill {
+  height: 8px;
+  border-top: 0;
+}
+
+/* Priority filter in the event list header (ISA-18.2: shape + code, never colour alone) */
+.cr-prio-filter {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.cr-prio-filter__btn {
+  padding: 1px 6px;
+  border: 1px solid var(--color-line);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.cr-prio-filter__btn[aria-pressed="true"] {
+  border-color: var(--color-control-normal);
+  color: var(--color-text);
+}
+
+.cr-prio-filter__btn:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 1px;
+}
+
 .cr-trend__plot {
   flex: 1;
   min-height: 120px;
@@ -1135,10 +1175,10 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Chronological ISA-18.2 event list */
+/* Chronological ISA-18.2 event list: header + column heads + six rows */
 .cr-panel--events {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 196px;
+  min-height: 196px;
 }
 
 .cr-events__scroll {
@@ -1436,6 +1476,21 @@ body {
   text-align: left;
   border-bottom: 1px solid var(--color-line);
   vertical-align: top;
+}
+
+.hiw-doclinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.hiw-table tbody th {
+  position: static;
+  background: none;
+  color: var(--color-text);
+  font-weight: 400;
 }
 
 .hiw-table th {

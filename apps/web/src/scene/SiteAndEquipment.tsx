@@ -15,6 +15,7 @@ import {
   DoubleSide,
   Euler,
   Float32BufferAttribute,
+  IcosahedronGeometry,
   Matrix4,
   Mesh,
   Quaternion,
@@ -23,11 +24,13 @@ import {
   type InstancedMesh,
   type Material,
 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FieldLayout, Point, Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import { blockAt, blockOfInstance } from "../equipment/sheet";
 import { ANTI_TILING_CACHE_KEY, patchAntiTiling } from "./antiTiling";
 import { fromScene, toScene } from "./frame";
+import { OAK_SHAPE, scatterOaks } from "./scenery";
 import { substationPlan } from "./substationLayout";
 import type { GroundTextureSet } from "./textures";
 
@@ -211,7 +214,7 @@ function PerimeterFence({ fence, registry }: { fence: Rect; registry: Registry }
     return g;
   }, [height]);
 
-  const { postMatrices, railGeoms } = useMemo(() => {
+  const { postMatrices, railGeom } = useMemo(() => {
     const [x0, z0, x1, z1] = fence;
     const corners: readonly [Point, Point, Point, Point] = [
       [x0, z0],
@@ -238,7 +241,12 @@ function PerimeterFence({ fence, registry }: { fence: Rect; registry: Registry }
         rails.push(new TubeGeometry(curve, 1, 0.028, 4, false));
       }
     }
-    return { postMatrices: mats, railGeoms: rails };
+    // One merged mesh for all rails: 1 draw call instead of 8.
+    const merged = mergeGeometries(rails);
+    rails.forEach((g) => {
+      g.dispose();
+    });
+    return { postMatrices: mats, railGeom: merged };
   }, [fence, height, spacing]);
 
   const ref = useRef<InstancedMesh>(null);
@@ -257,11 +265,73 @@ function PerimeterFence({ fence, registry }: { fence: Rect; registry: Registry }
       <instancedMesh ref={ref} args={[postGeom, undefined, postMatrices.length]} frustumCulled={false}>
         <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.75} roughness={0.45} />
       </instancedMesh>
-      {railGeoms.map((g, i) => (
-        <mesh key={i} geometry={g}>
-          <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.7} roughness={0.5} />
-        </mesh>
-      ))}
+      <mesh geometry={railGeom}>
+        <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.7} roughness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Scattered dehesa holm oaks outside the fence (scenery, not plant; see `scenery.ts`). */
+function DehesaOaks({ layout }: { layout: FieldLayout }) {
+  const oaks = useMemo(() => scatterOaks(layout), [layout]);
+  const { trunkGeom, crownGeom } = useMemo(() => {
+    const trunk = new CylinderGeometry(0.5, 0.7, 1, 6);
+    trunk.translate(0, 0.5, 0);
+    // Unit crown (radius 0.5) with a deterministic jitter so no two lobes read as a perfect sphere.
+    const crown = new IcosahedronGeometry(0.5, 1);
+    const pos = crown.getAttribute("position");
+    for (let i = 0; i < pos.count; i++) {
+      const k = 1 + 0.09 * Math.sin(i * 12.9898) + 0.05 * Math.cos(i * 4.1414);
+      pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k);
+    }
+    crown.computeVertexNormals();
+    crown.translate(0, 0.5, 0);
+    return { trunkGeom: trunk, crownGeom: crown };
+  }, []);
+
+  const { trunkMats, crownMats } = useMemo(() => {
+    const q = new Quaternion();
+    const tm: Matrix4[] = [];
+    const cm: Matrix4[] = [];
+    for (const o of oaks) {
+      const [sx, sz] = toScene(o.x, o.z);
+      const trunkH = o.heightM * OAK_SHAPE.trunkRatio;
+      const trunkR = o.crownM * 0.035;
+      q.setFromEuler(new Euler(0, o.rotY, 0));
+      tm.push(new Matrix4().compose(new Vector3(sx, 0, sz), q, new Vector3(trunkR, trunkH, trunkR)));
+      const crownH = o.heightM - trunkH * 0.8;
+      cm.push(
+        new Matrix4().compose(new Vector3(sx, trunkH * 0.8, sz), q, new Vector3(o.crownM, crownH, o.crownM * 0.9)),
+      );
+    }
+    return { trunkMats: tm, crownMats: cm };
+  }, [oaks]);
+
+  const trunkRef = useRef<InstancedMesh>(null);
+  const crownRef = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    for (const [mesh, mats] of [
+      [trunkRef.current, trunkMats],
+      [crownRef.current, crownMats],
+    ] as const) {
+      if (!mesh) continue;
+      mats.forEach((m, i) => {
+        mesh.setMatrixAt(i, m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+  }, [trunkMats, crownMats]);
+
+  return (
+    <group>
+      <instancedMesh ref={trunkRef} args={[trunkGeom, undefined, trunkMats.length]} castShadow>
+        <meshStandardMaterial color={sceneMaterial.oakTrunk} roughness={0.95} metalness={0} />
+      </instancedMesh>
+      <instancedMesh ref={crownRef} args={[crownGeom, undefined, crownMats.length]} castShadow receiveShadow>
+        <meshStandardMaterial color={sceneMaterial.oakCanopy} roughness={0.92} metalness={0} />
+      </instancedMesh>
     </group>
   );
 }
@@ -374,6 +444,7 @@ function TerrainAndRoads({
           onPick(blockAt(layout, xEast, zNorth));
         })}
       <PerimeterFence fence={layout.fence} registry={registry} />
+      <DehesaOaks layout={layout} />
       <HorizonRing center={horizonCenter} radius={horizonRadius} />
     </group>
   );
@@ -397,7 +468,7 @@ function EvacuationCatenaries({
   const aisD = registryNumber(registry, "asset.ais_yard_depth_m");
   const aisH = registryNumber(registry, "asset.ais_gantry_height_m");
 
-  const { conductorGeoms, earthGeoms } = useMemo(() => {
+  const { conductorGeom, earthGeom } = useMemo(() => {
     const cond: BufferGeometry[] = [];
     const earth: BufferGeometry[] = [];
 
@@ -465,7 +536,16 @@ function EvacuationCatenaries({
       addSpan(new Vector3(eax, towerH - 0.15, eaz), new Vector3(ebx, towerH - 0.15, ebz), 5.2, 0.032, earth);
     }
 
-    return { conductorGeoms: cond, earthGeoms: earth };
+    // Merge every span into one mesh per material: 2 draw calls instead of one per span.
+    const merge = (parts: BufferGeometry[]): BufferGeometry => {
+      if (parts.length === 0) return new BufferGeometry();
+      const g = mergeGeometries(parts);
+      parts.forEach((p) => {
+        p.dispose();
+      });
+      return g;
+    };
+    return { conductorGeom: merge(cond), earthGeom: merge(earth) };
   }, [plan, towerH, armSpan, aisW, aisD, aisH, registry]);
 
   return (
@@ -482,16 +562,12 @@ function EvacuationCatenaries({
         dom.style.cursor = "";
       }}
     >
-      {conductorGeoms.map((g, i) => (
-        <mesh key={`c-${String(i)}`} geometry={g}>
-          <meshStandardMaterial color={sceneMaterial.darkMetal} metalness={0.75} roughness={0.4} />
-        </mesh>
-      ))}
-      {earthGeoms.map((g, i) => (
-        <mesh key={`e-${String(i)}`} geometry={g}>
-          <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.8} roughness={0.45} />
-        </mesh>
-      ))}
+      <mesh geometry={conductorGeom}>
+        <meshStandardMaterial color={sceneMaterial.darkMetal} metalness={0.75} roughness={0.4} />
+      </mesh>
+      <mesh geometry={earthGeom}>
+        <meshStandardMaterial color={sceneMaterial.galvanisedSteel} metalness={0.8} roughness={0.45} />
+      </mesh>
     </group>
   );
 }

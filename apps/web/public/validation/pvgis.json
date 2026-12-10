@@ -1,0 +1,31 @@
+{
+ "registry_hash": "5a9fdd9d02134fc529577cae8ec91a4ee2d844baccb6e7164e56d02ee7eb5ec4",
+ "reference": "PVGIS 5.3",
+ "tolerance_pct": 3.0,
+ "rows": [
+  {
+   "key": "poa_irradiance",
+   "unit": "kWh/m²",
+   "engine": 2603.1,
+   "pvgis": 2590.8,
+   "diff_pct": 0.48,
+   "within_tolerance": true
+  },
+  {
+   "key": "yield_without_thermal",
+   "unit": "kWh/kWp",
+   "engine": 2388.1,
+   "pvgis": 2387.6,
+   "diff_pct": 0.02,
+   "within_tolerance": true
+  },
+  {
+   "key": "yield_full",
+   "unit": "kWh/kWp",
+   "engine": 2260.5,
+   "pvgis": 2166.7,
+   "diff_pct": 4.33,
+   "within_tolerance": false
+  }
+ ]
+}

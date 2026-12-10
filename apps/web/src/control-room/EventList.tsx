@@ -3,9 +3,11 @@
  * Priority colour is always paired with redundant shape + P1–P4 text code.
  */
 import type { AlarmPriority } from "@vega/ui-tokens";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useMessages } from "../i18n";
 import type { PlantEvent } from "./events";
+
+const PRIORITIES: readonly AlarmPriority[] = [1, 2, 3, 4];
 
 const PRIORITY_SYMBOL: Record<AlarmPriority, string> = {
   1: "■",
@@ -25,13 +27,28 @@ export function EventList({
 }) {
   const t = useMessages();
   const locale = useLocale();
+  const [shown, setShown] = useState<ReadonlySet<AlarmPriority>>(() => new Set(PRIORITIES));
+  const countByPriority = useMemo(() => {
+    const counts = new Map<AlarmPriority, number>();
+    for (const ev of events) counts.set(ev.priority, (counts.get(ev.priority) ?? 0) + 1);
+    return counts;
+  }, [events]);
+  const visible = useMemo(() => events.filter((ev) => shown.has(ev.priority)), [events, shown]);
+  const toggle = (p: AlarmPriority) => {
+    setShown((prev) => {
+      const next = new Set(prev);
+      if (next.has(p)) next.delete(p);
+      else next.add(p);
+      return next;
+    });
+  };
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const activeRowRef = useRef<HTMLTableRowElement | null>(null);
 
   // Most recent event at or before `step` gets visual focus.
   let activeIndex = -1;
-  for (let i = 0; i < events.length; i++) {
-    const ev = events[i];
+  for (let i = 0; i < visible.length; i++) {
+    const ev = visible[i];
     if (ev && ev.step <= step) activeIndex = i;
   }
 
@@ -49,7 +66,24 @@ export function EventList({
         <h2 id="events-title" className="cr-panel__title">
           {t.eventsTitle}
         </h2>
-        <span className="cr-panel__count">{events.length}</span>
+        <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
+          {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
+            <button
+              key={p}
+              type="button"
+              className="cr-prio-filter__btn"
+              aria-pressed={shown.has(p)}
+              onClick={() => {
+                toggle(p);
+              }}
+            >
+              <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span> P{p} · {countByPriority.get(p)}
+            </button>
+          ))}
+          <span className="cr-panel__count">
+            {visible.length}/{events.length}
+          </span>
+        </div>
       </header>
       <div className="cr-events__scroll" ref={scrollRef}>
         <table className="cr-events__table">
@@ -62,7 +96,7 @@ export function EventList({
             </tr>
           </thead>
           <tbody>
-            {events.map((ev, idx) => {
+            {visible.map((ev, idx) => {
               const isCurrent = idx === activeIndex;
               const isFuture = ev.step > step;
               return (

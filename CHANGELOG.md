@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Prelanzamiento — Bloque 2 de `docs/PRE_LAUNCH_AUDIT.md` (2.1 y 2.2)
+- **Sala de control**: sombreado neutro de la energía FV recortada en la tendencia «FV real y
+  disponible» y filtro de eventos por prioridad ISA-18.2 (forma + código, nunca solo color).
+- **Cómo está hecho**: enlaces a la ficha del modelo y a las pruebas de validación en la cabecera;
+  tabla del contraste anual frente a PVGIS 5.3 en tres pasos (irradiancia +0,48 %, cadena sin
+  término térmico +0,02 %, rendimiento completo +4,33 %, fuera de tolerancia). Las cifras salen de
+  `vega validation export`, que usa el mismo código que el test y tiene test de frescura.
+- **Escena**: encinas de dehesa dispersas fuera del vallado (paisaje determinista, no seleccionable)
+  y conductores de la línea y raíles del vallado fusionados en una malla por material.
+
 ### Prelanzamiento — Bloque 1 de `docs/PRE_LAUNCH_AUDIT.md` (PRs #43–#47 y `feat/launch-media`)
 - **Línea de tiempo**: regla cronológica con perfil FV, precio OMIE, banda de precio ≤ 0, hitos de
   capítulo y corte de eje hacia el evento RMS; un solo control de reproducción también en el cap. 6.
