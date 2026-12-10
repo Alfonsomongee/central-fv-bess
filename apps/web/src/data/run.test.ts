@@ -12,7 +12,7 @@ import {
   stepFromLocalTime,
   type RunData,
 } from "./run";
-import { clampStep, useRunStore, valueAt } from "./store";
+import { clampStep, runKey, useRunStore, valueAt } from "./store";
 
 const runsDir = new URL("../../public/runs/", import.meta.url);
 const parquetPath = fileURLToPath(new URL(`${PUBLISHED_RUN_DATE}.parquet`, runsDir));
@@ -109,7 +109,7 @@ describe("run store", () => {
   it("does not download a day that is already loaded", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    useRunStore.setState({ status: "ready", run, step: 0, error: null });
+    useRunStore.setState({ status: "ready", run, key: runKey(PUBLISHED_RUN_DATE), step: 0, error: null });
     await useRunStore.getState().load(PUBLISHED_RUN_DATE);
     expect(fetchSpy).not.toHaveBeenCalled();
     vi.unstubAllGlobals();

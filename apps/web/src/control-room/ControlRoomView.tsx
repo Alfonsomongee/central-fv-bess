@@ -6,7 +6,16 @@
  * - Chronological ISA-18.2 event list
  */
 import { formatNumber, formatQuantity } from "@vega/units";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  DAY_SOURCES,
+  loadLiveIndex,
+  parseDaySource,
+  runLocation,
+  usableRealDay,
+  type DaySource,
+  type LiveIndex,
+} from "../data/live";
 import { registryNumber } from "../data/registry";
 import { PUBLISHED_RUN_DATE, type RunData } from "../data/run";
 import { useSceneData } from "../data/sceneData";
@@ -24,8 +33,10 @@ import { TrendCharts } from "./TrendCharts";
 
 const URL_WRITE_DELAY_MS = 250;
 
-function useControlRoomUrl(run: RunData | null): void {
+function useControlRoomUrl(run: RunData | null, day: DaySource): void {
   const applied = useRef(false);
+  const dayRef = useRef(day);
+  dayRef.current = day;
 
   useEffect(() => {
     if (!run || applied.current) return;
@@ -42,7 +53,8 @@ function useControlRoomUrl(run: RunData | null): void {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const write = () => {
       const t = queryTimeFromStep(run, useRunStore.getState().step);
-      const url = `${window.location.pathname}?t=${t}`;
+      const dayPart = dayRef.current === "extreme" ? "" : `&day=${dayRef.current}`;
+      const url = `${window.location.pathname}?t=${t}${dayPart}`;
       if (url !== `${window.location.pathname}${window.location.search}`) {
         window.history.replaceState(null, "", url);
       }
@@ -53,6 +65,8 @@ function useControlRoomUrl(run: RunData | null): void {
       timer = setTimeout(write, URL_WRITE_DELAY_MS);
     };
     const unsub = useRunStore.subscribe(schedule);
+    // A new run (another day) changes the link even if the step stays the same.
+    schedule();
     return () => {
       unsub();
       if (timer !== null) clearTimeout(timer);
@@ -80,13 +94,47 @@ export function ControlRoomView() {
 
   const chapter = useStoryStore((s) => s.chapter);
 
+  // Day shown (ADR 0014): the published extreme day, or a real day from the daily workflow.
+  const [day, setDay] = useState<DaySource>(() =>
+    typeof window === "undefined" ? "extreme" : parseDaySource(window.location.search),
+  );
+  const [liveIndex, setLiveIndex] = useState<LiveIndex | null>(null);
+  const [liveState, setLiveState] = useState<"loading" | "ready" | "error">("loading");
+
   useEffect(() => {
-    void loadRun(PUBLISHED_RUN_DATE);
     void loadScene();
     void loadTopology();
-  }, [loadRun, loadScene, loadTopology]);
+    let alive = true;
+    loadLiveIndex().then(
+      (idx) => {
+        if (!alive) return;
+        setLiveIndex(idx);
+        setLiveState("ready");
+      },
+      () => {
+        if (alive) setLiveState("error");
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [loadScene, loadTopology]);
 
-  useControlRoomUrl(run);
+  const registryHash = registry?.registryHash ?? null;
+  const topologyHash = topology?.topologyHash ?? null;
+  const usable = (kind: "observed" | "scheduled") => usableRealDay(liveIndex, kind, registryHash, topologyHash);
+  const entry = day === "extreme" ? null : usable(day);
+  // A real day is decided once the index and the hashes it is checked against are known.
+  const decided = day === "extreme" || liveState === "error" || (liveState === "ready" && registryHash !== null && topologyHash !== null);
+  const shownDay: DaySource = day !== "extreme" && entry !== null ? day : "extreme";
+  const location = runLocation(shownDay, entry);
+
+  useEffect(() => {
+    if (!decided) return;
+    void loadRun(location.id, location.baseUrl);
+  }, [decided, location.id, location.baseUrl, loadRun]);
+
+  useControlRoomUrl(run, shownDay);
 
   const hashMismatch = Boolean(
     run &&
@@ -106,13 +154,23 @@ export function ControlRoomView() {
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 1) =>
     formatQuantity(v, unit, { digits, locale });
 
-  const formatRunDate = (isoDate: string): string => {
+  const dayLabel = (source: DaySource): string => {
+    if (source === "extreme") return `${formatRunDate(PUBLISHED_RUN_DATE)} · ${t.crDayExtreme}`;
+    const name = source === "observed" ? t.crDayObserved : t.crDayScheduled;
+    const e = usable(source);
+    return e ? `${formatRunDate(e.date)} · ${name}` : `${name} · ${t.crDayUnavailable}`;
+  };
+  const dayNote =
+    shownDay === "observed" ? t.crDayNoteObserved : shownDay === "scheduled" ? t.crDayNoteScheduled : t.crDayNoteExtreme;
+  const fellBack = day !== "extreme" && decided && shownDay === "extreme";
+
+  function formatRunDate(isoDate: string): string {
     const parts = isoDate.split("-");
     if (locale === "es" && parts.length === 3) {
       return `${parts[2] ?? ""}/${parts[1] ?? ""}/${parts[0] ?? ""}`;
     }
     return isoDate;
-  };
+  }
 
   return (
     <div className="cr-page" data-cr-status={ready ? "ready" : failed ? "error" : "loading"}>
@@ -125,6 +183,22 @@ export function ControlRoomView() {
       {ready && (
         <>
           <section className="cr-strip" aria-label={t.crSummaryLabel}>
+            <label className="cr-day">
+              <span className="cr-kpi__label">{t.crDay}</span>
+              <select
+                className="cr-day__select"
+                value={shownDay}
+                onChange={(e) => {
+                  setDay(e.target.value as DaySource);
+                }}
+              >
+                {DAY_SOURCES.map((source) => (
+                  <option key={source} value={source} disabled={source !== "extreme" && usable(source) === null}>
+                    {dayLabel(source)}
+                  </option>
+                ))}
+              </select>
+            </label>
             <dl className="cr-strip__kpis">
               <div className="cr-kpi">
                 <dt className="cr-kpi__label">{t.valuePoi}</dt>
@@ -168,7 +242,9 @@ export function ControlRoomView() {
                 </dd>
               </div>
             </dl>
-            <span className="cr-strip__model">{t.crModelNote}</span>
+            <span className="cr-strip__model">
+              {t.crModelNote} · <span data-testid="cr-day-note">{fellBack ? t.crDayFallback : dayNote}</span>
+            </span>
           </section>
 
           <main className="cr-main">

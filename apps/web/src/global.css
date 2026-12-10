@@ -896,6 +896,30 @@ body {
   border-bottom: 1px solid var(--color-line);
 }
 
+/* Day of the control room (ADR 0014): extreme day or a real day from the daily workflow. */
+.cr-day {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.cr-day__select {
+  padding: 1px var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  background: var(--color-control-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.cr-day__select:hover,
+.cr-day__select:focus-visible {
+  border-color: var(--color-text-secondary);
+}
+
 .cr-strip__kpis {
   display: flex;
   flex-wrap: wrap;
@@ -925,7 +949,6 @@ body {
 .cr-strip__model {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  white-space: nowrap;
 }
 
 .cr-main {
