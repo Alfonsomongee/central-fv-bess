@@ -249,6 +249,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".story__title")).toContainText("6 · El evento");
     await expect(page.locator(".story__rms-note")).toContainText("RMS");
     await expect(page.locator(".story__rms-note")).toContainText("EMT");
+    // Sources of the chapter's figures in <= 2 clicks (PRODUCT §1, PRE_LAUNCH_AUDIT 1.3).
+    await expect(page.locator(".story__source")).toHaveAttribute("href", "/como-esta-hecho#hiw-validation");
     await expect(page.locator(".event-panel__scope")).toContainText("REGF2");
     await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
     await expect(page.locator(".event-plot canvas")).toHaveCount(2);
