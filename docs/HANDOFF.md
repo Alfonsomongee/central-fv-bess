@@ -137,7 +137,7 @@ Formato de cada entrada:
 ### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría prelanzamiento, Bloque 2 (2.1 y 2.2)
 - Rama / PR / commit: `feat/block2-credibility` (un solo PR, a petición del autor de agrupar).
 - Hecho:
-  - 2.2 Sala de control: banda neutra (token `color.trendShade`) entre «AC disponible» y «FV real» = energía recortada; filtro P1–P4 con forma + código + recuento; la rejilla de las tendencias pasa a token (`color.trendGrid`, antes literal `rgba`).
+  - 2.2 Sala de control: banda neutra (token `color.trendShade`) entre «AC disponible» y «FV real» = energía recortada; filtro P1–P4 con forma + código + recuento; el unifilar cede altura para que la lista muestre 6 filas a 1280×720; la rejilla de las tendencias pasa a token (`color.trendGrid`, antes literal `rgba`).
   - 2.2 `/como-esta-hecho`: enlaces a `MODEL_CARD.md` y `VALIDATION.md` en la cabecera y tabla del contraste anual con PVGIS en tres pasos. Nuevo `vega validation export` (`engine/vega/pv/benchmark.py`) escribe `apps/web/public/validation/pvgis.json` con el mismo código que usa `test_annual_specific_yield_vs_pvgis`; test de frescura `test_published_pvgis_benchmark_matches_a_fresh_run`. La web solo lo muestra si su `registry_hash` coincide.
   - 2.1 Encinas de dehesa (420, deterministas, fuera del vallado, la subestación y el pasillo de la línea; `scene/scenery.ts` con test), 2 draw calls instanciados. Conductores y cable de tierra de la línea, y raíles del vallado, fusionados (`mergeGeometries`): de ~30 mallas a 3.
 - Métricas: `test:fps` reproducción 59,9–60 fps, vuelos 60 fps, 0 frames > 33 ms; presupuesto 466,6 / 475 kB JS+CSS gzip, 98,2 / 120 kB woff2; vitest web 110, pytest 165.

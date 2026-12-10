@@ -921,8 +921,15 @@ body {
   border: 1px solid var(--color-line);
 }
 
+/* The diagram gives up height (it scales inside its viewBox) so the event list keeps 5–6 rows. */
 .cr-panel--sld {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.cr-panel--sld .sld__svg {
+  flex: 0 1 auto;
+  min-height: 160px;
 }
 
 .cr-panel__header {
@@ -1168,10 +1175,10 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Chronological ISA-18.2 event list */
+/* Chronological ISA-18.2 event list: header + column heads + six rows */
 .cr-panel--events {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 196px;
+  min-height: 196px;
 }
 
 .cr-events__scroll {
