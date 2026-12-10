@@ -368,3 +368,55 @@ test.describe("visual reference captures", () => {
     });
   }
 });
+
+test.describe("idle rendering (frameloop=\"demand\", PRE_LAUNCH_AUDIT 1.2)", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("issues no WebGL draw calls at rest with the power-flow layer on", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+    // Let the chapter camera flight and any pending invalidations settle.
+    await page.waitForTimeout(2500);
+    const drawCalls = await page.evaluate(
+      (ms) =>
+        new Promise<number>((resolve) => {
+          const canvas = document.querySelector<HTMLCanvasElement>(".scene canvas");
+          const gl = canvas?.getContext("webgl2");
+          if (!gl) {
+            resolve(-1);
+            return;
+          }
+          let calls = 0;
+          const wrap = (name: "drawArrays" | "drawElements" | "drawArraysInstanced" | "drawElementsInstanced") => {
+            const original = gl[name].bind(gl) as (...args: unknown[]) => void;
+            (gl as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
+              calls += 1;
+              original(...args);
+            };
+            return () => {
+              (gl as unknown as Record<string, unknown>)[name] = original;
+            };
+          };
+          const restore = [
+            wrap("drawArrays"),
+            wrap("drawElements"),
+            wrap("drawArraysInstanced"),
+            wrap("drawElementsInstanced"),
+          ];
+          setTimeout(() => {
+            restore.forEach((r) => {
+              r();
+            });
+            resolve(calls);
+          }, ms);
+        }),
+      2000,
+    );
+    expect(drawCalls, "draw calls during 2 s at rest").toBe(0);
+
+    // Playback still renders.
+    await page.locator(".timeline__play").click();
+    await expect(page.locator(".timeline__play")).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".timeline__play").click();
+    assertZeroErrors(errors);
+  });
+});
