@@ -167,6 +167,9 @@ publicados. Claves en variables de entorno del proveedor; `.env` fuera de git.
 ### 5.1 Meteorología
 - PVGIS TMY (JRC) para el año tipo; Open-Meteo histórico para días concretos (p. ej. 28-04-2025).
 - Guardar fichero, URL, fecha de descarga y licencia en `data/weather/`.
+- Días reales diarios (ADR 0014, `vega.data.live_weather`, `vega.sim.real_day`): ayer con
+  irradiancia de la Satellite Radiation API de Open-Meteo y temperatura y viento del Forecast API;
+  mañana con el Forecast API. No se guardan en git: la procedencia va en cada manifest.
 
 ### 5.2 FV (pvlib)
 - Seguidor 1 eje con backtracking (`pvlib.tracking.singleaxis`, GCR del layout).
@@ -295,6 +298,9 @@ no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta q
 ## 8. Despliegue y entornos
 - `main` → Vercel producción (web estática con runs publicados).
 - PR → preview de Vercel.
+- `daily-run.yml` (13:20 UTC) → rama de datos `live-runs` (un solo commit, reescrito cada día):
+  `index.json`, `observed.*` y `scheduled.*`. La web los lee de `raw.githubusercontent.com` y
+  solo los ofrece si coinciden `registry_hash` y `topology_hash` (ADR 0014).
 - Motor live y Supabase: proyecto `vega-dev` y `vega-prod`; migraciones solo vía `supabase/migrations`.
 - Secretos (clave e·sios, Supabase service key) en variables de entorno del proveedor.
 

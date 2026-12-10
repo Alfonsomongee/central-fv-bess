@@ -37,6 +37,7 @@ from vega.sim import (
     run_launch_day,
     write_launch_day_artifacts,
 )
+from vega.sim.real_day import run_real_days
 from vega.topology import (
     DEFAULT_TOPOLOGY_JSON_PATH,
     DEFAULT_TOPOLOGY_PATH,
@@ -247,6 +248,25 @@ def _run_launch_day(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_real_days(args: argparse.Namespace) -> int:
+    results = run_real_days(out_dir=Path(args.out_dir), cache_dir=Path(args.cache_dir))
+    published = 0
+    for res in results:
+        if res.output is None:
+            print(f"SKIP {res.kind}: {res.error}")
+            continue
+        published += 1
+        k = res.output.manifest["kpis"]
+        print(
+            f"OK {res.kind} {res.output.date_iso}: PV AC {k['pv_ac_generated_mwh']:.1f} MWh | "
+            f"BESS discharged {k['bess_discharged_mwh']:.1f} MWh | "
+            f"price {k['price_min_eur_per_mwh']:.2f}..{k['price_max_eur_per_mwh']:.2f} €/MWh"
+        )
+    print(f"index: {Path(args.out_dir) / 'index.json'}")
+    # Nothing to publish is a failure the workflow should surface; one missing day is not.
+    return 0 if published > 0 else 1
+
+
 def _run_event(args: argparse.Namespace) -> int:
     output = run_gfm_vs_gfl_event(
         registry_dir=Path(args.registry_dir),
@@ -404,6 +424,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     launch.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     launch.set_defaults(handler=_run_launch_day)
+
+    real = run_sub.add_parser(
+        "real-days",
+        help="simulate yesterday (observed) and tomorrow (scheduled) with live data (ADR 0014)",
+    )
+    real.add_argument("--out-dir", required=True, help="output directory (not apps/web/public)")
+    real.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="download cache")
+    real.set_defaults(handler=_run_real_days)
 
     event = run_sub.add_parser(
         "event",

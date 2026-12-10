@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const MASK_CANVAS_CSS = path.join(import.meta.dirname, "mask-canvas.css");
@@ -18,6 +19,54 @@ const SCENE_OPTIONS = {
 
 // Deterministic captures: no intro auto-rotation, no camera flights, no CSS transitions.
 test.use({ reducedMotion: "reduce" });
+
+// Real-day runs (ADR 0014) come from the live-runs data branch, which changes every day: the
+// suite never reaches it. By default no real day is available; one test serves the published
+// run under the observed name to exercise the day selector.
+const PUBLIC_RUNS = path.join(import.meta.dirname, "..", "public", "runs");
+const PUBLISHED = "2026-05-26";
+
+async function stubLiveRuns(page: Page, serveObserved = false): Promise<void> {
+  const manifest = JSON.parse(readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8")) as {
+    registry_hash: string;
+    topology_hash: string;
+  };
+  const index = {
+    schema_version: 1,
+    generated_utc: "2026-12-10T13:20:00Z",
+    engine_version: "test",
+    timezone_display: "Europe/Madrid",
+    runs: [
+      serveObserved
+        ? {
+            kind: "observed",
+            date: "2026-12-09",
+            available: true,
+            file: "observed",
+            run_id: "test-observed",
+            registry_hash: manifest.registry_hash,
+            topology_hash: manifest.topology_hash,
+          }
+        : { kind: "observed", date: "2026-12-09", available: false, reason: "test" },
+      { kind: "scheduled", date: "2026-12-11", available: false, reason: "test" },
+    ],
+  };
+  await page.route("**/live-runs/**", async (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    if (name === "index.json") return route.fulfill({ json: index });
+    if (serveObserved && name === "observed.manifest.json") {
+      return route.fulfill({ path: path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`) });
+    }
+    if (serveObserved && name === "observed.parquet") {
+      return route.fulfill({ path: path.join(PUBLIC_RUNS, `${PUBLISHED}.parquet`) });
+    }
+    return route.fulfill({ status: 404 });
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await stubLiveRuns(page);
+});
 
 interface ErrorLog {
   consoleErrors: string[];
@@ -249,6 +298,27 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     // Jumping to an event moves the synchronized timeline.
     await page.locator(".cr-events__jump").last().click();
     await expect(page.locator(".cr-strip")).toContainText("26/05/2026");
+
+    assertZeroErrors(errors);
+  });
+
+  test("control room offers a real day only when the daily index lists it (ADR 0014)", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/sala-de-control?t=14:00&day=observed", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    // Index without real days: the extreme day stays and the note says why.
+    await expect(page.getByTestId("cr-day-note")).toContainText("se muestra el día extremo");
+    await expect(page.locator(".cr-day__select option[value=observed]")).toBeDisabled();
+
+    await page.unrouteAll({ behavior: "wait" });
+    await stubLiveRuns(page, true);
+    await page.goto("/sala-de-control?t=14:00&day=observed", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".cr-day__select")).toHaveValue("observed");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Irradiancia observada por satélite");
+    await expect(page.locator(".cr-day__select option[value=scheduled]")).toBeDisabled();
+    await page.locator(".cr-day__select").selectOption("extreme");
+    await expect(page).toHaveURL(/\?t=14:00$/);
+    await expect(page.getByTestId("cr-day-note")).toContainText("Día elegido por extremo");
 
     assertZeroErrors(errors);
   });

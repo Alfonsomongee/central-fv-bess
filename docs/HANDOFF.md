@@ -56,8 +56,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Auditoría 2.4 (parte sin puerta) — atribuciones PVGIS y ERA5/Copernicus verificadas y visibles en `/como-esta-hecho`; c_max = 1,10 confirmado con fuentes secundarias (el `verified: true` espera a la próxima regeneración de runs) | hecho | PR de `docs/block2-source-checks` |
 | Auditoría 2.3 — comparador «Con batería / Sin batería» en capítulos 3 y 5 (texto, número, valores y flujos 3D) y serie contrafactual en la tendencia P POI de la sala de control; 4 columnas `pv_only_*` nuevas en el Parquet; `PRODUCT.md` §3.2, §5, §6 y §7 enmendado (aprobado por el autor); `c_max` pasa a `verified: true` | hecho | PR #51 (`707e10f`) |
 | Auditoría 2.4 (ADR de tolerancias) — ADR 0013 y VALIDATION; PVGIS como `xfail` estricto; política de normas de pago (`c_max` pasa a `normative`); correcciones de la revisión independiente y de `design-critic` del candidato `v1.1` | hecho | PR de `fix/v1.1-review-tolerances` |
+| Auditoría 3.1 — días reales diarios (ADR 0014): ayer observado por satélite y mañana programado con previsión y OMIE publicado; `vega run real-days`, `daily-run.yml` → rama `live-runs`; selector «Día» en `/sala-de-control`; `PRODUCT.md` §4, §7 y §11 enmendado (aprobado por el autor) | hecho | PR de `feat/real-days` |
 
-Siguiente paso: el autor decide si se crea el tag `v1.1` (no se crea sin su confirmación) y el orden del Bloque 3 (propuesta: 3.3 red débil, 3.2 baja irradiancia FV, 3.1 pipeline D-1, 3.4 año completo). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
+Siguiente paso: comprobar la primera ejecución programada de `daily-run.yml` (o lanzarla a mano con `gh workflow run daily-run.yml`) y que `/sala-de-control` ofrece los días reales en producción. Queda pendiente, por decisión del autor («deja como pendiente lo que estábamos desarrollando»): tag `v1.1` (no se crea sin su confirmación) y el resto del Bloque 3 (3.3 red débil, 3.2 baja irradiancia FV, 3.4 año completo), además del resto de 2.1. Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales, la revisión de los tres valores de diseño de ADR 0007 y las incógnitas de ADR 0014.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -135,6 +136,25 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 3.1, días reales diarios
+- Pedido por el autor: que el proyecto cambie con datos reales («comienza directamente con la
+  implementación de este nuevo enfoque y deja como pendiente lo que estábamos desarrollando»),
+  incluida la enmienda de `PRODUCT.md` y el índice nuevo de runs.
+- Motor: `simulate_day` separado de `run_launch_day` sin cambiar su salida (manifest y Parquet
+  del 26 de mayo idénticos); `vega.data.live_weather` (satélite + previsión, rechazo de días
+  incompletos y valores no plausibles); `vega.sim.real_day` y `vega run real-days --out-dir`.
+  Tests con respuestas grabadas de Open-Meteo y OMIE (`engine/tests/fixtures/live/`), sin red.
+- Primera ejecución real (2026-12-10): ayer 09/12 con 579,9 MWh FV y precios 172,71–250,00 €/MWh;
+  mañana 11/12 con 187,2 MWh FV previstos. Balance, límite POI y convergencia en verde.
+- Workflow `daily-run.yml`: único `git push --force` del repositorio, solo a la rama de datos
+  `live-runs` (sin historia). No toca `main`.
+- Web: selector «Día» en `/sala-de-control` (`?day=observed|scheduled`), nota de procedencia,
+  vuelta al día extremo si el índice falta o no coincide con el registro; el store descarta
+  respuestas obsoletas. `/planta` sigue en el día extremo y con 5 controles.
+- Verificación de licencias (subagente web-fetch): Open-Meteo CC BY 4.0, API gratuito no
+  comercial; `past_days` son previsiones archivadas, no análisis (el texto lo dice así).
+- Pendiente (puerta del autor): tag `v1.1`; 3.3, 3.2, 3.4 y el resto de 2.1.
 
 ### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 2.4 (ADR de tolerancias) y revisión del candidato v1.1
 - Pedido por el autor («ADR tolerancias y revisión»).

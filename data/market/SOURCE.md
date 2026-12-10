@@ -7,3 +7,8 @@
 - **Fecha de descarga:** `2026-12-07`.
 - **Condiciones de uso / licencia:** Aviso Legal de OMIE (`https://www.omie.es/es/aviso-legal`, verificado el `2026-12-07`): información pública y gratuita de uso libre respetando íntegramente el contenido original y citando la fuente (OMIE). Uso divulgativo, sin responsabilidad de OMIE.
 - **Transformaciones aplicadas:** conversión del índice de periodo `1..96` (hora local `Europe/Madrid`, CEST = UTC+2) a sello temporal UTC de inicio de intervalo (`timestamp_utc`); los precios originales en €/MWh no se modifican.
+
+## Días reales diarios (ADR 0014)
+Los precios de ayer y de mañana de `/sala-de-control` se descargan cada día del mismo fichero
+público `marginalpdbc_YYYYMMDD.1` de OMIE y no se guardan en este directorio; la URL y la fecha
+de descarga quedan en `sources.market` de cada manifest de la rama `live-runs`.

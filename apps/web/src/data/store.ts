@@ -7,9 +7,12 @@ interface RunState {
   status: RunStatus;
   run: RunData | null;
   error: string | null;
+  /** `baseUrl + id` of the run loaded or being loaded (the last request wins). */
+  key: string | null;
   /** Current discrete time step (index into the run's 15-min series). */
   step: number;
-  load: (date: string) => Promise<void>;
+  /** Loads `<baseUrl><id>.parquet` + manifest; `baseUrl` defaults to the published runs. */
+  load: (id: string, baseUrl?: string) => Promise<void>;
   setStep: (step: number) => void;
 }
 
@@ -48,22 +51,31 @@ export function subscribePlayhead(listener: () => void): () => void {
   };
 }
 
+/** Identity of a run request in the store: same id from another base URL is another run. */
+export function runKey(id: string, baseUrl?: string): string {
+  return `${baseUrl ?? ""}|${id}`;
+}
+
 export const useRunStore = create<RunState>()((set, get) => ({
   status: "idle",
   run: null,
   error: null,
   step: 0,
-  load: async (date) => {
-    const { status, run: current } = get();
-    // Already loading, or this day is already loaded (e.g. switching /planta ↔ /en/planta).
-    if (status === "loading" || (status === "ready" && current?.manifest.date === date)) return;
-    set({ status: "loading", error: null });
+  key: null,
+  load: async (id, baseUrl) => {
+    const key = runKey(id, baseUrl);
+    const { status, key: current } = get();
+    // Already loading or loaded (e.g. switching /planta ↔ /en/planta).
+    if (current === key && (status === "loading" || status === "ready")) return;
+    set({ status: "loading", error: null, key });
     try {
-      const run = await loadRun(date);
+      const run = await (baseUrl === undefined ? loadRun(id) : loadRun(id, baseUrl));
+      if (get().key !== key) return; // A later request replaced this one.
       const clamped = clampStep(get().step, run.steps);
       setPlayheadImmediate(clamped, run.steps);
       set({ status: "ready", run, step: clamped });
     } catch (e) {
+      if (get().key !== key) return;
       set({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }
   },

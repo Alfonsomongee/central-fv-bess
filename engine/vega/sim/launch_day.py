@@ -54,16 +54,60 @@ def run_launch_day(
     date_iso = launch_day.isoformat()
     w_path = weather_csv or (REPO_ROOT / "data" / "weather" / f"open_meteo_merida_{date_iso}.csv")
     m_path = market_csv or (REPO_ROOT / "data" / "market" / f"omie_{date_iso}.csv")
+    weather_h = pd.read_csv(w_path, index_col="interval_start_utc", parse_dates=True)
+    prices_df = pd.read_csv(m_path, index_col="timestamp_utc", parse_dates=True)
+    sources: dict[str, Any] = {
+        "weather": {
+            "file": w_path.relative_to(REPO_ROOT).as_posix(),
+            "provider": "Open-Meteo Historical Weather API (ERA5 / Copernicus C3S)",
+            "license": (
+                "Data CC BY 4.0 with attribution; free API tier for non-commercial use "
+                "(docs/LICENSING.md)"
+            ),
+        },
+        "market": {
+            "file": m_path.relative_to(REPO_ROOT).as_posix(),
+            "provider": "OMIE (OMI-Polo Español, S.A.), marginalpdbc Spain 15-min",
+            "license": "Public data, free use with attribution (omie.es/es/aviso-legal)",
+        },
+    }
+    return simulate_day(
+        date_iso=date_iso,
+        weather_h=weather_h,
+        prices_df=prices_df,
+        sources=sources,
+        registry_dir=registry_dir,
+        adr_dir=adr_dir,
+        topology_path=topology_path,
+    )
 
+
+def simulate_day(
+    *,
+    date_iso: str,
+    weather_h: pd.DataFrame,
+    prices_df: pd.DataFrame,
+    sources: dict[str, Any],
+    run_id: str | None = None,
+    manifest_overrides: dict[str, Any] | None = None,
+    assumption_overrides: dict[str, str] | None = None,
+    registry_dir: Path = DEFAULT_REGISTRY_DIR,
+    adr_dir: Path = DEFAULT_ADR_DIR,
+    topology_path: Path = DEFAULT_TOPOLOGY_PATH,
+) -> LaunchDayOutput:
+    """Simulate one local day from hourly weather and 15-min OMIE prices already in memory.
+
+    ``weather_h`` follows the CSV layout of ``data/weather/`` (hourly, indexed by
+    ``interval_start_utc``); ``prices_df`` that of ``data/market/``. ``sources`` goes verbatim
+    into the manifest; the overrides let real-day runs (ADR 0014) restate the provenance and
+    the assumptions that only hold for the selected launch day.
+    """
     reg = load_registry(registry_dir, adr_dir)
     if not reg.ok:
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
     topo_res = load_topology(topology_path, registry=reg)
     if not topo_res.ok or topo_res.topology is None:
         raise ValueError(f"Invalid topology: {[str(i) for i in topo_res.issues]}")
-
-    weather_h = pd.read_csv(w_path, index_col="interval_start_utc", parse_dates=True)
-    prices_df = pd.read_csv(m_path, index_col="timestamp_utc", parse_dates=True)
 
     # 1. Physical PV simulation (pvlib, 15-min UTC).
     pv_res = simulate_pv(weather_h, reg)
@@ -247,7 +291,7 @@ def run_launch_day(
         ch4_ts = df["p_bess_mw"].idxmax()
 
     manifest: dict[str, Any] = {
-        "run_id": f"vega-launch-{date_iso}",
+        "run_id": run_id or f"vega-launch-{date_iso}",
         "date": date_iso,
         "timezone_display": "Europe/Madrid",
         "timezone_storage": "UTC",
@@ -267,21 +311,7 @@ def run_launch_day(
             for k in reg.keys_of_kind(Kind.illustrative)
             if not k.startswith(("layout.", "asset.", "dynamics."))
         ],
-        "sources": {
-            "weather": {
-                "file": w_path.relative_to(REPO_ROOT).as_posix(),
-                "provider": "Open-Meteo Historical Weather API (ERA5 / Copernicus C3S)",
-                "license": (
-                    "Data CC BY 4.0 with attribution; free API tier for non-commercial use "
-                    "(docs/LICENSING.md)"
-                ),
-            },
-            "market": {
-                "file": m_path.relative_to(REPO_ROOT).as_posix(),
-                "provider": "OMIE (OMI-Polo Español, S.A.), marginalpdbc Spain 15-min",
-                "license": "Public data, free use with attribution (omie.es/es/aviso-legal)",
-            },
-        },
+        "sources": sources,
         "assumptions": {
             "dispatch": (
                 "Perfect foresight: the day-ahead MILP knows the full day of OMIE prices and PV "
@@ -378,6 +408,10 @@ def run_launch_day(
         },
     }
 
+    if assumption_overrides:
+        manifest["assumptions"].update(assumption_overrides)
+    if manifest_overrides:
+        manifest.update(manifest_overrides)
     return LaunchDayOutput(date_iso=date_iso, timeseries=df, manifest=manifest)
 
 
