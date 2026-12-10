@@ -251,19 +251,26 @@ def pvgis_bench(registry: Registry) -> PvgisBenchmark:
     return run_pvgis_benchmark(registry)
 
 
-def test_annual_specific_yield_vs_pvgis(pvgis_bench: PvgisBenchmark) -> None:
-    """VALIDATION §2.1 / ADR 0007: annual kWh/kWp vs PVGIS 5.3 for the same site and tracker
-    (method in ``vega.pv.benchmark``).
-
-    Plane-of-array irradiance and the yield without the module thermal term are within the
-    document's 3 % tolerance. The full yield (with the thermal term) is not: the gap comes from
-    the module power model and is reported in MODEL_CARD and OPEN_QUESTIONS instead of being
-    tuned away.
-    """
+def test_annual_irradiance_and_non_thermal_chain_vs_pvgis(pvgis_bench: PvgisBenchmark) -> None:
+    """VALIDATION §2.1 / ADR 0007: the intermediate quantities of the annual PVGIS 5.3 benchmark
+    (method in ``vega.pv.benchmark``) are within the document's 3 % tolerance: plane-of-array
+    irradiance and the yield without the module thermal / low-irradiance term."""
     assert pvgis_bench.poa_irradiance.within_tolerance, pvgis_bench.poa_irradiance
     assert pvgis_bench.yield_without_thermal.within_tolerance, pvgis_bench.yield_without_thermal
-    # The engine (TOPCon, -0.30 %/K, PVWatts) loses less to temperature than PVGIS's generic c-Si.
-    assert pvgis_bench.yield_full.diff_pct > 0.0
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "Known failure, declared in ADR 0013 and OPEN_QUESTIONS (audit 3.2): the full annual "
+        "yield is above PVGIS by more than 3 % because of the module power model (TOPCon in "
+        "PVWatts vs PVGIS's generic c-Si; temperature and low-irradiance terms not isolated)."
+    ),
+)
+def test_annual_full_yield_vs_pvgis(pvgis_bench: PvgisBenchmark) -> None:
+    """VALIDATION §2.1: full annual kWh/kWp within 3 % of PVGIS 5.3. Strict xfail: the day this
+    passes, the test fails until the xfail, MODEL_CARD and OPEN_QUESTIONS are updated."""
+    assert pvgis_bench.yield_full.within_tolerance, pvgis_bench.yield_full
 
 
 def test_published_pvgis_benchmark_matches_a_fresh_run(
