@@ -23,7 +23,8 @@ cualquier cifra.
 2. **Presupuesto de controles: 5 en la vista principal**, nunca más: reproducir/línea de tiempo,
    capítulo anterior/siguiente, Escena ↔ Sala de control, idioma, "Cómo está hecho".
    Todo lo demás aparece **solo cuando hace falta** (al seleccionar un equipo, al entrar en un
-   capítulo) y desaparece al salir.
+   capítulo) y desaparece al salir. El único control contextual de capítulo es el comparador
+  «Con batería / Sin batería» de los capítulos 3 y 5 (§5).
 3. **La escena es la interfaz.** Se navega tocando la planta, no menús. Cada capítulo mueve la
    cámara, el tiempo y las capas por el usuario; nadie tiene que buscar el botón de "capa MT".
 4. **Siempre se sabe dónde se está y cómo volver.** Título del capítulo visible, una flecha atrás,
@@ -77,6 +78,12 @@ Tres destinos, no más. Sin menú hamburguesa, sin barra lateral permanente, sin
 - **Términos técnicos** (SoC, GFM, POI…): subrayado sólido sutil la primera vez (distinto del
   punteado reservado a valores ilustrativos); al tocarlo, definición de una línea. No hay botón de
   glosario.
+- **Comparador contrafactual** (solo capítulos 3 y 5): un conmutador de dos opciones, «Con batería»
+  y «Sin batería (contrafactual)», bajo el texto del capítulo. «Sin batería» cambia el texto, el
+  número protagonista, los valores y los flujos 3D al escenario contrafactual del run (misma planta y
+  red, batería fuera de servicio, recorte total con precio ≤ 0 €/MWh), y lo dice en el propio texto.
+  No es un control persistente: no aparece en los demás capítulos, se desactiva al cambiar de
+  capítulo o reproducir, y la URL lo recoge (`&cf=1`).
 - **Disclaimer** "Planta ficticia" siempre visible en la barra superior, en texto, sin modal.
 
 ## 6. Capítulos del lanzamiento (un día real + un evento)
@@ -85,9 +92,9 @@ Tres destinos, no más. Sin menú hamburguesa, sin barra lateral permanente, sin
 | 0 | Intro | Vuelo al amanecer sobre la planta, seguidores girando | — |
 | 1 | Antes del amanecer | Planta parada, batería en reserva | SoC inicial |
 | 2 | Amanecer | Backtracking, la producción sube | MW a la hora de salida del sol + 2 h |
-| 3 | Mediodía | FV por encima del acceso; la batería carga en vez de recortar; precio bajo o negativo | MW que absorbe el BESS |
+| 3 | Mediodía | FV por encima del acceso; la batería carga en vez de recortar; precio bajo o negativo. Comparador: sin batería se recorta toda la FV | MW que absorbe el BESS (sin batería: MW recortados) |
 | 4 | Atardecer | La batería descarga cuando el precio sube | €/MWh capturado frente al de mediodía |
-| 5 | El balance | Energía del día, recorte evitado, ciclos, ingresos | MWh desplazados |
+| 5 | El balance | Energía del día, recorte evitado, ciclos, ingresos. Comparador: energía, recorte e ingresos del día sin batería | MWh desplazados (sin batería: MWh recortados) |
 | 6 | El evento | Pérdida de generación en el sistema: respuesta grid-forming frente a grid-following, a cámara lenta | RoCoF o nadir con y sin GFM |
 | → | Cómo está hecho | Enlace a la página de metodología | — |
 
@@ -98,7 +105,8 @@ de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver O
 ## 7. Sala de control (`/sala-de-control`)
 Una sola pantalla para quien quiera ver "lo de verdad", sincronizada con la misma línea de tiempo:
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.
-- 4 tendencias del día: P en POI, FV vs disponible, P y SoC del BESS, precio.
+- 4 tendencias del día: P en POI (con la serie contrafactual sin batería en trazo discontinuo y
+  etiquetada), FV vs disponible, P y SoC del BESS, precio.
 - Lista de eventos del día (consignas del PPC, límites alcanzados).
 Estilo ISA-101: gris, el color solo para lo anormal. Sin submenús ni pantallas de detalle en el
 lanzamiento.
