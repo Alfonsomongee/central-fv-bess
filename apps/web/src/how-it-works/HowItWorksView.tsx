@@ -404,6 +404,7 @@ export function HowItWorksView() {
                     </tbody>
                   </table>
                 </div>
+                <p className="hiw-attribution">{t.hiwPvgisAttribution}</p>
               </>
             )}
           </section>
@@ -553,6 +554,9 @@ export function HowItWorksView() {
                     </li>
                   ))}
                 </ul>
+                <p className="hiw-attribution">
+                  {t.hiwC3sAttribution} {run.manifest.date.slice(0, 4)}. {t.hiwC3sDisclaimer}
+                </p>
               </>
             )}
 

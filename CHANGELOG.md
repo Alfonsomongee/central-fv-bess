@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Fuentes y atribuciones (parte sin puerta de la auditoría 2.4)
+- `/como-esta-hecho` muestra la atribución obligatoria de PVGIS bajo la tabla del contraste y la de
+  Copernicus C3S (ERA5) con su exención bajo las series de terceros.
+- `docs/LICENSING.md`: condiciones de ERA5/Copernicus verificadas; `c_max = 1,10` de IEC 60909-0
+  confirmado con fuentes secundarias (`docs/OPEN_QUESTIONS.md`, nota en ADR 0007).
+
 ### Prelanzamiento — Bloque 2 de `docs/PRE_LAUNCH_AUDIT.md` (2.1 y 2.2)
 - **Sala de control**: sombreado neutro de la energía FV recortada en la tendencia «FV real y
   disponible» y filtro de eventos por prioridad ISA-18.2 (forma + código, nunca solo color).

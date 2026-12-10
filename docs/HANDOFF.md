@@ -51,8 +51,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Auditoría 1.4 — fichas (5 datos, VSM en BESS, `MET-STATION`), encuadre y foco | hecho | PR #46 |
 | Auditoría 1.5 — terreno anti-repetición y bruma de horizonte | hecho | PR #47 |
 | Auditoría 1.6 — vídeo 4:5 animado, `og.png` al amanecer, URLs absolutas, favicon, README; cierre documental | hecho | PR #48 |
-| Auditoría 2.1 — encinas de dehesa fuera del vallado y fusión de mallas (línea, vallado); báculos, arquetas y bordillos no hechos | hecho en parte | PR de `feat/block2-credibility` |
-| Auditoría 2.2 — sala de control (recorte sombreado, filtro de prioridad) y `/como-esta-hecho` (enlaces, tabla PVGIS desde `vega validation export`) | hecho | PR de `feat/block2-credibility` |
+| Auditoría 2.1 — encinas de dehesa fuera del vallado y fusión de mallas (línea, vallado); báculos, arquetas y bordillos no hechos | hecho en parte | PR #49 (`48383e9`) |
+| Auditoría 2.2 — sala de control (recorte sombreado, filtro de prioridad) y `/como-esta-hecho` (enlaces, tabla PVGIS desde `vega validation export`) | hecho | PR #49 (`48383e9`) |
+| Auditoría 2.4 (parte sin puerta) — atribuciones PVGIS y ERA5/Copernicus verificadas y visibles en `/como-esta-hecho`; c_max = 1,10 confirmado con fuentes secundarias (el `verified: true` espera a la próxima regeneración de runs) | hecho | PR de `docs/block2-source-checks` |
 | Auditoría 2.3 (contrafactual) y 2.4 (ADR de tolerancias) | pendiente: puerta del autor | — |
 
 Siguiente paso: el autor decide 2.3 (comparador contrafactual: cambia el esquema del Parquet y `PRODUCT.md`), 2.4 (ADR de tolerancias), 3.1 (pipeline D-1) y si se crea el tag `v1.1` (no se crea sin su confirmación). Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales y la revisión de los tres valores de diseño de ADR 0007.
@@ -133,6 +134,17 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría 2.4, parte sin puerta (fuentes y atribuciones)
+- Hecho: verificados con el subagente `source-verifier` el texto de atribución de ERA5/Copernicus
+  (guía de ECMWF, licencia CC BY 4.0 del CDS) y `c_max = 1,10` de IEC 60909-0 Tabla 1 (dos fuentes
+  secundarias: Kruse et al. arXiv:1802.01502 y la documentación de pandapower v3.3.0). Detectado y
+  corregido que `/como-esta-hecho` mostraba datos de PVGIS sin su atribución obligatoria: ahora la
+  lleva bajo la tabla del contraste, y la de Copernicus bajo las series de terceros.
+- Decisión: no cambiar `verified` en `grid.yaml` todavía. El registro entra entero en
+  `registry_hash`, y cambiar un solo campo obliga a regenerar 18 artefactos publicados (GLB, runs,
+  layout, `pvgis.json`). Se agrupa con el próximo PR que regenere runs (p. ej. 2.3).
+- Pendiente (puerta del autor): 2.3, ADR de tolerancias de 2.4, 3.1 y tag `v1.1`.
 
 ### 2026-12-10 — Claude Code (Opus 5.5) — Auditoría prelanzamiento, Bloque 2 (2.1 y 2.2)
 - Rama / PR / commit: `feat/block2-credibility` (un solo PR, a petición del autor de agrupar).

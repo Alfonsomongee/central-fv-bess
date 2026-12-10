@@ -33,6 +33,8 @@ La revisión independiente del cierre de la semana 1 encontró:
 - Nuevo parámetro `grid.sc_voltage_factor_cmax_ratio = 1,10` (`design`): factor de tensión c_max
   para redes > 1 kV de IEC 60909-0, Tabla 1. No hay copia accesible de la norma para verificarlo;
   queda `verified: false` con su línea en OPEN_QUESTIONS.
+  *Nota 2026-12-10:* valor confirmado con fuentes secundarias que reproducen la Tabla 1 (ver
+  OPEN_QUESTIONS); el cambio a `verified: true` se agrupa con la próxima regeneración de runs.
 
 ### 2. Control de tensión con estatismo en el POI
 - El modo `voltage_q_combined` se implementa en régimen permanente como **control de tensión con

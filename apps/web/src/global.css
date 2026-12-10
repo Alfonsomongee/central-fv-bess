@@ -1486,6 +1486,13 @@ body {
   font-size: var(--fs-sm);
 }
 
+.hiw-attribution {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
 .hiw-table tbody th {
   position: static;
   background: none;
