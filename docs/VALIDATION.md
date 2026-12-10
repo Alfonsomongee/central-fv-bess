@@ -3,7 +3,8 @@
 Regla: ningún modelo entra en `main` sin al menos un caso de esta lista implementado como test
 automático (`engine/tests/validation/`). Cada caso declara referencia, magnitud comparada y
 tolerancia. Si un caso falla, se arregla el modelo o se documenta por qué la referencia no aplica.
-Las tolerancias son propuestas iniciales; ajustarlas exige ADR.
+Las tolerancias son propuestas iniciales; ajustarlas exige ADR. Las que aplican hoy los tests, la
+interpretación de «exacto» y la regla para tolerancias nuevas están en ADR 0013.
 
 ## 1. Invariantes (tests de propiedad, hypothesis)
 
@@ -20,6 +21,11 @@ Las tolerancias son propuestas iniciales; ajustarlas exige ADR.
 | Control Q/V en régimen permanente (ADR 0007): \|Q_POI − Q_ref(V_POI)\| | 1e-6 pu |
 | \|Q_POI\| ≤ Q_max = Q/P_min · P_acceso (ADR 0007) | exacto |
 
+«Exacto» (ADR 0013): sin tolerancia de modelado; holgura numérica ≤ 1e-6 en la unidad de la
+magnitud cuando interviene un solver (pandapower, HiGHS, integración del SoC) y ≤ 1e-9 en
+identidades aritméticas. «Relativo» en la reproducibilidad se mide por columna frente a su máximo
+absoluto.
+
 ## 2. Benchmarks externos
 
 ### 2.1 FV
@@ -29,14 +35,18 @@ Las tolerancias son propuestas iniciales; ajustarlas exige ADR.
   equinoccios: ≤ 0,1°.
 - **Clipping**: energía recortada anual con DC/AC 1,35 dentro del rango esperado por
   literatura/herramientas (documentar fuente; SAM como contraste opcional).
-- **Día claro**: perfil contra modelo de cielo claro (Ineichen) con TMY de día despejado.
+- **Día claro**: perfil contra modelo de cielo claro (Ineichen) con TMY de día despejado: ≤ 2 % en
+  energía AC en la ventana 07–17 h CEST del día `2026-05-26` y ≤ 10 % en el día completo
+  (ADR 0013; contraste débil, pendiente de sustituir por días despejados por índice de claridad).
+- El rendimiento anual completo **no cumple** (`+4,3 %`): test `xfail(strict=True)` (ADR 0013).
 
 ### 2.2 BESS
 En la semana 1 del lanzamiento solo se exigen la RTE y el tiempo de descarga. La recarga diaria
 y la degradación necesitan la simulación anual y se validan en la actualización 2 (ROADMAP).
 
 - RTE AC-AC simulado en ciclo completo a potencia nominal = valor del registro ± 0,5 pp.
-- Tiempo de descarga a P nominal desde SoC_max hasta SoC_min coherente con 4 h y la ventana de SoC
+- Tiempo de descarga a P nominal desde SoC_max hasta SoC_min = E_nom·(SoC_max − SoC_min)·η_dis / P_nom
+  ± 1e-4 h (ADR 0013), coherente con 4 h y la ventana de SoC
   (comprobar que los 6,0 MWh del contenedor son energía nominal y no útil: abrir pregunta si no consta).
 - Recarga diaria desde FV: con la meteorología TMY de Mérida, contar los días del año en que la FV
   no puede recargar los 384 MWh; publicar el número, no ocultarlo (ADR 0002).
@@ -51,11 +61,13 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Equivalente de Thévenin (ADR 0007): tensión en el POI del flujo de cargas contra la solución
   analítica de una fuente ideal tras Z_th, en red normal y débil: ≤ 0,5 %.
 - Caso IEEE de prueba (p. ej. 9 o 14 nudos) reproducido con pandapower como control de la
-  cadena de herramientas.
+  cadena de herramientas: tensiones ± 5e-4 pu y potencia del nudo de referencia ≤ 0,1 % (ADR 0013).
 
 ### 2.4 Dinámica RMS (ANDES)
-- Control de la cadena de herramientas: reproducir un caso de ejemplo de la documentación de ANDES
-  con un modelo de renovables (REGCA1/REECA1/REPCA1) y comparar con su resultado publicado.
+- Control de la cadena de herramientas: ejecutar un caso de ejemplo de la documentación de ANDES
+  con un modelo de renovables (`ieee14_solar`, REGCA1) y comprobar que es plausible (arranca en
+  régimen, cae y se recupera, bandas de ADR 0013). ANDES no publica una curva de referencia de ese
+  caso: es un control de plausibilidad, no una comparación punto a punto.
 - Respuesta de frecuencia de una sola barra ante pérdida de generación: nadir y RoCoF inicial
   contra solución analítica (`RoCoF₀ = ΔP·f₀ / (2·H·S)`) ≤ 1 %.
 - VSM: ante escalón de carga, la potencia del GFM responde con constante de tiempo y
@@ -63,6 +75,9 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Parámetros GFM dentro de los rangos de la especificación GFM de REE que se adopte (test que lee
   el registro y comprueba rangos, con referencia exacta al apartado).
 - Estabilidad numérica: reducir el paso a la mitad no cambia el nadir más de 0,1 %.
+- Estabilidad a 30 s tras la contingencia: V_POI ∈ [0,95, 1,05] pu en GFM y GFL; estatismo
+  estacionario GFM frente a ΔP = −(S/R)·Δf/f₀ ≤ 2 % sobre P total y ≤ 3 % sobre ΔP; el GFL vuelve
+  a su consigna ± 1 MW (ADR 0013).
 
 ### 2.5 Mercado
 - Optimizador de arbitraje: en un caso pequeño (6 h, precios conocidos) la solución coincide con
@@ -84,6 +99,12 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
     de la implantación;
   - los identificadores coinciden con `data/assets/equipment.yaml`;
   - `layout.json` publicado = exportación nueva.
+
+### 2.7 Coherencia de artefactos publicados (no es validación física; ADR 0013)
+- Suma de una serie publicada × Δt frente a su KPI del manifiesto: ≤ 1e-3 MWh y ≤ 1e-2 € (redondeo
+  del manifiesto).
+- KPI del evento RMS frente a un run nuevo: ≤ 1e-4 Hz.
+- Implantación discreta frente a cifras de diseño del registro: DC instalada ≤ 0,2 % relativo.
 
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de

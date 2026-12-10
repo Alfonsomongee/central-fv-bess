@@ -21,7 +21,7 @@
       "pv_only_p_poi_mw",
       "pv_only_revenue_cum_eur"
     ],
-    "definition": "Same plant and grid model with the BESS offline (no auxiliaries). PV exports all available AC power in quarters with price > 0 EUR/MWh and is fully curtailed when price <= 0 EUR/MWh (including quarters at exactly 0).",
+    "definition": "Same plant and grid model with the BESS stopped: zero active and reactive power and no auxiliary consumption, while its MV/LV transformers and feeders stay energised (their no-load losses remain in the POI balance). PV exports all available AC power in quarters with price > 0 EUR/MWh and is fully curtailed when price <= 0 EUR/MWh (including quarters at exactly 0). Revenue is gross OMIE day-ahead revenue, as in the hybrid run.",
     "kpi_keys": [
       "pv_only_revenue_eur",
       "pv_only_poi_net_export_mwh",
@@ -90,7 +90,7 @@
     "tracker_count": 4380,
     "tracker_length_m": 72.8
   },
-  "registry_hash": "a13afa5241e745ff71d4bbf60324449cef51ed422059894925d5f381d5d42964",
+  "registry_hash": "46fc3f231879e622a98c5d3df5daf5f69a88917d933f099c06fd711b896c82d5",
   "run_id": "vega-launch-2026-05-26",
   "sources": {
     "market": {

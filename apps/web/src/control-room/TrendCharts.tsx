@@ -28,6 +28,8 @@ interface SingleChartProps {
     readonly label: string;
     readonly color: string;
     readonly dashed?: boolean;
+    /** Short-dot pattern, kept apart from `dashed` so a dotted series never reads as a limit line. */
+    readonly dotted?: boolean;
     readonly fill?: boolean;
   }[];
   readonly data: uPlot.AlignedData;
@@ -167,9 +169,11 @@ function TrendPlot({
                 className={
                   item.fill
                     ? "cr-trend__swatch cr-trend__swatch--fill"
-                    : item.dashed
-                      ? "cr-trend__swatch cr-trend__swatch--dashed"
-                      : "cr-trend__swatch"
+                    : item.dotted
+                      ? "cr-trend__swatch cr-trend__swatch--dotted"
+                      : item.dashed
+                        ? "cr-trend__swatch cr-trend__swatch--dashed"
+                        : "cr-trend__swatch"
                 }
                 style={item.fill ? { background: item.color } : { borderColor: item.color }}
               />
@@ -315,7 +319,7 @@ export function TrendCharts({
         legend={[
           { label: t.trendPoiActual, color: color.textPrimary },
           { label: t.trendPoiLimit, color: limitStroke, dashed: true },
-          { label: t.trendPoiPvOnly, color: color.textSecondary, dashed: true },
+          { label: t.trendPoiPvOnly, color: color.textSecondary, dotted: true },
         ]}
         data={poiData}
         series={poiSeries}

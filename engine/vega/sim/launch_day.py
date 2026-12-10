@@ -170,7 +170,8 @@ def run_launch_day(
 
     df = pd.DataFrame(records).set_index("timestamp_utc")
 
-    # 4. Counterfactual PV-only (BESS offline, optimal <= 0 EUR/MWh curtailment).
+    # 4. Counterfactual PV-only (BESS stopped with no auxiliary load, its transformers still
+    #    energised; optimal <= 0 EUR/MWh curtailment).
     pv_only_rev_eur = 0.0
     pv_only_export_mwh = 0.0
     pv_only_curt_mwh = 0.0
@@ -186,7 +187,7 @@ def run_launch_day(
         # Apples-to-apples with the MILP: curtail zero/negative-price quarters (<= 0 EUR/MWh).
         p_pv_cf = float(pv_ac_avail[idx]) if price_t > 0.0 else 0.0
         pv_only_curt_mwh += (float(pv_ac_avail[idx]) - p_pv_cf) * dt_h
-        # Same POI Q/V droop as the hybrid run (ADR 0007); the offline BESS provides no Q.
+        # Same POI Q/V droop as the hybrid run (ADR 0007); the stopped BESS provides no P or Q.
         pf_cf = solve_voltage_droop(
             pv_only_net,
             ppc.droop,
@@ -305,9 +306,12 @@ def run_launch_day(
         "counterfactual_pv_only": {
             "label": "Counterfactual scenario (not simulated plant operation)",
             "definition": (
-                "Same plant and grid model with the BESS offline (no auxiliaries). PV exports "
+                "Same plant and grid model with the BESS stopped: zero active and reactive "
+                "power and no auxiliary consumption, while its MV/LV transformers and feeders "
+                "stay energised (their no-load losses remain in the POI balance). PV exports "
                 "all available AC power in quarters with price > 0 EUR/MWh and is fully "
-                "curtailed when price <= 0 EUR/MWh (including quarters at exactly 0)."
+                "curtailed when price <= 0 EUR/MWh (including quarters at exactly 0). Revenue "
+                "is gross OMIE day-ahead revenue, as in the hybrid run."
             ),
             "columns": [
                 "pv_only_p_pv_mw",

@@ -100,6 +100,8 @@ export function EquipmentSheet({
       {signal && series && (
         <section className="sheet__now" aria-label={t.sheetNow}>
           <p className="sheet__now-label">{t[signal.labelKey]}</p>
+          {/* Said before the number (DESIGN §1): a plant total next to one block must not read as the block's. */}
+          {signal.scope === "plant" && <p className="sheet__note">{t.sheetScopePlant}</p>}
           <p className="sheet__now-value">
             {formatQuantity(valueAt(run, signal.signal, step), signal.unit, { digits: signal.digits, locale })}
             <span className="sheet__now-time"> · {run.localTime[step]}</span>
@@ -126,7 +128,6 @@ export function EquipmentSheet({
               </span>
             </p>
           )}
-          {signal.scope === "plant" && <p className="sheet__note">{t.sheetScopePlant}</p>}
         </section>
       )}
 

@@ -109,10 +109,10 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     // Counterfactual comparator (PRODUCT §5): «Sin batería» swaps text and values, and the URL keeps it.
     await page.locator(".story__compare-btn").nth(1).click();
     await expect(page.locator(".story__body")).toContainText("contrafactual");
-    await expect(page.locator(".values")).toContainText("Fuera de servicio");
+    await expect(page.locator(".values")).toContainText("Parada");
     await expect(page).toHaveURL(/cf=1/);
     await page.locator(".story__compare-btn").nth(0).click();
-    await expect(page.locator(".values")).not.toContainText("Fuera de servicio");
+    await expect(page.locator(".values")).not.toContainText("contrafactual");
 
     // Chapter navigation works cleanly without errors.
     await page.locator('[data-control="chapters"] button').nth(1).click();
