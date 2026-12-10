@@ -23,6 +23,11 @@ from vega.data.day_selection import DEFAULT_CACHE_DIR
 from vega.dynamics import run_gfm_vs_gfl_event, write_event_artifacts
 from vega.grid import build_plant_network, run_power_flow
 from vega.layout import DEFAULT_LAYOUT_JSON_PATH, compute_field_layout, layout_to_json
+from vega.pv.benchmark import (
+    DEFAULT_VALIDATION_JSON_PATH,
+    benchmark_to_json,
+    run_pvgis_benchmark,
+)
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
 from vega.registry.export import DEFAULT_REGISTRY_JSON_PATH, registry_to_json
 from vega.registry.generated import Kind
@@ -118,6 +123,25 @@ def _layout_export(args: argparse.Namespace) -> int:
     print(f"PV feeder routes (km): {doc['feeder_route_km']['pv']}")
     print(f"BESS feeder routes (km): {doc['feeder_route_km']['bess']}")
     print(f"layout_hash: {doc['layout_hash']}")
+    return 0
+
+
+def _validation_export(args: argparse.Namespace) -> int:
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    if not reg.ok:
+        for issue in reg.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    doc = benchmark_to_json(run_pvgis_benchmark(reg), reg)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for row in doc["rows"]:
+        print(
+            f"{row['key']}: engine {row['engine']} vs PVGIS {row['pvgis']}"
+            f" ({row['diff_pct']:+.2f} %)"
+        )
+    print(f"OK -> {out}")
     return 0
 
 
@@ -332,6 +356,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     layout_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     layout_export.set_defaults(handler=_layout_export)
+
+    validation = sub.add_parser("validation", help="validation benchmarks (docs/VALIDATION.md)")
+    validation_sub = validation.add_subparsers(dest="validation_command", required=True)
+    val_export = validation_sub.add_parser(
+        "export", help="write apps/web/public/validation/pvgis.json (annual PVGIS benchmark)"
+    )
+    val_export.add_argument("--out", default=str(DEFAULT_VALIDATION_JSON_PATH), help="output JSON")
+    val_export.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    val_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    val_export.set_defaults(handler=_validation_export)
 
     select_day = sub.add_parser(
         "select-day", help="rank candidate launch days using OMIE and Open-Meteo data (T7)"

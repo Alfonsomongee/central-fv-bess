@@ -17,6 +17,8 @@ export const UNITS = [
   "°C",
   "%",
   "€/MWh",
+  "kWh/m²",
+  "kWh/kWp",
   "€",
   "W/m²",
   "km",
