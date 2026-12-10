@@ -31,7 +31,7 @@ import { blockAt, blockOfInstance } from "../equipment/sheet";
 import { ANTI_TILING_CACHE_KEY, patchAntiTiling } from "./antiTiling";
 import { fromScene, toScene } from "./frame";
 import { OAK_SHAPE, scatterOaks } from "./scenery";
-import { substationPlan } from "./substationLayout";
+import { evacuationConductors, sampleSpan, substationPlan, type ConductorSpan } from "./substationLayout";
 import type { GroundTextureSet } from "./textures";
 
 const ASSET_URL = `${import.meta.env.BASE_URL}assets/`;
@@ -462,79 +462,26 @@ function EvacuationCatenaries({
 }) {
   const dom = useThree((st) => st.gl.domElement);
   const plan = useMemo(() => substationPlan(layout, registry), [layout, registry]);
-  const towerH = registryNumber(registry, "asset.ohl_tower_height_m");
-  const armSpan = registryNumber(registry, "asset.ohl_tower_arm_span_m");
-  const aisW = registryNumber(registry, "asset.ais_yard_width_m");
-  const aisD = registryNumber(registry, "asset.ais_yard_depth_m");
-  const aisH = registryNumber(registry, "asset.ais_gantry_height_m");
 
   const { conductorGeom, earthGeom } = useMemo(() => {
     const cond: BufferGeometry[] = [];
     const earth: BufferGeometry[] = [];
+    const wires = evacuationConductors(plan, registry);
 
-    // 3 phase attachment offsets on each tower (lower-west, lower-east, upper-west matching ohl-tower-220kv.glb)
-    const lowerY = towerH * 0.66 - 2.35;
-    const upperY = towerH * 0.82 - 2.35;
-    const phaseOffsets: readonly [number, number][] = [
-      [-(armSpan / 2 - 0.18), lowerY],
-      [armSpan / 2 - 0.18, lowerY],
-      [-(armSpan * 0.44 - 0.18), upperY],
-    ];
-    const aisPhaseXs = [-aisW * 0.24, aisW * 0.24, 0];
-    const aisSouthZ = plan.aisCenter[1] - aisD / 2 + 0.65;
-    const aisCondY = aisH * 0.68 - 1.4;
-
-    const addSpan = (p0: Vector3, p1: Vector3, sagM: number, radius: number, out: BufferGeometry[]) => {
-      const pts: Vector3[] = [];
-      const steps = 10;
-      for (let s = 0; s <= steps; s++) {
-        const u = s / steps;
-        const p = new Vector3().lerpVectors(p0, p1, u);
-        p.y -= 4 * sagM * u * (1 - u);
-        pts.push(p);
-      }
+    const addSpan = (span: ConductorSpan, radius: number, out: BufferGeometry[]) => {
+      const pts = sampleSpan(span).map(([x, y, z]) => {
+        const [sx, sz] = toScene(x, z);
+        return new Vector3(sx, y, sz);
+      });
       out.push(new TubeGeometry(new CatmullRomCurve3(pts), 12, radius, 5, false));
     };
 
-    const towers = plan.towerPoints;
-    const firstTower = towers[0];
-    if (firstTower) {
-      // Slack spans from AIS south portal to tower #0
-      for (let ph = 0; ph < 3; ph++) {
-        const pair = phaseOffsets[ph];
-        if (!pair) continue;
-        const [ox, oy] = pair;
-        const [sx0, sz0] = toScene(plan.aisCenter[0] + (aisPhaseXs[ph] ?? 0), aisSouthZ);
-        const [sx1, sz1] = toScene(firstTower[0] + ox, firstTower[1]);
-        addSpan(new Vector3(sx0, aisCondY, sz0), new Vector3(sx1, oy, sz1), 1.4, 0.055, cond);
-      }
-      // HV jumper spans from AIS north portal to TR-30-220 220 kV bushings
-      const aisNorthZ = plan.aisCenter[1] + aisD / 2 - 0.65;
-      const trL = registryNumber(registry, "asset.main_trafo_length_m");
-      const trW = registryNumber(registry, "asset.main_trafo_width_m");
-      const trH = registryNumber(registry, "asset.main_trafo_height_m");
-      const trXs = [-trL * 0.54 * 0.32, trL * 0.54 * 0.32, 0];
-      for (let ph = 0; ph < 3; ph++) {
-        const [sx0, sz0] = toScene(plan.aisCenter[0] + (aisPhaseXs[ph] ?? 0), aisNorthZ);
-        const [sx1, sz1] = toScene(plan.trafoCenter[0] + (trXs[ph] ?? 0), plan.trafoCenter[1] - trW * 0.52 * 0.47);
-        addSpan(new Vector3(sx0, aisCondY, sz0), new Vector3(sx1, trH - 0.1, sz1), 0.75, 0.05, cond);
-      }
-    }
-
-    // Main 333 m spans between consecutive 220 kV towers down to the POI
-    for (let i = 0; i < towers.length - 1; i++) {
-      const tA = towers[i];
-      const tB = towers[i + 1];
-      if (!tA || !tB) continue;
-      for (const [ox, oy] of phaseOffsets) {
-        const [ax, az] = toScene(tA[0] + ox, tA[1]);
-        const [bx, bz] = toScene(tB[0] + ox, tB[1]);
-        addSpan(new Vector3(ax, oy, az), new Vector3(bx, oy, bz), 7.5, 0.06, cond);
-      }
-      const [eax, eaz] = toScene(tA[0], tA[1]);
-      const [ebx, ebz] = toScene(tB[0], tB[1]);
-      addSpan(new Vector3(eax, towerH - 0.15, eaz), new Vector3(ebx, towerH - 0.15, ebz), 5.2, 0.032, earth);
-    }
+    // Slack spans AIS south portal → tower #0, HV jumpers AIS north portal → TR-30-220 bushings,
+    // main spans between consecutive 220 kV towers down to the POI, and the earth wire.
+    for (const span of wires.slack) addSpan(span, 0.055, cond);
+    for (const span of wires.jumpers) addSpan(span, 0.05, cond);
+    for (const phase of wires.main) for (const span of phase) addSpan(span, 0.06, cond);
+    for (const span of wires.earth) addSpan(span, 0.032, earth);
 
     // Merge every span into one mesh per material: 2 draw calls instead of one per span.
     const merge = (parts: BufferGeometry[]): BufferGeometry => {
@@ -546,7 +493,7 @@ function EvacuationCatenaries({
       return g;
     };
     return { conductorGeom: merge(cond), earthGeom: merge(earth) };
-  }, [plan, towerH, armSpan, aisW, aisD, aisH, registry]);
+  }, [plan, registry]);
 
   return (
     <group
