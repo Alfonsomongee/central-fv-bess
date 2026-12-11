@@ -1,19 +1,24 @@
 /**
- * Real-day runs (ADR 0014): yesterday with observed weather and tomorrow as the day-ahead
- * schedule, written each day by `.github/workflows/daily-run.yml` to the `live-runs` data branch.
+ * Real-day runs (ADR 0014, ADR 0015): yesterday with observed weather, today recomputed every
+ * hour (satellite up to the last published hour, forecast after it) and tomorrow as the day-ahead
+ * schedule, written by `.github/workflows/daily-run.yml` to the `live-runs` data branch.
  * The web reads them at run time; when the index is missing, malformed or computed with another
  * registry, those days are simply not offered and the published extreme day stays.
  */
-import { PUBLISHED_RUN_DATE } from "./run";
+import { PUBLISHED_RUN_DATE, type RunData } from "./run";
 
 /** Where the daily workflow publishes. Overridable for local tests (`VITE_LIVE_RUNS_URL`). */
 export const LIVE_RUNS_BASE_URL: string =
   (import.meta.env.VITE_LIVE_RUNS_URL as string | undefined) ??
   "https://raw.githubusercontent.com/Alfonsomongee/central-fv-bess/live-runs/";
 
-export type RealDayKind = "observed" | "scheduled";
+export type RealDayKind = "observed" | "today" | "scheduled";
 export type DaySource = "extreme" | RealDayKind;
-export const DAY_SOURCES: readonly DaySource[] = ["extreme", "observed", "scheduled"];
+export const DAY_SOURCES: readonly DaySource[] = ["extreme", "observed", "today", "scheduled"];
+
+function isRealDayKind(v: unknown): v is RealDayKind {
+  return v === "observed" || v === "today" || v === "scheduled";
+}
 
 export interface LiveRunEntry {
   readonly kind: RealDayKind;
@@ -47,7 +52,7 @@ export function parseLiveIndex(json: unknown): LiveIndex {
   for (const r of runs) {
     if (!isRecord(r)) throw new Error("live index: malformed run");
     const { kind, date, available, file, registry_hash: rh, topology_hash: th, reason } = r;
-    if ((kind !== "observed" && kind !== "scheduled") || typeof date !== "string" || !ISO_DATE.test(date)) {
+    if (!isRealDayKind(kind) || typeof date !== "string" || !ISO_DATE.test(date)) {
       throw new Error("live index: malformed run");
     }
     if (available === true) {
@@ -90,8 +95,33 @@ export async function loadLiveIndex(baseUrl = LIVE_RUNS_BASE_URL): Promise<LiveI
   return parseLiveIndex(await res.json());
 }
 
-/** `?day=observed|scheduled` of `/sala-de-control`; anything else is the extreme day. */
+/** `?day=observed|today|scheduled` of `/sala-de-control`; anything else is the extreme day. */
 export function parseDaySource(search: string): DaySource {
   const d = new URLSearchParams(search).get("day");
-  return d === "observed" || d === "scheduled" ? d : "extreme";
+  return isRealDayKind(d) ? d : "extreme";
+}
+
+/**
+ * Fractional playhead of `now` in a run (step i covers `[timeUtc[i], timeUtc[i] + 15 min)`), or
+ * `null` when `now` falls outside the run's day: a stale "today" is never shown as live.
+ */
+export function nowPosition(run: RunData, now: Date): number | null {
+  const first = run.timeUtc[0];
+  const last = run.timeUtc[run.steps - 1];
+  if (first === undefined || last === undefined) return null;
+  const stepMs = run.steps > 1 ? (last.getTime() - first.getTime()) / (run.steps - 1) : 0;
+  const t = now.getTime();
+  if (stepMs <= 0 || t < first.getTime() || t >= last.getTime() + stepMs) return null;
+  return Math.min(run.steps - 1, (t - first.getTime()) / stepMs);
+}
+
+/**
+ * End of the satellite-observed part of a "today" run (manifest `observed_until_utc`), or `null`
+ * when nothing is observed yet or the run is not a "today" run.
+ */
+export function observedUntil(run: RunData): Date | null {
+  const raw = run.manifest.observed_until_utc;
+  if (raw === undefined) return null;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : d;
 }

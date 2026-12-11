@@ -1,8 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEventStore } from "./data/event";
+import { LIVE_RUNS_BASE_URL } from "./data/live";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
+import { useLiveToday } from "./data/useLiveToday";
 import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
@@ -13,6 +15,7 @@ import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
+import { LiveIntro } from "./story/LiveIntro";
 import { chapterSpec, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
@@ -56,16 +59,35 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const event = useEventStore((s) => s.event);
   const loadEvent = useEventStore((s) => s.load);
 
+  // `/` shows today's run when the daily workflow has one for this registry (ADR 0015); the
+  // story of `/planta` always follows the published extreme day.
+  const [liveStale, setLiveStale] = useState(false);
+  const live = useLiveToday(intro && !liveStale);
+  const liveEntry = live.status === "live" ? live.entry : null;
+  const runId = liveEntry?.file ?? PUBLISHED_RUN_DATE;
+  const runBase = liveEntry ? LIVE_RUNS_BASE_URL : undefined;
+  const onLiveStale = useCallback(() => {
+    setLiveStale(true);
+  }, []);
+
   useEffect(() => {
-    void loadRun(PUBLISHED_RUN_DATE);
     void loadScene();
-  }, [loadRun, loadScene]);
+  }, [loadScene]);
+
+  useEffect(() => {
+    if (live.status === "pending") return;
+    void loadRun(runId, runBase);
+  }, [live.status, runId, runBase, loadRun]);
 
   useEffect(() => {
     if (!intro && chapter === EVENT_CHAPTER) void loadEvent();
   }, [intro, chapter, loadEvent]);
 
-  const urlReady = useStoryUrl(intro ? null : run);
+  // The run in the store may still be the other one for a moment after `/` ↔ `/planta`.
+  const runMatches =
+    run !== null &&
+    (intro && liveEntry ? run.manifest.real_day_kind === "today" : run.manifest.date === PUBLISHED_RUN_DATE);
+  const urlReady = useStoryUrl(intro || !runMatches ? null : run);
   const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
   const [frameReady, setFrameReady] = useState(false);
   const { quality, forceVideo } = useSceneQuality(frameReady);
@@ -180,7 +202,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   return (
     <>
       {!cleanRender && <TopBar />}
-      {!cleanRender && ready && !intro && urlReady && catalogue && (
+      {!cleanRender && ready && runMatches && !intro && urlReady && catalogue && (
         <button
           type="button"
           className="skip-directory"
@@ -238,8 +260,19 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           )
         )}
       </div>
-      {!cleanRender && ready && intro && <IntroOverlay run={run} registry={registry} />}
-      {!cleanRender && ready && !intro && urlReady && (
+      {!cleanRender && ready && runMatches && intro && live.status === "live" && (
+        <LiveIntro
+          run={run}
+          registry={registry}
+          storyDate={PUBLISHED_RUN_DATE}
+          computedUtc={live.generatedUtc}
+          onStale={onLiveStale}
+        />
+      )}
+      {!cleanRender && ready && runMatches && intro && !liveEntry && (
+        <IntroOverlay run={run} registry={registry} />
+      )}
+      {!cleanRender && ready && runMatches && !intro && urlReady && (
         <>
           <StoryPanel
             chapter={chapter}

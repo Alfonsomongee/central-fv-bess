@@ -1,14 +1,16 @@
-# Días reales (ADR 0014): ayer con meteorología observada y mañana como programa del día
-# anterior, simulados cada día con el motor de `main` y publicados en la rama de datos
-# `live-runs`. La web los lee de ahí; si faltan o no cuadran con el registro, sigue con el día
-# extremo publicado. Nada de esto toca `main`.
+# Días reales (ADR 0014, ADR 0015): ayer con meteorología observada, hoy en curso (satélite hasta
+# la última hora publicada y previsión después) y mañana como programa del día anterior,
+# simulados cada hora con el motor de `main` y publicados en la rama de datos `live-runs`. La web
+# los lee de ahí; si faltan o no cuadran con el registro, sigue con el día extremo publicado.
+# Nada de esto toca `main`.
 name: daily-run
 
 on:
   schedule:
-    # OMIE publica los precios del día siguiente hacia las 13:00 de Madrid; 13:20 UTC deja
-    # margen en invierno y en verano (los cron de GitHub pueden retrasarse).
-    - cron: "20 13 * * *"
+    # Cada hora (ADR 0015): el satélite publica la irradiancia con ≈1 h de retraso, así que «hoy»
+    # avanza una hora por ejecución. Mañana aparece en cuanto OMIE publica sus precios (hacia las
+    # 13:00 de Madrid). Minuto 25 para dejar margen al satélite y a los retrasos del cron.
+    - cron: "25 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -41,8 +43,8 @@ jobs:
           cat > README.md <<EOF
           # live-runs
 
-          Rama de datos generada por \`.github/workflows/daily-run.yml\` (ADR 0014) desde
-          \`main@${SOURCE_SHA}\`. Se reescribe cada día con un único commit: no tiene historia.
+          Rama de datos generada por \`.github/workflows/daily-run.yml\` (ADR 0014, ADR 0015) desde
+          \`main@${SOURCE_SHA}\`. Se reescribe cada hora con un único commit: no tiene historia.
           Planta ficticia; meteorología y precios reales (atribución en cada manifest).
           EOF
           git init -q -b live-runs
@@ -51,6 +53,6 @@ jobs:
           git add index.json README.md ./*.parquet ./*.manifest.json
           git commit -q -m "data: real-day runs $(jq -r .generated_utc index.json)"
           # Único push forzado del repositorio, y solo a esta rama de datos sin historia
-          # (ADR 0014): mantiene su tamaño constante. Nunca apunta a main.
+          # (ADR 0014, ADR 0015): mantiene su tamaño constante. Nunca apunta a main.
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" live-runs
           cat index.json

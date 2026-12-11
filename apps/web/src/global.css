@@ -674,6 +674,79 @@ body {
   border-color: var(--color-text);
 }
 
+/* Live intro (ADR 0015): today's run at the real time; the HUD carries the ways on. */
+.live__kicker {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 4px;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Status mark, not decoration: the values below follow the real clock. */
+.live__kicker::before {
+  width: 6px;
+  height: 6px;
+  background: var(--color-vl-mv30);
+  border-radius: 50%;
+  content: "";
+  animation: live-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live__source {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.live__source + .live__source {
+  margin-top: 2px;
+}
+
+.hud--live {
+  pointer-events: auto;
+}
+
+.live__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+}
+
+.intro__enter.live__enter {
+  position: static;
+}
+
+.live__link {
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-secondary);
+  text-underline-offset: 0.2em;
+}
+
+.live__link:hover,
+.live__link:focus-visible {
+  text-decoration-color: var(--color-text);
+}
+
+.live__note {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
 @media (max-width: 767px) {
   .story {
     right: var(--space-2);
@@ -683,6 +756,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .live__kicker::before {
+    animation: none;
+  }
+
   .timeline__button,
   .ruler__mark {
     transition: none;

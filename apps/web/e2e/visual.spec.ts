@@ -444,6 +444,76 @@ const VIEWS = [
   { name: "cap-3-eq-pv-b03", url: "/planta?cap=3&eq=PV-B03", waitFor: ".sheet" },
 ] as const;
 
+/**
+ * `/` in live mode (ADR 0015) without the network: the published run is served as today's run,
+ * and the page clock is pinned inside that day so the capture is deterministic.
+ */
+async function stubTodayRun(page: Page, nowUtc: string, observedUntilUtc: string): Promise<void> {
+  const manifest = JSON.parse(readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8")) as Record<
+    string,
+    unknown
+  > & { registry_hash: string; topology_hash: string };
+  const index = {
+    schema_version: 1,
+    generated_utc: "2026-05-26T10:25:00Z",
+    engine_version: "test",
+    timezone_display: "Europe/Madrid",
+    runs: [
+      {
+        kind: "today",
+        date: PUBLISHED,
+        available: true,
+        file: "today",
+        run_id: "test-today",
+        registry_hash: manifest.registry_hash,
+        topology_hash: manifest.topology_hash,
+      },
+    ],
+  };
+  await page.clock.setFixedTime(new Date(nowUtc));
+  await page.route("**/live-runs/**", async (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    if (name === "index.json") return route.fulfill({ json: index });
+    if (name === "today.manifest.json") {
+      return route.fulfill({ json: { ...manifest, real_day_kind: "today", observed_until_utc: observedUntilUtc } });
+    }
+    if (name === "today.parquet") return route.fulfill({ path: path.join(PUBLIC_RUNS, `${PUBLISHED}.parquet`) });
+    return route.fulfill({ status: 404 });
+  });
+}
+
+test.describe("live intro (ADR 0015)", () => {
+  test("shows today's run at the real time and still enters the extreme-day story", async ({ page }) => {
+    // 13:07 in Madrid (UTC+2 in May); satellite observed up to 12:00 local.
+    await stubTodayRun(page, "2026-05-26T11:07:00Z", "2026-05-26T10:00:00Z");
+    const errors = await openAndWaitReady(page, "/", "[data-live-intro]");
+
+    await expect(page.locator(".live__kicker")).toHaveText("En directo");
+    await expect(page.locator(".story__body")).toContainText("13:07");
+    await expect(page.locator(".live__source").first()).toContainText("12:00");
+    await expect(page.locator(".topbar__disclaimer")).toBeVisible();
+    // The five values of the main view, at the current quarter.
+    await expect(page.locator(".hud--live .values > *")).toHaveCount(5);
+
+    await expect.soft(page).toHaveScreenshot("intro-live-hud.png", HUD_OPTIONS);
+    await expect.soft(page).toHaveScreenshot("intro-live-scene.png", SCENE_OPTIONS);
+
+    await page.locator(".live__enter").click();
+    await page.waitForURL("**/planta?cap=1**");
+    await expect(page.locator(".story__headline")).toBeVisible();
+    await expect(page.locator("[data-live-intro]")).toHaveCount(0);
+    assertZeroErrors(errors);
+  });
+
+  test("falls back to the extreme-day intro when the clock is outside today's run", async ({ page }) => {
+    await stubTodayRun(page, "2026-05-27T09:00:00Z", "2026-05-26T10:00:00Z");
+    const errors = await openAndWaitReady(page, "/", ".intro__enter");
+    await expect(page.locator("[data-live-intro]")).toHaveCount(0);
+    await expect(page.locator(".intro__meta")).toBeVisible();
+    assertZeroErrors(errors);
+  });
+});
+
 test.describe("visual reference captures", () => {
   for (const view of VIEWS) {
     test(`${view.name} (${view.url})`, async ({ page }) => {

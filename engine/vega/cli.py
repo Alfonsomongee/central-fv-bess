@@ -427,7 +427,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     real = run_sub.add_parser(
         "real-days",
-        help="simulate yesterday (observed) and tomorrow (scheduled) with live data (ADR 0014)",
+        help="simulate yesterday, today and tomorrow with live data (ADR 0014, 0015)",
     )
     real.add_argument("--out-dir", required=True, help="output directory (not apps/web/public)")
     real.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="download cache")

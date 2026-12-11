@@ -1,8 +1,9 @@
-"""Real-day runs (ADR 0014): yesterday with observed weather, tomorrow as a day-ahead schedule.
+"""Real-day runs (ADR 0014, ADR 0015): yesterday observed, today in progress, tomorrow scheduled.
 
 The plant stays fictional; the inputs are the latest real data. Each run goes through the same
 ``simulate_day`` pipeline (and the same in-run invariants: power balance, POI limit, power-flow
-convergence) as the launch day, and is written as ``observed.*`` / ``scheduled.*`` next to an
+convergence) as the launch day, and is written as ``observed.*`` / ``today.*`` / ``scheduled.*``
+next to an
 ``index.json`` that the web reads (``apps/web/src/data/live.ts``).
 """
 
@@ -33,7 +34,7 @@ from vega.topology import DEFAULT_TOPOLOGY_PATH
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 INDEX_SCHEMA_VERSION = 1
-REAL_DAY_KINDS: tuple[RealDayKind, ...] = ("observed", "scheduled")
+REAL_DAY_KINDS: tuple[RealDayKind, ...] = ("observed", "today", "scheduled")
 
 _OPEN_METEO_LICENSE = (
     "Open-Meteo data CC BY 4.0 with attribution; free API tier for non-commercial use "
@@ -53,6 +54,18 @@ _ASSUMPTIONS: dict[RealDayKind, dict[str, str]] = {
             "prices and weather. It may have no negative prices and no curtailment."
         ),
     },
+    "today": {
+        "dispatch": (
+            "Today, recomputed every hour: the MILP is solved for the whole local day with the "
+            "OMIE prices of the day and the PV production simulated from satellite-observed "
+            "irradiance up to observed_until_utc and forecast irradiance after it. Past hours "
+            "use hindsight, future hours a forecast; it is not an operating result."
+        ),
+        "day_selection": (
+            "Not selected: today (Europe/Madrid), whatever its prices and weather. It may have "
+            "no negative prices and no curtailment."
+        ),
+    },
     "scheduled": {
         "dispatch": (
             "Day-ahead schedule: the MILP uses the OMIE prices already published for tomorrow "
@@ -70,6 +83,11 @@ _DISCLAIMER: dict[RealDayKind, str] = {
     "observed": (
         "Planta híbrida ficticia Vega del Guadiana (Mérida); irradiancia observada por satélite, "
         "temperatura y viento de modelo, y precios OMIE reales del día."
+    ),
+    "today": (
+        "Planta híbrida ficticia Vega del Guadiana (Mérida); hoy, recalculado cada hora: "
+        "irradiancia observada por satélite hasta la última hora publicada y previsión después, "
+        "precios OMIE reales del día. No es una medida."
     ),
     "scheduled": (
         "Planta híbrida ficticia Vega del Guadiana (Mérida); programa del día siguiente con "
@@ -91,7 +109,8 @@ def madrid_today(now_utc: datetime | None = None) -> date:
 
 
 def target_day(kind: RealDayKind, today: date) -> date:
-    return today - timedelta(days=1) if kind == "observed" else today + timedelta(days=1)
+    offset = {"observed": -1, "today": 0, "scheduled": 1}[kind]
+    return today + timedelta(days=offset)
 
 
 def _prices(day: date, cache_dir: Path) -> pd.DataFrame:
@@ -134,6 +153,12 @@ def run_real_day(
         "MSG/MTG products) for GHI/DNI/DHI; Open-Meteo Forecast API (archived short-range "
         "forecasts of the past hours) for air temperature and wind"
         if kind == "observed"
+        else (
+            "Open-Meteo Satellite Radiation API (satellite_radiation_seamless) for GHI/DNI/DHI "
+            "up to observed_until_utc, Open-Meteo Forecast API (forecast) for GHI/DNI/DHI after "
+            "it and for air temperature and wind"
+        )
+        if kind == "today"
         else "Open-Meteo Forecast API (forecast) for GHI/DNI/DHI, air temperature and wind"
     )
     sources: dict[str, Any] = {
@@ -158,6 +183,11 @@ def run_real_day(
         run_id=f"vega-{kind}-{day.isoformat()}",
         manifest_overrides={
             "real_day_kind": kind,
+            **(
+                {"observed_until_utc": weather.sources.get("observed_until_utc") or None}
+                if kind == "today"
+                else {}
+            ),
             "fictional_plant_disclaimer": _DISCLAIMER[kind],
         },
         assumption_overrides=_ASSUMPTIONS[kind],

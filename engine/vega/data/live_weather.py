@@ -1,4 +1,4 @@
-"""Weather for real-day runs (ADR 0014): satellite-observed yesterday, forecast tomorrow.
+"""Weather for real-day runs (ADR 0014, 0015): yesterday observed, today blended, tomorrow forecast.
 
 Two Open-Meteo endpoints, both requested in UTC with the same hourly variable semantics as the
 ERA5 archive used for the launch day (``vega.data.weather``): radiation at timestamp ``t`` is
@@ -11,6 +11,10 @@ the mean over ``[t - 1 h, t]`` and is re-indexed to ``interval_start_utc = t - 1
   fields, and the manifest says so.
 - **Scheduled** (``kind="scheduled"``): every variable from the Open-Meteo Forecast API. It is a
   forecast, not a measurement.
+- **Today** (``kind="today"``, ADR 0015): radiation from the Satellite Radiation API for the hours
+  it has already published (about one hour behind real time) and from the Forecast API for the
+  rest of the local day; temperature and wind from the Forecast API. ``observed_until_utc`` in
+  the sources says where observation ends and forecast begins.
 
 The output has exactly the columns of ``data/weather/open_meteo_merida_<date>.csv`` so the same
 ``simulate_day`` pipeline runs on it.
@@ -54,7 +58,7 @@ _BOUNDS: dict[str, tuple[float, float]] = {
     "wind_speed_m_per_s": (0.0, 60.0),  # literal-ok: plausibility bound
 }
 
-RealDayKind = Literal["observed", "scheduled"]
+RealDayKind = Literal["observed", "today", "scheduled"]
 Fetcher = Callable[[str, dict[str, str | float]], dict[str, Any]]
 
 
@@ -174,6 +178,8 @@ def fetch_live_weather(
         raise ValueError(f"observed run needs a past day, got {day} (today {today})")
     if kind == "scheduled" and offset <= 0:
         raise ValueError(f"scheduled run needs a future day, got {day} (today {today})")
+    if kind == "today" and offset != 0:
+        raise ValueError(f"today run needs the current day, got {day} (today {today})")
 
     loc: dict[str, str | float] = {
         "latitude": latitude_deg,
@@ -202,21 +208,37 @@ def fetch_live_weather(
         "forecast_url": FORECAST_URL,
         "forecast_variables": ",".join(forecast_vars),
     }
-    if kind == "observed":
+    if kind in ("observed", "today"):
         start, end = local_day_bounds_utc(day)
+        # The archive refuses an end date after the current UTC date (it has nothing later).
+        last_hour_date = (end + pd.Timedelta(hours=1)).date()
+        if kind == "today":
+            last_hour_date = min(
+                last_hour_date, (end - pd.Timedelta(hours=1)).date(), datetime.now(UTC).date()
+            )
         sat_params: dict[str, str | float] = {
             **loc,
             "hourly": ",".join(RADIATION_VARS),
             "models": SATELLITE_MODEL,
             "start_date": start.date().isoformat(),
-            "end_date": (end + pd.Timedelta(hours=1)).date().isoformat(),
+            "end_date": last_hour_date.isoformat(),
         }
-        sat_payload = _cached(fetch, SATELLITE_ARCHIVE_URL, sat_params, cache("satellite"))
+        if kind == "today":
+            # Never cached: the satellite fills in during the day and each run wants the latest.
+            sat_payload = fetch(SATELLITE_ARCHIVE_URL, sat_params)
+        else:
+            sat_payload = _cached(fetch, SATELLITE_ARCHIVE_URL, sat_params, cache("satellite"))
         sat_df, _ = parse_hourly(sat_payload, RADIATION_VARS)
-        sat_day = _select_day(sat_df, day, "Satellite Radiation API")
-        hourly = pd.concat([sat_day, fc_day], axis=1)
         sources["satellite_url"] = SATELLITE_ARCHIVE_URL
         sources["satellite_model"] = SATELLITE_MODEL
+        if kind == "observed":
+            sat_day = _select_day(sat_df, day, "Satellite Radiation API")
+            hourly = pd.concat([sat_day, fc_day], axis=1)
+        else:
+            hourly, observed_until = blend_today(sat_df, fc_day)
+            sources["observed_until_utc"] = (
+                "" if observed_until is None else observed_until.strftime("%Y-%m-%dT%H:%M:%SZ")
+            )
     else:
         hourly = fc_day
 
@@ -224,3 +246,25 @@ def fetch_live_weather(
     check_plausible(hourly)
     hourly = hourly.assign(elevation_m=elevation_m)
     return LiveWeather(hourly=hourly, elevation_m=elevation_m, sources=sources)
+
+
+def blend_today(
+    satellite: pd.DataFrame, forecast_day: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.Timestamp | None]:
+    """Today's weather: satellite radiation for the leading hours it has, forecast afterwards.
+
+    Only the leading run of complete satellite hours is used, so the series switches source once
+    (observation, then forecast) and the switch instant is well defined. Returns that instant
+    (end of the last observed hour, UTC), or ``None`` when no hour is observed yet.
+    """
+    rad_cols = [_COLUMNS[v] for v in RADIATION_VARS]
+    sat = satellite.reindex(forecast_day.index)[rad_cols]
+    complete = sat.notna().all(axis=1).to_numpy()
+    n_obs = 0
+    while n_obs < len(complete) and bool(complete[n_obs]):
+        n_obs += 1
+    out = forecast_day.copy()
+    if n_obs > 0:
+        out.iloc[:n_obs, [out.columns.get_loc(c) for c in rad_cols]] = sat.iloc[:n_obs].to_numpy()
+    observed_until = None if n_obs == 0 else forecast_day.index[n_obs - 1] + pd.Timedelta(hours=1)
+    return out, observed_until
