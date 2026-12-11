@@ -18,6 +18,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+import requests
 
 from vega import __version__
 from vega.data.live_weather import (
@@ -231,7 +232,9 @@ def run_real_days(
                 adr_dir=adr_dir,
                 topology_path=topology_path,
             )
-        except LiveDataUnavailableError as exc:
+        except (LiveDataUnavailableError, requests.RequestException) as exc:
+            # A day that cannot be fetched (not published yet, or the provider did not answer)
+            # is listed with its reason; the other days are still published.
             results.append(RealDayResult(kind, None, str(exc)))
             entries.append(
                 {

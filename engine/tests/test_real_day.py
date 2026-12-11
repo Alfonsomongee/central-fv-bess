@@ -15,6 +15,7 @@ from typing import Any
 
 import pandas as pd
 import pytest
+import requests
 
 from vega.data.live_weather import (
     FORECAST_URL,
@@ -296,3 +297,24 @@ def test_today_before_any_satellite_hour_is_all_forecast() -> None:
     out, until = blend_today(sat, fc)
     assert until == idx[3]
     assert out["ghi_w_per_m2"].tolist()[:8] == [5.0, 5.0, 5.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+
+def test_a_provider_that_does_not_answer_skips_only_that_day(tmp_path: Path) -> None:
+    """The hourly workflow survives a timeout: that day is listed as unavailable."""
+
+    def fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
+        if url == FORECAST_URL and int(params["forecast_days"]) == 3:
+            raise requests.ReadTimeout("read timed out")
+        return fake_fetch(url, params)
+
+    results = run_real_days(
+        out_dir=tmp_path,
+        cache_dir=tmp_path / "cache",
+        now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
+        fetch=fetch,
+        prices_for=fake_prices,
+    )
+    assert [r.output is not None for r in results] == [True, True, False]
+    index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
+    assert index["runs"][2]["available"] is False
+    assert "timed out" in index["runs"][2]["reason"]
