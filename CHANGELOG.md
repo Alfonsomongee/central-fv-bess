@@ -15,6 +15,8 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   ejecutarse cada hora.
 - La sala de control ofrece «hoy, en curso» (`?day=today`), que se abre en el cuarto de hora
   actual.
+- Si Open-Meteo u OMIE no responden, `vega run real-days` reintenta y, si aun así fallan, publica
+  los demás días en vez de fallar entera; el índice dice qué día falta y por qué.
 ### Portada y capa de flujos
 - La portada ya no salta sola a la planta a los 20 s: la animación se detiene y espera a «Entrar
   en la planta» (`PRODUCT.md` §4).

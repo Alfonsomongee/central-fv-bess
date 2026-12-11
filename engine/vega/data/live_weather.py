@@ -23,6 +23,7 @@ The output has exactly the columns of ``data/weather/open_meteo_merida_<date>.cs
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -108,15 +109,29 @@ def parse_hourly(payload: dict[str, Any], variables: Sequence[str]) -> tuple[pd.
 
 
 def _http_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-    resp = requests.get(
-        url,
-        params=params,
-        headers={"User-Agent": _USER_AGENT},
-        timeout=30.0,  # literal-ok: HTTP timeout
-    )
-    resp.raise_for_status()
-    data: dict[str, Any] = resp.json()
-    return data
+    """GET with retries: the workflow runs every hour and a slow answer must not sink the run."""
+    attempts = 3  # literal-ok: HTTP retry count
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = requests.get(
+                url,
+                params=params,
+                headers={"User-Agent": _USER_AGENT},
+                timeout=30.0,  # literal-ok: HTTP timeout
+            )
+            if resp.status_code >= 500 and attempt < attempts:  # literal-ok: HTTP status class
+                raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
+            resp.raise_for_status()
+            data: dict[str, Any] = resp.json()
+            return data
+        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as exc:
+            retryable = not isinstance(exc, requests.HTTPError) or (
+                exc.response is not None and exc.response.status_code >= 500  # literal-ok: HTTP
+            )
+            if not retryable or attempt == attempts:
+                raise
+            time.sleep(5.0 * attempt)  # literal-ok: HTTP retry backoff (s)
+    raise AssertionError("unreachable")
 
 
 def _cached(

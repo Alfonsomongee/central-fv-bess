@@ -139,7 +139,9 @@ Formato de cada entrada:
 ```
 
 ### 2026-12-11 — Claude Code (Opus 5.5) — Fase 1: la planta, ahora (ADR 0015)
-- Rama / PR / commit: `feat/live-today`.
+- Rama / PR / commit: `feat/live-today` (PR #56) y `fix/live-runs-network`. La primera ejecución
+  en `main` falló por un tiempo de espera de Open-Meteo, que tumbaba la ejecución entera. Ahora se
+  reintenta 3 veces, y un día que no se puede descargar queda como no disponible.
 - Hecho:
   - Motor: tercer día real `today`. La irradiancia viene del satélite en el tramo inicial continuo
     de horas ya publicadas (≈1 h de retraso, medido el 2026-12-10) y de la previsión en el resto;
