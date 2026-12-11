@@ -10,11 +10,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DAY_SOURCES,
   loadLiveIndex,
+  nowPosition,
   parseDaySource,
   runLocation,
   usableRealDay,
   type DaySource,
   type LiveIndex,
+  type RealDayKind,
 } from "../data/live";
 import { registryNumber } from "../data/registry";
 import { PUBLISHED_RUN_DATE, type RunData } from "../data/run";
@@ -45,6 +47,12 @@ function useControlRoomUrl(run: RunData | null, day: DaySource): void {
     if (q.t !== null) {
       const s = stepFromQueryTime(run, q.t);
       if (s >= 0) useStoryStore.getState().scrubTo(run, s);
+      return;
+    }
+    // Today without a shared time opens at the current quarter (ADR 0015).
+    if (dayRef.current === "today") {
+      const now = nowPosition(run, new Date());
+      if (now !== null) useStoryStore.getState().scrubTo(run, Math.floor(now));
     }
   }, [run]);
 
@@ -122,7 +130,7 @@ export function ControlRoomView() {
 
   const registryHash = registry?.registryHash ?? null;
   const topologyHash = topology?.topologyHash ?? null;
-  const usable = (kind: "observed" | "scheduled") => usableRealDay(liveIndex, kind, registryHash, topologyHash);
+  const usable = (kind: RealDayKind) => usableRealDay(liveIndex, kind, registryHash, topologyHash);
   const entry = day === "extreme" ? null : usable(day);
   // A real day is decided once the index and the hashes it is checked against are known.
   const decided = day === "extreme" || liveState === "error" || (liveState === "ready" && registryHash !== null && topologyHash !== null);
@@ -156,12 +164,18 @@ export function ControlRoomView() {
 
   const dayLabel = (source: DaySource): string => {
     if (source === "extreme") return `${formatRunDate(PUBLISHED_RUN_DATE)} · ${t.crDayExtreme}`;
-    const name = source === "observed" ? t.crDayObserved : t.crDayScheduled;
+    const name = source === "observed" ? t.crDayObserved : source === "today" ? t.crDayToday : t.crDayScheduled;
     const e = usable(source);
     return e ? `${formatRunDate(e.date)} · ${name}` : `${name} · ${t.crDayUnavailable}`;
   };
   const dayNote =
-    shownDay === "observed" ? t.crDayNoteObserved : shownDay === "scheduled" ? t.crDayNoteScheduled : t.crDayNoteExtreme;
+    shownDay === "observed"
+      ? t.crDayNoteObserved
+      : shownDay === "today"
+        ? t.crDayNoteToday
+        : shownDay === "scheduled"
+          ? t.crDayNoteScheduled
+          : t.crDayNoteExtreme;
   const fellBack = day !== "extreme" && decided && shownDay === "extreme";
 
   function formatRunDate(isoDate: string): string {

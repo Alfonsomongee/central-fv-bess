@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseDaySource, parseLiveIndex, runLocation, usableRealDay } from "./live";
-import { PUBLISHED_RUN_DATE } from "./run";
+import { nowPosition, observedUntil, parseDaySource, parseLiveIndex, runLocation, usableRealDay } from "./live";
+import { PUBLISHED_RUN_DATE, type RunData } from "./run";
 
 const INDEX = {
   schema_version: 1,
@@ -45,7 +45,7 @@ describe("live index (ADR 0014)", () => {
     expect(() => parseLiveIndex({ ...INDEX, schema_version: 2 })).toThrow();
     expect(() => parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], file: "../x" }] })).toThrow();
     expect(() => parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], date: "9/12" }] })).toThrow();
-    expect(() => parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], kind: "today" }] })).toThrow();
+    expect(() => parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], kind: "now" }] })).toThrow();
   });
 
   it("offers a real day only when it was computed with the loaded registry and topology", () => {
@@ -71,7 +71,49 @@ describe("live index (ADR 0014)", () => {
   it("reads the day from the URL", () => {
     expect(parseDaySource("?t=14:00&day=observed")).toBe("observed");
     expect(parseDaySource("?day=scheduled")).toBe("scheduled");
-    expect(parseDaySource("?day=today")).toBe("extreme");
+    expect(parseDaySource("?day=today")).toBe("today");
+    expect(parseDaySource("?day=now")).toBe("extreme");
     expect(parseDaySource("")).toBe("extreme");
+  });
+
+  it("accepts today's run (ADR 0015)", () => {
+    const idx = parseLiveIndex({
+      ...INDEX,
+      runs: [...INDEX.runs, { ...INDEX.runs[0], kind: "today", date: "2026-12-10", file: "today" }],
+    });
+    expect(usableRealDay(idx, "today", "r1", "t1")?.file).toBe("today");
+  });
+});
+
+/** A 96-step run of local 2026-12-10 (Madrid, UTC+1): 23:00 UTC on the 9th to 23:00 on the 10th. */
+function dayRun(observedUntilUtc?: string): RunData {
+  const start = Date.parse("2026-12-09T23:00:00Z");
+  const timeUtc = Array.from({ length: 96 }, (_, i) => new Date(start + i * 15 * 60_000));
+  return {
+    steps: 96,
+    timeUtc,
+    manifest: { ...(observedUntilUtc ? { observed_until_utc: observedUntilUtc } : {}) },
+  } as unknown as RunData;
+}
+
+describe("today's run at the real time (ADR 0015)", () => {
+  it("places now as a fractional step inside the day", () => {
+    const run = dayRun();
+    expect(nowPosition(run, new Date("2026-12-09T23:00:00Z"))).toBe(0);
+    expect(nowPosition(run, new Date("2026-12-10T12:07:30Z"))).toBeCloseTo(52.5, 6);
+    // The playhead stops at the last step (clampPlayhead): the last quarter reads as its start.
+    expect(nowPosition(run, new Date("2026-12-10T22:59:00Z"))).toBe(95);
+  });
+
+  it("never shows another day as now", () => {
+    const run = dayRun();
+    expect(nowPosition(run, new Date("2026-12-09T22:59:59Z"))).toBeNull();
+    expect(nowPosition(run, new Date("2026-12-10T23:00:00Z"))).toBeNull();
+  });
+
+  it("reads where satellite observation ends", () => {
+    expect(observedUntil(dayRun("2026-12-10T15:00:00Z"))?.toISOString()).toBe("2026-12-10T15:00:00.000Z");
+    expect(observedUntil(dayRun())).toBeNull();
+    expect(observedUntil(dayRun("not a date"))).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 # ADR 0014 — Días reales: ayer observado y mañana programado, cada día
 
-- **Estado:** aceptada (2026-12-10)
+- **Estado:** aceptada (2026-12-10); ampliada por la ADR 0015 (día de hoy, ejecución horaria)
 - **Contexto previo:** `docs/PRE_LAUNCH_AUDIT.md` (eje 3, tarea 3.1, opción 3A), ADR 0004
   (arquitectura estática), `docs/LICENSING.md`.
 

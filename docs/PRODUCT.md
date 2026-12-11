@@ -38,11 +38,14 @@ cualquier cifra.
 
 ## 4. Arquitectura de información
 ```
-/                     Intro de cine (≈20 s; se queda hasta «Entrar en la planta») → Planta
+/                     La planta, ahora (ADR 0015): el run de hoy a la hora real de Mérida, con
+                      «En directo», los 5 valores, su procedencia y dos salidas («Entrar en la
+                      planta» y «Ver el día de hoy en la sala de control»). Sin run de hoy válido:
+                      intro de cine del día extremo (≈20 s; se queda hasta «Entrar en la planta»)
 /planta               Vista principal: escena 3D + capítulos + línea de tiempo
 /planta?cap=3&t=13:15&eq=BESS-B07      estado compartible (capítulo, hora local, equipo)
 /sala-de-control      Pantalla de operación del mismo día (una sola pantalla)
-/sala-de-control?day=observed|scheduled   el mismo día real de ayer o de mañana (ADR 0014)
+/sala-de-control?day=observed|today|scheduled   ayer, hoy en curso o mañana (ADR 0014, 0015)
 /como-esta-hecho      Metodología, validación, fuentes, límites, repo
 /en/...               Mismas rutas en inglés
 ```
@@ -109,9 +112,10 @@ Una sola pantalla para quien quiera ver "lo de verdad", sincronizada con la mism
 - 4 tendencias del día: P en POI (con la serie contrafactual sin batería en trazo discontinuo y
   etiquetada), FV vs disponible, P y SoC del BESS, precio.
 - Lista de eventos del día (consignas del PPC, límites alcanzados).
-- Selector «Día» (ADR 0014): el día extremo del relato, **ayer** con irradiancia observada por
-  satélite o **mañana** como programa con previsión y precios OMIE ya publicados. Se recalculan
-  cada día; una nota dice qué es observación, qué es modelo y qué es previsión. Si no hay día
+- Selector «Día» (ADR 0014, ADR 0015): el día extremo del relato, **ayer** con irradiancia
+  observada por satélite, **hoy, en curso** (satélite hasta la última hora publicada y previsión
+  después; se abre en el cuarto de hora actual) o **mañana** como programa con previsión y precios
+  OMIE ya publicados. Se recalculan cada hora; una nota dice qué es observación, qué es modelo y qué es previsión. Si no hay día
   real válido, se muestra el día extremo y se dice. El relato de `/planta` no cambia de día.
 Estilo ISA-101: gris, el color solo para lo anormal. Sin submenús ni pantallas de detalle en el
 lanzamiento.

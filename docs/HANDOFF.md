@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-10, Claude Code (Opus 5.5).
+Última actualización: 2026-12-11, Claude Code (Opus 5.5).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -57,8 +57,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Auditoría 2.3 — comparador «Con batería / Sin batería» en capítulos 3 y 5 (texto, número, valores y flujos 3D) y serie contrafactual en la tendencia P POI de la sala de control; 4 columnas `pv_only_*` nuevas en el Parquet; `PRODUCT.md` §3.2, §5, §6 y §7 enmendado (aprobado por el autor); `c_max` pasa a `verified: true` | hecho | PR #51 (`707e10f`) |
 | Auditoría 2.4 (ADR de tolerancias) — ADR 0013 y VALIDATION; PVGIS como `xfail` estricto; política de normas de pago (`c_max` pasa a `normative`); correcciones de la revisión independiente y de `design-critic` del candidato `v1.1` | hecho | PR de `fix/v1.1-review-tolerances` |
 | Auditoría 3.1 — días reales diarios (ADR 0014): ayer observado por satélite y mañana programado con previsión y OMIE publicado; `vega run real-days`, `daily-run.yml` → rama `live-runs`; selector «Día» en `/sala-de-control`; `PRODUCT.md` §4, §7 y §11 enmendado (aprobado por el autor) | hecho | PR de `feat/real-days` |
+| Fase 1 «La planta, ahora» (ADR 0015) — run `today` (satélite hasta la última hora publicada y previsión después), `daily-run.yml` cada hora, portada en directo y «hoy, en curso» en la sala de control; `PRODUCT.md` §4 y §7 enmendado (aprobado por el autor: «procede con la fase 1») | hecho | PR de `feat/live-today` |
 
-Siguiente paso: comprobar la primera ejecución programada de `daily-run.yml` (o lanzarla a mano con `gh workflow run daily-run.yml`) y que `/sala-de-control` ofrece los días reales en producción. Queda pendiente, por decisión del autor («deja como pendiente lo que estábamos desarrollando»): tag `v1.1` (no se crea sin su confirmación) y el resto del Bloque 3 (3.3 red débil, 3.2 baja irradiancia FV, 3.4 año completo), además del resto de 2.1. Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales, la revisión de los tres valores de diseño de ADR 0007 y las incógnitas de ADR 0014.
+Siguiente paso: fase 2 de la propuesta al autor (visores con datos de red en vivo de REData/REE: demanda real frente a prevista, precio de 15 min y aportación de la planta) y fase 3 (estética y movimiento: sombras de nubes reales, hora dorada, vuelo de cámara en la intro, hoja inferior en móvil y `og:url`/`og:image` hacia `web-ekwi.vercel.app`). Queda pendiente, por decisión del autor («deja como pendiente lo que estábamos desarrollando»): tag `v1.1` (no se crea sin su confirmación) y el resto del Bloque 3 (3.3 red débil, 3.2 baja irradiancia FV, 3.4 año completo), además del resto de 2.1. Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales, la revisión de los tres valores de diseño de ADR 0007 y las incógnitas de ADR 0014.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -136,6 +137,29 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-11 — Claude Code (Opus 5.5) — Fase 1: la planta, ahora (ADR 0015)
+- Rama / PR / commit: `feat/live-today`.
+- Hecho:
+  - Motor: tercer día real `today`. La irradiancia viene del satélite en el tramo inicial continuo
+    de horas ya publicadas (≈1 h de retraso, medido el 2026-12-10) y de la previsión en el resto;
+    `observed_until_utc` en el manifest marca el cambio.
+  - Tests con respuestas reales grabadas el 2026-12-10. Un solo fixture de satélite sirve a ayer
+    y a hoy, porque el proveedor responde a ambos con la misma ventana.
+  - `daily-run.yml` se ejecuta cada hora (`25 * * * *`).
+  - Web: `/` carga el run de hoy si es válido y lo coloca a la hora real de Madrid (cabezal
+    fraccional, se actualiza cada 30 s); muestra «En directo», los 5 valores, la procedencia y
+    dos salidas. Si no hay run válido, vuelve a la intro del día extremo.
+  - Sala de control: «hoy, en curso», que se abre en el cuarto de hora actual.
+  - Prueba visual nueva con reloj fijado y el run publicado servido como «hoy».
+- No hecho o a medias: fases 2 y 3 de la propuesta (visores REData, estética y movimiento).
+  `og:url` y `og:image` siguen apuntando a `central-fv-bess.vercel.app` (la v0); el autor aparcó
+  el tema del dominio.
+- Decisiones tomadas (y si necesitan ADR): ADR 0015. `PRODUCT.md` §4 y §7 enmendados con la
+  aprobación del autor.
+- Desviaciones de CLAUDE.md o del plan: ninguna. Sin cambios de modelo físico ni de registro.
+- Preguntas abiertas para el autor: ninguna nueva.
+- Salida de `pnpm check`: ver el PR.
 
 ### 2026-12-10 — Claude Code (Opus 5.5) — Portada sin salto automático, flujos en todos los capítulos, URL canónica
 - El autor lanzó `daily-run.yml` a mano: `live-runs` publica ayer y mañana, y producción

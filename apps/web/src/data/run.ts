@@ -93,6 +93,10 @@ export interface RunManifest {
   readonly counterfactual_pv_only?: RunCounterfactualInfo;
   readonly validation_checks?: RunValidationChecks;
   readonly layout?: Readonly<Record<string, number>>;
+  /** Real-day runs only (ADR 0014, ADR 0015): `observed`, `today` or `scheduled`. */
+  readonly real_day_kind?: string;
+  /** "Today" runs only (ADR 0015): end of the satellite-observed hours, ISO 8601 UTC. */
+  readonly observed_until_utc?: string;
 }
 
 export interface RunData {
@@ -213,6 +217,8 @@ export function parseManifest(json: unknown): RunManifest {
   const counterfactual = parseOptionalCounterfactual(json.counterfactual_pv_only);
   const validationChecks = parseOptionalValidationChecks(json.validation_checks);
   const layout = parseOptionalNumericMap(json.layout);
+  const realDayKind = json.real_day_kind;
+  const observedUntil = json.observed_until_utc;
   return {
     run_id: requireString(json, "run_id"),
     date: requireString(json, "date"),
@@ -231,6 +237,8 @@ export function parseManifest(json: unknown): RunManifest {
     ...(counterfactual ? { counterfactual_pv_only: counterfactual } : {}),
     ...(validationChecks ? { validation_checks: validationChecks } : {}),
     ...(layout ? { layout } : {}),
+    ...(isString(realDayKind) ? { real_day_kind: realDayKind } : {}),
+    ...(isString(observedUntil) ? { observed_until_utc: observedUntil } : {}),
   };
 }
 

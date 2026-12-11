@@ -4,6 +4,17 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### La planta, ahora (ADR 0015)
+- La portada muestra la planta **en directo**: el día de hoy, con el sol, las nubes y los precios
+  reales de Mérida a la hora actual, los cinco valores de la vista principal y qué parte es
+  observación por satélite y qué parte es previsión. Desde ahí se entra en el relato del día
+  extremo o se abre el día de hoy en la sala de control. Si no hay run de hoy válido, la portada
+  es la de siempre.
+- Nuevo día real `today` en `vega run real-days`: irradiancia observada por satélite hasta la
+  última hora publicada y prevista después, con precios OMIE del día. El workflow pasa a
+  ejecutarse cada hora.
+- La sala de control ofrece «hoy, en curso» (`?day=today`), que se abre en el cuarto de hora
+  actual.
 ### Portada y capa de flujos
 - La portada ya no salta sola a la planta a los 20 s: la animación se detiene y espera a «Entrar
   en la planta» (`PRODUCT.md` §4).
