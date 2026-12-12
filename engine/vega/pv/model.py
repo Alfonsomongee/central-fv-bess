@@ -147,6 +147,9 @@ def simulate_pv(
 
     loc = pvlib.location.Location(lat, lon, tz="UTC", altitude=elev)
     solar_pos = loc.get_solarposition(midpoints)
+    # Clear-sky GHI (Ineichen, pvlib's default Linke turbidity climatology) at the same midpoints:
+    # not used by the model; published so the scene can show the cloudiness of real days.
+    ghi_clear = loc.get_clearsky(midpoints, model="ineichen", solar_position=solar_pos)["ghi"]
 
     gcr = _num(reg, "pv.tracker_gcr_ratio")
     max_tilt = _num(reg, "pv.tracker_max_tilt_deg")
@@ -292,6 +295,7 @@ def simulate_pv(
     ts = pd.DataFrame(
         {
             "ghi_w_per_m2": w15["ghi_w_per_m2"].to_numpy(dtype=float),
+            "ghi_clear_w_per_m2": np.clip(ghi_clear.to_numpy(dtype=float), 0.0, None),
             "dni_w_per_m2": w15["dni_w_per_m2"].to_numpy(dtype=float),
             "dhi_w_per_m2": w15["dhi_w_per_m2"].to_numpy(dtype=float),
             "temp_air_c": w15["temp_air_c"].to_numpy(dtype=float),

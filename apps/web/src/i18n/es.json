@@ -147,6 +147,7 @@
   "hiwLimitDegradation": "Sin degradación ni coste de ciclado en este run (batería a inicio de vida BOL y solo mercado diario OMIE, sin servicios de balance).",
   "hiwLimitPvgisGap": "Contraste anual PVGIS: la irradiancia en el plano y la cadena sin término térmico coinciden dentro de tolerancia, pero el rendimiento anual completo queda por encima de PVGIS por el modelo de potencia del módulo: TOPCon en PVWatts frente al silicio cristalino genérico de PVGIS, que difieren en temperatura y en baja irradiancia sin que esté aislado cuál pesa más (documentado en MODEL_CARD).",
   "hiwLimitNoEmt": "Sin fenómenos EMT: no se simulan armónicos, conmutación de semiconductores ni protecciones de ciclo rápido.",
+  "hiwLimitClouds": "Nubes de la escena: en los días reales, el cielo, la luz y las sombras de nubes representan la nubosidad media de cada hora, porque la GHI de partida es horaria (GHI frente a la de cielo despejado de Ineichen); la forma y la posición de las nubes no son reales.",
   "hiwValHeading": "Modelos, herramientas y validación",
   "hiwValIntro": "Ningún modelo entra en el repositorio sin tests automáticos de invariantes y contraste externo (docs/VALIDATION.md). El motor reutiliza librerías abiertas validadas antes que escribir solvers propios.",
   "hiwBlockMarket": "Mercado / arbitraje",

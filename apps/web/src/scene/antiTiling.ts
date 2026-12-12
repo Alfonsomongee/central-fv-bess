@@ -6,11 +6,13 @@
  * fetch and two noise evaluations per ground fragment.
  */
 import type { WebGLProgramParametersWithUniforms } from "three";
+import { cloudUniform } from "./clouds";
 
 /** Cache key so three.js compiles the patched program once and never shares it. */
-export const ANTI_TILING_CACHE_KEY = "vega-ground-anti-tiling-v1";
+export const ANTI_TILING_CACHE_KEY = "vega-ground-anti-tiling-v2";
 
 const NOISE_GLSL = /* glsl */ `
+uniform vec4 vegaCloud; // clouds.ts: drift xy, cover, shadow strength
 float vegaHash(vec2 p) {
   p = fract(p * vec2(127.1, 311.7));
   p += dot(p, p + 19.19);
@@ -36,11 +38,18 @@ const MAP_GLSL = /* glsl */ `
   float broad = vegaNoise( vMapUv * 0.045 + vec2( 7.3, 2.9 ) );
   sampledDiffuseColor.rgb *= mix( 0.9, 1.07, broad );
   diffuseColor *= sampledDiffuseColor;
+  // Drifting cloud shadows (ADR 0017): zero on a clear day, patchy under broken cloud.
+  float cloudN = vegaNoise( vMapUv * 0.085 + vegaCloud.xy ) * 0.62 + vegaNoise( vMapUv * 0.21 + vegaCloud.xy * 1.3 ) * 0.38;
+  float cloudEdge = 1.0 - vegaCloud.z * 0.8;
+  float cloudShade = smoothstep( cloudEdge - 0.06, cloudEdge + 0.1, cloudN );
+  diffuseColor.rgb *= 1.0 - 0.42 * vegaCloud.w * cloudShade;
 #endif
 `;
 
 /** Injects the anti-tiling map lookup into a MeshStandardMaterial program. */
-export function patchAntiTiling(shader: Pick<WebGLProgramParametersWithUniforms, "fragmentShader">): void {
+export function patchAntiTiling(
+  shader: Pick<WebGLProgramParametersWithUniforms, "fragmentShader"> & Partial<Pick<WebGLProgramParametersWithUniforms, "uniforms">>,
+): void {
   const { fragmentShader } = shader;
   if (!fragmentShader.includes("#include <map_fragment>") || !fragmentShader.includes("#include <common>")) {
     return;
@@ -48,4 +57,5 @@ export function patchAntiTiling(shader: Pick<WebGLProgramParametersWithUniforms,
   shader.fragmentShader = fragmentShader
     .replace("#include <common>", `#include <common>\n${NOISE_GLSL}`)
     .replace("#include <map_fragment>", MAP_GLSL);
+  if (shader.uniforms) shader.uniforms.vegaCloud = cloudUniform;
 }

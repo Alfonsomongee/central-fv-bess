@@ -9,7 +9,7 @@ grid-forming, conectada a 220 kV con 120 MW de acceso, en el término de Mérida
 Meteorología, precios OMIE y normativa reales; dimensionado contrastado con hibridaciones reales en
 Extremadura ([ADR 0002](docs/adr/0002-emplazamiento-y-dimensionado.md)).
 
-**Demo:** <https://central-fv-bess.vercel.app>
+**Demo:** <https://web-ekwi.vercel.app>
 
 ![La planta al amanecer del 26 de mayo de 2026, con los seguidores inclinados hacia el este](apps/web/public/og.png)
 
@@ -31,8 +31,8 @@ Un día real, el 26 de mayo de 2026, en cinco capítulos y un evento:
 5. **El balance.** Energía desplazada y recorte evitado frente a un escenario sin batería (contrafactual, etiquetado).
 6. **El evento.** Pérdida brusca de generación en la red: grid-forming frente a grid-following, simulado en ANDES (RMS).
 
-La [sala de control](https://central-fv-bess.vercel.app/sala-de-control) muestra el mismo día
-con criterios ISA-101, y [cómo está hecho](https://central-fv-bess.vercel.app/como-esta-hecho)
+La [sala de control](https://web-ekwi.vercel.app/sala-de-control) muestra el mismo día
+con criterios ISA-101, y [cómo está hecho](https://web-ekwi.vercel.app/como-esta-hecho)
 explica modelos, fuentes y validación.
 
 ## De dónde sale cada número
