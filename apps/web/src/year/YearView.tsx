@@ -101,7 +101,7 @@ function YearChart({
           stroke: color.textSecondary,
           grid: { stroke: color.trendGrid, width: 1 },
           ticks: { stroke: color.line, width: 1 },
-          font: `11px ${fontFamily.mono}`,
+          font: `11px ${fontFamily.data}`,
           values: (_u, vals) =>
             vals.map((v) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(v * 1000))),
         },
@@ -109,7 +109,7 @@ function YearChart({
           stroke: color.textSecondary,
           grid: { stroke: color.trendGrid, width: 1 },
           ticks: { stroke: color.line, width: 1 },
-          font: `11px ${fontFamily.mono}`,
+          font: `11px ${fontFamily.data}`,
           size: 56,
           values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
         },
@@ -247,7 +247,6 @@ export function YearView() {
       {ready && k && charts && (
         <main className="hiw-main">
           <header className="hiw-hero">
-            <p className="hiw-eyebrow">{t.yearEyebrow}</p>
             <h1 className="hiw-title">{t.yearTitle}</h1>
             <p className="hiw-lead">
               {t.yearLead

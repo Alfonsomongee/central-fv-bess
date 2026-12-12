@@ -2356,12 +2356,15 @@ body {
 }
 .year-kpi dd {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .year-kpi__sub {
   display: block;
   font-family: var(--font-sans);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-sm);
   color: var(--color-text-secondary);
 }
