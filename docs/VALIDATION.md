@@ -38,7 +38,9 @@ absoluto.
 - **Día claro**: perfil contra modelo de cielo claro (Ineichen) con TMY de día despejado: ≤ 2 % en
   energía AC en la ventana 07–17 h CEST del día `2026-05-26` y ≤ 10 % en el día completo
   (ADR 0013; contraste débil, pendiente de sustituir por días despejados por índice de claridad).
-- El rendimiento anual completo **no cumple** (`+4,3 %`): test `xfail(strict=True)` (ADR 0013).
+- El rendimiento anual completo **no cumple** (`+3,57 %` con el término de baja irradiancia de Huld,
+  ADR 0018; `+4,33 %` sin él): test `xfail(strict=True)` (ADR 0013). Un test aparte comprueba que
+  el término reduce la diferencia y que coincide con `pvlib.pvarray.huld` a 25 °C.
 
 ### 2.2 BESS
 En la semana 1 del lanzamiento solo se exigen la RTE y el tiempo de descarga. La recarga diaria

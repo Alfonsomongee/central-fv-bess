@@ -29,7 +29,7 @@ Previsto, todavía no implementado:
 ## Modelos y herramientas
 | Bloque | Herramienta / modelo | Versión | Estado |
 |---|---|---|---|
-| FV | pvlib (seguidor, Perez, infinite_sheds, IAM Martin-Ruiz, Faiman, PVWatts + clipping) | fijada en `uv.lock` | validada en parte (§2.1 seguidor, día claro, irradiancia anual y cadena sin término térmico vs PVGIS; rendimiento anual completo +4,3 % fuera de tolerancia, ver abajo) |
+| FV | pvlib (seguidor, Perez, infinite_sheds, IAM Martin-Ruiz, Faiman, PVWatts + clipping) | fijada en `uv.lock` | validada en parte (§2.1 seguidor, día claro, irradiancia anual y cadena sin término térmico vs PVGIS; rendimiento anual completo +3,6 % fuera de tolerancia tras el término de baja irradiancia de Huld, ADR 0018, ver abajo) |
 | BESS | propio (SoC, RC térmico, auxiliares; degradación en act. 2) | — | validada (§2.2 RTE y descarga) |
 | PPC | propio (`vega.ppc`): límite POI, carga solo desde FV, control Q/V por estatismo (ADR 0007); acoplado a pandapower | — | validada (§1 balance, límites y Q/V) |
 | Red estática | pandapower (flujo de cargas, IEC 60909) con equivalente de Thévenin tras el POI (ADR 0007) | fijada en `uv.lock` | validada (§2.3) |
@@ -40,7 +40,7 @@ Previsto, todavía no implementado:
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|
 | §1 | Invariantes (red estática, FV, BESS, PPC y run publicado `2026-05-26`: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo, reproducibilidad ≤ 1e-9 relativo, control Q/V) | pasado (`balance ≤ 9,5e-17 pu` en run publicado; `ΔE ≤ 1e-6 MWh`; `|Q_POI − Q_ref| ≤ 1e-6 pu` en 10 puntos de red normal y débil) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-09 | `0.1.0` |
-| §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen + anual vs PVGIS 5.3 (TMY de PVGIS, seguidor aislado monofacial; ADR 0007) | pasado: seguidor `≤ 1e-12°`; día claro `0,50 %` en 07–17 h CEST (`1258,1 MWh` AC, `121,5 MWh` recorte, bifacial `7,1 %`); PVGIS: irradiancia en el plano `+0,5 %`, cadena sin término térmico `+0,02 %`. **No cumple** el rendimiento anual completo: `+4,3 %` (modelo de módulo, ver Sesgos) | ≤ 0,1° / ≤ 2 % núcleo claro / ≤ 3 % | 2026-12-08 | `0.1.0` |
+| §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen + anual vs PVGIS 5.3 (TMY de PVGIS, seguidor aislado monofacial; ADR 0007) | pasado: seguidor `≤ 1e-12°`; día claro `0,50 %` en 07–17 h CEST (`1258,1 MWh` AC, `121,5 MWh` recorte, bifacial `7,1 %`); PVGIS: irradiancia en el plano `+0,5 %`, cadena sin término térmico `+0,02 %`. **No cumple** el rendimiento anual completo: `+3,57 %` con el término de baja irradiancia de Huld c-Si (ADR 0018; `+4,33 %` sin él), ver Sesgos | ≤ 0,1° / ≤ 2 % núcleo claro / ≤ 3 % | 2026-12-08 | `0.1.0` |
 | §2.2 | RTE AC-AC BESS y tiempo de descarga (recarga anual y degradación en act. 2) | pasado (`88,00 %` en ciclo completo a `96 MW`; descarga `95→5 %` = `3,377 h` sobre `384 MWh` nominales BOL) | ± 0,5 pp / exacto | 2026-12-07 | `0.0.0` |
 | §2.2 | Año real a nivel de energía (ADR 0020, `test_annual_validation.py`): balance diario en el POI, límites de SoC, ingreso híbrido ≥ solo FV cada día, balance anual con el RTE y recuento de días sin recarga FV | pasado (balance diario `≤ 2,5e-3 MWh` por redondeo; balance anual `≤ 1e-4` relativo; **56 de 365 días** sin recarga FV completa de `345,6 MWh` útiles, todos entre noviembre y marzo) | 1e-4 relativo | 2026-12-12 | `0.1.0` |
 | §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI a través de `Z_th` + tensión POI vs solución analítica de fuente tras `Z_th` (red normal y débil, 6 puntos) | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6` calculado desde la impedancia del flujo de cargas; tensión POI dentro de `0,5 %`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-08 | `0.1.0` |
@@ -86,11 +86,13 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
 - **Año real (ADR 0020)**: modelo de energía, sin flujo de cargas AC ni pérdidas aguas abajo de
   los inversores, con previsión perfecta de cada día y sin degradación. Sobrestima la energía
   entregada y el ingreso; las cifras del año son una cota, no una previsión de negocio.
-- **Módulo FV**: con el TOPCon del registro (−0,30 %/K, PVWatts sin pérdida por baja irradiancia)
-  el rendimiento anual queda un +4,3 % por encima de PVGIS (c-Si genérico); la irradiancia y el
-  resto de la cadena coinciden con PVGIS (+0,5 % y +0,02 %). El contraste agrupa el término térmico
-  y el de baja irradiancia, así que no está aislado cuál pesa más. El test del rendimiento completo
-  es `xfail(strict=True)` (ADR 0013). Ver ADR 0007 y OPEN_QUESTIONS.
+- **Módulo FV**: con el TOPCon del registro (−0,30 %/K en PVWatts) y el término de baja
+  irradiancia de Huld para c-Si a 25 °C (ADR 0018), el rendimiento anual queda un +3,57 % por
+  encima de PVGIS (antes +4,33 %); la irradiancia y el resto de la cadena coinciden con PVGIS
+  (+0,48 % y +0,02 %). El resto de la diferencia es coherente con el coeficiente térmico del
+  TOPCon (−0,30 %/K), que pierde menos con el calor que el c-Si genérico de PVGIS: esperable por
+  tecnología, pero no aislado con un contraste propio. El test del rendimiento completo sigue `xfail(strict=True)`
+  (ADR 0013). Ver ADR 0007, 0018 y OPEN_QUESTIONS.
 - **Filas de seguidores**: `infinite_sheds` con GCR 0,38 resta un 12,9 % de irradiancia frontal
   anual frente a un seguidor aislado; la planta rinde `2.003 kWh/kWp·año` AC en el TMY de PVGIS.
   Pendiente de contraste con plantas reales.

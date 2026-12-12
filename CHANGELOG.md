@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Baja irradiancia FV (ADR 0018) **[modelo]**
+- El modelo FV añade el término de baja irradiancia de Huld para silicio cristalino (coeficientes
+  de PVGIS 5, evaluado a 25 °C): la eficiencia baja con poca luz y sube un poco cerca de
+  800 W/m². La temperatura sigue en PVWatts con el coeficiente TOPCon del registro. Clave nueva
+  `pv.low_irradiance_model_code` (`huld_csi` o `none`).
+- Contraste anual con PVGIS: el rendimiento completo pasa de `+4,33 %` a `+3,57 %`. Sigue fuera de
+  ±3 %, y el test sigue como `xfail` estricto.
+- Se regeneran el día publicado, los eventos y el año con el nuevo `registry_hash`.
+
 ### Detalles de obra civil en la escena (auditoría 2.1)
 - Bordillos prefabricados alrededor de las soleras de la subestación y del parque BESS, báculos de
   alumbrado y CCTV en sus esquinas y una arqueta de MT junto a cada estación MT y cada skid BESS.

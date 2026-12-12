@@ -21,6 +21,7 @@ import pytest
 
 from vega.data.pvgis import load_pvgis_tmy_hourly
 from vega.pv import compute_pv_layout, disaggregate_hourly_weather_to_15min, simulate_pv
+from vega.pv.model import low_irradiance_scaled
 from vega.pv.benchmark import (
     DEFAULT_VALIDATION_JSON_PATH,
     PvgisBenchmark,
@@ -259,12 +260,45 @@ def test_annual_irradiance_and_non_thermal_chain_vs_pvgis(pvgis_bench: PvgisBenc
     assert pvgis_bench.yield_without_thermal.within_tolerance, pvgis_bench.yield_without_thermal
 
 
+def test_low_irradiance_factor_matches_huld_at_reference_temperature() -> None:
+    """ADR 0018: ``huld_csi`` scales G by PVGIS's c-Si Huld relative efficiency at 25 °C.
+    Checked against pvlib's own ``huld`` on independent points, plus its invariants."""
+    g = np.array([50.0, 100.0, 200.0, 400.0, 600.0, 800.0, 1000.0])
+    scaled = low_irradiance_scaled(g, "huld_csi")
+    reference = 1000.0 * np.asarray(
+        pvlib.pvarray.huld(g, 25.0, 1.0, cell_type="csi", k_version="pvgis5"), dtype=float
+    )
+    np.testing.assert_allclose(scaled, reference, rtol=1e-12)
+    assert low_irradiance_scaled(np.array([1000.0]), "huld_csi")[0] == pytest.approx(1000.0)
+    eta = scaled / g
+    assert np.all(np.diff(eta[:4]) > 0.0), "relative efficiency rises at low irradiance"
+    assert low_irradiance_scaled(np.array([0.0, -5.0]), "huld_csi").tolist() == [0.0, 0.0]
+    np.testing.assert_array_equal(low_irradiance_scaled(g, "none"), g)
+    with pytest.raises(ValueError):
+        low_irradiance_scaled(g, "heydenreich")
+
+
+def test_low_irradiance_term_lowers_the_annual_gap_to_pvgis(
+    pvgis_bench: PvgisBenchmark, registry: Registry
+) -> None:
+    """ADR 0018: with the Huld term the annual yield moves towards PVGIS and the comparable
+    rows (irradiance, chain without the thermal / low-irradiance term) do not change."""
+    from vega.pv.benchmark import _registry_with
+
+    linear = run_pvgis_benchmark(_registry_with(registry, "pv.low_irradiance_model_code", "none"))
+    assert 0.0 < pvgis_bench.yield_full.diff_pct < linear.yield_full.diff_pct
+    assert pvgis_bench.yield_without_thermal.engine == pytest.approx(
+        linear.yield_without_thermal.engine, rel=1e-12
+    )
+
+
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "Known failure, declared in ADR 0013 and OPEN_QUESTIONS (audit 3.2): the full annual "
-        "yield is above PVGIS by more than 3 % because of the module power model (TOPCon in "
-        "PVWatts vs PVGIS's generic c-Si; temperature and low-irradiance terms not isolated)."
+        "Known failure, declared in ADR 0013, ADR 0018 and OPEN_QUESTIONS: with PVGIS's c-Si "
+        "low-irradiance term (ADR 0018) the full annual yield is still above PVGIS by more than "
+        "3 %; what remains is the module temperature behaviour (TOPCon -0.30 %/K in PVWatts vs "
+        "PVGIS's generic c-Si Huld model)."
     ),
 )
 def test_annual_full_yield_vs_pvgis(pvgis_bench: PvgisBenchmark) -> None:
