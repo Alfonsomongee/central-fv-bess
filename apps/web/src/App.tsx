@@ -6,11 +6,13 @@ const ControlRoomView = lazy(() =>
   import("./control-room/ControlRoomView").then((m) => ({ default: m.ControlRoomView })),
 );
 
+const YearView = lazy(() => import("./year/YearView").then((m) => ({ default: m.YearView })));
+
 const HowItWorksView = lazy(() =>
   import("./how-it-works/HowItWorksView").then((m) => ({ default: m.HowItWorksView })),
 );
 
-/** Routes of PRODUCT §4: intro `/`, plant `/planta`, control room `/sala-de-control`, `/como-esta-hecho` and `/en/...`. */
+/** Routes of PRODUCT §4: intro `/`, plant `/planta`, control room `/sala-de-control`, `/como-esta-hecho`, `/un-ano` (ADR 0020) and `/en/...`. */
 export function App() {
   return (
     <Switch>
@@ -44,6 +46,16 @@ export function App() {
       <Route path="/en/como-esta-hecho">
         <Suspense fallback={null}>
           <HowItWorksView />
+        </Suspense>
+      </Route>
+      <Route path="/un-ano">
+        <Suspense fallback={null}>
+          <YearView />
+        </Suspense>
+      </Route>
+      <Route path="/en/un-ano">
+        <Suspense fallback={null}>
+          <YearView />
         </Suspense>
       </Route>
       <Route>

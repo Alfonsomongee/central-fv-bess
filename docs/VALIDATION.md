@@ -48,8 +48,11 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Tiempo de descarga a P nominal desde SoC_max hasta SoC_min = E_nom·(SoC_max − SoC_min)·η_dis / P_nom
   ± 1e-4 h (ADR 0013), coherente con 4 h y la ventana de SoC
   (comprobar que los 6,0 MWh del contenedor son energía nominal y no útil: abrir pregunta si no consta).
-- Recarga diaria desde FV: con la meteorología TMY de Mérida, contar los días del año en que la FV
-  no puede recargar los 384 MWh; publicar el número, no ocultarlo (ADR 0002).
+- Recarga diaria desde FV: contar los días del año en que la FV no puede recargar la energía útil
+  de la batería; publicar el número, no ocultarlo (ADR 0002). Se hace sobre el año real de
+  `/un-ano` (ADR 0020): un día cuenta cuando la FV, limitada a la potencia de carga y con el
+  rendimiento de carga, no llega a la energía útil. Test: la cifra publicada coincide con esa
+  definición día a día, y el balance de energía del año cierra con el RTE (≤ 1e-4 relativo).
 - Degradación: curva de capacidad a 10 años bajo perfil 1 ciclo/día contra la publicación de
   referencia elegida (citar), ±2 pp.
 

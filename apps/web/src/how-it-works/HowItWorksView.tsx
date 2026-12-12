@@ -591,6 +591,9 @@ export function HowItWorksView() {
               <Link className="hiw-back-link" href={plantHref}>
                 ← {t.navScene}
               </Link>
+              <Link className="hiw-back-link" href={locale === "en" ? "/en/un-ano" : "/un-ano"}>
+                {t.storyYearLink}
+              </Link>
               <Link className="hiw-back-link" href={controlHref}>
                 {t.navControlRoom} →
               </Link>

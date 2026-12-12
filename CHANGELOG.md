@@ -4,6 +4,18 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Un año real (ADR 0020)
+- Página nueva `/un-ano`: la misma planta del 1 de diciembre de 2025 al 30 de noviembre de 2026,
+  con la meteorología (Open-Meteo, ERA5) y los precios OMIE de cada día. Muestra siete cifras del
+  año, cuatro gráficas diarias (energía, recarga posible desde la FV, ingreso con y sin batería,
+  precio) y una tabla mes a mes. Se llega desde el balance del capítulo 5 y desde
+  `/como-esta-hecho`.
+- `vega annual` simula el año a nivel de energía (pvlib y el MILP diario encadenando el SoC) en
+  unos 11 s; `--prepare` descarga los datos. Publica `runs/year.json` y sus datos de entrada con
+  `SOURCE.md`.
+- VALIDATION §2.2: se publica el número de días en que la FV no puede recargar la batería
+  (56 de 365).
+
 ### La red de verdad (ADR 0016)
 - En los días reales, la sala de control añade la demanda peninsular real y la prevista por Red
   Eléctrica (REData), con la parte que cubriría la planta en cada cuarto de hora. El navegador

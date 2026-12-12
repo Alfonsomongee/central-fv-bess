@@ -22,3 +22,14 @@ Mismo convenio de tiempo que el fichero anterior (media de la hora precedente, i
 `interval_start_utc`). URL, variables y fecha de descarga (`retrieved_utc`) quedan en
 `sources.weather` del manifest de cada run publicado en la rama `live-runs`. Licencia: CC BY 4.0,
 API gratuito no comercial (`docs/LICENSING.md`).
+
+## Un año real (ADR 0020)
+- **Fichero:** `open_meteo_merida_year_2025-12_2026-11.csv` (horario, días locales del
+  `2025-12-01` al `2026-11-30`, mismo formato que el fichero del día publicado).
+- **Origen:** Open-Meteo Historical Weather API (`archive-api.open-meteo.com/v1/archive`),
+  reanálisis ERA5 (Copernicus C3S), en las coordenadas del registro (`site.latitude_deg`,
+  `site.longitude_deg`).
+- **Fecha de descarga:** `2026-12-12`. **Licencia:** CC BY 4.0, con atribución a Open-Meteo y a
+  Copernicus C3S (ver `docs/LICENSING.md`).
+- **Transformaciones:** las mismas que el fichero del día publicado (sello al inicio del intervalo
+  horario, en UTC). Se regenera con `vega annual --prepare`.
