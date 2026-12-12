@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-12T06:38:19Z",
+  "engine_version": "0.1.0",
+  "timezone_display": "Europe/Madrid",
+  "runs": [
+    {
+      "kind": "observed",
+      "date": "2026-12-11",
+      "available": true,
+      "file": "observed",
+      "run_id": "vega-observed-2026-12-11",
+      "registry_hash": "46fc3f231879e622a98c5d3df5daf5f69a88917d933f099c06fd711b896c82d5",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c"
+    },
+    {
+      "kind": "today",
+      "date": "2026-12-12",
+      "available": true,
+      "file": "today",
+      "run_id": "vega-today-2026-12-12",
+      "registry_hash": "46fc3f231879e622a98c5d3df5daf5f69a88917d933f099c06fd711b896c82d5",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c"
+    },
+    {
+      "kind": "scheduled",
+      "date": "2026-12-13",
+      "available": false,
+      "reason": "OMIE prices for 2026-12-13 not available: 404 Client Error: Not Found for url: https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_20261213.1"
+    }
+  ]
+}
