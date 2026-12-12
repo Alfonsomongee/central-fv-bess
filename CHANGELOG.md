@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Baja irradiancia FV (ADR 0018) **[modelo]**
+- El modelo FV añade el término de baja irradiancia de Huld para silicio cristalino (coeficientes
+  de PVGIS 5, evaluado a 25 °C): la eficiencia baja con poca luz y sube un poco cerca de
+  800 W/m². La temperatura sigue en PVWatts con el coeficiente TOPCon del registro. Clave nueva
+  `pv.low_irradiance_model_code` (`huld_csi` o `none`).
+- Contraste anual con PVGIS: el rendimiento completo pasa de `+4,33 %` a `+3,57 %`. Sigue fuera de
+  ±3 %, y el test sigue como `xfail` estricto.
+- Se regeneran el día publicado, los eventos y el año con el nuevo `registry_hash`.
+
 ### La planta, ahora (ADR 0015)
 - La portada muestra la planta **en directo**: el día de hoy, con el sol, las nubes y los precios
   reales de Mérida a la hora actual, los cinco valores de la vista principal y qué parte es
