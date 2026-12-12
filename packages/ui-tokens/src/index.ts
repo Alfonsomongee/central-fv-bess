@@ -28,10 +28,20 @@ export const fontSize = {
   xl: 24,
 } as const;
 
-/** Self-hosted IBM Plex (OFL), loaded by `@vega/ui-tokens/fonts.css` (DESIGN §3). */
+/**
+ * Self-hosted Archivo variable (OFL), loaded by `@vega/ui-tokens/fonts.css` (DESIGN §3, ADR 0021).
+ * One family: `data` is the same face, set expanded with tabular figures by CSS.
+ */
 export const fontFamily = {
-  sans: '"IBM Plex Sans", system-ui, sans-serif',
-  mono: '"IBM Plex Mono", ui-monospace, monospace',
+  sans: '"Archivo Variable", system-ui, sans-serif',
+  data: '"Archivo Variable", system-ui, sans-serif',
+} as const;
+
+/** Width is the hierarchy (ADR 0021): readings expanded, text normal, labels condensed. */
+export const fontStretch = {
+  label: 87.5,
+  text: 100,
+  data: 125,
 } as const;
 
 export const fontWeight = {
@@ -63,6 +73,12 @@ export const color = {
   trendGrid: "rgba(74, 81, 87, 0.45)",
   /** Neutral shading of PV energy not delivered (curtailed or clipped) in the trends: ISA-101 grey, not an alarm. */
   trendShade: "rgba(138, 146, 154, 0.22)",
+  /** Opaque graphite of the bezel: top bar and bottom bar (DESIGN §4, ADR 0021). */
+  frame: "#15191C",
+  /** Chapter slab, one luminance step above the frame. */
+  slab: "#1B2024",
+  /** Selector track and pressed state, one step above the slab. */
+  raised: "#272D32",
   /** Soft dark veil behind text over the scene: not a card (DESIGN §0). High enough opacity for WCAG AA/AAA over sunlit gravel. */
   veil: "rgba(16, 18, 20, 0.84)",
 } as const;
@@ -202,7 +218,10 @@ export const layout = {
 export function cssVariables(): Record<string, string> {
   return {
     "--font-sans": fontFamily.sans,
-    "--font-mono": fontFamily.mono,
+    "--font-data": fontFamily.data,
+    "--stretch-label": `${String(fontStretch.label)}%`,
+    "--stretch-text": `${String(fontStretch.text)}%`,
+    "--stretch-data": `${String(fontStretch.data)}%`,
     "--fs-xs": `${String(fontSize.xs)}px`,
     "--fs-sm": `${String(fontSize.sm)}px`,
     "--fs-md": `${String(fontSize.md)}px`,
@@ -216,6 +235,9 @@ export function cssVariables(): Record<string, string> {
     "--color-text-secondary": color.textSecondary,
     "--color-line": color.line,
     "--color-veil": color.veil,
+    "--color-frame": color.frame,
+    "--color-slab": color.slab,
+    "--color-raised": color.raised,
     "--color-scene-bg": color.sceneBg,
     "--color-control-bg": color.controlRoomBg,
     "--color-control-surface": color.controlRoomSurface,

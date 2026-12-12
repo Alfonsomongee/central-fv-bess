@@ -45,29 +45,29 @@
     "grid.x_over_r_ratio"
   ],
   "kpis": {
-    "bess_added_revenue_eur": 44790.85,
-    "bess_added_revenue_pct": 351.72,
-    "bess_avg_charge_price_eur_per_mwh": 2.02,
-    "bess_avg_discharge_price_eur_per_mwh": 139.33,
-    "bess_captured_spread_eur_per_mwh": 137.31,
-    "bess_charged_mwh": 381.542,
-    "bess_discharged_mwh": 335.757,
-    "bess_equivalent_cycles": 0.8744,
+    "bess_added_revenue_eur": 44788.41,
+    "bess_added_revenue_pct": 375.8,
+    "bess_avg_charge_price_eur_per_mwh": 1.87,
+    "bess_avg_discharge_price_eur_per_mwh": 139.4,
+    "bess_captured_spread_eur_per_mwh": 137.53,
+    "bess_charged_mwh": 380.847,
+    "bess_discharged_mwh": 335.145,
+    "bess_equivalent_cycles": 0.8728,
     "curtailment_avoided_by_bess_mwh": 368.411,
-    "grid_losses_mwh": 20.147,
-    "hybrid_revenue_eur": 57525.76,
-    "plant_aux_mwh": 11.65,
-    "poi_net_export_mwh": 798.891,
+    "grid_losses_mwh": 20.094,
+    "hybrid_revenue_eur": 56706.53,
+    "plant_aux_mwh": 11.644,
+    "poi_net_export_mwh": 790.924,
     "price_max_eur_per_mwh": 167.2,
     "price_min_eur_per_mwh": -0.39,
-    "pv_ac_generated_mwh": 876.473,
-    "pv_available_mwh": 1379.579,
-    "pv_clipped_inverter_mwh": 121.517,
+    "pv_ac_generated_mwh": 868.363,
+    "pv_available_mwh": 1371.076,
+    "pv_clipped_inverter_mwh": 121.124,
     "pv_curtailed_market_mwh": 381.589,
     "pv_curtailed_ppc_mwh": 0.0,
     "pv_only_curtailed_mwh": 750.0,
-    "pv_only_poi_net_export_mwh": 496.934,
-    "pv_only_revenue_eur": 12734.91
+    "pv_only_poi_net_export_mwh": 488.861,
+    "pv_only_revenue_eur": 11918.12
   },
   "layout": {
     "dc_ac_ratio_actual": 1.34904,
@@ -90,7 +90,7 @@
     "tracker_count": 4380,
     "tracker_length_m": 72.8
   },
-  "registry_hash": "46fc3f231879e622a98c5d3df5daf5f69a88917d933f099c06fd711b896c82d5",
+  "registry_hash": "dbfe5d89c136f820fa96ffa27103451692e72f9eda7db36bf0e244edef35204f",
   "run_id": "vega-launch-2026-05-26",
   "sources": {
     "market": {
@@ -112,7 +112,7 @@
   "validation_checks": {
     "all_power_flows_converged": true,
     "final_soc_pct": 20.000000000000004,
-    "max_p_poi_mw": 118.15412063724445,
+    "max_p_poi_mw": 118.15385639594504,
     "max_power_balance_error_pu": 9.473903143468003e-17,
     "max_soc_pct": 94.99999999999997,
     "min_soc_pct": 5.000000000000004

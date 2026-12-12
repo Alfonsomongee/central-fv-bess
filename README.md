@@ -55,7 +55,7 @@ Resumen de [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md); los tests están en `engi
 | Bloque | Contraste | Resultado | Tolerancia |
 |---|---|---|---|
 | Invariantes | balance de potencia, energía, signos, límites del POI | balance `≤ 9,5e-17 pu` en el run publicado | 1e-6 pu |
-| FV | día claro frente a Ineichen; anual frente a PVGIS 5.3 | día claro `0,50 %`; irradiancia en el plano `+0,5 %`; rendimiento anual `+4,3 %` (**no cumple**, ver sesgos) | ≤ 2 % / ≤ 3 % |
+| FV | día claro frente a Ineichen; anual frente a PVGIS 5.3 | día claro `0,50 %`; irradiancia en el plano `+0,48 %`; rendimiento anual `+3,57 %` (**no cumple**, ver sesgos) | ≤ 2 % / ≤ 3 % |
 | BESS | rendimiento AC-AC y tiempo de descarga | `88,00 %` en ciclo completo a 96 MW | ± 0,5 pp |
 | Red estática | flujo de cargas frente a cálculo manual, IEEE 9 barras, IEC 60909 | `< 0,001 %` en tensión y pérdidas | ≤ 0,5 % |
 | Dinámica RMS | ANDES frente a soluciones analíticas y caso oficial | `RoCoF` `0,71 %`; paso a la mitad `0,00017 %` | ≤ 1 % / ≤ 0,1 % |

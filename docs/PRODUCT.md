@@ -47,9 +47,11 @@ cualquier cifra.
 /sala-de-control      Pantalla de operación del mismo día (una sola pantalla)
 /sala-de-control?day=observed|today|scheduled   ayer, hoy en curso o mañana (ADR 0014, 0015)
 /como-esta-hecho      Metodología, validación, fuentes, límites, repo
+/un-ano               Un año real de la planta, a nivel de energía (ADR 0020)
 /en/...               Mismas rutas en inglés
 ```
-Tres destinos, no más. Sin menú hamburguesa, sin barra lateral permanente, sin pestañas anidadas.
+Tres destinos en la barra superior, no más. `/un-ano` no ocupa un control: se llega desde el
+balance del capítulo 5 y desde `/como-esta-hecho`. Sin menú hamburguesa, sin barra lateral permanente, sin pestañas anidadas.
 
 ## 5. Vista principal (`/planta`)
 
@@ -143,8 +145,7 @@ Es la página que un ingeniero escéptico abre: tiene que resistir.
 - **Después**: una actualización cada 2–3 semanas con algo nuevo y verificable (ver ROADMAP).
 
 ## 11. Fuera del lanzamiento
-Modo en vivo segundo a segundo (los días reales diarios de la sala de control sí entran, ADR 0014), subestación vecina interactiva, protocolos industriales, simulación anual completa en
-la UI, escenarios de seguridad del BESS, comparador de configuraciones, modo VR. Entran como
+Modo en vivo segundo a segundo (los días reales diarios de la sala de control sí entran, ADR 0014), subestación vecina interactiva, protocolos industriales, escenarios de seguridad del BESS, comparador de configuraciones, modo VR. Entran como
 actualizaciones, cada una con su capítulo nuevo o su página, respetando el presupuesto de controles.
 
 ## 12. Criterios de aceptación del lanzamiento

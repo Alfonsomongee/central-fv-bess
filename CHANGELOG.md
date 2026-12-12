@@ -4,6 +4,43 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Lenguaje visual de instrumento (ADR 0021)
+- Una sola familia, Archivo variable, en lugar de IBM Plex Sans y Mono. La anchura marca la
+  jerarquía: lecturas expandidas, texto normal, rótulos condensados. Sin monoespaciada ni rótulos
+  en mayúsculas. Las fuentes pasan de 98 a 88 kB.
+- Bisel en vez de tarjetas: la barra superior, el capítulo, la barra inferior y los paneles
+  laterales son superficies opacas de grafito pegadas al borde, sin contorno. Los selectores marcan
+  la opción activa con una regla inferior de 2 px.
+- Sin «·» en la cabecera ni en el título del capítulo; desaparece el rótulo sobre el título de
+  «Cómo está hecho».
+
+### Baja irradiancia FV (ADR 0018) **[modelo]**
+- El modelo FV añade el término de baja irradiancia de Huld para silicio cristalino (coeficientes
+  de PVGIS 5, evaluado a 25 °C): la eficiencia baja con poca luz y sube un poco cerca de
+  800 W/m². La temperatura sigue en PVWatts con el coeficiente TOPCon del registro. Clave nueva
+  `pv.low_irradiance_model_code` (`huld_csi` o `none`).
+- Contraste anual con PVGIS: el rendimiento completo pasa de `+4,33 %` a `+3,57 %`. Sigue fuera de
+  ±3 %, y el test sigue como `xfail` estricto.
+- Se regeneran el día publicado, los eventos y el año con el nuevo `registry_hash`.
+
+### Detalles de obra civil en la escena (auditoría 2.1)
+- Bordillos prefabricados alrededor de las soleras de la subestación y del parque BESS, báculos de
+  alumbrado y CCTV en sus esquinas y una arqueta de MT junto a cada estación MT y cada skid BESS.
+  Son tres llamadas de dibujo; se colocan a partir de `layout.json` y, como las encinas, no son
+  equipos seleccionables ni dan cifras. Quedan pendientes las puestas a tierra visibles.
+
+### Un año real (ADR 0020)
+- Página nueva `/un-ano`: la misma planta del 1 de diciembre de 2025 al 30 de noviembre de 2026,
+  con la meteorología (Open-Meteo, ERA5 / IFS) y los precios OMIE de cada día. Muestra siete cifras del
+  año, cuatro gráficas diarias (energía, recarga posible desde la FV, ingreso con y sin batería,
+  precio) y una tabla mes a mes. Se llega desde el balance del capítulo 5 y desde
+  `/como-esta-hecho`.
+- `vega annual` simula el año a nivel de energía (pvlib y el MILP de cada día; sin valor para la energía a medianoche, cada día acaba en el SoC mínimo) en
+  unos 11 s; `--prepare` descarga los datos. Publica `runs/year.json` y sus datos de entrada con
+  `SOURCE.md`.
+- VALIDATION §2.2: se publica el número de días en que la FV no puede recargar la batería
+  (62 de 365).
+
 ### La red débil (ADR 0019)
 - En el capítulo 6, un control «Red fuerte / Red débil» repite la misma contingencia con el SCR
   débil del registro (1,6). La frecuencia apenas cambia; el hueco de tensión en el POI se hace más

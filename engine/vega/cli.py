@@ -291,6 +291,24 @@ def _run_event(args: argparse.Namespace) -> int:
     return 0
 
 
+def _annual(args: argparse.Namespace) -> int:
+    from vega.sim.annual import prepare_annual_inputs, run_annual, write_annual_artifact
+
+    if args.prepare:
+        w_csv, m_csv = prepare_annual_inputs(cache_dir=Path(args.cache_dir))
+        print(f"OK: {w_csv} and {m_csv}")
+    output = run_annual()
+    path = write_annual_artifact(output, out_dir=Path(args.out_dir))
+    k = output.manifest["kpis"]
+    print(
+        f"OK: {output.manifest['period_start_local']}..{output.manifest['period_end_local']} -> "
+        f"{path} | PV {k['pv_ac_available_gwh']} GWh, BESS {k['bess_discharged_gwh']} GWh "
+        f"({k['bess_equivalent_cycles']} cycles), +{k['bess_added_revenue_eur']} EUR vs PV-only, "
+        f"{k['days_pv_cannot_recharge']} days PV cannot recharge"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="vega", description=__doc__)
     parser.add_argument("--version", action="version", version=f"vega {__version__}")
@@ -411,6 +429,19 @@ def build_parser() -> argparse.ArgumentParser:
         "--refresh", action="store_true", help="re-download cached OMIE and Open-Meteo files"
     )
     select_day.set_defaults(handler=_select_day)
+
+    annual = sub.add_parser(
+        "annual",
+        help="simulate the published real year at energy level and write runs/year.json (ADR 0020)",
+    )
+    annual.add_argument(
+        "--prepare",
+        action="store_true",
+        help="download the year's weather and OMIE prices and rewrite the committed CSV files",
+    )
+    annual.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="download cache")
+    annual.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    annual.set_defaults(handler=_annual)
 
     run_cmd = sub.add_parser("run", help="run plant simulations and export static artifacts")
     run_sub = run_cmd.add_subparsers(dest="run_command", required=True)

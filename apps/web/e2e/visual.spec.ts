@@ -165,13 +165,13 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     // Chapter navigation works cleanly without errors.
     await page.locator('[data-control="chapters"] button').nth(1).click();
-    await expect(page.locator(".story__title")).toContainText("4 ·");
+    await expect(page.locator(".story__number")).toHaveText("4");
 
     // Chapter marks on the ruler are clickable and name their chapter (PRE_LAUNCH_AUDIT 1.1).
     const marks = page.locator(".ruler__mark");
     await expect(marks).toHaveCount(5);
     await marks.nth(1).click();
-    await expect(page.locator(".story__title")).toContainText("2 ·");
+    await expect(page.locator(".story__number")).toHaveText("2");
     await expect(marks.nth(1)).toHaveAttribute("aria-current", "step");
 
     assertZeroErrors(errors);
@@ -337,7 +337,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   test("renders Chapter 6 RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and 3D mode switch", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?cap=6", ".event-panel");
 
-    await expect(page.locator(".story__title")).toContainText("6 · El evento");
+    await expect(page.locator(".story__number")).toHaveText("6");
+    await expect(page.locator(".story__title")).toContainText("El evento");
     await expect(page.locator(".story__rms-note")).toContainText("RMS");
     await expect(page.locator(".story__rms-note")).toContainText("EMT");
     // Sources of the chapter's figures in <= 2 clicks (PRODUCT §1, PRE_LAUNCH_AUDIT 1.3).
@@ -389,7 +390,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(scene).toBeVisible();
     await expect(page.locator(".scene__video")).toBeVisible();
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
-    await expect(page.locator(".story__title")).toContainText("3 · Mediodía");
+    await expect(page.locator(".story__number")).toHaveText("3");
+    await expect(page.locator(".story__title")).toContainText("Mediodía");
 
     // No horizontal overflow at 390px mobile width.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -397,7 +399,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     // Chapters and equipment sheet still work identically on top of the video fallback.
     await page.locator('[data-control="chapters"] button').nth(1).click();
-    await expect(page.locator(".story__title")).toContainText("4 ·");
+    await expect(page.locator(".story__number")).toHaveText("4");
 
     assertZeroErrors(errors);
   });

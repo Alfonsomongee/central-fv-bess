@@ -38,7 +38,10 @@ absoluto.
 - **Día claro**: perfil contra modelo de cielo claro (Ineichen) con TMY de día despejado: ≤ 2 % en
   energía AC en la ventana 07–17 h CEST del día `2026-05-26` y ≤ 10 % en el día completo
   (ADR 0013; contraste débil, pendiente de sustituir por días despejados por índice de claridad).
-- El rendimiento anual completo **no cumple** (`+4,3 %`): test `xfail(strict=True)` (ADR 0013).
+- El rendimiento anual completo **no cumple** (`+3,57 %` con el término de baja irradiancia de Huld,
+  ADR 0018; `+4,33 %` sin él): test `xfail(strict=True)` (ADR 0013). Un test aparte comprueba de
+  forma independiente la ecuación cerrada de Huld a 25 °C con los coeficientes publicados de PVGIS 5
+  (`k1, k2`), verifica que el término reduce el desvío y comprueba sus invariantes.
 
 ### 2.2 BESS
 En la semana 1 del lanzamiento solo se exigen la RTE y el tiempo de descarga. La recarga diaria
@@ -48,8 +51,12 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Tiempo de descarga a P nominal desde SoC_max hasta SoC_min = E_nom·(SoC_max − SoC_min)·η_dis / P_nom
   ± 1e-4 h (ADR 0013), coherente con 4 h y la ventana de SoC
   (comprobar que los 6,0 MWh del contenedor son energía nominal y no útil: abrir pregunta si no consta).
-- Recarga diaria desde FV: con la meteorología TMY de Mérida, contar los días del año en que la FV
-  no puede recargar los 384 MWh; publicar el número, no ocultarlo (ADR 0002).
+- Recarga diaria desde FV: contar los días del año en que la FV no puede recargar la energía útil
+  de la batería; publicar el número, no ocultarlo (ADR 0002). Se hace sobre el año real de
+  `/un-ano` (ADR 0020): un día cuenta cuando la FV, limitada a la potencia de carga y con el
+  rendimiento de carga, no llega a la energía útil. Test: la energía que la FV podría cargar cada
+  día se recalcula con pvlib y el registro y coincide con la publicada (≤ 2,5e-3 MWh), el recuento
+  sale de ella, y el balance de energía del año cierra con el RTE (≤ 1e-4 relativo).
 - Degradación: curva de capacidad a 10 años bajo perfil 1 ciclo/día contra la publicación de
   referencia elegida (citar), ±2 pp.
 

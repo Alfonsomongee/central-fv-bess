@@ -130,7 +130,6 @@ export function HowItWorksView() {
       {ready && (
         <main className="hiw-main">
           <header className="hiw-hero">
-            <p className="hiw-eyebrow">{t.hiwEyebrow}</p>
             <h1 className="hiw-title">{t.hiwTitle}</h1>
             <p className="hiw-lead">{t.hiwLead}</p>
             <div className="hiw-notice" role="note">
@@ -591,6 +590,9 @@ export function HowItWorksView() {
             <nav className="hiw-back-nav" aria-label={t.navViewSwitch}>
               <Link className="hiw-back-link" href={plantHref}>
                 ← {t.navScene}
+              </Link>
+              <Link className="hiw-back-link" href={locale === "en" ? "/en/un-ano" : "/un-ano"}>
+                {t.storyYearLink}
               </Link>
               <Link className="hiw-back-link" href={controlHref}>
                 {t.navControlRoom} →

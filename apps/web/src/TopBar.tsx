@@ -31,7 +31,7 @@ export function TopBar() {
   return (
     <header className="topbar" ref={barRef}>
       <span className="topbar__name">{t.plantName}</span>
-      <span className="topbar__disclaimer">&nbsp;·&nbsp;{t.fictionalPlant}</span>
+      <span className="topbar__disclaimer">{t.fictionalPlant}</span>
       <div className="topbar__actions">
         <nav className="topbar__switch" data-control="view-switch" aria-label={t.navViewSwitch}>
           <Link

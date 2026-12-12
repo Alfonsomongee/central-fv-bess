@@ -1,5 +1,5 @@
 {
- "registry_hash": "46fc3f231879e622a98c5d3df5daf5f69a88917d933f099c06fd711b896c82d5",
+ "registry_hash": "dbfe5d89c136f820fa96ffa27103451692e72f9eda7db36bf0e244edef35204f",
  "parameters": {
   "asset.ais_gantry_height_m": {
    "value": 15.0,
@@ -1647,6 +1647,15 @@
    "source": "ADR 0001, inversores string agrupados en estaciones MT",
    "source_url": null,
    "decided_in": "ADR-0001"
+  },
+  "pv.low_irradiance_model_code": {
+   "value": "huld_csi",
+   "unit": "1",
+   "kind": "design",
+   "verified": false,
+   "source": "ADR 0018, eficiencia relativa a baja irradiancia del modelo de Huld para silicio cristalino con los coeficientes de PVGIS 5 (Huld et al., 2011; implementación pvlib.pvarray.huld, cell_type='csi', k_version='pvgis5') aplicada a 25 °C; el término de temperatura sigue en PVWatts",
+   "source_url": null,
+   "decided_in": "ADR-0018"
   },
   "pv.module_length_m": {
    "value": 2.38,

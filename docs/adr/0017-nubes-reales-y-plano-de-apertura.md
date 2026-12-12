@@ -30,7 +30,9 @@ sirviendo la v0 y su `/og.png` daba 404, así que los enlaces compartidos salía
    - Con la cobertura:
      - el cielo se agrisa y muestra un campo de nubes;
      - el halo y el disco solar se atenúan;
-     - la luz directa se reduce hasta un 80 % y la del cielo sube;
+     - la luz directa se reduce hasta un 80 % y la del cielo sube (elección de render en
+       `apps/web/src/scene/clouds.ts`, no transmitancia física: las cifras energéticas salen siempre
+       del run);
      - el terreno recibe sombras de nubes que se desplazan con la hora del run, de forma
        determinista.
    - Es una **representación** de la nubosidad media del cuarto de hora: ni la forma ni la

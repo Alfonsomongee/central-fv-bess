@@ -105,6 +105,10 @@ describe("ui-tokens", () => {
     expect(contrast(color.textPrimary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textSecondary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textPrimary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
+    for (const surface of [color.frame, color.slab, color.raised]) {
+      expect(contrast(color.textPrimary, surface)).toBeGreaterThanOrEqual(7);
+      expect(contrast(color.textSecondary, surface)).toBeGreaterThanOrEqual(7);
+    }
     expect(contrast(color.textPrimary, color.controlRoomSurface)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textSecondary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textSecondary, color.controlRoomSurface)).toBeGreaterThanOrEqual(7);
