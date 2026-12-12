@@ -12,3 +12,12 @@
 Los precios de ayer y de mañana de `/sala-de-control` se descargan cada día del mismo fichero
 público `marginalpdbc_YYYYMMDD.1` de OMIE y no se guardan en este directorio; la URL y la fecha
 de descarga quedan en `sources.market` de cada manifest de la rama `live-runs`.
+
+## Un año real (ADR 0020)
+- **Fichero:** `omie_year_2025-12_2026-11.csv` (35 040 cuartos de hora de los días locales del
+  `2025-12-01` al `2026-11-30`, mismo formato que el fichero del día publicado).
+- **Origen y URL:** los mismos ficheros diarios `marginalpdbc_YYYYMMDD.1` de OMIE, uno por día.
+- **Fecha de descarga:** `2026-12-12`. **Condiciones:** las del Aviso Legal de OMIE citadas arriba
+  (uso libre citando la fuente, sin modificar el contenido original).
+- **Transformaciones:** las mismas que arriba (periodo local → sello UTC de inicio de intervalo);
+  los precios no se modifican. Se regenera con `vega annual --prepare`.
