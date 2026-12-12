@@ -29,6 +29,8 @@ documento dice cómo se ven.
 - Textos tipo “Unleash the power of…”, “Revolutionary”, “Seamless”, signos de exclamación.
 - Animaciones que no comunican estado (pulsos, brillos, contadores que suben al cargar).
 - Fuentes por defecto del sistema mezcladas, o Inter en todo sin jerarquía.
+- El kit de plantilla: cada bloque en una caja con contorno de 1 px, monoespaciada para cualquier
+  rótulo pequeño, metadatos unidos con «·», rótulos en mayúsculas con tracking (ADR 0021).
 - Lorem ipsum, datos de relleno, capturas “de ejemplo”.
 
 ## 2. Color
@@ -61,8 +63,12 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
 - La paleta de capas eléctricas se superpone sobre la escena solo cuando el usuario la activa.
 
 ## 3. Tipografía
-- **IBM Plex Sans** (UI y texto), **IBM Plex Mono** (valores de proceso, identificadores,
-  unidades en tablas). Licencia OFL, autoalojadas.
+- **Una sola familia: Archivo** (variable, ejes de peso y de anchura; OFL, autoalojada; ADR 0021).
+  La **anchura es la jerarquía**, como en la carátula de un instrumento de medida:
+  - lecturas (valores de proceso, cifras de capítulo): anchura 125, peso 500, cifras tabulares;
+  - texto: anchura 100, peso 400;
+  - rótulos, unidades e identificadores: anchura 87,5, peso 500, en caja normal.
+- Sin monoespaciada: las cifras tabulares de Archivo alinean las columnas.
 - Cifras tabulares (`font-variant-numeric: tabular-nums`) en todo valor que cambie.
 - Escala modular corta: 12 / 13 / 15 / 18 / 24 px. Sin tamaños intermedios ad hoc.
 - Formato de magnitudes centralizado en `packages/units`: coma decimal en ES, punto en EN; espacio
@@ -70,6 +76,12 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
 - Siglas técnicas en versalita o mayúscula con tracking leve; nunca en negrita gritona.
 
 ## 4. Composición
+- **Bisel, no tarjetas** (ADR 0021): la barra superior, el panel del capítulo y la barra inferior
+  son superficies opacas de grafito pegadas al borde de la ventana, sin contorno ni esquinas
+  redondeadas, que enmarcan la escena como el bisel de un instrumento. Se separan de la escena y
+  entre sí por luminancia, no por líneas.
+- Selectores (vista, comparador, red): pista de grafito; la opción activa lleva texto primario y
+  una regla inferior de 2 px, como el índice de un selector rotativo. Nada de contorno por botón.
 - Rejilla de 8 px. En la escena y en los capítulos, mucho aire. En la sala de control, densidad
   ordenada como un plano: líneas finas (1 px) en vez de cajas.
 - Cada valor se muestra con su contexto: límite, consigna o rango (barra de rango fina, no gauge
@@ -109,7 +121,7 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
 - `prefers-reduced-motion` y `prefers-contrast` respetados.
 
 ## 9. Identidad
-- Nombre en texto (wordmark) con IBM Plex Sans; sin logotipo ilustrado ni símbolo de sol o rayo.
+- Nombre en texto (wordmark) con Archivo expandida; sin logotipo ilustrado ni símbolo de sol o rayo.
 - Una sola imagen de cabecera para redes: la planta al amanecer con los seguidores en backtracking,
   renderizada desde el propio visor (no una ilustración aparte).
 

@@ -130,7 +130,6 @@ export function HowItWorksView() {
       {ready && (
         <main className="hiw-main">
           <header className="hiw-hero">
-            <p className="hiw-eyebrow">{t.hiwEyebrow}</p>
             <h1 className="hiw-title">{t.hiwTitle}</h1>
             <p className="hiw-lead">{t.hiwLead}</p>
             <div className="hiw-notice" role="note">
