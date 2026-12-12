@@ -249,7 +249,13 @@ def _run_launch_day(args: argparse.Namespace) -> int:
 
 
 def _run_real_days(args: argparse.Namespace) -> int:
-    results = run_real_days(out_dir=Path(args.out_dir), cache_dir=Path(args.cache_dir))
+    history_dir = Path(args.history_dir) if args.history_dir else None
+    results = run_real_days(
+        out_dir=Path(args.out_dir),
+        cache_dir=Path(args.cache_dir),
+        history_dir=history_dir,
+        sync_supabase=bool(args.sync_supabase),
+    )
     published = 0
     for res in results:
         if res.output is None:
@@ -459,10 +465,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     real = run_sub.add_parser(
         "real-days",
-        help="simulate yesterday, today and tomorrow with live data (ADR 0014, 0015)",
+        help="simulate yesterday, today and tomorrow with live data (ADR 0014, 0015, 0025)",
     )
     real.add_argument("--out-dir", required=True, help="output directory (not apps/web/public)")
     real.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="download cache")
+    real.add_argument(
+        "--history-dir",
+        default=None,
+        help="optional cumulative ledger directory (daily-ledger.json, forecasts, observed Parquets)",
+    )
+    real.add_argument(
+        "--sync-supabase",
+        action="store_true",
+        help="upsert ledger rows to Supabase public.daily_ledger when SUPABASE_* env vars exist",
+    )
     real.set_defaults(handler=_run_real_days)
 
     event = run_sub.add_parser(

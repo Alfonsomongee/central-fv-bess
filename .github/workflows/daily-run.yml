@@ -1,7 +1,8 @@
-# Días reales (ADR 0014, ADR 0015): ayer con meteorología observada, hoy en curso (satélite hasta
-# la última hora publicada y previsión después) y mañana como programa del día anterior,
-# simulados cada hora con el motor de `main` y publicados en la rama de datos `live-runs`. La web
-# los lee de ahí; si faltan o no cuadran con el registro, sigue con el día extremo publicado.
+# Días reales (ADR 0014, ADR 0015, ADR 0025): ayer con meteorología observada, hoy en curso
+# (satélite hasta la última hora publicada y previsión después) y mañana como programa del día
+# anterior, simulados cada hora con el motor de `main` y publicados en la rama de datos
+# `live-runs`. Conserva `history/` (ledger acumulativo, previsiones D-1 y Parquets observados)
+# y sincroniza opcionalmente con Supabase si existen `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`.
 # Nada de esto toca `main`.
 name: daily-run
 
@@ -31,8 +32,29 @@ jobs:
         with: { python-version: "3.12" }
       - run: uv sync --frozen --directory engine
       - run: uv run --directory engine python -m vega registry check
+      - name: Preserve existing cumulative history from live-runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/live"
+          if git ls-remote --exit-code --heads "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" live-runs >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch live-runs "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$RUNNER_TEMP/prev-live"
+            if [ -d "$RUNNER_TEMP/prev-live/history" ]; then
+              cp -a "$RUNNER_TEMP/prev-live/history" "$RUNNER_TEMP/live/history"
+            fi
+          fi
       # Sale con 1 si no hay ningún día que publicar; un día que falta queda en index.json.
-      - run: uv run --directory engine python -m vega run real-days --out-dir "$RUNNER_TEMP/live" --cache-dir "$RUNNER_TEMP/cache"
+      - name: Run live simulation, EMS shadow comparison and cumulative ledger
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          uv run --directory engine python -m vega run real-days \
+            --out-dir "$RUNNER_TEMP/live" \
+            --cache-dir "$RUNNER_TEMP/cache" \
+            --history-dir "$RUNNER_TEMP/live/history" \
+            --sync-supabase
       - name: Publish to the live-runs data branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,16 +65,20 @@ jobs:
           cat > README.md <<EOF
           # live-runs
 
-          Rama de datos generada por \`.github/workflows/daily-run.yml\` (ADR 0014, ADR 0015) desde
-          \`main@${SOURCE_SHA}\`. Se reescribe cada hora con un único commit: no tiene historia.
-          Planta ficticia; meteorología y precios reales (atribución en cada manifest).
+          Rama de datos generada por \`.github/workflows/daily-run.yml\` (ADR 0014, ADR 0015, ADR 0025)
+          desde \`main@${SOURCE_SHA}\`. Se publica cada hora con un único commit de tamaño acotado que
+          conserva los ficheros acumulados en \`history/\` (ledger diario, previsiones D-1 y Parquets
+          observados). Planta ficticia; meteorología y precios reales (atribución en cada manifest).
           EOF
           git init -q -b live-runs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.json README.md ./*.parquet ./*.manifest.json
+          if [ -d history ]; then
+            git add history
+          fi
           git commit -q -m "data: real-day runs $(jq -r .generated_utc index.json)"
-          # Único push forzado del repositorio, y solo a esta rama de datos sin historia
-          # (ADR 0014, ADR 0015): mantiene su tamaño constante. Nunca apunta a main.
+          # Único push forzado del repositorio, y solo a esta rama de datos sin historial de commits
+          # (conservando los ficheros acumulados en history/). Nunca apunta a main.
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" live-runs
           cat index.json
