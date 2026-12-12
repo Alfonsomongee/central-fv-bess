@@ -11,7 +11,7 @@ import { smoothstep } from "./atmosphere";
 
 /** Below this clear-sky GHI (low sun) the index is too noisy; the day's mean is used instead. */
 const MIN_CLEAR_GHI_W_PER_M2 = 80;
-/** Clear-sky index at or above which the sky reads as clear; at or below the low edge, overcast. */
+/** Render thresholds (not physics): clear-sky index read as clear sky / as fully overcast. */
 const KC_CLEAR = 0.92;
 const KC_OVERCAST = 0.3;
 /** Drift of the cloud field, in ground tiles per run step (deterministic, for visual tests). */
@@ -75,7 +75,10 @@ export function applyCloudUniform(position: number, cover: number, elevationDeg:
   cloudUniform.value.set(drift, drift * 0.37, cover, cover * smoothstep(2, 15, elevationDeg));
 }
 
-/** Factor on the direct sun: thick cover lets through about a fifth of the beam. */
+/**
+ * Render choice, not physics: dims the scene's direct light with cover so overcast reads as
+ * overcast. The energy figures come from the run, never from this factor.
+ */
 export function directSunFactor(cover: number): number {
   return 1 - 0.8 * cover;
 }

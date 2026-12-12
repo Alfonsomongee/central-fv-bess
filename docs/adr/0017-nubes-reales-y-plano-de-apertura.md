@@ -52,7 +52,12 @@ sirviendo la v0 y su `/og.png` daba 404, así que los enlaces compartidos salía
 - **Nubes volumétricas.** Su coste no cabe en el presupuesto de móvil (PRODUCT §9).
 
 ## Consecuencias
-- El día extremo es despejado (`kc ≈ 1`): la cobertura es 0 y sus capturas no cambian.
+- El día extremo no es despejado del todo. Hasta las 16:30 locales `kc` está entre 1,00 y 1,08
+  y la cobertura es 0. Por la tarde baja: 0,94 a las 17:00, 0,76 a las 18:00 y 0,60 a las
+  19:00–19:45, con cobertura de hasta 0,53. Sale así de la GHI de Open-Meteo, cuyas horas ya se
+  alinean al inicio del intervalo en `vega/data/weather.py`; no es un desfase. Por eso las capturas
+  del atardecer de ese día muestran algo de nubosidad. Como la GHI es horaria, `kc` es constante
+  dentro de cada hora.
 - El primer run horario tras el merge ya trae nubes. Hasta entonces, la portada en directo sale
   sin ellas.
 - Las regresiones visuales usan movimiento reducido, así que no ven el vuelo.
