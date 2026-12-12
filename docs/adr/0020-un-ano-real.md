@@ -44,9 +44,12 @@ día en el PC del autor: un año serían unas 12 h, demasiado para regenerarlo y
 - 62 días en que la FV no puede recargar la batería, todos entre octubre y marzo.
 - 121 días con algún precio negativo.
 
+## Enmienda 2026-12-12 — Horizonte deslizante de 48 h, auxiliares y modelo térmico BESS
+Por aprobación expresa del autor (propuestas #7 y #8 de `docs/PROPOSALS.md`), `engine/vega/sim/annual.py` incorpora:
+1. **Horizonte deslizante de 48 h (`[d, d+1]`):** cada día `d` se optimiza sobre un horizonte de 48 h (solo 24 h en el último día) fijando únicamente los 96 cuartos del día `d` y manteniendo `e_final_min_mwh = E_min` en el cierre de la ventana, lo que permite arrastrar energía útil de días baratos/soleados al amanecer caro del día siguiente sin precios sombra arbitrarios.
+2. **Auxiliares y modelo térmico paso a paso (`BessModel`):** sobre el despacho horario de cada día se ejecuta `BessModel.step` con `temp_air_c` de Open-Meteo, descontando `p_aux_mw` de `poi_export_mwh` y `revenue_eur` (en igualdad de criterio con el día del relato) y publicando `bess_aux_mwh`, `bess_temp_cell_max_c` y `bess_thermal_alarm_quarters`. Los cuatro coeficientes térmicos `bess.thermal_*` vuelven a figurar en `illustrative_parameters` del manifiesto anual.
+3. **Proyección a 10 años (ADR 0023):** adjunta `degradation_10y` calculada a posteriori con NREL BLAST-Lite `Lfp_Gr_250AhPrismatic` sobre la serie anual real de SoC y temperatura de celda.
+
 ## Consecuencias y límites
-- Las cifras del año son una cota superior: hay previsión perfecta, no hay pérdidas AC de planta
-  ni degradación, y son ingresos brutos del mercado diario. La página lo dice antes de las cifras.
-- La degradación a 10 años (VALIDATION §2.2) sigue pendiente: necesita una referencia publicada.
-- Cambiar el registro obliga a regenerar `runs/year.json`: el test de frescura lo exige. Son 11 s
-  y no necesitan red.
+- Las cifras del año siguen siendo una cota superior en mercado (previsión perfecta OMIE + sin pérdidas AC colectora/trafo aguas abajo de inversores, ni degradación acoplada dentro del MILP diario).
+- Cambiar el registro obliga a regenerar `runs/year.json`: el test de frescura lo exige y no necesita red.
