@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Detalles de obra civil en la escena (auditoría 2.1)
+- Bordillos prefabricados alrededor de las soleras de la subestación y del parque BESS, báculos de
+  alumbrado y CCTV en sus esquinas y una arqueta de MT junto a cada estación MT y cada skid BESS.
+  Son tres llamadas de dibujo; se colocan a partir de `layout.json` y, como las encinas, no son
+  equipos seleccionables ni dan cifras. Quedan pendientes las puestas a tierra visibles.
+
 ### La red de verdad (ADR 0016)
 - En los días reales, la sala de control añade la demanda peninsular real y la prevista por Red
   Eléctrica (REData), con la parte que cubriría la planta en cada cuarto de hora. El navegador
