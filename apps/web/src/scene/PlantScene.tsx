@@ -429,6 +429,16 @@ function isOrbit(c: unknown): c is OrbitLike {
  * Moves camera and orbit target along a smooth elevated Bezier arc to a chapter's framing
  * (PRODUCT §5: ≤ 1.5 s, eased, no bounce; DESIGN §5: smooth curves).
  */
+/** Establishing shot of the intro: from far and high down to the overview, then the slow orbit. */
+const INTRO_FLIGHT_MS = 6500;
+const INTRO_FLIGHT_PULLBACK = 2.1;
+const INTRO_FLIGHT_LIFT_M = 260;
+
+function easeInOutCubic(x: number): number {
+  const k = Math.min(1, Math.max(0, x));
+  return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+}
+
 function CameraRig({
   pose,
   entry,
@@ -452,7 +462,10 @@ function CameraRig({
     t0: Vector3;
     t1: Vector3;
     start: number;
+    durationMs: number;
+    ease: (x: number) => number;
   } | null>(null);
+  const established = useRef(false);
   cancel.current = () => {
     flight.current = null;
   };
@@ -460,6 +473,20 @@ function CameraRig({
     if (!isOrbit(controls)) return;
     const p1 = new Vector3(...pose.position);
     const t1 = new Vector3(...pose.target);
+    if (!established.current && autoRotate) {
+      // First intro frame: start pulled back along the view direction and lifted, and descend.
+      established.current = true;
+      const p0 = t1.clone().add(p1.clone().sub(t1).multiplyScalar(INTRO_FLIGHT_PULLBACK));
+      p0.y += INTRO_FLIGHT_LIFT_M;
+      const pMid = p0.clone().lerp(p1, 0.55);
+      camera.position.copy(p0);
+      controls.target.copy(t1);
+      controls.update();
+      flight.current = { p0, pMid, p1, t0: t1.clone(), t1, start: performance.now(), durationMs: INTRO_FLIGHT_MS, ease: easeInOutCubic };
+      invalidate();
+      return;
+    }
+    established.current = true;
     if (!fly) {
       flight.current = null;
       camera.position.copy(p1);
@@ -473,7 +500,16 @@ function CameraRig({
     const arcLift = Math.min(160, dist * 0.16);
     const pMid = p0.clone().lerp(p1, 0.5);
     pMid.y = Math.max(p0.y, p1.y, pMid.y) + arcLift;
-    flight.current = { p0, pMid, p1, t0: controls.target.clone(), t1, start: performance.now() };
+    flight.current = {
+      p0,
+      pMid,
+      p1,
+      t0: controls.target.clone(),
+      t1,
+      start: performance.now(),
+      durationMs: CHAPTER_TRANSITION_MS,
+      ease: easeOut,
+    };
     invalidate();
     // pose is derived from the entry; only a new entry starts a flight.
   }, [entry, controls, invalidate]);
@@ -484,7 +520,7 @@ function CameraRig({
     if (autoRotate) invalidate();
     const f = flight.current;
     if (!f || !isOrbit(controls)) return;
-    const k = easeOut((performance.now() - f.start) / CHAPTER_TRANSITION_MS);
+    const k = f.ease((performance.now() - f.start) / f.durationMs);
     const u = 1 - k;
     camera.position.set(
       u * u * f.p0.x + 2 * u * k * f.pMid.x + k * k * f.p1.x,

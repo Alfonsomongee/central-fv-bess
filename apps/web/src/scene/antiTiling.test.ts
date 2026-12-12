@@ -23,3 +23,13 @@ describe("patchAntiTiling", () => {
     expect(typeof m.onBeforeCompile).toBe("function");
   });
 });
+
+describe("cloud shadows on the ground", () => {
+  it("binds the shared cloud uniform", async () => {
+    const { cloudUniform } = await import("./clouds");
+    const shader = { fragmentShader: ShaderLib.standard.fragmentShader, uniforms: {} as Record<string, { value: unknown }> };
+    patchAntiTiling(shader);
+    expect(shader.fragmentShader).toContain("uniform vec4 vegaCloud;");
+    expect(shader.uniforms.vegaCloud).toBe(cloudUniform);
+  });
+});
