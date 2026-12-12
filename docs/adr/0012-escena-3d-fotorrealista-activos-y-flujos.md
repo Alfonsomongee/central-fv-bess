@@ -60,3 +60,9 @@ Desde ahora el presupuesto se mide en dos partes:
   y CSS). Es el techo de esta ADR, sin cambios.
 - `all_js_css_gzip_kb` = **540**: todos los trozos. Sirve para que las rutas secundarias no crezcan
   sin control.
+
+Justificación numérica del techo de `540 kB` (medido en producción tras integrar `v1.1`, compresión gzip nivel 9 en `apps/web/dist/assets/`):
+- **Entrada (`initial_js_css_gzip_kb`):** `437,6 kB` (`index.js` `244,0 kB` + `three.js` `187,8 kB` + `index.css` `5,9 kB`), dentro de `475 kB`.
+- **Trozos perezosos (`46,2 kB`):** `uPlot.min.js` (`22,7 kB`), `uPlot.css` (`0,7 kB`), `ControlRoomView` (`10,9 kB`), `HowItWorksView` (`6,0 kB`), `YearView` (`3,8 kB`) y `EventChartPanel` (`2,2 kB`).
+- **Total de todas las rutas:** `483,9 kB` (`437,6 + 46,2`). El techo de `540 kB` equivale al techo de entrada (`475 kB`) más `65 kB` para rutas perezosas (`46,2 kB` actuales y unos `19 kB` de margen acotado para futuras vistas secundarias sin alterar los `475 kB` de entrada).
+- **Fuentes `woff2`:** `88,0 kB` de `120 kB` (Archivo variable, ADR 0021).
