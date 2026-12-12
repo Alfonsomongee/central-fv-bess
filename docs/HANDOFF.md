@@ -63,14 +63,14 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Bloque 3.4 — un año real a nivel de energía, página `/un-ano` (ADR 0020) | en revisión, CI en curso | PR #61 (`feat/annual`) |
 | Auditoría 2.1 (resto) — bordillos, báculos de alumbrado y CCTV, arquetas de MT | en revisión, capturas ya regeneradas | PR #62 (`feat/site-details`) |
 | Lenguaje visual de instrumento: Archivo y bisel de grafito (ADR 0021) | en revisión, faltan capturas | PR #63 (`feat/ui-instrument`) |
-| Bloque 3.2 — término de baja irradiancia de Huld en FV (ADR 0018) **[modelo]** | a medias, sin PR | rama `feat/pv-low-irradiance` (local) |
+| Bloque 3.2 — término de baja irradiancia de Huld en FV (ADR 0018) **[modelo]** | a medias, sin PR | rama `feat/pv-low-irradiance` (subida, sin PR) |
 | Fase 1 «La planta, ahora» (ADR 0015) — run `today` (satélite hasta la última hora publicada y previsión después), `daily-run.yml` cada hora, portada en directo y «hoy, en curso» en la sala de control; `PRODUCT.md` §4 y §7 enmendado (aprobado por el autor: «procede con la fase 1») | hecho | PR de `feat/live-today` |
 
 Siguiente paso, en este orden (el autor paró aquí la sesión del 2026-12-12):
 1. **#61**: esperar la CI en verde y fusionar.
 2. **#62**: traer `main`, resolver `CHANGELOG.md` (conservar las dos secciones), regenerar capturas
    con `update-visual-snapshots.yml --ref feat/site-details`, subirlas y fusionar.
-3. **`feat/pv-low-irradiance`** (solo en local, sin publicar): traer `main`. El `registry_hash`
+3. **`feat/pv-low-irradiance`** (subida a origin, sin PR): traer `main`. El `registry_hash`
    cambia, así que hay que regenerar todos los artefactos:
    - `vega run launch-day`, `vega validation export`, `vega run event` y `vega run event --grid weak`;
    - `vega annual`, con lo que cambian las cifras de ADR 0020 y de `/un-ano`;
