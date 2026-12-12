@@ -10,7 +10,13 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--fs-md);
+  font-stretch: var(--stretch-text);
   -webkit-font-smoothing: antialiased;
+}
+
+/* ADR 0021: the dense control room reads its figures semi-expanded so its plan still fits. */
+.cr-page {
+  --stretch-data: 112.5%;
 }
 
 .topbar {
@@ -21,17 +27,20 @@ body {
   align-items: center;
   height: var(--topbar-h);
   padding: 0 var(--space-3);
-  background: var(--color-veil);
-  border-bottom: 1px solid var(--color-line);
+  background: var(--color-frame);
   font-size: var(--fs-sm);
 }
 
+/* Wordmark: the plant's name set wide, the fictional-plant notice condensed beside it (DESIGN §9). */
 .topbar__name {
-  font-weight: 500;
+  font-weight: 600;
+  font-stretch: var(--stretch-data);
 }
 
 .topbar__disclaimer {
+  margin-left: var(--space-2);
   color: var(--color-text-secondary);
+  font-stretch: var(--stretch-label);
 }
 
 .scene {
@@ -68,20 +77,18 @@ body {
 
 .topbar__switch {
   display: flex;
-  border: 1px solid var(--color-line);
+  background: var(--color-raised);
 }
 
 .topbar__tab {
-  padding: 2px var(--space-1);
+  padding: 4px var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   text-decoration: none;
   transition: color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
 }
 
-.topbar__tab + .topbar__tab {
-  border-left: 1px solid var(--color-line);
-}
+
 
 .topbar__tab:hover,
 .topbar__tab:focus-visible {
@@ -91,16 +98,15 @@ body {
 .topbar__tab--active {
   color: var(--color-text);
   font-weight: 500;
-  background: var(--color-control-surface);
+  box-shadow: inset 0 -2px 0 var(--color-text);
 }
 
 .topbar__lang {
   padding: 2px var(--space-1);
   color: var(--color-text);
   font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
+  font-stretch: var(--stretch-label);
   text-decoration: none;
-  border: 1px solid var(--color-line);
 }
 
 .topbar__meta {
@@ -108,44 +114,52 @@ body {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   text-decoration: none;
-  border: 1px solid var(--color-line);
-  transition: color var(--motion-base) var(--easing), border-color var(--motion-base) var(--easing);
+  transition: color var(--motion-base) var(--easing), box-shadow var(--motion-base) var(--easing);
 }
 
 .topbar__meta:hover,
 .topbar__meta:focus-visible,
 .topbar__meta--active {
   color: var(--color-text);
-  border-color: var(--color-text-secondary);
 }
 
 .topbar__meta--active {
   font-weight: 500;
-  background: var(--color-control-surface);
+  box-shadow: inset 0 -2px 0 var(--color-text);
 }
 
 .topbar__lang:hover,
 .topbar__lang:focus-visible {
-  border-color: var(--color-text-secondary);
+  box-shadow: inset 0 -2px 0 var(--color-text-secondary);
 }
 
-/* Chapter: one column on the left over a soft veil, not a card (DESIGN §0: <= 46 chars desktop). */
+/* Chapter: a graphite slab hung from the top bar against the left edge, part of the bezel, not a
+   floating card (DESIGN §0 and §4, ADR 0021: <= 46 chars desktop). */
 .story {
   position: fixed;
-  top: calc(var(--topbar-h) + var(--space-3));
-  left: var(--space-3);
+  top: var(--topbar-h);
+  left: 0;
   z-index: 1;
   box-sizing: border-box;
-  max-width: 33ch;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-veil);
-  border-left: 1px solid var(--color-line);
+  max-width: 36ch;
+  padding: var(--space-3);
+  background: var(--color-slab);
 }
 
 .story__title {
-  margin: 0 0 var(--space-1);
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-lg);
   font-weight: 500;
+}
+
+/* Chapter number: a reading on the instrument, set wide and quiet. */
+.story__number {
+  color: var(--color-text-secondary);
+  font-stretch: var(--stretch-data);
+  font-variant-numeric: tabular-nums;
 }
 
 .story__body {
@@ -156,13 +170,14 @@ body {
 .story__headline {
   display: flex;
   flex-direction: column;
-  margin: var(--space-2) 0 0;
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--color-line);
+  margin: var(--space-3) calc(-1 * var(--space-3)) 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-frame);
 }
 
 .story__headline-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xl);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -206,11 +221,11 @@ body {
 .story__compare {
   display: inline-flex;
   margin: var(--space-2) 0 0;
-  border: 1px solid var(--color-line);
+  background: var(--color-raised);
 }
 
 .story__compare-btn {
-  padding: 2px var(--space-1);
+  padding: 4px var(--space-1);
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--fs-xs);
@@ -220,9 +235,7 @@ body {
   transition: color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
 }
 
-.story__compare-btn + .story__compare-btn {
-  border-left: 1px solid var(--color-line);
-}
+
 
 .story__compare-btn:hover,
 .story__compare-btn:focus-visible {
@@ -232,7 +245,7 @@ body {
 .story__compare-btn[aria-pressed="true"] {
   color: var(--color-text);
   font-weight: 500;
-  background: var(--color-control-surface);
+  box-shadow: inset 0 -2px 0 var(--color-text);
 }
 
 .story__headline-label {
@@ -256,9 +269,8 @@ body {
   position: fixed;
   inset: auto 0 0 0;
   z-index: 1;
-  padding: var(--space-1) var(--space-3) var(--space-2);
-  background: var(--color-veil);
-  border-top: 1px solid var(--color-line);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-frame);
 }
 
 .values {
@@ -277,12 +289,13 @@ body {
 .values__label {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  letter-spacing: 0.04em;
+  font-stretch: var(--stretch-label);
 }
 
 .values__value {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-variant-numeric: tabular-nums;
 }
 
@@ -408,7 +421,8 @@ body {
   padding: 0 4px;
   color: var(--color-text-secondary);
   font: inherit;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   line-height: 16px;
   background: transparent;
@@ -553,7 +567,8 @@ body {
   left: 50%;
   padding: 0 4px;
   color: var(--color-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -576,7 +591,8 @@ body {
   position: absolute;
   top: 1px;
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -593,7 +609,8 @@ body {
 }
 
 .timeline__event-mark {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   white-space: nowrap;
 }
@@ -646,7 +663,8 @@ body {
   margin: 0;
   padding: var(--space-1) var(--space-2);
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   background: var(--color-veil);
@@ -681,10 +699,10 @@ body {
   align-items: center;
   margin: 0 0 4px;
   color: var(--color-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-stretch: var(--stretch-label);
 }
 
 /* Status mark, not decoration: the values below follow the real clock. */
@@ -790,16 +808,15 @@ body {
 /* Equipment sheet: right-hand panel; bottom sheet on mobile (PRODUCT §5). */
 .sheet {
   position: fixed;
-  top: calc(var(--topbar-h) + var(--space-3));
-  right: var(--space-3);
+  top: var(--topbar-h);
+  right: 0;
   z-index: 2;
   box-sizing: border-box;
   width: 36ch;
-  max-height: calc(100% - var(--topbar-h) - 144px);
+  max-height: calc(100% - var(--topbar-h) - 120px);
   overflow: hidden auto;
   padding: var(--space-2) var(--space-3);
-  background: var(--color-veil);
-  border-left: 1px solid var(--color-line);
+  background: var(--color-slab);
 }
 
 .sheet__header {
@@ -824,7 +841,8 @@ body {
 
 .sheet__ids {
   margin: var(--space-1) 0 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
 }
 
 .sheet__close {
@@ -862,7 +880,8 @@ body {
 
 .sheet__now-value {
   margin: 0 0 var(--space-1);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-lg);
   font-variant-numeric: tabular-nums;
 }
@@ -878,7 +897,8 @@ body {
   justify-content: space-between;
   margin: var(--space-1) 0 0;
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -912,12 +932,14 @@ body {
   gap: var(--space-1);
   align-items: baseline;
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   text-align: right;
 }
 
 .sheet__code {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   overflow-wrap: break-word;
 }
@@ -984,7 +1006,8 @@ body {
   padding: 1px var(--space-1);
   color: var(--color-text);
   font: inherit;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   background: var(--color-control-surface);
   border: 1px solid var(--color-line);
@@ -1013,12 +1036,13 @@ body {
 .cr-kpi__label {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  letter-spacing: 0.04em;
+  font-stretch: var(--stretch-label);
 }
 
 .cr-kpi__value {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -1078,12 +1102,13 @@ body {
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 500;
-  letter-spacing: 0.02em;
+  font-stretch: var(--stretch-label);
 }
 
 .cr-panel__count {
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -1101,7 +1126,8 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   color: var(--color-text-secondary);
 }
@@ -1143,7 +1169,8 @@ body {
 
 .sld__bus-label {
   fill: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: 13.5px;
 }
 
@@ -1155,7 +1182,8 @@ body {
 }
 
 .sld__val {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1163,28 +1191,32 @@ body {
 
 .sld__val-sm {
   fill: var(--color-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .sld__subval {
   fill: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .sld__sym {
   fill: var(--color-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: 13.5px;
   font-weight: 500;
 }
 
 .sld__micro {
   fill: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: 13.5px;
 }
 
@@ -1252,7 +1284,8 @@ body {
 }
 
 .cr-trend__readout {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1308,7 +1341,8 @@ body {
   background: none;
   color: var(--color-text-secondary);
   font: inherit;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   cursor: pointer;
 }
@@ -1331,7 +1365,8 @@ body {
 }
 
 .cr-trend__plot .uplot {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
 }
 
 /* Chronological ISA-18.2 event list: header + column heads + six rows */
@@ -1384,7 +1419,8 @@ body {
 }
 
 .cr-events__mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1407,7 +1443,8 @@ body {
 }
 
 .cr-prio {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -1505,13 +1542,6 @@ body {
   border-bottom: 1px solid var(--color-line);
 }
 
-.hiw-eyebrow {
-  margin: 0 0 var(--space-1);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 
 .hiw-title {
   margin: 0 0 var(--space-2);
@@ -1591,7 +1621,7 @@ body {
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
   font-weight: 500;
-  letter-spacing: 0.03em;
+  font-stretch: var(--stretch-label);
 }
 
 .hiw-p {
@@ -1668,7 +1698,8 @@ body {
 }
 
 .hiw-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1914,17 +1945,16 @@ body {
 /* Accessible equipment directory drawer: mirrors .sheet geometry and veil. */
 .directory {
   position: fixed;
-  top: calc(var(--topbar-h) + var(--space-3));
-  right: var(--space-3);
+  top: var(--topbar-h);
+  right: 0;
   z-index: 2;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 36ch;
-  max-height: calc(100% - var(--topbar-h) - 144px);
+  max-height: calc(100% - var(--topbar-h) - 120px);
   padding: var(--space-2) var(--space-3);
-  background: var(--color-veil);
-  border-left: 1px solid var(--color-line);
+  background: var(--color-slab);
 }
 
 .directory__header {
@@ -1943,7 +1973,8 @@ body {
 .directory__count {
   margin: 2px 0 0;
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -1993,8 +2024,7 @@ body {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-stretch: var(--stretch-label);
 }
 
 .directory__items {
@@ -2034,7 +2064,8 @@ body {
 
 .directory__item-meta {
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
 }
 
@@ -2087,19 +2118,18 @@ body {
 
 .event-panel {
   position: fixed;
-  top: calc(var(--topbar-h) + var(--space-3));
-  right: var(--space-3);
+  top: var(--topbar-h);
+  right: 0;
   z-index: 2;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: min(370px, 34vw);
-  max-height: calc(100% - var(--topbar-h) - 144px);
+  max-height: calc(100% - var(--topbar-h) - 120px);
   overflow: hidden auto;
   padding: var(--space-1) var(--space-2);
-  background: var(--color-veil);
-  border-left: 1px solid var(--color-line);
+  background: var(--color-slab);
 }
 
 .event-panel__title {
@@ -2111,7 +2141,8 @@ body {
 .event-panel__scope {
   margin: 2px 0 0;
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
 }
 
@@ -2186,7 +2217,8 @@ body {
 
 .event-kpi dd {
   margin: 2px 0 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -2214,7 +2246,8 @@ body {
 }
 
 .event-plot__vals {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }

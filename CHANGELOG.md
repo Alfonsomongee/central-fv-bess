@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Lenguaje visual de instrumento (ADR 0021)
+- Una sola familia, Archivo variable, en lugar de IBM Plex Sans y Mono. La anchura marca la
+  jerarquía: lecturas expandidas, texto normal, rótulos condensados. Sin monoespaciada ni rótulos
+  en mayúsculas. Las fuentes pasan de 98 a 88 kB.
+- Bisel en vez de tarjetas: la barra superior, el capítulo, la barra inferior y los paneles
+  laterales son superficies opacas de grafito pegadas al borde, sin contorno. Los selectores marcan
+  la opción activa con una regla inferior de 2 px.
+- Sin «·» en la cabecera ni en el título del capítulo; desaparece el rótulo sobre el título de
+  «Cómo está hecho».
+
 ### La red de verdad (ADR 0016)
 - En los días reales, la sala de control añade la demanda peninsular real y la prevista por Red
   Eléctrica (REData), con la parte que cubriría la planta en cada cuarto de hora. El navegador
