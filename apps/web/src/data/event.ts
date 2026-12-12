@@ -7,6 +7,15 @@ import { parquetReadObjects, type AsyncBuffer, type Compressors } from "hyparque
 import { create } from "zustand";
 
 export const PUBLISHED_EVENT_ID = "event-gfm-vs-gfl";
+/** Same contingency on the weak grid of the registry, `grid.scr_weak_ratio` (ADR 0019). */
+export const WEAK_GRID_EVENT_ID = "event-weak-grid";
+
+/** Grid strength at the POI shown in chapter 6: normal or weak short-circuit ratio. */
+export type GridStrength = "normal" | "weak";
+
+export function eventIdFor(grid: GridStrength): string {
+  return grid === "weak" ? WEAK_GRID_EVENT_ID : PUBLISHED_EVENT_ID;
+}
 
 export interface EventKpis {
   readonly contingency_trip_mw: number;
@@ -155,11 +164,14 @@ interface EventStoreState {
   error: string | null;
   /** Active inverter control mode highlighted in both EventChartPanel and the 3D scene. */
   mode: EventControlMode;
+  /** Grid strength whose event is loaded or loading (ADR 0019). */
+  grid: GridStrength;
   /** Active sample index into the 12 s RMS trace (initialized at the GFM frequency nadir). */
   cursorIdx: number;
   /** True while slow-motion Chapter 6 RMS playback is advancing. */
   playing: boolean;
   load: (eventId?: string) => Promise<void>;
+  setGrid: (grid: GridStrength) => void;
   setMode: (mode: EventControlMode) => void;
   setCursorIdx: (idx: number) => void;
   playEvent: () => void;
@@ -167,6 +179,7 @@ interface EventStoreState {
 }
 
 let inFlight: Promise<void> | null = null;
+let inFlightId: string | null = null;
 let eventFrame: number | null = null;
 
 function stopEventFrames(): void {
@@ -179,25 +192,40 @@ export const useEventStore = create<EventStoreState>()((set, get) => ({
   event: null,
   error: null,
   mode: "gfm",
+  grid: "normal",
   cursorIdx: 0,
   playing: false,
-  load: async (eventId = PUBLISHED_EVENT_ID) => {
+  load: async (eventId) => {
+    const id = eventId ?? eventIdFor(get().grid);
     const cur = get();
-    if (cur.status === "ready" && cur.event?.manifest.event_id === eventId) return;
-    if (inFlight) return inFlight;
-    set({ status: "loading", error: null });
-    inFlight = fetchEvent(eventId)
+    if (cur.status === "ready" && cur.event?.manifest.event_id === id) return;
+    if (inFlight && inFlightId === id) return inFlight;
+    stopEventFrames();
+    set({ status: "loading", error: null, playing: false });
+    inFlightId = id;
+    const request = fetchEvent(id);
+    inFlight = request
       .then((event) => {
+        // A later request (the visitor switched grid again) wins.
+        if (inFlightId !== id) return;
         const nadirIdx = cursorIndexForEventTime(event.numeric.t_s, event.manifest.kpis.t_nadir_gfm_s);
         set({ status: "ready", event, error: null, cursorIdx: nadirIdx, playing: false });
       })
       .catch((err: unknown) => {
+        if (inFlightId !== id) return;
         set({ status: "error", error: err instanceof Error ? err.message : String(err) });
       })
       .finally(() => {
-        inFlight = null;
+        if (inFlightId === id) {
+          inFlight = null;
+          inFlightId = null;
+        }
       });
     return inFlight;
+  },
+  setGrid: (grid) => {
+    set({ grid });
+    void get().load(eventIdFor(grid));
   },
   setMode: (mode) => {
     set({ mode });

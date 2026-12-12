@@ -26,6 +26,7 @@ import pytest
 from vega.dynamics import (
     DEFAULT_EVENT_ID,
     DEFAULT_RUNS_DIR,
+    WEAK_GRID_EVENT_ID,
     DynamicsConfig,
     EventManifest,
     run_gfm_vs_gfl_event,
@@ -519,3 +520,32 @@ def test_published_event_artifact_is_fresh() -> None:
     assert fresh.manifest["kpis"]["f_nadir_gfl_hz"] == pytest.approx(
         parsed.kpis.f_nadir_gfl_hz, abs=1e-4
     )
+
+
+def test_weak_grid_event_converges_and_gfm_holds_voltage_better() -> None:
+    """VALIDATION §2.4 (ADR 0019): the same contingency on the weak grid of the registry
+    (grid.scr_weak_ratio) converges for both controls, passes step-halving, and the weaker grid
+    deepens the POI voltage dip; grid-forming keeps it shallower than grid-following."""
+    weak = run_gfm_vs_gfl_event(grid="weak")
+    normal_mf = json.loads(
+        (DEFAULT_RUNS_DIR / f"{DEFAULT_EVENT_ID}.manifest.json").read_text(encoding="utf-8")
+    )
+    assert weak.event_id == WEAK_GRID_EVENT_ID
+    checks = weak.manifest["validation_checks"]
+    assert checks["gfm_converged"] and checks["gfl_converged"] and checks["step_halving_pass"]
+    k = weak.manifest["kpis"]
+    kn = normal_mf["kpis"]
+    assert k["v_poi_gfm_min_pu"] < kn["v_poi_gfm_min_pu"]
+    assert k["v_poi_gfl_min_pu"] < kn["v_poi_gfl_min_pu"]
+    assert k["v_poi_gfm_min_pu"] > k["v_poi_gfl_min_pu"]
+    assert k["f_nadir_gfm_hz"] > k["f_nadir_gfl_hz"]
+    assert "grid.scr_weak_ratio" in weak.manifest["illustrative_parameters"]
+
+
+def test_published_weak_grid_artifact_is_fresh() -> None:
+    mf_path = DEFAULT_RUNS_DIR / f"{WEAK_GRID_EVENT_ID}.manifest.json"
+    assert mf_path.is_file(), "run `vega run event --grid weak`"
+    parsed = EventManifest.model_validate(json.loads(mf_path.read_text(encoding="utf-8")))
+    assert parsed.registry_hash == load_registry().registry_hash
+    df = pd.read_parquet(DEFAULT_RUNS_DIR / f"{WEAK_GRID_EVENT_ID}.parquet")
+    assert len(df) == parsed.steps and not df.isna().any().any()

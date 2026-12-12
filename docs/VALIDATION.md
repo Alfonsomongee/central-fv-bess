@@ -78,6 +78,10 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Estabilidad a 30 s tras la contingencia: V_POI ∈ [0,95, 1,05] pu en GFM y GFL; estatismo
   estacionario GFM frente a ΔP = −(S/R)·Δf/f₀ ≤ 2 % sobre P total y ≤ 3 % sobre ΔP; el GFL vuelve
   a su consigna ± 1 MW (ADR 0013).
+- Red débil (ADR 0019): la misma contingencia con `grid.scr_weak_ratio` converge en GFM y GFL, pasa
+  el paso a la mitad (≤ 0,1 %), el hueco de tensión en el POI es más profundo que con red normal en
+  ambos controles y el GFM lo mantiene menos profundo que el GFL. Es un contraste de orden y
+  coherencia, no de valor: no hay referencia publicada para esta red equivalente ilustrativa.
 
 ### 2.5 Mercado
 - Optimizador de arbitraje: en un caso pequeño (6 h, precios conocidos) la solución coincide con

@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### La red débil (ADR 0019)
+- En el capítulo 6, un control «Red fuerte / Red débil» repite la misma contingencia con el SCR
+  débil del registro (1,6). La frecuencia apenas cambia; el hueco de tensión en el POI se hace más
+  profundo, y el grid-forming lo deja en algo más de la mitad que el grid-following.
+- El panel del evento muestra la tensión mínima en el POI con cada control.
+- `vega run event --grid weak` genera `event-weak-grid`, con su test de validación y de frescura.
+
 ### La planta, ahora (ADR 0015)
 - La portada muestra la planta **en directo**: el día de hoy, con el sol, las nubes y los precios
   reales de Mérida a la hora actual, los cinco valores de la vista principal y qué parte es

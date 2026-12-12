@@ -99,7 +99,7 @@ Tres destinos, no más. Sin menú hamburguesa, sin barra lateral permanente, sin
 | 3 | Mediodía | FV por encima del acceso; la batería carga en vez de recortar; precio bajo o negativo. Comparador: sin batería se recorta toda la FV | MW que absorbe el BESS (sin batería: MW recortados) |
 | 4 | Atardecer | La batería descarga cuando el precio sube | €/MWh capturado frente al de mediodía |
 | 5 | El balance | Energía del día, recorte evitado, ciclos, ingresos. Comparador: energía, recorte e ingresos del día sin batería | MWh desplazados (sin batería: MWh recortados) |
-| 6 | El evento | Pérdida de generación en el sistema: respuesta grid-forming frente a grid-following, a cámara lenta | RoCoF o nadir con y sin GFM |
+| 6 | El evento | Pérdida de generación en el sistema: respuesta grid-forming frente a grid-following, a cámara lenta; control contextual «Red fuerte / Red débil» (SCR del registro, ADR 0019) | RoCoF o nadir con y sin GFM; tensión mínima en el POI |
 | → | Cómo está hecho | Enlace a la página de metodología | — |
 
 El **día** se elige con criterio publicado, no a dedo: un día despejado de primavera de 2026 en
