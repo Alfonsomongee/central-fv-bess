@@ -527,17 +527,19 @@ def test_weak_grid_event_converges_and_gfm_holds_voltage_better() -> None:
     (grid.scr_weak_ratio) converges for both controls, passes step-halving, and the weaker grid
     deepens the POI voltage dip; grid-forming keeps it shallower than grid-following."""
     weak = run_gfm_vs_gfl_event(grid="weak")
-    normal_mf = json.loads(
-        (DEFAULT_RUNS_DIR / f"{DEFAULT_EVENT_ID}.manifest.json").read_text(encoding="utf-8")
-    )
     assert weak.event_id == WEAK_GRID_EVENT_ID
     checks = weak.manifest["validation_checks"]
     assert checks["gfm_converged"] and checks["gfl_converged"] and checks["step_halving_pass"]
     k = weak.manifest["kpis"]
-    kn = normal_mf["kpis"]
-    assert k["v_poi_gfm_min_pu"] < kn["v_poi_gfm_min_pu"]
-    assert k["v_poi_gfl_min_pu"] < kn["v_poi_gfl_min_pu"]
-    assert k["v_poi_gfm_min_pu"] > k["v_poi_gfl_min_pu"]
+    # Dips measured from each case's own pre-event voltage (the weak grid starts lower).
+    normal_ts = pd.read_parquet(DEFAULT_RUNS_DIR / f"{DEFAULT_EVENT_ID}.parquet")
+
+    def dip(ts: pd.DataFrame, col: str) -> float:
+        return float(ts[col].iloc[0] - ts[col].min())
+
+    for col in ("v_poi_gfm_pu", "v_poi_gfl_pu"):
+        assert dip(weak.timeseries, col) > dip(normal_ts, col)
+    assert dip(weak.timeseries, "v_poi_gfm_pu") < dip(weak.timeseries, "v_poi_gfl_pu")
     assert k["f_nadir_gfm_hz"] > k["f_nadir_gfl_hz"]
     assert "grid.scr_weak_ratio" in weak.manifest["illustrative_parameters"]
 

@@ -33,9 +33,12 @@ ya define un escenario de red débil, `grid.scr_weak_ratio` (1,6), que la valida
 | 1,6 | GFL | 49,426 Hz | −0,556 Hz/s | 0,914 pu | 48,7 MW |
 
 La frecuencia apenas cambia: la dicta la inercia del equivalente del sistema, no la impedancia del
-POI. Lo que cambia es la tensión. Con red débil el hueco del GFL casi se triplica (de −0,033 a
-−0,086 pu), y el GFM, que se comporta como fuente de tensión tras su reactancia, lo deja en algo
-más de la mitad.
+POI. Lo que cambia es la tensión. Medido desde la tensión previa de cada caso (0,9975 pu con red
+normal y 0,9918 pu con red débil), el hueco del GFL pasa de 0,030 a 0,078 pu, unas 2,6 veces más.
+El GFM, que se comporta como fuente de tensión tras su reactancia, lo deja en 0,043 pu, algo más
+de la mitad. En la ventana de 12 s del evento la tensión se recupera sin llegar a régimen (GFL a
+0,967 pu al final): con red débil no se comprueban la estabilidad a 30 s ni el estatismo de
+VALIDATION §2.4, solo el orden de los huecos.
 
 ## Consecuencias
 - Un artefacto más que la CI comprueba fresco (`registry_hash` y KPIs deterministas).
