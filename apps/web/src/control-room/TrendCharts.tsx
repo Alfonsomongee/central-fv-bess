@@ -4,6 +4,7 @@
  * 2. PV output vs AC available vs DC available
  * 3. BESS power and SoC
  * 4. OMIE day-ahead price
+ * 5. Real days only (ADR 0016): peninsular demand from Red Eléctrica, real vs forecast
  *
  * Strictly ISA-101 neutral greys for all normal-state series and static reference lines;
  * ISA-18.2 alarm amber appears on the POI limit line only while `poi_limit_active` is binding.
@@ -13,6 +14,7 @@ import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { plantShareAt, type GridDemand } from "../data/redata";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
@@ -40,6 +42,8 @@ interface SingleChartProps {
   readonly zeroLineAxis?: string;
   readonly rightPadding?: number;
   readonly bands?: readonly uPlot.Band[];
+  readonly wide?: boolean;
+  readonly footnote?: string;
   readonly onSelectStep: (step: number) => void;
 }
 
@@ -96,6 +100,8 @@ function TrendPlot({
   zeroLineAxis,
   rightPadding = 22,
   bands,
+  wide = false,
+  footnote,
   onSelectStep,
 }: SingleChartProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -156,7 +162,7 @@ function TrendPlot({
   }, [step]);
 
   return (
-    <article className="cr-trend">
+    <article className={wide ? "cr-trend cr-trend--wide" : "cr-trend"}>
       <header className="cr-trend__header">
         <div className="cr-trend__top">
           <h3 className="cr-trend__title">{title}</h3>
@@ -183,6 +189,7 @@ function TrendPlot({
         </div>
       </header>
       <div className="cr-trend__plot" ref={hostRef} />
+      {footnote !== undefined && <p className="cr-trend__footnote">{footnote}</p>}
     </article>
   );
 }
@@ -229,11 +236,16 @@ export function TrendCharts({
   run,
   registry,
   step,
+  grid = null,
+  gridState = "off",
   onSelectStep,
 }: {
   run: RunData;
   registry: Registry;
   step: number;
+  /** Peninsular demand of the same day (real days only, ADR 0016). */
+  grid?: GridDemand | null;
+  gridState?: "off" | "loading" | "ready" | "error";
   onSelectStep: (step: number) => void;
 }) {
   const t = useMessages();
@@ -308,11 +320,47 @@ export function TrendCharts({
   const priceAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("€/MWh", locale)], [xAx, locale]);
   const priceScales = useMemo<uPlot.Scales>(() => ({ y: { auto: true } }), []);
 
+  const toGw = (v: number | null) => (v === null ? null : v / 1000);
+  const gridData = useMemo<uPlot.AlignedData | null>(
+    () => (grid ? [trends.x, grid.realMw.map(toGw), grid.forecastMw.map(toGw)] : null),
+    [grid, trends.x],
+  );
+  const gridSeries = useMemo<uPlot.Series[]>(
+    () => [
+      { stroke: color.textPrimary, width: 1.8, spanGaps: false },
+      { stroke: color.textSecondary, width: 1.2, dash: [5, 3], spanGaps: false },
+    ],
+    [],
+  );
+  const gridAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("GW", locale)], [xAx, locale]);
+  const gridScales = useMemo<uPlot.Scales>(() => ({ y: { auto: true } }), []);
+
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 1) =>
     formatQuantity(v, unit, { digits, locale });
 
+  const gridReadout = (() => {
+    if (!grid) return "";
+    const real = grid.realMw[step] ?? null;
+    const share = plantShareAt(run, grid, step);
+    if (real === null) {
+      const fc = grid.forecastMw[step] ?? null;
+      return fc === null ? t.trendGridPending : `${t.trendGridForecast} ${q(fc / 1000, "GW", 1)} · ${t.trendGridPending}`;
+    }
+    return `${q(real / 1000, "GW", 1)}${share === null ? "" : ` · ${t.trendGridShare} ${q(share, "%", 2)}`}`;
+  })();
+  const gridFootnote = grid
+    ? `${t.trendGridSource} ${grid.retrievedAt.toLocaleTimeString(locale === "es" ? "es-ES" : "en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: run.manifest.timezone_display,
+      })} · ${t.trendGridNote}`
+    : "";
+
   return (
-    <section className="cr-trends" aria-label={t.trendsAriaLabel}>
+    <section
+      className={gridState === "off" ? "cr-trends" : "cr-trends cr-trends--grid"}
+      aria-label={gridState === "off" ? t.trendsAriaLabel : t.trendsAriaLabelGrid}
+    >
       <TrendPlot
         title={t.trendPoiTitle}
         readout={`${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} / ${q(trends.accessLimitMw, "MW", 0)}`}
@@ -379,6 +427,34 @@ export function TrendCharts({
         zeroLineAxis="y"
         onSelectStep={onSelectStep}
       />
+
+      {grid && gridData ? (
+        <TrendPlot
+          title={t.trendGridTitle}
+          readout={gridReadout}
+          legend={[
+            { label: t.trendGridReal, color: color.textPrimary },
+            { label: t.trendGridForecast, color: color.textSecondary, dashed: true },
+          ]}
+          data={gridData}
+          series={gridSeries}
+          axes={gridAxes}
+          scales={gridScales}
+          step={step}
+          wide
+          footnote={gridFootnote}
+          onSelectStep={onSelectStep}
+        />
+      ) : gridState === "loading" || gridState === "error" ? (
+        <article className="cr-trend cr-trend--wide cr-trend--empty" aria-busy={gridState === "loading"}>
+          <header className="cr-trend__header">
+            <div className="cr-trend__top">
+              <h3 className="cr-trend__title">{t.trendGridTitle}</h3>
+              <span className="cr-trend__readout">{gridState === "error" ? t.trendGridUnavailable : "…"}</span>
+            </div>
+          </header>
+        </article>
+      ) : null}
     </section>
   );
 }

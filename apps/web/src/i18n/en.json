@@ -245,5 +245,14 @@
   "eventTimeScrub": "Dynamic event time",
   "eventModeSwitchLabel": "BESS control mode shown in the 3D scene",
   "sheetCutawayOpen": "View 3D cutaway",
-  "sheetCutawayClose": "Close 3D cutaway"
+  "sheetCutawayClose": "Close 3D cutaway",
+  "trendsAriaLabelGrid": "Five synchronized day trends",
+  "trendGridTitle": "Peninsular demand (REE)",
+  "trendGridReal": "Actual",
+  "trendGridForecast": "REE forecast",
+  "trendGridShare": "plant",
+  "trendGridPending": "no actual value yet",
+  "trendGridSource": "Source: Red Eléctrica (REData), read at",
+  "trendGridNote": "Real system; the plant is fictional and does not change the demand",
+  "trendGridUnavailable": "Red Eléctrica demand not available right now"
 }
