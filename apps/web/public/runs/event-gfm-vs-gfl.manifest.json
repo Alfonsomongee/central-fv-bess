@@ -5,7 +5,7 @@
     "gfm_control": "Generic EPRI/WECC virtual synchronous machine (REGF2 + 50 Hz PLL2) parameterized within verified REE ET-GFM draft ranges (H_v, x_Eff at terminals and 0.397 pu <= 0.5 pu at 220 kV POI, Pmax/Pmin).",
     "limits": "Phasor RMS only: no EMT switching, harmonics, sub-cycle fault-current clamping or vendor-specific black-box controllers.",
     "solver": "ANDES positive-sequence RMS time-domain simulation with fixed 5 ms integration step, verified against 2.5 ms step-halving on both GFM and GFL normalized by Δf_nadir (VALIDATION §2.4).",
-    "system_equivalent": "Illustrative reduced synchronous grid equivalent (GENROU + TGOV1 + SEXS AVR) coupled to the 220 kV POI through Thevenin impedance (SCR, X/R) and to the BESS AC terminals through aggregated plant impedance (skids, MV feeders, TR-30-220 and OHL-220KV)."
+    "system_equivalent": "Illustrative reduced synchronous grid equivalent (GENROU + TGOV1 + SEXS AVR) coupled to the 220 kV POI through Thevenin impedance (SCR 4.5 from grid.scr_normal_ratio, X/R) and to the BESS AC terminals through aggregated plant impedance (skids, MV feeders, TR-30-220 and OHL-220KV)."
   },
   "contingency_time_s": 1.0,
   "engine_version": "0.1.0",

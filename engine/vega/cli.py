@@ -269,6 +269,7 @@ def _run_real_days(args: argparse.Namespace) -> int:
 
 def _run_event(args: argparse.Namespace) -> int:
     output = run_gfm_vs_gfl_event(
+        grid=args.grid,
         registry_dir=Path(args.registry_dir),
         adr_dir=Path(args.adr_dir),
     )
@@ -473,6 +474,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
     )
     event.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    event.add_argument(
+        "--grid",
+        choices=("normal", "weak"),
+        default="normal",
+        help="grid strength at the POI: grid.scr_normal_ratio or grid.scr_weak_ratio (ADR 0019)",
+    )
     event.set_defaults(handler=_run_event)
     return parser
 

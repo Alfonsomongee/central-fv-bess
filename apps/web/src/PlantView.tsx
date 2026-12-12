@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEventStore } from "./data/event";
+import { registryNumber } from "./data/registry";
 import { LIVE_RUNS_BASE_URL } from "./data/live";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
@@ -327,7 +328,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             chapter === EVENT_CHAPTER &&
             validEvent && (
               <Suspense fallback={null}>
-                <EventChartPanel event={validEvent} />
+                <EventChartPanel
+                  event={validEvent}
+                  scrNormal={registryNumber(registry, "grid.scr_normal_ratio")}
+                  scrWeak={registryNumber(registry, "grid.scr_weak_ratio")}
+                />
               </Suspense>
             )
           )}

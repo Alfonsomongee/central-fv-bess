@@ -113,6 +113,9 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
   para descargarlo poco después, arbitraje correcto bajo previsión perfecta.
 - **Solo mercado diario** de OMIE: sin intradiario, servicios de balance ni mecanismo de capacidad.
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).
+- Red débil en el evento (ADR 0019): con SCR 1,6 el nadir apenas cambia (`49,530` frente a
+  `49,534 Hz` en GFM), pero la tensión mínima en el POI cae a `0,949 pu` con GFM y a `0,914 pu`
+  con GFL (`0,974` / `0,967 pu` con SCR 4,5).
 - Los parámetros del equivalente de red (`dynamics.sys_equiv_*`, SCR) son ilustrativos y dominan la
   magnitud exacta del nadir de frecuencia; sirven para ilustrar la diferencia física entre GFM y GFL,
   no para certificar cumplimiento de red.

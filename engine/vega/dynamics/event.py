@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -29,6 +29,9 @@ from vega.registry.check import (
 from vega.registry.generated import Kind
 
 DEFAULT_EVENT_ID = "event-gfm-vs-gfl"
+#: Same contingency on the weak grid of the registry (ADR 0019).
+WEAK_GRID_EVENT_ID = "event-weak-grid"
+GridStrength = Literal["normal", "weak"]
 DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 
 # Export stride relative to integration step: 5 ms * 2 = 10 ms (1 201 rows for 12 s).
@@ -557,15 +560,27 @@ def _nadir_excursion_diff_pct(
 
 def run_gfm_vs_gfl_event(
     *,
+    grid: GridStrength = "normal",
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
 ) -> EventOutput:
-    """Run paired GFM vs GFL RMS contingency, check dt/2 step-halving on both, assemble manifest."""
+    """Run paired GFM vs GFL RMS contingency, check dt/2 step-halving on both, assemble manifest.
+
+    ``grid="weak"`` (ADR 0019) repeats the same contingency with the Thevenin equivalent built
+    from ``grid.scr_weak_ratio`` instead of ``grid.scr_normal_ratio``; nothing else changes.
+    """
     reg = load_registry(registry_dir, adr_dir)
     if not reg.ok:
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
 
     cfg = DynamicsConfig.from_registry(reg)
+    scr_key = "grid.scr_weak_ratio" if grid == "weak" else "grid.scr_normal_ratio"
+    if grid == "weak":
+        scr_weak = reg.parameters[scr_key].value
+        if not isinstance(scr_weak, int | float) or isinstance(scr_weak, bool):
+            raise TypeError(f"{scr_key} is not numeric")
+        cfg = replace(cfg, scr_normal=float(scr_weak))
+    event_id = WEAK_GRID_EVENT_ID if grid == "weak" else DEFAULT_EVENT_ID
     gfm = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s)
     gfl = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s)
     gfm_half = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s / 2.0)
@@ -607,14 +622,14 @@ def run_gfm_vs_gfl_event(
     illustrative_keys = sorted(
         k
         for k in reg.keys_of_kind(Kind.illustrative)
-        if k.startswith("dynamics.") or k in {"grid.scr_normal_ratio", "grid.x_over_r_ratio"}
+        if k.startswith("dynamics.") or k in {scr_key, "grid.x_over_r_ratio"}
     )
 
     dt_ms = round(cfg.timestep_s * 1000.0, 3)
     half_dt_ms = round(dt_ms / 2.0, 3)
     v_poi_kv_str = f"{cfg.v_poi_kv:g}"
     manifest_dict: dict[str, Any] = {
-        "event_id": DEFAULT_EVENT_ID,
+        "event_id": event_id,
         "model_scope": (
             "Simulación fasorial RMS en secuencia positiva (ANDES, modelos genéricos WECC/EPRI). "
             "No representa transitorios electromagnéticos (EMT), armónicos ni modelos "
@@ -643,7 +658,8 @@ def run_gfm_vs_gfl_event(
             ),
             "system_equivalent": (
                 "Illustrative reduced synchronous grid equivalent (GENROU + TGOV1 + SEXS AVR) "
-                f"coupled to the {v_poi_kv_str} kV POI through Thevenin impedance (SCR, X/R) and "
+                f"coupled to the {v_poi_kv_str} kV POI through Thevenin impedance "
+                f"(SCR {cfg.scr_normal:g} from {scr_key}, X/R) and "
                 "to the BESS AC terminals through aggregated plant impedance (skids, MV feeders, "
                 "TR-30-220 and OHL-220KV)."
             ),
@@ -691,7 +707,7 @@ def run_gfm_vs_gfl_event(
 
     # Validate manifest strictly against generated Pydantic schema before returning.
     EventManifest.model_validate(manifest_dict)
-    return EventOutput(event_id=DEFAULT_EVENT_ID, timeseries=df, manifest=manifest_dict)
+    return EventOutput(event_id=event_id, timeseries=df, manifest=manifest_dict)
 
 
 def write_event_artifacts(

@@ -200,7 +200,16 @@ function EventMiniPlot({
  * Compares BESS grid-forming (REGF2) vs grid-following (REGCP1) under the same
  * illustrative loss-of-generation contingency in ANDES. Strictly phasor RMS, never EMT.
  */
-export function EventChartPanel({ event }: { event: EventData }) {
+export function EventChartPanel({
+  event,
+  scrNormal,
+  scrWeak,
+}: {
+  event: EventData;
+  /** Short-circuit ratios of the registry (grid.scr_normal_ratio, grid.scr_weak_ratio). */
+  scrNormal: number;
+  scrWeak: number;
+}) {
   const t = useMessages();
   const locale = useLocale();
   const { manifest, numeric } = event;
@@ -211,6 +220,10 @@ export function EventChartPanel({ event }: { event: EventData }) {
   const setMode = useEventStore((s) => s.setMode);
   const setCursorIdx = useEventStore((s) => s.setCursorIdx);
   const pauseEvent = useEventStore((s) => s.pauseEvent);
+  const grid = useEventStore((s) => s.grid);
+  const setGrid = useEventStore((s) => s.setGrid);
+  const loading = useEventStore((s) => s.status === "loading");
+  const scrText = (v: number) => formatNumber(v, { digits: 1, locale });
 
   useEffect(
     () => () => {
@@ -270,6 +283,30 @@ export function EventChartPanel({ event }: { event: EventData }) {
         </button>
       </div>
 
+      {/* Contextual control of chapter 6 only (PRODUCT §3.2): the same contingency on a weak grid. */}
+      <div className="event-panel__modes" role="group" aria-label={t.eventGridSwitchLabel} aria-busy={loading}>
+        <button
+          type="button"
+          className={grid === "normal" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+          aria-pressed={grid === "normal"}
+          onClick={() => {
+            setGrid("normal");
+          }}
+        >
+          {t.eventGridNormal.replace("{scr}", scrText(scrNormal))}
+        </button>
+        <button
+          type="button"
+          className={grid === "weak" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+          aria-pressed={grid === "weak"}
+          onClick={() => {
+            setGrid("weak");
+          }}
+        >
+          {t.eventGridWeak.replace("{scr}", scrText(scrWeak))}
+        </button>
+      </div>
+
       <dl className="event-kpis" aria-label={t.eventKpisLabel}>
         <div className="event-kpi">
           <dt>{t.eventKpiNadir}</dt>
@@ -304,6 +341,18 @@ export function EventChartPanel({ event }: { event: EventData }) {
             <span className="event-kpi__sub">
               {" "}
               {t.eventVs} {formatQuantity(kpis.p_bess_gfl_peak_mw, "MW", { digits: 1, locale })}
+            </span>
+          </dd>
+        </div>
+        <div className="event-kpi">
+          <dt>{t.eventKpiVoltage}</dt>
+          <dd>
+            <span className="figure--illustrative" title={t.illustrative}>
+              {formatQuantity(kpis.v_poi_gfm_min_pu, "pu", { digits: 3, locale })}
+            </span>
+            <span className="event-kpi__sub">
+              {" "}
+              {t.eventVs} {formatQuantity(kpis.v_poi_gfl_min_pu, "pu", { digits: 3, locale })}
             </span>
           </dd>
         </div>
