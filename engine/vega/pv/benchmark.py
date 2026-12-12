@@ -68,7 +68,7 @@ class PvgisBenchmark:
         return (self.poa_irradiance, self.yield_without_thermal, self.yield_full)
 
 
-def _registry_with(reg: Registry, key: str, value: float) -> Registry:
+def _registry_with(reg: Registry, key: str, value: float | str) -> Registry:
     clone = copy.deepcopy(reg)
     clone.parameters[key] = clone.parameters[key].model_copy(update={"value": value})
     return clone
@@ -125,7 +125,10 @@ def run_pvgis_benchmark(registry: Registry, pvgis_dir: Path = PVGIS_DIR) -> Pvgi
         return h_kwh_m2, y
 
     h_engine, yield_engine = run(mono)
-    _, yield_engine_no_tg = run(_registry_with(mono, "pv.module_temp_coeff_pdc_pct_per_k", 0.0))
+    # PVGIS's l_tg lumps temperature and low irradiance: remove both on the engine side too.
+    no_tg = _registry_with(mono, "pv.module_temp_coeff_pdc_pct_per_k", 0.0)
+    no_tg = _registry_with(no_tg, "pv.low_irradiance_model_code", "none")
+    _, yield_engine_no_tg = run(no_tg)
 
     version = pvgis_api_version(pvgis_dir / "SOURCE.md")
     return PvgisBenchmark(

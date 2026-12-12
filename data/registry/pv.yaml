@@ -312,3 +312,11 @@ pv.iam_martin_ruiz_ar_ratio:
   typical_range: [0.08, 0.25]
   decided_in: ADR-0007
   verified: false
+pv.low_irradiance_model_code:
+  value: huld_csi
+  unit: "1"
+  kind: design
+  source: ADR 0018, eficiencia relativa a baja irradiancia del modelo de Huld para silicio cristalino con los coeficientes de PVGIS 5 (Huld et al., 2011; implementación pvlib.pvarray.huld, cell_type='csi', k_version='pvgis5') aplicada a 25 °C; el término de temperatura sigue en PVWatts
+  rationale: PVWatts es lineal en la irradiancia y sobrestima la producción con poca luz; el término de Huld cierra parte del desvío anual frente a PVGIS (ADR 0007).
+  decided_in: ADR-0018
+  verified: false

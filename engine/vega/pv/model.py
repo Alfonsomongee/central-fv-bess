@@ -16,6 +16,32 @@ from vega.pv.layout import PVLayout, compute_pv_layout
 from vega.registry.check import Registry
 
 
+#: Low-irradiance models accepted by ``pv.low_irradiance_model_code`` (ADR 0018).
+LOW_IRRADIANCE_MODELS = ("none", "huld_csi")
+_STC_IRRADIANCE_W_PER_M2 = 1000.0  # literal-ok: STC definition (IEC 61215)
+_STC_TEMP_C = 25.0  # literal-ok: STC definition (IEC 61215)
+
+
+def low_irradiance_scaled(poa_w_per_m2: np.ndarray, model: str) -> np.ndarray:
+    """Effective irradiance after the low-irradiance relative efficiency of ``model``.
+
+    ``huld_csi``: ``G · η_rel(G, 25 °C)`` with ``η_rel`` from ``pvlib.pvarray.huld`` (PVGIS 5
+    coefficients for crystalline silicon). ``η_rel(1000 W/m²) = 1`` by construction, and at
+    very low irradiance, where Huld's logarithmic terms turn it negative, it is clipped at 0.
+    """
+    if model == "none":
+        return poa_w_per_m2
+    if model != "huld_csi":
+        raise ValueError(f"unknown pv.low_irradiance_model_code {model!r}")
+    g = np.clip(poa_w_per_m2, 0.0, None)
+    safe = np.where(g > 0.0, g, _STC_IRRADIANCE_W_PER_M2)
+    p_rel = np.asarray(
+        pvlib.pvarray.huld(safe, _STC_TEMP_C, 1.0, cell_type="csi", k_version="pvgis5"), dtype=float
+    )
+    eta = np.clip(p_rel / (safe / _STC_IRRADIANCE_W_PER_M2), 0.0, None)
+    return np.where(g > 0.0, g * eta, 0.0)
+
+
 def _num(reg: Registry, key: str) -> float:
     val = reg.parameters[key].value
     if not isinstance(val, int | float) or isinstance(val, bool):
@@ -278,8 +304,14 @@ def simulate_pv(
         u0=u0,
         u1=u1,
     )
+    # Low-irradiance behaviour (ADR 0018): PVWatts is linear in irradiance. With
+    # ``huld_csi`` the effective irradiance is scaled by the relative efficiency of PVGIS's
+    # c-Si Huld model at the 25 °C reference temperature, so only its irradiance terms apply
+    # (the temperature effect stays in PVWatts with the registry coefficient).
+    low_irr_model = str(reg.parameters["pv.low_irradiance_model_code"].value)
+    poa_dc = low_irradiance_scaled(np.asarray(poa_eff, dtype=float), low_irr_model)
     p_dc_raw_mw = pvlib.pvsystem.pvwatts_dc(
-        effective_irradiance=poa_eff,
+        effective_irradiance=poa_dc,
         temp_cell=temp_cell,
         pdc0=layout.installed_dc_mwp,
         gamma_pdc=gamma_pdc_per_c,
