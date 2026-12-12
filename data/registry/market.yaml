@@ -31,3 +31,39 @@ market.bess_cycle_cost_eur_per_mwh:
   typical_range: [5.0, 25.0]
   decided_in: ADR-0022
   verified: false
+market.ems_rule_charge_price_max_eur_per_mwh:
+  value: 25.0
+  unit: €/MWh
+  kind: design
+  source: ADR 0024, techo absoluto de precio OMIE para carga voluntaria de la regla fija del EMS
+  rationale: Evita cargar energía de la FV cuando el precio directo ya compensa las pérdidas por rendimiento ida y vuelta y el coste de ciclado.
+  typical_range: [0.0, 40.0]
+  decided_in: ADR-0024
+  verified: false
+market.ems_rule_discharge_min_margin_eur_per_mwh:
+  value: 10.0
+  unit: €/MWh
+  kind: design
+  source: ADR 0024, margen neto mínimo sobre coste equivalente de carga + RTE + ciclado para disparar descarga en regla fija
+  rationale: Exige un diferencial económico neto mínimo antes de descargar en horas punta.
+  typical_range: [5.0, 30.0]
+  decided_in: ADR-0024
+  verified: false
+market.ems_rule_charge_percentile_pct:
+  value: 35.0
+  unit: "%"
+  kind: design
+  source: ADR 0024, percentil diario de precios OMIE que delimita las horas más baratas candidatas a carga en regla fija
+  rationale: Selecciona el tercio más barato de la curva diaria conocida tras la casación OMIE D−1.
+  typical_range: [20.0, 50.0]
+  decided_in: ADR-0024
+  verified: false
+market.ems_rule_discharge_percentile_pct:
+  value: 75.0
+  unit: "%"
+  kind: design
+  source: ADR 0024, percentil diario de precios OMIE a partir del cual la regla fija habilita la descarga punta
+  rationale: Concentra la descarga de la batería de 4 h en el cuartil más caro del día.
+  typical_range: [65.0, 85.0]
+  decided_in: ADR-0024
+  verified: false

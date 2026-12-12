@@ -24,7 +24,7 @@ import pandas as pd
 from vega import __version__
 from vega.bess import BessModel, LfpDegradationParams, degradation_to_dicts, simulate_degradation_multiyear
 from vega.data.live_weather import local_day_bounds_utc
-from vega.market import ArbitrageConfig, optimize_arbitrage
+from vega.market import ArbitrageConfig, EmsRuleConfig, optimize_arbitrage, simulate_fixed_rules
 from vega.pv import simulate_pv
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
@@ -59,6 +59,7 @@ DAY_COLUMNS = (
     "soc_max_pct",
     "revenue_eur",
     "cycle_cost_eur",
+    "ems_rules_revenue_eur",
     "pv_only_revenue_eur",
     "pv_only_curtailed_mwh",
     "price_mean_eur_per_mwh",
@@ -116,10 +117,12 @@ def simulate_year_detailed(
     price = prices_df["price_es_eur_per_mwh"]
 
     cfg = ArbitrageConfig.from_registry(reg)
+    rule_cfg = EmsRuleConfig.from_registry(reg)
     dt_h = cfg.dt_h
     freq = f"{round(dt_h * 60)}min"
     bess_model = BessModel.from_registry(reg)
     bess_state = bess_model.initial_state(soc_pct=_num(reg, "market.initial_soc_pct"))
+    rules_state = bess_state
 
     rows: list[dict[str, float]] = []
     index: list[date] = []
@@ -191,6 +194,19 @@ def simulate_year_detailed(
         p_dis_d = np.maximum(0.0, p_bess_act)
         p_net = p_pv_d + p_bess_act - p_aux_d
 
+        # Causal fixed-rules EMS over the same day, carrying SoC across days.
+        rules_day = simulate_fixed_rules(
+            prices_eur_per_mwh=prices,
+            pv_actual_ac_mw=avail,
+            arb_cfg=cfg,
+            rule_cfg=rule_cfg,
+            bess_model=bess_model,
+            temp_air_c=temp_d,
+            initial_state=rules_state,
+            preserve_final_soc=False,
+        )
+        rules_state = rules_day.final_state
+
         # PV-only counterfactual, as in the published day: same POI limit, PV curtailed at
         # zero or negative prices, BESS stopped with zero auxiliary load.
         p_cf = np.where(prices > 0.0, np.minimum(avail, cfg.p_access_mw), 0.0)
@@ -208,6 +224,7 @@ def simulate_year_detailed(
                 "soc_max_pct": float(soc_d.max()),
                 "revenue_eur": float((prices * p_net).sum() * dt_h),
                 "cycle_cost_eur": float((p_dis_d * cfg.cycle_cost_eur_per_mwh).sum() * dt_h),
+                "ems_rules_revenue_eur": float(rules_day.revenue_eur),
                 "pv_only_revenue_eur": float((prices * p_cf).sum() * dt_h),
                 "pv_only_curtailed_mwh": float((avail - p_cf).sum() * dt_h),
                 "price_mean_eur_per_mwh": float(prices.mean()),
@@ -254,6 +271,7 @@ def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
     soc_min_pct = 100.0 * cfg.e_min_mwh / cfg.e_nom_mwh
     discharged = float(days["bess_discharged_mwh"].sum())
     revenue = float(days["revenue_eur"].sum())
+    ems_rules_rev = float(days["ems_rules_revenue_eur"].sum())
     pv_only = float(days["pv_only_revenue_eur"].sum())
     return {
         "days": len(days),
@@ -268,6 +286,8 @@ def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
         "bess_thermal_alarm_quarters": int(days["bess_thermal_alarm_quarters"].sum()),
         "revenue_eur": round(revenue, 0),
         "cycle_cost_eur": round(float(days["cycle_cost_eur"].sum()), 0),
+        "ems_rules_revenue_eur": round(ems_rules_rev, 0),
+        "ems_rules_added_revenue_eur": round(ems_rules_rev - pv_only, 0),
         "pv_only_revenue_eur": round(pv_only, 0),
         "bess_added_revenue_eur": round(revenue - pv_only, 0),
         "days_pv_cannot_recharge": int((days["pv_recharge_possible_mwh"] < usable - 1e-6).sum()),

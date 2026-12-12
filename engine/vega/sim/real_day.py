@@ -29,6 +29,7 @@ from vega.data.live_weather import (
     fetch_live_weather,
 )
 from vega.data.omie import OMIE_MARGINALPDBC_URL, fetch_omie_day
+from vega.pv import simulate_pv
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
 from vega.sim.launch_day import LaunchDayOutput, simulate_day, write_launch_day_artifacts
 from vega.topology import DEFAULT_TOPOLOGY_PATH
@@ -129,6 +130,7 @@ def run_real_day(
     retrieved_utc: str,
     fetch: Fetcher = _http_fetch,
     prices: pd.DataFrame | None = None,
+    pv_forecast_override_ac_mw: pd.Series | None = None,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
@@ -176,12 +178,21 @@ def run_real_day(
             "url": OMIE_MARGINALPDBC_URL.format(ymd=day.strftime("%Y%m%d")),
         },
     }
+    pv_forecast_ac = None
+    if pv_forecast_override_ac_mw is not None:
+        pv_forecast_ac = pv_forecast_override_ac_mw.to_numpy(dtype=float)
+    elif weather.forecast_hourly is not None:
+        pv_forecast_ac = simulate_pv(weather.forecast_hourly, reg).timeseries[
+            "p_pv_ac_mw"
+        ].to_numpy(dtype=float)
+
     return simulate_day(
         date_iso=day.isoformat(),
         weather_h=weather.hourly,
         prices_df=prices_df,
         sources=sources,
         run_id=f"vega-{kind}-{day.isoformat()}",
+        pv_forecast_ac_mw=pv_forecast_ac,
         manifest_overrides={
             "real_day_kind": kind,
             **(
