@@ -288,6 +288,7 @@ export function HowItWorksView() {
               <li className="hiw-list__item">{t.hiwLimitDegradation}</li>
               <li className="hiw-list__item">{t.hiwLimitPvgisGap}</li>
               <li className="hiw-list__item">{t.hiwLimitNoEmt}</li>
+              <li className="hiw-list__item">{t.hiwLimitClouds}</li>
             </ul>
           </section>
 

@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Nubes reales y plano de apertura (ADR 0017)
+- En los días reales, la escena muestra la nubosidad del cuarto de hora: cielo más gris y con
+  nubes, sol más débil y luz más difusa, y sombras de nubes que se mueven sobre el terreno. El run
+  publica la GHI de cielo despejado (`ghi_clear_w_per_m2`, Ineichen) para calcularla; el modelo no
+  la usa.
+- La intro empieza con un vuelo desde lejos y en altura hasta la vista general (no se hace con
+  movimiento reducido).
+- `og:url`, `og:image` y los enlaces del README apuntan a la v1 (`web-ekwi.vercel.app`): el dominio
+  antiguo sigue sirviendo la v0 y su imagen daba 404.
 ### La planta, ahora (ADR 0015)
 - La portada muestra la planta **en directo**: el día de hoy, con el sol, las nubes y los precios
   reales de Mérida a la hora actual, los cinco valores de la vista principal y qué parte es
