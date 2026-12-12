@@ -35,13 +35,13 @@ día en el PC del autor: un año serían unas 12 h, demasiado para regenerarlo y
    gráficas diarias y una tabla mensual. No es un control de la barra superior; se llega desde el
    capítulo 5 y desde `/como-esta-hecho`.
 
-## Resultado (registro `46fc3f…`)
-- FV disponible: 327,9 GWh. Entregada en el POI: 257,7 GWh.
-- Descargada por la batería: 112,2 GWh, 325 ciclos equivalentes (energía descargada en AC frente
-  a la útil; medidos en energía almacenada serían unos 346).
-- Ingreso: 26,47 M€ con batería frente a 13,58 M€ solo FV.
-- Recorte: 54,9 GWh con batería frente a 106,9 GWh sin ella.
-- 56 días en que la FV no puede recargar la batería, todos entre noviembre y marzo.
+## Resultado (registro `dbfe5d…`, tras ADR 0018)
+- FV disponible: 324,4 GWh. Entregada en el POI: 254,4 GWh.
+- Descargada por la batería: 111,3 GWh, 322 ciclos equivalentes (energía descargada en AC frente
+  a la útil; medidos en energía almacenada serían unos 343).
+- Ingreso: 26,09 M€ con batería frente a 13,24 M€ solo FV (+12,85 M€).
+- Recorte: 54,8 GWh con batería frente a 106,8 GWh sin ella.
+- 62 días en que la FV no puede recargar la batería, todos entre octubre y marzo.
 - 121 días con algún precio negativo.
 
 ## Consecuencias y límites

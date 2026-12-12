@@ -1,5 +1,5 @@
 {
- "registry_hash": "46fc3f231879e622a98c5d3df5daf5f69a88917d933f099c06fd711b896c82d5",
+ "registry_hash": "dbfe5d89c136f820fa96ffa27103451692e72f9eda7db36bf0e244edef35204f",
  "reference": "PVGIS 5.3",
  "tolerance_pct": 3.0,
  "rows": [
@@ -22,9 +22,9 @@
   {
    "key": "yield_full",
    "unit": "kWh/kWp",
-   "engine": 2260.5,
+   "engine": 2244.2,
    "pvgis": 2166.7,
-   "diff_pct": 4.33,
+   "diff_pct": 3.57,
    "within_tolerance": false
   }
  ]

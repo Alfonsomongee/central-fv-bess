@@ -21,13 +21,13 @@ import pytest
 
 from vega.data.pvgis import load_pvgis_tmy_hourly
 from vega.pv import compute_pv_layout, disaggregate_hourly_weather_to_15min, simulate_pv
-from vega.pv.model import low_irradiance_scaled
 from vega.pv.benchmark import (
     DEFAULT_VALIDATION_JSON_PATH,
     PvgisBenchmark,
     benchmark_to_json,
     run_pvgis_benchmark,
 )
+from vega.pv.model import low_irradiance_scaled
 from vega.registry.check import REPO_ROOT, Registry, load_registry
 
 
@@ -261,17 +261,24 @@ def test_annual_irradiance_and_non_thermal_chain_vs_pvgis(pvgis_bench: PvgisBenc
 
 
 def test_low_irradiance_factor_matches_huld_at_reference_temperature() -> None:
-    """ADR 0018: ``huld_csi`` scales G by PVGIS's c-Si Huld relative efficiency at 25 °C.
-    Checked against pvlib's own ``huld`` on independent points, plus its invariants."""
+    """ADR 0018: ``huld_csi`` scales G by PVGIS 5's c-Si Huld relative efficiency at 25 °C.
+
+    Checked independently against the closed-form Huld equation at T'=0 with the published
+    PVGIS 5 c-Si irradiance coefficients (Huld et al., 2011; PVGIS 5 doc §5.2.3), plus its
+    monotonicity, clipping at ultra-low irradiance, and registry dispatch invariants.
+    """
     g = np.array([50.0, 100.0, 200.0, 400.0, 600.0, 800.0, 1000.0])
     scaled = low_irradiance_scaled(g, "huld_csi")
-    reference = 1000.0 * np.asarray(
-        pvlib.pvarray.huld(g, 25.0, 1.0, cell_type="csi", k_version="pvgis5"), dtype=float
-    )
+    k1, k2 = -0.017237, -0.040465
+    g_prime = g / 1000.0
+    eta_ref = np.maximum(0.0, 1.0 + k1 * np.log(g_prime) + k2 * np.log(g_prime) ** 2)
+    reference = g * eta_ref
     np.testing.assert_allclose(scaled, reference, rtol=1e-12)
     assert low_irradiance_scaled(np.array([1000.0]), "huld_csi")[0] == pytest.approx(1000.0)
     eta = scaled / g
+    assert eta[5] > 1.0, "relative efficiency slightly exceeds 1 near 800 W/m2 (ADR 0018)"
     assert np.all(np.diff(eta[:4]) > 0.0), "relative efficiency rises at low irradiance"
+    assert low_irradiance_scaled(np.array([1.0]), "huld_csi")[0] == 0.0
     assert low_irradiance_scaled(np.array([0.0, -5.0]), "huld_csi").tolist() == [0.0, 0.0]
     np.testing.assert_array_equal(low_irradiance_scaled(g, "none"), g)
     with pytest.raises(ValueError):

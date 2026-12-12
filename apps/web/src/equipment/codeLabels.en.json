@@ -7,6 +7,8 @@
     "ac": "AC-coupled",
     "nominal_bol": "Nominal beginning of life (BOL)",
     "string": "String inverters",
-    "bifacial_topcon": "Bifacial TOPCon"
+    "bifacial_topcon": "Bifacial TOPCon",
+    "huld_csi": "Huld c-Si (PVGIS 5)",
+    "none": "None (linear)"
   }
 }

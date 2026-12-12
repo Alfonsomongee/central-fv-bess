@@ -39,7 +39,7 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   unos 11 s; `--prepare` descarga los datos. Publica `runs/year.json` y sus datos de entrada con
   `SOURCE.md`.
 - VALIDATION §2.2: se publica el número de días en que la FV no puede recargar la batería
-  (56 de 365).
+  (62 de 365).
 
 ### La red débil (ADR 0019)
 - En el capítulo 6, un control «Red fuerte / Red débil» repite la misma contingencia con el SCR

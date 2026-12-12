@@ -15,7 +15,6 @@ import pvlib
 from vega.pv.layout import PVLayout, compute_pv_layout
 from vega.registry.check import Registry
 
-
 #: Low-irradiance models accepted by ``pv.low_irradiance_model_code`` (ADR 0018).
 LOW_IRRADIANCE_MODELS = ("none", "huld_csi")
 _STC_IRRADIANCE_W_PER_M2 = 1000.0  # literal-ok: STC definition (IEC 61215)
