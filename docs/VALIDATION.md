@@ -51,8 +51,9 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Recarga diaria desde FV: contar los días del año en que la FV no puede recargar la energía útil
   de la batería; publicar el número, no ocultarlo (ADR 0002). Se hace sobre el año real de
   `/un-ano` (ADR 0020): un día cuenta cuando la FV, limitada a la potencia de carga y con el
-  rendimiento de carga, no llega a la energía útil. Test: la cifra publicada coincide con esa
-  definición día a día, y el balance de energía del año cierra con el RTE (≤ 1e-4 relativo).
+  rendimiento de carga, no llega a la energía útil. Test: la energía que la FV podría cargar cada
+  día se recalcula con pvlib y el registro y coincide con la publicada (≤ 2,5e-3 MWh), el recuento
+  sale de ella, y el balance de energía del año cierra con el RTE (≤ 1e-4 relativo).
 - Degradación: curva de capacidad a 10 años bajo perfil 1 ciclo/día contra la publicación de
   referencia elegida (citar), ±2 pp.
 

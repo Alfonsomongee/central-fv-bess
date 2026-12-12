@@ -15,14 +15,17 @@ día en el PC del autor: un año serían unas 12 h, demasiado para regenerarlo y
 
 ## Decisión
 1. **Año real, no TMY.** Doce meses consecutivos, del `2025-12-01` al `2026-11-30`, con la
-   meteorología horaria de Open-Meteo (ERA5) y los precios OMIE de cada día. Todos esos días ya son
+   meteorología horaria de Open-Meteo (mejor modelo disponible, ERA5 / IFS) y los precios OMIE de cada día. Todos esos días ya son
    de 15 minutos en OMIE. Un TMY no casa con precios reales: mezclaría el tiempo de un año con el
    mercado de otro. Los ficheros de entrada se guardan en `data/` con su `SOURCE.md`, igual que los
    del día publicado, para que el año sea reproducible sin red.
 2. **Modelo de energía.** pvlib calcula la FV del año de una vez. Cada día local se despacha con el
-   mismo MILP del relato (previsión perfecta de ese día), y la energía de la batería al final de un
-   día es la inicial del siguiente. No hay flujo de cargas AC, PPC ni reactiva: las pérdidas aguas
-   abajo de los inversores no se cuentan. Tarda unos 11 s.
+   mismo MILP del relato (previsión perfecta de ese día). La energía de la batería al final de un
+   día es la inicial del siguiente, pero el MILP no da valor a la energía que queda a medianoche:
+   todos los días acaban en el SoC mínimo y el arrastre entre días no aporta nada. Así se
+   infravalora, por ejemplo, cargar a precio bajo por la noche para descargar a la mañana
+   siguiente. No hay flujo de cargas AC, PPC, reactiva, auxiliares ni modelo térmico del BESS:
+   las pérdidas aguas abajo de los inversores y el consumo propio no se cuentan. Tarda unos 11 s.
 3. **Contrafactual solo FV** con la misma regla que el día publicado: mismo límite en el POI y FV
    recortada a precio cero o negativo.
 4. **Recarga diaria** (VALIDATION §2.2). Un día «no recarga» cuando la FV, limitada a la potencia
@@ -34,7 +37,8 @@ día en el PC del autor: un año serían unas 12 h, demasiado para regenerarlo y
 
 ## Resultado (registro `46fc3f…`)
 - FV disponible: 327,9 GWh. Entregada en el POI: 257,7 GWh.
-- Descargada por la batería: 112,2 GWh, 325 ciclos equivalentes de la energía útil.
+- Descargada por la batería: 112,2 GWh, 325 ciclos equivalentes (energía descargada en AC frente
+  a la útil; medidos en energía almacenada serían unos 346).
 - Ingreso: 26,47 M€ con batería frente a 13,58 M€ solo FV.
 - Recorte: 54,9 GWh con batería frente a 106,9 GWh sin ella.
 - 56 días en que la FV no puede recargar la batería, todos entre noviembre y marzo.

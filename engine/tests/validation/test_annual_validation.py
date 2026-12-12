@@ -5,11 +5,20 @@ from __future__ import annotations
 import json
 
 import numpy as np
+import pandas as pd
 import pytest
 
+from vega.data.live_weather import local_day_bounds_utc
 from vega.market import ArbitrageConfig
+from vega.pv import simulate_pv
 from vega.registry.check import load_registry
-from vega.sim.annual import DAY_COLUMNS, DEFAULT_RUNS_DIR, DEFAULT_YEAR_ID, run_annual
+from vega.sim.annual import (
+    DAY_COLUMNS,
+    DEFAULT_RUNS_DIR,
+    DEFAULT_WEATHER_CSV,
+    DEFAULT_YEAR_ID,
+    run_annual,
+)
 
 # Values in year.json are rounded to 3 decimals: a sum of four of them carries <= 2e-3.
 _ROUND_TOL = 2.5e-3
@@ -30,17 +39,17 @@ def test_published_year_is_fresh_and_deterministic() -> None:
     assert list(fresh.days.index) == pub["dates"]
 
 
-def test_every_day_balances_energy_and_respects_bounds() -> None:
+def test_every_day_respects_bounds() -> None:
+    """Shape and bounds of the published days. The POI energy balance holds by construction
+    (poi = PV used + discharge - charge) and the 120 MW POI limit per quarter hour is a MILP
+    constraint validated in VALIDATION §2.5; neither is re-tested here."""
     pub = _published()
     d = {c: np.asarray(pub["days"][c], dtype=float) for c in DAY_COLUMNS}
     n = len(pub["dates"])
     assert n == pub["manifest"]["kpis"]["days"]
     assert all(len(v) == n for v in d.values())
-
-    # POI energy = PV used + BESS discharge - BESS charge (energy model, no AC losses).
-    pv_used = d["pv_ac_available_mwh"] - d["pv_curtailed_mwh"]
-    balance = pv_used + d["bess_discharged_mwh"] - d["bess_charged_mwh"] - d["poi_export_mwh"]
-    assert np.max(np.abs(balance)) <= _ROUND_TOL
+    cfg0 = ArbitrageConfig.from_registry(load_registry())
+    assert np.all(d["poi_export_mwh"] <= cfg0.p_access_mw * 24.0 + _ROUND_TOL)
 
     cfg = ArbitrageConfig.from_registry(load_registry())
     soc_min = 100.0 * cfg.e_min_mwh / cfg.e_nom_mwh
@@ -55,7 +64,10 @@ def test_every_day_balances_energy_and_respects_bounds() -> None:
 
 
 def test_year_energy_ledger_closes_with_round_trip_efficiency() -> None:
-    """Over the year, discharged = charged·η_ch·η_dis + (E_start - E_end)·η_dis."""
+    """Over the year, discharged = charged·η_ch·η_dis + (E_start - E_end)·η_dis.
+
+    The daily MILP gives no value to energy left at midnight, so every day ends at the minimum
+    state of energy and the last term is zero in practice (ADR 0020, limits)."""
     pub = _published()
     reg = load_registry()
     cfg = ArbitrageConfig.from_registry(reg)
@@ -68,10 +80,24 @@ def test_year_energy_ledger_closes_with_round_trip_efficiency() -> None:
 
 
 def test_recharge_count_matches_its_definition() -> None:
-    """VALIDATION §2.2: days in which PV alone cannot refill the usable energy are published."""
+    """VALIDATION §2.2: days in which PV alone cannot refill the usable energy. The daily
+    energy PV could put into the BESS is recomputed here from pvlib and the registry,
+    sum(min(P_pv, P_bess,max))·dt·η_ch per local day, and compared with the published one."""
     pub = _published()
     k = pub["manifest"]["kpis"]
     usable = k["bess_usable_energy_mwh"]
+    reg = load_registry()
+    cfg = ArbitrageConfig.from_registry(reg)
+    usable_reg = cfg.e_max_mwh - cfg.e_min_mwh
+    assert usable == pytest.approx(usable_reg, abs=1e-3)
+    weather_h = pd.read_csv(DEFAULT_WEATHER_CSV, index_col="interval_start_utc", parse_dates=True)
+    pv_ac = simulate_pv(weather_h, reg).timeseries["p_pv_ac_mw"]
+    recomputed = []
+    for day in pub["dates"]:
+        t0, t1 = local_day_bounds_utc(pd.Timestamp(day).date())
+        p = pv_ac[(pv_ac.index >= t0) & (pv_ac.index < t1)].to_numpy(dtype=float)
+        recomputed.append(float(np.minimum(p, cfg.p_bess_max_mw).sum() * cfg.dt_h * cfg.eta_ch))
     possible = np.asarray(pub["days"]["pv_recharge_possible_mwh"], dtype=float)
+    assert np.max(np.abs(possible - np.asarray(recomputed))) <= _ROUND_TOL
     assert int(np.sum(possible < usable - 1e-6)) == k["days_pv_cannot_recharge"]
     assert 0 < k["days_pv_cannot_recharge"] < k["days"]

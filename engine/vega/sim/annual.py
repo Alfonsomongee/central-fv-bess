@@ -1,9 +1,10 @@
 """One real year of the plant at energy level (ROADMAP update 2, ADR 0020).
 
-Twelve consecutive months of observed weather (Open-Meteo archive, ERA5) and OMIE day-ahead
-prices, simulated day by day: pvlib for the PV yield of the whole year at once, then the same
-day-ahead arbitrage MILP as the published day (ADR 0006) for each local day, with the BESS
-state of energy carried from one day to the next.
+Twelve consecutive months of observed weather (Open-Meteo archive, best match ERA5 / IFS)
+and OMIE day-ahead prices, simulated day by day: pvlib for the PV yield of the whole year at
+once, then the same day-ahead arbitrage MILP as the published day (ADR 0006) for each local
+day. The state of energy is carried over, but the MILP gives no value to energy left at
+midnight, so every day ends at the minimum state of energy (ADR 0020, limits).
 
 This is an *energy* model: there is no AC load flow, PPC or reactive power (the full day pipeline
 takes about two minutes per day and would take half a day per year). Plant losses downstream of
@@ -43,6 +44,8 @@ DEFAULT_MARKET_CSV = REPO_ROOT / "data" / "market" / "omie_year_2025-12_2026-11.
 
 #: Registry keys the annual run reads (for its list of illustrative parameters).
 _ANNUAL_KEY_PREFIXES = ("pv.", "site.", "bess.", "market.", "poi.", "ppc.charge_from_grid")
+#: BESS keys of models the energy-level year does not run (thermal model, auxiliaries).
+_ANNUAL_UNUSED_PREFIXES = ("bess.thermal_", "bess.aux_")
 
 #: Daily columns of the published artifact, in order.
 DAY_COLUMNS = (
@@ -201,7 +204,9 @@ def run_annual(
     days = simulate_days(weather_h=weather_h, prices_df=prices_df, start=start, end=end, reg=reg)
 
     illustrative = sorted(
-        k for k in reg.keys_of_kind(Kind.illustrative) if k.startswith(_ANNUAL_KEY_PREFIXES)
+        k
+        for k in reg.keys_of_kind(Kind.illustrative)
+        if k.startswith(_ANNUAL_KEY_PREFIXES) and not k.startswith(_ANNUAL_UNUSED_PREFIXES)
     )
     manifest: dict[str, Any] = {
         "year_id": DEFAULT_YEAR_ID,
@@ -219,7 +224,9 @@ def run_annual(
         ),
         "sources": {
             "weather": {
-                "provider": "Open-Meteo Historical Weather API (ERA5, Copernicus C3S)",
+                "provider": (
+                    "Open-Meteo Historical Weather API (best match: ERA5 / IFS, Copernicus C3S)"
+                ),
                 "file": weather_csv.relative_to(REPO_ROOT).as_posix(),
                 "license": "CC BY 4.0",
             },

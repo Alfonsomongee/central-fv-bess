@@ -27,7 +27,9 @@ API gratuito no comercial (`docs/LICENSING.md`).
 - **Fichero:** `open_meteo_merida_year_2025-12_2026-11.csv` (horario, días locales del
   `2025-12-01` al `2026-11-30`, mismo formato que el fichero del día publicado).
 - **Origen:** Open-Meteo Historical Weather API (`archive-api.open-meteo.com/v1/archive`),
-  reanálisis ERA5 (Copernicus C3S), en las coordenadas del registro (`site.latitude_deg`,
+  mejor modelo disponible de Open-Meteo (sin fijar `models`: reanálisis ERA5 e IFS de Copernicus
+  C3S; los últimos días, descargados a dos semanas, pueden no ser ERA5 definitivo), en las
+  coordenadas del registro (`site.latitude_deg`,
   `site.longitude_deg`).
 - **Fecha de descarga:** `2026-12-12`. **Licencia:** CC BY 4.0, con atribución a Open-Meteo y a
   Copernicus C3S (ver `docs/LICENSING.md`).
