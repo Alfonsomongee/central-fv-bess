@@ -244,5 +244,14 @@
   "eventTimeScrub": "Instante del evento dinámico",
   "eventModeSwitchLabel": "Modo de control del BESS en la escena 3D",
   "sheetCutawayOpen": "Ver interior 3D",
-  "sheetCutawayClose": "Cerrar interior 3D"
+  "sheetCutawayClose": "Cerrar interior 3D",
+  "trendsAriaLabelGrid": "Cinco tendencias del día sincronizadas",
+  "trendGridTitle": "Demanda peninsular (REE)",
+  "trendGridReal": "Real",
+  "trendGridForecast": "Prevista REE",
+  "trendGridShare": "planta",
+  "trendGridPending": "aún sin dato real",
+  "trendGridSource": "Fuente: Red Eléctrica (REData), consultado a las",
+  "trendGridNote": "Sistema real; la planta es ficticia y no cambia la demanda",
+  "trendGridUnavailable": "Demanda de Red Eléctrica no disponible ahora"
 }

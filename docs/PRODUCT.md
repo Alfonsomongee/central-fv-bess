@@ -117,6 +117,9 @@ Una sola pantalla para quien quiera ver "lo de verdad", sincronizada con la mism
   después; se abre en el cuarto de hora actual) o **mañana** como programa con previsión y precios
   OMIE ya publicados. Se recalculan cada hora; una nota dice qué es observación, qué es modelo y qué es previsión. Si no hay día
   real válido, se muestra el día extremo y se dice. El relato de `/planta` no cambia de día.
+- En los días reales, una quinta tendencia (ADR 0016): demanda peninsular real y prevista de Red
+  Eléctrica (REData), leída por el navegador, con la parte que cubriría la planta y la fuente con
+  su hora de consulta.
 Estilo ISA-101: gris, el color solo para lo anormal. Sin submenús ni pantallas de detalle en el
 lanzamiento.
 

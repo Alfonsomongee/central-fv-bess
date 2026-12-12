@@ -5,6 +5,7 @@
 
 export const UNITS = [
   "MW",
+  "GW",
   "MWh",
   "MWp",
   "Mvar",
