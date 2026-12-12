@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-11, Claude Code (Opus 5.5).
+Última actualización: 2026-12-12, Claude Code (Opus 5.5).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -57,9 +57,37 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Auditoría 2.3 — comparador «Con batería / Sin batería» en capítulos 3 y 5 (texto, número, valores y flujos 3D) y serie contrafactual en la tendencia P POI de la sala de control; 4 columnas `pv_only_*` nuevas en el Parquet; `PRODUCT.md` §3.2, §5, §6 y §7 enmendado (aprobado por el autor); `c_max` pasa a `verified: true` | hecho | PR #51 (`707e10f`) |
 | Auditoría 2.4 (ADR de tolerancias) — ADR 0013 y VALIDATION; PVGIS como `xfail` estricto; política de normas de pago (`c_max` pasa a `normative`); correcciones de la revisión independiente y de `design-critic` del candidato `v1.1` | hecho | PR de `fix/v1.1-review-tolerances` |
 | Auditoría 3.1 — días reales diarios (ADR 0014): ayer observado por satélite y mañana programado con previsión y OMIE publicado; `vega run real-days`, `daily-run.yml` → rama `live-runs`; selector «Día» en `/sala-de-control`; `PRODUCT.md` §4, §7 y §11 enmendado (aprobado por el autor) | hecho | PR de `feat/real-days` |
+| Fase 2 — demanda peninsular de REData en la sala de control (ADR 0016) | hecho | PR #58 |
+| Fase 3 — nubosidad real en la escena, vuelo de apertura y `og` a la v1 (ADR 0017); presupuesto de bundle partido en entrada y todas las rutas (enmienda de ADR 0012) | hecho | PR #59 |
+| Bloque 3.3 — red débil SCR 1,6 en el capítulo 6 (ADR 0019) | hecho | PR #60 |
+| Bloque 3.4 — un año real a nivel de energía, página `/un-ano` (ADR 0020) | en revisión, CI en curso | PR #61 (`feat/annual`) |
+| Auditoría 2.1 (resto) — bordillos, báculos de alumbrado y CCTV, arquetas de MT | en revisión, capturas ya regeneradas | PR #62 (`feat/site-details`) |
+| Lenguaje visual de instrumento: Archivo y bisel de grafito (ADR 0021) | en revisión, faltan capturas | PR #63 (`feat/ui-instrument`) |
+| Bloque 3.2 — término de baja irradiancia de Huld en FV (ADR 0018) **[modelo]** | a medias, sin PR | rama `feat/pv-low-irradiance` (local) |
 | Fase 1 «La planta, ahora» (ADR 0015) — run `today` (satélite hasta la última hora publicada y previsión después), `daily-run.yml` cada hora, portada en directo y «hoy, en curso» en la sala de control; `PRODUCT.md` §4 y §7 enmendado (aprobado por el autor: «procede con la fase 1») | hecho | PR de `feat/live-today` |
 
-Siguiente paso: fase 2 de la propuesta al autor (visores con datos de red en vivo de REData/REE: demanda real frente a prevista, precio de 15 min y aportación de la planta) y fase 3 (estética y movimiento: sombras de nubes reales, hora dorada, vuelo de cámara en la intro, hoja inferior en móvil y `og:url`/`og:image` hacia `web-ekwi.vercel.app`). Queda pendiente, por decisión del autor («deja como pendiente lo que estábamos desarrollando»): tag `v1.1` (no se crea sin su confirmación) y el resto del Bloque 3 (3.3 red débil, 3.2 baja irradiancia FV, 3.4 año completo), además del resto de 2.1. Quedan documentados en `docs/OPEN_QUESTIONS.md`: simulación anual 8760 h con degradación BESS, eventos RMS adicionales, la revisión de los tres valores de diseño de ADR 0007 y las incógnitas de ADR 0014.
+Siguiente paso, en este orden (el autor paró aquí la sesión del 2026-12-12):
+1. **#61**: esperar la CI en verde y fusionar.
+2. **#62**: traer `main`, resolver `CHANGELOG.md` (conservar las dos secciones), regenerar capturas
+   con `update-visual-snapshots.yml --ref feat/site-details`, subirlas y fusionar.
+3. **`feat/pv-low-irradiance`** (solo en local, sin publicar): traer `main`. El `registry_hash`
+   cambia, así que hay que regenerar todos los artefactos:
+   - `vega run launch-day`, `vega validation export`, `vega run event` y `vega run event --grid weak`;
+   - `vega annual`, con lo que cambian las cifras de ADR 0020 y de `/un-ano`;
+   - revisar `apps/web/public/live-test`.
+
+   Después: suite completa del motor, PR con la marca **[modelo]** y capturas.
+4. **#63**: es el último porque cambia todas las capturas. Traer `main`, regenerar capturas y
+   fusionar. Ya está corregido el test e2e que esperaba el título «N · …».
+5. Tag `v1.1`: solo con confirmación expresa del autor.
+
+Pendiente de la revisión independiente del 2026-12-12 (no bloquea):
+- Las nubes usan un 80 % de recorte del haz directo como elección de render, ya etiquetada.
+- La enmienda de ADR 0012 no justifica numéricamente su techo de 540 kB.
+- El pie de la demanda REData da la hora de consulta sin fecha.
+- `hiwLimitPvgisGap` no menciona el término de Huld; se corrige con la rama FV.
+- El test del factor de Huld compara contra el mismo `pvlib.pvarray.huld`, así que solo prueba el
+  cableado.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -137,6 +165,66 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-12 — Claude Code (Opus 5.5) — fases 2 y 3, bloque 3 y resto de 2.1
+- Contexto: el autor pidió «procede con todas estas mejoras… no me preguntes por el camino». Esa
+  autorización cubre las puertas habituales (modelo físico y esquema), y cada decisión queda en su
+  ADR.
+- PRs de la sesión:
+  - #58: demanda peninsular de REData en la sala de control (ADR 0016).
+  - #59: nubosidad real en la escena, vuelo de apertura y `og` a la v1 (ADR 0017), más una
+    enmienda de ADR 0012 sobre el presupuesto de bundle.
+  - #60: red débil en el capítulo 6 (ADR 0019).
+  - #61: un año real a nivel de energía y página `/un-ano` (ADR 0020).
+  - #62: bordillos, báculos y arquetas en la escena (auditoría 2.1).
+  - PR de `feat/pv-low-irradiance`: término de baja irradiancia de Huld en el modelo FV
+    (ADR 0018) **[modelo]**.
+- Hecho:
+  - REData: el navegador pide la demanda a `apidatos.ree.es` (CORS `*`); el repo no guarda series
+    de REE porque su aviso legal prohíbe redistribuir sin permiso escrito. OPEN_QUESTIONS recoge
+    que falta pedirlo.
+  - Nubes: el run publica `ghi_clear_w_per_m2` (Ineichen) y la web calcula la cobertura con
+    `1 − smoothstep(0,3; 0,92; kc)`. El día extremo es despejado y su escena no cambia.
+  - Red débil: `vega run event --grid weak` → `event-weak-grid`. La frecuencia casi no cambia; la
+    tensión mínima en el POI baja de 0,974 a 0,949 pu con GFM y de 0,967 a 0,914 pu con GFL.
+  - Año real: `vega annual` tarda 11 s.
+    - Resultado: 327,9 GWh de FV, 112,2 GWh desplazados (325 ciclos) y 26,5 frente a 13,6 M€.
+    - 56 de 365 días sin recarga FV completa, todos entre noviembre y marzo.
+    - Los datos de entrada están en `data/weather` y `data/market`, con su SOURCE.
+  - Baja irradiancia: el contraste con PVGIS pasa de +4,33 % a +3,57 %. Sigue con `xfail` estricto.
+  - Presupuesto de bundle: ahora se mide la descarga de entrada (≤ 475 kB, 433,8 kB) aparte de
+    todas las rutas (≤ 540 kB). Antes sumaba también las rutas perezosas.
+- No hecho y por qué:
+  - Puestas a tierra visibles (2.1): quedan para otra pasada de escena.
+  - Degradación BESS a 10 años (VALIDATION §2.2): falta una referencia publicada.
+  - Rampa de bajada del PPC y coeficientes térmicos BESS: sin fuente verificada.
+  - Coste de ciclado del BESS: sigue en `0` (ADR 0005). En los días reales provoca alternancias
+    de carga y descarga al atardecer cuando los precios de 15 min van en zigzag; candidata para
+    una ADR propia.
+  - Tag `v1.1`: no se crea sin confirmación expresa del autor.
+- Entorno: kvxopt 1.3.3.4 está bloqueado por Smart App Control.
+  - Arreglo local: `uv pip install --python engine/.venv/Scripts/python.exe "kvxopt==1.3.2.1"`,
+    sin tocar `uv.lock`.
+  - Después, llama a `engine/.venv/Scripts/python.exe -m …` directamente, porque `uv run`
+    re-sincroniza a 1.3.3.4.
+- Correcciones de la revisión independiente ya aplicadas:
+  - ADR 0017: el día extremo no es despejado del todo. `kc` baja a 0,60 al atardecer; se
+    comprobó que no es un desfase horario.
+  - ADR 0019: los huecos se miden desde la tensión previa (GFL 0,030 → 0,078 pu) y se declara que
+    con red débil no se exigen estabilidad a 30 s ni estatismo.
+  - ADR 0020: el MILP diario acaba cada día en el SoC mínimo, así que el arrastre entre días no
+    aporta nada; se declara. El año no incluye auxiliares ni modelo térmico y salen de su lista de
+    ilustrativos. El test de recarga recalcula con pvlib. La meteorología es «best match ERA5 /
+    IFS».
+- Desviaciones de CLAUDE.md: el autor autorizó saltar las puertas de modelo y esquema
+  (`ghi_clear_w_per_m2`, ADR 0018); la revisión recomienda que confirme ambas decisiones.
+  El commit `c137900` de #59 mezcla motor y escena.
+- Entorno: cuidado al lanzar la suite del motor mientras se cambia de rama en la misma carpeta.
+  Para trabajar ramas en paralelo se usaron worktrees hermanos (`../cfb-*`) con
+  `PYTHONPATH=engine`, porque el paquete `vega` del venv es editable y apunta al checkout principal.
+- Salida de checks: CI verde en #58, #59 y #60 antes de fusionar. #61 recibió las correcciones con
+  sus 4 tests de validación del año en verde en local. #63 en local: typecheck, lint,
+  `check:literals`, 134 tests web, 10 de tokens y presupuesto (fuentes 88 de 120 kB).
 
 ### 2026-12-11 — Claude Code (Opus 5.5) — Fase 1: la planta, ahora (ADR 0015)
 - Rama / PR / commit: `feat/live-today` (PR #56) y `fix/live-runs-network`. La primera ejecución
