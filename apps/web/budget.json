@@ -1,5 +1,6 @@
 {
-  "$comment": "Presupuesto de descarga de la vista principal (PRODUCT §12: escena interactiva < 6 s en 4G en móvil medio; ADR 0012 amplía de 450 a 475 kB gzip al incorporar cielo físico GLSL, PMREM/sombras, infraestructura de subestación/evacuación, flujos 3D ADR 0009 y despiece animado BESS). No son valores de dominio.",
-  "js_css_gzip_kb": 475,
+  "$comment": "Presupuesto de descarga de la vista principal (PRODUCT §12: escena interactiva < 6 s en 4G en móvil medio). `initial_js_css_gzip_kb` cuenta lo que index.html carga de entrada (script, modulepreload y CSS): es lo que paga quien llega a la escena (ADR 0012, 450 → 475 kB). `all_js_css_gzip_kb` acota además todos los trozos, incluidas las rutas perezosas (sala, cómo está hecho, un año), que no se descargan en la vista principal (enmienda de ADR 0012, 2026-12-12). No son valores de dominio.",
+  "initial_js_css_gzip_kb": 475,
+  "all_js_css_gzip_kb": 540,
   "fonts_woff2_kb": 120
 }

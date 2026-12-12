@@ -147,6 +147,7 @@
   "hiwLimitDegradation": "No degradation or cycling cost in this run (beginning-of-life capacity and OMIE day-ahead market only, no ancillary services).",
   "hiwLimitPvgisGap": "Annual PVGIS benchmark: plane-of-array irradiance and non-thermal chain match within tolerance, while full annual yield sits above PVGIS because of the module power model: TOPCon in PVWatts against the generic crystalline silicon of PVGIS, which differ in temperature and low-irradiance behaviour without isolating which dominates (documented in MODEL_CARD).",
   "hiwLimitNoEmt": "No EMT phenomena: harmonics, power-electronic switching and fast sub-cycle protections are not represented.",
+  "hiwLimitClouds": "Scene clouds: on real days the sky, the light and the cloud shadows represent the mean cloudiness of each hour, because the source GHI is hourly (GHI against Ineichen clear-sky GHI); the shape and position of the clouds are not real.",
   "hiwValHeading": "Models, tools and validation",
   "hiwValIntro": "No physical model enters the repository without automated invariant and external benchmark tests (docs/VALIDATION.md). The engine reuses validated open-source solvers instead of custom equations.",
   "hiwBlockMarket": "Market / arbitrage",
@@ -248,5 +249,14 @@
   "eventTimeScrub": "Dynamic event time",
   "eventModeSwitchLabel": "BESS control mode shown in the 3D scene",
   "sheetCutawayOpen": "View 3D cutaway",
-  "sheetCutawayClose": "Close 3D cutaway"
+  "sheetCutawayClose": "Close 3D cutaway",
+  "trendsAriaLabelGrid": "Five synchronized day trends",
+  "trendGridTitle": "Peninsular demand (REE)",
+  "trendGridReal": "Actual",
+  "trendGridForecast": "REE forecast",
+  "trendGridShare": "plant",
+  "trendGridPending": "no actual value yet",
+  "trendGridSource": "Source: Red Eléctrica (REData), read at",
+  "trendGridNote": "Real system; the plant is fictional and does not change the demand",
+  "trendGridUnavailable": "Red Eléctrica demand not available right now"
 }

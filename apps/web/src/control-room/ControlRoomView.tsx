@@ -18,6 +18,7 @@ import {
   type LiveIndex,
   type RealDayKind,
 } from "../data/live";
+import { loadGridDemand, type GridDemand } from "../data/redata";
 import { registryNumber } from "../data/registry";
 import { PUBLISHED_RUN_DATE, type RunData } from "../data/run";
 import { useSceneData } from "../data/sceneData";
@@ -34,6 +35,47 @@ import { SingleLineDiagram } from "./SingleLineDiagram";
 import { TrendCharts } from "./TrendCharts";
 
 const URL_WRITE_DELAY_MS = 250;
+/** REE publishes the real demand every 5 minutes; today's chart re-reads it this often. */
+const GRID_REFRESH_MS = 5 * 60 * 1000;
+
+type GridState = { readonly status: "off" | "loading" | "error"; readonly demand: null } | { readonly status: "ready"; readonly demand: GridDemand };
+
+/**
+ * Peninsular demand of a real day, read by the browser straight from REData (ADR 0016). The
+ * extreme day keeps its four trends: it is a 2026 spring day and the chart would add nothing.
+ */
+function useGridDemand(run: RunData | null, day: DaySource): GridState {
+  const [state, setState] = useState<GridState>({ status: "off", demand: null });
+  useEffect(() => {
+    if (!run || day === "extreme") {
+      setState({ status: "off", demand: null });
+      return;
+    }
+    const ctrl = new AbortController();
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const read = (first: boolean) => {
+      if (first) setState({ status: "loading", demand: null });
+      loadGridDemand(run, ctrl.signal).then(
+        (demand) => {
+          setState({ status: "ready", demand });
+        },
+        () => {
+          // A failed refresh keeps the last good series on screen.
+          if (!ctrl.signal.aborted && first) setState({ status: "error", demand: null });
+        },
+      );
+    };
+    read(true);
+    if (day === "today") timer = setInterval(() => {
+      read(false);
+    }, GRID_REFRESH_MS);
+    return () => {
+      ctrl.abort();
+      if (timer !== null) clearInterval(timer);
+    };
+  }, [run, day]);
+  return state;
+}
 
 function useControlRoomUrl(run: RunData | null, day: DaySource): void {
   const applied = useRef(false);
@@ -143,6 +185,7 @@ export function ControlRoomView() {
   }, [decided, location.id, location.baseUrl, loadRun]);
 
   useControlRoomUrl(run, shownDay);
+  const grid = useGridDemand(runStatus === "ready" ? run : null, shownDay);
 
   const hashMismatch = Boolean(
     run &&
@@ -267,7 +310,14 @@ export function ControlRoomView() {
               <EventList events={events} step={step} onSelectStep={handleSelectStep} />
             </div>
             <div className="cr-col cr-col--right">
-              <TrendCharts run={run} registry={registry} step={step} onSelectStep={handleSelectStep} />
+              <TrendCharts
+                run={run}
+                registry={registry}
+                step={step}
+                grid={grid.demand}
+                gridState={grid.status}
+                onSelectStep={handleSelectStep}
+              />
             </div>
           </main>
 

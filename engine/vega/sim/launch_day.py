@@ -177,6 +177,7 @@ def simulate_day(
                 "timestamp_utc": ts_utc,
                 "local_time": ts_utc.tz_convert(MADRID_TZ).strftime("%H:%M"),
                 "ghi_w_per_m2": float(pv_ts["ghi_w_per_m2"].iloc[idx]),
+                "ghi_clear_w_per_m2": float(pv_ts["ghi_clear_w_per_m2"].iloc[idx]),
                 "poa_effective_w_per_m2": float(pv_ts["poa_effective_w_per_m2"].iloc[idx]),
                 "solar_elevation_deg": float(pv_ts["solar_elevation_deg"].iloc[idx]),
                 "solar_azimuth_deg": float(pv_ts["solar_azimuth_deg"].iloc[idx]),

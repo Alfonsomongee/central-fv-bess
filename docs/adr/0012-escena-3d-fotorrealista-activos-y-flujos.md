@@ -47,3 +47,16 @@ Además, el paso de la portada `/` a `/planta` desmontaba brevemente el `<Canvas
 - Añadir claves `asset.*` cambia el `registry_hash`: se re-exportan `registry.json`, `layout.json`, `equipment.json`, `topology.json` y los manifiestos de los runs publicados (los Parquet físicos no cambian).
 - Los controles persistentes de `/planta` permanecen estrictamente en `5/5` (`PRODUCT §3.2`); los controles de despiece y evento RMS viven dentro de paneles contextuales (`.sheet` y `.event-panel`).
 - Si el código adicional de la escena 3D eleva el total de JS+CSS gzip ligeramente por encima de `450 kB`, el ajuste de `apps/web/budget.json` se justifica explícitamente en el PR correspondiente manteniendo el total de escena muy por debajo de `ARCHITECTURE §7.3` (`≤ 6 MB` móvil / `≤ 12 MB` escritorio).
+
+## Enmienda 2026-12-12 — presupuesto de entrada y de todas las rutas
+El techo de 475 kB gzip se pensó para la descarga de la vista principal (PRODUCT §12), pero
+`check-budget.mjs` sumaba todos los trozos de `dist/assets`, también los de las rutas perezosas
+(sala de control, `/como-esta-hecho`, `/un-ano`) que quien llega a la escena no descarga. Al sumar
+la demanda de REE (ADR 0016) y las nubes (ADR 0017), el total pasó a 476,2 kB, con 433,8 kB de
+entrada.
+
+Desde ahora el presupuesto se mide en dos partes:
+- `initial_js_css_gzip_kb` = **475**: lo que `index.html` carga de entrada (script, `modulepreload`
+  y CSS). Es el techo de esta ADR, sin cambios.
+- `all_js_css_gzip_kb` = **540**: todos los trozos. Sirve para que las rutas secundarias no crezcan
+  sin control.
