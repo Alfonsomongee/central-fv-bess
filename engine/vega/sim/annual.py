@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
-from vega.bess import BessModel
+from vega.bess import BessModel, LfpDegradationParams, degradation_to_dicts, simulate_degradation_multiyear
 from vega.data.live_weather import local_day_bounds_utc
 from vega.market import ArbitrageConfig, optimize_arbitrage
 from vega.pv import simulate_pv
@@ -81,11 +81,12 @@ class AnnualDetailedSimulation:
 
 @dataclass(frozen=True)
 class AnnualOutput:
-    """Daily table and publication manifest of one simulated year."""
+    """Daily table, 10-year degradation curve, and publication manifest of one simulated year."""
 
     year_id: str
     days: pd.DataFrame
     manifest: dict[str, Any]
+    degradation_10y: list[dict[str, Any]]
 
 
 def _num(reg: Registry, key: str) -> float:
@@ -295,6 +296,26 @@ def run_annual(
         weather_h=weather_h, prices_df=prices_df, start=start, end=end, reg=reg
     )
     days = sim.days
+    kpis = annual_kpis(days, reg)
+
+    deg_years = int(_num(reg, "bess.deg_horizon_years_count"))
+    deg_params = LfpDegradationParams.from_registry(reg)
+    deg_points = simulate_degradation_multiyear(
+        soc_pct_series=sim.soc_pct_series,
+        temp_cell_c_series=sim.temp_cell_c_series,
+        dt_h=sim.dt_h,
+        params=deg_params,
+        e_nom_mwh=_num(reg, "bess.energy_mwh"),
+        soc_min_pct=_num(reg, "bess.soc_min_pct"),
+        soc_max_pct=_num(reg, "bess.soc_max_pct"),
+        years=deg_years,
+        annual_shifted_mwh_y1=float(days["bess_discharged_mwh"].sum()),
+        annual_added_revenue_y1_eur=float(kpis["bess_added_revenue_eur"]),
+    )
+    deg_dicts = degradation_to_dicts(deg_points)
+    kpis["soh_year_10_pct"] = deg_dicts[-1]["soh_pct"]
+    kpis["usable_energy_year_10_mwh"] = deg_dicts[-1]["usable_energy_mwh"]
+    kpis["cumulative_efc_year_10"] = deg_dicts[-1]["cumulative_efc"]
 
     illustrative = sorted(
         k for k in reg.keys_of_kind(Kind.illustrative) if k.startswith(_ANNUAL_KEY_PREFIXES)
@@ -311,8 +332,8 @@ def run_annual(
         "model_scope": (
             "Energy-level year: pvlib PV yield, 48 h rolling-horizon MILP arbitrage committing "
             "each local day with overnight SoC carryover, and BessModel (PCS auxiliaries and "
-            "1-node RC cell temperature). No AC load flow downstream of the inverters, PPC or "
-            "reactive power."
+            "1-node RC cell temperature), plus 10-year BLAST-Lite LFP degradation projection "
+            "(ADR 0023). No AC load flow downstream of the inverters, PPC or reactive power."
         ),
         "sources": {
             "weather": {
@@ -341,7 +362,11 @@ def run_annual(
             "counterfactual_pv_only": (
                 "Same POI limit; PV curtailed when the price is zero or negative."
             ),
-            "degradation": "Not dynamically applied inside dispatch (multi-year projection added separately).",
+            "degradation": (
+                "10-year LFP projection (NREL BLAST-Lite Lfp_Gr_250AhPrismatic, ADR 0023) computed "
+                "from the simulated SoC and cell-temperature profile; dispatch keeps nominal BOL "
+                "without DC augmentation."
+            ),
             "recharge": (
                 "A day 'cannot recharge' when PV alone, limited by the BESS charge power and "
                 "charging efficiency, cannot supply the usable energy (VALIDATION §2.2)."
@@ -349,9 +374,14 @@ def run_annual(
         },
         "illustrative_parameters": illustrative,
         "columns": list(DAY_COLUMNS),
-        "kpis": annual_kpis(days, reg),
+        "kpis": kpis,
     }
-    return AnnualOutput(year_id=DEFAULT_YEAR_ID, days=days, manifest=manifest)
+    return AnnualOutput(
+        year_id=DEFAULT_YEAR_ID,
+        days=days,
+        manifest=manifest,
+        degradation_10y=deg_dicts,
+    )
 
 
 def write_annual_artifact(output: AnnualOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
@@ -362,6 +392,7 @@ def write_annual_artifact(output: AnnualOutput, *, out_dir: Path = DEFAULT_RUNS_
         "manifest": output.manifest,
         "dates": list(output.days.index),
         "days": {c: [round(float(v), 3) for v in output.days[c]] for c in DAY_COLUMNS},
+        "degradation_10y": output.degradation_10y,
     }
     path.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
