@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-12, Claude Code (Opus 5.5).
+Última actualización: 2026-12-12, Antigravity (Gemini 4).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -60,34 +60,23 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Fase 2 — demanda peninsular de REData en la sala de control (ADR 0016) | hecho | PR #58 |
 | Fase 3 — nubosidad real en la escena, vuelo de apertura y `og` a la v1 (ADR 0017); presupuesto de bundle partido en entrada y todas las rutas (enmienda de ADR 0012) | hecho | PR #59 |
 | Bloque 3.3 — red débil SCR 1,6 en el capítulo 6 (ADR 0019) | hecho | PR #60 |
-| Bloque 3.4 — un año real a nivel de energía, página `/un-ano` (ADR 0020) | en revisión, CI en curso | PR #61 (`feat/annual`) |
-| Auditoría 2.1 (resto) — bordillos, báculos de alumbrado y CCTV, arquetas de MT | en revisión, capturas ya regeneradas | PR #62 (`feat/site-details`) |
-| Lenguaje visual de instrumento: Archivo y bisel de grafito (ADR 0021) | en revisión, faltan capturas | PR #63 (`feat/ui-instrument`) |
-| Bloque 3.2 — término de baja irradiancia de Huld en FV (ADR 0018) **[modelo]** | a medias, sin PR | rama `feat/pv-low-irradiance` (subida, sin PR) |
+| Bloque 3.4 — un año real a nivel de energía, página `/un-ano` (ADR 0020) | hecho | PR #61, integrado en PR #65 (`6299cc9`) |
+| Auditoría 2.1 (resto) — bordillos, báculos de alumbrado y CCTV, arquetas de MT | hecho | PR #62, integrado en PR #65 (`6299cc9`) |
+| Lenguaje visual de instrumento: Archivo y bisel de grafito (ADR 0021) | hecho | PR #63, integrado en PR #65 (`6299cc9`) |
+| Bloque 3.2 — término de baja irradiancia de Huld en FV (ADR 0018) **[modelo]** | hecho | `feat/pv-low-irradiance`, integrado en PR #65 (`6299cc9`) |
+| Relevo `docs/handoff-2026-12-12` | hecho | PR #64, integrado en PR #65 (`6299cc9`) |
 | Fase 1 «La planta, ahora» (ADR 0015) — run `today` (satélite hasta la última hora publicada y previsión después), `daily-run.yml` cada hora, portada en directo y «hoy, en curso» en la sala de control; `PRODUCT.md` §4 y §7 enmendado (aprobado por el autor: «procede con la fase 1») | hecho | PR de `feat/live-today` |
+| Propuestas de mejora (`docs/PROPOSALS.md`) y relevo tras `v1.1` | hecho | PR de `docs/proposals-and-handoff` |
 
-Siguiente paso, en este orden (el autor paró aquí la sesión del 2026-12-12):
-1. **#61**: esperar la CI en verde y fusionar.
-2. **#62**: traer `main`, resolver `CHANGELOG.md` (conservar las dos secciones), regenerar capturas
-   con `update-visual-snapshots.yml --ref feat/site-details`, subirlas y fusionar.
-3. **`feat/pv-low-irradiance`** (subida a origin, sin PR): traer `main`. El `registry_hash`
-   cambia, así que hay que regenerar todos los artefactos:
-   - `vega run launch-day`, `vega validation export`, `vega run event` y `vega run event --grid weak`;
-   - `vega annual`, con lo que cambian las cifras de ADR 0020 y de `/un-ano`;
-   - revisar `apps/web/public/live-test`.
+Siguiente paso:
+1. **Tag `v1.1`**: **NO se crea sin confirmación expresa del autor.** Antes de etiquetar, confirmar también si el autor requiere pasada final de `independent-reviewer` y `/devlog`.
+2. **Aprobación de `docs/PROPOSALS.md`**: el autor decide qué propuestas (de las 10 priorizadas por impacto/coste) pasan a ejecución.
+   - Sin puerta (bloque rápido): **#1** (fecha en REData) y **#2** (móvil `390×844`), además de **#10** (puestas a tierra como obra civil no seleccionable).
+   - Con **puerta del autor** (modelo físico, esquema o alcance): **#3** (coste de ciclado del BESS), **#4** (compartimentación en 4 áreas y enmienda de `PRODUCT.md`), **#5** (motor EMS reglas fijas vs predictivo D−1 vs óptimo teórico), **#6** (histórico acumulativo en Supabase + descarga CSV/Parquet), **#7** (valor terminal de energía / arrastre entre días), **#8** (auxiliares y térmica en `/un-ano`) y **#9** (degradación BESS a 10 años con fuente).
 
-   Después: suite completa del motor, PR con la marca **[modelo]** y capturas.
-4. **#63**: es el último porque cambia todas las capturas. Traer `main`, regenerar capturas y
-   fusionar. Ya está corregido el test e2e que esperaba el título «N · …».
-5. Tag `v1.1`: solo con confirmación expresa del autor.
-
-Pendiente de la revisión independiente del 2026-12-12 (no bloquea):
-- Las nubes usan un 80 % de recorte del haz directo como elección de render, ya etiquetada.
-- La enmienda de ADR 0012 no justifica numéricamente su techo de 540 kB.
-- El pie de la demanda REData da la hora de consulta sin fecha.
-- `hiwLimitPvgisGap` no menciona el término de Huld; se corrige con la rama FV.
-- El test del factor de Huld compara contra el mismo `pvlib.pvarray.huld`, así que solo prueba el
-  cableado.
+Revisión independiente del 2026-12-12 (estado tras PR #65):
+- **Cerradas en PR #65:** recorte del 80 % de luz directa en nubes etiquetado como elección de render en ADR 0017; justificación numérica del techo de `540 kB` en ADR 0012 (`437,6 kB` entrada + `46,2 kB` perezosos = `483,9 kB`); `hiwLimitPvgisGap` (ES/EN) actualizado con el término de Huld (ADR 0018); test del factor de Huld contrastado de forma independiente contra la ecuación cerrada a 25 °C con `k1, k2` publicados de PVGIS 5.
+- **Pendiente (no bloqueante, pasada a `docs/PROPOSALS.md` #1):** el pie de la demanda REData da la hora de consulta sin fecha (`TrendCharts.tsx`).
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -165,6 +154,33 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-12 — Antigravity (Gemini 4) — Integración `release/v1.1` (PR #65) y propuestas de mejora (`docs/PROPOSALS.md`)
+- Rama / PR / commit:
+  - PR #65 (`release/v1.1`, merge commit `6299cc9`): integra en orden `docs/handoff-2026-12-12` (#64), `feat/annual` (#61), `feat/site-details` (#62), `feat/pv-low-irradiance` (**[modelo]**, ADR 0018) y `feat/ui-instrument` (#63, ADR 0021). GitHub marcó #61, #62, #63 y #64 como `MERGED` automáticamente.
+  - PR de `docs/proposals-and-handoff`: `docs/PROPOSALS.md` y actualización de `docs/HANDOFF.md`.
+- Hecho:
+  - Adaptación de `/un-ano` (`YearView.tsx`, `global.css`, `es.json`/`en.json`) a Archivo y `--font-data` (ADR 0021), eliminando `fontFamily.mono`, `yearEyebrow` y actualizando `hiwLicensesText` a Archivo.
+  - Limpieza de `apps/web/public/live-test` (carpeta local no versionada con el `registry_hash` antiguo).
+  - Regeneración completa con `registry_hash = dbfe5d89c136f820fa96ffa27103451692e72f9eda7db36bf0e244edef35204f` (`243` parámetros, `46` verificados, `80` ilustrativos): `registry.json`, `layout.json`, `equipment.json`, `topology.json`, los 11 `.glb`, `2026-05-26` (`56.706,53 €` frente a `11.918,12 €`, `+44.788,41 €`), `pvgis.json` (`+3,57 %`; planta completa en TMY `1.983 kWh/kWp·año`), `event-gfm-vs-gfl`, `event-weak-grid` y `year.json` (`324,4 GWh` FV, `254,4 GWh` POI, `111,3 GWh` descargados / `322,1` ciclos AC, `26,09 M€` frente a `13,24 M€`, `62 de 365` días sin recarga FV completa entre octubre y marzo).
+  - Test de `low_irradiance_scaled` en `test_pv_validation.py` contrastado de forma independiente contra la ecuación cerrada de Huld a 25 °C con los coeficientes publicados `k1, k2` de PVGIS 5.
+  - Textos `hiwLimitPvgisGap` (ES/EN), `hiwPvgisRowNoThermal`, `hiwValBessStatus`, `codeLabels`, `ADR 0020`, `MODEL_CARD.md`, `VALIDATION.md`, `OPEN_QUESTIONS.md`, `README.md` y `CHANGELOG.md` actualizados; cierres documentales en ADR 0012 (`540 kB`: `437,6` entrada + `46,2` perezosos = `483,9 kB`) y ADR 0017 (factor 80 % como elección de render).
+  - 20 capturas de referencia Linux regeneradas mediante `update-visual-snapshots.yml` (run `49032923707`) y subidas en commit `270361a`.
+  - Auditoría de producto/web y redacción de `docs/PROPOSALS.md` con 10 propuestas ordenadas por impacto/coste (7 técnicas + compartimentación en 4 áreas, motor EMS reglas fijas vs predictivo D−1 vs óptimo teórico, e histórico acumulativo en Supabase + CSV/Parquet), con sus puertas del autor y tests de validación.
+- No hecho o a medias (y por qué):
+  - Tag `v1.1`: no creado; requiere confirmación expresa del autor (y revisión `independent-reviewer` / `/devlog` si el autor la solicita).
+  - Ninguna propuesta de `docs/PROPOSALS.md` ha sido implementada; esperan aprobación del autor.
+- Decisiones tomadas (y si necesitan ADR): sin ADR nuevas; documentados los umbrales numéricos medidos en ADR 0012 y el etiquetado de render en ADR 0017. Cada propuesta de modelo, esquema o alcance en `docs/PROPOSALS.md` indica la ADR o enmienda de `PRODUCT.md` requerida.
+- Desviaciones de CLAUDE.md o del plan:
+  - En Windows local con wrapper MSIX de `pnpm`, `pnpm assets:build` / `pnpm check` se sustituyeron por llamadas directas a `pnpm.mjs` por workspace y `engine\.venv\Scripts\python.exe -m …` (sin usar `uv run` ni tocar `uv.lock`). Para ANDES en sandbox se fijó `USERPROFILE=$env:TEMP; HOME=$env:TEMP` para que `pycode` se escriba en un directorio con permiso.
+  - Faltará la pasada de `independent-reviewer` de Claude Code sobre el lote integrado antes de etiquetar `v1.1` si el autor la requiere (equivalencia §4).
+- Preguntas abiertas para el autor:
+  - Confirmar si se crea el tag `v1.1` tras revisar `main`.
+  - Elegir qué propuestas de `docs/PROPOSALS.md` aprobar para el siguiente ciclo (en especial las puertas de modelo, esquema y alcance #3–#9).
+- Salida de checks (sobre `release/v1.1`):
+  - Local web/TS: `typecheck` OK · `eslint` OK · `vitest` (`144` web + `33` assets-src + `10` ui-tokens + `6` units) OK · `check:literals` (`114` ficheros, 0 hits) OK · `schema:gen` sin diff · `build` + `check:budget` (`437,6 / 475 kB` entrada, `483,9 / 540 kB` todas las rutas, `88,0 / 120 kB` woff2) OK.
+  - Local motor: `ruff check` + `ruff format --check` OK · `mypy vega` (`43` ficheros) OK · `vega registry check` (`243` parámetros, `46` verificados, `80` ilustrativos), `topology check`, `assets check` OK · `pytest -q`: `189 passed, 1 xfailed` (PVGIS estricto).
+  - CI GitHub en PR #65 (`49033934686`): `data` pass (6s) · `web` pass (44s) · `engine` pass (11m18s) · `visual` pass (11m56s) · `engine-windows` pass (13m11s) · `Vercel` pass.
 
 ### 2026-12-12 — Claude Code (Opus 5.5) — fases 2 y 3, bloque 3 y resto de 2.1
 - Contexto: el autor pidió «procede con todas estas mejoras… no me preguntes por el camino». Esa
