@@ -9,6 +9,7 @@ import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { sceneMaterial } from "@vega/ui-tokens";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import {
+  BoxGeometry,
   BufferGeometry,
   CatmullRomCurve3,
   CylinderGeometry,
@@ -31,10 +32,13 @@ import { blockAt, blockOfInstance } from "../equipment/sheet";
 import { ANTI_TILING_CACHE_KEY, patchAntiTiling } from "./antiTiling";
 import { fromScene, toScene } from "./frame";
 import { OAK_SHAPE, scatterOaks } from "./scenery";
+import { bessPadRect, CURB, curbPieces, HANDHOLE, handholePositions, POLE, polePositions } from "./siteDetails";
 import { evacuationConductors, sampleSpan, substationPlan, type ConductorSpan } from "./substationLayout";
 import type { GroundTextureSet } from "./textures";
 
 const ASSET_URL = `${import.meta.env.BASE_URL}assets/`;
+/** Gravel margin around the BESS blocks (scene dressing, not a design figure). */
+const BESS_PAD_MARGIN_M = 4;
 const CLICK_MAX_DRAG_PX = 4;
 const antiTilingKey = () => ANTI_TILING_CACHE_KEY;
 
@@ -336,6 +340,79 @@ function DehesaOaks({ layout }: { layout: FieldLayout }) {
   );
 }
 
+/**
+ * Curbs around the substation and BESS pads, lighting/CCTV poles at their corners and MV cable
+ * handholes by every MV station and BESS skid (`siteDetails.ts`). Three draw calls in all.
+ */
+function SiteDetails({ layout }: { layout: FieldLayout }) {
+  const yards = useMemo(() => {
+    const bess = bessPadRect(layout, BESS_PAD_MARGIN_M);
+    return bess ? [layout.substation, bess] : [layout.substation];
+  }, [layout]);
+
+  const curbGeom = useMemo(() => {
+    const boxes = yards.flatMap(curbPieces).map((c) => {
+      const [x, z] = toScene(c.center[0], c.center[1]);
+      const g = c.alongX
+        ? new BoxGeometry(c.lengthM, CURB.heightM, CURB.widthM)
+        : new BoxGeometry(CURB.widthM, CURB.heightM, c.lengthM);
+      g.translate(x, CURB.heightM / 2, z);
+      return g;
+    });
+    return mergeGeometries(boxes);
+  }, [yards]);
+
+  const poleGeom = useMemo(() => {
+    const shaft = new CylinderGeometry(POLE.radiusM * 0.7, POLE.radiusM, POLE.heightM, 8);
+    shaft.translate(0, POLE.heightM / 2, 0);
+    const arm = new BoxGeometry(POLE.armM, 0.06, 0.06);
+    arm.translate(POLE.armM / 2, POLE.heightM - 0.15, 0);
+    const lamp = new BoxGeometry(0.55, 0.1, 0.28);
+    lamp.translate(POLE.armM, POLE.heightM - 0.25, 0);
+    const camera = new BoxGeometry(0.32, 0.14, 0.14);
+    camera.translate(-0.2, POLE.heightM - 1.4, 0);
+    return mergeGeometries([shaft, arm, lamp, camera]);
+  }, []);
+  const poleMats = useMemo(() => polePositions(yards).map(([x, z]) => matrixAt(x, 0, z)), [yards]);
+
+  const handholeGeom = useMemo(() => {
+    const g = new BoxGeometry(HANDHOLE.sideM, HANDHOLE.heightM, HANDHOLE.sideM);
+    g.translate(0, HANDHOLE.heightM / 2, 0);
+    return g;
+  }, []);
+  const handholeMats = useMemo(() => handholePositions(layout).map(([x, z]) => matrixAt(x, 0, z)), [layout]);
+
+  const poleRef = useRef<InstancedMesh>(null);
+  const handholeRef = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    for (const [mesh, mats] of [
+      [poleRef.current, poleMats],
+      [handholeRef.current, handholeMats],
+    ] as const) {
+      if (!mesh) continue;
+      mats.forEach((m, i) => {
+        mesh.setMatrixAt(i, m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+  }, [poleMats, handholeMats]);
+
+  return (
+    <group>
+      <mesh geometry={curbGeom} castShadow receiveShadow>
+        <meshStandardMaterial color={sceneMaterial.concrete} roughness={0.9} metalness={0} />
+      </mesh>
+      <instancedMesh ref={poleRef} args={[poleGeom, undefined, poleMats.length]} castShadow>
+        <meshStandardMaterial color={sceneMaterial.galvanisedSteel} roughness={0.5} metalness={0.6} />
+      </instancedMesh>
+      <instancedMesh ref={handholeRef} args={[handholeGeom, undefined, handholeMats.length]} receiveShadow>
+        <meshStandardMaterial color={sceneMaterial.concrete} roughness={0.92} metalness={0} />
+      </instancedMesh>
+    </group>
+  );
+}
+
 /** Realistic compacted gravel pads and internal 6 m road network derived from `layout.json`. */
 function TerrainAndRoads({
   layout,
@@ -357,15 +434,7 @@ function TerrainAndRoads({
     const margin = span * 2.4;
     const gRect: Rect = [Math.min(...xs) - margin, Math.min(...zs) - margin, Math.max(...xs) + margin, Math.max(...zs) + margin];
 
-    const bPad: Rect | null =
-      layout.bessBlocks.length > 0
-        ? [
-            Math.min(...layout.bessBlocks.map((b) => b.rect[0])) - 4,
-            Math.min(...layout.bessBlocks.map((b) => b.rect[1])) - 4,
-            Math.max(...layout.bessBlocks.map((b) => b.rect[2])) + 4,
-            Math.max(...layout.bessBlocks.map((b) => b.rect[3])) + 4,
-          ]
-        : null;
+    const bPad = bessPadRect(layout, BESS_PAD_MARGIN_M);
 
     // Derive internal E-O collector avenues (south edge of every feeder row) and main N-S spine road
     const roadRects: Rect[] = [];
@@ -444,6 +513,7 @@ function TerrainAndRoads({
           onPick(blockAt(layout, xEast, zNorth));
         })}
       <PerimeterFence fence={layout.fence} registry={registry} />
+      <SiteDetails layout={layout} />
       <DehesaOaks layout={layout} />
       <HorizonRing center={horizonCenter} radius={horizonRadius} />
     </group>
