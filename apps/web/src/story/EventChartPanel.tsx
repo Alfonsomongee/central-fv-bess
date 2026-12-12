@@ -71,7 +71,7 @@ function EventMiniPlot({
           stroke: color.textSecondary,
           grid: { stroke: color.line, width: 1 },
           ticks: { stroke: color.line, width: 1, size: 4 },
-          font: `12px ${fontFamily.mono}`,
+          font: `12px ${fontFamily.data}`,
           size: 22,
           splits: (_u, _axisIdx, scaleMin, scaleMax) => {
             const span = scaleMax - scaleMin;
@@ -85,11 +85,11 @@ function EventMiniPlot({
           stroke: color.textSecondary,
           grid: { stroke: color.line, width: 1 },
           ticks: { stroke: color.line, width: 1, size: 4 },
-          font: `12px ${fontFamily.mono}`,
+          font: `12px ${fontFamily.data}`,
           size: 56,
           label: unit,
           labelSize: 12,
-          labelFont: `12px ${fontFamily.mono}`,
+          labelFont: `12px ${fontFamily.data}`,
           values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: unit === "Hz" ? 2 : 0, locale })),
         },
       ],

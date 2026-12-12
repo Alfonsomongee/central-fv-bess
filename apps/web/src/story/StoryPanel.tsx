@@ -105,7 +105,8 @@ export function StoryPanel({
   return (
     <section className={cls} aria-live="polite">
       <h1 className="story__title">
-        {chapter} · {text.title}
+        <span className="story__number">{chapter}</span>
+        <span>{text.title}</span>
       </h1>
       <p className="story__body">
         {parts.map((p, i) =>
