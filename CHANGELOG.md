@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Detalles de obra civil en la escena (auditoría 2.1)
+- Bordillos prefabricados alrededor de las soleras de la subestación y del parque BESS, báculos de
+  alumbrado y CCTV en sus esquinas y una arqueta de MT junto a cada estación MT y cada skid BESS.
+  Son tres llamadas de dibujo; se colocan a partir de `layout.json` y, como las encinas, no son
+  equipos seleccionables ni dan cifras. Quedan pendientes las puestas a tierra visibles.
+
 ### Nubes reales y plano de apertura (ADR 0017)
 - En los días reales, la escena muestra la nubosidad del cuarto de hora: cielo más gris y con
   nubes, sol más débil y luz más difusa, y sombras de nubes que se mueven sobre el terreno. El run
