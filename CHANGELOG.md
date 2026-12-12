@@ -16,11 +16,22 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - VALIDATION §2.2: se publica el número de días en que la FV no puede recargar la batería
   (56 de 365).
 
+### Nubes reales y plano de apertura (ADR 0017)
+- En los días reales, la escena muestra la nubosidad del cuarto de hora: cielo más gris y con
+  nubes, sol más débil y luz más difusa, y sombras de nubes que se mueven sobre el terreno. El run
+  publica la GHI de cielo despejado (`ghi_clear_w_per_m2`, Ineichen) para calcularla; el modelo no
+  la usa.
+- La intro empieza con un vuelo desde lejos y en altura hasta la vista general (no se hace con
+  movimiento reducido).
+- `og:url`, `og:image` y los enlaces del README apuntan a la v1 (`web-ekwi.vercel.app`): el dominio
+  antiguo sigue sirviendo la v0 y su imagen daba 404.
+
 ### La red de verdad (ADR 0016)
 - En los días reales, la sala de control añade la demanda peninsular real y la prevista por Red
   Eléctrica (REData), con la parte que cubriría la planta en cada cuarto de hora. El navegador
   pide los datos a REE: el repositorio no guarda ni redistribuye series de REE. Hoy se refresca
   cada 5 min.
+
 ### La planta, ahora (ADR 0015)
 - La portada muestra la planta **en directo**: el día de hoy, con el sol, las nubes y los precios
   reales de Mérida a la hora actual, los cinco valores de la vista principal y qué parte es

@@ -25,6 +25,7 @@ import type { RunData } from "../data/run";
 import { getPlayhead, sampleAzimuthDeg, sampleSignal } from "../data/store";
 import { fogDensity, horizonColor, type Rgb } from "./atmosphere";
 import { sunDirection, toScene } from "./frame";
+import { applyCloudUniform, cloudCover, cloudUniform, coverAt, directSunFactor } from "./clouds";
 import { buildSkyEnvironment } from "./textures";
 
 const UP = new Vector3(0, 1, 0);
@@ -51,7 +52,23 @@ const SKY_FRAG = /* glsl */ `
 uniform vec3 uSunDir;
 uniform float uSunEl;
 uniform vec3 uHorizon; // shared with the scene fog (atmosphere.ts)
+uniform vec4 uCloud; // clouds.ts: drift xy, cover, shadow strength
 varying vec3 vWorldDir;
+
+float cHash(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 19.19);
+  return fract(p.x * p.y);
+}
+float cNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(cHash(i), cHash(i + vec2(1.0, 0.0)), u.x), mix(cHash(i + vec2(0.0, 1.0)), cHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float cFbm(vec2 p) {
+  return cNoise(p) * 0.5 + cNoise(p * 2.03 + 3.1) * 0.3 + cNoise(p * 4.1 + 7.7) * 0.2;
+}
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -93,7 +110,22 @@ void main() {
   float mieGlow = pow(cosSun, 7.0) * (0.28 + 0.55 * warmPhase) * smoothstep(-0.05, 0.35, h) * sunVis;
   float mieCore = pow(cosSun, 140.0) * 0.75 * sunVis;
   float sunDisc = smoothstep(0.99945, 0.99985, cosSun) * smoothstep(-0.5, 1.5, uSunEl) * 1.9;
-  col += mieColor * (mieGlow + mieCore + sunDisc);
+  float cover = uCloud.z;
+  col += mieColor * (mieGlow * (1.0 - 0.6 * cover) + (mieCore + sunDisc) * (1.0 - 0.9 * cover));
+
+  // Overcast flattens and greys the sky; the same field drifts as the ground shadows do.
+  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(col, vec3(lum) * vec3(0.97, 0.99, 1.03), 0.55 * cover);
+  if (cover > 0.001 && h > 0.0) {
+    vec2 cuv = dir.xz / (dir.y + 0.12) * 1.6 + uCloud.xy * 0.08;
+    float n = cFbm(cuv);
+    float edge = 1.0 - cover * 0.85;
+    float m = smoothstep(edge - 0.08, edge + 0.14, n) * smoothstep(0.0, 0.12, h);
+    vec3 lit = mix(vec3(0.78, 0.80, 0.84), vec3(1.0, 0.97, 0.93), clamp(day + twilight * 0.6, 0.0, 1.0));
+    vec3 base = mix(lit, lit * 0.62, cover);
+    vec3 cloudCol = base * (0.35 + 0.65 * (day + twilight * 0.5)) + mieColor * pow(cosSun, 6.0) * 0.25 * sunVis;
+    col = mix(col, cloudCol, m * 0.92);
+  }
 
   // Subtle warm horizon belt on the solar azimuth during dawn/dusk
   float azMatch = pow(max(dot(normalize(vec2(dir.x, dir.z)), normalize(vec2(uSunDir.x, uSunDir.z))), 0.0), 3.0);
@@ -144,6 +176,7 @@ export function SkyAndLighting({
   const bessLightRef = useRef<PointLight>(null);
   const sunTarget = useMemo(() => new Object3D(), []);
   const fogObj = useMemo(() => new FogExp2(sceneSky.horizonDay, fogDensity(90)), []);
+  const coverSeries = useMemo(() => cloudCover(run), [run]);
   const skyMat = useMemo(
     () =>
       new ShaderMaterial({
@@ -155,6 +188,7 @@ export function SkyAndLighting({
           uSunDir: { value: new Vector3(0.4, 0.6, -0.5) },
           uSunEl: { value: 30 },
           uHorizon: { value: new Vector3() },
+          uCloud: cloudUniform,
         },
       }),
     [],
@@ -214,6 +248,9 @@ export function SkyAndLighting({
   const applyAt = (pos: number, forceShadowUpdate: boolean) => {
     const az = sampleAzimuthDeg(run, pos);
     const el = sampleSignal(run, "solar_elevation_deg", pos);
+    const cover = coverAt(coverSeries, pos);
+    applyCloudUniform(pos, cover, el);
+    const sunFactor = directSunFactor(cover);
 
     const [dx, dy, dz] = sunDirection(az, Math.max(el, -12));
     SCRATCH_DIR.set(dx, dy, dz).normalize();
@@ -266,9 +303,10 @@ export function SkyAndLighting({
         const warmth = Math.max(0, 1 - el / 20);
         SCRATCH_SUN.copy(LIGHT_DAY).lerp(LIGHT_WARM, warmth * 0.68);
         hemi.color.copy(HEMI_DAY);
-        hemi.intensity = 0.42 + 0.36 * sunElev;
+        // Under cloud the beam weakens and the sky fill takes over (diffuse light).
+        hemi.intensity = (0.42 + 0.36 * sunElev) * (1 + 0.55 * cover);
         dir.color.copy(SCRATCH_SUN);
-        dir.intensity = 1.25 + 1.85 * sunElev;
+        dir.intensity = (1.25 + 1.85 * sunElev) * sunFactor;
         dir.castShadow = true;
         // Clamp minimum shadow light elevation to 7° so grazing sunrise shadows stay crisp without z-fighting
         const shadowEl = Math.max(el, 7);

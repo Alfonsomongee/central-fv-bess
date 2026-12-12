@@ -47,6 +47,14 @@ export const NUMERIC_SIGNALS = [
   "pv_only_revenue_cum_eur",
 ] as const;
 
+/**
+ * Columns that older published runs may lack (the hourly real days are rebuilt from `main`, so a
+ * run written before a column existed can still be live for up to an hour). Missing → `null`.
+ * - `ghi_clear_w_per_m2`: clear-sky GHI (Ineichen) for the scene's cloudiness (ADR 0017).
+ */
+export const OPTIONAL_NUMERIC_SIGNALS = ["ghi_clear_w_per_m2"] as const;
+export type OptionalNumericSignal = (typeof OPTIONAL_NUMERIC_SIGNALS)[number];
+
 export const FLAG_SIGNALS = ["bess_thermal_alarm", "poi_limit_active"] as const;
 
 export type NumericSignal = (typeof NUMERIC_SIGNALS)[number];
@@ -107,6 +115,7 @@ export interface RunData {
   readonly localTime: readonly string[];
   readonly numeric: Readonly<Record<NumericSignal, Float64Array>>;
   readonly flags: Readonly<Record<FlagSignal, readonly boolean[]>>;
+  readonly optional: Readonly<Record<OptionalNumericSignal, Float64Array | null>>;
 }
 
 export class RunFormatError extends Error {
@@ -258,6 +267,12 @@ export function parseRun(manifestJson: unknown, rows: readonly Record<string, un
   >;
   const timeUtc = new Array<Date>(n);
   const localTime = new Array<string>(n);
+  const optional = Object.fromEntries(
+    OPTIONAL_NUMERIC_SIGNALS.map((s) => [
+      s,
+      rows.every((r) => typeof r[s] === "number" && Number.isFinite(r[s])) ? new Float64Array(n) : null,
+    ]),
+  ) as Record<OptionalNumericSignal, Float64Array | null>;
 
   rows.forEach((row, i) => {
     for (const s of NUMERIC_SIGNALS) {
@@ -266,6 +281,10 @@ export function parseRun(manifestJson: unknown, rows: readonly Record<string, un
         throw new RunFormatError(`row ${String(i)}: ${s} is not a finite number`);
       }
       numeric[s][i] = v;
+    }
+    for (const s of OPTIONAL_NUMERIC_SIGNALS) {
+      const arr = optional[s];
+      if (arr) arr[i] = row[s] as number;
     }
     for (const s of FLAG_SIGNALS) {
       const v = row[s];
@@ -288,7 +307,7 @@ export function parseRun(manifestJson: unknown, rows: readonly Record<string, un
       throw new RunFormatError(`timestamps are not evenly spaced at step ${String(i)}`);
     }
   }
-  return { manifest, steps: n, timeUtc, localTime, numeric, flags };
+  return { manifest, steps: n, timeUtc, localTime, numeric, flags, optional };
 }
 
 /** Index of the step whose local time is `hhmm` ("HH:MM"), or -1. */
