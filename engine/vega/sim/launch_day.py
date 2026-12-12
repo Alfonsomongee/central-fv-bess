@@ -384,6 +384,10 @@ def simulate_day(
             "grid_losses_mwh": round(float(df["p_losses_mw"].sum() * dt_h), 3),
             "poi_net_export_mwh": round(float(df["p_poi_mw"].sum() * dt_h), 3),
             "hybrid_revenue_eur": round(rev_cum_eur, 2),
+            "bess_cycle_cost_eur": round(e_dis_mwh * arb_cfg.cycle_cost_eur_per_mwh, 2),
+            "hybrid_net_after_cycle_cost_eur": round(
+                rev_cum_eur - e_dis_mwh * arb_cfg.cycle_cost_eur_per_mwh, 2
+            ),
             "pv_only_revenue_eur": round(pv_only_rev_eur, 2),
             "bess_added_revenue_eur": round(rev_cum_eur - pv_only_rev_eur, 2),
             "bess_added_revenue_pct": round(

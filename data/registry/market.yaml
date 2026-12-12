@@ -23,11 +23,11 @@ market.final_soc_min_pct:
   decided_in: ADR-0005
   verified: false
 market.bess_cycle_cost_eur_per_mwh:
-  value: 0.0
+  value: 10.0
   unit: €/MWh
   kind: design
-  source: ADR 0005, coste marginal de degradación por ciclado en la función objetivo (caso base)
-  rationale: Cero en el caso base de arbitraje puro de la semana 1; configurable para sensibilidades en actualizaciones.
-  typical_range: [0.0, 20.0]
-  decided_in: ADR-0005
+  source: ADR 0022, coste marginal de degradación por ciclado en la función objetivo (estimación LFP 4 h a partir de Fraunhofer ISE 2024 y vida útil NREL BLAST-Lite)
+  rationale: Sustituye el valor cero de ADR 0005 para suprimir alternancias de carga/descarga por diferenciales marginales inferiores al desgaste de celdas LFP.
+  typical_range: [5.0, 25.0]
+  decided_in: ADR-0022
   verified: false
