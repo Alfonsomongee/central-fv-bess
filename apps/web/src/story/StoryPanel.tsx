@@ -37,6 +37,9 @@ const SOURCE_ANCHORS: Readonly<Partial<Record<number, "hiw-day" | "hiw-validatio
   6: "hiw-validation",
 };
 
+/** Chapter whose balance links to `/un-ano`. */
+const YEAR_LINK_CHAPTER = 5;
+
 /** Chapter title, one column of text and the headline number (PRODUCT §5). */
 export function StoryPanel({
   chapter,
@@ -177,6 +180,12 @@ export function StoryPanel({
       {!dimmed && anchor !== undefined && (
         <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/como-esta-hecho#${anchor}`}>
           {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}
+        </Link>
+      )}
+      {!dimmed && chapter === YEAR_LINK_CHAPTER && (
+        // The balance of the day opens onto the same plant over a real year (ADR 0020).
+        <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/un-ano`}>
+          {t.storyYearLink}
         </Link>
       )}
     </section>

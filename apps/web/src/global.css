@@ -2304,3 +2304,61 @@ body {
     display: none;
   }
 }
+
+/* One real year (`/un-ano`, ADR 0020): same reading column as /como-esta-hecho. */
+.year-kpis {
+  display: grid;
+  gap: 12px 24px;
+  margin: 0;
+}
+.year-kpi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-line);
+}
+.year-kpi dt {
+  color: var(--color-text-secondary);
+}
+.year-kpi dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+.year-kpi__sub {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+.year-chart {
+  margin: 24px 0 8px;
+}
+.year-chart__title {
+  font-weight: 500;
+}
+.year-chart__unit {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.year-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+.year-chart__swatch {
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid;
+}
+.year-chart__plot {
+  width: 100%;
+}

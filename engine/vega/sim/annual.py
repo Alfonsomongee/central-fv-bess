@@ -1,0 +1,311 @@
+"""One real year of the plant at energy level (ROADMAP update 2, ADR 0020).
+
+Twelve consecutive months of observed weather (Open-Meteo archive, best match ERA5 / IFS)
+and OMIE day-ahead prices, simulated day by day: pvlib for the PV yield of the whole year at
+once, then the same day-ahead arbitrage MILP as the published day (ADR 0006) for each local
+day. The state of energy is carried over, but the MILP gives no value to energy left at
+midnight, so every day ends at the minimum state of energy (ADR 0020, limits).
+
+This is an *energy* model: there is no AC load flow, PPC or reactive power (the full day pipeline
+takes about two minutes per day and would take half a day per year). Plant losses downstream of
+the inverters are therefore not counted, and the manifest says so.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, replace
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from vega import __version__
+from vega.data.live_weather import local_day_bounds_utc
+from vega.market import ArbitrageConfig, optimize_arbitrage
+from vega.pv import simulate_pv
+from vega.registry.check import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_REGISTRY_DIR,
+    REPO_ROOT,
+    Registry,
+    load_registry,
+)
+from vega.registry.generated import Kind
+
+DEFAULT_YEAR_START = date(2025, 12, 1)
+DEFAULT_YEAR_END = date(2026, 11, 30)
+DEFAULT_YEAR_ID = "year"
+DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
+DEFAULT_WEATHER_CSV = REPO_ROOT / "data" / "weather" / "open_meteo_merida_year_2025-12_2026-11.csv"
+DEFAULT_MARKET_CSV = REPO_ROOT / "data" / "market" / "omie_year_2025-12_2026-11.csv"
+
+#: Registry keys the annual run reads (for its list of illustrative parameters).
+_ANNUAL_KEY_PREFIXES = ("pv.", "site.", "bess.", "market.", "poi.", "ppc.charge_from_grid")
+#: BESS keys of models the energy-level year does not run (thermal model, auxiliaries).
+_ANNUAL_UNUSED_PREFIXES = ("bess.thermal_", "bess.aux_")
+
+#: Daily columns of the published artifact, in order.
+DAY_COLUMNS = (
+    "pv_ac_available_mwh",
+    "pv_curtailed_mwh",
+    "poi_export_mwh",
+    "bess_charged_mwh",
+    "bess_discharged_mwh",
+    "soc_end_pct",
+    "soc_max_pct",
+    "revenue_eur",
+    "pv_only_revenue_eur",
+    "pv_only_curtailed_mwh",
+    "price_mean_eur_per_mwh",
+    "price_min_eur_per_mwh",
+    "price_max_eur_per_mwh",
+    "negative_price_quarters",
+    "pv_recharge_possible_mwh",
+)
+
+
+@dataclass(frozen=True)
+class AnnualOutput:
+    """Daily table and publication manifest of one simulated year."""
+
+    year_id: str
+    days: pd.DataFrame
+    manifest: dict[str, Any]
+
+
+def _num(reg: Registry, key: str) -> float:
+    val = reg.parameters[key].value
+    if not isinstance(val, int | float) or isinstance(val, bool):
+        raise TypeError(f"Registry parameter {key!r} must be numeric")
+    return float(val)
+
+
+def simulate_days(
+    *,
+    weather_h: pd.DataFrame,
+    prices_df: pd.DataFrame,
+    start: date,
+    end: date,
+    reg: Registry,
+) -> pd.DataFrame:
+    """Simulate every local day of ``[start, end]``; one row per day, columns ``DAY_COLUMNS``.
+
+    ``weather_h`` and ``prices_df`` follow the CSV layouts of ``data/weather/`` and
+    ``data/market/`` and must cover the local days of the range (UTC-indexed).
+    """
+    if end < start:
+        raise ValueError(f"end {end} < start {start}")
+    pv_ts = simulate_pv(weather_h, reg).timeseries
+    pv_ac = pv_ts["p_pv_ac_mw"]
+    price = prices_df["price_es_eur_per_mwh"]
+
+    cfg = ArbitrageConfig.from_registry(reg)
+    dt_h = cfg.dt_h
+    e_now = cfg.e_init_mwh
+
+    rows: list[dict[str, float]] = []
+    index: list[date] = []
+    day = start
+    while day <= end:
+        t0, t1 = local_day_bounds_utc(day)
+        grid = pd.date_range(t0, t1, freq=f"{round(dt_h * 60)}min", inclusive="left")
+        pv_day = pv_ac.reindex(grid)
+        price_day = price.reindex(grid)
+        if pv_day.isna().any() or price_day.isna().any():
+            raise ValueError(f"{day}: weather or prices do not cover the local day")
+        avail = pv_day.to_numpy(dtype=float)
+        prices = price_day.to_numpy(dtype=float)
+
+        res = optimize_arbitrage(
+            prices_eur_per_mwh=prices,
+            pv_available_ac_mw=avail,
+            cfg=replace(cfg, e_init_mwh=e_now),
+        )
+        if not res.optimal:
+            raise RuntimeError(f"{day}: arbitrage MILP not optimal ({res.message})")
+        e_now = float(res.energy_mwh[-1])
+
+        # PV-only counterfactual, as in the published day: same POI limit, PV curtailed at
+        # zero or negative prices.
+        p_cf = np.where(prices > 0.0, np.minimum(avail, cfg.p_access_mw), 0.0)
+        p_net = res.p_pv_mw + res.p_bess_mw
+        rows.append(
+            {
+                "pv_ac_available_mwh": float(avail.sum() * dt_h),
+                "pv_curtailed_mwh": float((avail - res.p_pv_mw).sum() * dt_h),
+                "poi_export_mwh": float(p_net.sum() * dt_h),
+                "bess_charged_mwh": float(res.p_charge_mw.sum() * dt_h),
+                "bess_discharged_mwh": float(res.p_discharge_mw.sum() * dt_h),
+                "soc_end_pct": float(res.soc_pct[-1]),
+                "soc_max_pct": float(res.soc_pct.max()),
+                "revenue_eur": float(res.revenue_eur),
+                "pv_only_revenue_eur": float((prices * p_cf).sum() * dt_h),
+                "pv_only_curtailed_mwh": float((avail - p_cf).sum() * dt_h),
+                "price_mean_eur_per_mwh": float(prices.mean()),
+                "price_min_eur_per_mwh": float(prices.min()),
+                "price_max_eur_per_mwh": float(prices.max()),
+                "negative_price_quarters": float((prices < 0.0).sum()),
+                # Energy the PV alone could put into the BESS that day (charge power limit and
+                # charging efficiency), whatever the prices: VALIDATION §2.2, daily recharge.
+                "pv_recharge_possible_mwh": float(
+                    np.minimum(avail, cfg.p_bess_max_mw).sum() * dt_h * cfg.eta_ch
+                ),
+            }
+        )
+        index.append(day)
+        day += timedelta(days=1)
+
+    df = pd.DataFrame(rows, index=pd.Index([d.isoformat() for d in index], name="date_local"))
+    return df[list(DAY_COLUMNS)]
+
+
+def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
+    """Totals of the year from the daily table."""
+    cfg = ArbitrageConfig.from_registry(reg)
+    usable = cfg.e_max_mwh - cfg.e_min_mwh
+    discharged = float(days["bess_discharged_mwh"].sum())
+    revenue = float(days["revenue_eur"].sum())
+    pv_only = float(days["pv_only_revenue_eur"].sum())
+    return {
+        "days": len(days),
+        "pv_ac_available_gwh": round(float(days["pv_ac_available_mwh"].sum()) / 1000.0, 3),
+        "poi_export_gwh": round(float(days["poi_export_mwh"].sum()) / 1000.0, 3),
+        "pv_curtailed_mwh": round(float(days["pv_curtailed_mwh"].sum()), 1),
+        "pv_only_curtailed_mwh": round(float(days["pv_only_curtailed_mwh"].sum()), 1),
+        "bess_discharged_gwh": round(discharged / 1000.0, 3),
+        "bess_equivalent_cycles": round(discharged / usable, 1),
+        "revenue_eur": round(revenue, 0),
+        "pv_only_revenue_eur": round(pv_only, 0),
+        "bess_added_revenue_eur": round(revenue - pv_only, 0),
+        "days_pv_cannot_recharge": int((days["pv_recharge_possible_mwh"] < usable - 1e-6).sum()),
+        "days_with_negative_prices": int((days["negative_price_quarters"] > 0).sum()),
+        "bess_usable_energy_mwh": round(usable, 3),
+    }
+
+
+def run_annual(
+    *,
+    start: date = DEFAULT_YEAR_START,
+    end: date = DEFAULT_YEAR_END,
+    weather_csv: Path = DEFAULT_WEATHER_CSV,
+    market_csv: Path = DEFAULT_MARKET_CSV,
+    registry_dir: Path = DEFAULT_REGISTRY_DIR,
+    adr_dir: Path = DEFAULT_ADR_DIR,
+) -> AnnualOutput:
+    """Simulate the published year from the committed weather and price files."""
+    reg = load_registry(registry_dir, adr_dir)
+    if not reg.ok:
+        raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
+    weather_h = pd.read_csv(weather_csv, index_col="interval_start_utc", parse_dates=True)
+    prices_df = pd.read_csv(market_csv, index_col="timestamp_utc", parse_dates=True)
+    days = simulate_days(weather_h=weather_h, prices_df=prices_df, start=start, end=end, reg=reg)
+
+    illustrative = sorted(
+        k
+        for k in reg.keys_of_kind(Kind.illustrative)
+        if k.startswith(_ANNUAL_KEY_PREFIXES) and not k.startswith(_ANNUAL_UNUSED_PREFIXES)
+    )
+    manifest: dict[str, Any] = {
+        "year_id": DEFAULT_YEAR_ID,
+        "period_start_local": start.isoformat(),
+        "period_end_local": end.isoformat(),
+        "engine_version": __version__,
+        "registry_hash": reg.registry_hash,
+        "fictional_plant_disclaimer": (
+            "Planta ficticia: física, mercado y meteorología reales; la planta no existe."
+        ),
+        "model_scope": (
+            "Energy-level year: pvlib PV yield and the daily day-ahead arbitrage MILP with the "
+            "BESS state of energy carried across days. No AC load flow, PPC or reactive power: "
+            "losses downstream of the inverters are not counted."
+        ),
+        "sources": {
+            "weather": {
+                "provider": (
+                    "Open-Meteo Historical Weather API (best match: ERA5 / IFS, Copernicus C3S)"
+                ),
+                "file": weather_csv.relative_to(REPO_ROOT).as_posix(),
+                "license": "CC BY 4.0",
+            },
+            "market": {
+                "provider": "OMIE, mercado diario, precio marginal España (15 min)",
+                "file": market_csv.relative_to(REPO_ROOT).as_posix(),
+                "license": "OMIE aviso legal: uso libre citando la fuente",
+            },
+        },
+        "assumptions": {
+            "dispatch": (
+                "Perfect foresight of each day's prices and PV; days are optimised one at a time."
+            ),
+            "state_of_energy": "Carried from each day's last quarter to the next day.",
+            "counterfactual_pv_only": (
+                "Same POI limit; PV curtailed when the price is zero or negative."
+            ),
+            "degradation": "Not modelled: the BESS keeps its nominal energy all year.",
+            "recharge": (
+                "A day 'cannot recharge' when PV alone, limited by the BESS charge power and "
+                "charging efficiency, cannot supply the usable energy (VALIDATION §2.2)."
+            ),
+        },
+        "illustrative_parameters": illustrative,
+        "columns": list(DAY_COLUMNS),
+        "kpis": annual_kpis(days, reg),
+    }
+    return AnnualOutput(year_id=DEFAULT_YEAR_ID, days=days, manifest=manifest)
+
+
+def write_annual_artifact(output: AnnualOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
+    """Write ``<out_dir>/year.json``: manifest plus columnar daily table (small, for the web)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{output.year_id}.json"
+    payload = {
+        "manifest": output.manifest,
+        "dates": list(output.days.index),
+        "days": {c: [round(float(v), 3) for v in output.days[c]] for c in DAY_COLUMNS},
+    }
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    return path
+
+
+def prepare_annual_inputs(
+    *,
+    cache_dir: Path,
+    start: date = DEFAULT_YEAR_START,
+    end: date = DEFAULT_YEAR_END,
+    weather_csv: Path = DEFAULT_WEATHER_CSV,
+    market_csv: Path = DEFAULT_MARKET_CSV,
+    registry_dir: Path = DEFAULT_REGISTRY_DIR,
+    adr_dir: Path = DEFAULT_ADR_DIR,
+) -> tuple[Path, Path]:
+    """Download (or read from the gitignored cache) the year's weather and prices and write the
+    committed CSV files in the layouts of ``data/weather/`` and ``data/market/``."""
+    from vega.data.omie import fetch_omie_range
+    from vega.data.weather import fetch_open_meteo_hourly
+
+    reg = load_registry(registry_dir, adr_dir)
+    weather, elevation_m = fetch_open_meteo_hourly(
+        latitude_deg=_num(reg, "site.latitude_deg"),
+        longitude_deg=_num(reg, "site.longitude_deg"),
+        start_date=start,
+        end_date=end,
+        cache_dir=cache_dir,
+    )
+    t0, _ = local_day_bounds_utc(start)
+    _, t1 = local_day_bounds_utc(end)
+    weather = weather[(weather.index >= t0) & (weather.index < t1)].copy()
+    weather["elevation_m"] = elevation_m
+    weather.index = weather.index.strftime("%Y-%m-%dT%H:%M:%SZ")
+    weather.index.name = "interval_start_utc"
+    weather_csv.parent.mkdir(parents=True, exist_ok=True)
+    weather.to_csv(weather_csv, lineterminator="\n")
+
+    prices = fetch_omie_range(start, end, cache_dir=cache_dir)
+    prices.index = prices.index.strftime("%Y-%m-%dT%H:%M:%SZ")
+    prices.index.name = "timestamp_utc"
+    prices.to_csv(market_csv, lineterminator="\n")
+    return weather_csv, market_csv
