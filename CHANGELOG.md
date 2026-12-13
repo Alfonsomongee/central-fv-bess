@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Mejoras v1.2: operación real, EMS sombra, 4 áreas e histórico (ADRs 0022–0026) **[modelo]**
+- **Coste de ciclado del BESS (ADR 0022, [modelo]):** `market.bess_cycle_cost_eur_per_mwh = 10,0 €/MWh` descargado para evitar arbitrajes marginales sin valor al atardecer; trazado en el manifiesto del día (`hybrid_net_after_cycle_cost_eur`) y en el resumen anual.
+- **Horizonte deslizante de 48 h, auxiliares y térmica anual (ADR 0020 enmendada, [modelo]):** cada día del año se despacha sobre la ventana `[d, d+1]` con arrastre continuo de SoC (`259` días con arrastre nocturno) e integración horaria de auxiliares (`4,086 GWh`) y temperatura máxima de celda (`32,47 °C`, `0` alarmas).
+- **Degradación LFP a 10 años (ADR 0023, [modelo]):** proyección NREL BLAST-Lite (`Lfp_Gr_250AhPrismatic`, `SoH` año 10 `89,48 %`, `2780,2 EFC`) incorporada en `runs/year.json` y graficada en `/historico`.
+- **Motor EMS sombra (ADR 0024):** comparativa en `/operacion` y en `runs/` entre *Solo FV*, *Reglas fijas*, *Predictivo D-1 (MPC)* (cuando hay previsión) y *Óptimo teórico (OMIE ex post)*, más el coste económico del error de previsión meteorológica.
+- **Histórico diario acumulado y Supabase (ADR 0025):** esquema `supabase/migrations/0001_daily_ledger.sql`, ledger diario incremental en `live-runs/history/daily-ledger.json` y vista `/historico` con descarga directa en CSV y JSON.
+- **Compartimentación en cuatro áreas (ADR 0026):** barra superior con `Relato | Operación | Histórico` + `ⓘ Cómo está hecho`; `/` y `/planta` permanecen anclados en el día extremo `2026-05-26` (con enlace secundario a `/operacion?day=today` cuando existe run de hoy); fecha y hora locales completas en el pie de Red Eléctrica (ADR 0016); arquetas y puestas a tierra de cobre instanciadas en 3D; correcciones móviles `390×844`.
+
 ### Lenguaje visual de instrumento (ADR 0021)
 - Una sola familia, Archivo variable, en lugar de IBM Plex Sans y Mono. La anchura marca la
   jerarquía: lecturas expandidas, texto normal, rótulos condensados. Sin monoespaciada ni rótulos

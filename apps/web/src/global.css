@@ -136,13 +136,14 @@ body {
 /* Chapter: a graphite slab hung from the top bar against the left edge, part of the bezel, not a
    floating card (DESIGN §0 and §4, ADR 0021: <= 46 chars desktop). */
 .story {
+  --story-pad-x: var(--space-3);
   position: fixed;
   top: var(--topbar-h);
   left: 0;
   z-index: 1;
   box-sizing: border-box;
   max-width: 36ch;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--story-pad-x);
   background: var(--color-slab);
 }
 
@@ -170,8 +171,8 @@ body {
 .story__headline {
   display: flex;
   flex-direction: column;
-  margin: var(--space-3) calc(-1 * var(--space-3)) 0;
-  padding: var(--space-2) var(--space-3);
+  margin: var(--space-3) calc(-1 * var(--story-pad-x)) 0;
+  padding: var(--space-2) var(--story-pad-x);
   background: var(--color-frame);
 }
 
@@ -2359,13 +2360,50 @@ body {
     gap: 6px;
   }
 
+  .topbar__tab,
+  .topbar__meta,
+  .topbar__lang {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
   .story {
+    --story-pad-x: var(--space-2);
     top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-2));
     right: var(--space-2);
     left: var(--space-2);
     max-width: none;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--story-pad-x);
     touch-action: pan-y;
+  }
+
+  .intro__actions {
+    left: var(--space-2);
+    bottom: var(--space-2);
+    max-width: calc(100vw - 2 * var(--space-2));
+  }
+
+  .intro__meta {
+    left: var(--space-2);
+    bottom: calc(var(--space-2) + 84px);
+    max-width: calc(100vw - 2 * var(--space-2));
+  }
+
+  .cr-strip {
+    padding: 6px var(--space-2);
+  }
+
+  .cr-main {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .year-kpi {
+    grid-template-columns: 1fr;
+  }
+
+  .year-kpi dd {
+    text-align: left;
   }
 
   .hud {
