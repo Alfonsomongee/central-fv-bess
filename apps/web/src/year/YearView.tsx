@@ -5,7 +5,7 @@
 import { color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale, type Unit } from "@vega/units";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import {
@@ -254,10 +254,35 @@ function sumLedger(rows: readonly DailyLedgerRow[]) {
   return { pvOnly, rules, optimum };
 }
 
+export type HistoryTab = "diario" | "anual" | "degradacion";
+
+function resolveHistoryTab(search: string, path: string): HistoryTab {
+  const param = new URLSearchParams(search).get("tab");
+  if (param === "diario" || param === "anual" || param === "degradacion") return param;
+  return path === "/un-ano" || path === "/en/un-ano" ? "anual" : "diario";
+}
+
 export function YearView() {
   const t = useMessages();
   const locale = useLocale();
   useDocumentLocale();
+  const [path] = useLocation();
+  const search = useSearch();
+  const [activeTab, setActiveTab] = useState<HistoryTab>(() => resolveHistoryTab(search, path));
+
+  useEffect(() => {
+    setActiveTab(resolveHistoryTab(search, path));
+  }, [search, path]);
+
+  const selectTab = (tab: HistoryTab) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      const nextUrl = `${window.location.pathname}?tab=${tab}`;
+      if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    }
+  };
 
   const registry = useSceneData((s) => s.registry);
   const sceneStatus = useSceneData((s) => s.status);
@@ -360,107 +385,138 @@ export function YearView() {
             <div className="hiw-notice" role="note">
               <p className="hiw-notice__text">{t.yearScopeNote}</p>
             </div>
+            <nav className="history-tabs" role="tablist" aria-label={t.historyTabsLabel}>
+              {(
+                [
+                  ["diario", t.historyTabDaily],
+                  ["anual", t.historyTabAnnual],
+                  ["degradacion", t.historyTabDegradation],
+                ] as const
+              ).map(([tabId, label]) => (
+                <button
+                  key={tabId}
+                  type="button"
+                  role="tab"
+                  className="history-tab"
+                  data-history-tab={tabId}
+                  aria-selected={activeTab === tabId}
+                  onClick={() => {
+                    selectTab(tabId);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
           </header>
 
           {/* 1. Cumulative real-day ledger (ADR 0025) */}
-          <section className="hiw-section history-panel" aria-labelledby="ledger-title">
-            <div className="year-section-head">
-              <div>
-                <h2 id="ledger-title" className="hiw-h2">
-                  {t.ledgerTitle}
-                </h2>
-                <p className="hiw-p">{t.ledgerLead}</p>
-              </div>
-              <div className="year-actions">
-                <button
-                  type="button"
-                  className="year-btn"
-                  disabled={ledger.rows.length === 0}
-                  onClick={() => {
-                    downloadTextFile("vega-daily-ledger.csv", ledgerToCsv(ledger.rows), "text/csv;charset=utf-8");
-                  }}
-                >
-                  {t.ledgerDownloadCsv}
-                </button>
-                <button
-                  type="button"
-                  className="year-btn"
-                  disabled={ledger.rows.length === 0}
-                  onClick={() => {
-                    downloadTextFile(
-                      "vega-daily-ledger.json",
-                      JSON.stringify({ source: ledger.source, updated_utc: ledger.updatedUtc, rows: ledger.rows }, null, 2),
-                      "application/json;charset=utf-8",
-                    );
-                  }}
-                >
-                  {t.ledgerDownloadJson}
-                </button>
-              </div>
-            </div>
-            <p className="hiw-p history-panel__meta">
-              {ledgerSourceLabel} ·{" "}
-              <a className="hiw-link" href={ADR_LEDGER_HREF} rel="noreferrer" target="_blank">
-                ADR 0025
-              </a>
-            </p>
-            {ledger.rows.length === 0 ? (
-              <p className="hiw-p history-panel__empty">{t.ledgerEmptyNote}</p>
-            ) : (
-              <>
-                <dl className="year-kpis">
-                  <div className="year-kpi">
-                    <dt>{t.ledgerKpiDays}</dt>
-                    <dd>{formatNumber(ledger.rows.length, { digits: 0, locale })}</dd>
-                  </div>
-                  <div className="year-kpi">
-                    <dt>{t.ledgerKpiPvOnly}</dt>
-                    <dd>{q(ledgerTotals.pvOnly, "€", 0)}</dd>
-                  </div>
-                  <div className="year-kpi">
-                    <dt>{t.ledgerKpiRules}</dt>
-                    <dd>{q(ledgerTotals.rules, "€", 0)}</dd>
-                  </div>
-                  <div className="year-kpi">
-                    <dt>{t.ledgerKpiOptimum}</dt>
-                    <dd>{q(ledgerTotals.optimum, "€", 0)}</dd>
-                  </div>
-                </dl>
-                <div className="hiw-table-wrap hiw-table-wrap--scroll">
-                  <table className="hiw-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{t.ledgerColDate}</th>
-                        <th scope="col">{t.ledgerColKind}</th>
-                        <th scope="col">{t.ledgerColPriceMean}</th>
-                        <th scope="col">{t.ledgerColCycles}</th>
-                        <th scope="col">{t.ledgerColRulesRev}</th>
-                        <th scope="col">{t.ledgerColOptimumRev}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[...ledger.rows].reverse().slice(0, 14).map((r) => (
-                        <tr key={r.date_local}>
-                          <th scope="row">{r.date_local}</th>
-                          <td>{r.day_kind}</td>
-                          <td>{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
-                          <td>{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
-                          <td>{q(r.revenue_rules_eur, "€", 0)}</td>
-                          <td>{q(r.revenue_perfect_eur, "€", 0)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+          {activeTab === "diario" && (
+            <section className="hiw-section history-panel" aria-labelledby="ledger-title">
+              <div className="year-section-head">
+                <div>
+                  <h2 id="ledger-title" className="hiw-h2">
+                    {t.ledgerTitle}
+                  </h2>
+                  <p className="hiw-p">{t.ledgerLead}</p>
                 </div>
-              </>
-            )}
-          </section>
+                <div className="year-actions">
+                  <button
+                    type="button"
+                    className="year-btn"
+                    disabled={ledger.rows.length === 0}
+                    onClick={() => {
+                      downloadTextFile("vega-daily-ledger.csv", ledgerToCsv(ledger.rows), "text/csv;charset=utf-8");
+                    }}
+                  >
+                    {t.ledgerDownloadCsv}
+                  </button>
+                  <button
+                    type="button"
+                    className="year-btn"
+                    disabled={ledger.rows.length === 0}
+                    onClick={() => {
+                      downloadTextFile(
+                        "vega-daily-ledger.json",
+                        JSON.stringify({ source: ledger.source, updated_utc: ledger.updatedUtc, rows: ledger.rows }, null, 2),
+                        "application/json;charset=utf-8",
+                      );
+                    }}
+                  >
+                    {t.ledgerDownloadJson}
+                  </button>
+                </div>
+              </div>
+              <p className="hiw-p history-panel__meta">
+                {ledgerSourceLabel} ·{" "}
+                <a className="hiw-link" href={ADR_LEDGER_HREF} rel="noreferrer" target="_blank">
+                  ADR 0025
+                </a>
+              </p>
+              {ledger.rows.length === 0 ? (
+                <p className="hiw-p history-panel__empty">{t.ledgerEmptyNote}</p>
+              ) : (
+                <>
+                  <dl className="year-kpis">
+                    <div className="year-kpi">
+                      <dt>{t.ledgerKpiDays}</dt>
+                      <dd>{formatNumber(ledger.rows.length, { digits: 0, locale })}</dd>
+                    </div>
+                    <div className="year-kpi">
+                      <dt>{t.ledgerKpiPvOnly}</dt>
+                      <dd>{q(ledgerTotals.pvOnly, "€", 0)}</dd>
+                    </div>
+                    <div className="year-kpi">
+                      <dt>{t.ledgerKpiRules}</dt>
+                      <dd>{q(ledgerTotals.rules, "€", 0)}</dd>
+                    </div>
+                    <div className="year-kpi">
+                      <dt>{t.ledgerKpiOptimum}</dt>
+                      <dd>{q(ledgerTotals.optimum, "€", 0)}</dd>
+                    </div>
+                  </dl>
+                  <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                    <table className="hiw-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.ledgerColDate}</th>
+                          <th scope="col">{t.ledgerColKind}</th>
+                          <th scope="col">{t.ledgerColPv}</th>
+                          <th scope="col">{t.ledgerColPriceMean}</th>
+                          <th scope="col">{t.ledgerColCycles}</th>
+                          <th scope="col">{t.ledgerColRulesRev}</th>
+                          <th scope="col">{t.ledgerColMpcRev}</th>
+                          <th scope="col">{t.ledgerColOptimumRev}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[...ledger.rows].reverse().slice(0, 30).map((r) => (
+                          <tr key={r.date_local}>
+                            <th scope="row">{r.date_local}</th>
+                            <td>{r.day_kind}</td>
+                            <td>{q(r.pv_observed_mwh, "MWh", 1)}</td>
+                            <td>{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
+                            <td>{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
+                            <td>{q(r.revenue_rules_eur, "€", 0)}</td>
+                            <td>{r.revenue_mpc_eur === null ? "—" : q(r.revenue_mpc_eur, "€", 0)}</td>
+                            <td>{q(r.revenue_perfect_eur, "€", 0)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
 
           {/* 2. Twelve months real year (ADR 0020) */}
-          <section className="hiw-section" aria-labelledby="year-totals">
-            <h2 id="year-totals" className="hiw-h2">
-              {t.yearTotalsTitle}
-            </h2>
+          {activeTab === "anual" && (
+            <>
+              <section className="hiw-section" aria-labelledby="year-totals">
+                <h2 id="year-totals" className="hiw-h2">
+                  {t.yearTotalsTitle}
+                </h2>
             <dl className="year-kpis">
               <div className="year-kpi">
                 <dt>{t.yearKpiPv}</dt>
@@ -635,9 +691,11 @@ export function YearView() {
               </table>
             </div>
           </section>
+            </>
+          )}
 
           {/* 3. 10-year LFP degradation projection (ADR 0023) */}
-          {year.degradation10y.length > 0 && (
+          {activeTab === "degradacion" && year.degradation10y.length > 0 && (
             <section className="hiw-section" aria-labelledby="deg-10y">
               <h2 id="deg-10y" className="hiw-h2">
                 {t.degTitle}
@@ -648,6 +706,25 @@ export function YearView() {
                   ADR 0023
                 </a>
               </p>
+              <dl className="year-kpis">
+                <div className="year-kpi">
+                  <dt>{t.degKpiSoh10}</dt>
+                  <dd>
+                    {q(k.soh_year_10_pct, "%", 2)}
+                    <span className="year-kpi__sub">
+                      {q(k.usable_energy_year_10_mwh, "MWh", 1)} · {formatNumber(k.cumulative_efc_year_10, { digits: 0, locale })} EFC
+                    </span>
+                  </dd>
+                </div>
+                <div className="year-kpi">
+                  <dt>{t.degKpiCal10}</dt>
+                  <dd>{q(year.degradation10y[year.degradation10y.length - 1]?.calendar_loss_pct ?? 0, "%", 2)}</dd>
+                </div>
+                <div className="year-kpi">
+                  <dt>{t.degKpiCyc10}</dt>
+                  <dd>{q(year.degradation10y[year.degradation10y.length - 1]?.cycling_loss_pct ?? 0, "%", 2)}</dd>
+                </div>
+              </dl>
               <DegradationChart
                 title={t.degChartTitle}
                 seriesLabel={t.degSeriesSoh}
