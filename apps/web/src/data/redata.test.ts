@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { alignToRun, demandUrl, lastRealStep, parseDemandSamples, parseGridDemand, plantShareAt } from "./redata";
+import {
+  alignToRun,
+  demandUrl,
+  formatRedataTimestamp,
+  lastRealStep,
+  parseDemandSamples,
+  parseGridDemand,
+  plantShareAt,
+} from "./redata";
 import type { RunData } from "./run";
 
 /** Synthetic answer with the shape of `demanda-tiempo-real` (no REE data is stored in the repo). */
@@ -78,5 +86,15 @@ describe("REData peninsular demand", () => {
   it("refuses an answer with nothing inside the run's day", () => {
     const json = answer({ Real: five("2026-12-10T00:00:00Z", 12, () => 30_000) });
     expect(() => parseGridDemand(json, run, new Date(0))).toThrow();
+  });
+
+  it("formats date and 24h time in Europe/Madrid including UTC midnight rollover", () => {
+    const utc = new Date("2026-12-12T23:30:00Z"); // 2026-12-13 00:30 CET
+    const esText = formatRedataTimestamp(utc, "Europe/Madrid", "es");
+    const enText = formatRedataTimestamp(utc, "Europe/Madrid", "en");
+    expect(esText).toContain("13/12/2026");
+    expect(esText).toContain("00:30");
+    expect(enText).toContain("13/12/2026");
+    expect(enText).toContain("00:30");
   });
 });

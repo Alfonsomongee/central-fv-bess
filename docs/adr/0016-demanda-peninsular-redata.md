@@ -35,8 +35,8 @@ Condiciones de uso (subagente `source-verifier`, 2026-12-12, sobre `ree.es/es/da
      (discontinuo).
    - Lectura en el cursor: la demanda real y la parte que cubriría la planta,
      `100 · max(0, P_POI) / demanda real`. Sin dato real todavía, muestra la previsión y lo dice.
-   - Pie: «Fuente: Red Eléctrica (REData), consultado a las HH:MM» y la aclaración de que la
-     planta es ficticia y no cambia la demanda.
+   - Pie: «Fuente: Red Eléctrica (REData), consultado el DD/MM/AAAA, HH:MM» (fecha y hora locales
+     completas) y la aclaración de que la planta es ficticia y no cambia la demanda.
 3. **Alineado con el run, sin rellenar huecos.** Cada muestra de 5 min se toma como la media de
    `[t, t + 5 min)`. El valor de un paso de 15 min es la media de sus tres muestras, o `null` si
    falta alguna, así que el futuro de hoy queda vacío y nunca se extrapola.

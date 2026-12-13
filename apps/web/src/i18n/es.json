@@ -257,7 +257,7 @@
   "trendGridForecast": "Prevista REE",
   "trendGridShare": "planta",
   "trendGridPending": "aún sin dato real",
-  "trendGridSource": "Fuente: Red Eléctrica (REData), consultado a las",
+  "trendGridSource": "Fuente: Red Eléctrica (REData), consultado el",
   "trendGridNote": "Sistema real; la planta es ficticia y no cambia la demanda",
   "trendGridUnavailable": "Demanda de Red Eléctrica no disponible ahora",
   "yearTitle": "Doce meses de la planta",
