@@ -1,6 +1,6 @@
 {
   "assumptions": {
-    "bess_cycle_cost_eur_per_mwh": 0.0,
+    "bess_cycle_cost_eur_per_mwh": 10.0,
     "day_selection": "Day chosen by docs/DAY_SELECTION.md as the largest evening-midday spread among clear days with all 16 midday quarters <= 0 EUR/MWh between 2026-03-21 and 2026-06-21: an extreme, favourable day, not a typical one.",
     "degradation": "Not modelled in this run (capacity at beginning of life).",
     "dispatch": "Perfect foresight: the day-ahead MILP knows the full day of OMIE prices and PV production in advance. Revenues are an upper bound for this day, not an expected operating result.",
@@ -33,6 +33,34 @@
     "label": "Counterfactual scenario (not simulated plant operation)"
   },
   "date": "2026-05-26",
+  "ems": {
+    "forecast_error_cost_eur": null,
+    "pv_actual_mwh": 1249.952,
+    "pv_forecast_mwh": null,
+    "pv_only_revenue_eur": 12373.25,
+    "scope": "Shadow EMS on OMIE day-ahead prices only (no plant actuation, no aFRR/mFRR)",
+    "strategies": {
+      "fixed_rules": {
+        "bess_charged_mwh": 307.009,
+        "bess_discharged_mwh": 270.168,
+        "bess_equivalent_cycles": 0.7817,
+        "cycle_cost_eur": 2701.68,
+        "net_after_cycle_cost_eur": 47894.47,
+        "pv_curtailed_mwh": 538.991,
+        "revenue_eur": 50596.15
+      },
+      "perfect_foresight": {
+        "bess_charged_mwh": 368.411,
+        "bess_discharged_mwh": 324.202,
+        "bess_equivalent_cycles": 0.9381,
+        "cycle_cost_eur": 3242.02,
+        "net_after_cycle_cost_eur": 54326.49,
+        "pv_curtailed_mwh": 381.589,
+        "revenue_eur": 57568.51
+      },
+      "predictive_mpc": null
+    }
+  },
   "engine_version": "0.1.0",
   "fictional_plant_disclaimer": "Planta híbrida ficticia Vega del Guadiana (Mérida); meteorología y precios OMIE reales.",
   "illustrative_parameters": [
@@ -45,19 +73,21 @@
     "grid.x_over_r_ratio"
   ],
   "kpis": {
-    "bess_added_revenue_eur": 44788.41,
-    "bess_added_revenue_pct": 375.8,
-    "bess_avg_charge_price_eur_per_mwh": 1.87,
-    "bess_avg_discharge_price_eur_per_mwh": 139.4,
-    "bess_captured_spread_eur_per_mwh": 137.53,
-    "bess_charged_mwh": 380.847,
-    "bess_discharged_mwh": 335.145,
-    "bess_equivalent_cycles": 0.8728,
+    "bess_added_revenue_eur": 44735.16,
+    "bess_added_revenue_pct": 375.35,
+    "bess_avg_charge_price_eur_per_mwh": -0.08,
+    "bess_avg_discharge_price_eur_per_mwh": 141.61,
+    "bess_captured_spread_eur_per_mwh": 141.69,
+    "bess_charged_mwh": 368.411,
+    "bess_cycle_cost_eur": 3242.02,
+    "bess_discharged_mwh": 324.202,
+    "bess_equivalent_cycles": 0.8443,
     "curtailment_avoided_by_bess_mwh": 368.411,
-    "grid_losses_mwh": 20.094,
-    "hybrid_revenue_eur": 56706.53,
-    "plant_aux_mwh": 11.644,
-    "poi_net_export_mwh": 790.924,
+    "grid_losses_mwh": 20.033,
+    "hybrid_net_after_cycle_cost_eur": 53411.27,
+    "hybrid_revenue_eur": 56653.29,
+    "plant_aux_mwh": 11.527,
+    "poi_net_export_mwh": 792.593,
     "price_max_eur_per_mwh": 167.2,
     "price_min_eur_per_mwh": -0.39,
     "pv_ac_generated_mwh": 868.363,
@@ -90,7 +120,7 @@
     "tracker_count": 4380,
     "tracker_length_m": 72.8
   },
-  "registry_hash": "dbfe5d89c136f820fa96ffa27103451692e72f9eda7db36bf0e244edef35204f",
+  "registry_hash": "62670819b7fd3f397315ba67195ec68c1e3b16881d3dc19dfdf5a99f2a9f8349",
   "run_id": "vega-launch-2026-05-26",
   "sources": {
     "market": {
@@ -111,10 +141,10 @@
   "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c",
   "validation_checks": {
     "all_power_flows_converged": true,
-    "final_soc_pct": 20.000000000000004,
-    "max_p_poi_mw": 118.15385639594504,
-    "max_power_balance_error_pu": 9.473903143468003e-17,
-    "max_soc_pct": 94.99999999999997,
+    "final_soc_pct": 19.999999999999986,
+    "max_p_poi_mw": 117.93401496660985,
+    "max_power_balance_error_pu": 1.7763568394002505e-17,
+    "max_soc_pct": 94.99999999999996,
     "min_soc_pct": 5.000000000000004
   }
 }

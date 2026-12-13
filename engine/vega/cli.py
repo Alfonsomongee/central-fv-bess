@@ -472,7 +472,7 @@ def build_parser() -> argparse.ArgumentParser:
     real.add_argument(
         "--history-dir",
         default=None,
-        help="optional cumulative ledger directory (daily-ledger.json, forecasts, observed Parquets)",
+        help="optional cumulative ledger directory (daily-ledger.json, forecasts, Parquets)",
     )
     real.add_argument(
         "--sync-supabase",

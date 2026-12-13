@@ -57,8 +57,7 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
   rendimiento de carga, no llega a la energía útil. Test: la energía que la FV podría cargar cada
   día se recalcula con pvlib y el registro y coincide con la publicada (≤ 2,5e-3 MWh), el recuento
   sale de ella, y el balance de energía del año cierra con el RTE (≤ 1e-4 relativo).
-- Degradación: curva de capacidad a 10 años bajo perfil 1 ciclo/día contra la publicación de
-  referencia elegida (citar), ±2 pp.
+- Degradación (ADR 0023): curva de capacidad a 10 años bajo perfil 1 ciclo/día (`[5 %, 95 %]`, `25 °C`) frente a la referencia NREL BLAST-Lite `Lfp_Gr_250AhPrismatic` (`doi:10.1016/j.est.2023.109042`), ±2 pp (junto con monotonía estricta, determinismo y aceleración térmica a `35 °C`).
 
 ### 2.3 Red
 - Flujo de cargas de planta: pandapower contra cálculo manual de caídas de tensión y pérdidas en el
@@ -92,9 +91,14 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
   publicada para esta red equivalente ilustrativa, y con red débil no se exigen la estabilidad a
   30 s ni el estatismo.
 
-### 2.5 Mercado
+### 2.5 Mercado y EMS
 - Optimizador de arbitraje: en un caso pequeño (6 h, precios conocidos) la solución coincide con
-  la solución por enumeración exhaustiva.
+  la solución por enumeración exhaustiva tanto con `cycle_cost = 0` como con `cycle_cost > 0` (ADR 0022).
+- Coste de ciclado: en un perfil en zigzag con diferencial inferior a `RTE + cycle_cost`, el
+  optimizador no realiza alternancias (`p_charge = p_discharge = 0`).
+- Motor EMS en sombra (`test_ems.py`, ADR 0024): todas las estrategias (`fixed_rules`,
+  `predictive_mpc`, `perfect_foresight`) respetan los invariantes §1 y cumplen `reglas ≤ óptimo` y
+  `MPC ≤ óptimo` en `2026-05-26` y los fixtures reales grabados.
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
 ### 2.6 Activos 3D e implantación

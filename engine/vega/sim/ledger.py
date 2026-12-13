@@ -78,9 +78,7 @@ def build_ledger_row(
         "price_mean_eur_per_mwh": round(float(ts["price_es_eur_per_mwh"].mean()), 2),
         "price_max_eur_per_mwh": round(float(kpis["price_max_eur_per_mwh"]), 2),
         "pv_only_revenue_eur": round(float(kpis["pv_only_revenue_eur"]), 2),
-        "revenue_rules_eur": round(
-            float(rules.get("revenue_eur", kpis["pv_only_revenue_eur"])), 2
-        ),
+        "revenue_rules_eur": round(float(rules.get("revenue_eur", kpis["pv_only_revenue_eur"])), 2),
         "revenue_mpc_eur": None if mpc is None else round(float(mpc["revenue_eur"]), 2),
         "revenue_perfect_eur": round(
             float(perfect.get("revenue_eur", kpis["hybrid_revenue_eur"])), 2

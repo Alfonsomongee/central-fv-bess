@@ -22,7 +22,12 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
-from vega.bess import BessModel, LfpDegradationParams, degradation_to_dicts, simulate_degradation_multiyear
+from vega.bess import (
+    BessModel,
+    LfpDegradationParams,
+    degradation_to_dicts,
+    simulate_degradation_multiyear,
+)
 from vega.data.live_weather import local_day_bounds_utc
 from vega.market import ArbitrageConfig, EmsRuleConfig, optimize_arbitrage, simulate_fixed_rules
 from vega.pv import simulate_pv
@@ -292,7 +297,9 @@ def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
         "bess_added_revenue_eur": round(revenue - pv_only, 0),
         "days_pv_cannot_recharge": int((days["pv_recharge_possible_mwh"] < usable - 1e-6).sum()),
         "days_with_negative_prices": int((days["negative_price_quarters"] > 0).sum()),
-        "days_with_overnight_carryover": int((days["soc_end_pct"] > soc_min_pct + 0.5).sum()),  # literal-ok: 0.5 pp carryover threshold
+        "days_with_overnight_carryover": int(
+            (days["soc_end_pct"] > soc_min_pct + 0.5).sum()  # literal-ok: carryover margin
+        ),
         "bess_usable_energy_mwh": round(usable, 3),
     }
 

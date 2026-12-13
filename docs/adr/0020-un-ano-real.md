@@ -35,14 +35,14 @@ día en el PC del autor: un año serían unas 12 h, demasiado para regenerarlo y
    gráficas diarias y una tabla mensual. No es un control de la barra superior; se llega desde el
    capítulo 5 y desde `/como-esta-hecho`.
 
-## Resultado (registro `dbfe5d…`, tras ADR 0018)
-- FV disponible: 324,4 GWh. Entregada en el POI: 254,4 GWh.
-- Descargada por la batería: 111,3 GWh, 322 ciclos equivalentes (energía descargada en AC frente
-  a la útil; medidos en energía almacenada serían unos 343).
-- Ingreso: 26,09 M€ con batería frente a 13,24 M€ solo FV (+12,85 M€).
-- Recorte: 54,8 GWh con batería frente a 106,8 GWh sin ella.
-- 62 días en que la FV no puede recargar la batería, todos entre octubre y marzo.
-- 121 días con algún precio negativo.
+## Resultado (registro `626708…`, tras ADR 0020 enmendada, ADR 0022 y ADR 0023)
+- FV disponible: `324,413 GWh`. Entregada en el POI: `250,311 GWh` tras `4,086 GWh` de auxiliares del BESS.
+- Descargada por la batería: `107,011 GWh`, `309,6` ciclos equivalentes (energía descargada en AC frente a la útil); `259` de `365` días arrastran carga más allá de medianoche.
+- Temperatura máxima de celda LFP en el año: `32,47 °C` (`0` cuartos por encima del umbral de alarma de `45 °C`).
+- Ingreso comparativo: `26,085 M€` (óptimo MILP, antes de `1,070 M€` de coste nocional de ciclado) frente a `21,777 M€` (EMS causal por reglas fijas, `+8,534 M€` sobre solo FV) y `13,243 M€` solo FV (`+12,842 M€` óptimo vs solo FV).
+- Recorte: `55,48 GWh` con batería frente a `106,76 GWh` sin ella.
+- `62` días en que la FV no puede recargar la batería, todos entre octubre y marzo; `121` días con algún precio negativo.
+- Proyección a 10 años (ADR 0023): `SoH = 89,48 %` (`309,23 MWh` útiles tras `2.780,2 EFC` acumulados).
 
 ## Enmienda 2026-12-12 — Horizonte deslizante de 48 h, auxiliares y modelo térmico BESS
 Por aprobación expresa del autor (propuestas #7 y #8 de `docs/PROPOSALS.md`), `engine/vega/sim/annual.py` incorpora:

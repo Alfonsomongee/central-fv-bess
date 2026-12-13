@@ -1,4 +1,4 @@
-"""Tests for cumulative daily ledger, D-1 forecast snapshots and optional Supabase upsert (ADR 0025)."""
+"""Tests for daily ledger, D-1 forecast archive and Supabase sync (ADR 0025)."""
 
 from __future__ import annotations
 
@@ -9,10 +9,13 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
 
+import numpy as np
 import pandas as pd
 
-from vega.data.live_weather import FORECAST_URL, SATELLITE_ARCHIVE_URL
+from vega.data.live_weather import FORECAST_URL, SATELLITE_ARCHIVE_URL, local_day_bounds_utc
 from vega.data.omie import parse_marginalpdbc
+from vega.registry.check import load_registry
+from vega.sim.launch_day import LaunchDayOutput
 from vega.sim.ledger import (
     LEDGER_COLUMNS,
     build_ledger_row,
@@ -39,10 +42,73 @@ def _fake_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
 
 
 def _fake_prices(day: date) -> pd.DataFrame:
-    return parse_marginalpdbc((FIXTURES / f"marginalpdbc_{day.strftime('%Y%m%d')}.1").read_text(encoding="latin-1"))
+    raw = (FIXTURES / f"marginalpdbc_{day.strftime('%Y%m%d')}.1").read_text(encoding="latin-1")
+    return parse_marginalpdbc(raw)
 
 
-def test_ledger_idempotent_merge_and_forecast_snapshot(tmp_path: Path) -> None:
+def _fast_simulate_day_stub(
+    *,
+    date_iso: str,
+    prices_df: pd.DataFrame,
+    sources: dict[str, Any],
+    run_id: str | None = None,
+    pv_forecast_ac_mw: np.ndarray | None = None,
+    manifest_overrides: dict[str, Any] | None = None,
+    **_kwargs: Any,
+) -> LaunchDayOutput:
+    """Fast deterministic stub avoiding 3 full pandapower loops during ledger tests."""
+    reg = load_registry()
+    t0, t1 = local_day_bounds_utc(date.fromisoformat(date_iso))
+    idx = pd.date_range(t0, t1, freq="15min", inclusive="left", name="timestamp_utc")
+    n = len(idx)
+    prices = prices_df.reindex(idx)["price_es_eur_per_mwh"].to_numpy(dtype=float)
+    df = pd.DataFrame(
+        {
+            "p_pv_ac_available_mw": np.full(n, 20.0),
+            "bess_temp_cell_c": np.full(n, 28.5),
+            "price_es_eur_per_mwh": prices,
+            "p_poi_mw": np.full(n, 18.0),
+        },
+        index=idx,
+    )
+    has_fc = pv_forecast_ac_mw is not None
+    manifest: dict[str, Any] = {
+        "run_id": run_id or f"vega-{date_iso}",
+        "date": date_iso,
+        "engine_version": "0.1.0",
+        "registry_hash": reg.registry_hash,
+        "topology_hash": "test-topo",
+        "sources": sources,
+        "kpis": {
+            "pv_ac_generated_mwh": 480.0,
+            "poi_net_export_mwh": 432.0,
+            "bess_charged_mwh": 80.0,
+            "bess_discharged_mwh": 70.4,
+            "bess_equivalent_cycles": 0.2037,
+            "plant_aux_mwh": 8.0,
+            "price_min_eur_per_mwh": float(np.min(prices)),
+            "price_max_eur_per_mwh": float(np.max(prices)),
+            "pv_only_revenue_eur": 12000.0,
+            "hybrid_revenue_eur": 15000.0,
+            "bess_cycle_cost_eur": 704.0,
+        },
+        "ems": {
+            "pv_forecast_mwh": float(np.sum(pv_forecast_ac_mw) * 0.25) if has_fc else None,
+            "forecast_error_cost_eur": 250.0 if has_fc else None,
+            "strategies": {
+                "fixed_rules": {"revenue_eur": 13500.0},
+                "predictive_mpc": {"revenue_eur": 14750.0} if has_fc else None,
+                "perfect_foresight": {"revenue_eur": 15000.0},
+            },
+        },
+    }
+    if manifest_overrides:
+        manifest.update(manifest_overrides)
+    return LaunchDayOutput(date_iso=date_iso, timeseries=df, manifest=manifest)
+
+
+def test_ledger_idempotent_merge_and_forecast_snapshot(tmp_path: Path, monkeypatch: Any) -> None:
+    monkeypatch.setattr("vega.sim.real_day.simulate_day", _fast_simulate_day_stub)
     history_dir = tmp_path / "history"
     out_dir = tmp_path / "out"
     run_real_days(
@@ -61,6 +127,7 @@ def test_ledger_idempotent_merge_and_forecast_snapshot(tmp_path: Path) -> None:
     assert dates == ["2026-12-09", "2026-12-10"]
     assert ledger_json["rows"][0]["day_kind"] == "observed"
     assert ledger_json["rows"][1]["day_kind"] == "today"
+    assert ledger_json["rows"][1]["revenue_mpc_eur"] == 14750.0
     assert (history_dir / "days" / "2026-12-09.parquet").is_file()
 
     # D-1 scheduled forecast was archived for 2026-12-11 and reloads cleanly.
@@ -103,5 +170,4 @@ def test_supabase_upsert_skips_without_secrets_and_posts_with_secrets(
     assert kwargs["headers"]["Prefer"] == "resolution=merge-duplicates"
     assert kwargs["headers"]["apikey"] == "secret-role-key"
     mock_resp.raise_for_status.assert_called_once()
-    # Clean unused imports reference check.
     assert callable(build_ledger_row) and callable(save_forecast_snapshot)

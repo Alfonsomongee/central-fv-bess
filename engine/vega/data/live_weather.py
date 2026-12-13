@@ -260,9 +260,7 @@ def fetch_live_weather(
 
     forecast_hourly: pd.DataFrame | None = None
     if kind == "today":
-        forecast_hourly = (
-            fc_day[list(_BOUNDS)].assign(elevation_m=elevation_m)
-        )
+        forecast_hourly = fc_day[list(_BOUNDS)].assign(elevation_m=elevation_m)
     elif kind == "scheduled":
         forecast_hourly = hourly
 

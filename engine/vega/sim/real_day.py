@@ -186,14 +186,12 @@ def run_real_day(
         },
     }
     pv_forecast_ac = None
-    if pv_forecast_override_ac_mw is not None and len(pv_forecast_override_ac_mw) == len(
-        prices_df
-    ):
+    if pv_forecast_override_ac_mw is not None and len(pv_forecast_override_ac_mw) == len(prices_df):
         pv_forecast_ac = pv_forecast_override_ac_mw.to_numpy(dtype=float)
     elif weather.forecast_hourly is not None:
-        pv_forecast_ac = simulate_pv(weather.forecast_hourly, reg).timeseries[
-            "p_pv_ac_mw"
-        ].to_numpy(dtype=float)
+        pv_forecast_ac = (
+            simulate_pv(weather.forecast_hourly, reg).timeseries["p_pv_ac_mw"].to_numpy(dtype=float)
+        )
 
     return simulate_day(
         date_iso=day.isoformat(),

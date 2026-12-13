@@ -107,7 +107,9 @@ class EmsComparison:
             else round(self.pv_forecast_mwh, 3),
             "pv_only_revenue_eur": round(self.pv_only_revenue_eur, 2),
             "forecast_error_cost_eur": (
-                None if self.forecast_error_cost_eur is None else round(self.forecast_error_cost_eur, 2)
+                None
+                if self.forecast_error_cost_eur is None
+                else round(self.forecast_error_cost_eur, 2)
             ),
             "strategies": {
                 "fixed_rules": self.fixed_rules.kpi_dict(),
@@ -262,9 +264,9 @@ def simulate_fixed_rules(
         )
         added_e = max(0.0, next_state.energy_mwh - state.energy_mwh)
         if added_e > 1e-9 and stored_above_min + added_e > 1e-9:
-            avg_charge_cost = (
-                avg_charge_cost * stored_above_min + max(0.0, pr) * added_e
-            ) / (stored_above_min + added_e)
+            avg_charge_cost = (avg_charge_cost * stored_above_min + max(0.0, pr) * added_e) / (
+                stored_above_min + added_e
+            )
         stored_above_min = max(0.0, next_state.energy_mwh - arb_cfg.e_min_mwh)
 
         state = next_state

@@ -90,7 +90,7 @@ def test_rolling_48h_carries_energy_across_days(monkeypatch: pytest.MonkeyPatch)
     cfg = ArbitrageConfig.from_registry(reg)
     d1 = pd.Timestamp("2026-06-10").date()
     d2 = pd.Timestamp("2026-06-11").date()
-    t0, t1 = local_day_bounds_utc(d1)
+    t0, _t1 = local_day_bounds_utc(d1)
     _, t2 = local_day_bounds_utc(d2)
 
     q_idx = pd.date_range(t0, t2, freq="15min", inclusive="left", name="timestamp_utc")

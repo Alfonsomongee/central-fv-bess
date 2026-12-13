@@ -194,7 +194,9 @@ def test_milp_suppresses_zigzag_cycling_below_rte_plus_cycle_cost() -> None:
     )
     # 30 * sqrt(0.88)^2 = 26.4 > 20 -> without cycle cost it cycles; with 10 €/MWh
     # net spread 26.4 - 20 = 6.4 < 10 -> zero cycling is strictly optimal.
-    res_zero = optimize_arbitrage(prices_eur_per_mwh=prices, pv_available_ac_mw=pv_avail, cfg=base_cfg)
+    res_zero = optimize_arbitrage(
+        prices_eur_per_mwh=prices, pv_available_ac_mw=pv_avail, cfg=base_cfg
+    )
     assert float(res_zero.p_discharge_mw.sum()) > 0.0
 
     from dataclasses import replace
@@ -211,7 +213,7 @@ def test_milp_suppresses_zigzag_cycling_below_rte_plus_cycle_cost() -> None:
 
 
 def test_milp_matches_exhaustive_enumeration_with_positive_cycle_cost() -> None:
-    """VALIDATION §2.5 (ADR 0022): 3^6 enumeration matches MILP net_objective_eur with cycle_cost."""
+    """VALIDATION §2.5 (ADR 0022): 3^6 enumeration matches MILP with positive cycle cost."""
     prices = np.array([50.0, -10.0, 0.0, 10.0, 120.0, 150.0], dtype=float)
     pv_avail = np.array([0.0, 80.0, 100.0, 60.0, 10.0, 0.0], dtype=float)
     cycle_cost = 10.0

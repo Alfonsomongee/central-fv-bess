@@ -217,9 +217,15 @@ def test_lfp_degradation_monotonic_deterministic_and_thermal_accelerated(
     soc_25, temp_25 = _reference_one_cycle_day_profile(25.0)
     soc_35, temp_35 = _reference_one_cycle_day_profile(35.0)
 
-    pts_a = simulate_degradation_multiyear(soc_pct_series=soc_25, temp_cell_c_series=temp_25, **kwargs)
-    pts_b = simulate_degradation_multiyear(soc_pct_series=soc_25, temp_cell_c_series=temp_25, **kwargs)
-    pts_hot = simulate_degradation_multiyear(soc_pct_series=soc_35, temp_cell_c_series=temp_35, **kwargs)
+    pts_a = simulate_degradation_multiyear(
+        soc_pct_series=soc_25, temp_cell_c_series=temp_25, **kwargs
+    )
+    pts_b = simulate_degradation_multiyear(
+        soc_pct_series=soc_25, temp_cell_c_series=temp_25, **kwargs
+    )
+    pts_hot = simulate_degradation_multiyear(
+        soc_pct_series=soc_35, temp_cell_c_series=temp_35, **kwargs
+    )
 
     assert pts_a == pts_b
     for i in range(10):

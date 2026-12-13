@@ -119,9 +119,13 @@ def test_ems_determinism_and_live_fixture_consistency() -> None:
             name = "forecast_scheduled_2026-12-11.json"
         return json.loads((FIXTURES / name).read_text(encoding="utf-8"))  # type: ignore[no-any-return]
 
-    w = fetch_live_weather(today, "today", latitude_deg=lat, longitude_deg=lon, today=today, fetch=_fake_fetch)
+    w = fetch_live_weather(
+        today, "today", latitude_deg=lat, longitude_deg=lon, today=today, fetch=_fake_fetch
+    )
     assert w.forecast_hourly is not None
-    prices_df = parse_marginalpdbc((FIXTURES / "marginalpdbc_20261210.1").read_text(encoding="latin-1"))
+    prices_df = parse_marginalpdbc(
+        (FIXTURES / "marginalpdbc_20261210.1").read_text(encoding="latin-1")
+    )
     pv_act_ts = simulate_pv(w.hourly, reg).timeseries
     pv_fc_ts = simulate_pv(w.forecast_hourly, reg).timeseries
 

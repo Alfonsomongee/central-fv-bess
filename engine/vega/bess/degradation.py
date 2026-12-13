@@ -83,7 +83,7 @@ def graphite_anode_potential_v(soc_frac: np.ndarray) -> np.ndarray:
     """Anode-to-Li+ potential Ua(SoC) from Safari & Delacourt (2011), as in BLAST-Lite."""
     soc = np.clip(np.asarray(soc_frac, dtype=float), 0.0, 1.0)
     xa = 8.5e-3 + soc * (0.78 - 8.5e-3)  # literal-ok: Safari & Delacourt 2011 stoichiometry
-    return (
+    ua = (
         0.6379  # literal-ok: Safari & Delacourt 2011 graphite Ua(soc)
         + 0.5416 * np.exp(-305.5309 * xa)  # literal-ok: Safari & Delacourt 2011 graphite Ua(soc)
         + 0.044 * np.tanh(-(xa - 0.1958) / 0.1088)  # literal-ok: Safari & Delacourt 2011
@@ -91,6 +91,7 @@ def graphite_anode_potential_v(soc_frac: np.ndarray) -> np.ndarray:
         - 0.6875 * np.tanh((xa + 0.0117) / 0.0529)  # literal-ok: Safari & Delacourt 2011
         - 0.0175 * np.tanh((xa - 0.5692) / 0.0875)  # literal-ok: Safari & Delacourt 2011
     )
+    return np.asarray(ua, dtype=float)
 
 
 def update_power_state(y0: float, dx: float, k: float, p: float) -> float:
@@ -98,9 +99,9 @@ def update_power_state(y0: float, dx: float, k: float, p: float) -> float:
     if dx <= 0.0 or k <= 0.0:
         return 0.0
     if y0 <= 0.0:
-        return k * (dx**p)
-    dydx = k * p * ((y0 / k) ** ((p - 1.0) / p))
-    return dydx * dx
+        return float(k * (dx**p))
+    dydx = float(k * p * ((y0 / k) ** ((p - 1.0) / p)))
+    return float(dydx * dx)
 
 
 @dataclass(frozen=True)
@@ -146,7 +147,9 @@ def _extract_day_summaries(
         dod = float(np.max(soc) - np.min(soc))
         inst_crate = np.abs(np.diff(soc) / dt_h)
         inst_crate = np.where(inst_crate < crate_active_min, 0.0, inst_crate)
-        crate_base = float(np.trapezoid(inst_crate, x=t_h[1:] / 24.0) / max(1e-9, t_h[-1] / 24.0))  # literal-ok: hours per day
+        day_days = max(1e-9, t_h[-1] / hours_per_day)
+        t_days = t_h[1:] / hours_per_day
+        crate_base = float(np.trapezoid(inst_crate, x=t_days) / day_days)
 
         summaries.append(
             _DayStressorSummary(
@@ -174,7 +177,7 @@ def simulate_degradation_multiyear(
     annual_shifted_mwh_y1: float = 0.0,
     annual_added_revenue_y1_eur: float = 0.0,
 ) -> list[YearlyDegradationPoint]:
-    """Repeat the annual SoC/temperature trajectory over ``years`` using BLAST-Lite state updates."""
+    """Repeat the annual SoC/temp trajectory over ``years`` using BLAST-Lite updates."""
     if len(soc_pct_series) != len(temp_cell_c_series):
         raise ValueError("soc_pct_series and temp_cell_c_series must have equal length")
     if years < 1:
@@ -207,7 +210,9 @@ def simulate_degradation_multiyear(
             soh = max(0.0, 1.0 - q_t - q_efc)
             de = s.delta_efc_base * soh
             crate_eff = s.crate_base * soh
-            temp_factor = float(np.exp(params.p7 / s.temp_k_mean) + np.exp(-params.p8 / s.temp_k_mean))
+            temp_factor = float(
+                np.exp(params.p7 / s.temp_k_mean) + np.exp(-params.p8 / s.temp_k_mean)
+            )
             kcyc = (params.p4 + params.p5 * s.dod + params.p6 * crate_eff) * temp_factor
 
             q_t += update_power_state(q_t, s.delta_t_days, s.kcal, params.pcal)
