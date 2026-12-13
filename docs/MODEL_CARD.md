@@ -8,17 +8,17 @@ Simulador de una planta híbrida FV + BESS **ficticia** (ADR 0001) con meteorolo
 normativa reales. Pensado para divulgación técnica y como demostración de ingeniería.
 
 ## Para qué sirve
-Implementado y validado (`v1.1`):
+Implementado y validado (`v1.2`):
 - Producción FV diaria a 15 min, pérdidas desglosadas (incluida baja irradiancia de Huld para c-Si a 25 °C, ADR 0018) y recorte por límite de acceso.
-- Operación del BESS (SoC, auxiliares, térmica RC ilustrativa) y del PPC en régimen cuasiestático.
-- Despacho de arbitraje con previsión perfecta contra precios reales de OMIE (cota superior), tanto en el día extremo (`2026-05-26`) como en los días reales diarios (`/sala-de-control`) y en un año real a nivel de energía con recuento de recarga diaria (`/un-ano`, ADR 0020).
+- Operación del BESS (SoC, auxiliares, térmica RC ilustrativa, degradación a 10 años NREL BLAST-Lite según ADR 0023) y del PPC en régimen cuasiestático.
+- Despacho de arbitraje con coste de ciclado (`10,0 €/MWh` descargado, ADR 0022) y comparativa de EMS en sombra (*reglas fijas causales frente a MPC predictivo D−1 y óptimo teórico*, ADR 0024), en el día extremo (`2026-05-26`), en los días reales diarios (`/operacion`, ADR 0014/0015/0025) y en un año real continuo con horizonte deslizante de 48 h y auxiliares/térmica (`/historico`, ADR 0020 enmendada).
 - Respuesta fasorial **RMS** en secuencia positiva del BESS ante pérdida brusca de generación en red
   equivalente (`ANDES 2.0.0`, `REGF2` grid-forming frente a `REGCP1 + REECA1` grid-following;
   ADR 0011, con red normal y débil SCR 1,6 según ADR 0019).
 
 Previsto, todavía no implementado:
-- Degradación del BESS a 10 años (VALIDATION §2.2), auxiliares/térmica en el año y coste de ciclado en el MILP.
 - Eventos RMS adicionales de hueco de tensión, salto de fase e isla (actualizaciones posteriores).
+- Integración en backend de servicios de ajuste REE (`aFRR`, `mFRR`) e intradiario vía `e·sios`.
 
 ## Para qué no sirve
 - Estudios de conexión reales, dimensionado contractual o decisiones de inversión.
@@ -30,28 +30,28 @@ Previsto, todavía no implementado:
 | Bloque | Herramienta / modelo | Versión | Estado |
 |---|---|---|---|
 | FV | pvlib (seguidor, Perez, infinite_sheds, IAM Martin-Ruiz, Faiman, PVWatts + clipping) | fijada en `uv.lock` | validada en parte (§2.1 seguidor, día claro, irradiancia anual y cadena sin término térmico vs PVGIS; rendimiento anual completo +3,6 % fuera de tolerancia tras el término de baja irradiancia de Huld, ADR 0018, ver abajo) |
-| BESS | propio (SoC, RC térmico, auxiliares; degradación en act. 2) | — | validada (§2.2 RTE y descarga) |
+| BESS | propio (SoC, RC térmico, auxiliares) + degradación LFP NREL BLAST-Lite (`Lfp_Gr_250AhPrismatic`, ADR 0023) | — | validada (§2.2 RTE, descarga y degradación 10 años ± 2 pp) |
 | PPC | propio (`vega.ppc`): límite POI, carga solo desde FV, control Q/V por estatismo (ADR 0007); acoplado a pandapower | — | validada (§1 balance, límites y Q/V) |
 | Red estática | pandapower (flujo de cargas, IEC 60909) con equivalente de Thévenin tras el POI (ADR 0007) | fijada en `uv.lock` | validada (§2.3) |
 | Dinámica RMS | ANDES (`GENROU + TGOV1 + SEXS`, `REGF2 + PLL2` 50 Hz BESS GFM, `REGCP1 + REECA1 + PLL1` GFL, red de 3 barras con impedancia interna de planta; ADR 0011) | `andes 2.0.0` (fijada en `uv.lock`) | validada (§2.4 los 5 contrastes + estabilidad a 30 s) |
-| Mercado | HiGHS vía `scipy.optimize.milp` (MILP arbitraje diario 15 min) | fijada en `uv.lock` | validada (§2.5 enumeración y recálculo `2026-05-26`) |
+| Mercado / EMS | HiGHS vía `scipy.optimize.milp` (`10 €/MWh` ciclado, ADR 0022) + EMS en sombra (`vega.market.ems`, reglas fijas y MPC D−1, ADR 0024) | fijada en `uv.lock` | validada (§2.5 enumeración con coste de ciclado, EMS y recálculo `2026-05-26`) |
 
 ## Resultados de validación
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|
-| §1 | Invariantes (red estática, FV, BESS, PPC y run publicado `2026-05-26`: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo, reproducibilidad ≤ 1e-9 relativo, control Q/V) | pasado (`balance ≤ 9,5e-17 pu` en run publicado; `ΔE ≤ 1e-6 MWh`; `|Q_POI − Q_ref| ≤ 1e-6 pu` en 10 puntos de red normal y débil) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-12 | `0.1.0` |
+| §1 | Invariantes (red estática, FV, BESS, PPC, EMS y run publicado `2026-05-26`: balance P, conservación ΔE, SoC, límites POI y `|S|`, signos, determinismo, reproducibilidad ≤ 1e-9 relativo, control Q/V) | pasado (`balance ≤ 1,8e-17 pu` en run publicado; `ΔE ≤ 1e-6 MWh`; `|Q_POI − Q_ref| ≤ 1e-6 pu` en 10 puntos de red normal y débil) | 1e-6 pu / 1e-6 MWh / exacto | 2026-12-13 | `0.1.0` |
 | §2.1 | Seguidor 1P (solsticios/equinoccios) + día claro `2026-05-26` vs Ineichen + anual vs PVGIS 5.3 (TMY de PVGIS, seguidor aislado monofacial; ADR 0007, ADR 0018) | pasado: seguidor `≤ 1e-12°`; día claro `0,50 %` en 07–17 h CEST (`1250,0 MWh` AC, `121,1 MWh` recorte, bifacial `7,1 %`); PVGIS: irradiancia en el plano `+0,48 %`, cadena sin términos térmico ni de baja irradiancia `+0,02 %`. **No cumple** el rendimiento anual completo: `+3,57 %` con el término de baja irradiancia de Huld c-Si (ADR 0018; `+4,33 %` sin él), ver Sesgos | ≤ 0,1° / ≤ 2 % núcleo claro / ≤ 3 % | 2026-12-12 | `0.1.0` |
-| §2.2 | RTE AC-AC BESS y tiempo de descarga (degradación en act. futura) | pasado (`88,00 %` en ciclo completo a `96 MW`; descarga `95→5 %` = `3,377 h` sobre `384 MWh` nominales BOL) | ± 0,5 pp / exacto | 2026-12-07 | `0.0.0` |
-| §2.2 | Año real a nivel de energía (ADR 0020, `test_annual_validation.py`): balance diario en el POI, límites de SoC, ingreso híbrido ≥ solo FV cada día, balance anual con el RTE y recuento de días sin recarga FV | pasado (balance diario `≤ 2,5e-3 MWh` por redondeo; balance anual `≤ 1e-4` relativo; **62 de 365 días** sin recarga FV completa de `345,6 MWh` útiles, todos entre octubre y marzo) | 1e-4 relativo | 2026-12-12 | `0.1.0` |
+| §2.2 | RTE AC-AC BESS, tiempo de descarga y degradación a 10 años (NREL BLAST-Lite `Lfp_Gr_250AhPrismatic`, `doi:10.1016/j.est.2023.109042`, ADR 0023) | pasado (`88,00 %` en ciclo completo a `96 MW`; descarga `95→5 %` = `3,377 h` sobre `384 MWh` nominales BOL; 1 ciclo/día 25 °C a 10 años: `89,17 %` SoH vs referencia exacta `±2 pp`) | ± 0,5 pp / exacto / ± 2 pp | 2026-12-13 | `0.1.0` |
+| §2.2 | Año real a nivel de energía con horizonte 48 h + auxiliares/térmica + EMS reglas fijas (ADR 0020 enmendada, `test_annual_validation.py`) | pasado (balance diario con aux `≤ 3,5e-3 MWh`; balance anual con `(E_0 − E_fin)·η_dis` `≤ 1e-4` relativo; `4,086 GWh` aux; pico celda `32,47 °C` < `45 °C`; `259/365` días con arrastre nocturno; **62/365** días sin recarga FV completa; SoH año 10 = **`89,48 %`**) | 1e-4 relativo | 2026-12-13 | `0.1.0` |
 | §2.3 | Flujo de cargas vs cálculo manual (3 puntos) + IEEE 9 barras + IEC 60909 POI a través de `Z_th` + tensión POI vs solución analítica de fuente tras `Z_th` (red normal y débil, 6 puntos) | pasado (`< 0,001 %` V y pérdidas; KCL `< 1e-8 pu`; `S''_k = 540 / 192 MVA` para SCR `4,5 / 1,6` calculado desde la impedancia del flujo de cargas; tensión POI dentro de `0,5 %`) | ≤ 0,5 % V, ≤ 2 % pérdidas | 2026-12-08 | `0.1.0` |
 | §2.4 | Dinámica RMS ANDES `2.0.0` (`test_dynamics_validation.py`, 6 pruebas): (1) caso oficial `ieee14_solar.xlsx` cuantitativo (`f`, `V`, `P_FV`); (2) `GENCLS + TGOV1` vs ODE analítica de 2.º orden (`RoCoF_0` y `Δf_nadir`); (3) VSM `REGF2` vs 2.º orden + amortiguamiento medido en producción (`ζ ≥ 10 %` ET-GFM); (4) parámetros GFM en rangos REE ET-GFM (`x_Eff` terminales `0,25 ≤ 0,27 pu` y POI `0,397 ≤ 0,50 pu`); (5) paso a la mitad `5 ms → 2,5 ms` sobre `Δf_nadir` en GFM y GFL + estabilidad a `30 s` y estatismo estacionario | pasado: `ieee14_solar` `exit=0` (`60,00 Hz`, `35,0 MW`); `RoCoF` `0,71 %` y `Δf_nadir` `0,007 %` (`≤ 1 %`); VSM 2.º orden `≤ 5 %` y `REGF2` producción `ζ = 13,8 % ≥ 10 %` (extremos oscilatorios tras `t ≥ 1,1 s`); paso a la mitad **`0,00017 %`** (`≤ 0,1 %`); estabilidad a `30 s` (`V_POI ∈ [0,967, 1,002] pu`, estatismo estacionario `0,44 %` sobre `P_total` / `2,37 %` sobre `ΔP`) | ≤ 1 % / ≤ 5 % / ≤ 0,1 % | 2026-12-09 | `0.1.0` (`andes 2.0.0`) |
-| §2.5 | Arbitraje MILP vs enumeración `3^6` (6 h) + prohibición carga/descarga simultánea a precios negativos + recálculo independiente del ingreso publicado `2026-05-26` (solo Parquet + CSV de OMIE, sin código de `vega`) | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `56.706,53 €` sobre `p_poi_mw`: diferencia `< 0,5 %`) | exacto / ≤ 0,5 % | 2026-12-12 | `0.1.0` |
+| §2.5 | Arbitraje MILP vs enumeración `3^6` (con coste de ciclado `0` y `10 €/MWh`), supresión de zigzag por debajo de `RTE + ciclado`, EMS en sombra (`test_ems.py`) y recálculo independiente del ingreso publicado `2026-05-26` | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `56.653,29 €` sobre `p_poi_mw`: diferencia `< 0,5 %`; jerarquía `reglas ≤ óptimo` y `MPC ≤ óptimo`) | exacto / ≤ 0,5 % | 2026-12-13 | `0.1.0` |
 | §2.6 | Activos 3D paramétricos (`tracker-1p`, `tracker-pile`, `bess-container`, `bess-cutaway`, `bess-skid`, `mv-station`, `tr-30-220`, `substation-ais`, `substation-gis`, `ohl-tower-220kv`, `meteo-station`) + implantación `layout.json` (`test_layout_geometry.py` y `assets-src/generators/assets.test.ts`; ADR 0012) | pasado (`gltf-validator` 0 errores en los 11 `.glb`, cajas envolventes `≤ 1 %`, determinismo byte a byte; 4.380 seguidores, 20 bloques FV, 64 contenedores BESS sin solapes, línea `2,0 km`, frescura de `layout.json`, `registry.json` y `equipment.json`) | 0 errores / ≤ 1 % / exacto | 2026-12-12 | `0.2.0` |
 
-Cifras del run diario `2026-05-26` (resultado bajo las hipótesis de «Sesgos»): `56.707 €` híbrida
-(`56.706,53 €` exacto en manifiesto) frente a `11.918 €` (`11.918,12 €`) del **contrafactual** solo
-FV (`+375,8 %`), `335,1 MWh` desplazados con `137,53 €/MWh` de diferencial captado y `368,4 MWh` de
-recorte evitado. Es una **cota superior de un día extremo**, no un resultado esperado.
+Cifras del run diario `2026-05-26` (resultado bajo las hipótesis de «Sesgos», con `10 €/MWh` de coste de ciclado según ADR 0022): `56.653 €` híbrida
+(`56.653,29 €` brutos en manifiesto; `53.411,27 €` netos tras `3.242,02 €` de ciclado nocional) frente a `11.918 €` (`11.918,12 €`) del **contrafactual** solo
+FV (`+375,35 %`), `324,2 MWh` desplazados con `141,69 €/MWh` de diferencial captado y `368,4 MWh` de
+recorte evitado (en contorno EMS de energía sin red AC: reglas fijas `50.596 €` vs óptimo MILP `57.569 €` y solo FV `12.373 €`). Es una **cota superior de un día extremo**, no un resultado esperado.
 
 Cifras del evento dinámico RMS `event-gfm-vs-gfl` (equivalente externo ilustrativo, disparo de
 `120 MW` en `t = 1 s`, BESS inicial en `48,0 MW`): en grid-forming (`REGF2`) el BESS aporta
@@ -60,8 +60,8 @@ Cifras del evento dinámico RMS `event-gfm-vs-gfl` (equivalente externo ilustrat
 `+111 mHz` bajo los parámetros ilustrativos declarados.
 
 ## Parámetros ilustrativos que influyen en resultados publicados
-Lista generada por `vega registry check --illustrative` (actualizada tras ADR 0012 y ADR 0018). Estado
-actual: **80 parámetros `illustrative`** sobre 243 totales del registro (`7` intervienen en el run
+Lista generada por `vega registry check --illustrative` (actualizada tras ADR 0023 y ADR 0024). Estado
+actual: **80 parámetros `illustrative`** sobre 259 totales del registro (`7` intervienen en el run
 diario `vega-launch-2026-05-26`, `41` en el evento RMS `event-gfm-vs-gfl` — con `2` compartidos en
 ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`):
 - Compartidos entre run diario y evento RMS (`2`):
@@ -83,9 +83,7 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
     `data/registry/asset.yaml`, ADR 0012).
 
 ## Sesgos y riesgos conocidos
-- **Año real (ADR 0020)**: modelo de energía, sin flujo de cargas AC ni pérdidas aguas abajo de
-  los inversores, con previsión perfecta de cada día y sin degradación. Sobrestima la energía
-  entregada y el ingreso; las cifras del año son una cota, no una previsión de negocio.
+- **Año real (ADR 0020 enmendada)**: modelo de energía con horizonte deslizante de 48 h y auxiliares/térmica RC de `BessModel` (`4,086 GWh` aux., pico celda `32,47 °C`), sin flujo de cargas AC ni pérdidas aguas abajo de los inversores; las cifras del año (`26,08 M€` óptimo vs `21,78 M€` reglas fijas vs `13,24 M€` solo FV) incluyen proyección separada a 10 años (`SoH = 89,48 %`, `309,2 MWh`), sin reposición DC ni acoplamiento de degradación dentro del despacho diario.
 - **Módulo FV**: con el TOPCon del registro (−0,30 %/K en PVWatts) y el término de baja
   irradiancia de Huld para c-Si a 25 °C (ADR 0018), el rendimiento anual queda un +3,57 % por
   encima de PVGIS (antes +4,33 %); la irradiancia y el resto de la cadena coinciden con PVGIS
@@ -98,21 +96,17 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
   Pendiente de contraste con plantas reales.
 - **Red débil**: con SCR 1,6 la planta no tiene régimen permanente a 120 MW sin aportar reactiva
   (punta de la curva P-V); el control Q/V la sostiene dentro de ±0,3·P_acceso.
-- **Previsión perfecta**: el MILP conoce de antemano precios y producción FV del día; los ingresos
-  son una cota superior, no un resultado de operación esperable.
-- **Coste de ciclado nulo** (`market.bess_cycle_cost_eur_per_mwh = 0`) y **sin degradación**: el
-  arbitraje no descuenta desgaste de celdas.
+- **Previsión perfecta en el despacho óptimo vs reglas causales / MPC D−1**: el MILP óptimo conoce de antemano precios y producción FV del día; su ingreso es una cota superior teórica. La comparativa `vega.market.ems` (ADR 0024) muestra el despacho causal con reglas fijas (`21,78 M€/año` frente a `26,08 M€/año`) y el coste del error de previsión solar en los días reales.
+- **Coste de ciclado (`market.bess_cycle_cost_eur_per_mwh = 10,0 €/MWh`, ADR 0022)**: suprime las alternancias por diferenciales inferiores al desgaste estimado de celdas LFP (`324,2 MWh` desplazados en `2026-05-26`), con ingreso diario bruto publicado antes de descontar el coste nocional (`56.653 €` brutos / `53.411 €` netos). La capacidad dentro de cada día sigue evaluándose a inicio de vida (BOL), reservándose el envejecimiento a la proyección plurianual de ADR 0023 (`degradation_10y`).
 - **Día extremo**: el `2026-05-26` es el mejor de 47 candidatos por diferencial (DAY_SELECTION), con
-  16/16 cuartos centrales ≤ 0 €/MWh. El `+375,8 %` no es extrapolable a un año.
+  16/16 cuartos centrales ≤ 0 €/MWh. El `+375,35 %` no es extrapolable a un año.
 - **Contrafactual solo FV**: escenario no simulado como operación de la planta; misma red, BESS
   parado (sin P, sin Q y sin consumo de auxiliares) con sus transformadores energizados, y recorte
   total en cuartos con precio ≤ 0 (definición en el manifiesto). Se publica por paso (columnas
   `pv_only_*` del Parquet) y la web lo muestra en el comparador de los capítulos 3 y 5 y en la
   tendencia P POI de la sala de control. Los ingresos de ambos escenarios son brutos del mercado
   diario.
-- **Energía desplazada frente a recorte evitado**: la batería carga `380,8 MWh`, de los que
-  `368,4 MWh` son recorte evitado; el resto (`12,4 MWh`) lo carga con precio positivo por la mañana
-  para descargarlo poco después, arbitraje correcto bajo previsión perfecta.
+- **Energía desplazada frente a recorte evitado**: la batería carga `368,4 MWh`, que coinciden con los `368,4 MWh` de recorte evitado al desaparecer la micro-carga de `12,4 MWh` con precio positivo gracias al coste de ciclado de `10 €/MWh` (ADR 0022).
 - **Solo mercado diario** de OMIE: sin intradiario, servicios de balance ni mecanismo de capacidad.
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).
 - Red débil en el evento (ADR 0019): con SCR 1,6 el nadir apenas cambia (`49,530` frente a

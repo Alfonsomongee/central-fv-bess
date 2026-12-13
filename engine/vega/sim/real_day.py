@@ -29,8 +29,16 @@ from vega.data.live_weather import (
     fetch_live_weather,
 )
 from vega.data.omie import OMIE_MARGINALPDBC_URL, fetch_omie_day
+from vega.pv import simulate_pv
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
 from vega.sim.launch_day import LaunchDayOutput, simulate_day, write_launch_day_artifacts
+from vega.sim.ledger import (
+    build_ledger_row,
+    load_forecast_snapshot,
+    save_forecast_snapshot,
+    update_daily_ledger,
+    upsert_ledger_supabase,
+)
 from vega.topology import DEFAULT_TOPOLOGY_PATH
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
@@ -129,6 +137,7 @@ def run_real_day(
     retrieved_utc: str,
     fetch: Fetcher = _http_fetch,
     prices: pd.DataFrame | None = None,
+    pv_forecast_override_ac_mw: pd.Series | None = None,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
@@ -176,12 +185,21 @@ def run_real_day(
             "url": OMIE_MARGINALPDBC_URL.format(ymd=day.strftime("%Y%m%d")),
         },
     }
+    pv_forecast_ac = None
+    if pv_forecast_override_ac_mw is not None and len(pv_forecast_override_ac_mw) == len(prices_df):
+        pv_forecast_ac = pv_forecast_override_ac_mw.to_numpy(dtype=float)
+    elif weather.forecast_hourly is not None:
+        pv_forecast_ac = (
+            simulate_pv(weather.forecast_hourly, reg).timeseries["p_pv_ac_mw"].to_numpy(dtype=float)
+        )
+
     return simulate_day(
         date_iso=day.isoformat(),
         weather_h=weather.hourly,
         prices_df=prices_df,
         sources=sources,
         run_id=f"vega-{kind}-{day.isoformat()}",
+        pv_forecast_ac_mw=pv_forecast_ac,
         manifest_overrides={
             "real_day_kind": kind,
             **(
@@ -202,6 +220,8 @@ def run_real_days(
     *,
     out_dir: Path,
     cache_dir: Path,
+    history_dir: Path | None = None,
+    sync_supabase: bool = False,
     now_utc: datetime | None = None,
     fetch: Fetcher = _http_fetch,
     prices_for: Callable[[date], pd.DataFrame] | None = None,
@@ -209,17 +229,24 @@ def run_real_days(
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
 ) -> list[RealDayResult]:
-    """Run both real days, write what succeeded and an ``index.json`` listing it.
-
-    A missing day (e.g. OMIE has not published tomorrow yet) is reported in the index with its
-    reason instead of failing the whole publication.
-    """
+    """Run real days, write what succeeded, update optional cumulative ledger and ``index.json``."""
     now = now_utc or datetime.now(UTC)
     today = madrid_today(now)
     retrieved = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    reg = load_registry(registry_dir, adr_dir)
     results: list[RealDayResult] = []
     entries: list[dict[str, Any]] = []
+    ledger_rows: list[dict[str, Any]] = []
+    observed_out: LaunchDayOutput | None = None
+
     for kind in REAL_DAY_KINDS:
+        fc_override: pd.Series | None = None
+        if history_dir is not None and kind in ("observed", "today"):
+            fc_override = load_forecast_snapshot(
+                target_day(kind, today).isoformat(),
+                history_dir,
+                registry_hash=reg.registry_hash,
+            )
         try:
             out = run_real_day(
                 kind,
@@ -228,6 +255,7 @@ def run_real_days(
                 retrieved_utc=retrieved,
                 fetch=fetch,
                 prices=None if prices_for is None else prices_for(target_day(kind, today)),
+                pv_forecast_override_ac_mw=fc_override,
                 registry_dir=registry_dir,
                 adr_dir=adr_dir,
                 topology_path=topology_path,
@@ -246,6 +274,13 @@ def run_real_days(
             )
             continue
         write_real_day(out, kind, out_dir)
+        if history_dir is not None:
+            if kind == "scheduled":
+                save_forecast_snapshot(out, history_dir)
+            elif kind in ("observed", "today"):
+                ledger_rows.append(build_ledger_row(out, day_kind=kind, updated_utc=retrieved))
+                if kind == "observed":
+                    observed_out = out
         results.append(RealDayResult(kind, out, None))
         entries.append(
             {
@@ -258,6 +293,11 @@ def run_real_days(
                 "topology_hash": out.manifest["topology_hash"],
             }
         )
+
+    if history_dir is not None and ledger_rows:
+        update_daily_ledger(history_dir, ledger_rows, observed_output=observed_out)
+    if sync_supabase and ledger_rows:
+        upsert_ledger_supabase(ledger_rows)
 
     index = {
         "schema_version": INDEX_SCHEMA_VERSION,

@@ -292,3 +292,127 @@ bess.block_skid_trafo_vector_group_code:
   source: ADR 0005, grupo de conexión estándar de transformador de skid BESS 0,69/30 kV
   decided_in: ADR-0005
   verified: false
+bess.deg_model_code:
+  value: blast_lfp_250ah_prismatic
+  unit: "1"
+  kind: design
+  source: ADR 0023, modelo empírico LFP-grafito de gran formato (NREL BLAST-Lite Lfp_Gr_250AhPrismatic)
+  decided_in: ADR-0023
+  verified: false
+bess.deg_horizon_years_count:
+  value: 10
+  unit: "1"
+  kind: design
+  source: ADR 0023, horizonte plurianual de proyección de degradación (VALIDATION §2.2 y ROADMAP act. 7)
+  decided_in: ADR-0023
+  verified: false
+bess.deg_lfp_p1_ratio:
+  value: 83700.0
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p1 de tasa calendario
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_p2_ratio:
+  value: -5210.0
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p2 de activación térmica calendario (K)
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_p3_ratio:
+  value: -3560.0
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p3 de sensibilidad al potencial anódico Ua (K/V)
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_pcal_ratio:
+  value: 0.526
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, exponente temporal pcal de envejecimiento calendario
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_p4_ratio:
+  value: 0.0000000438
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro base p4 de ciclado
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_p5_ratio:
+  value: 0.0000000155
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p5 de profundidad de descarga DoD en ciclado
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_p6_ratio:
+  value: 0.000000168
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p6 de tasa C en ciclado
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_p7_ratio:
+  value: 2190.0
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro térmico p7 de ciclado (K)
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_p8_ratio:
+  value: 155000.0
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro térmico p8 de ciclado (K)
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)
+bess.deg_lfp_pcyc_ratio:
+  value: 0.828
+  unit: "1"
+  kind: market
+  source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, exponente pcyc de ciclos equivalentes EFC
+  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
+  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  decided_in: ADR-0023
+  verified: true
+  verified_on: 2026-12-12
+  verified_by: Antigravity (fuente primaria BLAST-Lite abierta literalmente)

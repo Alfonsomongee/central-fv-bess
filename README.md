@@ -54,12 +54,12 @@ Resumen de [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md); los tests están en `engi
 
 | Bloque | Contraste | Resultado | Tolerancia |
 |---|---|---|---|
-| Invariantes | balance de potencia, energía, signos, límites del POI | balance `≤ 9,5e-17 pu` en el run publicado | 1e-6 pu |
+| Invariantes | balance de potencia, energía, signos, límites del POI | balance `≤ 1,8e-17 pu` en el run publicado | 1e-6 pu |
 | FV | día claro frente a Ineichen; anual frente a PVGIS 5.3 | día claro `0,50 %`; irradiancia en el plano `+0,48 %`; rendimiento anual `+3,57 %` (**no cumple**, ver sesgos) | ≤ 2 % / ≤ 3 % |
-| BESS | rendimiento AC-AC y tiempo de descarga | `88,00 %` en ciclo completo a 96 MW | ± 0,5 pp |
+| BESS | rendimiento AC-AC, tiempo de descarga y degradación 10 años | `88,00 %` a 96 MW; BLAST-Lite 10 años `89,17 %` SoH vs referencia (`±2 pp`) | ± 0,5 pp / ± 2 pp |
 | Red estática | flujo de cargas frente a cálculo manual, IEEE 9 barras, IEC 60909 | `< 0,001 %` en tensión y pérdidas | ≤ 0,5 % |
 | Dinámica RMS | ANDES frente a soluciones analíticas y caso oficial | `RoCoF` `0,71 %`; paso a la mitad `0,00017 %` | ≤ 1 % / ≤ 0,1 % |
-| Mercado | MILP frente a enumeración exhaustiva; recálculo independiente del ingreso | coincidencia exacta; diferencia `< 0,5 %` | exacto / ≤ 0,5 % |
+| Mercado y EMS | MILP frente a enumeración exhaustiva (`cycle_cost` 0 y 10); EMS y recálculo del ingreso | coincidencia exacta; diferencia `< 0,5 %` (`56.653 €` el `2026-05-26`) | exacto / ≤ 0,5 % |
 
 ## Reproducir
 Requiere Node 22, pnpm y [uv](https://docs.astral.sh/uv/); sin permisos de administrador.

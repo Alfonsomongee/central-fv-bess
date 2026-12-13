@@ -8,6 +8,7 @@
     "nominal_bol": "Nominal inicio de vida (BOL)",
     "string": "Inversores string",
     "bifacial_topcon": "Bifacial TOPCon",
+    "blast_lfp_250ah_prismatic": "BLAST-Lite LFP prismática (NREL)",
     "huld_csi": "Huld c-Si (PVGIS 5)",
     "none": "Sin corrección (lineal)"
   }

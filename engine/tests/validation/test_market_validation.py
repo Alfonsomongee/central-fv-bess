@@ -173,6 +173,95 @@ def test_milp_launch_day_2026_05_26_matches_independent_revenue_check(
     assert sol_a.revenue_eur > pv_only_rev_eur + 25_000.0
 
 
+def test_milp_suppresses_zigzag_cycling_below_rte_plus_cycle_cost() -> None:
+    """VALIDATION §2.5 (ADR 0022): zigzag spread below RTE + cycle_cost yields zero cycling."""
+    prices = np.array([20.0, 30.0, 20.0, 30.0, 20.0, 30.0], dtype=float)
+    pv_avail = np.full(6, 100.0, dtype=float)
+    eta = math.sqrt(0.88)
+    base_cfg = ArbitrageConfig(
+        dt_h=1.0,
+        p_access_mw=120.0,
+        p_bess_max_mw=96.0,
+        e_nom_mwh=384.0,
+        e_min_mwh=19.2,
+        e_max_mwh=364.8,
+        e_init_mwh=76.8,
+        e_final_min_mwh=76.8,
+        eta_ch=eta,
+        eta_dis=eta,
+        charge_from_grid_allowed=False,
+        cycle_cost_eur_per_mwh=0.0,
+    )
+    # 30 * sqrt(0.88)^2 = 26.4 > 20 -> without cycle cost it cycles; with 10 €/MWh
+    # net spread 26.4 - 20 = 6.4 < 10 -> zero cycling is strictly optimal.
+    res_zero = optimize_arbitrage(
+        prices_eur_per_mwh=prices, pv_available_ac_mw=pv_avail, cfg=base_cfg
+    )
+    assert float(res_zero.p_discharge_mw.sum()) > 0.0
+
+    from dataclasses import replace
+
+    res_cost = optimize_arbitrage(
+        prices_eur_per_mwh=prices,
+        pv_available_ac_mw=pv_avail,
+        cfg=replace(base_cfg, cycle_cost_eur_per_mwh=10.0),
+    )
+    assert res_cost.optimal
+    assert np.allclose(res_cost.p_charge_mw, 0.0, atol=1e-6)
+    assert np.allclose(res_cost.p_discharge_mw, 0.0, atol=1e-6)
+    assert res_cost.cycle_cost_eur == pytest.approx(0.0, abs=1e-6)
+
+
+def test_milp_matches_exhaustive_enumeration_with_positive_cycle_cost() -> None:
+    """VALIDATION §2.5 (ADR 0022): 3^6 enumeration matches MILP with positive cycle cost."""
+    prices = np.array([50.0, -10.0, 0.0, 10.0, 120.0, 150.0], dtype=float)
+    pv_avail = np.array([0.0, 80.0, 100.0, 60.0, 10.0, 0.0], dtype=float)
+    cycle_cost = 10.0
+    cfg = ArbitrageConfig(
+        dt_h=1.0,
+        p_access_mw=100.0,
+        p_bess_max_mw=40.0,
+        e_nom_mwh=100.0,
+        e_min_mwh=10.0,
+        e_max_mwh=90.0,
+        e_init_mwh=50.0,
+        e_final_min_mwh=50.0,
+        eta_ch=1.0,
+        eta_dis=1.0,
+        charge_from_grid_allowed=False,
+        cycle_cost_eur_per_mwh=cycle_cost,
+    )
+    milp_res = optimize_arbitrage(prices_eur_per_mwh=prices, pv_available_ac_mw=pv_avail, cfg=cfg)
+    assert milp_res.optimal
+
+    best_net = -1e18
+    for seq in itertools.product((-40.0, 0.0, 40.0), repeat=len(prices)):
+        e = cfg.e_init_mwh
+        net = 0.0
+        feasible = True
+        for t, p_bess in enumerate(seq):
+            p_ch = max(0.0, -p_bess)
+            p_dis = max(0.0, p_bess)
+            if p_ch > pv_avail[t] + 1e-9:
+                feasible = False
+                break
+            e = e + p_ch * cfg.eta_ch - p_dis / cfg.eta_dis
+            if e < cfg.e_min_mwh - 1e-9 or e > cfg.e_max_mwh + 1e-9:
+                feasible = False
+                break
+            pv_lo = p_ch
+            pv_hi = min(pv_avail[t], cfg.p_access_mw - p_dis + p_ch)
+            if pv_lo > pv_hi + 1e-9:
+                feasible = False
+                break
+            p_pv = pv_hi if prices[t] >= 0.0 else pv_lo
+            net += prices[t] * (p_pv + p_dis - p_ch) * cfg.dt_h - cycle_cost * p_dis * cfg.dt_h
+        if feasible and e >= cfg.e_final_min_mwh - 1e-9 and net > best_net:
+            best_net = net
+
+    assert milp_res.net_objective_eur == pytest.approx(best_net, abs=1e-6)
+
+
 def test_published_revenue_recalculated_independently() -> None:
     """VALIDATION §2.5: published 2026-05-26 revenue recalculated by hand, <= 0.5 %.
 

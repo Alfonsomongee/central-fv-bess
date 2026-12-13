@@ -35,18 +35,21 @@ día en el PC del autor: un año serían unas 12 h, demasiado para regenerarlo y
    gráficas diarias y una tabla mensual. No es un control de la barra superior; se llega desde el
    capítulo 5 y desde `/como-esta-hecho`.
 
-## Resultado (registro `dbfe5d…`, tras ADR 0018)
-- FV disponible: 324,4 GWh. Entregada en el POI: 254,4 GWh.
-- Descargada por la batería: 111,3 GWh, 322 ciclos equivalentes (energía descargada en AC frente
-  a la útil; medidos en energía almacenada serían unos 343).
-- Ingreso: 26,09 M€ con batería frente a 13,24 M€ solo FV (+12,85 M€).
-- Recorte: 54,8 GWh con batería frente a 106,8 GWh sin ella.
-- 62 días en que la FV no puede recargar la batería, todos entre octubre y marzo.
-- 121 días con algún precio negativo.
+## Resultado (registro `626708…`, tras ADR 0020 enmendada, ADR 0022 y ADR 0023)
+- FV disponible: `324,413 GWh`. Entregada en el POI: `250,311 GWh` tras `4,086 GWh` de auxiliares del BESS.
+- Descargada por la batería: `107,011 GWh`, `309,6` ciclos equivalentes (energía descargada en AC frente a la útil); `259` de `365` días arrastran carga más allá de medianoche.
+- Temperatura máxima de celda LFP en el año: `32,47 °C` (`0` cuartos por encima del umbral de alarma de `45 °C`).
+- Ingreso comparativo: `26,085 M€` (óptimo MILP, antes de `1,070 M€` de coste nocional de ciclado) frente a `21,777 M€` (EMS causal por reglas fijas, `+8,534 M€` sobre solo FV) y `13,243 M€` solo FV (`+12,842 M€` óptimo vs solo FV).
+- Recorte: `55,48 GWh` con batería frente a `106,76 GWh` sin ella.
+- `62` días en que la FV no puede recargar la batería, todos entre octubre y marzo; `121` días con algún precio negativo.
+- Proyección a 10 años (ADR 0023): `SoH = 89,48 %` (`309,23 MWh` útiles tras `2.780,2 EFC` acumulados).
+
+## Enmienda 2026-12-12 — Horizonte deslizante de 48 h, auxiliares y modelo térmico BESS
+Por aprobación expresa del autor (propuestas #7 y #8 de `docs/PROPOSALS.md`), `engine/vega/sim/annual.py` incorpora:
+1. **Horizonte deslizante de 48 h (`[d, d+1]`):** cada día `d` se optimiza sobre un horizonte de 48 h (solo 24 h en el último día) fijando únicamente los 96 cuartos del día `d` y manteniendo `e_final_min_mwh = E_min` en el cierre de la ventana, lo que permite arrastrar energía útil de días baratos/soleados al amanecer caro del día siguiente sin precios sombra arbitrarios.
+2. **Auxiliares y modelo térmico paso a paso (`BessModel`):** sobre el despacho horario de cada día se ejecuta `BessModel.step` con `temp_air_c` de Open-Meteo, descontando `p_aux_mw` de `poi_export_mwh` y `revenue_eur` (en igualdad de criterio con el día del relato) y publicando `bess_aux_mwh`, `bess_temp_cell_max_c` y `bess_thermal_alarm_quarters`. Los cuatro coeficientes térmicos `bess.thermal_*` vuelven a figurar en `illustrative_parameters` del manifiesto anual.
+3. **Proyección a 10 años (ADR 0023):** adjunta `degradation_10y` calculada a posteriori con NREL BLAST-Lite `Lfp_Gr_250AhPrismatic` sobre la serie anual real de SoC y temperatura de celda.
 
 ## Consecuencias y límites
-- Las cifras del año son una cota superior: hay previsión perfecta, no hay pérdidas AC de planta
-  ni degradación, y son ingresos brutos del mercado diario. La página lo dice antes de las cifras.
-- La degradación a 10 años (VALIDATION §2.2) sigue pendiente: necesita una referencia publicada.
-- Cambiar el registro obliga a regenerar `runs/year.json`: el test de frescura lo exige. Son 11 s
-  y no necesitan red.
+- Las cifras del año siguen siendo una cota superior en mercado (previsión perfecta OMIE + sin pérdidas AC colectora/trafo aguas abajo de inversores, ni degradación acoplada dentro del MILP diario).
+- Cambiar el registro obliga a regenerar `runs/year.json`: el test de frescura lo exige y no necesita red.

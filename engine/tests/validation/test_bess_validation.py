@@ -12,11 +12,17 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from vega.bess import BessModel, BessState
+from vega.bess import (
+    BessModel,
+    BessState,
+    LfpDegradationParams,
+    simulate_degradation_multiyear,
+)
 from vega.registry.check import Registry, load_registry
 
 
@@ -155,3 +161,74 @@ def test_bess_energy_conservation_and_soc_bounds_invariant(
         elif p_cmd < 0.0:
             assert out_a.p_bess_mw <= 0.0
         state = out_a.next_state
+
+
+# ---------------------------------------------------------------------------
+# VALIDATION §2.2 — 10-year LFP degradation vs NREL BLAST-Lite (± 2 pp)
+# ---------------------------------------------------------------------------
+
+
+def _reference_one_cycle_day_profile(temp_c: float) -> tuple[np.ndarray, np.ndarray]:
+    """Build 365 days x 96 quarters of 1 cycle/day [5 % -> 95 % -> 5 %] at constant ``temp_c``."""
+    soc_day = np.full(96, 5.0, dtype=float)
+    soc_day[32:48] = np.linspace(5.0, 95.0, 16)
+    soc_day[48:68] = 95.0
+    soc_day[68:84] = np.linspace(95.0, 5.0, 16)
+    soc_year = np.tile(soc_day, 365)
+    temp_year = np.full(len(soc_year), temp_c, dtype=float)
+    return soc_year, temp_year
+
+
+def test_lfp_degradation_10y_matches_blast_lite_reference(registry: Registry) -> None:
+    """VALIDATION §2.2 (ADR 0023): 1 cycle/day for 10 years at 25 °C matches BLAST-Lite <= 2 pp."""
+    params = LfpDegradationParams.from_registry(registry)
+    soc_y, temp_y = _reference_one_cycle_day_profile(25.0)
+    pts = simulate_degradation_multiyear(
+        soc_pct_series=soc_y,
+        temp_cell_c_series=temp_y,
+        dt_h=0.25,
+        params=params,
+        e_nom_mwh=_num(registry, "bess.energy_mwh"),
+        soc_min_pct=_num(registry, "bess.soc_min_pct"),
+        soc_max_pct=_num(registry, "bess.soc_max_pct"),
+        years=10,
+    )
+    assert len(pts) == 11
+    assert pts[0].soh_pct == 100.0
+    # Reference curve evaluated verbatim from NREL BLAST-Lite Lfp_Gr_250AhPrismatic (ADR 0023).
+    assert pts[1].soh_pct == pytest.approx(97.95, abs=0.5)
+    assert pts[5].soh_pct == pytest.approx(93.45, abs=1.0)
+    assert pts[10].soh_pct == pytest.approx(89.17, abs=2.0)
+
+
+def test_lfp_degradation_monotonic_deterministic_and_thermal_accelerated(
+    registry: Registry,
+) -> None:
+    """SoH strictly decreases monotonically, is deterministic, and fades faster at 35 °C."""
+    params = LfpDegradationParams.from_registry(registry)
+    kwargs = dict(
+        dt_h=0.25,
+        params=params,
+        e_nom_mwh=_num(registry, "bess.energy_mwh"),
+        soc_min_pct=_num(registry, "bess.soc_min_pct"),
+        soc_max_pct=_num(registry, "bess.soc_max_pct"),
+        years=10,
+    )
+    soc_25, temp_25 = _reference_one_cycle_day_profile(25.0)
+    soc_35, temp_35 = _reference_one_cycle_day_profile(35.0)
+
+    pts_a = simulate_degradation_multiyear(
+        soc_pct_series=soc_25, temp_cell_c_series=temp_25, **kwargs
+    )
+    pts_b = simulate_degradation_multiyear(
+        soc_pct_series=soc_25, temp_cell_c_series=temp_25, **kwargs
+    )
+    pts_hot = simulate_degradation_multiyear(
+        soc_pct_series=soc_35, temp_cell_c_series=temp_35, **kwargs
+    )
+
+    assert pts_a == pts_b
+    for i in range(10):
+        assert pts_a[i + 1].soh_pct < pts_a[i].soh_pct
+        assert pts_a[i + 1].usable_energy_mwh < pts_a[i].usable_energy_mwh
+    assert pts_hot[-1].soh_pct < pts_a[-1].soh_pct

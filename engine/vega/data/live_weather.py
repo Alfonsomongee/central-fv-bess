@@ -74,6 +74,7 @@ class LiveWeather:
     hourly: pd.DataFrame
     elevation_m: float
     sources: dict[str, str]
+    forecast_hourly: pd.DataFrame | None = None
 
 
 def local_day_bounds_utc(day: date, tz: ZoneInfo = MADRID_TZ) -> tuple[pd.Timestamp, pd.Timestamp]:
@@ -257,10 +258,25 @@ def fetch_live_weather(
     else:
         hourly = fc_day
 
+    forecast_hourly: pd.DataFrame | None = None
+    if kind == "today":
+        forecast_hourly = fc_day[list(_BOUNDS)].assign(elevation_m=elevation_m)
+    elif kind == "scheduled":
+        forecast_hourly = hourly
+
     hourly = hourly[list(_BOUNDS)]
     check_plausible(hourly)
     hourly = hourly.assign(elevation_m=elevation_m)
-    return LiveWeather(hourly=hourly, elevation_m=elevation_m, sources=sources)
+    if forecast_hourly is not None and forecast_hourly is hourly:
+        forecast_hourly = hourly
+    elif forecast_hourly is not None:
+        check_plausible(forecast_hourly)
+    return LiveWeather(
+        hourly=hourly,
+        elevation_m=elevation_m,
+        sources=sources,
+        forecast_hourly=forecast_hourly,
+    )
 
 
 def blend_today(

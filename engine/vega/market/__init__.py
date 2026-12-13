@@ -1,9 +1,23 @@
-"""MILP day-ahead arbitrage optimizer using scipy.optimize.milp (HiGHS) (T11)."""
+"""MILP day-ahead arbitrage optimizer and shadow EMS strategies (T11, ADR 0024)."""
 
 from vega.market.arbitrage import ArbitrageConfig, ArbitrageResult, optimize_arbitrage
+from vega.market.ems import (
+    EmsComparison,
+    EmsRuleConfig,
+    EmsStrategyResult,
+    compare_ems_strategies,
+    simulate_fixed_rules,
+    simulate_predictive_mpc,
+)
 
 __all__ = [
     "ArbitrageConfig",
     "ArbitrageResult",
+    "EmsComparison",
+    "EmsRuleConfig",
+    "EmsStrategyResult",
+    "compare_ems_strategies",
     "optimize_arbitrage",
+    "simulate_fixed_rules",
+    "simulate_predictive_mpc",
 ]

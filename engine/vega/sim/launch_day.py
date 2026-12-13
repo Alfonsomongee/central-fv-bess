@@ -20,7 +20,7 @@ import pandas as pd
 from vega import __version__
 from vega.bess import BessModel
 from vega.grid import build_plant_network
-from vega.market import ArbitrageConfig, optimize_arbitrage
+from vega.market import ArbitrageConfig, EmsRuleConfig, compare_ems_strategies, optimize_arbitrage
 from vega.ppc import HybridPPC, solve_voltage_droop
 from vega.pv import simulate_pv
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, REPO_ROOT, load_registry
@@ -89,6 +89,7 @@ def simulate_day(
     prices_df: pd.DataFrame,
     sources: dict[str, Any],
     run_id: str | None = None,
+    pv_forecast_ac_mw: np.ndarray | None = None,
     manifest_overrides: dict[str, Any] | None = None,
     assumption_overrides: dict[str, str] | None = None,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
@@ -258,6 +259,28 @@ def simulate_day(
     df["pv_only_p_poi_mw"] = cf_p_poi
     df["pv_only_revenue_cum_eur"] = cf_rev_cum
 
+    # 4b. Shadow EMS comparison (Fixed Rules vs Predictive D-1 MPC vs Optimal MILP, ADR 0024).
+    rule_cfg = EmsRuleConfig.from_registry(reg)
+    ems_cmp = compare_ems_strategies(
+        prices_eur_per_mwh=prices,
+        pv_actual_ac_mw=pv_ac_avail,
+        temp_air_c=temp_air,
+        arb_cfg=arb_cfg,
+        rule_cfg=rule_cfg,
+        bess_model=bess_model,
+        optimal_p_bess_mw=milp_res.p_bess_mw,
+        pv_forecast_ac_mw=pv_forecast_ac_mw,
+    )
+    df["ems_rules_p_bess_mw"] = ems_cmp.fixed_rules.p_bess_mw
+    df["ems_rules_soc_pct"] = ems_cmp.fixed_rules.soc_pct
+    df["ems_rules_p_poi_mw"] = ems_cmp.fixed_rules.p_poi_mw
+    df["ems_rules_revenue_cum_eur"] = ems_cmp.fixed_rules.revenue_cum_eur
+    if ems_cmp.predictive_mpc is not None:
+        df["ems_mpc_p_bess_mw"] = ems_cmp.predictive_mpc.p_bess_mw
+        df["ems_mpc_soc_pct"] = ems_cmp.predictive_mpc.soc_pct
+        df["ems_mpc_p_poi_mw"] = ems_cmp.predictive_mpc.p_poi_mw
+        df["ems_mpc_revenue_cum_eur"] = ems_cmp.predictive_mpc.revenue_cum_eur
+
     # 5. Summary KPIs and chapter anchors (PRODUCT §6).
     p_bess_arr = df["p_bess_mw"].to_numpy(dtype=float)
     p_ch_arr = np.maximum(0.0, -p_bess_arr)
@@ -359,6 +382,7 @@ def simulate_day(
                 "curtailment_avoided_by_bess_mwh",
             ],
         },
+        "ems": ems_cmp.to_manifest(),
         "layout": asdict(pv_res.layout),
         "validation_checks": {
             "max_power_balance_error_pu": max_balance_err_pu,
@@ -384,6 +408,10 @@ def simulate_day(
             "grid_losses_mwh": round(float(df["p_losses_mw"].sum() * dt_h), 3),
             "poi_net_export_mwh": round(float(df["p_poi_mw"].sum() * dt_h), 3),
             "hybrid_revenue_eur": round(rev_cum_eur, 2),
+            "bess_cycle_cost_eur": round(e_dis_mwh * arb_cfg.cycle_cost_eur_per_mwh, 2),
+            "hybrid_net_after_cycle_cost_eur": round(
+                rev_cum_eur - e_dis_mwh * arb_cfg.cycle_cost_eur_per_mwh, 2
+            ),
             "pv_only_revenue_eur": round(pv_only_rev_eur, 2),
             "bess_added_revenue_eur": round(rev_cum_eur - pv_only_rev_eur, 2),
             "bess_added_revenue_pct": round(
