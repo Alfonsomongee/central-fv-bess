@@ -144,7 +144,12 @@ export function ControlRoomView() {
 
   const chapter = useStoryStore((s) => s.chapter);
 
-  // Day shown (ADR 0014): the published extreme day, or a real day from the daily workflow.
+  // Day shown (ADR 0014, 0026): if URL specifies `?day=`, honor it; otherwise prefer real days
+  // (`today` -> `observed` -> `scheduled`) once the live index loads, falling back to extreme.
+  const [explicitDay] = useState(() =>
+    typeof window !== "undefined" && hasExplicitDayParam(window.location.search),
+  );
+  const autoPickedRef = useRef(false);
   const [day, setDay] = useState<DaySource>(() =>
     typeof window === "undefined" ? "extreme" : parseDaySource(window.location.search),
   );
@@ -172,10 +177,21 @@ export function ControlRoomView() {
 
   const registryHash = registry?.registryHash ?? null;
   const topologyHash = topology?.topologyHash ?? null;
+  useEffect(() => {
+    if (explicitDay || autoPickedRef.current || liveState !== "ready") return;
+    if (registryHash === null || topologyHash === null) return;
+    autoPickedRef.current = true;
+    const preferred = pickPreferredRealDay(liveIndex, registryHash, topologyHash);
+    if (preferred !== null) setDay(preferred);
+  }, [explicitDay, liveState, liveIndex, registryHash, topologyHash]);
+
   const usable = (kind: RealDayKind) => usableRealDay(liveIndex, kind, registryHash, topologyHash);
   const entry = day === "extreme" ? null : usable(day);
-  // A real day is decided once the index and the hashes it is checked against are known.
-  const decided = day === "extreme" || liveState === "error" || (liveState === "ready" && registryHash !== null && topologyHash !== null);
+  // Decide once the live index and hashes resolve (Wait when `!explicitDay` so auto-pick runs first).
+  const autoPending = !explicitDay && liveState === "loading";
+  const decided =
+    !autoPending &&
+    (day === "extreme" || liveState === "error" || (liveState === "ready" && registryHash !== null && topologyHash !== null));
   const shownDay: DaySource = day !== "extreme" && entry !== null ? day : "extreme";
   const location = runLocation(shownDay, entry);
 

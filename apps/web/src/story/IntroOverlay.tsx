@@ -1,6 +1,6 @@
 import { formatQuantity, type Locale } from "@vega/units";
 import { useEffect } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useRunStore } from "../data/store";
@@ -30,12 +30,21 @@ export function formatRunDate(isoDate: string, locale: Locale): string {
   }).format(d);
 }
 
-/** `/`: the plant at sunrise, chapter 0 text and one way in (PRODUCT §4, §6 chapter 0). */
-export function IntroOverlay({ run, registry }: { run: RunData; registry: Registry }) {
+/** `/`: the plant at sunrise on the extreme reference day (ADR 0026), with optional live link. */
+export function IntroOverlay({
+  run,
+  registry,
+  liveTodayAvailable = false,
+}: {
+  run: RunData;
+  registry: Registry;
+  liveTodayAvailable?: boolean;
+}) {
   const t = useMessages();
   const locale = useLocale();
   const [, navigate] = useLocation();
   const plantPath = locale === "en" ? "/en/planta" : "/planta";
+  const operationTodayPath = locale === "en" ? "/en/operacion?day=today" : "/operacion?day=today";
   const priceMin = run.manifest.kpis.price_min_eur_per_mwh;
   const priceMax = run.manifest.kpis.price_max_eur_per_mwh;
 
@@ -69,16 +78,23 @@ export function IntroOverlay({ run, registry }: { run: RunData; registry: Regist
         )}
         <span>{t.introMetaEngines}</span>
       </p>
-      <a
-        className="intro__enter"
-        href={`${plantPath}?cap=1`}
-        onClick={(e) => {
-          e.preventDefault();
-          navigate(`${plantPath}?cap=1`);
-        }}
-      >
-        {t.introEnter}
-      </a>
+      <div className="intro__actions">
+        <a
+          className="intro__enter"
+          href={`${plantPath}?cap=1`}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate(`${plantPath}?cap=1`);
+          }}
+        >
+          {t.introEnter}
+        </a>
+        {liveTodayAvailable && (
+          <Link className="intro__live-link" href={operationTodayPath}>
+            {t.introLiveOperationLink}
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

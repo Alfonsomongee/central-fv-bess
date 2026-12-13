@@ -152,6 +152,132 @@ export const ADRS: readonly AdrEntry[] = [
       en: "Photorealistic 3D scene, full substation, ADR 0009 flows and BESS cutaway",
     },
   },
+  {
+    id: "ADR-0013",
+    file: "0013-tolerancias-de-validacion.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0013-tolerancias-de-validacion.md`,
+    title: {
+      es: "Tolerancias de validación física y eléctrica con fuente",
+      en: "Sourced physical and electrical validation tolerances",
+    },
+  },
+  {
+    id: "ADR-0014",
+    file: "0014-dias-reales-diarios.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0014-dias-reales-diarios.md`,
+    title: {
+      es: "Simulación diaria automática en la rama live-runs (observado y programa)",
+      en: "Automated daily simulation on the live-runs branch (observed and scheduled)",
+    },
+  },
+  {
+    id: "ADR-0015",
+    file: "0015-la-planta-ahora.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0015-la-planta-ahora.md`,
+    title: {
+      es: "Simulación intradiaria del día en curso (satélite hasta ahora y previsión)",
+      en: "Intraday simulation of today (satellite up to now plus forecast)",
+    },
+  },
+  {
+    id: "ADR-0016",
+    file: "0016-demanda-peninsular-redata.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0016-demanda-peninsular-redata.md`,
+    title: {
+      es: "Demanda peninsular real y prevista de Red Eléctrica (REData)",
+      en: "Real and forecast peninsular demand from Red Eléctrica (REData)",
+    },
+  },
+  {
+    id: "ADR-0017",
+    file: "0017-nubes-reales-y-plano-de-apertura.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0017-nubes-reales-y-plano-de-apertura.md`,
+    title: {
+      es: "Nubes reales en los días automáticos y cielo en la escena 3D",
+      en: "Real cloud cover on live days and sky rendering in the 3D scene",
+    },
+  },
+  {
+    id: "ADR-0018",
+    file: "0018-baja-irradiancia-fv.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0018-baja-irradiancia-fv.md`,
+    title: {
+      es: "Modelo de baja irradiancia FV de Huld (PVGIS) en la cadena pvlib",
+      en: "PVGIS Huld low-irradiance model inside the pvlib yield chain",
+    },
+  },
+  {
+    id: "ADR-0019",
+    file: "0019-red-debil-en-el-evento.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0019-red-debil-en-el-evento.md`,
+    title: {
+      es: "Sensibilidad del evento dinámico ante red débil frente a red fuerte",
+      en: "Dynamic event sensitivity under weak vs normal grid strength",
+    },
+  },
+  {
+    id: "ADR-0020",
+    file: "0020-un-ano-real.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`,
+    title: {
+      es: "Un año real en energía con horizonte deslizante de 48 h, auxiliares y térmica",
+      en: "One real year with rolling 48 h lookahead, auxiliaries and thermal model",
+    },
+  },
+  {
+    id: "ADR-0021",
+    file: "0021-lenguaje-visual-de-instrumento.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0021-lenguaje-visual-de-instrumento.md`,
+    title: {
+      es: "Lenguaje visual de instrumento y tipografía tabular",
+      en: "Instrument visual language and tabular typography",
+    },
+  },
+  {
+    id: "ADR-0022",
+    file: "0022-coste-ciclado-bess.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0022-coste-ciclado-bess.md`,
+    title: {
+      es: "Coste nocional de ciclado del BESS en el despacho diario",
+      en: "Notional BESS cycling cost in daily arbitrage optimization",
+    },
+  },
+  {
+    id: "ADR-0023",
+    file: "0023-degradacion-bess-lfp-10-anos.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0023-degradacion-bess-lfp-10-anos.md`,
+    title: {
+      es: "Proyección de degradación LFP a 10 años (NREL BLAST-Lite)",
+      en: "10-year LFP degradation projection (NREL BLAST-Lite)",
+    },
+  },
+  {
+    id: "ADR-0024",
+    file: "0024-motor-ems-reglas-mpc-optimo.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0024-motor-ems-reglas-mpc-optimo.md`,
+    title: {
+      es: "Motor EMS en modo sombra: reglas fijas vs predictivo D-1 y óptimo teórico",
+      en: "Shadow EMS comparison: fixed rules vs predictive D-1 and theoretical optimum",
+    },
+  },
+  {
+    id: "ADR-0025",
+    file: "0025-historico-diario-supabase-y-ledger.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0025-historico-diario-supabase-y-ledger.md`,
+    title: {
+      es: "Histórico diario acumulado en Supabase y JSON estático en live-runs",
+      en: "Cumulative daily ledger in Supabase with static live-runs JSON fallback",
+    },
+  },
+  {
+    id: "ADR-0026",
+    file: "0026-compartimentacion-cuatro-areas.md",
+    href: `${REPO_URL}/blob/main/docs/adr/0026-compartimentacion-cuatro-areas.md`,
+    title: {
+      es: "Compartimentación web en cuatro áreas y separación relato vs operación",
+      en: "Four-area web architecture separating story, live operation, history and engineering",
+    },
+  },
 ];
 
 export function adrHref(decidedIn: string | null): string | null {

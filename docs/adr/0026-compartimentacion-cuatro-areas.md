@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Con la entrada de la simulación diaria automática ([ADR 0014](0014-operacion-diaria-observada.md), [ADR 0015](0015-la-planta-ahora.md)), la pantalla inicial `/` pasó a mostrar el run de hoy en curso y un botón «Entrar en la planta» que saltaba silenciosamente al día extremo de referencia (`2026-05-26`). Para quien abre la web sin conocer el repositorio, dos días distintos aparecían mezclados bajo el mismo flujo visual, mientras el resumen anual ([ADR 0020](0020-un-ano-real.md)), el histórico diario acumulado ([ADR 0025](0025-historico-diario-supabase-y-ledger.md)) y el motor EMS ([ADR 0024](0024-motor-ems-reglas-mpc-optimo.md)) necesitaban espacios claros sin sobrecargar la escena 3D ni romper el presupuesto de controles de `PRODUCT.md`.
+Con la entrada de la simulación diaria automática ([ADR 0014](0014-dias-reales-diarios.md), [ADR 0015](0015-la-planta-ahora.md)), la pantalla inicial `/` pasó a mostrar el run de hoy en curso y un botón «Entrar en la planta» que saltaba silenciosamente al día extremo de referencia (`2026-05-26`). Para quien abre la web sin conocer el repositorio, dos días distintos aparecían mezclados bajo el mismo flujo visual, mientras el resumen anual ([ADR 0020](0020-un-ano-real.md)), el histórico diario acumulado ([ADR 0025](0025-historico-diario-supabase-y-ledger.md)) y el motor EMS ([ADR 0024](0024-motor-ems-reglas-mpc-optimo.md)) necesitaban espacios claros sin sobrecargar la escena 3D ni romper el presupuesto de controles de `PRODUCT.md`.
 
 ## Decisión
 

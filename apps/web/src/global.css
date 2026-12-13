@@ -675,21 +675,44 @@ body {
   color: var(--color-text);
 }
 
-.intro__enter {
+.intro__actions {
   position: fixed;
   bottom: var(--space-4);
   left: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  max-width: calc(100vw - 2 * var(--space-3));
+  pointer-events: auto;
+}
+
+.intro__enter {
   padding: var(--space-1) var(--space-2);
   color: var(--color-text);
   text-decoration: none;
   background: var(--color-veil);
   border: 1px solid var(--color-text-secondary);
-  pointer-events: auto;
 }
 
 .intro__enter:focus-visible,
 .intro__enter:hover {
   border-color: var(--color-text);
+}
+
+.intro__live-link {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  background: var(--color-veil);
+  border: 1px solid var(--color-line);
+}
+
+.intro__live-link:focus-visible,
+.intro__live-link:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
 }
 
 /* Live intro (ADR 0015): today's run at the real time; the HUD carries the ways on. */

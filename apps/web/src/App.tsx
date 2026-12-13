@@ -12,7 +12,7 @@ const HowItWorksView = lazy(() =>
   import("./how-it-works/HowItWorksView").then((m) => ({ default: m.HowItWorksView })),
 );
 
-/** Routes of PRODUCT §4: intro `/`, plant `/planta`, control room `/sala-de-control`, `/como-esta-hecho`, `/un-ano` (ADR 0020) and `/en/...`. */
+/** Routes of PRODUCT §4: 4 areas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) + aliases and `/en/...`. */
 export function App() {
   return (
     <Switch>
@@ -27,6 +27,16 @@ export function App() {
       </Route>
       <Route path="/en/planta">
         <PlantView />
+      </Route>
+      <Route path="/operacion">
+        <Suspense fallback={null}>
+          <ControlRoomView />
+        </Suspense>
+      </Route>
+      <Route path="/en/operacion">
+        <Suspense fallback={null}>
+          <ControlRoomView />
+        </Suspense>
       </Route>
       <Route path="/sala-de-control">
         <Suspense fallback={null}>
@@ -46,6 +56,16 @@ export function App() {
       <Route path="/en/como-esta-hecho">
         <Suspense fallback={null}>
           <HowItWorksView />
+        </Suspense>
+      </Route>
+      <Route path="/historico">
+        <Suspense fallback={null}>
+          <YearView />
+        </Suspense>
+      </Route>
+      <Route path="/en/historico">
+        <Suspense fallback={null}>
+          <YearView />
         </Suspense>
       </Route>
       <Route path="/un-ano">
