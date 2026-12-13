@@ -136,13 +136,14 @@ body {
 /* Chapter: a graphite slab hung from the top bar against the left edge, part of the bezel, not a
    floating card (DESIGN §0 and §4, ADR 0021: <= 46 chars desktop). */
 .story {
+  --story-pad-x: var(--space-3);
   position: fixed;
   top: var(--topbar-h);
   left: 0;
   z-index: 1;
   box-sizing: border-box;
   max-width: 36ch;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--story-pad-x);
   background: var(--color-slab);
 }
 
@@ -170,8 +171,8 @@ body {
 .story__headline {
   display: flex;
   flex-direction: column;
-  margin: var(--space-3) calc(-1 * var(--space-3)) 0;
-  padding: var(--space-2) var(--space-3);
+  margin: var(--space-3) calc(-1 * var(--story-pad-x)) 0;
+  padding: var(--space-2) var(--story-pad-x);
   background: var(--color-frame);
 }
 
@@ -675,21 +676,44 @@ body {
   color: var(--color-text);
 }
 
-.intro__enter {
+.intro__actions {
   position: fixed;
   bottom: var(--space-4);
   left: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  max-width: calc(100vw - 2 * var(--space-3));
+  pointer-events: auto;
+}
+
+.intro__enter {
   padding: var(--space-1) var(--space-2);
   color: var(--color-text);
   text-decoration: none;
   background: var(--color-veil);
   border: 1px solid var(--color-text-secondary);
-  pointer-events: auto;
 }
 
 .intro__enter:focus-visible,
 .intro__enter:hover {
   border-color: var(--color-text);
+}
+
+.intro__live-link {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  background: var(--color-veil);
+  border: 1px solid var(--color-line);
+}
+
+.intro__live-link:focus-visible,
+.intro__live-link:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
 }
 
 /* Live intro (ADR 0015): today's run at the real time; the HUD carries the ways on. */
@@ -1070,6 +1094,10 @@ body {
   min-height: 0;
 }
 
+.cr-col--left {
+  overflow-y: auto;
+}
+
 .cr-panel {
   display: flex;
   flex-direction: column;
@@ -1371,8 +1399,30 @@ body {
 
 /* Chronological ISA-18.2 event list: header + column heads + six rows */
 .cr-panel--events {
-  flex: 1 0 196px;
-  min-height: 196px;
+  flex: 1 0 150px;
+  min-height: 150px;
+}
+
+/* Shadow EMS comparison card (ADR 0024) */
+.cr-panel--ems {
+  flex: 0 0 auto;
+}
+
+.cr-ems__scroll {
+  overflow-x: auto;
+}
+
+.cr-ems__table th,
+.cr-ems__table td {
+  white-space: nowrap;
+}
+
+.cr-ems__note {
+  margin: 0;
+  padding: 4px var(--space-2) 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  border-top: 1px solid var(--color-line);
 }
 
 .cr-events__scroll {
@@ -2310,13 +2360,50 @@ body {
     gap: 6px;
   }
 
+  .topbar__tab,
+  .topbar__meta,
+  .topbar__lang {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
   .story {
+    --story-pad-x: var(--space-2);
     top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-2));
     right: var(--space-2);
     left: var(--space-2);
     max-width: none;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--story-pad-x);
     touch-action: pan-y;
+  }
+
+  .intro__actions {
+    left: var(--space-2);
+    bottom: var(--space-2);
+    max-width: calc(100vw - 2 * var(--space-2));
+  }
+
+  .intro__meta {
+    left: var(--space-2);
+    bottom: calc(var(--space-2) + 84px);
+    max-width: calc(100vw - 2 * var(--space-2));
+  }
+
+  .cr-strip {
+    padding: 6px var(--space-2);
+  }
+
+  .cr-main {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .year-kpi {
+    grid-template-columns: 1fr;
+  }
+
+  .year-kpi dd {
+    text-align: left;
   }
 
   .hud {
@@ -2397,4 +2484,42 @@ body {
 }
 .year-chart__plot {
   width: 100%;
+}
+.year-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.year-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+.year-btn {
+  padding: 5px 10px;
+  min-height: 36px;
+  color: var(--color-text);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+.year-btn:hover:not(:disabled),
+.year-btn:focus-visible:not(:disabled) {
+  border-color: var(--color-text);
+}
+.year-btn:disabled {
+  color: var(--color-text-secondary);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.history-panel__meta,
+.history-panel__empty {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
 }

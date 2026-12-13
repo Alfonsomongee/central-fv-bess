@@ -13,14 +13,21 @@ export function TopBar() {
   const step = useRunStore((s) => s.step);
 
   const prefix = locale === "en" ? "/en" : "";
-  const isControlRoom = path === "/sala-de-control" || path === "/en/sala-de-control";
+  const isControlRoom =
+    path === "/operacion" ||
+    path === "/en/operacion" ||
+    path === "/sala-de-control" ||
+    path === "/en/sala-de-control";
+  const isHistory =
+    path === "/historico" || path === "/en/historico" || path === "/un-ano" || path === "/en/un-ano";
   const isHowItWorks = path === "/como-esta-hecho" || path === "/en/como-esta-hecho";
   const isPlant = path === "/planta" || path === "/en/planta";
   const currentLocalTime = run?.localTime[step] ?? null;
   const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 
   const sceneHref = `${prefix}/planta${isPlant ? (search ? `?${search}` : "") : timeQuery}`;
-  const controlRoomHref = `${prefix}/sala-de-control${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
+  const controlRoomHref = `${prefix}/operacion${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
+  const historyHref = `${prefix}/historico`;
   const howItWorksHref = `${prefix}/como-esta-hecho`;
   // On narrow screens the bar wraps to two lines: publish its real height so the chapter text is
   // placed below it instead of under it (PRE_LAUNCH_AUDIT 1.3).
@@ -47,6 +54,13 @@ export function TopBar() {
             aria-current={isControlRoom ? "page" : undefined}
           >
             {t.navControlRoom}
+          </Link>
+          <Link
+            className={isHistory ? "topbar__tab topbar__tab--active" : "topbar__tab"}
+            href={historyHref}
+            aria-current={isHistory ? "page" : undefined}
+          >
+            {t.navHistory}
           </Link>
         </nav>
         <Link

@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-12, Antigravity (Gemini 4).
+Última actualización: 2026-12-13, Antigravity.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -65,18 +65,17 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Lenguaje visual de instrumento: Archivo y bisel de grafito (ADR 0021) | hecho | PR #63, integrado en PR #65 (`6299cc9`) |
 | Bloque 3.2 — término de baja irradiancia de Huld en FV (ADR 0018) **[modelo]** | hecho | `feat/pv-low-irradiance`, integrado en PR #65 (`6299cc9`) |
 | Relevo `docs/handoff-2026-12-12` | hecho | PR #64, integrado en PR #65 (`6299cc9`) |
-| Fase 1 «La planta, ahora» (ADR 0015) — run `today` (satélite hasta la última hora publicada y previsión después), `daily-run.yml` cada hora, portada en directo y «hoy, en curso» en la sala de control; `PRODUCT.md` §4 y §7 enmendado (aprobado por el autor: «procede con la fase 1») | hecho | PR de `feat/live-today` |
-| Propuestas de mejora (`docs/PROPOSALS.md`) y relevo tras `v1.1` | hecho | PR de `docs/proposals-and-handoff` |
+| Fase 1 «La planta, ahora» (ADR 0015) | hecho | PR de `feat/live-today` |
+| Propuestas de mejora (`docs/PROPOSALS.md`) y relevo tras `v1.1` | hecho | PR #66 (`039dd69`) |
+| Lote motor v1.2 — coste de ciclado (ADR 0022), horizonte 48 h + térmica/auxiliares (ADR 0020), degradación LFP 10 años NREL BLAST-Lite (ADR 0023), EMS sombra reglas vs MPC vs óptimo (ADR 0024), ledger diario + Supabase (ADR 0025) **[modelo]** | hecho (aprobado por el autor) | PR #67 (`f17dfcc`) |
+| Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR de `feat/web-v1.2-ux` |
 
 Siguiente paso:
-1. **Tag `v1.1`**: **NO se crea sin confirmación expresa del autor.** Antes de etiquetar, confirmar también si el autor requiere pasada final de `independent-reviewer` y `/devlog`.
-2. **Aprobación de `docs/PROPOSALS.md`**: el autor decide qué propuestas (de las 10 priorizadas por impacto/coste) pasan a ejecución.
-   - Sin puerta (bloque rápido): **#1** (fecha en REData) y **#2** (móvil `390×844`), además de **#10** (puestas a tierra como obra civil no seleccionable).
-   - Con **puerta del autor** (modelo físico, esquema o alcance): **#3** (coste de ciclado del BESS), **#4** (compartimentación en 4 áreas y enmienda de `PRODUCT.md`), **#5** (motor EMS reglas fijas vs predictivo D−1 vs óptimo teórico), **#6** (histórico acumulativo en Supabase + descarga CSV/Parquet), **#7** (valor terminal de energía / arrastre entre días), **#8** (auxiliares y térmica en `/un-ano`) y **#9** (degradación BESS a 10 años con fuente).
+1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
+2. **Secretos opcionales de Supabase y Vercel**: si el autor quiere histórico acumulativo en PostgreSQL además del respaldo estático `live-runs/history/daily-ledger.json`, configurar `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` en GitHub Secrets y `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel tras aplicar `supabase/migrations/0001_daily_ledger.sql`.
 
-Revisión independiente del 2026-12-12 (estado tras PR #65):
-- **Cerradas en PR #65:** recorte del 80 % de luz directa en nubes etiquetado como elección de render en ADR 0017; justificación numérica del techo de `540 kB` en ADR 0012 (`437,6 kB` entrada + `46,2 kB` perezosos = `483,9 kB`); `hiwLimitPvgisGap` (ES/EN) actualizado con el término de Huld (ADR 0018); test del factor de Huld contrastado de forma independiente contra la ecuación cerrada a 25 °C con `k1, k2` publicados de PVGIS 5.
-- **Pendiente (no bloqueante, pasada a `docs/PROPOSALS.md` #1):** el pie de la demanda REData da la hora de consulta sin fecha (`TrendCharts.tsx`).
+Revisión independiente del 2026-12-12 (estado tras PR #65 y v1.2):
+- **Cerrada en PR B (`feat/web-v1.2-ux`):** el pie REData incluye ahora fecha y hora completas en `Europe/Madrid` (ADR 0016). Queda pendiente únicamente una nueva pasada formal de `independent-reviewer` sobre v1.2 cuando el autor lo solicite antes de crear tag.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -154,6 +153,22 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-13 — Antigravity — Implementación completa v1.2 (PR #67 motor + PR B web/UX)
+- Rama / PR / commit:
+  - PR #66 (`docs/proposals-and-handoff`, merge commit `039dd69`)
+  - PR #67 (`feat/model-v1.2`, merge commit `f17dfcc`): modelo físico, esquema, Supabase y regeneración de artefactos (`registry_hash = 62670819...`).
+  - Rama actual `feat/web-v1.2-ux` (PR B): web, compartimentación en 4 áreas, 3D puestas a tierra, móvil y E2E.
+- Hecho:
+  - Todas las mejoras aprobadas (#1–#10 de `docs/PROPOSALS.md`) implantadas: coste de ciclado del BESS (ADR 0022), horizonte de 48 h + auxiliares/térmica en el año (ADR 0020 enmendada), degradación LFP a 10 años NREL BLAST-Lite (ADR 0023), motor EMS en modo sombra (ADR 0024), ledger diario + migración Supabase SQL + respaldo JSON (ADR 0025), compartimentación web en 4 áreas (ADR 0026 + `PRODUCT.md`), fecha+hora en REData (ADR 0016), arquetas y puestas a tierra de cobre instanciadas, ergonomía móvil `390×844` y exportación CSV/JSON.
+  - Tests del motor verificados en PR #67: `198 passed, 1 xfailed` (PVGIS), `ruff`, `mypy`, CI verde.
+- No hecho o a medias (y por qué):
+  - Revisión formal de `independent-reviewer` y creación de tags `v1.1`/`v1.2` aplazados hasta confirmación expresa del autor.
+  - Secreto Supabase en GitHub Actions y Vercel: la tubería y la web funcionan de forma autónoma con `live-runs/history/daily-ledger.json` y quedan listos para activar Supabase cuando el autor añada las claves.
+- Decisiones tomadas (y si necesitan ADR):
+  - ADRs 0022–0026 publicadas y `PRODUCT.md` enmendado tras aprobación explícita del autor («Ve con todas a la vez...»).
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: confirmar si desea etiquetar `v1.2` y si añadirá las claves de Supabase / ESIOS.
 
 ### 2026-12-12 — Antigravity (Gemini 4) — Integración `release/v1.1` (PR #65) y propuestas de mejora (`docs/PROPOSALS.md`)
 - Rama / PR / commit:

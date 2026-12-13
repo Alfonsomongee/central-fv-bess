@@ -117,7 +117,8 @@ export function HowItWorksView() {
     v === undefined ? "—" : formatQuantity(v, unit, { digits, locale });
 
   const plantHref = locale === "en" ? "/en/planta" : "/planta";
-  const controlHref = locale === "en" ? "/en/sala-de-control" : "/sala-de-control";
+  const controlHref = locale === "en" ? "/en/operacion" : "/operacion";
+  const historyHref = locale === "en" ? "/en/historico" : "/historico";
 
   return (
     <div className="hiw-page" data-hiw-status={ready ? "ready" : failed ? "error" : "loading"}>
@@ -591,8 +592,8 @@ export function HowItWorksView() {
               <Link className="hiw-back-link" href={plantHref}>
                 ← {t.navScene}
               </Link>
-              <Link className="hiw-back-link" href={locale === "en" ? "/en/un-ano" : "/un-ano"}>
-                {t.storyYearLink}
+              <Link className="hiw-back-link" href={historyHref}>
+                {t.navHistory}
               </Link>
               <Link className="hiw-back-link" href={controlHref}>
                 {t.navControlRoom} →

@@ -14,7 +14,7 @@ import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { plantShareAt, type GridDemand } from "../data/redata";
+import { formatRedataTimestamp, plantShareAt, type GridDemand } from "../data/redata";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
@@ -349,11 +349,7 @@ export function TrendCharts({
     return `${q(real / 1000, "GW", 1)}${share === null ? "" : ` · ${t.trendGridShare} ${q(share, "%", 2)}`}`;
   })();
   const gridFootnote = grid
-    ? `${t.trendGridSource} ${grid.retrievedAt.toLocaleTimeString(locale === "es" ? "es-ES" : "en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: run.manifest.timezone_display,
-      })} · ${t.trendGridNote}`
+    ? `${t.trendGridSource} ${formatRedataTimestamp(grid.retrievedAt, run.manifest.timezone_display, locale)} · ${t.trendGridNote}`
     : "";
 
   return (

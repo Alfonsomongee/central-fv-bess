@@ -13,6 +13,7 @@
  * is taken as the mean over `[t, t + 5 min)`; a run step's value is the mean of all the samples
  * inside it, and `null` when one is missing (the part of today that has not happened yet).
  */
+import type { Locale } from "@vega/units";
 import type { RunData } from "./run";
 
 export const REDATA_DEMAND_URL = "https://apidatos.ree.es/es/datos/demanda/demanda-tiempo-real";
@@ -124,4 +125,17 @@ export function plantShareAt(run: RunData, demand: GridDemand, step: number): nu
 export function lastRealStep(demand: GridDemand): number | null {
   for (let i = demand.realMw.length - 1; i >= 0; i--) if (demand.realMw[i] !== null) return i;
   return null;
+}
+
+/** Local date and 24-hour time when REData was queried, in `timeZone` (ADR 0016). */
+export function formatRedataTimestamp(at: Date, timeZone: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(at);
 }

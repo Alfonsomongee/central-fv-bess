@@ -1,8 +1,6 @@
 /**
- * One real year of the plant (`/un-ano`, `/en/un-ano`; ROADMAP update 2, ADR 0020).
- *
- * Single reading column like `/como-esta-hecho`: a few yearly totals, four daily charts and a
- * monthly table. Every figure comes from `runs/year.json`; the registry only checks the hash.
+ * Cumulative daily operating ledger, 12 real months at energy level (ADR 0020) and 10-year LFP
+ * degradation projection (ADR 0023) at `/historico` (`/un-ano`, `/en/historico`, `/en/un-ano`).
  */
 import { color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale, type Unit } from "@vega/units";
@@ -10,14 +8,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import {
+  downloadTextFile,
+  ledgerToCsv,
+  loadDailyLedger,
+  yearMonthsToCsv,
+  type DailyLedgerRow,
+  type LedgerLoadResult,
+} from "../data/ledger";
 import { useSceneData } from "../data/sceneData";
-import { loadYear, monthlyTotals, type YearColumn, type YearData } from "../data/year";
+import { loadYear, monthlyTotals, type YearColumn, type YearData, type YearDegradationPoint } from "../data/year";
 import { REPO_URL } from "../equipment/sheet";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
 
 const CHART_HEIGHT = 190;
-const ADR_HREF = `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`;
+const ADR_YEAR_HREF = `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`;
+const ADR_DEG_HREF = `${REPO_URL}/blob/main/docs/adr/0023-degradacion-bess-lfp-10-anos.md`;
+const ADR_LEDGER_HREF = `${REPO_URL}/blob/main/docs/adr/0025-historico-diario-supabase-y-ledger.md`;
 
 interface Line {
   readonly label: string;
@@ -56,7 +64,6 @@ function YearChart({
   digits: number;
   xs: number[];
   lines: readonly Line[];
-  /** Indices into `lines` of a lower/upper pair shaded between them. */
   band?: readonly [number, number];
   threshold?: { readonly value: number; readonly label: string };
   locale: Locale;
@@ -163,6 +170,90 @@ function YearChart({
   );
 }
 
+function DegradationChart({
+  title,
+  seriesLabel,
+  points,
+  locale,
+}: {
+  title: string;
+  seriesLabel: string;
+  points: readonly YearDegradationPoint[];
+  locale: Locale;
+}) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || points.length === 0) return;
+    const xs = points.map((p) => p.year);
+    const ys = points.map((p) => p.soh_pct);
+    const opts: uPlot.Options = {
+      width: Math.max(260, Math.floor(host.clientWidth)),
+      height: 170,
+      legend: { show: false },
+      cursor: { show: false },
+      select: { show: false, left: 0, top: 0, width: 0, height: 0 },
+      padding: [8, 12, 0, 0],
+      scales: { x: { time: false }, y: { range: [80, 102] } },
+      axes: [
+        {
+          stroke: color.textSecondary,
+          grid: { stroke: color.trendGrid, width: 1 },
+          ticks: { stroke: color.line, width: 1 },
+          font: `11px ${fontFamily.data}`,
+          values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
+        },
+        {
+          stroke: color.textSecondary,
+          grid: { stroke: color.trendGrid, width: 1 },
+          ticks: { stroke: color.line, width: 1 },
+          font: `11px ${fontFamily.data}`,
+          size: 52,
+          values: (_u, vals) => vals.map((v) => formatQuantity(v, "%", { digits: 0, locale })),
+        },
+      ],
+      series: [{}, { stroke: color.textPrimary, width: 1.5, points: { show: true, size: 4 } }],
+    };
+    const plot = new uPlot(opts, [xs, ys], host);
+    const ro = new ResizeObserver(() => {
+      plot.setSize({ width: Math.max(260, Math.floor(host.clientWidth)), height: 170 });
+    });
+    ro.observe(host);
+    return () => {
+      ro.disconnect();
+      plot.destroy();
+    };
+  }, [points, locale]);
+
+  return (
+    <figure className="year-chart">
+      <figcaption className="year-chart__title">
+        {title} <span className="year-chart__unit">(%)</span>
+      </figcaption>
+      <ul className="year-chart__legend">
+        <li>
+          <span className="year-chart__swatch" style={{ borderTopColor: color.textPrimary, borderTopStyle: "solid" }} />
+          {seriesLabel}
+        </li>
+      </ul>
+      <div className="year-chart__plot" ref={hostRef} aria-hidden="true" />
+    </figure>
+  );
+}
+
+function sumLedger(rows: readonly DailyLedgerRow[]) {
+  let pvOnly = 0;
+  let rules = 0;
+  let optimum = 0;
+  for (const r of rows) {
+    pvOnly += r.pv_only_revenue_eur;
+    rules += r.revenue_rules_eur;
+    optimum += r.revenue_perfect_eur;
+  }
+  return { pvOnly, rules, optimum };
+}
+
 export function YearView() {
   const t = useMessages();
   const locale = useLocale();
@@ -172,6 +263,7 @@ export function YearView() {
   const sceneStatus = useSceneData((s) => s.status);
   const loadScene = useSceneData((s) => s.load);
   const [year, setYear] = useState<YearData | null>(null);
+  const [ledger, setLedger] = useState<LedgerLoadResult>({ source: "empty", updatedUtc: null, rows: [] });
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -185,6 +277,9 @@ export function YearView() {
           setFailed(true);
         }
       });
+    void loadDailyLedger(ctrl.signal).then((res) => {
+      if (!ctrl.signal.aborted) setLedger(res);
+    });
     return () => {
       ctrl.abort();
     };
@@ -231,9 +326,18 @@ export function YearView() {
     }));
   }, [year]);
 
+  const ledgerTotals = useMemo(() => sumLedger(ledger.rows), [ledger.rows]);
+  const ledgerSourceLabel =
+    ledger.source === "supabase"
+      ? t.ledgerSourceSupabase
+      : ledger.source === "live-runs"
+        ? t.ledgerSourceLiveRuns
+        : t.ledgerSourceEmpty;
+
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   const k = year?.kpis;
   const plantHref = locale === "en" ? "/en/planta?cap=5" : "/planta?cap=5";
+  const opHref = locale === "en" ? "/en/operacion" : "/operacion";
   const hiwHref = locale === "en" ? "/en/como-esta-hecho" : "/como-esta-hecho";
 
   return (
@@ -258,6 +362,101 @@ export function YearView() {
             </div>
           </header>
 
+          {/* 1. Cumulative real-day ledger (ADR 0025) */}
+          <section className="hiw-section history-panel" aria-labelledby="ledger-title">
+            <div className="year-section-head">
+              <div>
+                <h2 id="ledger-title" className="hiw-h2">
+                  {t.ledgerTitle}
+                </h2>
+                <p className="hiw-p">{t.ledgerLead}</p>
+              </div>
+              <div className="year-actions">
+                <button
+                  type="button"
+                  className="year-btn"
+                  disabled={ledger.rows.length === 0}
+                  onClick={() => {
+                    downloadTextFile("vega-daily-ledger.csv", ledgerToCsv(ledger.rows), "text/csv;charset=utf-8");
+                  }}
+                >
+                  {t.ledgerDownloadCsv}
+                </button>
+                <button
+                  type="button"
+                  className="year-btn"
+                  disabled={ledger.rows.length === 0}
+                  onClick={() => {
+                    downloadTextFile(
+                      "vega-daily-ledger.json",
+                      JSON.stringify({ source: ledger.source, updated_utc: ledger.updatedUtc, rows: ledger.rows }, null, 2),
+                      "application/json;charset=utf-8",
+                    );
+                  }}
+                >
+                  {t.ledgerDownloadJson}
+                </button>
+              </div>
+            </div>
+            <p className="hiw-p history-panel__meta">
+              {ledgerSourceLabel} ·{" "}
+              <a className="hiw-link" href={ADR_LEDGER_HREF} rel="noreferrer" target="_blank">
+                ADR 0025
+              </a>
+            </p>
+            {ledger.rows.length === 0 ? (
+              <p className="hiw-p history-panel__empty">{t.ledgerEmptyNote}</p>
+            ) : (
+              <>
+                <dl className="year-kpis">
+                  <div className="year-kpi">
+                    <dt>{t.ledgerKpiDays}</dt>
+                    <dd>{formatNumber(ledger.rows.length, { digits: 0, locale })}</dd>
+                  </div>
+                  <div className="year-kpi">
+                    <dt>{t.ledgerKpiPvOnly}</dt>
+                    <dd>{q(ledgerTotals.pvOnly, "€", 0)}</dd>
+                  </div>
+                  <div className="year-kpi">
+                    <dt>{t.ledgerKpiRules}</dt>
+                    <dd>{q(ledgerTotals.rules, "€", 0)}</dd>
+                  </div>
+                  <div className="year-kpi">
+                    <dt>{t.ledgerKpiOptimum}</dt>
+                    <dd>{q(ledgerTotals.optimum, "€", 0)}</dd>
+                  </div>
+                </dl>
+                <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                  <table className="hiw-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t.ledgerColDate}</th>
+                        <th scope="col">{t.ledgerColKind}</th>
+                        <th scope="col">{t.ledgerColPriceMean}</th>
+                        <th scope="col">{t.ledgerColCycles}</th>
+                        <th scope="col">{t.ledgerColRulesRev}</th>
+                        <th scope="col">{t.ledgerColOptimumRev}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...ledger.rows].reverse().slice(0, 14).map((r) => (
+                        <tr key={r.date_local}>
+                          <th scope="row">{r.date_local}</th>
+                          <td>{r.day_kind}</td>
+                          <td>{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
+                          <td>{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
+                          <td>{q(r.revenue_rules_eur, "€", 0)}</td>
+                          <td>{q(r.revenue_perfect_eur, "€", 0)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </section>
+
+          {/* 2. Twelve months real year (ADR 0020) */}
           <section className="hiw-section" aria-labelledby="year-totals">
             <h2 id="year-totals" className="hiw-h2">
               {t.yearTotalsTitle}
@@ -288,6 +487,39 @@ export function YearView() {
                     {t.yearKpiAddedSub
                       .replace("{revenue}", q(k.revenue_eur, "€", 0))
                       .replace("{pvOnly}", q(k.pv_only_revenue_eur, "€", 0))}
+                  </span>
+                </dd>
+              </div>
+              <div className="year-kpi">
+                <dt>{t.yearKpiRules}</dt>
+                <dd>
+                  {q(k.ems_rules_revenue_eur, "€", 0)}
+                  <span className="year-kpi__sub">
+                    {t.yearKpiRulesSub
+                      .replace("{rulesAdded}", q(k.ems_rules_added_revenue_eur, "€", 0))
+                      .replace("{cycleCost}", q(k.cycle_cost_eur, "€", 0))}
+                  </span>
+                </dd>
+              </div>
+              <div className="year-kpi">
+                <dt>{t.yearKpiAuxThermal}</dt>
+                <dd>
+                  {q(k.bess_aux_gwh * 1000, "MWh", 0)}
+                  <span className="year-kpi__sub">
+                    {t.yearKpiAuxSub
+                      .replace("{temp}", q(k.bess_temp_cell_max_c, "°C", 1))
+                      .replace("{carryover}", formatNumber(k.days_with_overnight_carryover, { digits: 0, locale }))}
+                  </span>
+                </dd>
+              </div>
+              <div className="year-kpi">
+                <dt>{t.yearKpiDegradation10y}</dt>
+                <dd>
+                  {q(k.soh_year_10_pct, "%", 2)}
+                  <span className="year-kpi__sub">
+                    {t.yearKpiDegradation10ySub
+                      .replace("{usable}", q(k.usable_energy_year_10_mwh, "MWh", 1))
+                      .replace("{efc}", formatNumber(k.cumulative_efc_year_10, { digits: 0, locale }))}
                   </span>
                 </dd>
               </div>
@@ -353,9 +585,31 @@ export function YearView() {
           </section>
 
           <section className="hiw-section" aria-labelledby="year-months">
-            <h2 id="year-months" className="hiw-h2">
-              {t.yearMonthsTitle}
-            </h2>
+            <div className="year-section-head">
+              <h2 id="year-months" className="hiw-h2">
+                {t.yearMonthsTitle}
+              </h2>
+              <div className="year-actions">
+                <button
+                  type="button"
+                  className="year-btn"
+                  onClick={() => {
+                    const csv = yearMonthsToCsv(
+                      months.map((m) => ({
+                        month: m.month,
+                        pvMwh: m.values[0] ?? 0,
+                        shiftedMwh: m.values[1] ?? 0,
+                        revenueEur: m.values[2] ?? 0,
+                        pvOnlyRevenueEur: m.values[3] ?? 0,
+                      })),
+                    );
+                    downloadTextFile("vega-year-monthly.csv", csv, "text/csv;charset=utf-8");
+                  }}
+                >
+                  {t.yearDownloadMonthlyCsv}
+                </button>
+              </div>
+            </div>
             <div className="hiw-table-wrap hiw-table-wrap--scroll">
               <table className="hiw-table">
                 <thead>
@@ -382,6 +636,55 @@ export function YearView() {
             </div>
           </section>
 
+          {/* 3. 10-year LFP degradation projection (ADR 0023) */}
+          {year.degradation10y.length > 0 && (
+            <section className="hiw-section" aria-labelledby="deg-10y">
+              <h2 id="deg-10y" className="hiw-h2">
+                {t.degTitle}
+              </h2>
+              <p className="hiw-p">
+                {t.degLead}{" "}
+                <a className="hiw-link" href={ADR_DEG_HREF} rel="noreferrer" target="_blank">
+                  ADR 0023
+                </a>
+              </p>
+              <DegradationChart
+                title={t.degChartTitle}
+                seriesLabel={t.degSeriesSoh}
+                points={year.degradation10y}
+                locale={locale}
+              />
+              <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                <table className="hiw-table deg-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.degColYear}</th>
+                      <th scope="col">{t.degColSoh}</th>
+                      <th scope="col">{t.degColCal}</th>
+                      <th scope="col">{t.degColCyc}</th>
+                      <th scope="col">{t.degColUsable}</th>
+                      <th scope="col">{t.degColEfc}</th>
+                      <th scope="col">{t.degColAddedRev}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {year.degradation10y.map((pt) => (
+                      <tr key={pt.year}>
+                        <th scope="row">{formatNumber(pt.year, { digits: 0, locale })}</th>
+                        <td>{q(pt.soh_pct, "%", 2)}</td>
+                        <td>{q(pt.calendar_loss_pct, "%", 2)}</td>
+                        <td>{q(pt.cycling_loss_pct, "%", 2)}</td>
+                        <td>{q(pt.usable_energy_mwh, "MWh", 1)}</td>
+                        <td>{formatNumber(pt.cumulative_efc, { digits: 1, locale })}</td>
+                        <td>{q(pt.projected_added_revenue_eur, "€", 0)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
           <section className="hiw-section" aria-labelledby="year-sources">
             <h2 id="year-sources" className="hiw-h2">
               {t.yearSourcesTitle}
@@ -392,12 +695,30 @@ export function YearView() {
                 .replace("{engine}", year.engineVersion)
                 .replace("{hash}", year.registryHash.slice(0, 12))
                 .replace("{n}", formatNumber(year.illustrative.length, { digits: 0, locale }))}{" "}
-              <a className="hiw-link" href={ADR_HREF} rel="noreferrer" target="_blank">
+              <a className="hiw-link" href={ADR_YEAR_HREF} rel="noreferrer" target="_blank">
                 ADR 0020
+              </a>
+              {" · "}
+              <a className="hiw-link" href={ADR_DEG_HREF} rel="noreferrer" target="_blank">
+                ADR 0023
+              </a>
+              {" · "}
+              <a className="hiw-link" href={ADR_LEDGER_HREF} rel="noreferrer" target="_blank">
+                ADR 0025
               </a>
             </p>
             <p className="hiw-p">
-              <Link className="hiw-link" href={plantHref}>{t.yearBackToDay}</Link> · <Link className="hiw-link" href={hiwHref}>{t.navHowItWorks}</Link>
+              <Link className="hiw-link" href={plantHref}>
+                {t.yearBackToDay}
+              </Link>{" "}
+              ·{" "}
+              <Link className="hiw-link" href={opHref}>
+                {t.navControlRoom}
+              </Link>{" "}
+              ·{" "}
+              <Link className="hiw-link" href={hiwHref}>
+                {t.navHowItWorks}
+              </Link>
             </p>
           </section>
         </main>

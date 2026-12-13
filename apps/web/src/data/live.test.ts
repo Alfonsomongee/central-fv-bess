@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { nowPosition, observedUntil, parseDaySource, parseLiveIndex, runLocation, usableRealDay } from "./live";
+import {
+  hasExplicitDayParam,
+  nowPosition,
+  observedUntil,
+  parseDaySource,
+  parseLiveIndex,
+  pickPreferredRealDay,
+  runLocation,
+  usableRealDay,
+} from "./live";
 import { PUBLISHED_RUN_DATE, type RunData } from "./run";
 
 const INDEX = {
@@ -76,12 +85,17 @@ describe("live index (ADR 0014)", () => {
     expect(parseDaySource("")).toBe("extreme");
   });
 
-  it("accepts today's run (ADR 0015)", () => {
+  it("accepts today's run (ADR 0015) and prefers today -> observed -> scheduled (ADR 0026)", () => {
     const idx = parseLiveIndex({
       ...INDEX,
       runs: [...INDEX.runs, { ...INDEX.runs[0], kind: "today", date: "2026-12-10", file: "today" }],
     });
     expect(usableRealDay(idx, "today", "r1", "t1")?.file).toBe("today");
+    expect(pickPreferredRealDay(idx, "r1", "t1")).toBe("today");
+    expect(pickPreferredRealDay(parseLiveIndex(INDEX), "r1", "t1")).toBe("observed");
+    expect(pickPreferredRealDay(idx, "wrong", "t1")).toBeNull();
+    expect(hasExplicitDayParam("?day=extreme")).toBe(true);
+    expect(hasExplicitDayParam("?t=14:00")).toBe(false);
   });
 });
 

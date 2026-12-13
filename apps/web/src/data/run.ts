@@ -52,7 +52,17 @@ export const NUMERIC_SIGNALS = [
  * run written before a column existed can still be live for up to an hour). Missing → `null`.
  * - `ghi_clear_w_per_m2`: clear-sky GHI (Ineichen) for the scene's cloudiness (ADR 0017).
  */
-export const OPTIONAL_NUMERIC_SIGNALS = ["ghi_clear_w_per_m2"] as const;
+export const OPTIONAL_NUMERIC_SIGNALS = [
+  "ghi_clear_w_per_m2",
+  "ems_rules_p_bess_mw",
+  "ems_rules_soc_pct",
+  "ems_rules_p_poi_mw",
+  "ems_rules_revenue_cum_eur",
+  "ems_mpc_p_bess_mw",
+  "ems_mpc_soc_pct",
+  "ems_mpc_p_poi_mw",
+  "ems_mpc_revenue_cum_eur",
+] as const;
 export type OptionalNumericSignal = (typeof OPTIONAL_NUMERIC_SIGNALS)[number];
 
 export const FLAG_SIGNALS = ["bess_thermal_alarm", "poi_limit_active"] as const;
@@ -81,6 +91,29 @@ export interface RunValidationChecks {
   readonly min_soc_pct: number;
 }
 
+export interface EmsStrategyMetrics {
+  readonly revenue_eur: number;
+  readonly cycle_cost_eur: number;
+  readonly net_after_cycle_cost_eur: number;
+  readonly bess_charged_mwh: number;
+  readonly bess_discharged_mwh: number;
+  readonly bess_equivalent_cycles: number;
+  readonly pv_curtailed_mwh: number;
+}
+
+export interface RunEmsSummary {
+  readonly scope: string;
+  readonly pv_actual_mwh: number;
+  readonly pv_forecast_mwh: number | null;
+  readonly pv_only_revenue_eur: number;
+  readonly forecast_error_cost_eur: number | null;
+  readonly strategies: {
+    readonly fixed_rules: EmsStrategyMetrics;
+    readonly predictive_mpc: EmsStrategyMetrics | null;
+    readonly perfect_foresight: EmsStrategyMetrics;
+  };
+}
+
 /** Fields of `<date>.manifest.json` that the web reads. */
 export interface RunManifest {
   readonly run_id: string;
@@ -101,10 +134,10 @@ export interface RunManifest {
   readonly counterfactual_pv_only?: RunCounterfactualInfo;
   readonly validation_checks?: RunValidationChecks;
   readonly layout?: Readonly<Record<string, number>>;
-  /** Real-day runs only (ADR 0014, ADR 0015): `observed`, `today` or `scheduled`. */
   readonly real_day_kind?: string;
   /** "Today" runs only (ADR 0015): end of the satellite-observed hours, ISO 8601 UTC. */
   readonly observed_until_utc?: string;
+  readonly ems?: RunEmsSummary;
 }
 
 export interface RunData {
@@ -215,6 +248,58 @@ function parseOptionalNumericMap(raw: unknown): Record<string, number> | undefin
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+function parseOptionalEmsStrategy(raw: unknown): EmsStrategyMetrics | null {
+  if (!isRecord(raw)) return null;
+  if (
+    !isFiniteNumber(raw.revenue_eur) ||
+    !isFiniteNumber(raw.cycle_cost_eur) ||
+    !isFiniteNumber(raw.net_after_cycle_cost_eur) ||
+    !isFiniteNumber(raw.bess_charged_mwh) ||
+    !isFiniteNumber(raw.bess_discharged_mwh) ||
+    !isFiniteNumber(raw.bess_equivalent_cycles) ||
+    !isFiniteNumber(raw.pv_curtailed_mwh)
+  ) {
+    return null;
+  }
+  return {
+    revenue_eur: raw.revenue_eur,
+    cycle_cost_eur: raw.cycle_cost_eur,
+    net_after_cycle_cost_eur: raw.net_after_cycle_cost_eur,
+    bess_charged_mwh: raw.bess_charged_mwh,
+    bess_discharged_mwh: raw.bess_discharged_mwh,
+    bess_equivalent_cycles: raw.bess_equivalent_cycles,
+    pv_curtailed_mwh: raw.pv_curtailed_mwh,
+  };
+}
+
+function parseOptionalEms(raw: unknown): RunEmsSummary | undefined {
+  if (!isRecord(raw) || !isRecord(raw.strategies)) return undefined;
+  const fixedRules = parseOptionalEmsStrategy(raw.strategies.fixed_rules);
+  const perfectForesight = parseOptionalEmsStrategy(raw.strategies.perfect_foresight);
+  if (
+    !fixedRules ||
+    !perfectForesight ||
+    !isString(raw.scope) ||
+    !isFiniteNumber(raw.pv_actual_mwh) ||
+    !isFiniteNumber(raw.pv_only_revenue_eur)
+  ) {
+    return undefined;
+  }
+  const predictiveMpc = parseOptionalEmsStrategy(raw.strategies.predictive_mpc);
+  return {
+    scope: raw.scope,
+    pv_actual_mwh: raw.pv_actual_mwh,
+    pv_forecast_mwh: isFiniteNumber(raw.pv_forecast_mwh) ? raw.pv_forecast_mwh : null,
+    pv_only_revenue_eur: raw.pv_only_revenue_eur,
+    forecast_error_cost_eur: isFiniteNumber(raw.forecast_error_cost_eur) ? raw.forecast_error_cost_eur : null,
+    strategies: {
+      fixed_rules: fixedRules,
+      predictive_mpc: predictiveMpc,
+      perfect_foresight: perfectForesight,
+    },
+  };
+}
+
 export function parseManifest(json: unknown): RunManifest {
   if (!isRecord(json)) throw new RunFormatError("manifest must be a JSON object");
   const illustrative = json.illustrative_parameters;
@@ -226,6 +311,7 @@ export function parseManifest(json: unknown): RunManifest {
   const counterfactual = parseOptionalCounterfactual(json.counterfactual_pv_only);
   const validationChecks = parseOptionalValidationChecks(json.validation_checks);
   const layout = parseOptionalNumericMap(json.layout);
+  const ems = parseOptionalEms(json.ems);
   const realDayKind = json.real_day_kind;
   const observedUntil = json.observed_until_utc;
   return {
@@ -248,6 +334,7 @@ export function parseManifest(json: unknown): RunManifest {
     ...(layout ? { layout } : {}),
     ...(isString(realDayKind) ? { real_day_kind: realDayKind } : {}),
     ...(isString(observedUntil) ? { observed_until_utc: observedUntil } : {}),
+    ...(ems ? { ems } : {}),
   };
 }
 

@@ -23,6 +23,18 @@ export const POLE = {
 /** Precast MV cable handhole (arqueta) with a cast lid, nearly flush with the ground. */
 export const HANDHOLE = { sideM: 1.1, heightM: 0.12, offsetM: 3.5 } as const;
 
+/** Earthing inspection pit and copper grounding riser beside substation corners and BESS skids. */
+export const GROUNDING = {
+  pitSideM: 0.45,
+  pitHeightM: 0.14,
+  riserRadiusM: 0.024,
+  riserHeightM: 0.62,
+  strapLengthM: 0.24,
+  substationInsetM: 2.8,
+  skidOffsetX: 2.4,
+  skidOffsetZ: 2.0,
+} as const;
+
 /** One straight curb piece: centre (layout x east, z north), length along x or z, axis. */
 export interface CurbPiece {
   readonly center: Point;
@@ -64,6 +76,23 @@ export function handholePositions(layout: FieldLayout): Point[] {
     ...layout.pvBlocks.map((b): Point => [b.station[0], b.station[1] - off]),
     ...layout.bessBlocks.map((b): Point => [b.skid[0], b.skid[1] - off]),
   ];
+}
+
+/** Earth-pit + copper grounding riser positions inside the substation corners and by each BESS skid. */
+export function groundingPositions(layout: FieldLayout): Point[] {
+  const [x0, z0, x1, z1] = layout.substation;
+  const ins = GROUNDING.substationInsetM;
+  const subPoints: Point[] = [
+    [x0 + ins, z0 + ins],
+    [x1 - ins, z0 + ins],
+    [x0 + ins, z1 - ins],
+    [x1 - ins, z1 - ins],
+  ];
+  const bessPoints: Point[] = layout.bessBlocks.map((b): Point => [
+    b.skid[0] + GROUNDING.skidOffsetX,
+    b.skid[1] - GROUNDING.skidOffsetZ,
+  ]);
+  return [...subPoints, ...bessPoints];
 }
 
 /** BESS yard pad: the BESS blocks plus a margin, as drawn by the terrain. */

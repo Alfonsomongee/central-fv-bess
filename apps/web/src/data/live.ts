@@ -95,10 +95,27 @@ export async function loadLiveIndex(baseUrl = LIVE_RUNS_BASE_URL): Promise<LiveI
   return parseLiveIndex(await res.json());
 }
 
-/** `?day=observed|today|scheduled` of `/sala-de-control`; anything else is the extreme day. */
+/** `?day=observed|today|scheduled` of `/operacion`; anything else is the extreme day. */
 export function parseDaySource(search: string): DaySource {
   const d = new URLSearchParams(search).get("day");
   return isRealDayKind(d) ? d : "extreme";
+}
+
+/** Whether the query string explicitly requests a specific `?day=` value. */
+export function hasExplicitDayParam(search: string): boolean {
+  return new URLSearchParams(search).get("day") !== null;
+}
+
+/** Preferred real day for `/operacion` when the URL has no explicit `?day=` (ADR 0026). */
+export function pickPreferredRealDay(
+  index: LiveIndex | null,
+  registryHash: string | null,
+  topologyHash: string | null,
+): RealDayKind | null {
+  for (const kind of ["today", "observed", "scheduled"] as const) {
+    if (usableRealDay(index, kind, registryHash, topologyHash) !== null) return kind;
+  }
+  return null;
 }
 
 /**
