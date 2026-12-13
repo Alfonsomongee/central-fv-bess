@@ -38,3 +38,7 @@ create policy "daily_ledger_public_read"
   for select
   to anon, authenticated
   using (true);
+
+grant usage on schema public to anon, authenticated;
+grant select on table public.daily_ledger to anon, authenticated;
+grant all on table public.daily_ledger to service_role;
