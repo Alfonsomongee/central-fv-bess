@@ -340,11 +340,11 @@ function DehesaOaks({ layout }: { layout: FieldLayout }) {
 
   return (
     <group>
-      <instancedMesh ref={trunkRef} args={[trunkGeom, undefined, trunkMats.length]} castShadow>
-        <meshStandardMaterial color={sceneMaterial.oakTrunk} roughness={0.95} metalness={0} />
+      <instancedMesh ref={trunkRef} args={[trunkGeom, undefined, trunkMats.length]}>
+        <meshStandardMaterial color={sceneMaterial.oakTrunk} roughness={0.96} metalness={0} />
       </instancedMesh>
       <instancedMesh ref={crownRef} args={[crownGeom, undefined, crownMats.length]} castShadow receiveShadow>
-        <meshStandardMaterial color={sceneMaterial.oakCanopy} roughness={0.92} metalness={0} />
+        <meshStandardMaterial color={sceneMaterial.oakCanopy} roughness={0.96} metalness={0} envMapIntensity={0.75} />
       </instancedMesh>
     </group>
   );
@@ -500,6 +500,7 @@ function TerrainAndRoads({
     isGravel: boolean,
     key: string,
     clickHandler?: (xEast: number, zNorth: number) => void,
+    softEdge = false,
   ) => {
     const [x0, z0] = toScene(rect[0], rect[1]);
     const [x1, z1] = toScene(rect[2], rect[3]);
@@ -522,8 +523,9 @@ function TerrainAndRoads({
           map={isGravel ? textures?.gravelMap ?? null : textures?.soilMap ?? null}
           bumpMap={isGravel ? textures?.gravelBump ?? null : textures?.soilBump ?? null}
           bumpScale={isGravel ? 0.18 : 0.28}
-          roughness={isGravel ? 0.94 : 0.97}
+          roughness={isGravel ? 0.95 : 0.97}
           metalness={0}
+          {...(softEdge && textures ? { alphaMap: textures.padAlphaMap, transparent: true, depthWrite: false } : {})}
           polygonOffset={lift > 0}
           polygonOffsetFactor={lift > 0 ? -2 : 0}
           polygonOffsetUnits={lift > 0 ? -2 : 0}
@@ -541,11 +543,18 @@ function TerrainAndRoads({
         onPick(blockAt(layout, xEast, zNorth));
       })}
       {roads.map((r, i) => renderRect(r, 0.05, true, `road-${String(i)}`))}
-      {renderRect(layout.substation, 0.08, true, "substation-pad")}
+      {renderRect(layout.substation, 0.08, true, "substation-pad", undefined, true)}
       {bessPad &&
-        renderRect(bessPad, 0.08, true, "bess-pad", (xEast, zNorth) => {
-          onPick(blockAt(layout, xEast, zNorth));
-        })}
+        renderRect(
+          bessPad,
+          0.08,
+          true,
+          "bess-pad",
+          (xEast, zNorth) => {
+            onPick(blockAt(layout, xEast, zNorth));
+          },
+          true,
+        )}
       <PerimeterFence fence={layout.fence} registry={registry} />
       <SiteDetails layout={layout} />
       <DehesaOaks layout={layout} />

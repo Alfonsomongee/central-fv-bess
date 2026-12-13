@@ -60,12 +60,13 @@ export function cameraPose(preset: CameraPreset, layout: FieldLayout): CameraPos
     return { target: at(tx, 0, tz), position: at(tx - 92, 44, tz - 168) };
   }
 
-  // Heroic 3/4 overview from south-east of the substation looking across AIS 220 kV, TR-30-220,
-  // BESS yard and the full 223 ha PV field under the physical Extremadura sky.
+  // Heroic architectural 3/4 overview from south-east: low grazing elevation removes empty
+  // foreground dirt and shifts substation, BESS yard and diagonal PV rows into the right two-thirds
+  // clear of the left editorial veil.
   const [sx, sz] = centre(layout.substation);
   return {
-    target: at(sx - 35, 0, sz + 220),
-    position: at(sx + 340, 148, sz - 290),
+    target: at(sx - 135, 0, sz + 145),
+    position: at(sx + 215, 76, sz - 150),
   };
 }
 

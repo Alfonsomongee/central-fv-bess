@@ -91,10 +91,18 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
           <thead>
             <tr>
               <th scope="col">{t.emsColStrategy}</th>
-              <th scope="col">{t.emsColGross}</th>
-              <th scope="col">{t.emsColNet}</th>
-              <th scope="col">{t.emsColDelta}</th>
-              <th scope="col">{t.emsColShiftedCycles}</th>
+              <th scope="col" className="num-col">
+                {t.emsColGross}
+              </th>
+              <th scope="col" className="num-col">
+                {t.emsColNet}
+              </th>
+              <th scope="col" className="num-col">
+                {t.emsColDelta}
+              </th>
+              <th scope="col" className="num-col">
+                {t.emsColShiftedCycles}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -107,15 +115,17 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
               return (
                 <tr key={r.id}>
                   <th scope="row">{r.label}</th>
-                  <td className="cr-events__mono cr-ems__rev-cell">
+                  <td className="cr-events__mono cr-ems__rev-cell num-col">
                     <span>{q(r.revenueEur, "€", 0)}</span>
                     <span className="cr-ems__bar-track" aria-hidden="true">
                       <span className="cr-ems__bar-fill" style={{ width: `${barPct.toFixed(1)}%` }} />
                     </span>
                   </td>
-                  <td className="cr-events__mono">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
-                  <td className="cr-events__mono">{r.id === "pv_only" ? "—" : `+${q(r.revenueEur - pvOnly, "€", 0)}`}</td>
-                  <td className="cr-events__mono">{shiftedTxt}</td>
+                  <td className="cr-events__mono num-col">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
+                  <td className="cr-events__mono num-col">
+                    {r.id === "pv_only" ? "—" : `+${q(r.revenueEur - pvOnly, "€", 0)}`}
+                  </td>
+                  <td className="cr-events__mono num-col">{shiftedTxt}</td>
                 </tr>
               );
             })}

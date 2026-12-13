@@ -86,16 +86,16 @@ void main() {
   float twilight = smoothstep(-13.0, 2.0, uSunEl) * (1.0 - smoothstep(4.0, 24.0, uSunEl));
   float night = 1.0 - smoothstep(-12.0, 2.0, uSunEl);
 
-  // Desaturated Extremadura clear sky palette (restrained, zero cartoon cyan)
+  // Deep slate-blue Extremadura zenith with clean restrained horizon (zero muddy wash, zero neon)
   vec3 zenithNight = vec3(0.055, 0.082, 0.135);
-  vec3 zenithTwil  = vec3(0.11, 0.17, 0.28);
-  vec3 zenithDay   = vec3(0.22, 0.38, 0.59);
+  vec3 zenithTwil  = vec3(0.085, 0.145, 0.255);
+  vec3 zenithDay   = vec3(0.155, 0.305, 0.515);
 
   vec3 zenith = zenithNight * night + zenithTwil * twilight + zenithDay * day;
   vec3 horiz  = uHorizon;
 
-  // Rayleigh vertical sky gradient
-  float grad = pow(1.0 - hPos, 2.4);
+  // Sharper Rayleigh vertical falloff keeps deep slate zenith visible while hugging warmth to the horizon
+  float grad = pow(1.0 - hPos, 3.6);
   vec3 col = mix(zenith, horiz, grad);
 
   // Subtle ground bounce below horizon
@@ -300,13 +300,13 @@ export function SkyAndLighting({
 
       if (el > 0) {
         const sunElev = Math.max(0, SCRATCH_DIR.dot(UP));
-        const warmth = Math.max(0, 1 - el / 20);
-        SCRATCH_SUN.copy(LIGHT_DAY).lerp(LIGHT_WARM, warmth * 0.68);
+        const warmth = Math.max(0, 1 - el / 22);
+        SCRATCH_SUN.copy(LIGHT_DAY).lerp(LIGHT_WARM, warmth * 0.55);
         hemi.color.copy(HEMI_DAY);
         // Under cloud the beam weakens and the sky fill takes over (diffuse light).
-        hemi.intensity = (0.42 + 0.36 * sunElev) * (1 + 0.55 * cover);
+        hemi.intensity = (0.38 + 0.34 * sunElev) * (1 + 0.55 * cover);
         dir.color.copy(SCRATCH_SUN);
-        dir.intensity = (1.25 + 1.85 * sunElev) * sunFactor;
+        dir.intensity = (1.55 + 1.65 * sunElev) * sunFactor;
         dir.castShadow = true;
         // Clamp minimum shadow light elevation to 7° so grazing sunrise shadows stay crisp without z-fighting
         const shadowEl = Math.max(el, 7);

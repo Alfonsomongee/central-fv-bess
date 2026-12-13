@@ -119,6 +119,11 @@ export function hourTicks(localTime: readonly string[], everyHours: number): { i
     const hour = Number(m[1]);
     if (m[2] === "00" && hour % everyHours === 0) ticks.push({ index, label: m[1] ?? "" });
   });
+  const last = localTime.length - 1;
+  if (last > 0 && ticks[ticks.length - 1]?.index !== last) {
+    const endTime = localTime[last] ?? "";
+    ticks.push({ index: last, label: endTime.startsWith("23:") ? "24" : endTime });
+  }
   return ticks;
 }
 

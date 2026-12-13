@@ -55,9 +55,9 @@ export function horizonColor(elevationDeg: number, out: Rgb): Rgb {
   return out;
 }
 
-/** Exponential-squared fog density (1/m): light haze at night, denser in daylight. */
-export const FOG_DENSITY_NIGHT = 0.00014;
-export const FOG_DENSITY_DAY = 0.00017;
+/** Exponential-squared fog density (1/m): clean clarity over the plant, soft dissolution at the horizon ridge. */
+export const FOG_DENSITY_NIGHT = 0.00012;
+export const FOG_DENSITY_DAY = 0.000155;
 
 export function fogDensity(elevationDeg: number): number {
   const d = smoothstep(-8, 12, elevationDeg);

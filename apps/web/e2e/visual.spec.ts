@@ -142,6 +142,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
         .filter((el) => {
           if (el.closest(".sheet") || el.closest(".directory")) return false;
           if (el.classList.contains("glossary-term")) return false;
+          // Brand wordmark returns to `/` (PRODUCT §3.4); not a separate toolbar control.
+          if (el.classList.contains("topbar__name")) return false;
           // Contextual comparator of chapters 3 and 5 (PRODUCT §3.2, §5): not a persistent control.
           if (el.closest(".story__compare")) return false;
           const style = window.getComputedStyle(el);
@@ -342,16 +344,59 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const errors = trackErrors(page);
     await page.goto("/historico", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.hiw-page[data-year-status="ready"]')).toBeVisible();
-    await expect(page.locator('.history-tab[data-history-tab="diario"]')).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("#ledger-title")).toBeVisible();
-
-    await page.locator('.history-tab[data-history-tab="anual"]').click();
-    await expect(page).toHaveURL(/\?tab=anual$/);
+    // With 0 accumulated daily rows, /historico opens directly on the full-year simulation instead of an empty panel.
+    await expect(page.locator('.history-tab[data-history-tab="anual"]')).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#year-totals")).toBeVisible();
 
     await page.locator('.history-tab[data-history-tab="degradacion"]').click();
     await expect(page).toHaveURL(/\?tab=degradacion$/);
     await expect(page.locator("#deg-10y")).toBeVisible();
+
+    await page.locator('.history-tab[data-history-tab="diario"]').click();
+    await expect(page).toHaveURL(/\?tab=diario$/);
+    await expect(page.locator("#ledger-title")).toBeVisible();
+
+    // When daily ledger has accumulated rows, /historico opens directly on the daily ledger tab.
+    await page.route("**/live-runs/history/daily-ledger.json", (route) =>
+      route.fulfill({
+        json: {
+          schema_version: 1,
+          updated_utc: "2026-12-13T07:05:00Z",
+          columns: [],
+          rows: [
+            {
+              date_local: "2026-12-12",
+              day_kind: "observed",
+              pv_forecast_mwh: 410,
+              pv_observed_mwh: 420,
+              poi_export_mwh: 380,
+              bess_charged_mwh: 260,
+              bess_discharged_mwh: 220,
+              bess_equivalent_cycles: 0.72,
+              bess_aux_mwh: 9.5,
+              bess_temp_cell_max_c: 29.4,
+              price_min_eur_per_mwh: 25,
+              price_mean_eur_per_mwh: 85,
+              price_max_eur_per_mwh: 155,
+              pv_only_revenue_eur: 29000,
+              revenue_rules_eur: 41000,
+              revenue_mpc_eur: 43000,
+              revenue_perfect_eur: 45000,
+              cycle_cost_eur: 1900,
+              forecast_error_eur: 2000,
+              registry_hash: "test",
+              engine_version: "0.1.0",
+              weather_source: "satellite",
+              updated_utc: "2026-12-13T07:05:00Z",
+            },
+          ],
+        },
+      }),
+    );
+    await page.goto("/historico", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.hiw-page[data-year-status="ready"]')).toBeVisible();
+    await expect(page.locator('.history-tab[data-history-tab="diario"]')).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#ledger-title")).toBeVisible();
 
     assertZeroErrors(errors);
   });

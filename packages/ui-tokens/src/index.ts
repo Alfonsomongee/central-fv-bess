@@ -26,22 +26,23 @@ export const fontSize = {
   md: 15,
   lg: 18,
   xl: 24,
+  display: 32,
 } as const;
 
 /**
  * Self-hosted Archivo variable (OFL), loaded by `@vega/ui-tokens/fonts.css` (DESIGN §3, ADR 0021).
- * One family: `data` is the same face, set expanded with tabular figures by CSS.
+ * One family: `data` is the same face, set semi-expanded with tabular figures by CSS.
  */
 export const fontFamily = {
   sans: '"Archivo Variable", system-ui, sans-serif',
   data: '"Archivo Variable", system-ui, sans-serif',
 } as const;
 
-/** Width is the hierarchy (ADR 0021): readings expanded, text normal, labels condensed. */
+/** Width is the hierarchy (ADR 0021): readings semi-expanded, text normal, labels condensed. */
 export const fontStretch = {
   label: 87.5,
   text: 100,
-  data: 125,
+  data: 112.5,
 } as const;
 
 export const fontWeight = {
@@ -69,8 +70,10 @@ export const color = {
   textSecondary: "#BCC3CA",
   /** Hairlines (1 px) instead of boxes (DESIGN §4). */
   line: "#4A5157",
-  /** Gridlines inside control-room trend plots: `line` at reduced opacity. */
-  trendGrid: "rgba(74, 81, 87, 0.45)",
+  /** Delicate gridlines inside trend plots (ISA-101 restraint). */
+  trendGrid: "rgba(236, 238, 240, 0.06)",
+  /** Ultra-subtle vertical area fill under primary trend curves (ISA-101 neutral). */
+  trendFill: "rgba(236, 238, 240, 0.055)",
   /** Neutral shading of PV energy not delivered (curtailed or clipped) in the trends: ISA-101 grey, not an alarm. */
   trendShade: "rgba(138, 146, 154, 0.22)",
   /** Opaque graphite of the bezel: top bar and bottom bar (DESIGN §4, ADR 0021). */
@@ -137,8 +140,8 @@ export const sceneMaterial = {
   containerShell: "#D7D5CE",
   /** Dry grassland soil of the Vega del Guadiana in late spring. */
   ground: "#877B62",
-  /** Gravel pads (substation, BESS yard) and compacted internal roads. */
-  gravel: "#9A968E",
+  /** Gravel pads (substation, BESS yard) and compacted internal roads: warm Extremadura granite. */
+  gravel: "#91897A",
   /** Precast concrete plinths, blast walls and GIS building facade. */
   concrete: "#A8A59E",
   /** Industrial painted steel for power transformer tank and cooling radiators. */
@@ -154,10 +157,10 @@ export const sceneMaterial = {
   /** Internal LFP battery rack cabinets in the BESS cutaway. */
   rackBody: "#454C54",
   /** Muted distant Extremadura hill silhouette along the horizon. */
-  /** Holm oak canopy of the surrounding dehesa: dark, desaturated evergreen. */
-  oakCanopy: "#4F5641",
+  /** Holm oak canopy of the surrounding dehesa: dusty olive integrated with dry soil. */
+  oakCanopy: "#6D705B",
   /** Holm oak bark. */
-  oakTrunk: "#4A4036",
+  oakTrunk: "#665C4E",
   horizonHill: "#6A6D68",
 } as const;
 
@@ -173,7 +176,7 @@ export const sceneSky = {
   /** Dry Extremadura clear-sky horizon during daylight. */
   day: "#9DA7B2",
   /** Grazing warm residual light tint during twilight and sunrise. */
-  warmHorizon: "#D4B896",
+  warmHorizon: "#DFC4A4",
   /** Cool sky hemisphere tint at night so plant geometry remains legible. */
   nightHemisphere: "#90A0B8",
   /** Clear daytime sky hemisphere tint (ambient fill from above). */
@@ -181,9 +184,9 @@ export const sceneSky = {
   /** Horizon haze at deep night; shared by the sky dome and the scene fog. */
   horizonNight: "#1D2838",
   /** Horizon haze during twilight; shared by the sky dome and the scene fog. */
-  horizonTwilight: "#8F6E57",
+  horizonTwilight: "#AE917C",
   /** Horizon haze in clear daylight; shared by the sky dome and the scene fog. */
-  horizonDay: "#BAC7D1",
+  horizonDay: "#C2CDD7",
 } as const;
 
 /**
@@ -208,7 +211,7 @@ export const motion = {
 /** Layout constants of the main view (PRODUCT §5). */
 export const layout = {
   /** Thin top bar height. */
-  topBarPx: GRID_PX * 5,
+  topBarPx: 44,
   /** Max characters per line of chapter text (DESIGN §0). */
   textMeasureChMobile: 38,
   textMeasureChDesktop: 46,
@@ -227,6 +230,7 @@ export function cssVariables(): Record<string, string> {
     "--fs-md": `${String(fontSize.md)}px`,
     "--fs-lg": `${String(fontSize.lg)}px`,
     "--fs-xl": `${String(fontSize.xl)}px`,
+    "--fs-display": `${String(fontSize.display)}px`,
     "--space-1": `${String(space[1])}px`,
     "--space-2": `${String(space[2])}px`,
     "--space-3": `${String(space[3])}px`,

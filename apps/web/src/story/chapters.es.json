@@ -2,7 +2,7 @@
   "chapters": [
     {
       "title": "La planta",
-      "body": "Una planta ficticia junto a Mérida: {pvDc} de seguidores solares y una batería de {bessPower} y {bessEnergy}, que comparten un acceso a la red de {access}.",
+      "body": "{pvDc} de seguidores solares y una batería de {bessPower} / {bessEnergy} compartiendo un acceso a red de {access}.",
       "headlineLabel": ""
     },
     {

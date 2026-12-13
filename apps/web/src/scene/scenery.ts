@@ -33,13 +33,13 @@ const SCATTER = {
   seed: 20260526,
   /** Trees kept clear of the fence (maintenance track and firebreak). */
   fenceClearanceM: 25,
-  /** Outer edge of the scattered belt, beyond the fence. */
-  belt: 900,
+  /** Outer edge of the scattered belt, kept near the dehesa edges so distant terrain stays clean. */
+  belt: 500,
   /** Clearance either side of the overhead line axis. */
   lineCorridorM: 35,
-  minSpacingM: 22,
-  attempts: 9000,
-  target: 420,
+  minSpacingM: 28,
+  attempts: 7000,
+  target: 200,
 } as const;
 
 /** mulberry32: small deterministic PRNG. */

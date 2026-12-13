@@ -13,6 +13,7 @@ import {
   fillChapterText,
   formatResolved,
   hasCounterfactual,
+  LAST_CHAPTER,
   type ResolvedValue,
 } from "./story";
 import { counterfactualActive, useStoryStore } from "./storyStore";
@@ -21,7 +22,6 @@ function Figure({ value }: { value: ResolvedValue }) {
   const t = useMessages();
   const locale = useLocale();
   const text = formatResolved(value, locale);
-  // Illustrative values carry a visual mark (.claude/rules/web.md); the title says why.
   return value.illustrative ? (
     <span className="figure figure--illustrative" title={t.illustrative}>
       {text}
@@ -37,34 +37,42 @@ const SOURCE_ANCHORS: Readonly<Partial<Record<number, "hiw-day" | "hiw-validatio
   6: "hiw-validation",
 };
 
-/** Chapter whose balance links to `/un-ano`. */
+/** Chapter whose balance links to `/historico?tab=anual`. */
 const YEAR_LINK_CHAPTER = 5;
 
-/** Chapter title, one column of text and the headline number (PRODUCT §5). */
+/**
+ * Guided chapter slab (PRODUCT §5): step progress, prose, contextual comparator (cap 3 & 5),
+ * headline reading, source links and integrated Previous / Next progression (`data-control="chapters"`).
+ */
 export function StoryPanel({
   chapter,
   run,
   registry,
   event = null,
   dimmed = false,
+  hiddenMobile = false,
   directoryCount = null,
   onOpenDirectory,
+  onCloseSidePanel,
 }: {
   chapter: number;
   run: RunData;
   registry: Registry;
   event?: EventData | null;
-  /** DESIGN §0: when a sheet opens, the chapter steps back. */
+  /** DESIGN §0: when a sheet or directory opens, the chapter collapses to a clickable breadcrumb. */
   dimmed?: boolean;
-  /** Size of the equipment directory, to offer it in the first chapter (DESIGN §8). */
+  /** On <= 900 px in Chapter 6, switches cleanly between overview and RMS charts without overlap. */
+  hiddenMobile?: boolean;
   directoryCount?: number | null;
   onOpenDirectory?: () => void;
+  onCloseSidePanel?: () => void;
 }) {
   const t = useMessages();
   const locale = useLocale();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
   const counterfactual = useStoryStore(counterfactualActive);
   const setCounterfactual = useStoryStore((s) => s.setCounterfactual);
+  const goToChapter = useStoryStore((s) => s.goToChapter);
 
   useEffect(() => {
     setActiveTerm(null);
@@ -81,113 +89,191 @@ export function StoryPanel({
     };
   }, [activeTerm]);
 
-  const text = chapterTexts[locale][chapter];
+  const texts = chapterTexts[locale];
+  const text = texts[chapter];
   if (!text) return null;
   const spec = chapterSpec(chapter);
   if (spec.isEvent && !event) return null;
+
   const anchor = SOURCE_ANCHORS[chapter];
   const comparator = hasCounterfactual(chapter);
   const cf = comparator && counterfactual && text.bodyCounterfactual !== undefined;
   const parts = fillChapterText(cf ? (text.bodyCounterfactual ?? text.body) : text.body, chapter, run, registry, event);
   const headline = chapterHeadline(chapter, run, registry, event, cf);
   const headlineLabel = cf ? (text.headlineLabelCounterfactual ?? text.headlineLabel) : text.headlineLabel;
+  const nextText = chapter < LAST_CHAPTER ? texts[chapter + 1] : undefined;
+  const prefix = locale === "en" ? "/en" : "";
   const seen = new Set<string>();
   const toggleTerm = (term: ActiveGlossaryTerm) => {
     setActiveTerm((prev) => (prev?.id === term.id ? null : term));
   };
 
+  const progressPct = Math.min(100, Math.max(0, (chapter / LAST_CHAPTER) * 100));
   const cls = [
     "story",
     dimmed ? "story--dimmed" : "",
     spec.isEvent && !dimmed ? "story--event" : "",
+    spec.isEvent && !dimmed && hiddenMobile ? "story--event-hidden" : "",
     cf ? "story--counterfactual" : "",
   ]
     .join(" ")
     .trim();
 
+  const hasLinks = anchor !== undefined || chapter === YEAR_LINK_CHAPTER || spec.isEvent;
+
   return (
     <section className={cls} aria-live="polite">
-      <h1 className="story__title">
-        <span className="story__number">{chapter}</span>
-        <span>{text.title}</span>
-      </h1>
-      <p className="story__body">
-        {parts.map((p, i) =>
-          "text" in p ? (
-            <GlossaryRuns
-              key={i}
-              text={p.text}
-              locale={locale}
-              seen={seen}
-              activeId={activeTerm?.id ?? null}
-              onToggle={toggleTerm}
-            />
-          ) : (
-            <Figure key={i} value={p.value} />
-          ),
+      <div className="story__progress" aria-hidden="true">
+        <div className="story__progress-fill" style={{ width: `${progressPct.toFixed(1)}%` }} />
+      </div>
+
+      <div className="story__scroll">
+        {dimmed ? (
+          <h1 className="story__title">
+            <button
+              type="button"
+              className="story__breadcrumb-btn"
+              aria-label={t.storyBackToChapter.replace("{n}", String(chapter))}
+              onClick={onCloseSidePanel}
+            >
+              <span aria-hidden="true">←</span>
+              <span className="story__number">{chapter}</span>
+              <span>{text.title}</span>
+            </button>
+          </h1>
+        ) : (
+          <>
+            <p className="story__step">
+              <span>{t.storyStepPrefix}</span>
+              <span className="story__number">{chapter}</span>
+              <span>{t.storyStepTotal.replace("{total}", String(LAST_CHAPTER))}</span>
+            </p>
+            <h1 className="story__title">{text.title}</h1>
+          </>
         )}
-      </p>
-      {!dimmed && comparator && (
-        // Contextual control of chapters 3 and 5 only (PRODUCT §3.2, §5): not a persistent control.
-        <div className="story__compare" role="group" aria-label={t.compareLabel}>
+
+        <p className="story__body">
+          {parts.map((p, i) =>
+            "text" in p ? (
+              <GlossaryRuns
+                key={i}
+                text={p.text}
+                locale={locale}
+                seen={seen}
+                activeId={activeTerm?.id ?? null}
+                onToggle={toggleTerm}
+              />
+            ) : (
+              <Figure key={i} value={p.value} />
+            ),
+          )}
+        </p>
+
+        {!dimmed && comparator && (
+          <div className="story__compare-wrap">
+            <span className="story__compare-heading">{t.compareHeading}</span>
+            <div className="story__compare" role="group" aria-label={t.compareLabel}>
+              <button
+                type="button"
+                className="story__compare-btn"
+                aria-pressed={!cf}
+                onClick={() => {
+                  setCounterfactual(false);
+                }}
+              >
+                {t.compareWithBess}
+              </button>
+              <button
+                type="button"
+                className="story__compare-btn"
+                aria-pressed={cf}
+                onClick={() => {
+                  setCounterfactual(true);
+                }}
+              >
+                {t.compareWithoutBess}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!dimmed && activeTerm && (
+          <GlossaryDefinition
+            term={activeTerm}
+            closeLabel={t.glossaryClose}
+            onClose={() => {
+              setActiveTerm(null);
+            }}
+          />
+        )}
+
+        {headline && (
+          <p className="story__headline">
+            <span className="story__headline-value">
+              <Figure value={headline} />
+            </span>
+            <span className="story__headline-label">{headlineLabel}</span>
+          </p>
+        )}
+
+        {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
+
+        {!dimmed && chapter === DEFAULT_CHAPTER && onOpenDirectory && directoryCount !== null && (
+          <p className="story__hint">
+            {t.storyDirectoryHint}{" "}
+            <button type="button" className="story__hint-link" onClick={onOpenDirectory}>
+              {t.storyDirectoryLink.replace("{count}", String(directoryCount))}
+            </button>
+          </p>
+        )}
+
+        {!dimmed && hasLinks && (
+          <div className="story__links">
+            {anchor !== undefined && (
+              <Link className="story__source" href={`${prefix}/como-esta-hecho#${anchor}`}>
+                {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}
+              </Link>
+            )}
+            {chapter === YEAR_LINK_CHAPTER && (
+              <Link className="story__source" href={`${prefix}/historico?tab=anual`}>
+                {t.storyYearLink}
+              </Link>
+            )}
+            {spec.isEvent && (
+              <Link className="story__next-area" href={`${prefix}/operacion`}>
+                {t.storyFinishToOperation} →
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!dimmed && chapter >= DEFAULT_CHAPTER && (
+        <nav className="story__nav" data-control="chapters" aria-label={t.chapterMarks}>
           <button
             type="button"
-            className="story__compare-btn"
-            aria-pressed={!cf}
+            className="story__nav-btn story__nav-btn--prev"
+            aria-label={t.previousChapter}
+            disabled={chapter <= DEFAULT_CHAPTER}
             onClick={() => {
-              setCounterfactual(false);
+              goToChapter(run, Math.max(DEFAULT_CHAPTER, chapter - 1));
             }}
           >
-            {t.compareWithBess}
+            <span aria-hidden="true">←</span> {t.storyPrevShort}
           </button>
           <button
             type="button"
-            className="story__compare-btn"
-            aria-pressed={cf}
+            className="story__nav-btn story__nav-btn--next"
+            aria-label={t.nextChapter}
+            disabled={chapter >= LAST_CHAPTER}
             onClick={() => {
-              setCounterfactual(true);
+              goToChapter(run, chapter + 1);
             }}
           >
-            {t.compareWithoutBess}
+            {nextText ? `${t.storyNextPrefix}: ${nextText.title}` : t.storyNextPrefix}
+            <span aria-hidden="true">→</span>
           </button>
-        </div>
-      )}
-      {!dimmed && activeTerm && (
-        <GlossaryDefinition
-          term={activeTerm}
-          closeLabel={t.glossaryClose}
-          onClose={() => {
-            setActiveTerm(null);
-          }}
-        />
-      )}
-      {headline && (
-        <p className="story__headline">
-          <span className="story__headline-value">
-            <Figure value={headline} />
-          </span>
-          <span className="story__headline-label">{headlineLabel}</span>
-        </p>
-      )}
-      {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
-      {!dimmed && chapter === DEFAULT_CHAPTER && onOpenDirectory && directoryCount !== null && (
-        <p className="story__hint">
-          {t.storyDirectoryHint}{" "}
-          <button type="button" className="story__hint-link" onClick={onOpenDirectory}>
-            {t.storyDirectoryLink.replace("{count}", String(directoryCount))}
-          </button>
-        </p>
-      )}
-      {!dimmed && anchor !== undefined && (
-        <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/como-esta-hecho#${anchor}`}>
-          {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}
-        </Link>
-      )}
-      {!dimmed && chapter === YEAR_LINK_CHAPTER && (
-        // The balance of the day opens onto the historical ledger and full year (ADR 0020, 0026).
-        <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/historico?tab=anual`}>
-          {t.storyYearLink}
-        </Link>
+        </nav>
       )}
     </section>
   );

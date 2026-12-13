@@ -13,6 +13,10 @@ export function TopBar() {
   const step = useRunStore((s) => s.step);
 
   const prefix = locale === "en" ? "/en" : "";
+  const homeHref = locale === "en" ? "/en" : "/";
+  const isHome = path === "/" || path === "/en";
+  const isPlant = path === "/planta" || path === "/en/planta";
+  const isTour = isHome || isPlant;
   const isControlRoom =
     path === "/operacion" ||
     path === "/en/operacion" ||
@@ -21,7 +25,6 @@ export function TopBar() {
   const isHistory =
     path === "/historico" || path === "/en/historico" || path === "/un-ano" || path === "/en/un-ano";
   const isHowItWorks = path === "/como-esta-hecho" || path === "/en/como-esta-hecho";
-  const isPlant = path === "/planta" || path === "/en/planta";
   const currentLocalTime = run?.localTime[step] ?? null;
   const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 
@@ -29,22 +32,25 @@ export function TopBar() {
   const controlRoomHref = `${prefix}/operacion${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
   const historyHref = `${prefix}/historico`;
   const howItWorksHref = `${prefix}/como-esta-hecho`;
-  // On narrow screens the bar wraps to two lines: publish its real height so the chapter text is
-  // placed below it instead of under it (PRE_LAUNCH_AUDIT 1.3).
-  const barRef = useLiveHeightVar("--topbar-live-h");
 
+  // Publish real rendered height so every fixed overlay and scrolling route stacks cleanly below it.
+  const barRef = useLiveHeightVar("--topbar-live-h");
   const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}`;
 
   return (
     <header className="topbar" ref={barRef}>
-      <span className="topbar__name">{t.plantName}</span>
-      <span className="topbar__disclaimer">{t.fictionalPlant}</span>
+      <div className="topbar__brand">
+        <Link className="topbar__name" href={homeHref} aria-label={`${t.plantName} — ${t.navHomeLabel}`}>
+          {t.plantName}
+        </Link>
+        <span className="topbar__disclaimer">{t.fictionalPlant}</span>
+      </div>
       <div className="topbar__actions">
         <nav className="topbar__switch" data-control="view-switch" aria-label={t.navViewSwitch}>
           <Link
-            className={isPlant ? "topbar__tab topbar__tab--active" : "topbar__tab"}
+            className={isTour ? "topbar__tab topbar__tab--active" : "topbar__tab"}
             href={sceneHref}
-            aria-current={isPlant ? "page" : undefined}
+            aria-current={isTour ? "page" : undefined}
           >
             {t.navScene}
           </Link>

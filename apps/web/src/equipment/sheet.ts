@@ -209,3 +209,49 @@ export function sparklineZero(values: ArrayLike<number>, height: number): number
   if (!(min < 0 && max > 0)) return null;
   return height - ((0 - min) / (max - min)) * height;
 }
+
+/** Exact (x, y) point of sample `index` in the sparkline box for the live cursor marker. */
+export function sparklinePointAt(
+  values: ArrayLike<number>,
+  index: number,
+  width: number,
+  height: number,
+): { readonly x: number; readonly y: number } | null {
+  const n = values.length;
+  if (n === 0) return null;
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const v = values[i] ?? 0;
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  const clamped = Math.min(n - 1, Math.max(0, index));
+  const span = max - min || 1;
+  const x = n === 1 ? 0 : (clamped / (n - 1)) * width;
+  const y = height - (((values[clamped] ?? 0) - min) / span) * height;
+  return { x, y };
+}
+
+/** Closed SVG path filling softly between the sparkline curve and its baseline (zero or bottom). */
+export function sparklineAreaPath(values: ArrayLike<number>, width: number, height: number): string {
+  const n = values.length;
+  if (n === 0) return "";
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const v = values[i] ?? 0;
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  const span = max - min || 1;
+  const baseY = min < 0 && max > 0 ? height - ((0 - min) / span) * height : height;
+  const parts: string[] = [`M0,${baseY.toFixed(1)}`];
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? 0 : (i / (n - 1)) * width;
+    const y = height - (((values[i] ?? 0) - min) / span) * height;
+    parts.push(`L${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  parts.push(`L${width.toFixed(1)},${baseY.toFixed(1)}Z`);
+  return parts.join(" ");
+}

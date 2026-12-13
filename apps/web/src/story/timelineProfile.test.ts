@@ -34,13 +34,14 @@ describe("timeline ruler geometry", () => {
     expect(nonPositiveIntervals([1, 2, Number.NaN])).toEqual([]);
   });
 
-  it("ticks whole hours that are multiples of the step", () => {
+  it("ticks whole hours that are multiples of the step and closes the day on the right edge", () => {
     const lt = ["00:00", "00:15", "05:45", "06:00", "11:00", "12:00", "18:00", "23:45"];
     expect(hourTicks(lt, 6)).toEqual([
       { index: 0, label: "00" },
       { index: 3, label: "06" },
       { index: 5, label: "12" },
       { index: 6, label: "18" },
+      { index: 7, label: "24" },
     ]);
   });
 

@@ -320,7 +320,7 @@ export function ControlRoomView() {
                   {statusText}
                 </span>
                 <span className="cr-strip__model" data-testid="cr-day-note">
-                  {fellBack ? t.crDayFallback : dayNote}
+                  {fellBack ? t.crDayFallback : dayNote} · {t.crModelNote}
                 </span>
               </div>
             </div>
@@ -361,9 +361,7 @@ export function ControlRoomView() {
               <div className="cr-kpi-card">
                 <dt className="cr-kpi-card__label">{t.crCardTime}</dt>
                 <dd className="cr-kpi-card__value">{run.localTime[step]}</dd>
-                <dd className="cr-kpi-card__sub">
-                  {formatRunDate(run.manifest.date)} · {t.crModelNote}
-                </dd>
+                <dd className="cr-kpi-card__sub">{formatRunDate(run.manifest.date)}</dd>
               </div>
             </dl>
           </section>

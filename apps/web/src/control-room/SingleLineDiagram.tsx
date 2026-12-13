@@ -165,10 +165,10 @@ export function SingleLineDiagram({
         {/* MV/LV feeder transformer */}
         <TrafoSymbol cx={x} cy={310} r={7.5} hvColor={voltageLevel.mv30} lvColor={voltageLevel.lvAc} />
         {/* LV drop to inverter/PCS group */}
-        <line x1={x} y1={322} x2={x} y2={342} stroke={voltageLevel.lvAc} strokeWidth={1.6} />
+        <line x1={x} y1={322} x2={x} y2={kind === "pv" ? 340 : 342} stroke={voltageLevel.lvAc} strokeWidth={1.6} />
         {kind === "pv" ? (
           <g>
-            <circle cx={x} cy={356} r={14} fill={color.controlRoomSurface} stroke={color.controlRoomNormal} strokeWidth={1.5} />
+            <circle cx={x} cy={356} r={16} fill={color.controlRoomSurface} stroke={color.controlRoomNormal} strokeWidth={1.5} />
             <text x={x} y={360} className="sld__sym" textAnchor="middle">
               {t.valuePv}
               {idx + 1}

@@ -6,6 +6,7 @@
 import { sceneSoil } from "@vega/ui-tokens";
 import {
   CanvasTexture,
+  ClampToEdgeWrapping,
   EquirectangularReflectionMapping,
   LinearMipmapLinearFilter,
   PMREMGenerator,
@@ -50,6 +51,7 @@ export interface GroundTextureSet {
   readonly soilBump: CanvasTexture;
   readonly gravelMap: CanvasTexture;
   readonly gravelBump: CanvasTexture;
+  readonly padAlphaMap: CanvasTexture;
   readonly solarCellMap: CanvasTexture;
   readonly dispose: () => void;
 }
@@ -63,8 +65,9 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
   const soilBumpPair = makeCanvas(512);
   const gravelPair = makeCanvas(512);
   const gravelBumpPair = makeCanvas(512);
+  const padAlphaPair = makeCanvas(256);
   const cellPair = makeCanvas(512);
-  if (!soilPair || !soilBumpPair || !gravelPair || !gravelBumpPair || !cellPair) return null;
+  if (!soilPair || !soilBumpPair || !gravelPair || !gravelBumpPair || !padAlphaPair || !cellPair) return null;
 
   // 1. Extremadura dry spring grassland / ochre soil. Only fine and mid-scale grain lives in the
   // tile: broad patches repeat visibly at 90x90, so large-scale variation comes from the
@@ -115,12 +118,12 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
     }
   }
 
-  // 2. Compacted limestone/granite substation & road gravel
+  // 2. Compacted Extremadura granite substation & road gravel (warm tone integrated with ochre soil)
   {
     const [, ctx] = gravelPair;
     const [, bCtx] = gravelBumpPair;
     const rand = mulberry32(30220150);
-    ctx.fillStyle = "#9A968E";
+    ctx.fillStyle = "#8F8778";
     ctx.fillRect(0, 0, 512, 512);
     bCtx.fillStyle = "#808080";
     bCtx.fillRect(0, 0, 512, 512);
@@ -130,13 +133,45 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
       const y = rand() * 512;
       const w = 1.5 + rand() * 3.5;
       const h = 1.2 + rand() * 3.0;
-      const lum = Math.floor(118 + rand() * 68);
-      ctx.fillStyle = `rgb(${String(lum + 4)},${String(lum + 2)},${String(lum - 3)})`;
+      const lum = Math.floor(114 + rand() * 54);
+      ctx.fillStyle = `rgb(${String(lum + 7)},${String(lum + 2)},${String(lum - 7)})`;
       ctx.fillRect(x, y, w, h);
       const b = Math.floor(70 + rand() * 120);
       bCtx.fillStyle = `rgb(${String(b)},${String(b)},${String(b)})`;
       bCtx.fillRect(x, y, w, h);
     }
+  }
+
+  // 2b. Soft organic feathered perimeter mask so gravel pads grade naturally into surrounding soil
+  {
+    const [, ctx] = padAlphaPair;
+    const rand = mulberry32(990142);
+    const size = 256;
+    const img = ctx.createImageData(size, size);
+    const edge = 0.055;
+    for (let y = 0; y < size; y++) {
+      const v = y / (size - 1);
+      const dy = Math.min(v, 1 - v);
+      for (let x = 0; x < size; x++) {
+        const u = x / (size - 1);
+        const dx = Math.min(u, 1 - u);
+        const d = Math.min(dx, dy);
+        let a = 1;
+        if (d < edge) {
+          const t = d / edge;
+          const jitter = (rand() - 0.5) * 0.22;
+          const s = Math.min(1, Math.max(0, t + jitter));
+          a = s * s * (3 - 2 * s);
+        }
+        const val = Math.round(a * 255);
+        const o = (y * size + x) * 4;
+        img.data[o] = val;
+        img.data[o + 1] = val;
+        img.data[o + 2] = val;
+        img.data[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
   }
 
   // 3. Monocrystalline TOPCon bifacial solar module grid (1 tile = 1 module width 1.30 m × 2.38 m)
@@ -194,6 +229,10 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
   const soilBump = configureRepeat(new CanvasTexture(soilBumpPair[0]), 90, 90, false, maxAniso);
   const gravelMap = configureRepeat(new CanvasTexture(gravelPair[0]), 18, 18, true, maxAniso);
   const gravelBump = configureRepeat(new CanvasTexture(gravelBumpPair[0]), 18, 18, false, maxAniso);
+  const padAlphaMap = new CanvasTexture(padAlphaPair[0]);
+  padAlphaMap.wrapS = ClampToEdgeWrapping;
+  padAlphaMap.wrapT = ClampToEdgeWrapping;
+  padAlphaMap.needsUpdate = true;
   // Metric UVs: u spans module_length_m (~2.38 m), v spans module_width_m (~1.30 m).
   const solarCellMap = configureRepeat(new CanvasTexture(cellPair[0]), 1 / 2.38, 1 / 1.3, true, maxAniso);
 
@@ -202,12 +241,14 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
     soilBump,
     gravelMap,
     gravelBump,
+    padAlphaMap,
     solarCellMap,
     dispose: () => {
       soilMap.dispose();
       soilBump.dispose();
       gravelMap.dispose();
       gravelBump.dispose();
+      padAlphaMap.dispose();
       solarCellMap.dispose();
     },
   };

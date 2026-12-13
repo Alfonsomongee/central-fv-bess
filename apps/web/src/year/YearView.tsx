@@ -49,6 +49,15 @@ function longDate(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+function yearAreaFill(u: uPlot): CanvasGradient | string {
+  const { top, height } = u.bbox;
+  if (!(height > 0)) return color.trendFill;
+  const g = u.ctx.createLinearGradient(0, top, 0, top + height);
+  g.addColorStop(0, color.trendFill);
+  g.addColorStop(1, "rgba(236, 238, 240, 0)");
+  return g;
+}
+
 function YearChart({
   title,
   unit,
@@ -123,7 +132,13 @@ function YearChart({
       ],
       series: [
         {},
-        ...lines.map((l) => ({ stroke: l.stroke, width: 1, ...(l.dash ? { dash: l.dash } : {}), points: { show: false } })),
+        ...lines.map((l, idx) => ({
+          stroke: l.stroke,
+          width: idx === lines.length - 1 || lines.length === 1 ? 1.4 : 1.1,
+          ...(!band && (l.stroke === color.textPrimary || lines.length === 1) ? { fill: yearAreaFill } : {}),
+          ...(l.dash ? { dash: l.dash } : {}),
+          points: { show: false },
+        })),
       ],
       ...(band
         ? { bands: [{ series: [band[1] + 1, band[0] + 1] as [number, number], fill: color.trendShade }] }
@@ -213,7 +228,7 @@ function DegradationChart({
           values: (_u, vals) => vals.map((v) => formatQuantity(v, "%", { digits: 0, locale })),
         },
       ],
-      series: [{}, { stroke: color.textPrimary, width: 1.5, points: { show: true, size: 4 } }],
+      series: [{}, { stroke: color.textPrimary, width: 1.6, fill: yearAreaFill, points: { show: true, size: 4 } }],
     };
     const plot = new uPlot(opts, [xs, ys], host);
     const ro = new ResizeObserver(() => {
@@ -256,10 +271,10 @@ function sumLedger(rows: readonly DailyLedgerRow[]) {
 
 export type HistoryTab = "diario" | "anual" | "degradacion";
 
-function resolveHistoryTab(search: string, path: string): HistoryTab {
+function explicitHistoryTab(search: string): HistoryTab | null {
   const param = new URLSearchParams(search).get("tab");
   if (param === "diario" || param === "anual" || param === "degradacion") return param;
-  return path === "/un-ano" || path === "/en/un-ano" ? "anual" : "diario";
+  return null;
 }
 
 export function YearView() {
@@ -268,13 +283,21 @@ export function YearView() {
   useDocumentLocale();
   const [path] = useLocation();
   const search = useSearch();
-  const [activeTab, setActiveTab] = useState<HistoryTab>(() => resolveHistoryTab(search, path));
+  const userPickedTabRef = useRef(false);
+  const [activeTab, setActiveTab] = useState<HistoryTab>(() => explicitHistoryTab(search) ?? "anual");
 
   useEffect(() => {
-    setActiveTab(resolveHistoryTab(search, path));
+    const explicit = explicitHistoryTab(search);
+    if (explicit !== null) {
+      userPickedTabRef.current = true;
+      setActiveTab(explicit);
+    } else if (path === "/un-ano" || path === "/en/un-ano") {
+      setActiveTab("anual");
+    }
   }, [search, path]);
 
   const selectTab = (tab: HistoryTab) => {
+    userPickedTabRef.current = true;
     setActiveTab(tab);
     if (typeof window !== "undefined") {
       const nextUrl = `${window.location.pathname}?tab=${tab}`;
@@ -303,7 +326,18 @@ export function YearView() {
         }
       });
     void loadDailyLedger(ctrl.signal).then((res) => {
-      if (!ctrl.signal.aborted) setLedger(res);
+      if (ctrl.signal.aborted) return;
+      setLedger(res);
+      // Open daily ledger automatically only when real rows exist and the user/URL did not pick another tab.
+      if (
+        !userPickedTabRef.current &&
+        explicitHistoryTab(window.location.search) === null &&
+        window.location.pathname !== "/un-ano" &&
+        window.location.pathname !== "/en/un-ano" &&
+        res.rows.length > 0
+      ) {
+        setActiveTab("diario");
+      }
     });
     return () => {
       ctrl.abort();
@@ -375,7 +409,7 @@ export function YearView() {
       )}
       {ready && k && charts && (
         <main className="hiw-main">
-          <header className="hiw-hero">
+          <header className="hiw-hero hiw-hero--tabs">
             <h1 className="hiw-title">{t.yearTitle}</h1>
             <p className="hiw-lead">
               {t.yearLead
@@ -388,9 +422,14 @@ export function YearView() {
             <nav className="history-tabs" role="tablist" aria-label={t.historyTabsLabel}>
               {(
                 [
-                  ["diario", t.historyTabDaily],
                   ["anual", t.historyTabAnnual],
                   ["degradacion", t.historyTabDegradation],
+                  [
+                    "diario",
+                    ledger.rows.length > 0
+                      ? t.historyTabDailyCount.replace("{count}", formatNumber(ledger.rows.length, { digits: 0, locale }))
+                      : t.historyTabDaily,
+                  ],
                 ] as const
               ).map(([tabId, label]) => (
                 <button
@@ -481,25 +520,39 @@ export function YearView() {
                         <tr>
                           <th scope="col">{t.ledgerColDate}</th>
                           <th scope="col">{t.ledgerColKind}</th>
-                          <th scope="col">{t.ledgerColPv}</th>
-                          <th scope="col">{t.ledgerColPriceMean}</th>
-                          <th scope="col">{t.ledgerColCycles}</th>
-                          <th scope="col">{t.ledgerColRulesRev}</th>
-                          <th scope="col">{t.ledgerColMpcRev}</th>
-                          <th scope="col">{t.ledgerColOptimumRev}</th>
+                          <th scope="col" className="num-col">
+                            {t.ledgerColPv}
+                          </th>
+                          <th scope="col" className="num-col">
+                            {t.ledgerColPriceMean}
+                          </th>
+                          <th scope="col" className="num-col">
+                            {t.ledgerColCycles}
+                          </th>
+                          <th scope="col" className="num-col">
+                            {t.ledgerColRulesRev}
+                          </th>
+                          <th scope="col" className="num-col">
+                            {t.ledgerColMpcRev}
+                          </th>
+                          <th scope="col" className="num-col">
+                            {t.ledgerColOptimumRev}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         {[...ledger.rows].reverse().slice(0, 30).map((r) => (
                           <tr key={r.date_local}>
-                            <th scope="row">{r.date_local}</th>
+                            <th scope="row" className="hiw-mono">
+                              {r.date_local}
+                            </th>
                             <td>{r.day_kind}</td>
-                            <td>{q(r.pv_observed_mwh, "MWh", 1)}</td>
-                            <td>{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
-                            <td>{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
-                            <td>{q(r.revenue_rules_eur, "€", 0)}</td>
-                            <td>{r.revenue_mpc_eur === null ? "—" : q(r.revenue_mpc_eur, "€", 0)}</td>
-                            <td>{q(r.revenue_perfect_eur, "€", 0)}</td>
+                            <td className="hiw-mono num-col">{q(r.pv_observed_mwh, "MWh", 1)}</td>
+                            <td className="hiw-mono num-col">{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
+                            <td className="hiw-mono num-col">{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
+                            <td className="hiw-mono num-col">{q(r.revenue_rules_eur, "€", 0)}</td>
+                            <td className="hiw-mono num-col">{r.revenue_mpc_eur === null ? "—" : q(r.revenue_mpc_eur, "€", 0)}</td>
+                            <td className="hiw-mono num-col">{q(r.revenue_perfect_eur, "€", 0)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -671,20 +724,28 @@ export function YearView() {
                 <thead>
                   <tr>
                     <th scope="col">{t.yearColMonth}</th>
-                    <th scope="col">{t.yearColPv}</th>
-                    <th scope="col">{t.yearColShifted}</th>
-                    <th scope="col">{t.yearColRevenue}</th>
-                    <th scope="col">{t.yearColPvOnly}</th>
+                    <th scope="col" className="num-col">
+                      {t.yearColPv}
+                    </th>
+                    <th scope="col" className="num-col">
+                      {t.yearColShifted}
+                    </th>
+                    <th scope="col" className="num-col">
+                      {t.yearColRevenue}
+                    </th>
+                    <th scope="col" className="num-col">
+                      {t.yearColPvOnly}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {months.map((m) => (
                     <tr key={m.month}>
                       <th scope="row">{monthLabel(m.month, locale)}</th>
-                      <td>{q(m.values[0] ?? 0, "MWh", 0)}</td>
-                      <td>{q(m.values[1] ?? 0, "MWh", 0)}</td>
-                      <td>{q(m.values[2] ?? 0, "€", 0)}</td>
-                      <td>{q(m.values[3] ?? 0, "€", 0)}</td>
+                      <td className="hiw-mono num-col">{q(m.values[0] ?? 0, "MWh", 0)}</td>
+                      <td className="hiw-mono num-col">{q(m.values[1] ?? 0, "MWh", 0)}</td>
+                      <td className="hiw-mono num-col">{q(m.values[2] ?? 0, "€", 0)}</td>
+                      <td className="hiw-mono num-col">{q(m.values[3] ?? 0, "€", 0)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -706,7 +767,7 @@ export function YearView() {
                   ADR 0023
                 </a>
               </p>
-              <dl className="year-kpis">
+              <dl className="year-kpis year-kpis--3">
                 <div className="year-kpi">
                   <dt>{t.degKpiSoh10}</dt>
                   <dd>
@@ -736,24 +797,38 @@ export function YearView() {
                   <thead>
                     <tr>
                       <th scope="col">{t.degColYear}</th>
-                      <th scope="col">{t.degColSoh}</th>
-                      <th scope="col">{t.degColCal}</th>
-                      <th scope="col">{t.degColCyc}</th>
-                      <th scope="col">{t.degColUsable}</th>
-                      <th scope="col">{t.degColEfc}</th>
-                      <th scope="col">{t.degColAddedRev}</th>
+                      <th scope="col" className="num-col">
+                        {t.degColSoh}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.degColCal}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.degColCyc}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.degColUsable}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.degColEfc}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.degColAddedRev}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {year.degradation10y.map((pt) => (
                       <tr key={pt.year}>
-                        <th scope="row">{formatNumber(pt.year, { digits: 0, locale })}</th>
-                        <td>{q(pt.soh_pct, "%", 2)}</td>
-                        <td>{q(pt.calendar_loss_pct, "%", 2)}</td>
-                        <td>{q(pt.cycling_loss_pct, "%", 2)}</td>
-                        <td>{q(pt.usable_energy_mwh, "MWh", 1)}</td>
-                        <td>{formatNumber(pt.cumulative_efc, { digits: 1, locale })}</td>
-                        <td>{q(pt.projected_added_revenue_eur, "€", 0)}</td>
+                        <th scope="row" className="hiw-mono">
+                          {formatNumber(pt.year, { digits: 0, locale })}
+                        </th>
+                        <td className="hiw-mono num-col">{q(pt.soh_pct, "%", 2)}</td>
+                        <td className="hiw-mono num-col">{q(pt.calendar_loss_pct, "%", 2)}</td>
+                        <td className="hiw-mono num-col">{q(pt.cycling_loss_pct, "%", 2)}</td>
+                        <td className="hiw-mono num-col">{q(pt.usable_energy_mwh, "MWh", 1)}</td>
+                        <td className="hiw-mono num-col">{formatNumber(pt.cumulative_efc, { digits: 1, locale })}</td>
+                        <td className="hiw-mono num-col">{q(pt.projected_added_revenue_eur, "€", 0)}</td>
                       </tr>
                     ))}
                   </tbody>
