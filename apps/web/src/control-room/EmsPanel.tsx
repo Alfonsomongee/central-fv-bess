@@ -13,7 +13,6 @@ interface StrategyRow {
   readonly netEur: number;
   readonly displacedMwh: number | null;
   readonly cycles: number | null;
-  readonly curtailedMwh: number | null;
 }
 
 /** ISA-101 shadow EMS comparison table (ADR 0024): Fixed Rules vs Predictive D-1 vs MILP Optimum. */
@@ -33,7 +32,6 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
       netEur: pvOnly,
       displacedMwh: null,
       cycles: null,
-      curtailedMwh: null,
     },
     {
       id: "fixed_rules",
@@ -43,7 +41,6 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
       netEur: ems.strategies.fixed_rules.net_after_cycle_cost_eur,
       displacedMwh: ems.strategies.fixed_rules.bess_discharged_mwh,
       cycles: ems.strategies.fixed_rules.bess_equivalent_cycles,
-      curtailedMwh: ems.strategies.fixed_rules.pv_curtailed_mwh,
     },
     ...(ems.strategies.predictive_mpc
       ? [
@@ -55,7 +52,6 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
             netEur: ems.strategies.predictive_mpc.net_after_cycle_cost_eur,
             displacedMwh: ems.strategies.predictive_mpc.bess_discharged_mwh,
             cycles: ems.strategies.predictive_mpc.bess_equivalent_cycles,
-            curtailedMwh: ems.strategies.predictive_mpc.pv_curtailed_mwh,
           },
         ]
       : []),
@@ -67,14 +63,18 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
       netEur: ems.strategies.perfect_foresight.net_after_cycle_cost_eur,
       displacedMwh: ems.strategies.perfect_foresight.bess_discharged_mwh,
       cycles: ems.strategies.perfect_foresight.bess_equivalent_cycles,
-      curtailedMwh: ems.strategies.perfect_foresight.pv_curtailed_mwh,
     },
   ];
+
+  const maxRev = Math.max(1, ...rows.map((r) => r.revenueEur));
 
   return (
     <section className="cr-panel cr-panel--ems" aria-label={t.emsTitle}>
       <header className="cr-panel__header">
-        <h2 className="cr-panel__title">{t.emsTitle}</h2>
+        <div>
+          <h2 className="cr-panel__title">{t.emsTitle}</h2>
+          <p className="cr-panel__subtitle">{t.emsSubtitle}</p>
+        </div>
         <span className="cr-panel__count">
           {ems.forecast_error_cost_eur !== null ? (
             <>
@@ -94,25 +94,31 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
               <th scope="col">{t.emsColGross}</th>
               <th scope="col">{t.emsColNet}</th>
               <th scope="col">{t.emsColDelta}</th>
-              <th scope="col">{t.emsColShifted}</th>
-              <th scope="col">{t.emsColCycles}</th>
+              <th scope="col">{t.emsColShiftedCycles}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <th scope="row">{r.label}</th>
-                <td className="cr-events__mono">{q(r.revenueEur, "€", 0)}</td>
-                <td className="cr-events__mono">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
-                <td className="cr-events__mono">
-                  {r.id === "pv_only" ? "—" : `+${q(r.revenueEur - pvOnly, "€", 0)}`}
-                </td>
-                <td className="cr-events__mono">{r.displacedMwh === null ? "—" : q(r.displacedMwh, "MWh", 1)}</td>
-                <td className="cr-events__mono">
-                  {r.cycles === null ? "—" : formatNumber(r.cycles, { digits: 2, locale })}
-                </td>
-              </tr>
-            ))}
+            {rows.map((r) => {
+              const barPct = Math.max(0, Math.min(100, (r.revenueEur / maxRev) * 100));
+              const shiftedTxt =
+                r.displacedMwh === null || r.cycles === null
+                  ? "—"
+                  : `${q(r.displacedMwh, "MWh", 1)} · ${formatNumber(r.cycles, { digits: 2, locale })}`;
+              return (
+                <tr key={r.id}>
+                  <th scope="row">{r.label}</th>
+                  <td className="cr-events__mono cr-ems__rev-cell">
+                    <span>{q(r.revenueEur, "€", 0)}</span>
+                    <span className="cr-ems__bar-track" aria-hidden="true">
+                      <span className="cr-ems__bar-fill" style={{ width: `${barPct.toFixed(1)}%` }} />
+                    </span>
+                  </td>
+                  <td className="cr-events__mono">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
+                  <td className="cr-events__mono">{r.id === "pv_only" ? "—" : `+${q(r.revenueEur - pvOnly, "€", 0)}`}</td>
+                  <td className="cr-events__mono">{shiftedTxt}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

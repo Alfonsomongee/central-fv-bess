@@ -224,11 +224,16 @@ export function ControlRoomView() {
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 1) =>
     formatQuantity(v, unit, { digits, locale });
 
-  const dayLabel = (source: DaySource): string => {
-    if (source === "extreme") return `${formatRunDate(PUBLISHED_RUN_DATE)} · ${t.crDayExtreme}`;
-    const name = source === "observed" ? t.crDayObserved : source === "today" ? t.crDayToday : t.crDayScheduled;
+  const dayShortName = (source: DaySource): string => {
+    if (source === "extreme") return t.crDayTabExtreme;
+    if (source === "observed") return t.crDayTabObserved;
+    if (source === "today") return t.crDayTabToday;
+    return t.crDayTabScheduled;
+  };
+  const dayDateBadge = (source: DaySource): string => {
+    if (source === "extreme") return formatRunDate(PUBLISHED_RUN_DATE);
     const e = usable(source);
-    return e ? `${formatRunDate(e.date)} · ${name}` : `${name} · ${t.crDayUnavailable}`;
+    return e ? formatRunDate(e.date) : t.crDayTabNa;
   };
   const dayNote =
     shownDay === "observed"
@@ -248,6 +253,30 @@ export function ControlRoomView() {
     return isoDate;
   }
 
+  const pPoi = ready ? valueAt(run, "p_poi_mw", step) : 0;
+  const qPoi = ready ? valueAt(run, "q_poi_mvar", step) : 0;
+  const vPoi = ready ? valueAt(run, "v_poi_pu", step) : 0;
+  const pPv = ready ? valueAt(run, "p_pv_mw", step) : 0;
+  const pPvAvail = ready ? valueAt(run, "p_pv_ac_available_mw", step) : 0;
+  const pBess = ready ? valueAt(run, "p_bess_mw", step) : 0;
+  const soc = ready ? valueAt(run, "soc_pct", step) : 0;
+  const pLossAux = ready ? valueAt(run, "p_losses_mw", step) + valueAt(run, "p_aux_mw", step) : 0;
+  const price = ready ? valueAt(run, "price_es_eur_per_mwh", step) : 0;
+  const accessMw = registry ? registryNumber(registry, "poi.access_capacity_mw") : 0;
+  const curtailedMw = Math.max(0, pPvAvail - pPv);
+
+  const statusTone = pBess < -0.5 ? "charging" : pBess > 0.5 ? "discharging" : pPv > 0.5 ? "exporting" : "idle";
+  const statusText =
+    statusTone === "charging"
+      ? t.crStatusCharging
+      : statusTone === "discharging"
+        ? t.crStatusDischarging
+        : statusTone === "exporting"
+          ? t.crStatusExporting
+          : t.crStatusIdle;
+  const bessStateWord =
+    pBess < -0.5 ? t.valueBessCharging : pBess > 0.5 ? t.valueBessDischarging : t.valueBessIdle;
+
   return (
     <div className="cr-page" data-cr-status={ready ? "ready" : failed ? "error" : "loading"}>
       <TopBar />
@@ -259,77 +288,89 @@ export function ControlRoomView() {
       {ready && (
         <>
           <section className="cr-strip" aria-label={t.crSummaryLabel}>
-            <label className="cr-day">
-              <span className="cr-kpi__label">{t.crDay}</span>
-              <select
-                className="cr-day__select"
-                value={shownDay}
-                onChange={(e) => {
-                  setDay(e.target.value as DaySource);
-                }}
-              >
-                {DAY_SOURCES.map((source) => (
-                  <option key={source} value={source} disabled={source !== "extreme" && usable(source) === null}>
-                    {dayLabel(source)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="cr-strip__top">
+              <div className="cr-strip__intro">
+                <h1 className="cr-strip__title">{t.crHeading}</h1>
+                <p className="cr-strip__subtitle">{t.crSubtitle}</p>
+              </div>
+              <div className="cr-day-tabs" role="group" aria-label={t.crDay}>
+                {DAY_SOURCES.map((source) => {
+                  const unavailable = source !== "extreme" && usable(source) === null;
+                  const active = shownDay === source;
+                  return (
+                    <button
+                      key={source}
+                      type="button"
+                      className="cr-day-tab"
+                      data-day={source}
+                      aria-pressed={active}
+                      disabled={unavailable}
+                      onClick={() => {
+                        setDay(source);
+                      }}
+                    >
+                      <span className="cr-day-tab__name">{dayShortName(source)}</span>
+                      <span className="cr-day-tab__date">{dayDateBadge(source)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="cr-strip__status">
+                <span className="cr-status-badge" data-tone={statusTone}>
+                  {statusText}
+                </span>
+                <span className="cr-strip__model" data-testid="cr-day-note">
+                  {fellBack ? t.crDayFallback : dayNote}
+                </span>
+              </div>
+            </div>
+
             <dl className="cr-strip__kpis">
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.valuePoi}</dt>
-                <dd className="cr-kpi__value">
-                  {formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} /{" "}
-                  {q(registryNumber(registry, "poi.access_capacity_mw"), "MW", 0)}
+              <div className="cr-kpi-card">
+                <dt className="cr-kpi-card__label">{t.crCardPoi}</dt>
+                <dd className="cr-kpi-card__value">
+                  {formatNumber(pPoi, { digits: 1, locale })} / {q(accessMw, "MW", 0)}
+                </dd>
+                <dd className="cr-kpi-card__sub">
+                  {t.crVoltagePoi} {q(vPoi, "pu", 3)} · {t.crReactivePoi} {q(qPoi, "Mvar", 1)}
                 </dd>
               </div>
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.crReactivePoi}</dt>
-                <dd className="cr-kpi__value">{q(valueAt(run, "q_poi_mvar", step), "Mvar", 1)}</dd>
-              </div>
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.crVoltagePoi}</dt>
-                <dd className="cr-kpi__value">{q(valueAt(run, "v_poi_pu", step), "pu", 3)}</dd>
-              </div>
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.valuePv}</dt>
-                <dd className="cr-kpi__value">{q(valueAt(run, "p_pv_mw", step), "MW", 1)}</dd>
-              </div>
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.valueBess}</dt>
-                <dd className="cr-kpi__value">
-                  {q(valueAt(run, "p_bess_mw", step), "MW", 1)} · {q(valueAt(run, "soc_pct", step), "%", 0)}
+              <div className="cr-kpi-card">
+                <dt className="cr-kpi-card__label">{t.crCardPv}</dt>
+                <dd className="cr-kpi-card__value">{q(pPv, "MW", 1)}</dd>
+                <dd className="cr-kpi-card__sub">
+                  {curtailedMw > 0.1
+                    ? t.valuePvUnused.replace("{mw}", q(curtailedMw, "MW", 1))
+                    : `${t.crCardAvailSub} ${q(pPvAvail, "MW", 1)}`}
                 </dd>
               </div>
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.crLossesAux}</dt>
-                <dd className="cr-kpi__value">
-                  {q(valueAt(run, "p_losses_mw", step) + valueAt(run, "p_aux_mw", step), "MW", 1)}
+              <div className="cr-kpi-card">
+                <dt className="cr-kpi-card__label">{t.crCardBess}</dt>
+                <dd className="cr-kpi-card__value">{q(pBess, "MW", 1)}</dd>
+                <dd className="cr-kpi-card__sub">
+                  {q(soc, "%", 0)} · {bessStateWord}
                 </dd>
               </div>
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.valuePrice}</dt>
-                <dd className="cr-kpi__value">{q(valueAt(run, "price_es_eur_per_mwh", step), "€/MWh", 2)}</dd>
+              <div className="cr-kpi-card">
+                <dt className="cr-kpi-card__label">{t.crCardPrice}</dt>
+                <dd className="cr-kpi-card__value">{q(price, "€/MWh", 2)}</dd>
+                <dd className="cr-kpi-card__sub">
+                  {t.crLossesAux} {q(pLossAux, "MW", 1)}
+                </dd>
               </div>
-              <div className="cr-kpi">
-                <dt className="cr-kpi__label">{t.valueTime}</dt>
-                <dd className="cr-kpi__value">
-                  {formatRunDate(run.manifest.date)} · {run.localTime[step]}
+              <div className="cr-kpi-card">
+                <dt className="cr-kpi-card__label">{t.crCardTime}</dt>
+                <dd className="cr-kpi-card__value">{run.localTime[step]}</dd>
+                <dd className="cr-kpi-card__sub">
+                  {formatRunDate(run.manifest.date)} · {t.crModelNote}
                 </dd>
               </div>
             </dl>
-            <span className="cr-strip__model">
-              {t.crModelNote} · <span data-testid="cr-day-note">{fellBack ? t.crDayFallback : dayNote}</span>
-            </span>
           </section>
 
           <main className="cr-main">
-            <div className="cr-col cr-col--left">
+            <section className="cr-band cr-band--electrical">
               <SingleLineDiagram topology={topology} registry={registry} run={run} step={step} />
-              <EventList events={events} step={step} onSelectStep={handleSelectStep} />
-              {run.manifest.ems && <EmsPanel ems={run.manifest.ems} />}
-            </div>
-            <div className="cr-col cr-col--right">
               <TrendCharts
                 run={run}
                 registry={registry}
@@ -338,7 +379,11 @@ export function ControlRoomView() {
                 gridState={grid.status}
                 onSelectStep={handleSelectStep}
               />
-            </div>
+            </section>
+            <section className={run.manifest.ems ? "cr-band cr-band--analysis" : "cr-band cr-band--analysis cr-band--single"}>
+              {run.manifest.ems && <EmsPanel ems={run.manifest.ems} />}
+              <EventList events={events} step={step} onSelectStep={handleSelectStep} />
+            </section>
           </main>
 
           <footer className="cr-footer">

@@ -200,9 +200,12 @@ export function SingleLineDiagram({
   return (
     <section className="cr-panel cr-panel--sld" aria-labelledby="sld-title">
       <header className="cr-panel__header">
-        <h2 id="sld-title" className="cr-panel__title">
-          {t.sldTitle}
-        </h2>
+        <div>
+          <h2 id="sld-title" className="cr-panel__title">
+            {t.sldTitle}
+          </h2>
+          <p className="cr-panel__subtitle">{t.sldSubtitle}</p>
+        </div>
         <div className="sld__legend" aria-label={t.sldVoltageLegend}>
           <span className="sld__legend-item">
             <span className="sld__swatch" style={{ background: voltageLevel.hv220 }} />
