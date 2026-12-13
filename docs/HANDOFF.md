@@ -68,11 +68,12 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Fase 1 «La planta, ahora» (ADR 0015) | hecho | PR de `feat/live-today` |
 | Propuestas de mejora (`docs/PROPOSALS.md`) y relevo tras `v1.1` | hecho | PR #66 (`039dd69`) |
 | Lote motor v1.2 — coste de ciclado (ADR 0022), horizonte 48 h + térmica/auxiliares (ADR 0020), degradación LFP 10 años NREL BLAST-Lite (ADR 0023), EMS sombra reglas vs MPC vs óptimo (ADR 0024), ledger diario + Supabase (ADR 0025) **[modelo]** | hecho (aprobado por el autor) | PR #67 (`f17dfcc`) |
-| Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR de `feat/web-v1.2-ux` |
+| Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR #68 (`797810f`) |
+| Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`) aprovisionado + rediseño visual de `/operacion` y pestañas de horizonte en `/historico` | hecho | PR de `feat/ux-clarity-v1.2` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
-2. **Secretos opcionales de Supabase y Vercel**: si el autor quiere histórico acumulativo en PostgreSQL además del respaldo estático `live-runs/history/daily-ledger.json`, configurar `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` en GitHub Secrets y `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel tras aplicar `supabase/migrations/0001_daily_ledger.sql`.
+2. **Claves externas restantes**: `SUPABASE_URL` ya guardado en GitHub Secrets; falta añadir `SUPABASE_SERVICE_ROLE_KEY` en GitHub Secrets y `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel + Redeploy.
 
 Revisión independiente del 2026-12-12 (estado tras PR #65 y v1.2):
 - **Cerrada en PR B (`feat/web-v1.2-ux`):** el pie REData incluye ahora fecha y hora completas en `Europe/Madrid` (ADR 0016). Queda pendiente únicamente una nueva pasada formal de `independent-reviewer` sobre v1.2 cuando el autor lo solicite antes de crear tag.
@@ -153,6 +154,17 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-13 — Antigravity — Supabase (`central-fv-bess`) + Rediseño visual UX (`feat/ux-clarity-v1.2`)
+- Rama / PR / commit: `feat/ux-clarity-v1.2`
+- Hecho:
+  - Aprovisionado proyecto Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`, `$0`), aplicada migración `0001_daily_ledger.sql` con permisos explícitos Data API (`GRANT USAGE/SELECT` a `anon`, `authenticated` + `ALL` a `service_role`), sembradas 2 filas reales (`2026-12-12` y `2026-12-13`) verificadas por SQL y `get_advisors` (`0` alertas), y guardado `SUPABASE_URL` en GitHub Secrets.
+  - Rediseñada `/operacion` en 2 bandas holgadas (SLD legible `min-height: 360px`, cabecera de 5 tarjetas KPI y selector de días segmentado, tabla EMS completa sin recorte ni scroll horizontal y lista de eventos cómoda) con pie de línea temporal `sticky` y subtítulos explicativos en cada panel.
+  - Organizada `/historico` en 3 pestañas de horizonte (`Registro diario real`, `Año completo (365 días)` y `Degradación LFP (10 años)`) con tarjetas KPI de 2 columnas.
+  - Espaciada la insignia `planta ficticia` en `TopBar`.
+- No hecho o a medias: `SUPABASE_SERVICE_ROLE_KEY` en GitHub Secrets y `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` en Vercel quedan listos para pegar por el autor (MCP no expone `service_role` y no hay CLI de Vercel autenticado).
+- Decisiones tomadas: ninguna nueva ADR requerida (implementa ADR 0024–0026 con mayor claridad visual).
+- Salida de `pnpm check`: verde (por confirmar en CI de PR).
 
 ### 2026-12-13 — Antigravity — Implementación completa v1.2 (PR #67 motor + PR B web/UX)
 - Rama / PR / commit:
