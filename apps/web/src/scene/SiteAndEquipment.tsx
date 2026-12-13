@@ -32,7 +32,17 @@ import { blockAt, blockOfInstance } from "../equipment/sheet";
 import { ANTI_TILING_CACHE_KEY, patchAntiTiling } from "./antiTiling";
 import { fromScene, toScene } from "./frame";
 import { OAK_SHAPE, scatterOaks } from "./scenery";
-import { bessPadRect, CURB, curbPieces, HANDHOLE, handholePositions, POLE, polePositions } from "./siteDetails";
+import {
+  bessPadRect,
+  CURB,
+  curbPieces,
+  GROUNDING,
+  groundingPositions,
+  HANDHOLE,
+  handholePositions,
+  POLE,
+  polePositions,
+} from "./siteDetails";
 import { evacuationConductors, sampleSpan, substationPlan, type ConductorSpan } from "./substationLayout";
 import type { GroundTextureSet } from "./textures";
 
@@ -382,12 +392,30 @@ function SiteDetails({ layout }: { layout: FieldLayout }) {
   }, []);
   const handholeMats = useMemo(() => handholePositions(layout).map(([x, z]) => matrixAt(x, 0, z)), [layout]);
 
+  const earthPitGeom = useMemo(() => {
+    const g = new BoxGeometry(GROUNDING.pitSideM, GROUNDING.pitHeightM, GROUNDING.pitSideM);
+    g.translate(0, GROUNDING.pitHeightM / 2, 0);
+    return g;
+  }, []);
+  const riserGeom = useMemo(() => {
+    const rod = new CylinderGeometry(GROUNDING.riserRadiusM, GROUNDING.riserRadiusM, GROUNDING.riserHeightM, 8);
+    rod.translate(0, GROUNDING.riserHeightM / 2, 0);
+    const strap = new BoxGeometry(GROUNDING.strapLengthM, 0.015, 0.04);
+    strap.translate(-GROUNDING.strapLengthM / 2, GROUNDING.pitHeightM + 0.04, 0);
+    return mergeGeometries([rod, strap]);
+  }, []);
+  const groundingMats = useMemo(() => groundingPositions(layout).map(([x, z]) => matrixAt(x, 0, z)), [layout]);
+
   const poleRef = useRef<InstancedMesh>(null);
   const handholeRef = useRef<InstancedMesh>(null);
+  const earthPitRef = useRef<InstancedMesh>(null);
+  const riserRef = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     for (const [mesh, mats] of [
       [poleRef.current, poleMats],
       [handholeRef.current, handholeMats],
+      [earthPitRef.current, groundingMats],
+      [riserRef.current, groundingMats],
     ] as const) {
       if (!mesh) continue;
       mats.forEach((m, i) => {
@@ -396,7 +424,7 @@ function SiteDetails({ layout }: { layout: FieldLayout }) {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
     }
-  }, [poleMats, handholeMats]);
+  }, [poleMats, handholeMats, groundingMats]);
 
   return (
     <group>
@@ -408,6 +436,12 @@ function SiteDetails({ layout }: { layout: FieldLayout }) {
       </instancedMesh>
       <instancedMesh ref={handholeRef} args={[handholeGeom, undefined, handholeMats.length]} receiveShadow>
         <meshStandardMaterial color={sceneMaterial.concrete} roughness={0.92} metalness={0} />
+      </instancedMesh>
+      <instancedMesh ref={earthPitRef} args={[earthPitGeom, undefined, groundingMats.length]} receiveShadow>
+        <meshStandardMaterial color={sceneMaterial.concrete} roughness={0.92} metalness={0} />
+      </instancedMesh>
+      <instancedMesh ref={riserRef} args={[riserGeom, undefined, groundingMats.length]} castShadow>
+        <meshStandardMaterial color={sceneMaterial.copper} roughness={0.32} metalness={0.85} />
       </instancedMesh>
     </group>
   );
