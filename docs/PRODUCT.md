@@ -21,7 +21,7 @@ cualquier cifra.
 ## 3. Principios de experiencia (no negociables)
 1. **Una idea por pantalla.** Cada capítulo cuenta una cosa, con un número protagonista.
 2. **Presupuesto de controles: 5 en la vista principal**, nunca más: reproducir/línea de tiempo,
-   capítulo anterior/siguiente, Escena ↔ Sala de control, idioma, "Cómo está hecho".
+   capítulo anterior/siguiente, selector de vista (`Relato | Operación | Histórico`), idioma, "Cómo está hecho".
    Todo lo demás aparece **solo cuando hace falta** (al seleccionar un equipo, al entrar en un
    capítulo) y desaparece al salir. El único control contextual de capítulo es el comparador
    «Con batería / Sin batería» de los capítulos 3 y 5 (§5).
@@ -38,20 +38,21 @@ cualquier cifra.
 
 ## 4. Arquitectura de información
 ```
-/                     La planta, ahora (ADR 0015): el run de hoy a la hora real de Mérida, con
-                      «En directo», los 5 valores, su procedencia y dos salidas («Entrar en la
-                      planta» y «Ver el día de hoy en la sala de control»). Sin run de hoy válido:
-                      intro de cine del día extremo (≈20 s; se queda hasta «Entrar en la planta»)
-/planta               Vista principal: escena 3D + capítulos + línea de tiempo
+/                     Intro de cine del día extremo de referencia (ADR 0026): mismo día que /planta
+                      para no mezclar fechas. Si hay un run de hoy válido en live-runs, ofrece
+                      un enlace secundario discreto hacia /operacion («Operación hoy en directo»).
+/planta               Vista principal (Relato 3D): escena 3D + capítulos + línea de tiempo (día extremo)
 /planta?cap=3&t=13:15&eq=BESS-B07      estado compartible (capítulo, hora local, equipo)
-/sala-de-control      Pantalla de operación del mismo día (una sola pantalla)
-/sala-de-control?day=observed|today|scheduled   ayer, hoy en curso o mañana (ADR 0014, 0015)
-/como-esta-hecho      Metodología, validación, fuentes, límites, repo
-/un-ano               Un año real de la planta, a nivel de energía (ADR 0020)
+/operacion            Operación diaria y sala de control ISA-101 (alias compatible: /sala-de-control):
+                      prioriza los días reales (hoy → ayer observado → mañana) con comparativa EMS
+                      (ADR 0024) y recurre al día extremo si no hay run real válido
+/operacion?day=observed|today|scheduled|extreme   selección explícita de día (ADR 0014, 0015, 0026)
+/historico            Histórico diario acumulado (ADR 0025), 1 año real (ADR 0020) y degradación
+                      LFP a 10 años (ADR 0023), con exportación CSV/JSON (alias: /un-ano)
+/como-esta-hecho      Metodología, validación, fuentes, límites, catálogo de ADRs y repo
 /en/...               Mismas rutas en inglés
 ```
-Tres destinos en la barra superior, no más. `/un-ano` no ocupa un control: se llega desde el
-balance del capítulo 5 y desde `/como-esta-hecho`. Sin menú hamburguesa, sin barra lateral permanente, sin pestañas anidadas.
+Cuatro áreas separadas (ADR 0026): la barra superior conmuta entre tres vistas (`Relato | Operación | Histórico`) en el mismo grupo `view-switch`, más el acceso discreto `ⓘ` a `/como-esta-hecho`. Sin menú hamburguesa, sin barra lateral permanente, sin pestañas anidadas.
 
 ## 5. Vista principal (`/planta`)
 
@@ -108,27 +109,26 @@ El **día** se elige con criterio publicado, no a dedo: un día despejado de pri
 Mérida con precio diario ≤ 0 €/MWh en al menos 4 h centrales y el mayor diferencial tarde−mediodía
 de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver OPEN_QUESTIONS).
 
-## 7. Sala de control (`/sala-de-control`)
-Una sola pantalla para quien quiera ver "lo de verdad", sincronizada con la misma línea de tiempo:
+## 7. Operación diaria (`/operacion`, alias `/sala-de-control`)
+Una sola pantalla ISA-101 para seguir la operación real y comparar estrategias EMS:
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.
 - 4 tendencias del día: P en POI (con la serie contrafactual sin batería en trazo discontinuo y
   etiquetada), FV vs disponible, P y SoC del BESS, precio.
 - Lista de eventos del día (consignas del PPC, límites alcanzados).
-- Selector «Día» (ADR 0014, ADR 0015): el día extremo del relato, **ayer** con irradiancia
-  observada por satélite, **hoy, en curso** (satélite hasta la última hora publicada y previsión
-  después; se abre en el cuarto de hora actual) o **mañana** como programa con previsión y precios
-  OMIE ya publicados. Se recalculan cada hora; una nota dice qué es observación, qué es modelo y qué es previsión. Si no hay día
-  real válido, se muestra el día extremo y se dice. El relato de `/planta` no cambia de día.
+- Bloque EMS sombra (ADR 0024): compara para el mismo día **Solo FV**, **Reglas fijas** (tarifa horaria e irradiance forecast), **Predictivo D−1 (MPC)** y **Óptimo teórico (OMIE ex post)**, mostrando el coste en euros del error de previsión y aclarando explícitamente que actúa como modo sombra sobre precios publicados (OMIE, sin servicios de ajuste).
+- Selector «Día» (ADR 0014, ADR 0015, ADR 0026): sin parámetro `?day=` arranca automáticamente en el
+  día real más reciente disponible (`today` → `observed` → `scheduled`); puede conmutarse a **hoy, en curso**, **ayer** (satélite), **mañana** (previsión + OMIE) o al **día extremo** de referencia.
+  Se recalculan cada hora; una nota dice qué es observación, qué es modelo y qué es previsión. El relato de `/planta` permanece siempre en el día extremo de referencia.
 - En los días reales, una quinta tendencia (ADR 0016): demanda peninsular real y prevista de Red
   Eléctrica (REData), leída por el navegador, con la parte que cubriría la planta y la fuente con
-  su hora de consulta.
-Estilo ISA-101: gris, el color solo para lo anormal. Sin submenús ni pantallas de detalle en el
-lanzamiento.
+  fecha y hora completas de consulta.
+Estilo ISA-101: gris, el color solo para lo anormal.
 
-## 8. Cómo está hecho (`/como-esta-hecho`)
-Página de lectura, una columna: qué es y qué no es, diseño de la planta y por qué (ADR resumidas),
-modelos y herramientas, resultados de validación (de MODEL_CARD), límites, fuentes, repo y devlog.
-Es la página que un ingeniero escéptico abre: tiene que resistir.
+## 8. Histórico y metodología (`/historico` y `/como-esta-hecho`)
+- **`/historico`** (alias `/un-ano`): histórico diario acumulado de mercado real (ADR 0025) con gráficos e historial descargable (CSV/JSON), más el resumen de 365 días reales (ADR 0020 con arrastre 48 h, auxiliares y térmica) y la proyección de degradación LFP a 10 años (ADR 0023).
+- **`/como-esta-hecho`**: página de lectura, una columna: qué es y qué no es, diseño de la planta y por qué (ADR resumidas),
+  modelos y herramientas, resultados de validación (de MODEL_CARD), límites, fuentes, repo y devlog.
+  Es la página que un ingeniero escéptico abre: tiene que resistir.
 
 ## 9. Móvil
 - Escena 3D con calidad reducida (LOD agresivo, sin AO, sombras simplificadas) si el dispositivo lo
@@ -145,7 +145,7 @@ Es la página que un ingeniero escéptico abre: tiene que resistir.
 - **Después**: una actualización cada 2–3 semanas con algo nuevo y verificable (ver ROADMAP).
 
 ## 11. Fuera del lanzamiento
-Modo en vivo segundo a segundo (los días reales diarios de la sala de control sí entran, ADR 0014), subestación vecina interactiva, protocolos industriales, escenarios de seguridad del BESS, comparador de configuraciones, modo VR. Entran como
+Modo en vivo segundo a segundo (los días reales diarios de `/operacion` y el histórico acumulado de `/historico` sí entran, ADR 0014, 0025), subestación vecina interactiva, protocolos industriales, escenarios de seguridad del BESS, comparador de configuraciones, modo VR. Entran como
 actualizaciones, cada una con su capítulo nuevo o su página, respetando el presupuesto de controles.
 
 ## 12. Criterios de aceptación del lanzamiento
