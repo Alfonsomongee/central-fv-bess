@@ -53,12 +53,13 @@ describe("groundingPositions", () => {
 
     const bessPad = bessPadRect(layout, 4);
     expect(bessPad).not.toBeNull();
+    if (!bessPad) throw new Error("expected bessPad");
     const handholes = handholePositions(layout);
     for (const [x, z] of pts.slice(4)) {
-      expect(x).toBeGreaterThan(bessPad![0]);
-      expect(x).toBeLessThan(bessPad![2]);
-      expect(z).toBeGreaterThan(bessPad![1]);
-      expect(z).toBeLessThan(bessPad![3]);
+      expect(x).toBeGreaterThan(bessPad[0]);
+      expect(x).toBeLessThan(bessPad[2]);
+      expect(z).toBeGreaterThan(bessPad[1]);
+      expect(z).toBeLessThan(bessPad[3]);
       for (const [hx, hz] of handholes) {
         expect(Math.hypot(x - hx, z - hz)).toBeGreaterThan(1.5);
       }

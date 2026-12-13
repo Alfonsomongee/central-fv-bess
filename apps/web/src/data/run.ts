@@ -135,16 +135,9 @@ export interface RunManifest {
   readonly validation_checks?: RunValidationChecks;
   readonly layout?: Readonly<Record<string, number>>;
   readonly real_day_kind?: string;
-  readonly observed_until_utc?: string;
-  readonly ems?: RunEmsSummary;
-}
-  readonly counterfactual_pv_only?: RunCounterfactualInfo;
-  readonly validation_checks?: RunValidationChecks;
-  readonly layout?: Readonly<Record<string, number>>;
-  /** Real-day runs only (ADR 0014, ADR 0015): `observed`, `today` or `scheduled`. */
-  readonly real_day_kind?: string;
   /** "Today" runs only (ADR 0015): end of the satellite-observed hours, ISO 8601 UTC. */
   readonly observed_until_utc?: string;
+  readonly ems?: RunEmsSummary;
 }
 
 export interface RunData {
