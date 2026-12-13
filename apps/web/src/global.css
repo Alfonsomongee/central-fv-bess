@@ -1093,6 +1093,10 @@ body {
   min-height: 0;
 }
 
+.cr-col--left {
+  overflow-y: auto;
+}
+
 .cr-panel {
   display: flex;
   flex-direction: column;
@@ -1394,8 +1398,30 @@ body {
 
 /* Chronological ISA-18.2 event list: header + column heads + six rows */
 .cr-panel--events {
-  flex: 1 0 196px;
-  min-height: 196px;
+  flex: 1 0 150px;
+  min-height: 150px;
+}
+
+/* Shadow EMS comparison card (ADR 0024) */
+.cr-panel--ems {
+  flex: 0 0 auto;
+}
+
+.cr-ems__scroll {
+  overflow-x: auto;
+}
+
+.cr-ems__table th,
+.cr-ems__table td {
+  white-space: nowrap;
+}
+
+.cr-ems__note {
+  margin: 0;
+  padding: 4px var(--space-2) 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  border-top: 1px solid var(--color-line);
 }
 
 .cr-events__scroll {
@@ -2420,4 +2446,42 @@ body {
 }
 .year-chart__plot {
   width: 100%;
+}
+.year-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.year-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+.year-btn {
+  padding: 5px 10px;
+  min-height: 36px;
+  color: var(--color-text);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+.year-btn:hover:not(:disabled),
+.year-btn:focus-visible:not(:disabled) {
+  border-color: var(--color-text);
+}
+.year-btn:disabled {
+  color: var(--color-text-secondary);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.history-panel__meta,
+.history-panel__empty {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
 }

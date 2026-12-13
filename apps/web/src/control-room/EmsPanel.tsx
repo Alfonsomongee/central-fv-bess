@@ -1,0 +1,122 @@
+import { formatNumber, formatQuantity } from "@vega/units";
+import type { RunEmsSummary } from "../data/run";
+import { REPO_URL } from "../equipment/sheet";
+import { useLocale, useMessages } from "../i18n";
+
+const ADR_EMS_HREF = `${REPO_URL}/blob/main/docs/adr/0024-motor-ems-reglas-mpc-optimo.md`;
+
+interface StrategyRow {
+  readonly id: string;
+  readonly label: string;
+  readonly revenueEur: number;
+  readonly cycleCostEur: number | null;
+  readonly netEur: number;
+  readonly displacedMwh: number | null;
+  readonly cycles: number | null;
+  readonly curtailedMwh: number | null;
+}
+
+/** ISA-101 shadow EMS comparison table (ADR 0024): Fixed Rules vs Predictive D-1 vs MILP Optimum. */
+export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
+  const t = useMessages();
+  const locale = useLocale();
+  const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) =>
+    formatQuantity(v, unit, { digits, locale });
+
+  const pvOnly = ems.pv_only_revenue_eur;
+  const rows: StrategyRow[] = [
+    {
+      id: "pv_only",
+      label: t.emsStrategyPvOnly,
+      revenueEur: pvOnly,
+      cycleCostEur: null,
+      netEur: pvOnly,
+      displacedMwh: null,
+      cycles: null,
+      curtailedMwh: null,
+    },
+    {
+      id: "fixed_rules",
+      label: t.emsStrategyRules,
+      revenueEur: ems.strategies.fixed_rules.revenue_eur,
+      cycleCostEur: ems.strategies.fixed_rules.cycle_cost_eur,
+      netEur: ems.strategies.fixed_rules.net_after_cycle_cost_eur,
+      displacedMwh: ems.strategies.fixed_rules.bess_discharged_mwh,
+      cycles: ems.strategies.fixed_rules.bess_equivalent_cycles,
+      curtailedMwh: ems.strategies.fixed_rules.pv_curtailed_mwh,
+    },
+    ...(ems.strategies.predictive_mpc
+      ? [
+          {
+            id: "predictive_mpc",
+            label: t.emsStrategyMpc,
+            revenueEur: ems.strategies.predictive_mpc.revenue_eur,
+            cycleCostEur: ems.strategies.predictive_mpc.cycle_cost_eur,
+            netEur: ems.strategies.predictive_mpc.net_after_cycle_cost_eur,
+            displacedMwh: ems.strategies.predictive_mpc.bess_discharged_mwh,
+            cycles: ems.strategies.predictive_mpc.bess_equivalent_cycles,
+            curtailedMwh: ems.strategies.predictive_mpc.pv_curtailed_mwh,
+          },
+        ]
+      : []),
+    {
+      id: "perfect_foresight",
+      label: t.emsStrategyOptimum,
+      revenueEur: ems.strategies.perfect_foresight.revenue_eur,
+      cycleCostEur: ems.strategies.perfect_foresight.cycle_cost_eur,
+      netEur: ems.strategies.perfect_foresight.net_after_cycle_cost_eur,
+      displacedMwh: ems.strategies.perfect_foresight.bess_discharged_mwh,
+      cycles: ems.strategies.perfect_foresight.bess_equivalent_cycles,
+      curtailedMwh: ems.strategies.perfect_foresight.pv_curtailed_mwh,
+    },
+  ];
+
+  return (
+    <section className="cr-panel cr-panel--ems" aria-label={t.emsTitle}>
+      <header className="cr-panel__header">
+        <h2 className="cr-panel__title">{t.emsTitle}</h2>
+        <span className="cr-panel__count">
+          {ems.forecast_error_cost_eur !== null ? (
+            <>
+              {t.emsForecastCost}: {q(ems.forecast_error_cost_eur, "€", 0)} ·{" "}
+            </>
+          ) : null}
+          <a className="hiw-link" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
+            ADR 0024
+          </a>
+        </span>
+      </header>
+      <div className="cr-ems__scroll">
+        <table className="cr-events__table cr-ems__table">
+          <thead>
+            <tr>
+              <th scope="col">{t.emsColStrategy}</th>
+              <th scope="col">{t.emsColGross}</th>
+              <th scope="col">{t.emsColNet}</th>
+              <th scope="col">{t.emsColDelta}</th>
+              <th scope="col">{t.emsColShifted}</th>
+              <th scope="col">{t.emsColCycles}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <th scope="row">{r.label}</th>
+                <td className="cr-events__mono">{q(r.revenueEur, "€", 0)}</td>
+                <td className="cr-events__mono">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
+                <td className="cr-events__mono">
+                  {r.id === "pv_only" ? "—" : `+${q(r.revenueEur - pvOnly, "€", 0)}`}
+                </td>
+                <td className="cr-events__mono">{r.displacedMwh === null ? "—" : q(r.displacedMwh, "MWh", 1)}</td>
+                <td className="cr-events__mono">
+                  {r.cycles === null ? "—" : formatNumber(r.cycles, { digits: 2, locale })}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="cr-ems__note">{t.emsScopeNote}</p>
+    </section>
+  );
+}

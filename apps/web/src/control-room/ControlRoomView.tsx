@@ -9,9 +9,11 @@ import { formatNumber, formatQuantity } from "@vega/units";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DAY_SOURCES,
+  hasExplicitDayParam,
   loadLiveIndex,
   nowPosition,
   parseDaySource,
+  pickPreferredRealDay,
   runLocation,
   usableRealDay,
   type DaySource,
@@ -30,6 +32,7 @@ import { Timeline } from "../story/Timeline";
 import { parseStoryQuery, queryTimeFromStep, stepFromQueryTime } from "../story/urlState";
 import { TopBar } from "../TopBar";
 import { deriveRunEvents } from "./events";
+import { EmsPanel } from "./EmsPanel";
 import { EventList } from "./EventList";
 import { SingleLineDiagram } from "./SingleLineDiagram";
 import { TrendCharts } from "./TrendCharts";
@@ -324,6 +327,7 @@ export function ControlRoomView() {
             <div className="cr-col cr-col--left">
               <SingleLineDiagram topology={topology} registry={registry} run={run} step={step} />
               <EventList events={events} step={step} onSelectStep={handleSelectStep} />
+              {run.manifest.ems && <EmsPanel ems={run.manifest.ems} />}
             </div>
             <div className="cr-col cr-col--right">
               <TrendCharts

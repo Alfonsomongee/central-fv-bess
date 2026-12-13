@@ -9,9 +9,14 @@ export const YEAR_COLUMNS = [
   "poi_export_mwh",
   "bess_charged_mwh",
   "bess_discharged_mwh",
+  "bess_aux_mwh",
+  "bess_temp_cell_max_c",
+  "bess_thermal_alarm_quarters",
   "soc_end_pct",
   "soc_max_pct",
   "revenue_eur",
+  "cycle_cost_eur",
+  "ems_rules_revenue_eur",
   "pv_only_revenue_eur",
   "pv_only_curtailed_mwh",
   "price_mean_eur_per_mwh",
@@ -31,15 +36,36 @@ export const YEAR_KPIS = [
   "pv_only_curtailed_mwh",
   "bess_discharged_gwh",
   "bess_equivalent_cycles",
+  "bess_aux_gwh",
+  "bess_temp_cell_max_c",
+  "bess_thermal_alarm_quarters",
   "revenue_eur",
+  "cycle_cost_eur",
+  "ems_rules_revenue_eur",
+  "ems_rules_added_revenue_eur",
   "pv_only_revenue_eur",
   "bess_added_revenue_eur",
   "days_pv_cannot_recharge",
   "days_with_negative_prices",
+  "days_with_overnight_carryover",
   "bess_usable_energy_mwh",
+  "soh_year_10_pct",
+  "usable_energy_year_10_mwh",
+  "cumulative_efc_year_10",
 ] as const;
 
 export type YearKpi = (typeof YEAR_KPIS)[number];
+
+export interface YearDegradationPoint {
+  readonly year: number;
+  readonly soh_pct: number;
+  readonly calendar_loss_pct: number;
+  readonly cycling_loss_pct: number;
+  readonly usable_energy_mwh: number;
+  readonly cumulative_efc: number;
+  readonly projected_shifted_mwh: number;
+  readonly projected_added_revenue_eur: number;
+}
 
 export interface YearData {
   readonly periodStart: string;
@@ -51,6 +77,7 @@ export interface YearData {
   /** Local dates `YYYY-MM-DD`, one per row. */
   readonly dates: readonly string[];
   readonly days: Readonly<Record<YearColumn, Float64Array>>;
+  readonly degradation10y: readonly YearDegradationPoint[];
 }
 
 export class YearFormatError extends Error {
@@ -101,6 +128,25 @@ export function parseYear(json: unknown): YearData {
     ? mf.illustrative_parameters.map((k, i) => str(k, `illustrative_parameters[${String(i)}]`))
     : [];
 
+  const degradation10y = Array.isArray(root.degradation_10y)
+    ? root.degradation_10y.map((item, i) => {
+        const pt = obj(item, `degradation_10y[${String(i)}]`);
+        return {
+          year: num(pt.year, `degradation_10y[${String(i)}].year`),
+          soh_pct: num(pt.soh_pct, `degradation_10y[${String(i)}].soh_pct`),
+          calendar_loss_pct: num(pt.calendar_loss_pct, `degradation_10y[${String(i)}].calendar_loss_pct`),
+          cycling_loss_pct: num(pt.cycling_loss_pct, `degradation_10y[${String(i)}].cycling_loss_pct`),
+          usable_energy_mwh: num(pt.usable_energy_mwh, `degradation_10y[${String(i)}].usable_energy_mwh`),
+          cumulative_efc: num(pt.cumulative_efc, `degradation_10y[${String(i)}].cumulative_efc`),
+          projected_shifted_mwh: num(pt.projected_shifted_mwh, `degradation_10y[${String(i)}].projected_shifted_mwh`),
+          projected_added_revenue_eur: num(
+            pt.projected_added_revenue_eur,
+            `degradation_10y[${String(i)}].projected_added_revenue_eur`,
+          ),
+        };
+      })
+    : [];
+
   return {
     periodStart: str(mf.period_start_local, "period_start_local"),
     periodEnd: str(mf.period_end_local, "period_end_local"),
@@ -110,6 +156,7 @@ export function parseYear(json: unknown): YearData {
     kpis,
     dates,
     days,
+    degradation10y,
   };
 }
 

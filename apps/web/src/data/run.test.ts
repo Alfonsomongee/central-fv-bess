@@ -70,8 +70,12 @@ describe("published run", () => {
     expect(lastCum).toBeCloseTo(sum, 6);
   });
 
-  it("lists the illustrative parameters that affect the run", () => {
+  it("lists the illustrative parameters and shadow EMS comparison (ADR 0024)", () => {
     expect(run.manifest.illustrative_parameters.length).toBeGreaterThan(0);
+    expect(run.manifest.ems?.strategies.fixed_rules.revenue_eur).toBeGreaterThan(0);
+    expect(run.manifest.ems?.strategies.perfect_foresight.revenue_eur).toBeGreaterThanOrEqual(
+      run.manifest.ems?.strategies.fixed_rules.revenue_eur ?? 0,
+    );
   });
 });
 
