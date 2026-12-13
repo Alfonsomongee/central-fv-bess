@@ -63,9 +63,12 @@ export function EventList({
   return (
     <section className="cr-panel cr-panel--events" aria-labelledby="events-title">
       <header className="cr-panel__header">
-        <h2 id="events-title" className="cr-panel__title">
-          {t.eventsTitle}
-        </h2>
+        <div>
+          <h2 id="events-title" className="cr-panel__title">
+            {t.eventsTitle}
+          </h2>
+          <p className="cr-panel__subtitle">{t.eventsSubtitle}</p>
+        </div>
         <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
           {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
             <button

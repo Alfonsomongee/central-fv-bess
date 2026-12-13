@@ -290,8 +290,20 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
     await expect(page.locator(".sld__svg")).toBeVisible();
+    await expect(page.locator(".cr-kpi-card")).toHaveCount(5);
     await expect(page.locator(".cr-trend canvas")).toHaveCount(4);
     expect(await page.locator(".cr-events__row").count()).toBeGreaterThanOrEqual(8);
+
+    const layoutCheck = await page.evaluate(() => {
+      const sld = document.querySelector(".sld__svg")?.getBoundingClientRect();
+      const ems = document.querySelector(".cr-ems__scroll");
+      return {
+        sldHeight: sld?.height ?? 0,
+        emsOverflow: ems ? ems.scrollWidth > ems.clientWidth : false,
+      };
+    });
+    expect(layoutCheck.sldHeight).toBeGreaterThanOrEqual(260);
+    expect(layoutCheck.emsOverflow, "EMS table should fit without clipping").toBe(false);
 
     // Capture full control room screenshot at 14:00 (2D HTML/SVG/Canvas).
     await expect.soft(page).toHaveScreenshot("control-room-1400.png", {
@@ -307,21 +319,39 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
   test("control room offers a real day only when the daily index lists it (ADR 0014)", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/sala-de-control?t=14:00&day=observed", { waitUntil: "domcontentloaded" });
+    await page.goto("/operacion?t=14:00&day=observed", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     // Index without real days: the extreme day stays and the note says why.
     await expect(page.getByTestId("cr-day-note")).toContainText("se muestra el día extremo");
-    await expect(page.locator(".cr-day__select option[value=observed]")).toBeDisabled();
+    await expect(page.locator('.cr-day-tab[data-day="observed"]')).toBeDisabled();
 
     await page.unrouteAll({ behavior: "wait" });
     await stubLiveRuns(page, true);
-    await page.goto("/sala-de-control?t=14:00&day=observed", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".cr-day__select")).toHaveValue("observed");
+    await page.goto("/operacion?t=14:00&day=observed", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-day-tab[data-day="observed"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("cr-day-note")).toContainText("Irradiancia observada por satélite");
-    await expect(page.locator(".cr-day__select option[value=scheduled]")).toBeDisabled();
-    await page.locator(".cr-day__select").selectOption("extreme");
+    await expect(page.locator('.cr-day-tab[data-day="scheduled"]')).toBeDisabled();
+    await page.locator('.cr-day-tab[data-day="extreme"]').click();
     await expect(page).toHaveURL(/\?t=14:00$/);
     await expect(page.getByTestId("cr-day-note")).toContainText("Día elegido por extremo");
+
+    assertZeroErrors(errors);
+  });
+
+  test("organizes /historico into daily, annual and 10-year degradation horizon tabs", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/historico", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.hiw-page[data-year-status="ready"]')).toBeVisible();
+    await expect(page.locator('.history-tab[data-history-tab="diario"]')).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#ledger-title")).toBeVisible();
+
+    await page.locator('.history-tab[data-history-tab="anual"]').click();
+    await expect(page).toHaveURL(/\?tab=anual$/);
+    await expect(page.locator("#year-totals")).toBeVisible();
+
+    await page.locator('.history-tab[data-history-tab="degradacion"]').click();
+    await expect(page).toHaveURL(/\?tab=degradacion$/);
+    await expect(page.locator("#deg-10y")).toBeVisible();
 
     assertZeroErrors(errors);
   });

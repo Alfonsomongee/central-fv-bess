@@ -354,9 +354,14 @@ export function TrendCharts({
 
   return (
     <section
-      className={gridState === "off" ? "cr-trends" : "cr-trends cr-trends--grid"}
+      className="cr-trends-panel"
       aria-label={gridState === "off" ? t.trendsAriaLabel : t.trendsAriaLabelGrid}
     >
+      <header className="cr-trends-panel__head">
+        <h2 className="cr-panel__title">{t.trendsSectionTitle}</h2>
+        <p className="cr-panel__subtitle">{t.trendsSectionSubtitle}</p>
+      </header>
+      <div className={gridState === "off" ? "cr-trends" : "cr-trends cr-trends--grid"}>
       <TrendPlot
         title={t.trendPoiTitle}
         readout={`${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} / ${q(trends.accessLimitMw, "MW", 0)}`}
@@ -451,6 +456,7 @@ export function TrendCharts({
           </header>
         </article>
       ) : null}
+      </div>
     </section>
   );
 }

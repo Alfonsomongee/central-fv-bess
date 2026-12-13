@@ -185,7 +185,7 @@ export function StoryPanel({
       )}
       {!dimmed && chapter === YEAR_LINK_CHAPTER && (
         // The balance of the day opens onto the historical ledger and full year (ADR 0020, 0026).
-        <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/historico`}>
+        <Link className="story__source" href={`${locale === "en" ? "/en" : ""}/historico?tab=anual`}>
           {t.storyYearLink}
         </Link>
       )}
