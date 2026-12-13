@@ -69,20 +69,25 @@ export function EventList({
           </h2>
           <p className="cr-panel__subtitle">{t.eventsSubtitle}</p>
         </div>
-        <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
-          {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
-            <button
-              key={p}
-              type="button"
-              className="cr-prio-filter__btn"
-              aria-pressed={shown.has(p)}
-              onClick={() => {
-                toggle(p);
-              }}
-            >
-              <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span> P{p} · {countByPriority.get(p)}
-            </button>
-          ))}
+        <div className="cr-events__tools">
+          <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
+            {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="cr-prio-filter__btn"
+                aria-pressed={shown.has(p)}
+                onClick={() => {
+                  toggle(p);
+                }}
+              >
+                <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span>
+                <span>
+                  P{p} · {countByPriority.get(p)}
+                </span>
+              </button>
+            ))}
+          </div>
           <span className="cr-panel__count">
             {visible.length}/{events.length}
           </span>
@@ -116,7 +121,8 @@ export function EventList({
                 >
                   <td>
                     <span className={`cr-prio cr-prio--p${String(ev.priority)}`}>
-                      <span aria-hidden="true">{PRIORITY_SYMBOL[ev.priority]}</span> P{ev.priority}
+                      <span aria-hidden="true">{PRIORITY_SYMBOL[ev.priority]}</span>
+                      <span>P{ev.priority}</span>
                     </span>
                   </td>
                   <td className="cr-events__mono">

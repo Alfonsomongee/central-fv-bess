@@ -90,7 +90,7 @@ function compositeOver(rgba: string, bgHex: string): string {
 
 describe("ui-tokens", () => {
   it("uses the DESIGN §3 type scale exactly", () => {
-    expect(Object.values(fontSize)).toEqual([12, 13, 15, 18, 24]);
+    expect(Object.values(fontSize)).toEqual([12, 13, 15, 18, 24, 32]);
   });
 
   it("keeps every spacing value on the 8 px grid (DESIGN §4)", () => {
@@ -144,6 +144,7 @@ describe("ui-tokens", () => {
   it("exposes CSS variables with px units", () => {
     const vars = cssVariables();
     expect(vars["--fs-md"]).toBe("15px");
-    expect(vars["--topbar-h"]).toBe("40px");
+    expect(vars["--fs-display"]).toBe("32px");
+    expect(vars["--topbar-h"]).toBe("44px");
   });
 });

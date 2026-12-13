@@ -145,6 +145,26 @@ export function HowItWorksView() {
                 {t.hiwLinkValidation}
               </a>
             </p>
+            <nav className="hiw-toc" aria-label={t.hiwTocLabel}>
+              <a className="hiw-toc__link" href="#hiw-design">
+                {t.hiwTocDesign}
+              </a>
+              <a className="hiw-toc__link" href="#hiw-day">
+                {t.hiwTocDay}
+              </a>
+              <a className="hiw-toc__link" href="#hiw-validation">
+                {t.hiwTocValidation}
+              </a>
+              <a className="hiw-toc__link" href="#hiw-illustrative">
+                {t.hiwTocIllustrative} ({counts.illustrative})
+              </a>
+              <a className="hiw-toc__link" href="#hiw-registry">
+                {t.hiwTocRegistry} ({counts.total})
+              </a>
+              <a className="hiw-toc__link" href="#hiw-sources">
+                {t.hiwTocSources}
+              </a>
+            </nav>
             <dl className="hiw-meta">
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaRun}</dt>
@@ -416,7 +436,7 @@ export function HowItWorksView() {
               {t.hiwIllustrativeHeading} ({counts.illustrative})
             </h2>
             <p className="hiw-p">{t.hiwIllustrativeIntro}</p>
-            <div className="hiw-table-wrap">
+            <div className="hiw-table-wrap hiw-table-wrap--scroll">
               <table className="hiw-table">
                 <thead>
                   <tr>

@@ -2,7 +2,7 @@
   "chapters": [
     {
       "title": "The plant",
-      "body": "A fictional plant near Mérida, Spain: {pvDc} of solar trackers and a {bessPower}, {bessEnergy} battery, sharing a grid access of {access}.",
+      "body": "{pvDc} of solar trackers and a {bessPower} / {bessEnergy} battery sharing {access} of grid access.",
       "headlineLabel": ""
     },
     {

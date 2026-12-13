@@ -9,7 +9,7 @@
  * Strictly ISA-101 neutral greys for all normal-state series and static reference lines;
  * ISA-18.2 alarm amber appears on the POI limit line only while `poi_limit_active` is binding.
  */
-import { alarm, color } from "@vega/ui-tokens";
+import { alarm, color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef } from "react";
 import uPlot from "uplot";
@@ -21,7 +21,7 @@ import { valueAt } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
 import { buildTrendsData } from "./trends";
 
-const CHART_HEIGHT = 178;
+const CHART_HEIGHT = 156;
 
 interface SingleChartProps {
   readonly title: string;
@@ -47,12 +47,22 @@ interface SingleChartProps {
   readonly onSelectStep: (step: number) => void;
 }
 
+function verticalAreaFill(u: uPlot): CanvasGradient | string {
+  const { top, height } = u.bbox;
+  if (!(height > 0)) return color.trendFill;
+  const g = u.ctx.createLinearGradient(0, top, 0, top + height);
+  g.addColorStop(0, color.trendFill);
+  g.addColorStop(1, "rgba(236, 238, 240, 0)");
+  return g;
+}
+
 function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlot.Plugin {
   return {
     hooks: {
       draw: [
         (u) => {
           const ctx = u.ctx;
+          const dpr = uPlot.pxRatio;
           ctx.save();
           ctx.setLineDash([]);
           // Static zero reference hairline (ISA-101 neutral grey, never alarm yellow).
@@ -69,17 +79,32 @@ function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlo
               ctx.setLineDash([]);
             }
           }
-          // Vertical cursor at the active step (always solid 1 px line)
+          // Vertical cursor + crisp 3 px dot on the primary series at the active step.
           const idx = stepRef.current;
           const x = u.valToPos(idx, "x", true);
           if (Number.isFinite(x)) {
-            ctx.strokeStyle = color.textPrimary;
+            ctx.strokeStyle = "rgba(236, 238, 240, 0.55)";
             ctx.lineWidth = 1;
             ctx.setLineDash([]);
             ctx.beginPath();
             ctx.moveTo(x, u.bbox.top);
             ctx.lineTo(x, u.bbox.top + u.bbox.height);
             ctx.stroke();
+
+            const rawVal = u.data[1]?.[idx];
+            const scaleKey = u.series[1]?.scale ?? "y";
+            if (typeof rawVal === "number" && Number.isFinite(rawVal)) {
+              const y = u.valToPos(rawVal, scaleKey, true);
+              if (Number.isFinite(y) && y >= u.bbox.top - 4 && y <= u.bbox.top + u.bbox.height + 4) {
+                ctx.beginPath();
+                ctx.arc(x, y, 3 * dpr, 0, Math.PI * 2);
+                ctx.fillStyle = color.textPrimary;
+                ctx.fill();
+                ctx.lineWidth = 1.5 * dpr;
+                ctx.strokeStyle = color.controlRoomBg;
+                ctx.stroke();
+              }
+            }
           }
           ctx.restore();
         },
@@ -194,20 +219,26 @@ function TrendPlot({
   );
 }
 
-const AXIS_FONT = '12px "IBM Plex Mono", ui-monospace, monospace';
+const AXIS_FONT = `11px ${fontFamily.data}`;
 const GRID_STROKE = color.trendGrid;
 
 function xAxis(localTime: readonly string[]): uPlot.Axis {
   const last = Math.max(0, localTime.length - 1);
-  const q1 = Math.round(last / 4);
-  const q2 = Math.round(last / 2);
-  const q3 = Math.round((3 * last) / 4);
+  // Align ticks to exact 6-hour marks (00:00, 06:00, 12:00, 18:00) plus day end (23:45).
+  const marks: number[] = [];
+  localTime.forEach((hhmm, idx) => {
+    const m = /^(\d{2}):(\d{2})$/.exec(hhmm);
+    if (m && m[2] === "00" && Number(m[1]) % 6 === 0) marks.push(idx);
+  });
+  if (marks.length === 0) marks.push(0);
+  if (last > 0 && marks[marks.length - 1] !== last) marks.push(last);
+
   return {
     stroke: color.textSecondary,
     font: AXIS_FONT,
     grid: { stroke: GRID_STROKE, width: 1 },
     ticks: { stroke: color.line, width: 1, size: 4 },
-    splits: () => [0, q1, q2, q3, last],
+    splits: () => marks,
     values: (_u, vals) => vals.map((v) => localTime[Math.round(v)] ?? ""),
   };
 }
@@ -261,7 +292,7 @@ export function TrendCharts({
   );
   const poiSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8 },
+      { stroke: color.textPrimary, width: 1.8, fill: verticalAreaFill },
       { stroke: limitStroke, width: 1.2, dash: [5, 4] },
       { stroke: color.textSecondary, width: 1.2, dash: [2, 3] },
     ],
@@ -279,7 +310,7 @@ export function TrendCharts({
   );
   const pvSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8 },
+      { stroke: color.textPrimary, width: 1.8, fill: verticalAreaFill },
       { stroke: color.textSecondary, width: 1.3, dash: [5, 3] },
       { stroke: color.controlRoomNormal, width: 1.1, dash: [2, 3] },
     ],
@@ -294,7 +325,7 @@ export function TrendCharts({
   const bessData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.bessMw, trends.socPct], [trends]);
   const bessSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, scale: "y" },
+      { stroke: color.textPrimary, width: 1.8, scale: "y", fill: color.trendFill, fillTo: 0 },
       { stroke: color.textSecondary, width: 1.4, dash: [4, 3], scale: "soc" },
     ],
     [],
@@ -314,7 +345,7 @@ export function TrendCharts({
   const priceData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.priceEurPerMwh], [trends]);
   const stepped = useMemo(() => uPlot.paths.stepped?.({ align: 1 }), []);
   const priceSeries = useMemo<uPlot.Series[]>(
-    () => [{ stroke: color.textPrimary, width: 1.6, ...(stepped ? { paths: stepped } : {}) }],
+    () => [{ stroke: color.textPrimary, width: 1.6, fill: color.trendFill, fillTo: 0, ...(stepped ? { paths: stepped } : {}) }],
     [stepped],
   );
   const priceAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("€/MWh", locale)], [xAx, locale]);
@@ -327,7 +358,7 @@ export function TrendCharts({
   );
   const gridSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, spanGaps: false },
+      { stroke: color.textPrimary, width: 1.8, fill: verticalAreaFill, spanGaps: false },
       { stroke: color.textSecondary, width: 1.2, dash: [5, 3], spanGaps: false },
     ],
     [],

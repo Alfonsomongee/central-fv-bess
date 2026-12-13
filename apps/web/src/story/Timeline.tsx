@@ -5,7 +5,7 @@ import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
 import { PLAYBACK_SPEED } from "./playback";
-import { CHAPTERS, chapterStep, chapterTexts, DEFAULT_CHAPTER, EVENT_CHAPTER, LAST_CHAPTER } from "./story";
+import { CHAPTERS, chapterStep, chapterTexts, EVENT_CHAPTER } from "./story";
 import { useStoryStore } from "./storyStore";
 import {
   areaPath,
@@ -19,16 +19,13 @@ import {
   stepLinePath,
 } from "./timelineProfile";
 
-/** Height of the profile in SVG units (the SVG stretches to the CSS box; strokes do not scale). */
 const PROFILE_H = 100;
-/** Hour ticks every quarter of the day. */
 const TICK_EVERY_HOURS = 6;
-/** Second ticks of the event ruler: the window split in quarters. */
 const EVENT_TICK_PARTS = 4;
 
 const pct = (f: number): string => `${String(f * 100)}%`;
 
-/** Day profile: PV available and generated, the ≤ 0 price band and the stepped OMIE price. */
+/** Day profile: PV available and generated, the <= 0 price band and the stepped OMIE price. */
 function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
   const geometry = useMemo(() => {
     const avail = run.numeric.p_pv_ac_available_mw;
@@ -55,7 +52,6 @@ function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
         <path className="ruler__area ruler__area--available" d={geometry.avail} />
         <path className="ruler__area ruler__area--pv" d={geometry.pv} />
       </svg>
-      {/* Hatch drawn in pixel space so the pattern keeps its angle whatever the ruler width. */}
       <svg className="ruler__svg" aria-hidden="true">
         <defs>
           <pattern id={patternId} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -106,10 +102,9 @@ function EventProfile({ event }: { event: EventData }) {
 }
 
 /**
- * Two of the five persistent control groups (PRODUCT §3.2): previous/next chapter (`chapters`) and
- * the chronological ruler of the day with play/pause (`timeline`). The ruler draws the day's PV
- * and OMIE price so nobody drags blind; chapter marks 1–5 sit on it and the `6 · RMS` axis break
- * switches the same ruler to the 12-s dynamic event, so Chapter 6 needs no second slider.
+ * Persistent chronological ruler (`data-control="timeline"`): Play/Pause on the left (standard
+ * media pattern), PV + price ruler with inline micro-legend in the center, and step 6 Event toggle
+ * on the right. Chapter previous/next progression lives directly inside `StoryPanel`.
  */
 export function Timeline({
   run,
@@ -146,7 +141,6 @@ export function Timeline({
   }));
   const ticks = useMemo(() => hourTicks(run.localTime, TICK_EVERY_HOURS), [run]);
 
-  // Day needle follows the fractional playhead without re-rendering React on every frame.
   useEffect(() => {
     if (isEvent) return;
     const place = () => {
@@ -177,59 +171,55 @@ export function Timeline({
 
   return (
     <div className={isEvent ? "timeline timeline--event" : "timeline"}>
-      {showChapters && (
-        <div className="timeline__group" data-control="chapters">
-          <button
-            type="button"
-            className="timeline__button"
-            aria-label={t.previousChapter}
-            disabled={chapter <= DEFAULT_CHAPTER}
-            onClick={() => {
-              goToChapter(run, Math.max(DEFAULT_CHAPTER, chapter - 1));
-            }}
-          >
-            ◀
-          </button>
-          <button
-            type="button"
-            className="timeline__button"
-            aria-label={t.nextChapter}
-            disabled={chapter >= LAST_CHAPTER}
-            onClick={() => {
-              goToChapter(run, chapter + 1);
-            }}
-          >
-            ▶
-          </button>
-        </div>
-      )}
       <div className="timeline__group timeline__group--grow" data-control="timeline">
+        <button
+          type="button"
+          className="timeline__button timeline__play"
+          aria-pressed={isPlaying}
+          disabled={isEvent && !eventReady}
+          onClick={() => {
+            if (isEvent) {
+              if (eventPlaying) pauseEvent();
+              else playEvent();
+            } else if (playing) pause();
+            else play(run);
+          }}
+        >
+          <span aria-hidden="true">{isPlaying ? "❚❚" : "▶"}</span>
+          <span>{isPlaying ? t.pause : t.play}</span>
+          <span className="timeline__speed">{t.speedFactor.replace("{speed}", speed)}</span>
+        </button>
+
         <div className={showChapters ? "ruler" : "ruler ruler--plain"}>
           {showChapters && (
-            <ol className="ruler__marks" aria-label={t.chapterMarks}>
-              {!isEvent &&
-                marks.map((m) => (
-                  <li key={m.id} className="ruler__mark-slot" style={{ left: pct(fractionOf(m.step, run.steps)) }}>
-                    <button
-                      type="button"
-                      className="ruler__mark"
-                      aria-label={`${String(m.id)} · ${m.title}`}
-                      aria-current={m.id === chapter ? "step" : undefined}
-                      onClick={() => {
-                        goToChapter(run, m.id);
-                      }}
-                    >
-                      {m.id}
-                    </button>
+            <div className="ruler__head">
+              <ol className="ruler__marks" aria-label={t.chapterMarks}>
+                {!isEvent &&
+                  marks.map((m) => (
+                    <li key={m.id} className="ruler__mark-slot" style={{ left: pct(fractionOf(m.step, run.steps)) }}>
+                      <button
+                        type="button"
+                        className="ruler__mark"
+                        title={`${String(m.id)} — ${m.title}`}
+                        aria-label={`${String(m.id)} — ${m.title}`}
+                        aria-current={m.id === chapter ? "step" : undefined}
+                        onClick={() => {
+                          goToChapter(run, m.id);
+                        }}
+                      >
+                        {m.id}
+                      </button>
+                    </li>
+                  ))}
+                {isEvent && (
+                  <li className="ruler__event-caption" aria-hidden="true">
+                    {t.timelineEventCaption}
                   </li>
-                ))}
-              {isEvent && (
-                <li className="ruler__event-caption" aria-hidden="true">
-                  {t.timelineEventCaption}
-                </li>
-              )}
-            </ol>
+                )}
+              </ol>
+            </div>
           )}
+
           <div className="ruler__track">
             {isEvent ? eventReady && <EventProfile event={event} /> : <DayProfile run={run} patternId={patternId} />}
             {isEvent ? (
@@ -289,18 +279,38 @@ export function Timeline({
               <span className="ruler__needle-label">{isEvent ? eventNeedleLabel : dayNeedleLabel}</span>
             </div>
           </div>
-          <div className="ruler__ticks" aria-hidden="true">
-            {(isEvent ? eventTicks : ticks).map((tick) => (
-              <span
-                key={tick.index}
-                className="ruler__tick"
-                style={{ left: pct(fractionOf(tick.index, isEvent ? eventLast + 1 : run.steps)) }}
-              >
-                {tick.label}
+
+          <div className="ruler__footer" aria-hidden="true">
+            <div className="ruler__ticks">
+              {(isEvent ? eventTicks : ticks).map((tick) => (
+                <span
+                  key={tick.index}
+                  className="ruler__tick"
+                  style={{ left: pct(fractionOf(tick.index, isEvent ? eventLast + 1 : run.steps)) }}
+                >
+                  {tick.label}
+                </span>
+              ))}
+            </div>
+            {!isEvent && (
+              <span className="ruler__legend">
+                <span className="ruler__legend-item">
+                  <span className="ruler__swatch ruler__swatch--pv" />
+                  {t.timelineLegendPv}
+                </span>
+                <span className="ruler__legend-item">
+                  <span className="ruler__swatch ruler__swatch--price" />
+                  {t.timelineLegendPrice}
+                </span>
+                <span className="ruler__legend-item">
+                  <span className="ruler__swatch ruler__swatch--neg" />
+                  {t.timelineLegendNeg}
+                </span>
               </span>
-            ))}
+            )}
           </div>
         </div>
+
         {showChapters && (
           <>
             <span className="timeline__axis-break" aria-hidden="true">
@@ -310,31 +320,15 @@ export function Timeline({
               type="button"
               className="timeline__button timeline__event-mark"
               aria-current={isEvent ? "step" : undefined}
-              aria-label={`${String(EVENT_CHAPTER)} · ${texts[EVENT_CHAPTER]?.title ?? ""}`}
+              aria-label={`${String(EVENT_CHAPTER)} — ${texts[EVENT_CHAPTER]?.title ?? ""}`}
               onClick={() => {
-                goToChapter(run, EVENT_CHAPTER);
+                goToChapter(run, isEvent ? EVENT_CHAPTER - 1 : EVENT_CHAPTER);
               }}
             >
-              {EVENT_CHAPTER} · {t.timelineEventShort}
+              {EVENT_CHAPTER} {t.timelineEventShort}
             </button>
           </>
         )}
-        <button
-          type="button"
-          className="timeline__button timeline__play"
-          aria-pressed={isPlaying}
-          disabled={isEvent && !eventReady}
-          onClick={() => {
-            if (isEvent) {
-              if (eventPlaying) pauseEvent();
-              else playEvent();
-            } else if (playing) pause();
-            else play(run);
-          }}
-        >
-          {isPlaying ? t.pause : t.play}
-          <span className="timeline__speed">{t.speedFactor.replace("{speed}", speed)}</span>
-        </button>
       </div>
     </div>
   );

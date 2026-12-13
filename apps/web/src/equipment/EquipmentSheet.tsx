@@ -8,7 +8,7 @@ import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
 import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
-import { sheetFacts, sheetSignal, sparklinePoints, sparklineZero } from "./sheet";
+import { sheetFacts, sheetSignal, sparklineAreaPath, sparklinePointAt, sparklinePoints, sparklineZero } from "./sheet";
 
 const TREND_W = 240;
 const TREND_H = 40;
@@ -66,7 +66,10 @@ export function EquipmentSheet({
   const series = signal ? run.numeric[signal.signal] : null;
   const zero = series ? sparklineZero(series, TREND_H) : null;
   const bounds = series && series.length > 0 ? seriesBounds(series) : null;
-  const cursorX = run.steps > 1 ? (step / (run.steps - 1)) * TREND_W : 0;
+  const cursorPt = series ? sparklinePointAt(series, step, TREND_W, TREND_H) : null;
+  const cursorX = cursorPt?.x ?? 0;
+  const dotLeftPct = (cursorX / TREND_W) * 100;
+  const dotTopPct = cursorPt ? ((cursorPt.y + TREND_PAD) / (TREND_H + TREND_PAD * 2)) * 100 : 50;
   const seen = new Set<string>();
   const toggleTerm = (term: ActiveGlossaryTerm) => {
     setActiveTerm((prev) => (prev?.id === term.id ? null : term));
@@ -106,17 +109,42 @@ export function EquipmentSheet({
             {formatQuantity(valueAt(run, signal.signal, step), signal.unit, { digits: signal.digits, locale })}
             <span className="sheet__now-time"> · {run.localTime[step]}</span>
           </p>
-          <svg
-            className="sheet__trend"
-            viewBox={`0 ${String(-TREND_PAD)} ${String(TREND_W)} ${String(TREND_H + TREND_PAD * 2)}`}
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={t.sheetDay}
-          >
-            {zero !== null && <line x1={0} x2={TREND_W} y1={zero} y2={zero} stroke={color.line} strokeWidth={1} />}
-            <polyline points={sparklinePoints(series, TREND_W, TREND_H)} fill="none" stroke={color.textSecondary} strokeWidth={1} />
-            <line x1={cursorX} x2={cursorX} y1={0} y2={TREND_H} stroke={color.textPrimary} strokeWidth={1} />
-          </svg>
+          <div className="sheet__trend-wrap">
+            <svg
+              className="sheet__trend"
+              viewBox={`0 ${String(-TREND_PAD)} ${String(TREND_W)} ${String(TREND_H + TREND_PAD * 2)}`}
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={t.sheetDay}
+            >
+              <path d={sparklineAreaPath(series, TREND_W, TREND_H)} fill={color.trendFill} />
+              {zero !== null && (
+                <line x1={0} x2={TREND_W} y1={zero} y2={zero} stroke={color.line} strokeWidth={1} strokeDasharray="3 3" />
+              )}
+              <polyline
+                points={sparklinePoints(series, TREND_W, TREND_H)}
+                fill="none"
+                stroke={color.textSecondary}
+                strokeWidth={1.25}
+              />
+              <line
+                x1={cursorX}
+                x2={cursorX}
+                y1={0}
+                y2={TREND_H}
+                stroke={color.textPrimary}
+                strokeOpacity={0.55}
+                strokeWidth={1}
+              />
+            </svg>
+            {cursorPt && (
+              <span
+                className="sheet__trend-dot"
+                style={{ left: `${dotLeftPct.toFixed(2)}%`, top: `${dotTopPct.toFixed(2)}%` }}
+                aria-hidden="true"
+              />
+            )}
+          </div>
           {bounds && (
             <p className="sheet__trend-meta">
               <span>

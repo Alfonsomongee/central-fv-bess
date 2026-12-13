@@ -8,6 +8,15 @@ import { useLocale, useMessages } from "../i18n";
 
 const SIDE_LEFT = 3 as unknown as uPlot.Axis.Side;
 
+function eventAreaFill(u: uPlot): CanvasGradient | string {
+  const { top, height } = u.bbox;
+  if (!(height > 0)) return color.trendFill;
+  const g = u.ctx.createLinearGradient(0, top, 0, top + height);
+  g.addColorStop(0, color.trendFill);
+  g.addColorStop(1, "rgba(236, 238, 240, 0)");
+  return g;
+}
+
 function EventMiniPlot({
   title,
   unit,
@@ -50,12 +59,12 @@ function EventMiniPlot({
     const host = hostRef.current;
     if (!host) return;
     const width = Math.max(240, Math.floor(host.clientWidth));
-    const height = 94;
+    const height = 76;
 
     const opts: uPlot.Options = {
       width,
       height,
-      padding: [6, 20, 0, 2],
+      padding: [4, 16, 0, 2],
       legend: { show: false },
       cursor: {
         drag: { x: false, y: false },
@@ -69,10 +78,10 @@ function EventMiniPlot({
       axes: [
         {
           stroke: color.textSecondary,
-          grid: { stroke: color.line, width: 1 },
-          ticks: { stroke: color.line, width: 1, size: 4 },
-          font: `12px ${fontFamily.data}`,
-          size: 22,
+          grid: { stroke: color.trendGrid, width: 1 },
+          ticks: { stroke: color.line, width: 1, size: 3 },
+          font: `11px ${fontFamily.data}`,
+          size: 20,
           splits: (_u, _axisIdx, scaleMin, scaleMax) => {
             const span = scaleMax - scaleMin;
             const step = span / 4;
@@ -83,13 +92,13 @@ function EventMiniPlot({
         {
           side: SIDE_LEFT,
           stroke: color.textSecondary,
-          grid: { stroke: color.line, width: 1 },
-          ticks: { stroke: color.line, width: 1, size: 4 },
-          font: `12px ${fontFamily.data}`,
-          size: 56,
+          grid: { stroke: color.trendGrid, width: 1 },
+          ticks: { stroke: color.line, width: 1, size: 3 },
+          font: `11px ${fontFamily.data}`,
+          size: 50,
           label: unit,
-          labelSize: 12,
-          labelFont: `12px ${fontFamily.data}`,
+          labelSize: 11,
+          labelFont: `11px ${fontFamily.data}`,
           values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: unit === "Hz" ? 2 : 0, locale })),
         },
       ],
@@ -99,14 +108,14 @@ function EventMiniPlot({
           label: gfmLabel,
           stroke: activeMode === "gfm" ? color.textPrimary : color.textSecondary,
           width: activeMode === "gfm" ? 2.2 : 1.3,
-          ...(activeMode === "gfm" ? {} : { dash: [4, 3] }),
+          ...(activeMode === "gfm" ? { fill: eventAreaFill } : { dash: [4, 3] }),
           points: { show: false },
         },
         {
           label: gflLabel,
           stroke: activeMode === "gfl" ? color.textPrimary : color.textSecondary,
           width: activeMode === "gfl" ? 2.2 : 1.3,
-          ...(activeMode === "gfl" ? {} : { dash: [4, 3] }),
+          ...(activeMode === "gfl" ? { fill: eventAreaFill } : { dash: [4, 3] }),
           points: { show: false },
         },
       ],
@@ -114,9 +123,9 @@ function EventMiniPlot({
         draw: [
           (u) => {
             const { ctx } = u;
+            const dpr = uPlot.pxRatio;
             const { top, height: plotH } = u.bbox;
             ctx.save();
-            // Trip instant marker (neutral hairline; ISA-18.2 alarm colours belong only to control room).
             const xTrip = u.valToPos(tripSec, "x", true);
             ctx.strokeStyle = color.textSecondary;
             ctx.lineWidth = 1;
@@ -126,16 +135,32 @@ function EventMiniPlot({
             ctx.lineTo(xTrip, top + plotH);
             ctx.stroke();
 
-            // Active scrubber cursor
-            const tCur = tArr[cursorRef.current] ?? 0;
+            const curIdx = cursorRef.current;
+            const tCur = tArr[curIdx] ?? 0;
             const xCur = u.valToPos(tCur, "x", true);
             ctx.setLineDash([]);
-            ctx.strokeStyle = color.textPrimary;
+            ctx.strokeStyle = "rgba(236, 238, 240, 0.55)";
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(xCur, top);
             ctx.lineTo(xCur, top + plotH);
             ctx.stroke();
+
+            // Crisp 3 px intersection dot on the active control-mode series.
+            const activeSeriesIdx = activeMode === "gfm" ? 1 : 2;
+            const activeVal = u.data[activeSeriesIdx]?.[curIdx];
+            if (typeof activeVal === "number" && Number.isFinite(activeVal)) {
+              const yCur = u.valToPos(activeVal, "y", true);
+              if (Number.isFinite(yCur) && yCur >= top - 4 && yCur <= top + plotH + 4) {
+                ctx.beginPath();
+                ctx.arc(xCur, yCur, 3 * dpr, 0, Math.PI * 2);
+                ctx.fillStyle = color.textPrimary;
+                ctx.fill();
+                ctx.lineWidth = 1.5 * dpr;
+                ctx.strokeStyle = color.slab;
+                ctx.stroke();
+              }
+            }
             ctx.restore();
           },
         ],
@@ -183,10 +208,9 @@ function EventMiniPlot({
         <span className="event-plot__vals">
           <span className="event-plot__gfm" title={illustrativeTitle}>
             GFM {formatQuantity(gfmVal, unit, { digits, locale })}
-          </span>
-          {" · "}
+          </span>{" "}
           <span className="event-plot__gfl" title={illustrativeTitle}>
-            GFL {formatQuantity(gflVal, unit, { digits, locale })}
+            / GFL {formatQuantity(gflVal, unit, { digits, locale })}
           </span>
         </span>
       </div>
@@ -204,11 +228,12 @@ export function EventChartPanel({
   event,
   scrNormal,
   scrWeak,
+  hiddenMobile = false,
 }: {
   event: EventData;
-  /** Short-circuit ratios of the registry (grid.scr_normal_ratio, grid.scr_weak_ratio). */
   scrNormal: number;
   scrWeak: number;
+  hiddenMobile?: boolean;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -239,72 +264,79 @@ export function EventChartPanel({
   const pGfl = useMemo(() => Array.from(numeric.p_bess_gfl_mw), [numeric.p_bess_gfl_mw]);
 
   return (
-    <aside className="event-panel" aria-labelledby="event-panel-title">
+    <aside
+      className={hiddenMobile ? "event-panel event-panel--hidden" : "event-panel"}
+      aria-labelledby="event-panel-title"
+    >
       <header className="event-panel__header">
-        <div>
-          <h2 id="event-panel-title" className="event-panel__title">
-            {t.eventPanelTitle}
-          </h2>
-          <p className="event-panel__scope">
-            ANDES {manifest.andes_version} · {manifest.gfm_model} {t.eventVs} {manifest.gfl_model} · {t.eventNoEmtBadge}
-          </p>
-          {/* One explanation for the whole panel instead of a dotted mark on every live reading. */}
-          <p className="event-panel__note">
-            <span className="figure--illustrative" title={t.illustrative}>
-              {t.eventIllustrativeMark}
-            </span>{" "}
-            {t.eventIllustrativeNote}
-          </p>
-        </div>
+        <h2 id="event-panel-title" className="event-panel__title">
+          {t.eventPanelTitle}
+        </h2>
+        <p className="event-panel__scope">
+          ANDES {manifest.andes_version} — {manifest.gfm_model} {t.eventVs} {manifest.gfl_model} ({t.eventNoEmtBadge})
+        </p>
+        <p className="event-panel__note">
+          <span className="figure--illustrative" title={t.illustrative}>
+            {t.eventIllustrativeMark}
+          </span>{" "}
+          {t.eventIllustrativeNote}
+        </p>
       </header>
 
-      <div className="event-panel__modes" role="group" aria-label={t.eventModeSwitchLabel}>
-        <button
-          type="button"
-          className={mode === "gfm" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
-          aria-pressed={mode === "gfm"}
-          onClick={() => {
-            setMode("gfm");
-          }}
-        >
-          <span className="event-panel__swatch event-panel__swatch--gfm" />
-          {t.eventGfmLabel} ({manifest.gfm_model})
-        </button>
-        <button
-          type="button"
-          className={mode === "gfl" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
-          aria-pressed={mode === "gfl"}
-          onClick={() => {
-            setMode("gfl");
-          }}
-        >
-          <span className="event-panel__swatch event-panel__swatch--gfl" />
-          {t.eventGflLabel} ({manifest.gfl_model})
-        </button>
-      </div>
+      <div className="event-panel__controls">
+        <div className="event-panel__control-row">
+          <span className="event-panel__control-label">{t.eventModeHeading}</span>
+          <div className="event-panel__modes" role="group" aria-label={t.eventModeSwitchLabel}>
+            <button
+              type="button"
+              className={mode === "gfm" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+              aria-pressed={mode === "gfm"}
+              onClick={() => {
+                setMode("gfm");
+              }}
+            >
+              <span className="event-panel__swatch event-panel__swatch--gfm" />
+              {t.eventGfmLabel}
+            </button>
+            <button
+              type="button"
+              className={mode === "gfl" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+              aria-pressed={mode === "gfl"}
+              onClick={() => {
+                setMode("gfl");
+              }}
+            >
+              <span className="event-panel__swatch event-panel__swatch--gfl" />
+              {t.eventGflLabel}
+            </button>
+          </div>
+        </div>
 
-      {/* Contextual control of chapter 6 only (PRODUCT §3.2): the same contingency on a weak grid. */}
-      <div className="event-panel__modes" role="group" aria-label={t.eventGridSwitchLabel} aria-busy={loading}>
-        <button
-          type="button"
-          className={grid === "normal" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
-          aria-pressed={grid === "normal"}
-          onClick={() => {
-            setGrid("normal");
-          }}
-        >
-          {t.eventGridNormal.replace("{scr}", scrText(scrNormal))}
-        </button>
-        <button
-          type="button"
-          className={grid === "weak" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
-          aria-pressed={grid === "weak"}
-          onClick={() => {
-            setGrid("weak");
-          }}
-        >
-          {t.eventGridWeak.replace("{scr}", scrText(scrWeak))}
-        </button>
+        <div className="event-panel__control-row">
+          <span className="event-panel__control-label">{t.eventGridHeading}</span>
+          <div className="event-panel__modes" role="group" aria-label={t.eventGridSwitchLabel} aria-busy={loading}>
+            <button
+              type="button"
+              className={grid === "normal" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+              aria-pressed={grid === "normal"}
+              onClick={() => {
+                setGrid("normal");
+              }}
+            >
+              {t.eventGridNormal.replace("{scr}", scrText(scrNormal))}
+            </button>
+            <button
+              type="button"
+              className={grid === "weak" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
+              aria-pressed={grid === "weak"}
+              onClick={() => {
+                setGrid("weak");
+              }}
+            >
+              {t.eventGridWeak.replace("{scr}", scrText(scrWeak))}
+            </button>
+          </div>
+        </div>
       </div>
 
       <dl className="event-kpis" aria-label={t.eventKpisLabel}>
@@ -313,9 +345,8 @@ export function EventChartPanel({
           <dd>
             <span className="figure--illustrative" title={t.illustrative}>
               {formatQuantity(kpis.f_nadir_gfm_hz, "Hz", { digits: 2, locale })}
-            </span>
+            </span>{" "}
             <span className="event-kpi__sub">
-              {" "}
               (+{formatQuantity(kpis.f_nadir_improvement_mhz, "mHz", { digits: 0, locale })})
             </span>
           </dd>
@@ -325,10 +356,9 @@ export function EventChartPanel({
           <dd>
             <span className="figure--illustrative" title={t.illustrative}>
               {formatQuantity(kpis.rocof_gfm_hz_per_s, "Hz/s", { digits: 2, locale })}
-            </span>
+            </span>{" "}
             <span className="event-kpi__sub">
-              {" "}
-              {t.eventVs} {formatQuantity(kpis.rocof_gfl_hz_per_s, "Hz/s", { digits: 2, locale })}
+              ({t.eventVs} {formatQuantity(kpis.rocof_gfl_hz_per_s, "Hz/s", { digits: 2, locale })})
             </span>
           </dd>
         </div>
@@ -337,10 +367,9 @@ export function EventChartPanel({
           <dd>
             <span className="figure--illustrative" title={t.illustrative}>
               {formatQuantity(kpis.p_bess_gfm_peak_mw, "MW", { digits: 1, locale })}
-            </span>
+            </span>{" "}
             <span className="event-kpi__sub">
-              {" "}
-              {t.eventVs} {formatQuantity(kpis.p_bess_gfl_peak_mw, "MW", { digits: 1, locale })}
+              ({t.eventVs} {formatQuantity(kpis.p_bess_gfl_peak_mw, "MW", { digits: 1, locale })})
             </span>
           </dd>
         </div>
@@ -349,10 +378,9 @@ export function EventChartPanel({
           <dd>
             <span className="figure--illustrative" title={t.illustrative}>
               {formatQuantity(kpis.v_poi_gfm_min_pu, "pu", { digits: 3, locale })}
-            </span>
+            </span>{" "}
             <span className="event-kpi__sub">
-              {" "}
-              {t.eventVs} {formatQuantity(kpis.v_poi_gfl_min_pu, "pu", { digits: 3, locale })}
+              ({t.eventVs} {formatQuantity(kpis.v_poi_gfl_min_pu, "pu", { digits: 3, locale })})
             </span>
           </dd>
         </div>

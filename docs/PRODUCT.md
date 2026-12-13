@@ -21,7 +21,7 @@ cualquier cifra.
 ## 3. Principios de experiencia (no negociables)
 1. **Una idea por pantalla.** Cada capítulo cuenta una cosa, con un número protagonista.
 2. **Presupuesto de controles: 5 en la vista principal**, nunca más: reproducir/línea de tiempo,
-   capítulo anterior/siguiente, selector de vista (`Relato | Operación | Histórico`), idioma, "Cómo está hecho".
+   capítulo anterior/siguiente, selector de vista (`Recorrido | Operación | Histórico`), idioma, "Cómo está hecho".
    Todo lo demás aparece **solo cuando hace falta** (al seleccionar un equipo, al entrar en un
    capítulo) y desaparece al salir. El único control contextual de capítulo es el comparador
    «Con batería / Sin batería» de los capítulos 3 y 5 (§5).
@@ -41,7 +41,7 @@ cualquier cifra.
 /                     Intro de cine del día extremo de referencia (ADR 0026): mismo día que /planta
                       para no mezclar fechas. Si hay un run de hoy válido en live-runs, ofrece
                       un enlace secundario discreto hacia /operacion («Operación hoy en directo»).
-/planta               Vista principal (Relato 3D): escena 3D + capítulos + línea de tiempo (día extremo)
+/planta               Vista principal (Recorrido 3D): escena 3D + capítulos + línea de tiempo (día extremo)
 /planta?cap=3&t=13:15&eq=BESS-B07      estado compartible (capítulo, hora local, equipo)
 /operacion            Operación diaria y sala de control ISA-101 (alias compatible: /sala-de-control):
                       prioriza los días reales (hoy → ayer observado → mañana) con comparativa EMS
@@ -52,7 +52,7 @@ cualquier cifra.
 /como-esta-hecho      Metodología, validación, fuentes, límites, catálogo de ADRs y repo
 /en/...               Mismas rutas en inglés
 ```
-Cuatro áreas separadas (ADR 0026): la barra superior conmuta entre tres vistas (`Relato | Operación | Histórico`) en el mismo grupo `view-switch`, más el acceso discreto `ⓘ` a `/como-esta-hecho`. Sin menú hamburguesa, sin barra lateral permanente, sin pestañas anidadas.
+Cuatro áreas separadas (ADR 0026): la barra superior conmuta entre tres vistas (`Recorrido | Operación | Histórico`) en el mismo grupo `view-switch`, más el acceso discreto a `/como-esta-hecho` y el cambio de idioma (`ES`/`EN`). El nombre de la planta devuelve a la portada (`/`). Sin menú hamburguesa, sin barra lateral permanente, sin pestañas anidadas.
 
 ## 5. Vista principal (`/planta`)
 
@@ -125,7 +125,7 @@ Una sola pantalla ISA-101 para seguir la operación real y comparar estrategias 
 Estilo ISA-101: gris, el color solo para lo anormal.
 
 ## 8. Histórico y metodología (`/historico` y `/como-esta-hecho`)
-- **`/historico`** (alias `/un-ano`): histórico diario acumulado de mercado real (ADR 0025) con gráficos e historial descargable (CSV/JSON), más el resumen de 365 días reales (ADR 0020 con arrastre 48 h, auxiliares y térmica) y la proyección de degradación LFP a 10 años (ADR 0023).
+- **`/historico`** (alias `/un-ano`): tres horizontes en pestañas — año real de 365 días (ADR 0020 con arrastre 48 h, auxiliares y térmica), proyección de degradación LFP a 10 años (ADR 0023) y registro diario acumulado de mercado real (ADR 0025) con exportación CSV/JSON. Arranca en el registro diario si tiene filas acumuladas, o en el año completo si aún no hay registros diarios.
 - **`/como-esta-hecho`**: página de lectura, una columna: qué es y qué no es, diseño de la planta y por qué (ADR resumidas),
   modelos y herramientas, resultados de validación (de MODEL_CARD), límites, fuentes, repo y devlog.
   Es la página que un ingeniero escéptico abre: tiene que resistir.

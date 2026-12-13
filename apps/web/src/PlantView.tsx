@@ -80,6 +80,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const [frameReady, setFrameReady] = useState(false);
   const { quality, forceVideo } = useSceneQuality(frameReady);
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("charts");
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const sceneMountedRef = useRef(false);
   // Chapter 6 stacks the event panel above the HUD on narrow screens (global.css).
@@ -94,6 +95,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   useEffect(() => {
     setDirectoryOpen(false);
   }, [intro]);
+  useEffect(() => {
+    if (chapter === EVENT_CHAPTER) setEventMobileTab("charts");
+  }, [chapter]);
 
   // A shared link may name equipment that does not exist (any more): open the plant without it.
   const selected = selectedId !== null ? (catalogue?.byId.get(selectedId) ?? null) : null;
@@ -253,15 +257,44 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       )}
       {!cleanRender && ready && runMatches && !intro && urlReady && (
         <>
+          {chapter === EVENT_CHAPTER && validEvent && !sidePanelOpen && (
+            <div className="event-mobile-tabs" role="group" aria-label={t.eventPanelTitle}>
+              <button
+                type="button"
+                className="event-mobile-tabs__btn"
+                aria-pressed={eventMobileTab === "story"}
+                onClick={() => {
+                  setEventMobileTab("story");
+                }}
+              >
+                {t.eventMobileTabStory}
+              </button>
+              <button
+                type="button"
+                className="event-mobile-tabs__btn"
+                aria-pressed={eventMobileTab === "charts"}
+                onClick={() => {
+                  setEventMobileTab("charts");
+                }}
+              >
+                {t.eventMobileTabCharts}
+              </button>
+            </div>
+          )}
           <StoryPanel
             chapter={chapter}
             run={run}
             registry={registry}
             event={validEvent}
             dimmed={sidePanelOpen}
+            hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
             directoryCount={catalogue ? catalogue.byId.size : null}
             onOpenDirectory={() => {
               setDirectoryOpen(true);
+            }}
+            onCloseSidePanel={() => {
+              setDirectoryOpen(false);
+              setEquipment(null);
             }}
           />
           {directoryOpen && catalogue ? (
@@ -310,6 +343,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                   event={validEvent}
                   scrNormal={registryNumber(registry, "grid.scr_normal_ratio")}
                   scrWeak={registryNumber(registry, "grid.scr_weak_ratio")}
+                  hiddenMobile={eventMobileTab !== "charts"}
                 />
               </Suspense>
             )
