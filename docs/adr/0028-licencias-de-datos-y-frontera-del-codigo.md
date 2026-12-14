@@ -111,6 +111,8 @@ En legislación consolidada hay que decir que es un texto consolidado de caráct
 
 **Decidido: B.** ANDES pasa al extra `vega[dynamics]`, el CLI lo importa solo al pedir un evento y
 el CI instala el extra. Va en un PR propio antes de la entrega 2, que añade más código sobre ANDES.
+Aplicado el 2026-12-14 (`engine/tests/test_optional_andes.py`); «Cómo se usa hoy ANDES» describe el
+estado anterior.
 
 ### NREL BLAST-Lite
 `engine/vega/bess/degradation.py` porta ecuaciones, coeficientes y la estructura de actualización de

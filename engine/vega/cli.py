@@ -20,7 +20,6 @@ from vega.data import (
     run_day_selection,
 )
 from vega.data.day_selection import DEFAULT_CACHE_DIR
-from vega.dynamics import run_gfm_vs_gfl_event, write_event_artifacts
 from vega.grid import build_plant_network, run_power_flow
 from vega.layout import DEFAULT_LAYOUT_JSON_PATH, compute_field_layout, layout_to_json
 from vega.pv.benchmark import (
@@ -275,6 +274,14 @@ def _run_real_days(args: argparse.Namespace) -> int:
 
 
 def _run_event(args: argparse.Namespace) -> int:
+    # Imported here so that the rest of the CLI never loads ANDES (GPL, ADR 0028).
+    try:
+        from vega.dynamics import run_gfm_vs_gfl_event, write_event_artifacts
+    except ImportError as error:
+        if error.name != "andes":
+            raise
+        print("RMS events need ANDES: uv sync --directory engine --extra dynamics", file=sys.stderr)
+        return 1
     output = run_gfm_vs_gfl_event(
         grid=args.grid,
         registry_dir=Path(args.registry_dir),
