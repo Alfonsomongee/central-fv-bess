@@ -188,7 +188,8 @@ def test_units_parse_with_pint(unit: str) -> None:
     ureg.define("pu = [] = per_unit")
     ureg.define("euro = [currency] = € = EUR")
     text = unit.replace("°C", "degC").replace("°", "degree").replace("%", "percent")
-    text = text.replace("m²", "m**2").replace("Mvar", "MVA").replace("Wp", "W")
+    text = text.replace("m²", "m**2").replace("Mvarh", "(MVA*h)").replace("Mvar", "MVA")
+    text = text.replace("Wp", "W")
     ureg.Quantity(1, text)
 
 
