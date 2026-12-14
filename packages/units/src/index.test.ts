@@ -29,6 +29,14 @@ describe("formatNumber", () => {
     expect(formatNumber(-3, { digits: 0, locale: "en" })).toBe(`${MINUS}3`);
   });
 
+  it("can show the sign of a difference, but not on a zero", () => {
+    const signed = { digits: 0, locale: "es", signDisplay: "exceptZero" } as const;
+    expect(formatNumber(1733, signed)).toBe("+1.733");
+    expect(formatNumber(-1733, signed)).toBe(`${MINUS}1.733`);
+    expect(formatNumber(-0.39, signed)).toBe("0");
+    expect(formatNumber(0.39, signed)).toBe("0");
+  });
+
   it("never prints a negative zero", () => {
     expect(formatNumber(-0.39, { digits: 0, locale: "es" })).toBe("0");
     expect(formatQuantity(-0.04, "MW", { digits: 1, locale: "en" })).toBe(`0.0${NBSP}MW`);

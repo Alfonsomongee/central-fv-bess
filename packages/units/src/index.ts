@@ -36,6 +36,8 @@ export interface FormatOptions {
   /** Number of decimal places. */
   readonly digits: number;
   readonly locale: Locale;
+  /** `exceptZero` writes "+" or "−" on a difference and nothing on zero. */
+  readonly signDisplay?: "auto" | "exceptZero";
 }
 
 /** Thin no-break space between value and unit (DESIGN §3). */
@@ -52,7 +54,7 @@ export function formatNumber(value: number, options: FormatOptions): string {
     minimumFractionDigits: options.digits,
     maximumFractionDigits: options.digits,
     useGrouping: true,
-    signDisplay: "auto",
+    signDisplay: options.signDisplay ?? "auto",
   })
     .format(Object.is(rounded, -0) ? 0 : rounded)
     // Typographic minus sign instead of hyphen-minus.

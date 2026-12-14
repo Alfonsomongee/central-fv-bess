@@ -1,0 +1,46 @@
+import { THIN_NBSP } from "@vega/units";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { Router } from "wouter";
+import type { EmsStrategyMetrics, RunEmsSummary } from "../data/run";
+import { EmsPanel } from "./EmsPanel";
+
+const strategy = (revenueEur: number): EmsStrategyMetrics => ({
+  revenue_eur: revenueEur,
+  cycle_cost_eur: 0,
+  net_after_cycle_cost_eur: revenueEur,
+  bess_charged_mwh: 0,
+  bess_discharged_mwh: 0,
+  bess_equivalent_cycles: 0,
+  pv_curtailed_mwh: 0,
+});
+
+const ems: RunEmsSummary = {
+  scope: "test",
+  pv_actual_mwh: 0,
+  pv_forecast_mwh: null,
+  pv_only_revenue_eur: 10_000,
+  forecast_error_cost_eur: null,
+  strategies: { fixed_rules: strategy(8267), predictive_mpc: strategy(10_000), perfect_foresight: strategy(27_104) },
+};
+
+/** Text of the «added vs PV» column (fourth cell), one entry per strategy row. */
+function deltaColumn(path: string): string[] {
+  const html = renderToStaticMarkup(
+    <Router ssrPath={path}>
+      <EmsPanel ems={ems} />
+    </Router>,
+  );
+  const rows = [...html.matchAll(/<tr><th scope="row">.*?<\/tr>/g)].map((m) => m[0]);
+  return rows.map((row) => [...row.matchAll(/<td[^>]*>(.*?)<\/td>/g)][2]?.[1] ?? "");
+}
+
+describe("EmsPanel added-vs-PV column", () => {
+  it("writes one sign per figure, with the typographic minus (ES)", () => {
+    expect(deltaColumn("/operacion")).toEqual(["—", `−1.733${THIN_NBSP}€`, `0${THIN_NBSP}€`, `+17.104${THIN_NBSP}€`]);
+  });
+
+  it("does the same in the English format of the site", () => {
+    expect(deltaColumn("/en/operacion")).toEqual(["—", `−1,733${THIN_NBSP}€`, `0${THIN_NBSP}€`, `+17,104${THIN_NBSP}€`]);
+  });
+});
