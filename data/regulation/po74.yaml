@@ -1,0 +1,268 @@
+# Control de tension, P.O. 7.4 y 14.4 (ADR 0031). Formato de data/registry/, fuera de el para
+# no cambiar registry_hash: solo lo usa `vega volt`.
+po74.price_tr_positive_eur_per_mvarh:
+  value: 2.0
+  unit: "€/Mvarh"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.price_tr_nonpositive_base_eur_per_mvarh:
+  value: 5.0
+  unit: "€/Mvarh"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.price_fixed_positive_eur_per_mvarh:
+  value: 0.0
+  unit: "€/Mvarh"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.price_fixed_nonpositive_base_eur_per_mvarh:
+  value: 4.0
+  unit: "€/Mvarh"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.price_pma_factor_ratio:
+  value: 0.05
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.price_pma_uplift_ratio:
+  value: 1.15
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.fixed_term_tr_eur_per_mw_day:
+  value: 2.7
+  unit: "€/MW/day"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.fixed_term_fixed_eur_per_mw_day:
+  value: 0.7
+  unit: "€/MW/day"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.fixed_term_min_share_ratio:
+  value: 0.5
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.penalty_factor_ratio:
+  value: 1.2
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.penalty_basic_eur_per_mvarh:
+  value: 1.0
+  unit: "€/Mvarh"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 11; P.O. 14.4 apartado 29"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.gain_k_ratio:
+  value: 30.0
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.deadband_kv:
+  value: 0.0
+  unit: "kV"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.tolerance_wide_ratio:
+  value: 0.15
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.tolerance_wide_min_mvar:
+  value: 0.5
+  unit: "Mvar"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.tolerance_wide_max_mvar:
+  value: 15.0
+  unit: "Mvar"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.tolerance_narrow_ratio:
+  value: 0.05
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.tolerance_narrow_min_mvar:
+  value: 0.25
+  unit: "Mvar"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.tolerance_narrow_max_mvar:
+  value: 5.0
+  unit: "Mvar"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 2"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.hybrid_q_max_ratio:
+  value: 0.3
+  unit: "1"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 apartado 6.1.3"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.u_ref_kv:
+  value: 223.0
+  unit: "kV"
+  kind: normative
+  source: Resolución CNMC de 30 de junio de 2026 (BOE-A-2026-15127)
+  source_url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  section: "P.O. 7.4 anexo 1, red de 220 kV (valor por defecto del apartado 6.1.2)"
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: "Claude Code (Sonnet 5.5), texto e imagenes del BOE"
+po74.u_grid_night_pu:
+  value: 1.025
+  unit: "pu"
+  kind: illustrative
+  source: ADR 0031
+  rationale: "Tension de la fuente de red de 23 a 7 h (hora local); ilustrativa, REE no publica tensiones por nudo"
+  decided_in: ADR-0031
+  verified: false
+po74.u_grid_morning_pu:
+  value: 1.005
+  unit: "pu"
+  kind: illustrative
+  source: ADR 0031
+  rationale: "De 7 a 10 h; ilustrativa"
+  decided_in: ADR-0031
+  verified: false
+po74.u_grid_day_pu:
+  value: 1.02
+  unit: "pu"
+  kind: illustrative
+  source: ADR 0031
+  rationale: "De 10 a 18 h; ilustrativa"
+  decided_in: ADR-0031
+  verified: false
+po74.u_grid_evening_pu:
+  value: 1.002
+  unit: "pu"
+  kind: illustrative
+  source: ADR 0031
+  rationale: "De 18 a 23 h; ilustrativa"
+  decided_in: ADR-0031
+  verified: false
+po74.u_grid_sensitivity_pu:
+  value: 0.005
+  unit: "pu"
+  kind: illustrative
+  source: ADR 0031
+  rationale: "Desplazamiento de la sensibilidad"
+  decided_in: ADR-0031
+  verified: false
+po74.u_bus_min_pu:
+  value: 0.9
+  unit: "pu"
+  kind: illustrative
+  source: ADR 0031
+  rationale: "Tension minima de las barras de la planta en la curva P-Q; ilustrativa"
+  decided_in: ADR-0031
+  verified: false
+po74.u_bus_max_pu:
+  value: 1.1
+  unit: "pu"
+  kind: illustrative
+  source: ADR 0031
+  rationale: "Tension maxima de las barras de la planta en la curva P-Q; ilustrativa"
+  decided_in: ADR-0031
+  verified: false

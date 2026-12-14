@@ -166,6 +166,18 @@ las cifras publicadas por Red Eléctrica.
   `≤ 1 %`.
 - Parámetros: cada uno con fuente y tipo; el texto publicado nunca dice «cumple» ni «certifica».
 
+### 2.10 Control de tensión (ADR 0031)
+`engine/tests/validation/test_voltage_control_validation.py`. Reglas de `BOE-A-2026-15127`.
+
+- Precios, penalizaciones y término fijo contra ejemplos calculados a mano (P.O. 7.4 §11,
+  P.O. 14.4 §29); reactiva requerida en modo tensión (§10.3) y tolerancias `εQ` del anejo 2.
+- Curva P-Q a `1,0 pu` en el POI: nunca supera la potencia aparente de los convertidores ni de
+  ningún transformador, barras de la planta en `[0,9, 1,1] pu`, y cada punto está limitado por
+  alguno de esos elementos. Incluye `P = 0` (noche) con al menos `±36 Mvar`.
+- Lazo `Q = Qreq(U)` a `±0,01 Mvar`; pérdidas iguales a las del flujo de cargas de pandapower y a
+  la suma de líneas y transformadores (`±0,001 MW`); referencia de pérdidas a `Q_POI = 0`.
+- Liquidación de un mes construido a mano. Todo parámetro lleva fuente, y los normativos, `verified`.
+
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
 quien escribió el modelo) revisa: fuentes del registro tocadas, tests de validación y textos de la UI. Sus
