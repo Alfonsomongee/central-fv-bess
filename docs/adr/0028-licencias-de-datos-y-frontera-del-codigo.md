@@ -1,7 +1,8 @@
 # ADR 0028 — Licencias de datos y frontera de licencias del código
 
-- Estado: **propuesta** (la parte de datos describe lo que ya se aplica; la frontera con ANDES queda
-  abierta para el autor)
+- Estado: **aceptada** (2026-12-14, autor): frontera con ANDES por la opción B, en un PR propio antes
+  de la entrega 2; las condiciones de Open-Meteo las consulta el autor con ellos y no se cambia nada
+  entretanto
 - Fecha: 2026-12-14
 - Relacionada: ADR 0004 (repositorio público), ADR 0011 (ANDES), ADR 0014, 0016, 0020, 0023.
   Inventario operativo: `docs/DATA_LICENSES.md`.
@@ -108,8 +109,8 @@ En legislación consolidada hay que decir que es un texto consolidado de caráct
 | C. Proceso separado | Paquete aparte bajo GPL que habla con `vega` por ficheros | 2 a 3 días | Frontera más nítida; la FAQ advierte que depende de lo estrecha que sea la comunicación |
 | D. Relicenciar `vega.dynamics` o el motor como GPL-3.0-or-later | Enmienda de ADR 0004 | bajo | Sin ambigüedad; se pierde la permisividad de esa parte |
 
-**Pendiente del autor.** Recomendación: **B**, antes de la entrega 2, que añade más código sobre
-ANDES. No se ha aplicado.
+**Decidido: B.** ANDES pasa al extra `vega[dynamics]`, el CLI lo importa solo al pedir un evento y
+el CI instala el extra. Va en un PR propio antes de la entrega 2, que añade más código sobre ANDES.
 
 ### NREL BLAST-Lite
 `engine/vega/bess/degradation.py` porta ecuaciones, coeficientes y la estructura de actualización de

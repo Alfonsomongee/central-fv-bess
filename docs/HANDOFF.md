@@ -71,8 +71,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR #68 (`797810f`) |
 | Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`) aprovisionado + rediseño visual de `/operacion` y pestañas de horizonte en `/historico` | hecho | PR de `feat/ux-clarity-v1.2` |
 | Rediseño integral de claridad UX, refactor estructural de `global.css`, dirección de arte 3D/portada y precisión de instrumento (`/`, `/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) | hecho | PR de `refactor/ux-instrument-clarity` |
-| Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; frontera ANDES **pendiente del autor** | PR de `docs/data-licenses` |
-| Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | **esperando aprobación del autor** | PR de `model/erni-curtailment` |
+| Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ADR 0028 aceptada (ANDES como extra, en PR propio) | PR #73 |
+| Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | ADR aceptada; validación y modelo con datos de prueba; faltan los 12 boletines | PR #74 |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
