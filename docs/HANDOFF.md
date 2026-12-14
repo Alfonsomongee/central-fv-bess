@@ -77,7 +77,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | v1.3 entrega 3: control de tensión (ADR 0031, `vega volt`) | código en PR; artefactos en PR aparte | `model/voltage-control` |
 | Relanzamiento: correcciones previas T01–T09 (backlog del 2026-12-14) | PR abierta | PR #83 (`fix/pre-launch`) |
 | Relanzamiento: T10, reglas fijas frente a solo FV | PR abierta sobre `fix/pre-launch` | `fix/ems-aux-note` |
-| Relanzamiento: T00 y T11–T25 | pendientes; T11–T21 no se empiezan sin aprobar T00 | — |
+| Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | **PR abierta, la aprueba el autor** | `docs/one-question-tour-clean` |
+| Relanzamiento: T11–T22 | esperan la aprobación de T00 | — |
+| Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -168,6 +170,17 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T00 (ADR 0032)
+- Rama: `docs/one-question-tour-clean`, apilada sobre `fix/ems-aux-note`. **No fusionar sin el autor.**
+- Incidencia: la primera rama (`docs/one-question-tour`, PR #85, cerrada) incluyó por error
+  `docs/ux-brief/`, que no estaba en el repo, con un `git add docs`. No debe fusionarse. Borrar esa
+  rama queda a decisión del autor. Añadir siempre los ficheros por su ruta.
+- Hecho: ADR 0032 (propuesta) y enmienda de PRODUCT §1, §3–§9, §12 y DESIGN §0, §2, §4.
+- Decisiones propuestas fuera del backlog: parámetro `paso=` (reutilizar `cap=` cambiaría el sentido
+  de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
+- Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
+  documento de revisión.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T10 (reglas fijas frente a solo FV)
 - Rama: `fix/ems-aux-note`, apilada sobre `fix/pre-launch`.
