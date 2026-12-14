@@ -174,8 +174,9 @@ Formato de cada entrada:
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T00 (ADR 0032)
 - Rama: `docs/one-question-tour-clean`, apilada sobre `fix/ems-aux-note`. **No fusionar sin el autor.**
 - Incidencia: la primera rama (`docs/one-question-tour`, PR #85, cerrada) incluyó por error
-  `docs/ux-brief/`, que no estaba en el repo, con un `git add docs`. No debe fusionarse. Borrar esa
-  rama queda a decisión del autor. Añadir siempre los ficheros por su ruta.
+  `docs/ux-brief/`, que no estaba en el repo, con un `git add docs`. El autor pidió borrar la rama
+  remota y está borrada; GitHub conserva el commit en `refs/pull/85/head`, que solo puede purgar
+  GitHub Support. No reabrir la PR 85. Añadir siempre los ficheros por su ruta.
 - Hecho: ADR 0032 (propuesta) y enmienda de PRODUCT §1, §3–§9, §12 y DESIGN §0, §2, §4.
 - Decisiones propuestas fuera del backlog: parámetro `paso=` (reutilizar `cap=` cambiaría el sentido
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
