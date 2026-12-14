@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-14, Claude Code.
+Última actualización: 2026-12-14, Claude Code (Sonnet 5.5).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -74,7 +74,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ANDES es el extra `dynamics` | PR #73, #75 |
 | Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | hecho con **datos parciales**: faltan 8 de 12 boletines y contrastar los PDF | PR #74, #77 |
 | Motor v1.3, entrega 2: hueco de tensión RMS, solo seguidor de red (ADR 0030) **[modelo]** | hecho; sin nada en la web | PR #78, #79 |
-| v1.3 entrega 3: control de tensión (ADR 0031, `vega volt`) | código en PR; artefactos en PR aparte | `model/voltage-control` |
+| v1.3 entrega 3: control de tensión (ADR 0031, `vega volt`) | hecho; sin nada en la web | PR #80, #81 (correcciones de la revisión), #82 |
 | Relanzamiento: correcciones previas T01–T09 (backlog del 2026-12-14) | PR abierta | PR #83 (`fix/pre-launch`) |
 | Relanzamiento: T10, reglas fijas frente a solo FV | PR abierta sobre `fix/pre-launch` | `fix/ems-aux-note` |
 | Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
@@ -88,6 +88,15 @@ Siguiente paso:
 
 Revisión independiente del 2026-12-12 (estado tras PR #65 y v1.2):
 - **Cerrada en PR B (`feat/web-v1.2-ux`):** el pie REData incluye ahora fecha y hora completas en `Europe/Madrid` (ADR 0016). Queda pendiente únicamente una nueva pasada formal de `independent-reviewer` sobre v1.2 cuando el autor lo solicite antes de crear tag.
+
+### Relevo 2026-12-14: el autor sigue desde casa
+Orden: #80 (control de tensión), #81 (correcciones de la revisión) y #82 (artefactos, devlog y esta
+nota). Si lees esto en `main`, las tres están dentro.
+- PR #71 (rediseño): no fusionar hasta que el autor apruebe el ADR 0027.
+- Pendiente del autor: enviar los dos borradores de Gmail (Open-Meteo y REE); descargar desde su
+  navegador los 8 boletines ERNI que faltan y contrastar los PDF (la fila de noviembre puede ser de
+  julio); añadir las claves de Supabase; decidir si se etiqueta versión.
+- Pendiente de trabajo: entregas 4 y 5 sin empezar.
 
 ## 2. Puertas: parar y preguntar al autor
 
@@ -152,6 +161,17 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Cierre de v1.3, entregas 0 a 3
+- Rama / PR: `artifacts/voltage-control`; PR #80, #81 y #82.
+- Hecho: el CI de las tres PR fallaba por un solo test (`€/Mvarh` se convertía en `MVAh`, que `pint`
+  no conoce); corregido en el test, sin tocar el registro. Devlog con las cifras del hueco de los
+  manifiestos nuevos (`0,899 pu`; `49,9` y `49,0 ms`; sobretensión `1,43 pu`) y post de la
+  entrega 3. Las mismas cifras en `MODEL_CARD.md` y `OPEN_QUESTIONS.md`.
+- No hecho: `independent-reviewer` sobre la entrega 3 y tag (pendientes de que el autor lo pida).
+  El ADR 0030 conserva la cifra de sobretensión de cuando se decidió (`1,46 pu`).
+- Salida de `pnpm check`: verde en `artifacts/voltage-control` (Windows local): `280 passed, 2 xfailed` en
+  Python; en TypeScript, `apps/web` 152, `assets-src` 33, `ui-tokens` 10 y `units` 6.
+
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — ANDES como extra opcional (ADR 0028)
 - Rama: `chore/andes-optional-extra`, sobre `docs/data-licenses`.
 - Hecho: extra `vega[dynamics]`, importación diferida en `vega run event`, CI con el extra. El job
