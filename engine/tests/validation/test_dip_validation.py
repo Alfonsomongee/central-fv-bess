@@ -30,6 +30,8 @@ from vega.registry.check import load_registry
 
 #: Numerical slack on the current limit (VALIDATION §2.9).
 _CURRENT_SLACK_PU = 0.01
+#: Two samples share the instant of the event.
+_SAME_INSTANT_S = 1e-6
 
 
 @pytest.fixture(scope="module")
@@ -107,6 +109,42 @@ def test_current_never_exceeds_the_limit(case: DipTrace, dip: DipParams) -> None
     assert case.i_pu.max() <= dip.current_limit_pu + _CURRENT_SLACK_PU
 
 
+def test_reactive_current_saturates_at_the_order_limit(case: DipTrace, dip: DipParams) -> None:
+    # TED/749 §2.3.1 a) i)-ii): total reactive current saturated, the rest up to nominal is active.
+    during = _window(case, dip.fault_time_s + dip.settling_time_max_s, dip.fault_clear_s)
+    assert case.iq_pu[during].max() <= dip.reactive_limit_pu + _CURRENT_SLACK_PU
+    active_pu = np.sqrt(np.maximum(case.i_pu[during] ** 2 - case.iq_pu[during] ** 2, 0.0))
+    assert active_pu.min() > 0.0
+    assert case.p_mw[during].min() > 0.0
+
+
+def test_settled_window_covers_the_whole_fault(
+    outputs: dict[str, DipOutput], dip: DipParams
+) -> None:
+    # A voltage filter used to drop half of the faulted samples on the strong grid.
+    expected_s = dip.fault_clear_s - dip.fault_time_s - dip.settling_time_max_s
+    for output in outputs.values():
+        covered = output.manifest["kpis"]["iq_settled_window_ms"] / 1000.0
+        assert covered >= expected_s - 2 * dip.timestep_s
+
+
+def test_overvoltage_time_is_integrated_not_counted(outputs: dict[str, DipOutput]) -> None:
+    for output in outputs.values():
+        trace = output.trace
+        above = (trace.t_s[:-1] > 0.0) & (trace.v_poi_pu[:-1] > 1.15)
+        above &= trace.t_s[:-1] > 0.25
+        expected_ms = float(np.diff(trace.t_s)[above].sum()) * 1000.0
+        assert output.manifest["kpis"]["v_poi_above_v_max_ms"] == pytest.approx(
+            expected_ms, abs=0.5
+        )
+
+
+def test_manifest_lists_every_illustrative_input(outputs: dict[str, DipOutput]) -> None:
+    keys = set(outputs["weak"].manifest["illustrative_parameters"])
+    assert {"grid.scr_weak_ratio", "grid.x_over_r_ratio", "dynamics.sys_equiv_h_s"} <= keys
+    assert {"dynamics.gfl_pll_kp_pu", "dynamics.bess_initial_power_mw"} <= keys
+
+
 def test_reactive_current_meets_the_response_times(case: DipTrace, dip: DipParams) -> None:
     before = _window(case, 0.0, dip.fault_time_s)
     u_1i = float(case.v_bess_pu[before][-1])
@@ -115,11 +153,14 @@ def test_reactive_current_meets_the_response_times(case: DipTrace, dip: DipParam
         i_1i + dip.injection_gain_pu * (u_1i - case.v_bess_pu), dip.reactive_limit_pu
     )
 
-    # The pre-fault sample shares the instant of application: keep the faulted ones only.
-    faulted = case.v_bess_pu < dip.deep_dip_threshold_pu
+    # The pre-fault sample shares the instant of application: keep the later ones only.
+    faulted = case.t_s > dip.fault_time_s + _SAME_INSTANT_S
     rise = _window(case, dip.fault_time_s, dip.fault_clear_s) & faulted
-    reached = case.t_s[rise][case.iq_pu[rise] >= 0.9 * required[rise]]
-    assert reached.size and reached[0] - dip.fault_time_s <= dip.response_time_max_s
+    # Crossing of 90 % of the requirement, interpolated between the two samples around it.
+    t_rise, excess = case.t_s[rise], case.iq_pu[rise] - 0.9 * required[rise]
+    i = int(np.flatnonzero(excess >= 0.0)[0])
+    crossing = np.interp(0.0, excess[i - 1 : i + 1], t_rise[i - 1 : i + 1])
+    assert crossing - dip.fault_time_s <= dip.response_time_max_s
 
     settled = _window(case, dip.fault_time_s + dip.settling_time_max_s, dip.fault_clear_s)
     settled &= faulted

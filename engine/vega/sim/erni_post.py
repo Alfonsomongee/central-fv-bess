@@ -29,7 +29,7 @@ _BAR = 0.36  # literal-ok: figure layout
 _MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 _STATUS_NOTE = {
     "pending": "pendiente de boletín",
-    "not_published": "sin cifra publicada (fuera del Top 30)",
+    "not_published": "sin cifra localizada (boletín sin contrastar)",
 }
 
 
