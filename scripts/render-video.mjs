@@ -11,7 +11,7 @@
  *
  * Usage:
  *   pnpm render:video
- *   node scripts/render-video.mjs --only=og|fallback|post [--gpu]
+ *   node scripts/render-video.mjs --only=og|poster|fallback|post [--gpu]
  *
  * By default Chromium renders with SwiftShader (deterministic, like the visual tests). `--gpu`
  * uses the local GPU instead (ANGLE on Direct3D 11, Windows): the 4:5 post (~1 200 frames at 1080×1350) goes from hours to minutes.
@@ -162,6 +162,33 @@ async function renderOgImage(browser, baseUrl) {
   await context.close();
   const sz = (await stat(outPath)).size;
   console.log(`OK  OG image (1200x627) -> ${path.relative(REPO_ROOT, outPath)} (${(sz / 1024).toFixed(1)} kB)`);
+}
+
+/** Local time of the poster of the day video: daylight, trackers facing the morning sun. */
+const POSTER_LOCAL_TIME = "09:00";
+
+/**
+ * Still shown while (and, on some phones, instead of) the day video: the same camera without any
+ * chrome or text, unlike the social card `og.png`.
+ */
+async function renderPoster(browser, baseUrl) {
+  const outDir = path.join(PUBLIC_DIR, "media");
+  await mkdir(outDir, { recursive: true });
+  const outPath = path.join(outDir, "day-fallback-poster.jpg");
+  const context = await browser.newContext({
+    viewport: { width: 960, height: 540 },
+    reducedMotion: "reduce",
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  await page.goto(`${baseUrl}/planta?cap=3&t=${POSTER_LOCAL_TIME}&quality=high&render=clean`, {
+    waitUntil: "domcontentloaded",
+  });
+  await waitSceneReady(page);
+  await page.screenshot({ path: outPath, type: "jpeg", quality: 82 });
+  await context.close();
+  const sz = (await stat(outPath)).size;
+  console.log(`OK  Fallback poster (960x540) -> ${path.relative(REPO_ROOT, outPath)} (${(sz / 1024).toFixed(1)} kB)`);
 }
 
 async function renderDayFallback(browser, baseUrl, tmpDir) {
@@ -493,6 +520,7 @@ async function main() {
   });
   try {
     if (onlyArg === "all" || onlyArg === "og") await renderOgImage(browser, baseUrl);
+    if (onlyArg === "all" || onlyArg === "fallback" || onlyArg === "poster") await renderPoster(browser, baseUrl);
     if (onlyArg === "all" || onlyArg === "fallback") await renderDayFallback(browser, baseUrl, tmpDir);
     if (onlyArg === "all" || onlyArg === "post") await renderPostVideo(browser, baseUrl, tmpDir);
   } finally {
