@@ -167,6 +167,9 @@ Formato de cada entrada:
 - Publicado solo el GFL: `REGF2` no limita corriente.
 - No hecho: nada en la web (entrega 5). Tras fusionar el extra `dynamics` (PR #75), rebasar: la CLI
   ya importa ANDES dentro del comando.
+- PR abiertas, sin fusionar, en este orden: #76 (capturas; `visual` falla en las demás hasta
+  entonces), #73, #75, #74, #77 (artefactos ERNI), #78 (código del hueco), #79 (sus artefactos).
+  #77 y #78 chocarán en `HANDOFF.md`: se conservan las dos entradas.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: validación y modelo
 - Rama: `model/erni-curtailment`. ADR 0029 aceptada con las decisiones del autor.
