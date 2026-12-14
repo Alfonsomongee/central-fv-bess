@@ -77,7 +77,11 @@ def build_ledger_row(
         "price_min_eur_per_mwh": round(float(kpis["price_min_eur_per_mwh"]), 2),
         "price_mean_eur_per_mwh": round(float(ts["price_es_eur_per_mwh"].mean()), 2),
         "price_max_eur_per_mwh": round(float(kpis["price_max_eur_per_mwh"]), 2),
-        "pv_only_revenue_eur": round(float(kpis["pv_only_revenue_eur"]), 2),
+        # Same boundary as the three strategy columns (EMS, no grid losses): the power-flow KPI
+        # would hand the strategies the plant's own losses as a gain.
+        "pv_only_revenue_eur": round(
+            float(ems.get("pv_only_revenue_eur", kpis["pv_only_revenue_eur"])), 2
+        ),
         "revenue_rules_eur": round(float(rules.get("revenue_eur", kpis["pv_only_revenue_eur"])), 2),
         "revenue_mpc_eur": None if mpc is None else round(float(mpc["revenue_eur"]), 2),
         "revenue_perfect_eur": round(

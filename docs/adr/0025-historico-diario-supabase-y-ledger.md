@@ -14,6 +14,12 @@ Adoptar una persistencia dual **sin secretos obligatorios**:
      - `history/daily-ledger.json` y `history/daily-ledger.csv`: tabla diaria acumulativa ordenada por `date_local` (fusión idempotente: un día cerrado como `observed` nunca se degrada a `today`).
      - `history/forecasts/YYYY-MM-DD.json`: instantánea `D−1` de `p_pv_ac_available_mw` guardada desde `scheduled` y reutilizada al día siguiente por `observed` / `today` para medir con rigor el coste del error de previsión en `vega.market.ems` (ADR 0024).
      - `history/days/YYYY-MM-DD.parquet`: copia del día observado completo para descarga y auditoría.
+   - **Contorno de las columnas de ingreso (enmienda 2026-12-14):** `pv_only_revenue_eur`,
+     `revenue_rules_eur`, `revenue_mpc_eur` y `revenue_perfect_eur` se miden en el mismo contorno,
+     el del EMS de ADR 0024 (sin pérdidas de la red de la planta). Antes, `pv_only_revenue_eur`
+     salía del flujo de cargas y las reglas fijas aparecían por encima de «solo FV» cuando en su
+     contorno quedaban por debajo. El relato y los KPI del manifiesto siguen midiendo en el punto
+     de conexión.
 2. **Esquema SQL oficial en Supabase/Postgres (`supabase/migrations/0001_daily_ledger.sql`):**
    - Tabla `public.daily_ledger` con clave primaria `date_local`, Row Level Security (RLS) activado, política pública de solo lectura (`SELECT` para `anon`/`authenticated`) y escritura restringida al rol `service_role`.
    - `daily-run.yml --sync-supabase` ejecuta *upsert* idempotente vía PostgREST (`on_conflict=date_local`) únicamente cuando los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` están definidos en GitHub Actions; en caso contrario omite la sincronización sin error.

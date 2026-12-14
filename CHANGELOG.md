@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Histórico diario: las cuatro cifras de ingreso se miden igual (ADR 0025, enmienda)
+- La columna «solo FV» del ledger pasa a salir del mismo cálculo que las reglas fijas y los óptimos
+  (EMS, sin pérdidas de la red de la planta). Mezclando contornos, las reglas fijas aparecían
+  `700 €` por encima de «solo FV» en los días 12 a 14 de diciembre cuando quedaban `4.986 €` por
+  debajo. El relato no cambia.
+- La tabla del EMS y el histórico dicen en ES y EN que no incluyen esas pérdidas.
+
 ### Rediseño «Maqueta», Fase 0 (ADR 0027, propuesta)
 - ADR 0027 con maquetas estáticas de portada, capítulo del mediodía y Datos/Día a 1440×900 y
   390×844, y enmiendas propuestas de `PRODUCT.md` y `DESIGN.md`. No cambia la web publicada.

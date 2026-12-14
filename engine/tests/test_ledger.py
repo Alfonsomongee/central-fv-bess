@@ -95,6 +95,8 @@ def _fast_simulate_day_stub(
         "ems": {
             "pv_forecast_mwh": float(np.sum(pv_forecast_ac_mw) * 0.25) if has_fc else None,
             "forecast_error_cost_eur": 250.0 if has_fc else None,
+            # No grid losses, unlike kpis["pv_only_revenue_eur"]: same boundary as the strategies.
+            "pv_only_revenue_eur": 12500.0,
             "strategies": {
                 "fixed_rules": {"revenue_eur": 13500.0},
                 "predictive_mpc": {"revenue_eur": 14750.0} if has_fc else None,
@@ -171,3 +173,18 @@ def test_supabase_upsert_skips_without_secrets_and_posts_with_secrets(
     assert kwargs["headers"]["apikey"] == "secret-role-key"
     mock_resp.raise_for_status.assert_called_once()
     assert callable(build_ledger_row) and callable(save_forecast_snapshot)
+
+
+def test_ledger_row_compares_every_revenue_on_the_ems_boundary() -> None:
+    """The no-BESS figure must be measured where the strategy figures are (ADR 0025)."""
+    output = _fast_simulate_day_stub(
+        date_iso="2026-12-09", prices_df=_fake_prices(date(2026, 12, 9)), sources={}
+    )
+    row = build_ledger_row(output, day_kind="observed")
+    assert row["pv_only_revenue_eur"] == 12500.0
+
+    # Without an EMS comparison every revenue falls back to the power-flow KPIs together.
+    del output.manifest["ems"]
+    fallback = build_ledger_row(output, day_kind="observed")
+    assert fallback["pv_only_revenue_eur"] == 12000.0
+    assert fallback["revenue_rules_eur"] == 12000.0
