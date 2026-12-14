@@ -83,6 +83,18 @@ Siguiente paso:
 Revisión independiente del 2026-12-12 (estado tras PR #65 y v1.2):
 - **Cerrada en PR B (`feat/web-v1.2-ux`):** el pie REData incluye ahora fecha y hora completas en `Europe/Madrid` (ADR 0016). Queda pendiente únicamente una nueva pasada formal de `independent-reviewer` sobre v1.2 cuando el autor lo solicite antes de crear tag.
 
+### Relevo 2026-12-14: el autor sigue desde casa
+Todo está en GitHub; esta rama (`artifacts/voltage-control`) lo reúne. Orden:
+1. Fusionar #80 (control de tensión) y #81 (correcciones de la revisión) con CI en verde.
+2. Abrir y fusionar la PR de `artifacts/voltage-control` (artefactos, devlog y esta nota).
+3. PR #71 (rediseño): CI en verde; no fusionar hasta que el autor apruebe el ADR 0027.
+Pendiente del autor: enviar los dos borradores de Gmail (Open-Meteo y REE); descargar desde su
+navegador los 8 boletines ERNI que faltan y contrastar los PDF (la fila de noviembre puede ser de
+julio); añadir las claves de Supabase; decidir si se etiqueta versión.
+Pendiente de trabajo: el devlog de las entregas 0 a 2 da la corriente máxima de `0,999 pu` del hueco,
+que tras la corrección es `0,899 pu` (reactiva al 90 % en `49,9 ms` y `49,0 ms`); falta el texto del
+post de la entrega 3. Entregas 4 y 5 sin empezar.
+
 ## 2. Puertas: parar y preguntar al autor
 
 - Cambios de modelo físico, esquema de datos o convenio de signos (`CLAUDE.md`, forma de trabajar 2).

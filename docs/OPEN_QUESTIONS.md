@@ -52,3 +52,4 @@ Formato: `- [ ] Pregunta — contexto — dueño — fecha`. Se cierran con enla
 - [ ] Control de tensión: para una híbrida, ¿el 30 % del §6.1.3 se aplica sobre la potencia de acceso (36 Mvar, lo usado) o sobre la suma de módulos del anejo 2 (64,8 Mvar)? — ADR 0031 — Claude Code — 2026-12-14
 - [ ] Control de tensión: el término fijo usa como potencia instalada FV AC + BESS (216 MW); confirmar la definición aplicable — ADR 0031 — Claude Code — 2026-12-14
 - [ ] Cargando desde red a 96 MW, los transformadores de bloque BESS quedan al 101 % sin reactiva (POI 0,92 pu): revisar su dimensionado — ADR 0031 — Claude Code — 2026-12-14
+- [ ] ERNI, fila de noviembre de 2026: un buscador indexa `api.esios.ree.es/documents/3386` como el boletín de julio de 2026 (no contrastado; ESIOS reutiliza identificadores). Comprobar el periodo impreso antes de usar la cifra — ADR 0029 — Claude Code — 2026-12-14
