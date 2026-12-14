@@ -9,6 +9,11 @@ describe("i18n", () => {
     }
   });
 
+  it("does not promise a finer resolution than the quarter-hourly run", () => {
+    const all = [...Object.values(messages.es), ...Object.values(messages.en)].join("\n");
+    expect(all).not.toMatch(/minuto a minuto|minute by minute/i);
+  });
+
   it("reads the locale from the /en prefix only", () => {
     expect(localeFromPath("/en")).toBe("en");
     expect(localeFromPath("/en/planta")).toBe("en");

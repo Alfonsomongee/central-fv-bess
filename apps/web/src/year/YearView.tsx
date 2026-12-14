@@ -22,6 +22,7 @@ import { loadYear, monthlyTotals, type YearColumn, type YearData, type YearDegra
 import { REPO_URL } from "../equipment/sheet";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
+import { dayKindLabel } from "./dayKind";
 
 const CHART_HEIGHT = 190;
 const ADR_YEAR_HREF = `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`;
@@ -547,7 +548,7 @@ export function YearView() {
                             <th scope="row" className="hiw-mono">
                               {r.date_local}
                             </th>
-                            <td>{r.day_kind}</td>
+                            <td>{dayKindLabel(r.day_kind, t)}</td>
                             <td className="hiw-mono num-col">{q(r.pv_observed_mwh, "MWh", 1)}</td>
                             <td className="hiw-mono num-col">{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
                             <td className="hiw-mono num-col">{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
