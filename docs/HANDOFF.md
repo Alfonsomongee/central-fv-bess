@@ -174,6 +174,15 @@ Formato de cada entrada:
 - No hecho: nada en la web (entrega 5). Tras fusionar el extra `dynamics` (PR #75), rebasar: la CLI
   ya importa ANDES dentro del comando.
 
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: artefactos parciales
+- Rama: `artifacts/erni-partial`, sobre `model/erni-curtailment`.
+- Hecho: CSV con los valores del autor (dic-25 y ene-26 `not_published`, jun-26 y nov-26 con cifra,
+  ocho `pending`), `year_erni.json`, `docs/devlog/erni-merida220/` (figura y `post-data.json`), todo
+  rotulado «Datos parciales». Límites: jun `54,4 MW`, nov `74,6 MW`.
+- Para completar: poner en el CSV los ocho meses con URL y `document_date` de los doce (el cargador
+  los exige sin `pending`), anotar SHA-256 y periodo impreso en `data/market/SOURCE.md` y ejecutar
+  `uv run --directory engine python -m vega erni --post-dir ../docs/devlog/erni-merida220`.
+
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: validación y modelo
 - Rama: `model/erni-curtailment`. ADR 0029 aceptada con las decisiones del autor.
 - Hecho: VALIDATION §2.8 y `test_erni_validation.py` (con CSV de prueba), `vega.sim.erni`,
