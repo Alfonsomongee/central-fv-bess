@@ -15,10 +15,10 @@ interface StrategyRow {
   readonly cycles: number | null;
 }
 
-/** ISA-101 shadow EMS comparison table (ADR 0024): Fixed Rules vs Predictive D-1 vs MILP Optimum. */
 /** Below this the table prints 0,0 MWh. */
 const IDLE_MWH = 0.05;
 
+/** ISA-101 shadow EMS comparison table (ADR 0024): Fixed Rules vs Predictive D-1 vs MILP Optimum. */
 export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
   const t = useMessages();
   const locale = useLocale();
@@ -71,7 +71,7 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
 
   const maxRev = Math.max(1, ...rows.map((r) => r.revenueEur));
   // A strategy that neither charged nor discharged still pays its auxiliaries: that is its whole gap
-  // to PV only (tested quarter by quarter in engine/tests/test_real_day.py).
+  // to PV only (its daily total is checked in engine/tests/test_real_day.py).
   const idle = [
     { label: t.emsStrategyRules, metrics: ems.strategies.fixed_rules },
     { label: t.emsStrategyMpc, metrics: ems.strategies.predictive_mpc },

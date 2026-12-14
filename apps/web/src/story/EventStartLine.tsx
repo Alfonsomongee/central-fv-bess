@@ -10,13 +10,15 @@ export function EventStartLine({ event }: { event: EventData | null }) {
   const t = useMessages();
   const locale = useLocale();
   if (!event) return null;
-  const [before = "", after = ""] = t.eventStartBess.split("{p0Bess}");
+  const p0Mw = event.manifest.kpis.bess_initial_power_mw;
+  // The verb follows the sign (p_bess_mw > 0 discharges); the figure is written without it.
+  const [before = "", after = ""] = (p0Mw < 0 ? t.eventStartBessCharging : t.eventStartBess).split("{p0Bess}");
   return (
     <p className="hud__event-start">
       {before}
       {/* The event's operating point is illustrative (ADR 0011). */}
       <span className="figure figure--illustrative" title={t.illustrative}>
-        {formatQuantity(event.manifest.kpis.bess_initial_power_mw, "MW", { digits: 1, locale })}
+        {formatQuantity(Math.abs(p0Mw), "MW", { digits: 1, locale })}
       </span>
       {after}
     </p>

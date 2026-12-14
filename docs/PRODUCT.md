@@ -114,7 +114,7 @@ de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver O
 
 ## 7. Operación diaria (`/operacion`, alias `/sala-de-control`)
 Una sola pantalla ISA-101 para seguir la operación real y comparar estrategias EMS:
-- **El día en cifras**, encima de las lecturas del instante: solar entregada, energía descargada por
+- **El día en cifras**, encima de las lecturas del instante: solar producida, descarga (despacho óptimo) de
   la batería, precio mínimo y máximo, y horas con precio ≤ 0 €/MWh, calculadas sobre el run entero
   del día (con el día de hoy, el rótulo dice que mezcla observación y previsión).
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.

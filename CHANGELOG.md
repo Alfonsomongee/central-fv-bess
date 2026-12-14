@@ -18,6 +18,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   minuto».
 - Paso 6: en lugar de las lecturas del día, la potencia de la batería antes del evento.
 - El póster del modo vídeo es un fotograma de la escena sin texto, no `og.png`.
+- Tras la revisión independiente: la cifra del día es «Solar producida» (incluye lo que va a la
+  batería), la descarga se rotula como del despacho óptimo, el paso de tiempo del subtítulo sale del
+  run, la línea previa al evento dice «guarda» si la batería carga, y los totales del día quedan
+  fuera de la región «en este instante».
 ### Correcciones de la revisión independiente de las entregas 0 a 2 **[modelo]**
 - Hueco: la reactiva total satura en `0,9 pu` (§2.3.1 a) y el resto es activa; la ventana de
   establecimiento usa toda la falta, el tiempo de respuesta se interpola, la sobretensión se integra
