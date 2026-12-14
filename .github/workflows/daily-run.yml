@@ -69,6 +69,11 @@ jobs:
           desde \`main@${SOURCE_SHA}\`. Se publica cada hora con un único commit de tamaño acotado que
           conserva los ficheros acumulados en \`history/\` (ledger diario, previsiones D-1 y Parquets
           observados). Planta ficticia; meteorología y precios reales (atribución en cada manifest).
+
+          Datos de terceros, con su propia licencia (docs/DATA_LICENSES.md en main):
+          Weather data by Open-Meteo.com (https://open-meteo.com/), CC BY 4.0, modificados por este
+          proyecto; irradiancia de satélite de productos EUMETSAT. Precios, fuente: OMIE
+          (https://www.omie.es/).
           EOF
           git init -q -b live-runs
           git config user.name "github-actions[bot]"

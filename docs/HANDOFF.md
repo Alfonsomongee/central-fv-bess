@@ -71,6 +71,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR #68 (`797810f`) |
 | Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`) aprovisionado + rediseño visual de `/operacion` y pestañas de horizonte en `/historico` | hecho | PR de `feat/ux-clarity-v1.2` |
 | Rediseño integral de claridad UX, refactor estructural de `global.css`, dirección de arte 3D/portada y precisión de instrumento (`/`, `/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) | hecho | PR de `refactor/ux-instrument-clarity` |
+| Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ADR 0028 aceptada (ANDES como extra, en PR propio) | PR #73 |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -155,6 +156,21 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 0: licencias y procedencia
+- Rama / PR / commit: `docs/data-licenses`.
+- Encargo del autor: seis entregas en orden (0 licencias; 1 recorte ERNI MERIDA 220 kV; 2 huecos
+  de tensión en ANDES; 3 control de tensión P.O. 7.4; 4 matriz de dimensionado; 5 interfaz, tras el
+  rediseño). Cada entrega con su rama y ADR; las `[modelo]` paran para aprobación antes de
+  programar. No tocar `apps/web` salvo lectura en tests. No reutilizar el número 0027.
+- Hecho: ADR 0028 (propuesta), `docs/DATA_LICENSES.md`, `THIRD_PARTY_NOTICES.md`,
+  `LICENSING.md` corregido, crédito dentro de las descargas CSV/JSON
+  (`apps/web/src/data/attribution.ts`) y en el README de `live-runs`.
+- Desviaciones: el encargo pide crédito en las descargas y a la vez no tocar `apps/web`; se cambió
+  solo `data/` y una llamada en `YearView.tsx`. Sin cambio visual.
+- No hecho: enlace a Open-Meteo en pantalla; separación de ANDES (decisión del autor).
+- Preguntas abiertas para el autor: las cuatro últimas líneas de `OPEN_QUESTIONS.md`.
+- Salida de `pnpm check`: verde — web `152/152`, `199 passed, 1 xfailed` (PVGIS), presupuesto OK.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Dos ingresos «sin batería» distintos (`fix/ledger-pv-only-boundary`)
 - Rama / PR / commit: `fix/ledger-pv-only-boundary`.
