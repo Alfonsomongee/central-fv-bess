@@ -337,7 +337,7 @@ def _erni(args: argparse.Namespace) -> int:
     )
     print(
         f"OK: {path} | PV-only lost {t['pv_only_lost_mwh']} MWh, rescued {t['rescued_mwh']} MWh, "
-        f"{t['rescued_eur']} EUR, +{t['extra_cycles']} cycles{bound}"
+        f"{t['rescued_eur']} EUR, {t['extra_cycles']:+} extra cycles{bound}"
     )
     return 0
 

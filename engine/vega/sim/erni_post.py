@@ -124,7 +124,7 @@ def monthly_figure(data: dict[str, Any]) -> Figure:
         [f"{_MONTHS_ES[int(m['month'][5:7]) - 1]} {m['month'][2:4]}" for m in months],
     )
     axes.tick_params(length=0, labelsize=9, labelcolor=_INK_MUTED)
-    axes.xaxis.set_major_formatter(lambda x, _pos: _number(x))
+    axes.xaxis.set_major_formatter(lambda x, _pos: _number(x, 0 if x == int(x) else 1))
     axes.grid(axis="x", color=_GRID, linewidth=0.8)
     axes.set_axisbelow(True)
     for spine in axes.spines.values():
@@ -134,12 +134,12 @@ def monthly_figure(data: dict[str, Any]) -> Figure:
     def line(y: float, text: str, size: float, colour: str = _INK, weight: str = "normal") -> None:
         figure.text(0.05, y, text, fontsize=size, color=colour, weight=weight, va="top")
 
-    line(0.965, "Energía recortada y rescatada por la batería", 14.5, weight="semibold")
+    line(0.965, "Energía recortada y rescatada por la batería", 14.5, weight="bold")
     line(0.928, "Planta ficticia con la congestión de MERIDA 220 kV (ERNI)", 10.5, _INK_MUTED)
     if data["data_label"]:
         head, _, tail = data["data_label"].partition(";")
-        line(0.895, f"{head};", 9.5, weight="semibold")
-        line(0.873, tail.strip(), 9.5, weight="semibold")
+        line(0.895, f"{head};", 9.5, weight="bold")
+        line(0.873, tail.strip(), 9.5, weight="bold")
     figure.legend(
         handles=[
             Patch(color=_CURTAILED, label="Recortada sin batería"),
