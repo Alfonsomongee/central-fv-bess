@@ -123,6 +123,23 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - KPI del evento RMS frente a un run nuevo: ≤ 1e-4 Hz.
 - Implantación discreta frente a cifras de diseño del registro: DC instalada ≤ 0,2 % relativo.
 
+### 2.8 Escenario de recorte por restricciones (ADR 0029)
+`engine/tests/validation/test_erni_validation.py`. Se usa un CSV de prueba: ningún test depende de
+las cifras publicadas por Red Eléctrica.
+
+- Con `%ERNI = 0`, el año con límite es **idéntico** al año base, columna a columna (igualdad exacta
+  de floats): la matriz del MILP no cambia.
+- La calibración del límite mensual reproduce cada `%ERNI` en la solo FV con error `≤ 0,1 pp`.
+- Cada día: `0 ≤ R ≤ L`; `Σ p_ch·η_ch·Δt ≤ E_útil + Σ p_dis·Δt/η_dis + (E_fin − E_ini)⁺`
+  (≤ 1e-6 MWh); balance diario como en el año base. Cada cuarto de hora, lo exportado no supera el
+  límite (≤ 1e-6 MW).
+- `hypothesis`: más recorte nunca da más ingreso a la solo FV; la híbrida no ingresa menos que la
+  solo FV con el mismo límite en el ingreso de mercado del MILP sobre su ventana, antes de
+  auxiliares (tolerancia: el peso de los desempates del MILP).
+- Un mes `not_published` no tiene límite ni cifra de `%ERNI`, y el total anual se rotula como cota
+  inferior. El CSV se rechaza si falta un mes, si un mes sin publicar trae un número o si el
+  `%ERNI` no casa con `ERNI / PDBF` (≤ 0,05 pp, redondeo de los GWh impresos).
+
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
 quien escribió el modelo) revisa: fuentes del registro tocadas, tests de validación y textos de la UI. Sus

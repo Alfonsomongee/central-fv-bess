@@ -158,6 +158,17 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: validación y modelo
+- Rama: `model/erni-curtailment`. ADR 0029 aceptada con las decisiones del autor.
+- Hecho: VALIDATION §2.8 y `test_erni_validation.py` (con CSV de prueba), `vega.sim.erni`,
+  `vega erni`, límite opcional en `optimize_arbitrage` y `simulate_year_detailed`. `registry_hash`
+  sin cambios y `year.json` intacto.
+- No hecho: el CSV real, `year_erni.json`, la figura PNG y `post-data.json` (con ellos se declara
+  `matplotlib`). Faltan los 12 PDF; por cada uno, anotar en `data/market/SOURCE.md` URL, fecha de
+  descarga, SHA-256 y periodo impreso, y verificar los valores preliminares del autor.
+- Ojo: en el CSV, `erni_pct` es el impreso; el cargador admite 0,05 pp frente a `ERNI / PDBF` porque
+  los GWh vienen redondeados.
+
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: propuesta (ADR 0029)
 - Rama: `model/erni-curtailment`, apilada sobre `docs/data-licenses`.
 - Hecho: ADR 0029 en estado propuesta. Sin código ni datos.

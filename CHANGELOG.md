@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Escenario de recorte por restricciones técnicas (ADR 0029) **[modelo]**
+- Motor: `vega erni` compara el año real con y sin un límite de exportación mensual calibrado con el
+  `%ERNI` de MERIDA 220 kV, y escribe `runs/year_erni.json` aparte de `year.json`. El año base no
+  cambia. Todavía sin datos ni cifras publicadas.
+- `optimize_arbitrage` acepta un límite de exportación por cuarto de hora, opcional.
 ### Licencias de datos y procedencia (ADR 0028, propuesta)
 - Las descargas CSV y JSON de `/historico` llevan el aviso de planta ficticia y el crédito y la
   licencia de cada fuente. En CSV son líneas `#` antes de la cabecera.
