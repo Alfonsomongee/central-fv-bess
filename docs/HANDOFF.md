@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-13, Antigravity.
+Última actualización: 2026-12-14, Claude Code.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -74,8 +74,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ANDES es el extra `dynamics` | PR #73, #75 |
 | Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | hecho con **datos parciales**: faltan 8 de 12 boletines y contrastar los PDF | PR #74, #77 |
 | Motor v1.3, entrega 2: hueco de tensión RMS, solo seguidor de red (ADR 0030) **[modelo]** | hecho; sin nada en la web | PR #78, #79 |
+| Rediseño «Maqueta» v1.3, Fase 0: ADR 0027, maquetas y enmiendas de `PRODUCT.md`/`DESIGN.md` | **esperando aprobación del autor** | PR de `design/maqueta-fase-0` |
 
 Siguiente paso:
+0. **ADR 0027:** el autor lo aprueba y decide sus tres puntos abiertos (aviso de planta ficticia,
+   colores de tensión, texto de la portada). **No se fusiona ese PR ni se toca `apps/web` antes.**
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
 2. **Claves externas restantes**: `SUPABASE_URL` ya guardado en GitHub Secrets; falta añadir `SUPABASE_SERVICE_ROLE_KEY` en GitHub Secrets y `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel + Redeploy.
 
@@ -231,6 +234,18 @@ Formato de cada entrada:
 - No hecho: el signo doble «+−» de `EmsPanel` sigue para la Fase 3 del rediseño. Las filas sembradas
   a mano en Supabase no se han tocado (el workflow no sincroniza: falta la clave de servicio).
 - Decisiones: no se mete el flujo de cargas en el EMS (sería cambiar el modelo).
+
+### 2026-12-14 — Claude Code — Rediseño «Maqueta», Fase 0 (decisión)
+- Rama: `design/maqueta-fase-0`.
+- Hecho: ADR 0027 (propuesta), maquetas en `docs/adr/assets/0027/` y enmiendas de `PRODUCT.md` y
+  `DESIGN.md`. Sin código de producto.
+- Las imágenes de escena de las maquetas son el grafo de la escena actual vuelto a renderizar con
+  materiales de arcilla (guion desechable, fuera del repo). No prueban FPS ni draw calls.
+- Pendiente para fases posteriores: añadir ADR-0027 a la tabla de `howItWorks.ts` (y su test, que
+  exige 26); colores de alarma sobre fondo claro; qué pasa con las nubes de ADR 0017; el error
+  «+−» de `EmsPanel.tsx` y el resto de la lista de errores del encargo (Fase 3).
+- Visto de paso, sin tocar: para el 26-05-2026 el capítulo 5 muestra `pv_only_revenue_eur` de los
+  KPI (11.918 €) y la tabla EMS el de `ems` (12.373 €); dos cifras «sin batería» distintas. Resuelto en el PR #72.
 
 ### 2026-12-13 — Antigravity — Rediseño integral UX/estética de instrumento y refactor de `global.css` (`refactor/ux-instrument-clarity`)
 - Rama / PR / commit: `refactor/ux-instrument-clarity`
