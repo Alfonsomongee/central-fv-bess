@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Devlog del motor v1.3 (entregas 0 a 2)
+- Entrada de devlog con la tabla de validación, los límites y dos borradores de post.
 ### Hueco de tensión en el punto de conexión, RMS (ADR 0030) **[modelo]**
 - Motor: `vega dip` simula una falta trifásica de `150 ms` en el POI con el inversor seguidor de red,
   con red normal y débil, y escribe `event-dip*.parquet` y sus manifiestos, la figura y
