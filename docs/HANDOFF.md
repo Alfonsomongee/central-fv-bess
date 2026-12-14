@@ -74,6 +74,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ANDES es el extra `dynamics` | PR #73, #75 |
 | Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | hecho con **datos parciales**: faltan 8 de 12 boletines y contrastar los PDF | PR #74, #77 |
 | Motor v1.3, entrega 2: hueco de tensión RMS, solo seguidor de red (ADR 0030) **[modelo]** | hecho; sin nada en la web | PR #78, #79 |
+| v1.3 entrega 3: control de tensión (ADR 0031, `vega volt`) | código en PR; artefactos en PR aparte | `model/voltage-control` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.

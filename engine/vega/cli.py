@@ -323,6 +323,20 @@ def _annual(args: argparse.Namespace) -> int:
     return 0
 
 
+def _volt(args: argparse.Namespace) -> int:
+    from vega.grid.voltage_control import run_voltage_control, write_voltage_artifact
+    from vega.grid.voltage_post import write_voltage_post
+
+    payload = run_voltage_control()
+    path = write_voltage_artifact(payload, out_dir=Path(args.out_dir))
+    print(f"written {path}")
+    if args.post_dir:
+        print(f"written {write_voltage_post(payload, out_dir=Path(args.post_dir))}")
+    for name, total in payload["totals"].items():
+        print(f"{name}: net {total['net_eur']:.0f} EUR, {total['q_mvarh']:.0f} Mvarh")
+    return 0
+
+
 def _erni(args: argparse.Namespace) -> int:
     from vega.sim.erni import run_erni, write_erni_artifact
 
@@ -514,6 +528,13 @@ def build_parser() -> argparse.ArgumentParser:
     erni.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
     erni.add_argument("--post-dir", help="also write the figure and post-data.json here")
     erni.set_defaults(handler=_erni)
+
+    volt = sub.add_parser(
+        "volt", help="voltage control on the real year, runs/voltage_control.json (ADR 0031)"
+    )
+    volt.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    volt.add_argument("--post-dir", help="also write the figure and post-data.json here")
+    volt.set_defaults(handler=_volt)
 
     run_cmd = sub.add_parser("run", help="run plant simulations and export static artifacts")
     run_sub = run_cmd.add_subparsers(dest="run_command", required=True)

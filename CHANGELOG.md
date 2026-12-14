@@ -11,6 +11,11 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - ERNI: los supuestos dicen que el límite frena la descarga nocturna y que hay meses sin contrastar.
 - Licencias: ESIOS pasa a «En uso»; la fila del BOE cubre los parámetros fuera del registro.
 
+### Servicio de control de tensión, P.O. 7.4 y 14.4 (ADR 0031) **[modelo]**
+- Motor: `vega volt` calcula la curva P-Q en el POI y la liquidación horaria del año real con las
+  reglas de `BOE-A-2026-15127`, bajo una tensión de red ilustrativa. Resultado aparte de los ingresos
+  de mercado; parámetros con cita en `data/regulation/po74.yaml`. El año base y el registro no cambian.
+
 ### Hueco de tensión en el punto de conexión, RMS (ADR 0030) **[modelo]**
 - Motor: `vega dip` simula una falta trifásica de `150 ms` en el POI con el inversor seguidor de red,
   con red normal y débil, y escribe `event-dip*.parquet` y sus manifiestos, la figura y

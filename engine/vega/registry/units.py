@@ -53,6 +53,8 @@ SUFFIX_UNITS: Final[dict[str, str]] = {
     "nf_per_km": "nF/km",
     # Market
     "eur_per_mwh": "€/MWh",
+    "eur_per_mvarh": "€/Mvarh",
+    "eur_per_mw_day": "€/MW/day",
     "eur_per_mw": "€/MW",
     # Non-numeric values (e.g. chemistry "LFP", coordinates reference names)
     "name": DIMENSIONLESS,

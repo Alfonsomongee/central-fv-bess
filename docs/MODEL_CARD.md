@@ -48,6 +48,7 @@ Previsto, todavía no implementado:
 | §2.5 | Arbitraje MILP vs enumeración `3^6` (con coste de ciclado `0` y `10 €/MWh`), supresión de zigzag por debajo de `RTE + ciclado`, EMS en sombra (`test_ems.py`) y recálculo independiente del ingreso publicado `2026-05-26` | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `56.653,29 €` sobre `p_poi_mw`: diferencia `< 0,5 %`; jerarquía `reglas ≤ óptimo` y `MPC ≤ óptimo`) | exacto / ≤ 0,5 % | 2026-12-13 | `0.1.0` |
 | §2.8 | Escenario de recorte por restricciones (ADR 0029, `test_erni_validation.py`), con cifras de prueba: límite neutro = año base, calibración mensual, cotas diarias y propiedades | pasado (igualdad exacta sin límite; `%ERNI` reproducido `≤ 0,1 pp` en 12 meses; `0 ≤ R ≤ L`; exportación `≤` límite en cada cuarto). **Datos parciales** (`year_erni.json`, 2 de 12 boletines con cifra, sin contrastar con su PDF): en junio de 2026 la solo FV perdería 11,46 GWh y la batería rescata 5,21 GWh; en noviembre, 0,83 y 0,80 GWh | exacto / ≤ 0,1 pp / 1e-6 | 2026-12-14 | `0.1.0` |
 | §2.9 | Hueco trifásico en el POI, GFL `REGCP1 + REECA1` (ADR 0030, `test_dip_validation.py`), SCR `4,5` y `1,6`, contra los requisitos de la Orden TED/749/2020 | pasado en RMS: `|I| ≤ 1,00 pu`, reactiva al `90 %` en `≤ 38 ms`, potencia al `95 %` `0,1 s` después de recuperar `0,85 pu`, paso a la mitad `≤ 0,02 %`. El GFM `REGF2` **no** pasa (sin limitador, unas `3 pu`): `xfail` estricto. No es ensayo de conformidad | ≤ 50 ms / banda +20 −10 % / ≤ 1 % | 2026-12-14 | `0.1.0` |
+| §2.10 | Control de tensión (ADR 0031, `test_voltage_control_validation.py`): precios, penalizaciones y término fijo a mano, capacidad P-Q dentro de convertidores, transformadores y tensiones, lazo `Q(U)` y pérdidas contra pandapower | pasado |
 | §2.6 | Activos 3D paramétricos (`tracker-1p`, `tracker-pile`, `bess-container`, `bess-cutaway`, `bess-skid`, `mv-station`, `tr-30-220`, `substation-ais`, `substation-gis`, `ohl-tower-220kv`, `meteo-station`) + implantación `layout.json` (`test_layout_geometry.py` y `assets-src/generators/assets.test.ts`; ADR 0012) | pasado (`gltf-validator` 0 errores en los 11 `.glb`, cajas envolventes `≤ 1 %`, determinismo byte a byte; 4.380 seguidores, 20 bloques FV, 64 contenedores BESS sin solapes, línea `2,0 km`, frescura de `layout.json`, `registry.json` y `equipment.json`) | 0 errores / ≤ 1 % / exacto | 2026-12-12 | `0.2.0` |
 
 Cifras del run diario `2026-05-26` (resultado bajo las hipótesis de «Sesgos», con `10 €/MWh` de coste de ciclado según ADR 0022): `56.653 €` híbrida
@@ -129,3 +130,8 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
   no para certificar cumplimiento de red.
 - Los modelos genéricos WECC/EPRI (`REGF2`, `REGCP1`, `REECA1`) representan comportamiento fasorial
   RMS típico, nunca modelos EMT ni cajas negras de fabricante.
+- **Control de tensión (ADR 0031)**: ingreso **potencial** bajo tensión de red y consigna
+  ilustrativas (REE no las publica por nudo); con `±0,005 pu` en la tensión cambia entre un `13 %` y
+  un `25 %`. El término fijo (más de la mitad en consigna en tiempo real) depende de leer la potencia
+  instalada como `FV AC + BESS`. Cumplimiento perfecto, modelo horario, sin rampas ni tiempos de
+  respuesta.
