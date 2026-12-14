@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maqueta 0027: capítulo del mediodía</title>
+    <link rel="stylesheet" href="maqueta.css" />
+  </head>
+  <body>
+    <main class="chapter">
+      <header class="bar">
+        <a class="mark" href="portada.html">Vega del Guadiana<span>planta ficticia</span></a>
+        <nav>
+          <a href="datos.html">Datos</a>
+          <a href="#">Método</a>
+          <a href="#">EN</a>
+        </nav>
+      </header>
+      <picture class="scene">
+        <source media="(max-width: 600px)" srcset="img/mediodia-escena-movil.jpg" />
+        <img
+          src="img/mediodia-escena-escritorio.jpg"
+          alt="Maqueta a mediodía: la energía fotovoltaica va por la red de 30 kV hacia la batería"
+        />
+      </picture>
+      <div class="veil"></div>
+      <article class="column">
+        <p class="hour">14:00, mediodía</p>
+        <p class="say">La energía se paga bajo cero: la batería la guarda y el resto se recorta.</p>
+        <div class="figure">
+          <p class="protagonist">96&#8201;MW</p>
+          <p class="context">
+            absorbe la batería, de 120&#8201;MW que la fotovoltaica podría entregar. Se recortan
+            24&#8201;MW.
+          </p>
+        </div>
+        <div class="opts">
+          <span class="on">Con batería</span>
+          <span>Sin batería (contrafactual)</span>
+        </div>
+        <div class="progress" aria-label="Capítulo 3 de 6">
+          <i></i><i></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

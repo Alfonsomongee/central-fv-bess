@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" font-family="system-ui, sans-serif" font-size="13">
+<rect width="720" height="300" fill="#F4F3EF"/>
+<text x="24" y="32" fill="#121416">Nivel</text><text x="200" y="32" fill="#121416">ADR 0009 sobre papel</text><text x="460" y="32" fill="#121416">Propuesta ADR 0027</text>
+<text x="24" y="76" fill="#121416">DC 1500 V</text>
+<path d="M200 72 h150" stroke="#E9BB7C" stroke-width="3"/><text x="360" y="76" fill="#5F646A">#E9BB7C</text>
+<path d="M460 72 h150" stroke="#70562D" stroke-width="3"/><text x="620" y="76" fill="#5F646A">#70562D</text>
+<text x="24" y="124" fill="#121416">BT AC</text>
+<path d="M200 120 h150" stroke="#828037" stroke-width="3"/><text x="360" y="124" fill="#5F646A">#828037</text>
+<path d="M460 120 h150" stroke="#8A8639" stroke-width="3"/><text x="620" y="124" fill="#5F646A">#8A8639</text>
+<text x="24" y="172" fill="#121416">MT 30 kV</text>
+<path d="M200 168 h150" stroke="#82B3E5" stroke-width="3"/><text x="360" y="172" fill="#5F646A">#82B3E5</text>
+<path d="M460 168 h150" stroke="#214480" stroke-width="3"/><text x="620" y="172" fill="#5F646A">#214480</text>
+<text x="24" y="220" fill="#121416">AT 220 kV</text>
+<path d="M200 216 h150" stroke="#C68F8A" stroke-width="3"/><text x="360" y="220" fill="#5F646A">#C68F8A</text>
+<path d="M460 216 h150" stroke="#5D2628" stroke-width="3"/><text x="620" y="220" fill="#5F646A">#5D2628</text>
+<text x="24" y="268" fill="#121416">Control</text>
+<path d="M200 264 h150" stroke="#83E5EB" stroke-width="3"/><text x="360" y="268" fill="#5F646A">#83E5EB</text>
+<path d="M460 264 h150" stroke="#2E7D8C" stroke-width="3"/><text x="620" y="268" fill="#5F646A">#2E7D8C</text>
+</svg>

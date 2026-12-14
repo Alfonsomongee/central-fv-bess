@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maqueta 0027: portada</title>
+    <link rel="stylesheet" href="maqueta.css" />
+    <script>
+      // ?aviso=portada muestra la variante del encargo (aviso fuera de la barra).
+      if (location.search.includes("aviso=portada")) document.documentElement.classList.add("sin-aviso");
+    </script>
+  </head>
+  <body>
+    <main class="cover">
+      <header class="bar">
+        <a class="mark" href="portada.html">Vega del Guadiana<span>planta ficticia</span></a>
+        <nav>
+          <a href="datos.html">Datos</a>
+          <a href="#">Método</a>
+          <a href="#">EN</a>
+        </nav>
+      </header>
+      <picture class="scene">
+        <source media="(max-width: 600px)" srcset="img/portada-escena-movil.jpg" />
+        <img
+          src="img/portada-escena-escritorio.jpg"
+          alt="Maqueta blanca de la planta: patio de baterías, subestación y campo fotovoltaico"
+        />
+      </picture>
+      <div class="cover-text">
+        <h1 class="protagonist">Un día real en una central que&nbsp;no&nbsp;existe.</h1>
+        <p>Sol, batería y red: el 26 de mayo de 2026 la luz bajó de cero.</p>
+      </div>
+      <a class="cue" href="capitulo.html"><i></i>Desplaza</a>
+    </main>
+  </body>
+</html>

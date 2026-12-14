@@ -8,6 +8,9 @@ diseñadas (solo para `/sala-de-control`) y planos de ingeniería (para el rigor
 La experiencia, las pantallas y el presupuesto de controles están en `docs/PRODUCT.md`; este
 documento dice cómo se ven.
 
+Dirección (ADR 0027, **propuesta**): una central que no existe, mostrada como una maqueta de
+arquitectura sobre papel, con datos de un día real.
+
 ## 0. Simplicidad
 - Lo primero que se diseña es qué **no** aparece. Cada elemento en pantalla justifica su sitio.
 - Vista principal: máximo 5 controles persistentes y 5 valores numéricos (PRODUCT §3). Lo demás es
@@ -15,7 +18,7 @@ documento dice cómo se ven.
 - Sin iconos sin texto salvo los universales (reproducir, cerrar, flechas). Sin tooltips para
   explicar botones: si un botón necesita explicación, sobra o está mal nombrado.
 - Texto sobre la escena: una sola columna a la izquierda, ancho ≤ 38 caracteres en móvil y ≤ 46
-  en escritorio, sobre un velo oscuro suave para legibilidad (no una tarjeta).
+  en escritorio, sobre un velo de papel para legibilidad (no una tarjeta). Es el único degradado.
 - Un solo foco de atención por momento: cuando habla el capítulo, la escena acompaña; cuando se
   abre una ficha, el capítulo se atenúa.
 
@@ -34,13 +37,23 @@ documento dice cómo se ven.
 - Lorem ipsum, datos de relleno, capturas “de ejemplo”.
 
 ## 2. Color
+| Token | Color | Uso |
+|---|---|---|
+| Papel | `#F4F3EF` | fondo de Recorrido y Método |
+| Gris claro neutro | `#EBECEC` | fondo de Datos (sala de control) |
+| Tinta | `#121416` | texto y valores de proceso (AAA) |
+| Secundario | `#5F646A` | rótulos y contexto (AA) |
+| Regla | `#D8D6D0` (`#D0D2D3` en Datos) | tablas y barra superior |
 
-### 2.1 Sala de control (ISA-101, alto rendimiento; solo en `/sala-de-control`)
-- Fondo de pantalla: gris neutro medio-oscuro, no negro puro (`#1E2226` orientativo).
-- Equipos en estado normal: grises de distinta luminancia. **El color se gana** con un estado
-  anormal o con información que lo requiera.
-- Alarmas (ISA-18.2): prioridad 1 rojo, 2 ámbar, 3 amarillo, 4 cian/azul. Siempre con forma o
-  texto redundante (no solo color: accesibilidad).
+Sin color de acento. El color solo aparece en niveles de tensión, flujos de energía y estados
+anormales de alarma. Lo oscuro queda donde el mundo es oscuro: la noche de la escena. Sin modo
+oscuro global.
+
+### 2.1 Datos como sala de control (ISA-101, alto rendimiento)
+- Equipos en estado normal: tinta y grises. **El color se gana** con un estado anormal o con
+  información que lo requiera.
+- Alarmas (ISA-18.2): prioridad 1 rojo, 2 ámbar, 3 ocre, 4 cian/azul, ajustados a 3:1 sobre el
+  gris claro. Siempre con forma y texto redundantes.
 - Contraste mínimo WCAG AA para texto; AAA para valores de proceso.
 
 ### 2.2 Niveles de tensión (escena 3D, unifilar y capas)
@@ -55,57 +68,55 @@ Un único código en todo el proyecto, definido en `packages/ui-tokens`:
 | Control/comunicaciones | PPC, EMS, BMS, fibra |
 
 Paleta desaturada y distinguible para daltonismo (validar con simulador deuteranopía/protanopía).
-Los colores definitivos se fijan en un ADR con muestras; no se improvisan en componentes.
+Los colores definitivos se fijan en un ADR con muestras (ADR 0027 para fondo claro); no se
+improvisan en componentes.
 
 ### 2.3 Escena
-- Colores de materiales por medición o referencia (albedo de suelo de dehesa/secano extremeño,
-  vidrio solar con AR, acero galvanizado, contenedor RAL estándar). Nada saturado.
-- La paleta de capas eléctricas se superpone sobre la escena solo cuando el usuario la activa.
+- Arcilla y yeso mate en torno a `#ECEBE7`, con dos o tres variaciones de luminancia para separar
+  suelo, módulos, equipos y acero. Nada saturado.
+- Color solo en los flujos de energía y en las capas eléctricas cuando se activan.
 
 ## 3. Tipografía
-- **Una sola familia: Archivo** (variable, ejes de peso y de anchura; OFL, autoalojada; ADR 0021).
-  La **anchura es la jerarquía**, como en la carátula de un instrumento de medida:
-  - lecturas (valores de proceso, cifras de capítulo): anchura 125, peso 500, cifras tabulares;
-  - texto: anchura 100, peso 400;
-  - rótulos, unidades e identificadores: anchura 87,5, peso 500, en caja normal.
-- Sin monoespaciada: las cifras tabulares de Archivo alinean las columnas.
-- Cifras tabulares (`font-variant-numeric: tabular-nums`) en todo valor que cambie.
-- Escala modular corta: 12 / 13 / 15 / 18 / 24 px. Sin tamaños intermedios ad hoc.
+- **Una sola familia: Archivo** (variable; OFL, autoalojada). El contraste de escala es la
+  jerarquía.
+- Escala en px: 13 / 15 / 17 / 21 / 28 / 44 / 72 en escritorio; 13 / 15 / 17 / 21 / 28 / 40 en
+  móvil. Sin tamaños intermedios.
+- Un único elemento de 72 px (40 en móvil) por pantalla: la frase o el número protagonista, peso
+  600, anchura 112,5, tracking −0,02 em.
+- Texto corrido a 17 px, interlineado 1,5, medida ≤ 60 caracteres.
+- Rótulos en caja normal, nunca en mayúsculas con tracking. Sin monoespaciada.
+- Cifras tabulares en todo valor que cambie.
 - Formato de magnitudes centralizado en `packages/units`: coma decimal en ES, punto en EN; espacio
-  fino entre número y unidad (`120 MW`); decimales por magnitud (MW 1, pu 3, Hz 3, °C 1, % 0).
-- Siglas técnicas en versalita o mayúscula con tracking leve; nunca en negrita gritona.
+  fino entre número y unidad; decimales por magnitud (MW 1, pu 3, Hz 3, °C 1, % 0).
 
 ## 4. Composición
-- **Bisel, no tarjetas** (ADR 0021): la barra superior, el panel del capítulo y la barra inferior
-  son superficies opacas de grafito pegadas al borde de la ventana, sin contorno ni esquinas
-  redondeadas, que enmarcan la escena como el bisel de un instrumento. Se separan de la escena y
-  entre sí por luminancia, no por líneas.
-- Selectores (vista, comparador, red): pista de grafito; la opción activa lleva texto primario y
-  una regla inferior de 2 px, como el índice de un selector rotativo. Nada de contorno por botón.
-- Rejilla de 8 px. En la escena y en los capítulos, mucho aire. En la sala de control, densidad
-  ordenada como un plano: líneas finas (1 px) en vez de cajas.
-- Cada valor se muestra con su contexto: límite, consigna o rango (barra de rango fina, no gauge
-  circular decorativo).
-- Tres destinos (planta, sala de control, cómo está hecho), sin menús anidados ni modales para
-  información principal (PRODUCT §4).
-- La escena 3D y el HMI conviven: el 3D no tapa datos; el panel no tapa la escena más del 35 %.
+- **Sin bisel y sin tarjetas**: ni cajas, ni fondos tintados, ni sombras, ni radios. Se separa con
+  aire. La regla de 1 px queda para tablas y para la barra superior al hacer scroll.
+- Rejilla de 8 px. En escritorio, márgenes de 96 px y al menos 96 px entre secciones.
+- Selectores: texto; la opción activa en tinta con una regla inferior de 2 px.
+- Barra superior de 48 px, transparente sobre la escena. Nada fijo tapa contenido.
+- Cada valor se muestra con su contexto: límite, consigna o rango.
+- Sin «·» fuera de la sala de control. z-index solo desde la escala de tokens.
 
 ## 5. Movimiento
-- UI: 120–200 ms, ease-out, solo para cambios de estado o de vista.
+- UI: 160–240 ms, ease-out, solo para cambios de estado o de vista.
+- En el recorrido, las transiciones de cámara van ligadas al scroll.
 - Cámara: trayectorias suaves (Bezier/Catmull-Rom), velocidad angular limitada, sin rebote ni
-  zoom brusco; respeta `prefers-reduced-motion` (cortes en lugar de vuelos).
+  zoom brusco; respeta `prefers-reduced-motion` (cortes en lugar de vuelos, sin scroll ligado).
 - Animaciones de proceso (flujos de potencia, rotación de seguidores) a velocidad proporcional a
   la magnitud real o al factor de tiempo declarado en pantalla (“×60”).
 
 ## 6. Escena 3D: dirección de arte
-- Fotorrealismo técnico, no publicitario: luz de un día concreto, a una hora concreta, en 38,9° N.
-- Modelado paramétrico por código (y Blender para piezas protagonistas) con dimensiones del registro; topología limpia, normales correctas,
-  bisel en aristas visibles, UVs para texturas de detalle (rotulación técnica, rejillas, tornillería).
-- Texturas KTX2 con mipmaps; materiales PBR (metallic/roughness) calibrados con referencias.
-- Detalles que dan credibilidad: zanjas de cable, viales de zahorra, vallado perimetral, drenaje,
-  cámaras CCTV, estación meteorológica con piranómetros, puesta a tierra visible, señalética.
-- Prohibido: modelos de bancos de assets genéricos sin revisar escala, logos de fabricantes,
-  objetos flotando, z-fighting, sombras sin contacto.
+- **Maqueta de arquitectura**, no fotorrealismo: materiales mate, suelo claro, cielo casi blanco,
+  sombras de contacto y oclusión ambiental suaves. Sin texturas fotográficas.
+- La posición del sol sigue siendo la del día y la hora, en 38,9° N.
+- Noche: la misma maqueta bajo luz azul grisácea, sin estrellas ni efectos.
+- Cámara: pocos vuelos y planos fijos bien compuestos, como fotos de producto; horizonte bajo y
+  mucho aire.
+- Modelado paramétrico por código con dimensiones del registro; topología limpia, normales
+  correctas, bisel en aristas visibles.
+- Prohibido: modelos de bancos de assets sin revisar escala, logos de fabricantes, objetos flotando,
+  z-fighting, sombras sin contacto.
 
 ## 7. Texto e idioma
 - ES y EN con la misma calidad; no traducción automática sin revisión.
@@ -114,6 +125,7 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
 - Glosario heredado de la v0 (71 términos) revisado término a término.
 
 ## 8. Accesibilidad
+- Las marcas de capítulo son botones con nombre accesible y zona táctil de al menos 24 px.
 - Navegación completa por teclado en HMI (foco visible, orden lógico); la escena 3D tiene
   alternativa: directorio de equipos navegable con la misma ficha técnica.
 - Tablas de valores con marcado semántico para lectores de pantalla.
@@ -122,7 +134,7 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
 
 ## 9. Identidad
 - Nombre en texto (wordmark) con Archivo expandida; sin logotipo ilustrado ni símbolo de sol o rayo.
-- Una sola imagen de cabecera para redes: la planta al amanecer con los seguidores en backtracking,
+- Una sola imagen de cabecera para redes: la maqueta al amanecer con los seguidores en backtracking,
   renderizada desde el propio visor (no una ilustración aparte).
 
 ## 10. Referencias para calibrar el criterio

@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-13, Antigravity.
+Última actualización: 2026-12-14, Claude Code.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -71,8 +71,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR #68 (`797810f`) |
 | Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`) aprovisionado + rediseño visual de `/operacion` y pestañas de horizonte en `/historico` | hecho | PR de `feat/ux-clarity-v1.2` |
 | Rediseño integral de claridad UX, refactor estructural de `global.css`, dirección de arte 3D/portada y precisión de instrumento (`/`, `/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) | hecho | PR de `refactor/ux-instrument-clarity` |
+| Rediseño «Maqueta» v1.3, Fase 0: ADR 0027, maquetas y enmiendas de `PRODUCT.md`/`DESIGN.md` | **esperando aprobación del autor** | PR de `design/maqueta-fase-0` |
 
 Siguiente paso:
+0. **ADR 0027:** el autor lo aprueba y decide sus tres puntos abiertos (aviso de planta ficticia,
+   colores de tensión, texto de la portada). **No se fusiona ese PR ni se toca `apps/web` antes.**
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
 2. **Claves externas restantes**: `SUPABASE_URL` ya guardado en GitHub Secrets; falta añadir `SUPABASE_SERVICE_ROLE_KEY` en GitHub Secrets y `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel + Redeploy.
 
@@ -155,6 +158,18 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code — Rediseño «Maqueta», Fase 0 (decisión)
+- Rama: `design/maqueta-fase-0`.
+- Hecho: ADR 0027 (propuesta), maquetas en `docs/adr/assets/0027/` y enmiendas de `PRODUCT.md` y
+  `DESIGN.md`. Sin código de producto.
+- Las imágenes de escena de las maquetas son el grafo de la escena actual vuelto a renderizar con
+  materiales de arcilla (guion desechable, fuera del repo). No prueban FPS ni draw calls.
+- Pendiente para fases posteriores: añadir ADR-0027 a la tabla de `howItWorks.ts` (y su test, que
+  exige 26); colores de alarma sobre fondo claro; qué pasa con las nubes de ADR 0017; el error
+  «+−» de `EmsPanel.tsx` y el resto de la lista de errores del encargo (Fase 3).
+- Visto de paso, sin tocar: para el 26-05-2026 el capítulo 5 muestra `pv_only_revenue_eur` de los
+  KPI (11.918 €) y la tabla EMS el de `ems` (12.373 €); dos cifras «sin batería» distintas.
 
 ### 2026-12-13 — Antigravity — Rediseño integral UX/estética de instrumento y refactor de `global.css` (`refactor/ux-instrument-clarity`)
 - Rama / PR / commit: `refactor/ux-instrument-clarity`
