@@ -103,8 +103,13 @@ def optimize_arbitrage(
     prices_eur_per_mwh: np.ndarray,
     pv_available_ac_mw: np.ndarray,
     cfg: ArbitrageConfig,
+    export_limit_mw: np.ndarray | None = None,
 ) -> ArbitrageResult:
-    """Solve the day-ahead hybrid PV + BESS arbitrage MILP via ``scipy.optimize.milp``."""
+    """Solve the day-ahead hybrid PV + BESS arbitrage MILP via ``scipy.optimize.milp``.
+
+    ``export_limit_mw`` optionally caps the export of each timestep below the access capacity
+    (ADR 0029). Without it the constraint matrix and bounds are those of the access capacity.
+    """
     prices = np.asarray(prices_eur_per_mwh, dtype=float)
     pv_avail = np.asarray(pv_available_ac_mw, dtype=float)
     if prices.ndim != 1 or pv_avail.ndim != 1 or len(prices) != len(pv_avail):
@@ -112,6 +117,13 @@ def optimize_arbitrage(
     n = len(prices)
     if n == 0:
         raise ValueError("Horizon must contain at least one timestep")
+    if export_limit_mw is None:
+        export_cap = np.full(n, cfg.p_access_mw, dtype=float)
+    else:
+        limit = np.asarray(export_limit_mw, dtype=float)
+        if limit.shape != (n,) or not np.all(np.isfinite(limit)) or np.any(limit < 0.0):
+            raise ValueError(f"export_limit_mw must be {n} finite values >= 0")
+        export_cap = np.minimum(limit, cfg.p_access_mw)
 
     # Variable blocks (total 5*n):
     # [0..n): p_pv, [n..2n): p_ch, [2n..3n): p_dis, [3n..4n): E_{t+1}, [4n..5n): u_ch (binary)
@@ -190,12 +202,12 @@ def optimize_arbitrage(
         _add(r_dis, 4 * n + t, p_max)
         con_ub[r_dis] = p_max
 
-        # 4. POI export limit: p_pv[t] + p_dis[t] - p_ch[t] <= p_access
+        # 4. POI export limit: p_pv[t] + p_dis[t] - p_ch[t] <= export_cap[t]
         r_poi = 3 * n + t
         _add(r_poi, t, 1.0)
         _add(r_poi, 2 * n + t, 1.0)
         _add(r_poi, n + t, -1.0)
-        con_ub[r_poi] = cfg.p_access_mw
+        con_ub[r_poi] = export_cap[t]
 
         # 5. PV-only charging rule or POI import limit
         r_chg = 4 * n + t

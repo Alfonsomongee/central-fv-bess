@@ -71,6 +71,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR #68 (`797810f`) |
 | Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`) aprovisionado + rediseño visual de `/operacion` y pestañas de horizonte en `/historico` | hecho | PR de `feat/ux-clarity-v1.2` |
 | Rediseño integral de claridad UX, refactor estructural de `global.css`, dirección de arte 3D/portada y precisión de instrumento (`/`, `/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) | hecho | PR de `refactor/ux-instrument-clarity` |
+| Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ANDES es el extra `dynamics` | PR #73, #75 |
+| Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | hecho con **datos parciales**: faltan 8 de 12 boletines y contrastar los PDF | PR #74, #77 |
+| Motor v1.3, entrega 2: hueco de tensión RMS, solo seguidor de red (ADR 0030) **[modelo]** | hecho; sin nada en la web | PR #78, #79 |
 | Rediseño «Maqueta» v1.3, Fase 0: ADR 0027, maquetas y enmiendas de `PRODUCT.md`/`DESIGN.md` | **esperando aprobación del autor** | PR de `design/maqueta-fase-0` |
 
 Siguiente paso:
@@ -145,6 +148,12 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-14 — Claude Code (Sonnet 5.5) — ANDES como extra opcional (ADR 0028)
+- Rama: `chore/andes-optional-extra`, sobre `docs/data-licenses`.
+- Hecho: extra `vega[dynamics]`, importación diferida en `vega run event`, CI con el extra. El job
+  diario ya no instala ANDES. Sin el extra, toda la batería menos la de dinámica pasa.
+- Para desarrollar: `uv sync --directory engine --extra dynamics` (sin él, `pytest` falla al
+  recoger `test_dynamics_validation.py`, a propósito: no se salta en silencio).
 
 Formato de cada entrada:
 
@@ -158,6 +167,60 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 2: hueco de tensión (ADR 0030)
+- Ramas: `model/voltage-dip` (código), sobre `model/erni-curtailment`; artefactos en
+  `artifacts/voltage-dip`.
+- Hecho: VALIDATION §2.9, `test_dip_validation.py`, `vega.dynamics.dip`, `vega dip`,
+  `data/dynamics/dip_ted749.yaml`. `run_single_case` comparte ahora `build_system`; los eventos
+  publicados se regeneran byte a byte iguales y `registry_hash` no cambia.
+- Publicado solo el GFL: `REGF2` no limita corriente.
+- No hecho: nada en la web (entrega 5). Tras fusionar el extra `dynamics` (PR #75), rebasar: la CLI
+  ya importa ANDES dentro del comando.
+- Fusionado en este orden: #76 (capturas), #73, #75, #74, #77, #78, #79. Las ramas de #73 a #75
+  se rebasaron, como pidió el autor, y se subieron con `--force-with-lease`.
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: artefactos parciales
+- Rama: `artifacts/erni-partial`, sobre `model/erni-curtailment`.
+- Hecho: CSV con los valores del autor (dic-25 y ene-26 `not_published`, jun-26 y nov-26 con cifra,
+  ocho `pending`), `year_erni.json`, `docs/devlog/erni-merida220/` (figura y `post-data.json`), todo
+  rotulado «Datos parciales». Límites: jun `54,4 MW`, nov `74,6 MW`.
+- Para completar: poner en el CSV los ocho meses con URL y `document_date` de los doce (el cargador
+  los exige sin `pending`), anotar SHA-256 y periodo impreso en `data/market/SOURCE.md` y ejecutar
+  `uv run --directory engine python -m vega erni --post-dir ../docs/devlog/erni-merida220`.
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: validación y modelo
+- Rama: `model/erni-curtailment`. ADR 0029 aceptada con las decisiones del autor.
+- Hecho: VALIDATION §2.8 y `test_erni_validation.py` (con CSV de prueba), `vega.sim.erni`,
+  `vega erni`, límite opcional en `optimize_arbitrage` y `simulate_year_detailed`. `registry_hash`
+  sin cambios y `year.json` intacto.
+- No hecho: el CSV real, `year_erni.json`, la figura PNG y `post-data.json` (con ellos se declara
+  `matplotlib`). Faltan los 12 PDF; por cada uno, anotar en `data/market/SOURCE.md` URL, fecha de
+  descarga, SHA-256 y periodo impreso, y verificar los valores preliminares del autor.
+- Ojo: en el CSV, `erni_pct` es el impreso; el cargador admite 0,05 pp frente a `ERNI / PDBF` porque
+  los GWh vienen redondeados.
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: propuesta (ADR 0029)
+- Rama: `model/erni-curtailment`, apilada sobre `docs/data-licenses`.
+- Hecho: ADR 0029 en estado propuesta. Sin código ni datos.
+- No hecho: los boletines ERNI. ESIOS responde 403 a descargas automáticas y no se ha forzado; las
+  cifras de junio de 2026 citadas vienen del encargo y no se han reabierto.
+- Pendiente del autor: aprobar el ADR (cinco decisiones al final) y bajar los 12 boletines.
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 0: licencias y procedencia
+- Rama / PR / commit: `docs/data-licenses`.
+- Encargo del autor: seis entregas en orden (0 licencias; 1 recorte ERNI MERIDA 220 kV; 2 huecos
+  de tensión en ANDES; 3 control de tensión P.O. 7.4; 4 matriz de dimensionado; 5 interfaz, tras el
+  rediseño). Cada entrega con su rama y ADR; las `[modelo]` paran para aprobación antes de
+  programar. No tocar `apps/web` salvo lectura en tests. No reutilizar el número 0027.
+- Hecho: ADR 0028 (propuesta), `docs/DATA_LICENSES.md`, `THIRD_PARTY_NOTICES.md`,
+  `LICENSING.md` corregido, crédito dentro de las descargas CSV/JSON
+  (`apps/web/src/data/attribution.ts`) y en el README de `live-runs`.
+- Desviaciones: el encargo pide crédito en las descargas y a la vez no tocar `apps/web`; se cambió
+  solo `data/` y una llamada en `YearView.tsx`. Sin cambio visual.
+- No hecho: enlace a Open-Meteo en pantalla; separación de ANDES (decisión del autor).
+- Preguntas abiertas para el autor: las cuatro últimas líneas de `OPEN_QUESTIONS.md`.
+- Salida de `pnpm check`: verde — web `152/152`, `199 passed, 1 xfailed` (PVGIS), presupuesto OK.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Dos ingresos «sin batería» distintos (`fix/ledger-pv-only-boundary`)
 - Rama / PR / commit: `fix/ledger-pv-only-boundary`.

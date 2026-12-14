@@ -20,7 +20,6 @@ from vega.data import (
     run_day_selection,
 )
 from vega.data.day_selection import DEFAULT_CACHE_DIR
-from vega.dynamics import run_gfm_vs_gfl_event, write_event_artifacts
 from vega.grid import build_plant_network, run_power_flow
 from vega.layout import DEFAULT_LAYOUT_JSON_PATH, compute_field_layout, layout_to_json
 from vega.pv.benchmark import (
@@ -37,6 +36,7 @@ from vega.sim import (
     run_launch_day,
     write_launch_day_artifacts,
 )
+from vega.sim.erni import DEFAULT_ERNI_CSV
 from vega.sim.real_day import run_real_days
 from vega.topology import (
     DEFAULT_TOPOLOGY_JSON_PATH,
@@ -274,6 +274,14 @@ def _run_real_days(args: argparse.Namespace) -> int:
 
 
 def _run_event(args: argparse.Namespace) -> int:
+    # Imported here so that the rest of the CLI never loads ANDES (GPL, ADR 0028).
+    try:
+        from vega.dynamics import run_gfm_vs_gfl_event, write_event_artifacts
+    except ImportError as error:
+        if error.name != "andes":
+            raise
+        print("RMS events need ANDES: uv sync --directory engine --extra dynamics", file=sys.stderr)
+        return 1
     output = run_gfm_vs_gfl_event(
         grid=args.grid,
         registry_dir=Path(args.registry_dir),
@@ -312,6 +320,55 @@ def _annual(args: argparse.Namespace) -> int:
         f"({k['bess_equivalent_cycles']} cycles), +{k['bess_added_revenue_eur']} EUR vs PV-only, "
         f"{k['days_pv_cannot_recharge']} days PV cannot recharge"
     )
+    return 0
+
+
+def _erni(args: argparse.Namespace) -> int:
+    from vega.sim.erni import run_erni, write_erni_artifact
+
+    try:
+        output = run_erni(erni_csv=Path(args.csv))
+    except FileNotFoundError as error:
+        print(f"ERNI series not found: {error.filename}", file=sys.stderr)
+        return 1
+    path = write_erni_artifact(output, out_dir=Path(args.out_dir))
+    if args.post_dir:
+        from vega.sim.erni_post import write_erni_post
+
+        write_erni_post(output, out_dir=Path(args.post_dir))
+    if output.manifest["data_label"]:
+        print(output.manifest["data_label"])
+    t = output.manifest["totals"]
+    bound = (
+        " (lower bound: unpublished months)" if output.manifest["totals_are_lower_bound"] else ""
+    )
+    print(
+        f"OK: {path} | PV-only lost {t['pv_only_lost_mwh']} MWh, rescued {t['rescued_mwh']} MWh, "
+        f"{t['rescued_eur']} EUR, {t['extra_cycles']:+} extra cycles{bound}"
+    )
+    return 0
+
+
+def _dip(args: argparse.Namespace) -> int:
+    # Imported here so that the rest of the CLI never loads ANDES (GPL, ADR 0028).
+    try:
+        from vega.dynamics.dip import run_dip, write_dip_artifacts, write_dip_post
+    except ImportError as error:
+        if error.name != "andes":
+            raise
+        print("RMS events need ANDES: uv sync --directory engine --extra dynamics", file=sys.stderr)
+        return 1
+    outputs = [run_dip(grid="normal"), run_dip(grid="weak")]
+    for output in outputs:
+        write_dip_artifacts(output, out_dir=Path(args.out_dir))
+        k = output.manifest["kpis"]
+        print(
+            f"OK: {output.event_id} | SCR {output.manifest['scr_ratio']:g} | "
+            f"I max {k['i_max_pu']} pu, Iq 90 % in {k['iq_response_time_ms']} ms, "
+            f"V max after clearing {k['v_poi_max_after_clear_pu']} pu"
+        )
+    if args.post_dir:
+        write_dip_post(outputs, out_dir=Path(args.post_dir))
     return 0
 
 
@@ -449,6 +506,15 @@ def build_parser() -> argparse.ArgumentParser:
     annual.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
     annual.set_defaults(handler=_annual)
 
+    erni = sub.add_parser(
+        "erni",
+        help="ERNI curtailment scenario of the real year and write runs/year_erni.json (ADR 0029)",
+    )
+    erni.add_argument("--csv", default=str(DEFAULT_ERNI_CSV), help="monthly ERNI series")
+    erni.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    erni.add_argument("--post-dir", help="also write the figure and post-data.json here")
+    erni.set_defaults(handler=_erni)
+
     run_cmd = sub.add_parser("run", help="run plant simulations and export static artifacts")
     run_sub = run_cmd.add_subparsers(dest="run_command", required=True)
     launch = run_sub.add_parser(
@@ -497,6 +563,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="grid strength at the POI: grid.scr_normal_ratio or grid.scr_weak_ratio (ADR 0019)",
     )
     event.set_defaults(handler=_run_event)
+
+    dip = sub.add_parser(
+        "dip",
+        help="simulate the RMS voltage dip at the POI and write Parquet + manifest (ADR 0030)",
+    )
+    dip.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    dip.add_argument("--post-dir", default=None, help="also write figure and post-data.json here")
+    dip.set_defaults(handler=_dip)
     return parser
 
 

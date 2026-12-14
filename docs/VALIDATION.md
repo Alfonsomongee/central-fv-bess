@@ -123,6 +123,49 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - KPI del evento RMS frente a un run nuevo: ≤ 1e-4 Hz.
 - Implantación discreta frente a cifras de diseño del registro: DC instalada ≤ 0,2 % relativo.
 
+### 2.8 Escenario de recorte por restricciones (ADR 0029)
+`engine/tests/validation/test_erni_validation.py`. Se usa un CSV de prueba: ningún test depende de
+las cifras publicadas por Red Eléctrica.
+
+- Con `%ERNI = 0`, el año con límite es **idéntico** al año base, columna a columna (igualdad exacta
+  de floats): la matriz del MILP no cambia.
+- La calibración del límite mensual reproduce cada `%ERNI` en la solo FV con error `≤ 0,1 pp`.
+- Cada día: `0 ≤ R ≤ L`; `Σ p_ch·η_ch·Δt ≤ E_útil + Σ p_dis·Δt/η_dis + (E_fin − E_ini)⁺`
+  (≤ 1e-6 MWh); balance diario como en el año base. Cada cuarto de hora, lo exportado no supera el
+  límite (≤ 1e-6 MW).
+- `hypothesis`: más recorte nunca da más ingreso a la solo FV; la híbrida no ingresa menos que la
+  solo FV con el mismo límite en el ingreso de mercado del MILP sobre su ventana, antes de
+  auxiliares (tolerancia: el peso de los desempates del MILP).
+- Un mes `not_published` no tiene límite ni cifra de `%ERNI`, y el total anual se rotula como cota
+  inferior. El CSV se rechaza si falta un mes, si un mes sin publicar trae un número o si el
+  `%ERNI` no casa con `ERNI / PDBF` (≤ 0,05 pp, redondeo de los GWh impresos).
+- Un mes `pending` (boletín sin cargar) no lleva cifra ni límite, sus KPIs son `null` y no entran en
+  los totales; el artefacto, la figura y `post-data.json` llevan la etiqueta «Datos parciales». Solo
+  mientras quede un mes pendiente se admiten filas sin URL ni fecha de documento.
+- `post-data.json` repite las cifras del artefacto sin recalcularlas; la figura mide 1080×1350 px y
+  un mes sin dato se escribe como tal, nunca como una barra de cero.
+
+### 2.9 Hueco de tensión en el POI (ADR 0030)
+`engine/tests/validation/test_dip_validation.py`. Requisitos de la Orden TED/749/2020, Anexo I.
+
+- Cadena de herramientas: el caso de falta de ANDES `ieee14_fault` converge; la barra en falta baja
+  de `0,05 pu` durante la falta y a los `10 s` todas las tensiones vuelven a `±0,01 pu` de las
+  previas. ANDES no publica curva de referencia: es un control de plausibilidad.
+- Perfil: la tensión del POI desde el inicio de la falta no baja del perfil de la Figura 16.
+- Corriente: `|I| ≤ I_max + 0,01 pu` en todas las muestras (GFL). El GFM `REGF2` no lo cumple y su
+  test es `xfail` estricto.
+- Reactiva (§2.3.1): `90 %` de la corriente requerida en `≤ 50 ms`; entre `60 ms` y el despeje, la
+  corriente reactiva queda entre `0,9` y `1,2` veces la requerida,
+  `min(I_1i + 3,5·ΔU_1, 0,9)`.
+- Activa (§3.3.1): `95 %` de la potencia previa en `< 3 s` desde que `V ≥ 0,85 pu` y `99 %` en
+  `2 s` más (el `100 %` de la Orden, con `1 %` de holgura numérica).
+- Régimen: al final de la ventana `V_POI ∈ [0,95, 1,05] pu`.
+- Determinismo: dos ejecuciones dan las mismas trazas, bit a bit.
+- Corriente y potencia se miden en bornes del inversor (§2.3.1 admite medir ahí la tensión).
+- Paso a la mitad (`1 → 0,5 ms`): la corriente reactiva media, entre `60 ms` y el despeje, cambia
+  `≤ 1 %`.
+- Parámetros: cada uno con fuente y tipo; el texto publicado nunca dice «cumple» ni «certifica».
+
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
 quien escribió el modelo) revisa: fuentes del registro tocadas, tests de validación y textos de la UI. Sus

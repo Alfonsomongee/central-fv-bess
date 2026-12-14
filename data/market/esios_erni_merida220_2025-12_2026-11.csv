@@ -1,0 +1,13 @@
+month,status,pdbf_re_gwh,erni_gwh,erni_pct,rank,source_url,document_date
+2025-12,not_published,,,,,,
+2026-01,not_published,,,,,,
+2026-02,pending,,,,,,
+2026-03,pending,,,,,,
+2026-04,pending,,,,,,
+2026-05,pending,,,,,,
+2026-06,published,108.55,48.46,44.65,5,https://api.esios.ree.es/documents/4245/download?locale=es,
+2026-07,pending,,,,,,
+2026-08,pending,,,,,,
+2026-09,pending,,,,,,
+2026-10,pending,,,,,,
+2026-11,published,45.21,3.10,6.86,21,https://api.esios.ree.es/documents/3386/download?locale=en,

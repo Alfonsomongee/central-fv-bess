@@ -77,12 +77,17 @@ DAY_COLUMNS = (
 
 @dataclass(frozen=True)
 class AnnualDetailedSimulation:
-    """Daily metrics table alongside quarter-hourly BESS trajectories for multi-year ageing."""
+    """Daily metrics table alongside quarter-hourly BESS trajectories for multi-year ageing.
+
+    ``quarters`` (UTC index) holds what the ERNI scenario needs (ADR 0029): the export before
+    auxiliaries, the BESS charge, the export limit and the PV-only export with and without it.
+    """
 
     days: pd.DataFrame
     soc_pct_series: np.ndarray
     temp_cell_c_series: np.ndarray
     dt_h: float
+    quarters: pd.DataFrame
 
 
 @dataclass(frozen=True)
@@ -102,6 +107,13 @@ def _num(reg: Registry, key: str) -> float:
     return float(val)
 
 
+def pv_only_export_mw(
+    prices_eur_per_mwh: np.ndarray, pv_available_mw: np.ndarray, limit_mw: float | np.ndarray
+) -> np.ndarray:
+    """PV-only counterfactual: export up to the limit, nothing at zero or negative prices."""
+    return np.where(prices_eur_per_mwh > 0.0, np.minimum(pv_available_mw, limit_mw), 0.0)
+
+
 def simulate_year_detailed(
     *,
     weather_h: pd.DataFrame,
@@ -109,10 +121,15 @@ def simulate_year_detailed(
     start: date,
     end: date,
     reg: Registry,
+    export_limit_mw: pd.Series | None = None,
 ) -> AnnualDetailedSimulation:
     """Simulate every local day of ``[start, end]`` with 48 h rolling lookahead and ``BessModel``.
 
     Returns both the daily summary DataFrame and quarter-hourly SoC / cell temperature trajectories.
+
+    ``export_limit_mw`` (UTC quarters) lowers the export limit of the hybrid and of the PV-only
+    counterfactual (ADR 0029). The fixed-rules EMS does not know it, so its revenue is NaN on the
+    days the limit binds below the access capacity.
     """
     if end < start:
         raise ValueError(f"end {end} < start {start}")
@@ -133,6 +150,7 @@ def simulate_year_detailed(
     index: list[date] = []
     soc_chunks: list[np.ndarray] = []
     temp_chunks: list[np.ndarray] = []
+    quarter_chunks: list[pd.DataFrame] = []
 
     day = start
     while day <= end:
@@ -152,6 +170,12 @@ def simulate_year_detailed(
 
         avail_win = pv_win.to_numpy(dtype=float)
         prices_win = price_win.to_numpy(dtype=float)
+        limit_win: np.ndarray | None = None
+        if export_limit_mw is not None:
+            limit_on_grid = export_limit_mw.reindex(grid_horizon)
+            if limit_on_grid.isna().any():
+                raise ValueError(f"{day}: export limit does not cover the rolling horizon")
+            limit_win = np.minimum(limit_on_grid.to_numpy(dtype=float), cfg.p_access_mw)
         res = optimize_arbitrage(
             prices_eur_per_mwh=prices_win,
             pv_available_ac_mw=avail_win,
@@ -160,6 +184,7 @@ def simulate_year_detailed(
                 e_init_mwh=bess_state.energy_mwh,
                 e_final_min_mwh=cfg.e_min_mwh,
             ),
+            export_limit_mw=limit_win,
         )
         if not res.optimal:
             raise RuntimeError(f"{day}: arbitrage MILP not optimal ({res.message})")
@@ -214,7 +239,21 @@ def simulate_year_detailed(
 
         # PV-only counterfactual, as in the published day: same POI limit, PV curtailed at
         # zero or negative prices, BESS stopped with zero auxiliary load.
-        p_cf = np.where(prices > 0.0, np.minimum(avail, cfg.p_access_mw), 0.0)
+        limit_d = np.full(n_day, cfg.p_access_mw) if limit_win is None else limit_win[:n_day]
+        p_cf = pv_only_export_mw(prices, avail, limit_d)
+        limited = bool(limit_d.min() < cfg.p_access_mw)
+        quarter_chunks.append(
+            pd.DataFrame(
+                {
+                    "p_export_mw": p_pv_d + p_bess_act,
+                    "p_charge_mw": p_ch_d,
+                    "export_limit_mw": limit_d,
+                    "p_pv_only_mw": p_cf,
+                    "p_pv_only_unlimited_mw": pv_only_export_mw(prices, avail, cfg.p_access_mw),
+                },
+                index=grid_day,
+            )
+        )
         rows.append(
             {
                 "pv_ac_available_mwh": float(avail.sum() * dt_h),
@@ -229,7 +268,7 @@ def simulate_year_detailed(
                 "soc_max_pct": float(soc_d.max()),
                 "revenue_eur": float((prices * p_net).sum() * dt_h),
                 "cycle_cost_eur": float((p_dis_d * cfg.cycle_cost_eur_per_mwh).sum() * dt_h),
-                "ems_rules_revenue_eur": float(rules_day.revenue_eur),
+                "ems_rules_revenue_eur": np.nan if limited else float(rules_day.revenue_eur),
                 "pv_only_revenue_eur": float((prices * p_cf).sum() * dt_h),
                 "pv_only_curtailed_mwh": float((avail - p_cf).sum() * dt_h),
                 "price_mean_eur_per_mwh": float(prices.mean()),
@@ -252,6 +291,7 @@ def simulate_year_detailed(
         soc_pct_series=np.concatenate(soc_chunks),
         temp_cell_c_series=np.concatenate(temp_chunks),
         dt_h=dt_h,
+        quarters=pd.concat(quarter_chunks),
     )
 
 

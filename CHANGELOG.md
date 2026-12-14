@@ -4,6 +4,31 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Hueco de tensión en el punto de conexión, RMS (ADR 0030) **[modelo]**
+- Motor: `vega dip` simula una falta trifásica de `150 ms` en el POI con el inversor seguidor de red,
+  con red normal y débil, y escribe `event-dip*.parquet` y sus manifiestos, la figura y
+  `post-data.json`. Parámetros con cita en `data/dynamics/dip_ted749.yaml`; el registro no cambia.
+- El GFM genérico de ANDES no limita corriente y queda fuera (test `xfail`). Simulación fasorial RMS:
+  no es un estudio EMT ni un ensayo de conformidad.
+- Oscilaciones forzadas: fuera, sin referencia con la que validarlas.
+### Escenario de recorte por restricciones técnicas (ADR 0029) **[modelo]**
+- Motor: `vega erni` compara el año real con y sin un límite de exportación mensual calibrado con el
+  `%ERNI` de MERIDA 220 kV, y escribe `runs/year_erni.json` aparte de `year.json`. El año base no
+  cambia.
+- Estado `pending` y etiqueta «Datos parciales» mientras falten boletines; `vega erni --post-dir`
+  escribe la figura mensual (1080×1350) y `post-data.json`. `matplotlib` pasa a dependencia de
+  desarrollo.
+- `optimize_arbitrage` acepta un límite de exportación por cuarto de hora, opcional.
+### ANDES como extra opcional (ADR 0028)
+- ANDES (GPL-3.0-or-later) pasa al extra `vega[dynamics]` y solo se importa al pedir un evento.
+  Instalación completa: `uv sync --directory engine --extra dynamics`.
+### Licencias de datos y procedencia (ADR 0028, propuesta)
+- Las descargas CSV y JSON de `/historico` llevan el aviso de planta ficticia y el crédito y la
+  licencia de cada fuente. En CSV son líneas `#` antes de la cabecera.
+- Nuevos `docs/DATA_LICENSES.md` (una fila por fuente) y `THIRD_PARTY_NOTICES.md` (ANDES y kvxopt,
+  GPL-3.0-or-later; NREL BLAST-Lite, BSD-3-Clause, cuyo aviso de copyright faltaba).
+- `docs/LICENSING.md` corregido: el aviso legal de Red Eléctrica permite publicar con fines
+  informativos y no comerciales citando la fuente y la fecha.
 ### Histórico diario: las cuatro cifras de ingreso se miden igual (ADR 0025, enmienda)
 - La columna «solo FV» del ledger pasa a salir del mismo cálculo que las reglas fijas y los óptimos
   (EMS, sin pérdidas de la red de la planta). Mezclando contornos, las reglas fijas aparecían

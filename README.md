@@ -64,7 +64,7 @@ Resumen de [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md); los tests están en `engi
 ## Reproducir
 Requiere Node 22, pnpm y [uv](https://docs.astral.sh/uv/); sin permisos de administrador.
 ```bash
-pnpm install && uv sync --directory engine     # dependencias
+pnpm install && uv sync --directory engine --extra dynamics     # dependencias
 uv run --directory engine python -m vega run launch-day --date 2026-05-26   # recalcula el día publicado
 pnpm dev                                        # web en http://localhost:5173
 ```
@@ -86,4 +86,5 @@ Diseño: [`docs/DESIGN.md`](docs/DESIGN.md).
 ## Licencia
 Código bajo [Apache-2.0](LICENSE). Documentación, datos propios y modelos 3D bajo
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Datos de terceros con su propia licencia
-([docs/LICENSING.md](docs/LICENSING.md)).
+([docs/DATA_LICENSES.md](docs/DATA_LICENSES.md)). La parte dinámica del motor usa ANDES, con licencia
+GPL-3.0-or-later, instalado como extra opcional ([avisos de terceros](THIRD_PARTY_NOTICES.md)).

@@ -5,6 +5,7 @@
  * the browser reads directly from Supabase PostgREST (`public.daily_ledger`). Otherwise — or on
  * fallback — it reads the static `history/daily-ledger.json` written by `.github/workflows/daily-run.yml`.
  */
+import { csvCredits, LEDGER_SOURCES, PLANT_NOTICE, YEAR_SOURCES } from "./attribution";
 import { LIVE_RUNS_BASE_URL } from "./live";
 
 export interface DailyLedgerRow {
@@ -230,11 +231,25 @@ function csvCell(v: string | number | null): string {
 }
 
 export function ledgerToCsv(rows: readonly DailyLedgerRow[]): string {
-  const lines = [LEDGER_CSV_COLUMNS.join(",")];
+  const lines = [...csvCredits(LEDGER_SOURCES), LEDGER_CSV_COLUMNS.join(",")];
   for (const row of rows) {
     lines.push(LEDGER_CSV_COLUMNS.map((col) => csvCell(row[col])).join(","));
   }
   return `${lines.join("\n")}\n`;
+}
+
+export function ledgerToJson(ledger: LedgerLoadResult): string {
+  return JSON.stringify(
+    {
+      notice: PLANT_NOTICE,
+      data_sources: LEDGER_SOURCES,
+      source: ledger.source,
+      updated_utc: ledger.updatedUtc,
+      rows: ledger.rows,
+    },
+    null,
+    2,
+  );
 }
 
 export interface MonthlyExportRow {
@@ -248,6 +263,7 @@ export interface MonthlyExportRow {
 export function yearMonthsToCsv(months: readonly MonthlyExportRow[]): string {
   const header = "month,pv_ac_available_mwh,bess_discharged_mwh,revenue_eur,pv_only_revenue_eur";
   const lines = [
+    ...csvCredits(YEAR_SOURCES),
     header,
     ...months.map((m) =>
       [m.month, m.pvMwh.toFixed(3), m.shiftedMwh.toFixed(3), m.revenueEur.toFixed(2), m.pvOnlyRevenueEur.toFixed(2)].join(","),

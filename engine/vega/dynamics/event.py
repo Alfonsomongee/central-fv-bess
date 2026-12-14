@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
@@ -290,17 +291,18 @@ class EventOutput:
     manifest: dict[str, Any]
 
 
-def run_single_case(
+def build_system(
     cfg: DynamicsConfig,
     *,
     mode: Literal["gfm", "gfl"],
-    timestep_s: float | None = None,
-    window_duration_s: float | None = None,
-) -> CaseTrace:
-    """Build and integrate one ANDES RMS contingency case (GFM REGF2 or GFL REGCP1 + REECA1)."""
-    dt_s = cfg.timestep_s if timestep_s is None else timestep_s
-    tf_s = cfg.window_duration_s if window_duration_s is None else window_duration_s
+    disturbance: Callable[[andes.System], None],
+    gfl_controls: Mapping[str, float] | None = None,
+) -> andes.System:
+    """Three-bus network with the BESS inverter, not yet set up.
 
+    ``disturbance`` adds the event (a unit trip, a fault); ``gfl_controls`` overrides REECA1
+    parameters of the grid-following case.
+    """
     ss = andes.System(default_config=True, no_output=True)
     ss.config.freq = cfg.f_nom_hz
     ss.config.mva = SYSTEM_BASE_MVA
@@ -425,7 +427,7 @@ def run_single_case(
         EMIN=-cfg.sys_equiv_avr_emax_pu,
         EMAX=cfg.sys_equiv_avr_emax_pu,
     )
-    ss.add("Toggle", idx=1, model="StaticGen", dev="TRIP_UNIT", t=cfg.contingency_time_s)
+    disturbance(ss)
 
     if mode == "gfm":
         # Explicit 50 Hz PLL2 for REGF2 auxiliary damping (avoids ANDES default 60 Hz auto-PLL2).
@@ -479,26 +481,41 @@ def run_single_case(
         )
         # Attach WECC REECA1 electrical controller so the GFL inverter holds active-power command
         # across small voltage dips instead of behaving as an unregulated constant-current injector.
-        ss.add(
-            "REECA1",
-            idx="REEC_BESS",
-            reg="BESS_INV",
-            bus=3,
-            Sn=cfg.bess_s_nom_mva,
-            PFFLAG=0,
-            VFLAG=0,
-            QFLAG=0,
-            PFLAG=0,
-            PQFLAG=0,
-            VMAX=_REEC_V_UNBOUNDED_PU,
-            VMIN=-_REEC_V_UNBOUNDED_PU,
-            Imax=cfg.gfl_reec_imax_pu,
-            Tp=cfg.gfl_reec_tp_s,
-            Tpord=cfg.gfl_reec_tp_s,
-            PMAX=cfg.bess_p_max_pu,
-            PMIN=-cfg.bess_p_max_pu,
-        )
+        reec: dict[str, float] = {
+            "PFFLAG": 0,
+            "VFLAG": 0,
+            "QFLAG": 0,
+            "PFLAG": 0,
+            "PQFLAG": 0,
+            "VMAX": _REEC_V_UNBOUNDED_PU,
+            "VMIN": -_REEC_V_UNBOUNDED_PU,
+            "Imax": cfg.gfl_reec_imax_pu,
+            "Tp": cfg.gfl_reec_tp_s,
+            "Tpord": cfg.gfl_reec_tp_s,
+            "PMAX": cfg.bess_p_max_pu,
+            "PMIN": -cfg.bess_p_max_pu,
+        }
+        reec.update(gfl_controls or {})
+        ss.add("REECA1", idx="REEC_BESS", reg="BESS_INV", bus=3, Sn=cfg.bess_s_nom_mva, **reec)
 
+    return ss
+
+
+def run_single_case(
+    cfg: DynamicsConfig,
+    *,
+    mode: Literal["gfm", "gfl"],
+    timestep_s: float | None = None,
+    window_duration_s: float | None = None,
+) -> CaseTrace:
+    """Build and integrate one ANDES RMS contingency case (GFM REGF2 or GFL REGCP1 + REECA1)."""
+    dt_s = cfg.timestep_s if timestep_s is None else timestep_s
+    tf_s = cfg.window_duration_s if window_duration_s is None else window_duration_s
+
+    def unit_trip(system: andes.System) -> None:
+        system.add("Toggle", idx=1, model="StaticGen", dev="TRIP_UNIT", t=cfg.contingency_time_s)
+
+    ss = build_system(cfg, mode=mode, disturbance=unit_trip)
     ss.setup()
     ss.PFlow.run()
     ss.TDS.config.tf = tf_s

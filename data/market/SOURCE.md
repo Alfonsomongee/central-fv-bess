@@ -21,3 +21,25 @@ de descarga quedan en `sources.market` de cada manifest de la rama `live-runs`.
   (uso libre citando la fuente, sin modificar el contenido original).
 - **Transformaciones:** las mismas que arriba (periodo local → sello UTC de inicio de intervalo);
   los precios no se modifican. Se regenera con `vega annual --prepare`.
+
+# Fuente — ERNI mensual del nudo MERIDA 220 kV (ADR 0029)
+
+- **Fichero:** `esios_erni_merida220_2025-12_2026-11.csv`, un mes por fila. **Serie parcial.**
+- **Origen:** Red Eléctrica, publicación mensual por nudo de la Energía Renovable No Integrable
+  (ERNI), en ESIOS. Aviso legal de REE: fines informativos y no comerciales, citando la fuente.
+- **Procedencia de las filas cargadas:** valores facilitados por el autor el `2026-12-14`.
+  **Ninguno está contrastado todavía con su PDF**, así que no hay fecha de descarga, SHA-256 ni
+  título impreso del periodo. Los PDF no se suben al repositorio y ESIOS rechaza las descargas
+  automáticas (403). ESIOS reutiliza los identificadores de documento: la URL sola no identifica
+  un boletín.
+
+| Mes | Estado | PDBF renovable | ERNI | %ERNI | Puesto | URL | SHA-256 del PDF |
+|---|---|---|---|---|---|---|---|
+| 2025-12 | `not_published` | — | — | — | — | pendiente | pendiente |
+| 2026-01 | `not_published` | — | — | — | — | pendiente | pendiente |
+| 2026-06 | `published` | 108,55 GWh | 48,46 GWh | 44,65 % | 5 | `documents/4245` | pendiente |
+| 2026-11 | `published` | 45,21 GWh | 3,10 GWh | 6,86 % | 21 | `documents/3386` | pendiente |
+
+- Los otros ocho meses están como `pending`.
+- En junio, `48,46 / 108,55` da `44,64 %` y el boletín imprime `44,65 %` según el autor: cabe en el
+  redondeo de los GWh.
