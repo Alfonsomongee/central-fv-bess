@@ -1,9 +1,10 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { criticalHeadTags } from "./src/build/criticalStyle";
 
 // Vite 7 with Rollup and esbuild in WASM (ADR 0008): see pnpm-workspace.yaml overrides.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), { name: "vega-critical-style", transformIndexHtml: criticalHeadTags }],
   server: { port: 5173, strictPort: true },
   build: {
     target: "es2022",
