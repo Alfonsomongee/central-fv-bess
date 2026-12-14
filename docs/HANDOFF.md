@@ -156,6 +156,19 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Dos ingresos «sin batería» distintos (`fix/ledger-pv-only-boundary`)
+- Rama / PR / commit: `fix/ledger-pv-only-boundary`.
+- Causa: hay dos contornos. El relato mide en el punto de conexión, tras el flujo de cargas
+  (`11.918 €` el 26-05); el EMS en sombra, a la salida de inversores (`12.373 €`). Ambas cifras son
+  correctas. El fallo estaba en el ledger diario, que tomaba «solo FV» del primero y las
+  estrategias del segundo.
+- Hecho: `vega.sim.ledger` toma «solo FV» del EMS (test antes que el cambio), textos ES/EN de la
+  tabla del EMS y del histórico, enmienda de ADR 0025. Filas ya guardadas en `live-runs`: se
+  recalculan desde sus Parquet después del merge.
+- No hecho: el signo doble «+−» de `EmsPanel` sigue para la Fase 3 del rediseño. Las filas sembradas
+  a mano en Supabase no se han tocado (el workflow no sincroniza: falta la clave de servicio).
+- Decisiones: no se mete el flujo de cargas en el EMS (sería cambiar el modelo).
+
 ### 2026-12-13 — Antigravity — Rediseño integral UX/estética de instrumento y refactor de `global.css` (`refactor/ux-instrument-clarity`)
 - Rama / PR / commit: `refactor/ux-instrument-clarity`
 - Hecho:

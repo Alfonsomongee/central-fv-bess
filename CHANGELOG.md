@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Histórico diario: las cuatro cifras de ingreso se miden igual (ADR 0025, enmienda)
+- La columna «solo FV» del ledger pasa a salir del mismo cálculo que las reglas fijas y los óptimos
+  (EMS, sin pérdidas de la red de la planta). Mezclando contornos, las reglas fijas aparecían
+  `700 €` por encima de «solo FV» en los días 12 a 14 de diciembre cuando quedaban `4.986 €` por
+  debajo. El relato no cambia.
+- La tabla del EMS y el histórico dicen en ES y EN que no incluyen esas pérdidas.
 ### Mejoras v1.2: operación real, EMS sombra, 4 áreas e histórico (ADRs 0022–0026) **[modelo]**
 - **Coste de ciclado del BESS (ADR 0022, [modelo]):** `market.bess_cycle_cost_eur_per_mwh = 10,0 €/MWh` descargado para evitar arbitrajes marginales sin valor al atardecer; trazado en el manifiesto del día (`hybrid_net_after_cycle_cost_eur`) y en el resumen anual.
 - **Horizonte deslizante de 48 h, auxiliares y térmica anual (ADR 0020 enmendada, [modelo]):** cada día del año se despacha sobre la ventana `[d, d+1]` con arrastre continuo de SoC (`259` días con arrastre nocturno) e integración horaria de auxiliares (`4,086 GWh`) y temperatura máxima de celda (`32,47 °C`, `0` alarmas).
