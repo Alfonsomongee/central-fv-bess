@@ -327,8 +327,9 @@ def test_idle_fixed_rules_trail_pv_only_by_the_auxiliary_consumption(
 ) -> None:
     """A strategy that never moves the battery still pays for its auxiliaries (backlog T10).
 
-    The EMS table says so under the figures, so it has to hold quarter by quarter: the PV-only
-    reference minus the idle strategy equals price x auxiliary power, within 1 EUR a day.
+    The EMS table says so under the figures, so it is checked on real days: over the day, the
+    PV-only reference minus the idle strategy equals the sum of price x auxiliary power of each
+    quarter, within 1 EUR.
     """
     day = target_day(kind, TODAY)  # type: ignore[arg-type]
     out = run_real_day(

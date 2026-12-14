@@ -289,11 +289,13 @@ export function ControlRoomView() {
       )}
       {ready && summary && (
         <>
-          <section className="cr-strip" aria-label={t.crSummaryLabel}>
+          <div className="cr-strip">
             <div className="cr-strip__top">
               <div className="cr-strip__intro">
                 <h1 className="cr-strip__title">{t.crHeading}</h1>
-                <p className="cr-strip__subtitle">{t.crSubtitle}</p>
+                <p className="cr-strip__subtitle">
+                  {t.crSubtitle.replace("{minutes}", String(run.manifest.timestep_min))}
+                </p>
               </div>
               <div className="cr-day-tabs" role="group" aria-label={t.crDay}>
                 {DAY_SOURCES.map((source) => {
@@ -353,46 +355,48 @@ export function ControlRoomView() {
               </dl>
             </section>
 
-            <dl className="cr-strip__kpis">
-              <div className="cr-kpi-card">
-                <dt className="cr-kpi-card__label">{t.crCardPoi}</dt>
-                <dd className="cr-kpi-card__value">
-                  {formatNumber(pPoi, { digits: 1, locale })} / {q(accessMw, "MW", 0)}
-                </dd>
-                <dd className="cr-kpi-card__sub">
-                  {t.crVoltagePoi} {q(vPoi, "pu", 3)} · {t.crReactivePoi} {q(qPoi, "Mvar", 1)}
-                </dd>
-              </div>
-              <div className="cr-kpi-card">
-                <dt className="cr-kpi-card__label">{t.crCardPv}</dt>
-                <dd className="cr-kpi-card__value">{q(pPv, "MW", 1)}</dd>
-                <dd className="cr-kpi-card__sub">
-                  {curtailedMw > 0.1
-                    ? t.valuePvUnused.replace("{mw}", q(curtailedMw, "MW", 1))
-                    : `${t.crCardAvailSub} ${q(pPvAvail, "MW", 1)}`}
-                </dd>
-              </div>
-              <div className="cr-kpi-card">
-                <dt className="cr-kpi-card__label">{t.crCardBess}</dt>
-                <dd className="cr-kpi-card__value">{q(pBess, "MW", 1)}</dd>
-                <dd className="cr-kpi-card__sub">
-                  {q(soc, "%", 0)} · {bessStateWord}
-                </dd>
-              </div>
-              <div className="cr-kpi-card">
-                <dt className="cr-kpi-card__label">{t.crCardPrice}</dt>
-                <dd className="cr-kpi-card__value">{q(price, "€/MWh", 2)}</dd>
-                <dd className="cr-kpi-card__sub">
-                  {t.crLossesAux} {q(pLossAux, "MW", 1)}
-                </dd>
-              </div>
-              <div className="cr-kpi-card">
-                <dt className="cr-kpi-card__label">{t.crCardTime}</dt>
-                <dd className="cr-kpi-card__value">{run.localTime[step]}</dd>
-                <dd className="cr-kpi-card__sub">{formatRunDate(run.manifest.date)}</dd>
-              </div>
-            </dl>
-          </section>
+            <section aria-label={t.crSummaryLabel}>
+              <dl className="cr-strip__kpis">
+                <div className="cr-kpi-card">
+                  <dt className="cr-kpi-card__label">{t.crCardPoi}</dt>
+                  <dd className="cr-kpi-card__value">
+                    {formatNumber(pPoi, { digits: 1, locale })} / {q(accessMw, "MW", 0)}
+                  </dd>
+                  <dd className="cr-kpi-card__sub">
+                    {t.crVoltagePoi} {q(vPoi, "pu", 3)} · {t.crReactivePoi} {q(qPoi, "Mvar", 1)}
+                  </dd>
+                </div>
+                <div className="cr-kpi-card">
+                  <dt className="cr-kpi-card__label">{t.crCardPv}</dt>
+                  <dd className="cr-kpi-card__value">{q(pPv, "MW", 1)}</dd>
+                  <dd className="cr-kpi-card__sub">
+                    {curtailedMw > 0.1
+                      ? t.valuePvUnused.replace("{mw}", q(curtailedMw, "MW", 1))
+                      : `${t.crCardAvailSub} ${q(pPvAvail, "MW", 1)}`}
+                  </dd>
+                </div>
+                <div className="cr-kpi-card">
+                  <dt className="cr-kpi-card__label">{t.crCardBess}</dt>
+                  <dd className="cr-kpi-card__value">{q(pBess, "MW", 1)}</dd>
+                  <dd className="cr-kpi-card__sub">
+                    {q(soc, "%", 0)} · {bessStateWord}
+                  </dd>
+                </div>
+                <div className="cr-kpi-card">
+                  <dt className="cr-kpi-card__label">{t.crCardPrice}</dt>
+                  <dd className="cr-kpi-card__value">{q(price, "€/MWh", 2)}</dd>
+                  <dd className="cr-kpi-card__sub">
+                    {t.crLossesAux} {q(pLossAux, "MW", 1)}
+                  </dd>
+                </div>
+                <div className="cr-kpi-card">
+                  <dt className="cr-kpi-card__label">{t.crCardTime}</dt>
+                  <dd className="cr-kpi-card__value">{run.localTime[step]}</dd>
+                  <dd className="cr-kpi-card__sub">{formatRunDate(run.manifest.date)}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
 
           <main className="cr-main">
             <section className="cr-band cr-band--electrical">

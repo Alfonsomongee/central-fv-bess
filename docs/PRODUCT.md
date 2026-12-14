@@ -60,8 +60,9 @@ devuelve a la portada (`/`). Sin menú hamburguesa, sin barra lateral permanente
 anidadas. En móvil la barra es una sola fila; dentro del recorrido lleva solo el nombre, «ficticia» y
 el idioma, y las vistas se alcanzan desde la portada y el cierre.
 
-Los enlaces antiguos se redirigen: `cap=1` y `cap=2` a `paso=1`, `cap=3` a `paso=2`, `cap=4` a
-`paso=3`, `cap=5` a `paso=4` y `cap=6` a `anexo=red` (ADR 0032).
+Los enlaces antiguos se redirigen: `cap=0` a `/`, `cap=1` y `cap=2` a `paso=1`, `cap=3` a `paso=2`, `cap=4` a
+`paso=3`, `cap=5` a `paso=4` y `cap=6` a `anexo=red`; se conserva `eq`, se descarta `t` y `cf` solo
+se conserva en `cap=3` (ADR 0032).
 
 ## 5. Vista principal (`/planta`)
 
@@ -124,13 +125,20 @@ El **día** se elige con criterio publicado, no a dedo: un día despejado de pri
 Mérida con precio diario ≤ 0 €/MWh en al menos 4 h centrales y el mayor diferencial tarde−mediodía
 de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver OPEN_QUESTIONS).
 
+<<<<<<< HEAD
 ## 7. Hoy (`/operacion`, alias `/sala-de-control`)
 Una sola pantalla ISA-101 que responde a «¿qué gana hoy la planta con la batería?». Orden: la
 pregunta, la comparativa EMS en barras (protagonista: lo que añade la estrategia predictiva D−1 frente
 a solo FV), el resumen del día, las curvas con su línea de tiempo dentro del bloque (sin nada fijo
 salvo la barra superior), el unifilar con las lecturas del instante, los eventos plegados a 5 filas y
-las fuentes. En móvil el unifilar es una lista de equipos con su potencia. Contiene:
+las fuentes. En móvil el unifilar es una lista de equipos con su potencia. Desde aquí se abre el
+anexo de red. Contiene:
 - **El día en cifras**, encima de las lecturas del instante: solar entregada, energía descargada por
+=======
+## 7. Operación diaria (`/operacion`, alias `/sala-de-control`)
+Una sola pantalla ISA-101 para seguir la operación real y comparar estrategias EMS:
+- **El día en cifras**, encima de las lecturas del instante: solar producida, descarga (despacho óptimo) de
+>>>>>>> fix/ems-aux-note
   la batería, precio mínimo y máximo, y horas con precio ≤ 0 €/MWh, calculadas sobre el run entero
   del día (con el día de hoy, el rótulo dice que mezcla observación y previsión).
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.
@@ -179,7 +187,7 @@ actualizaciones, cada una con su capítulo nuevo o su página, respetando el pre
   ayuda.
 - [ ] En 1440×900 y 390×844 la portada tiene un solo botón primario y el resultado en euros se ve sin
   desplazar.
-- [ ] Los enlaces antiguos (`cap=1..6`) llevan a su pantalla nueva.
+- [ ] Los enlaces antiguos (`cap=0..6`) llevan a su pantalla nueva.
 - [ ] En el recorrido, 4 valores como máximo y ninguna cifra repetida en una misma pantalla.
 - [ ] Prueba con 2 ingenieros del sector: encuentran la fuente de 3 cifras elegidas por ellos en ≤ 2 clics.
 - [ ] Vista principal con ≤ 5 controles persistentes (contados en la regresión visual).

@@ -3,9 +3,10 @@
  * measures the page.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { formatQuantity } from "@vega/units";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { stubLiveRuns, stubTodayRun } from "./liveRuns";
+import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubTodayRun } from "./liveRuns";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -91,10 +92,15 @@ test("in the evening the first row of today's operation still shows the day (T07
   await expect(page.locator('.cr-day-tab[data-day="today"]')).toHaveAttribute("aria-pressed", "true");
   const summary = page.locator(".cr-today");
   await expect(summary).toBeVisible();
-  const values = await summary.locator("dd").allInnerTexts();
+  // The energies are those of the served run, checked against the totals the engine wrote for it.
+  const { kpis } = JSON.parse(
+    readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8"),
+  ) as { kpis: { pv_ac_generated_mwh: number; bess_discharged_mwh: number } };
+  const mwh = (v: number) => formatQuantity(v, "MWh", { digits: 1, locale: "es" });
+  const values = (await summary.locator("dd").allTextContents()).map((v) => v.trim());
   expect(values).toHaveLength(4);
-  const nonZero = values.filter((v) => /[1-9]/.test(v));
-  expect(nonZero.length, values.join(" | ")).toBeGreaterThanOrEqual(2);
+  expect(values[0]).toBe(mwh(kpis.pv_ac_generated_mwh));
+  expect(values[1]).toBe(mwh(kpis.bess_discharged_mwh));
   const top = (await summary.boundingBox())?.y ?? 0;
   const cards = (await page.locator(".cr-strip__kpis").boundingBox())?.y ?? 0;
   expect(top).toBeLessThan(cards);

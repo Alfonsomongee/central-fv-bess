@@ -12,7 +12,29 @@ const run = {
   },
 } as unknown as RunData;
 
+/** A day of constant power and price, `steps` quarters long. */
+const flatDay = (steps: number) =>
+  ({
+    steps,
+    manifest: { timestep_min: 15 },
+    numeric: {
+      p_pv_mw: new Float64Array(steps).fill(4),
+      p_bess_mw: new Float64Array(steps).fill(2),
+      price_es_eur_per_mwh: new Float64Array(steps).fill(0),
+    },
+  }) as unknown as RunData;
+
 describe("daySummary", () => {
+  it.each([
+    [92, 23],
+    [100, 25],
+  ])("follows the length of the local day when the clocks change (%i quarters)", (steps, hours) => {
+    const s = daySummary(flatDay(steps));
+    expect(s.pvMwh).toBe(4 * hours);
+    expect(s.bessDischargedMwh).toBe(2 * hours);
+    expect(s.nonPositivePriceHours).toBe(hours);
+  });
+
   it("adds up the whole day, whatever the hour being shown", () => {
     expect(daySummary(run)).toEqual({
       pvMwh: 30,
