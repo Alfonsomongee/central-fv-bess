@@ -125,7 +125,6 @@ El **día** se elige con criterio publicado, no a dedo: un día despejado de pri
 Mérida con precio diario ≤ 0 €/MWh en al menos 4 h centrales y el mayor diferencial tarde−mediodía
 de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver OPEN_QUESTIONS).
 
-<<<<<<< HEAD
 ## 7. Hoy (`/operacion`, alias `/sala-de-control`)
 Una sola pantalla ISA-101 que responde a «¿qué gana hoy la planta con la batería?». Orden: la
 pregunta, la comparativa EMS en barras (protagonista: lo que añade la estrategia predictiva D−1 frente
@@ -133,12 +132,7 @@ a solo FV), el resumen del día, las curvas con su línea de tiempo dentro del b
 salvo la barra superior), el unifilar con las lecturas del instante, los eventos plegados a 5 filas y
 las fuentes. En móvil el unifilar es una lista de equipos con su potencia. Desde aquí se abre el
 anexo de red. Contiene:
-- **El día en cifras**, encima de las lecturas del instante: solar entregada, energía descargada por
-=======
-## 7. Operación diaria (`/operacion`, alias `/sala-de-control`)
-Una sola pantalla ISA-101 para seguir la operación real y comparar estrategias EMS:
 - **El día en cifras**, encima de las lecturas del instante: solar producida, descarga (despacho óptimo) de
->>>>>>> fix/ems-aux-note
   la batería, precio mínimo y máximo, y horas con precio ≤ 0 €/MWh, calculadas sobre el run entero
   del día (con el día de hoy, el rótulo dice que mezcla observación y previsión).
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.
