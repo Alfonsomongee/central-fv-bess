@@ -103,6 +103,7 @@
   "registry_hash": "62670819b7fd3f397315ba67195ec68c1e3b16881d3dc19dfdf5a99f2a9f8349",
   "parameters_sha256": "15927307897f3e48a64766ee00a20bc5d9e13db7fed8f9f0d5fc0d6047957c7e",
   "disclaimer": "Planta ficticia: física, mercado y meteorología reales.",
+  "attribution": "Basado en datos de la Agencia Estatal Boletín Oficial del Estado (https://www.boe.es).",
   "sources": [
     "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127"
   ]
