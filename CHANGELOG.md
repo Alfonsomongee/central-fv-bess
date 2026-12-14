@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Correcciones de la revisión independiente de las entregas 0 a 2 **[modelo]**
+- Hueco: la reactiva total satura en `0,9 pu` (§2.3.1 a) y el resto es activa; la ventana de
+  establecimiento usa toda la falta, el tiempo de respuesta se interpola, la sobretensión se integra
+  en el tiempo y el manifiesto lista todos los supuestos.
+- ERNI: los supuestos dicen que el límite frena la descarga nocturna y que hay meses sin contrastar.
+- Licencias: ESIOS pasa a «En uso»; la fila del BOE cubre los parámetros fuera del registro.
+
 ### Hueco de tensión en el punto de conexión, RMS (ADR 0030) **[modelo]**
 - Motor: `vega dip` simula una falta trifásica de `150 ms` en el POI con el inversor seguidor de red,
   con red normal y débil, y escribe `event-dip*.parquet` y sus manifiestos, la figura y

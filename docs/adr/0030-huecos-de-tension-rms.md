@@ -3,6 +3,12 @@
 - Estado: **aceptada** (2026-12-14, aprobación por defecto del autor: no cambia el caso base
   publicado ni el esquema de los artefactos existentes)
 - Fecha: 2026-12-14
+- Corrección (2026-12-14, revisión independiente): la primera versión dejaba la reactiva total
+  llegar a `1,0 pu`, contra la saturación de `0,9 pu` del §2.3.1 a). Ahora la saturación limita la
+  corriente reactiva total y el resto hasta la nominal es activa; la ventana de establecimiento
+  incluye todas las muestras de la falta y el tiempo de respuesta se interpola: `49,9 ms` (SCR `4,5`)
+  y `49,0 ms` (SCR `1,6`) frente a `50 ms`. Ese margen de `0,1 ms` depende de los retardos
+  `illustrative` del convertidor y del filtro de tensión.
 - Relacionada: ADR 0011 (evento RMS), ADR 0013 (tolerancias), ADR 0019 (red débil), ADR 0028 (ANDES
   como extra)
 

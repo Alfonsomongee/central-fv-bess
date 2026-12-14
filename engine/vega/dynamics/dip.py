@@ -42,6 +42,20 @@ DEFAULT_POST_DIR = REPO_ROOT / "docs" / "devlog" / "huecos-de-tension"
 _PREFIX = "dip_ted749."
 _CURRENT_SLACK_PU = 0.01  # literal-ok: numerical slack of the current limit (VALIDATION §2.9)
 _EVENT_IDS: dict[GridStrength, str] = {"normal": "event-dip", "weak": "event-dip-weak-grid"}
+_SAME_INSTANT_S = 1e-6  # literal-ok: two samples share the instant of an event
+_P_FULL_RECOVERY_RATIO = 0.99  # literal-ok: TED/749 §3.3.1 c), second stage of the recovery
+#: Registry parameters of the dynamic model that this case reads (manifest, VALIDATION §4).
+_REGISTRY_INPUTS = (
+    "dynamics.sys_equiv_",
+    "dynamics.gfl_pll_",
+    "dynamics.gfl_converter_lag_s",
+    "dynamics.gfl_reec_tp_s",
+    "dynamics.bess_initial_power_mw",
+    "grid.x_over_r_ratio",
+)
+_BOE_ATTRIBUTION = (
+    "Basado en datos de la Agencia Estatal Boletín Oficial del Estado (https://www.boe.es)."
+)
 _SCR_KEYS: dict[GridStrength, str] = {
     "normal": "grid.scr_normal_ratio",
     "weak": "grid.scr_weak_ratio",
@@ -234,9 +248,10 @@ def run_dip_case(
     }
     # ANDES' default voltage-dependent current tables sit far above Imax, which leaves REECA1
     # inconsistent at initialisation. A flat table at the limit is the same as having none.
-    controls.update(
-        {f"{axis}{point}": dip.current_limit_pu for axis in ("Iq", "Ip") for point in range(1, 5)}
-    )
+    # §2.3.1 a) i)-ii): the total reactive current saturates at the Order's limit and, with reactive
+    # priority, the rest of the rated current stays available for active current.
+    controls.update({f"Iq{point}": dip.reactive_limit_pu for point in range(1, 5)})
+    controls.update({f"Ip{point}": dip.current_limit_pu for point in range(1, 5)})
     ss = build_system(
         replace(cfg, scr_normal=scr), mode=mode, disturbance=fault, gfl_controls=controls
     )
@@ -276,9 +291,21 @@ class _Measures:
     settled_ratio_min: float
     settled_ratio_max: float
     settled_iq_mean_pu: float
+    settled_window_s: float
     p_before_mw: float
     t_voltage_back_s: float
     p_recovery_s: float | None
+
+
+def _first_crossing_s(t_s: np.ndarray, excess: np.ndarray) -> float | None:
+    """Time at which ``excess`` first reaches zero, interpolated between samples."""
+    above = np.flatnonzero(excess >= 0.0)
+    if not above.size:
+        return None
+    i = int(above[0])
+    if i == 0:
+        return float(t_s[0])
+    return float(np.interp(0.0, excess[i - 1 : i + 1], t_s[i - 1 : i + 1]))
 
 
 def _measure(trace: DipTrace, dip: DipParams) -> _Measures:
@@ -290,12 +317,9 @@ def _measure(trace: DipTrace, dip: DipParams) -> _Measures:
         i_1i + dip.injection_gain_pu * (u_1i - trace.v_bess_pu), dip.reactive_limit_pu
     )
     # Samples with the fault applied (the pre-fault sample shares the instant of application).
-    faulted = (
-        (t >= dip.fault_time_s)
-        & (t < dip.fault_clear_s)
-        & (trace.v_bess_pu < dip.deep_dip_threshold_pu)
-    )
-    reached = t[faulted][trace.iq_pu[faulted] >= 0.9 * required[faulted]]  # literal-ok: §2.3.1 b)
+    faulted = (t > dip.fault_time_s + _SAME_INSTANT_S) & (t < dip.fault_clear_s)
+    excess = trace.iq_pu[faulted] - 0.9 * required[faulted]  # literal-ok: §2.3.1 b)
+    reached_s = _first_crossing_s(t[faulted], excess)
     settled = faulted & (t >= dip.fault_time_s + dip.settling_time_max_s)
     ratio = trace.iq_pu[settled] / required[settled]
 
@@ -308,10 +332,11 @@ def _measure(trace: DipTrace, dip: DipParams) -> _Measures:
         recovery = None
     return _Measures(
         required_iq_pu=required,
-        response_time_s=float(reached[0] - dip.fault_time_s) if reached.size else None,
+        response_time_s=None if reached_s is None else reached_s - dip.fault_time_s,
         settled_ratio_min=float(ratio.min()),
         settled_ratio_max=float(ratio.max()),
         settled_iq_mean_pu=float(trace.iq_pu[settled].mean()),
+        settled_window_s=float(t[settled][-1] - t[settled][0]),
         p_before_mw=p_before,
         t_voltage_back_s=t_back,
         p_recovery_s=recovery,
@@ -381,7 +406,13 @@ def run_dip(
     after_fault = t >= dip.fault_time_s
     after_clear = t > dip.fault_clear_s
     faulted = (t > dip.fault_time_s) & (t < dip.fault_clear_s)
-    overshoot = after_clear & (trace.v_poi_pu > dip.v_max_pu)
+    # ANDES adds samples at the events, so time over the limit is integrated, not counted.
+    overshoot = after_clear[:-1] & (trace.v_poi_pu[:-1] > dip.v_max_pu)
+    overshoot_s = float(np.diff(t)[overshoot].sum())
+    late = t >= m.t_voltage_back_s + dip.p_recovery_time_s + dip.p_full_recovery_extra_s
+    full_recovery = bool(
+        late.any() and np.all(trace.p_mw[late] >= _P_FULL_RECOVERY_RATIO * m.p_before_mw)
+    )
     inside = bool(
         np.all(
             trace.v_poi_pu[after_fault]
@@ -416,15 +447,22 @@ def run_dip(
         },
         "steps": len(timeseries),
         "illustrative_parameters": sorted(
-            k for k, p in dip.parameters.items() if p.kind == Kind.illustrative
+            [k for k, p in dip.parameters.items() if p.kind == Kind.illustrative]
+            + [
+                k
+                for k, p in reg.parameters.items()
+                if p.kind == Kind.illustrative
+                and k.startswith((*_REGISTRY_INPUTS, _SCR_KEYS[grid]))
+            ]
         ),
         "kpis": {
             "v_poi_residual_pu": round(float(trace.v_poi_pu[faulted].max()), 4),
             "v_poi_max_after_clear_pu": round(float(trace.v_poi_pu[after_clear].max()), 4),
-            "v_poi_above_v_max_ms": round(float(overshoot.sum()) * dip.timestep_s * 1000.0),
+            "v_poi_above_v_max_ms": round(overshoot_s * 1000.0),
             "v_poi_end_pu": round(float(trace.v_poi_pu[-1]), 4),
             "i_max_pu": round(float(trace.i_pu.max()), 4),
             "iq_during_fault_mean_pu": round(m.settled_iq_mean_pu, 4),
+            "iq_settled_window_ms": round(m.settled_window_s * 1000.0, 1),
             "iq_to_required_min_ratio": round(m.settled_ratio_min, 4),
             "iq_response_time_ms": (
                 None if m.response_time_s is None else round(m.response_time_s * 1000.0, 1)
@@ -448,7 +486,9 @@ def run_dip(
                 and m.settled_ratio_max <= dip.band_high_ratio
             ),
             "active_power_recovery_within_limit": (
-                m.p_recovery_s is not None and m.p_recovery_s < dip.p_recovery_time_s
+                m.p_recovery_s is not None
+                and m.p_recovery_s < dip.p_recovery_time_s
+                and full_recovery
             ),
             "step_halving_iq_diff_pct": round(iq_diff_pct, 6),
             "step_halving_pass": iq_diff_pct <= dip.step_halving_max_diff_pct,
@@ -642,6 +682,7 @@ def write_dip_post(
         "not_modelled": list(_NOT_MODELLED),
         "gfm_exclusion_reason": _GFM_EXCLUSION,
         "disclaimer": _DISCLAIMER,
+        "attribution": _BOE_ATTRIBUTION,
         "sources": sorted(
             {p.source_url for p in dip.parameters.values() if p.source_url is not None}
         ),

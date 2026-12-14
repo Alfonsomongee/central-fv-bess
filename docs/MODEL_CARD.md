@@ -17,7 +17,7 @@ Implementado y validado (`v1.2`):
   ADR 0011, con red normal y débil SCR 1,6 según ADR 0019).
 
 Previsto, todavía no implementado:
-- Eventos RMS adicionales de hueco de tensión, salto de fase e isla (actualizaciones posteriores).
+- Eventos RMS adicionales de salto de fase e isla (actualizaciones posteriores).
 - Integración en backend de servicios de ajuste REE (`aFRR`, `mFRR`) e intradiario vía `e·sios`.
 
 ## Para qué no sirve
@@ -85,9 +85,13 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
     `data/registry/asset.yaml`, ADR 0012).
 
 ## Sesgos y riesgos conocidos
-- **Escenario de recorte ERNI (ADR 0029, sin publicar)**: es un contraste, no una conexión real. No
+- **Hueco de tensión (ADR 0030)**: falta con reactancia ilustrativa, sin protecciones y solo seguidor
+  de red. La sobretensión tras el despeje (hasta `1,46 pu` con SCR `1,6`) no está validada, y el
+  tiempo de respuesta de la reactiva queda a `0,1 ms` del límite con retardos ilustrativos.
+- **Escenario de recorte ERNI (ADR 0029, datos parciales)**: es un contraste, no una conexión real. No
   hay perfil horario publicado: un límite de exportación igual en todos los cuartos del mes es
-  `illustrative` y decide en qué horas cae el recorte y cuánto puede rescatar la batería. El `%ERNI`
+  `illustrative` y decide en qué horas cae el recorte y cuánto puede rescatar la batería; al aplicar
+  las 24 horas frena también la descarga nocturna. El `%ERNI`
   es de toda la renovable del nudo y se aplica a una planta FV. El despacho conoce el límite, los
   precios y la FV: lo rescatado es una cota superior. El horizonte de 48 h cruza el cambio de mes,
   así que un mes sin límite puede mostrar una diferencia pequeña respecto al año base.
