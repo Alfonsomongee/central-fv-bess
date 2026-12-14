@@ -17,6 +17,7 @@ import pandas as pd
 import pytest
 import requests
 
+from vega.bess.model import BessModel
 from vega.data.live_weather import (
     FORECAST_URL,
     SATELLITE_ARCHIVE_URL,
@@ -318,3 +319,35 @@ def test_a_provider_that_does_not_answer_skips_only_that_day(tmp_path: Path) -> 
     index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     assert index["runs"][2]["available"] is False
     assert "timed out" in index["runs"][2]["reason"]
+
+
+@pytest.mark.parametrize("kind", ["observed", "today", "scheduled"])
+def test_idle_fixed_rules_trail_pv_only_by_the_auxiliary_consumption(
+    kind: str, tmp_path: Path
+) -> None:
+    """A strategy that never moves the battery still pays for its auxiliaries (backlog T10).
+
+    The EMS table says so under the figures, so it has to hold quarter by quarter: the PV-only
+    reference minus the idle strategy equals price x auxiliary power, within 1 EUR a day.
+    """
+    day = target_day(kind, TODAY)  # type: ignore[arg-type]
+    out = run_real_day(
+        kind,  # type: ignore[arg-type]
+        today=TODAY,
+        cache_dir=tmp_path,
+        retrieved_utc="2026-12-10T14:41:36Z",
+        fetch=fake_fetch,
+        prices=fake_prices(day),
+    )
+    ems = out.manifest["ems"]
+    rules = ems["strategies"]["fixed_rules"]
+    # Premise of the case: on these recorded days the fixed rules never act.
+    assert rules["bess_charged_mwh"] == 0.0
+    assert rules["bess_discharged_mwh"] == 0.0
+    # An idle battery draws its standby load. The run's `p_aux_mw` column is the battery of the
+    # main run, which does move and draws more, so it is not the one to multiply here.
+    aux_idle_mw = BessModel.from_registry(load_registry()).aux_standby_mw
+    dt_h = out.manifest["timestep_min"] / 60.0
+    aux_cost_eur = float(out.timeseries["price_es_eur_per_mwh"].sum() * aux_idle_mw * dt_h)
+    assert aux_cost_eur > 0.0
+    assert ems["pv_only_revenue_eur"] - rules["revenue_eur"] == pytest.approx(aux_cost_eur, abs=1.0)

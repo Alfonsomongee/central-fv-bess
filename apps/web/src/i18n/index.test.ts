@@ -14,6 +14,11 @@ describe("i18n", () => {
     expect(all).not.toMatch(/minuto a minuto|minute by minute/i);
   });
 
+  it("says the ledger cycles are those of the optimum, not of the fixed rules", () => {
+    expect(messages.es.ledgerColCycles).toBe("Ciclos (óptimo)");
+    expect(messages.en.ledgerColCycles).toBe("Cycles (optimum)");
+  });
+
   it("reads the locale from the /en prefix only", () => {
     expect(localeFromPath("/en")).toBe("en");
     expect(localeFromPath("/en/planta")).toBe("en");
