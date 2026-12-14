@@ -29,6 +29,8 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   reglas de `BOE-A-2026-15127`, bajo una tensión de red ilustrativa. Resultado aparte de los ingresos
   de mercado; parámetros con cita en `data/regulation/po74.yaml`. El año base y el registro no cambian.
 
+### Devlog del motor v1.3 (entregas 0 a 2)
+- Entrada de devlog con la tabla de validación, los límites y dos borradores de post.
 ### Hueco de tensión en el punto de conexión, RMS (ADR 0030) **[modelo]**
 - Motor: `vega dip` simula una falta trifásica de `150 ms` en el POI con el inversor seguidor de red,
   con red normal y débil, y escribe `event-dip*.parquet` y sus manifiestos, la figura y
