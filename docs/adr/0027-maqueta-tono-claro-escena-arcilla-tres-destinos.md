@@ -59,6 +59,9 @@ oclusión ambiental. Sirven para aprobar el aspecto; **no demuestran** que se al
 oclusión es un postproceso que el visor no tiene hoy, y en móvil no se usa (PRODUCT §9). La Fase 4
 mide el coste y, si no cabe, usa sombras de contacto precalculadas.
 
+Estado anterior (`36ac3a1`: portada, capítulo del mediodía y Operación):
+[escritorio](assets/0027/antes-1440.jpg) y [móvil](assets/0027/antes-390.jpg).
+
 No hay maqueta de la escena de noche, de Método ni de las escalas Año y 10 años.
 
 ## Puntos en los que el encargo choca con el repositorio (decide el autor)
