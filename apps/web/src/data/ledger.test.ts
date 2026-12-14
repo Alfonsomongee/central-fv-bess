@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { ledgerToCsv, loadDailyLedger, parseLedgerRows, yearMonthsToCsv, type DailyLedgerRow } from "./ledger";
+import {
+  ledgerToCsv,
+  ledgerToJson,
+  loadDailyLedger,
+  parseLedgerRows,
+  yearMonthsToCsv,
+  type DailyLedgerRow,
+} from "./ledger";
 
 const SAMPLE_ROW: DailyLedgerRow = {
   date_local: "2026-12-12",
@@ -69,7 +76,7 @@ describe("daily ledger client", () => {
 
   it("serializes daily ledger and monthly CSV exports accurately", () => {
     const csv = ledgerToCsv([SAMPLE_ROW]);
-    const lines = csv.trim().split("\n");
+    const lines = dataLines(csv);
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain("date_local,day_kind,pv_forecast_mwh");
     expect(lines[1]).toContain("2026-12-12,observed,410.5");
@@ -80,4 +87,39 @@ describe("daily ledger client", () => {
     expect(monthly).toContain("month,pv_ac_available_mwh,bess_discharged_mwh,revenue_eur,pv_only_revenue_eur");
     expect(monthly).toContain("2026-05,38120.500,10200.100,2150000.00,950000.00");
   });
+
+  it("credits every third-party source and its licence at the top of each download", () => {
+    const daily = ledgerToCsv([SAMPLE_ROW]);
+    const yearly = yearMonthsToCsv([
+      { month: "2026-05", pvMwh: 1, shiftedMwh: 1, revenueEur: 1, pvOnlyRevenueEur: 1 },
+    ]);
+    for (const csv of [daily, yearly]) {
+      const header = csv.slice(0, csv.indexOf(dataLines(csv)[0] ?? ""));
+      expect(header).toContain("Weather data by Open-Meteo.com (https://open-meteo.com/)");
+      expect(header).toContain("CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)");
+      expect(header).toContain("OMIE (https://www.omie.es/)");
+      expect(header).toContain("fictional plant");
+    }
+    // Real days come from satellite irradiance; the year from the ERA5 / IFS archive.
+    expect(daily).toContain("EUMETSAT");
+    expect(yearly).toContain("Contains modified Copernicus Climate Change Service information");
+    expect(yearly).toContain("Neither the European Commission nor ECMWF is responsible");
+  });
+
+  it("carries the same credits inside the JSON download without touching the rows", () => {
+    const json = JSON.parse(
+      ledgerToJson({ source: "live-runs", updatedUtc: "2026-12-13T08:00:00Z", rows: [SAMPLE_ROW] }),
+    ) as { data_sources: { name: string; license: string; url: string }[]; source: string; rows: unknown[] };
+    expect(json.data_sources.map((s) => s.name)).toEqual(["Open-Meteo", "OMIE"]);
+    expect(json.data_sources.every((s) => s.license !== "" && s.url.startsWith("https://"))).toBe(true);
+    expect(json.source).toBe("live-runs");
+    expect(json.rows).toEqual([SAMPLE_ROW]);
+  });
 });
+
+function dataLines(csv: string): string[] {
+  return csv
+    .trim()
+    .split("\n")
+    .filter((line) => !line.startsWith("#"));
+}
