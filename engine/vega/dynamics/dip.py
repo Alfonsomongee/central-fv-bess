@@ -40,6 +40,7 @@ DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 DEFAULT_POST_DIR = REPO_ROOT / "docs" / "devlog" / "huecos-de-tension"
 
 _PREFIX = "dip_ted749."
+_CURRENT_SLACK_PU = 0.01  # literal-ok: numerical slack of the current limit (VALIDATION §2.9)
 _EVENT_IDS: dict[GridStrength, str] = {"normal": "event-dip", "weak": "event-dip-weak-grid"}
 _SCR_KEYS: dict[GridStrength, str] = {
     "normal": "grid.scr_normal_ratio",
@@ -436,7 +437,9 @@ def run_dip(
         "validation_checks": {
             "converged": trace.converged,
             "inside_ride_through_profile": inside,
-            "current_within_limit": bool(trace.i_pu.max() <= dip.current_limit_pu + 0.01),
+            "current_within_limit": bool(
+                trace.i_pu.max() <= dip.current_limit_pu + _CURRENT_SLACK_PU
+            ),
             "response_time_within_limit": (
                 m.response_time_s is not None and m.response_time_s <= dip.response_time_max_s
             ),
@@ -484,39 +487,75 @@ def dip_figure(outputs: Sequence[DipOutput], dip: DipParams) -> Figure:
 
     ink, muted, grid_ink, surface = "#0b0b0b", "#52514e", "#e6e5e1", "#fcfcfb"
     colours = ["#2a78d6", "#eb6834"]
-    fig = Figure(figsize=(8.0, 10.0), dpi=135, facecolor=surface)
+    fig = Figure(figsize=(8.0, 10.0), dpi=135, facecolor=surface)  # literal-ok: figure layout
 
     def line(y: float, text: str, size: float, colour: str = ink, weight: str = "normal") -> None:
-        fig.text(0.07, y, text, fontsize=size, color=colour, fontweight=weight)
+        fig.text(
+            0.07,  # literal-ok: figure layout
+            y,
+            text,
+            fontsize=size,
+            color=colour,
+            fontweight=weight,
+        )
 
-    line(0.962, "Hueco de tensión en el punto de conexión", 14.5, weight="bold")
-    line(0.937, "Planta ficticia, inversor seguidor de red. Simulación fasorial RMS.", 10.5, muted)
+    line(
+        0.962,  # literal-ok: figure layout
+        "Hueco de tensión en el punto de conexión",
+        14.5,  # literal-ok: figure layout
+        weight="bold",
+    )
+    line(
+        0.937,  # literal-ok: figure layout
+        "Planta ficticia, inversor seguidor de red. Simulación fasorial RMS.",
+        10.5,  # literal-ok: figure layout
+        muted,
+    )
 
     panels = [
-        ("v_poi_gfl_pu", "Tensión en el POI (pu)", (-0.1, 1.6), 0.665),
-        ("iq_bess_gfl_pu", "Corriente reactiva del inversor (pu)", (-0.1, 1.6), 0.425),
-        ("p_bess_gfl_mw", "Potencia activa del inversor (MW)", (-0.5, 6.0), 0.185),
+        ("v_poi_gfl_pu", "Tensión en el POI (pu)", (-0.1, 1.6), 0.665),  # literal-ok: figure layout
+        (
+            "iq_bess_gfl_pu",
+            "Corriente reactiva del inversor (pu)",
+            (-0.1, 1.6),  # literal-ok: figure layout
+            0.425,  # literal-ok: figure layout
+        ),
+        (
+            "p_bess_gfl_mw",
+            "Potencia activa del inversor (MW)",
+            (-0.5, 6.0),  # literal-ok: figure layout
+            0.185,  # literal-ok: figure layout
+        ),
     ]
     for column, title, x_range, bottom in panels:
-        axes = fig.add_axes((0.10, bottom, 0.84, 0.175), facecolor=surface)
+        axes = fig.add_axes(
+            (0.10, bottom, 0.84, 0.175),  # literal-ok: figure layout
+            facecolor=surface,
+        )
         for colour, output in zip(colours, outputs, strict=False):
             scr = _es(float(output.manifest["scr_ratio"]), 1)
             since = output.timeseries["t_s"] - dip.fault_time_s
-            axes.plot(since, output.timeseries[column], color=colour, lw=1.6, label=f"SCR {scr}")
+            axes.plot(
+                since,
+                output.timeseries[column],
+                color=colour,
+                lw=1.6,  # literal-ok: figure layout
+                label=f"SCR {scr}",
+            )
         if column == "v_poi_gfl_pu":
             since = outputs[0].timeseries["t_s"] - dip.fault_time_s
             axes.plot(
                 since,
                 outputs[0].timeseries["v_envelope_pu"],
                 color="#8d8c87",
-                lw=1.4,
+                lw=1.4,  # literal-ok: figure layout
                 ls="--",
                 label="Perfil que obliga a seguir conectado",
             )
             fig.legend(
                 handles=axes.get_lines(),
                 loc="upper left",
-                bbox_to_anchor=(0.06, 0.915),
+                bbox_to_anchor=(0.06, 0.915),  # literal-ok: figure layout
                 ncols=3,
                 frameon=False,
                 fontsize=9,
@@ -524,33 +563,55 @@ def dip_figure(outputs: Sequence[DipOutput], dip: DipParams) -> Figure:
             )
         axes.set_xlim(*x_range)
         axes.set_title(title, loc="left", fontsize=10, color=ink)
-        axes.tick_params(colors=muted, labelsize=8.5, length=0)
-        axes.grid(color=grid_ink, lw=0.8)
+        axes.tick_params(colors=muted, labelsize=8.5, length=0)  # literal-ok: figure layout
+        axes.grid(color=grid_ink, lw=0.8)  # literal-ok: figure layout
         axes.set_axisbelow(True)
         for spine in axes.spines.values():
             spine.set_visible(False)
         axes.xaxis.set_major_formatter(lambda x, _pos: _tick(x))
         axes.yaxis.set_major_formatter(lambda y, _pos: _tick(y))
-    fig.text(0.52, 0.153, "segundos desde la falta", fontsize=9, color=muted, ha="center")
+    fig.text(
+        0.52,  # literal-ok: figure layout
+        0.153,  # literal-ok: figure layout
+        "segundos desde la falta",
+        fontsize=9,
+        color=muted,
+        ha="center",
+    )
 
     first = outputs[0].manifest["kpis"]
     worst = max(o.manifest["kpis"]["v_poi_max_after_clear_pu"] for o in outputs)
     response = max(o.manifest["kpis"]["iq_response_time_ms"] for o in outputs)
     line(
-        0.118,
+        0.118,  # literal-ok: figure layout
         f"Corriente máxima {_es(first['i_max_pu'], 2)} pu. "
         f"Reactiva al 90 % en {_es(response, 0)} ms o menos.",
         10,
     )
     line(
-        0.095,
+        0.095,  # literal-ok: figure layout
         f"Sobretensión breve tras el despeje, hasta {_es(worst, 2)} pu: del modelo, sin validar.",
         9,
         muted,
     )
-    line(0.064, "No es un estudio EMT ni un ensayo de conformidad.", 8.5, muted)
-    line(0.043, "No acredita cumplimiento del RD 1064/2026.", 8.5, muted)
-    line(0.022, "Requisitos: Orden TED/749/2020. La planta no existe.", 8.5, muted)
+    line(
+        0.064,  # literal-ok: figure layout
+        "No es un estudio EMT ni un ensayo de conformidad.",
+        8.5,  # literal-ok: figure layout
+        muted,
+    )
+    line(
+        0.043,  # literal-ok: figure layout
+        "No acredita cumplimiento del RD 1064/2026.",
+        8.5,  # literal-ok: figure layout
+        muted,
+    )
+    line(
+        0.022,  # literal-ok: figure layout
+        "Requisitos: Orden TED/749/2020. La planta no existe.",
+        8.5,  # literal-ok: figure layout
+        muted,
+    )
     return fig
 
 

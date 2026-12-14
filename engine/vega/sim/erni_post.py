@@ -25,7 +25,7 @@ _DPI = 135  # literal-ok: figure resolution
 # Neutral ground and ink; the curtailed bar is context (grey), the rescued one the subject (blue).
 _SURFACE, _INK, _INK_MUTED, _GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 _CURTAILED, _RESCUED = "#8d8c87", "#2a78d6"
-_BAR = 0.36
+_BAR = 0.36  # literal-ok: figure layout
 _MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 _STATUS_NOTE = {
     "pending": "pendiente de boletín",
@@ -81,7 +81,10 @@ def monthly_figure(data: dict[str, Any]) -> Figure:
     from matplotlib.patches import Patch
 
     figure = Figure(figsize=(_WIDTH_PX / _DPI, _HEIGHT_PX / _DPI), dpi=_DPI, facecolor=_SURFACE)
-    axes = figure.add_axes((0.13, 0.15, 0.80, 0.63), facecolor=_SURFACE)
+    axes = figure.add_axes(
+        (0.13, 0.15, 0.80, 0.63),  # literal-ok: figure layout
+        facecolor=_SURFACE,
+    )
     months = data["months"]
     values = [
         m[key] / 1000.0
@@ -89,15 +92,15 @@ def monthly_figure(data: dict[str, Any]) -> Figure:
         for key in ("curtailed_mwh", "rescued_mwh")
         if m["status"] == "published"
     ]
-    top = max([*values, 0.1]) * 1.18
+    top = max([*values, 0.1]) * 1.18  # literal-ok: figure layout
     for row, month in enumerate(months):
         if month["status"] != "published":
             axes.text(
-                top * 0.01,
+                top * 0.01,  # literal-ok: figure layout
                 row,
                 _STATUS_NOTE[month["status"]],
                 va="center",
-                fontsize=8.5,
+                fontsize=8.5,  # literal-ok: figure layout
                 color=_INK_MUTED,
                 style="italic",
             )
@@ -107,9 +110,15 @@ def monthly_figure(data: dict[str, Any]) -> Figure:
             (_BAR / 2, "rescued_mwh", _RESCUED),
         ):
             gwh = month[key] / 1000.0
-            axes.barh(row + offset, gwh, height=_BAR * 0.92, color=colour, linewidth=0)
+            axes.barh(
+                row + offset,
+                gwh,
+                height=_BAR * 0.92,  # literal-ok: figure layout
+                color=colour,
+                linewidth=0,
+            )
             axes.text(
-                max(gwh, 0.0) + top * 0.012,
+                max(gwh, 0.0) + top * 0.012,  # literal-ok: figure layout
                 row + offset,
                 _number(gwh, 2),
                 va="center",
@@ -125,28 +134,46 @@ def monthly_figure(data: dict[str, Any]) -> Figure:
     )
     axes.tick_params(length=0, labelsize=9, labelcolor=_INK_MUTED)
     axes.xaxis.set_major_formatter(lambda x, _pos: _number(x, 0 if x == int(x) else 1))
-    axes.grid(axis="x", color=_GRID, linewidth=0.8)
+    axes.grid(axis="x", color=_GRID, linewidth=0.8)  # literal-ok: figure layout
     axes.set_axisbelow(True)
     for spine in axes.spines.values():
         spine.set_visible(False)
     axes.set_xlabel("GWh", fontsize=9, color=_INK_MUTED)
 
     def line(y: float, text: str, size: float, colour: str = _INK, weight: str = "normal") -> None:
-        figure.text(0.05, y, text, fontsize=size, color=colour, weight=weight, va="top")
+        figure.text(
+            0.05,  # literal-ok: figure layout
+            y,
+            text,
+            fontsize=size,
+            color=colour,
+            weight=weight,
+            va="top",
+        )
 
-    line(0.965, "Energía recortada y rescatada por la batería", 14.5, weight="bold")
-    line(0.928, "Planta ficticia con la congestión de MERIDA 220 kV (ERNI)", 10.5, _INK_MUTED)
+    line(
+        0.965,  # literal-ok: figure layout
+        "Energía recortada y rescatada por la batería",
+        14.5,  # literal-ok: figure layout
+        weight="bold",
+    )
+    line(
+        0.928,  # literal-ok: figure layout
+        "Planta ficticia con la congestión de MERIDA 220 kV (ERNI)",
+        10.5,  # literal-ok: figure layout
+        _INK_MUTED,
+    )
     if data["data_label"]:
         head, _, tail = data["data_label"].partition(";")
-        line(0.895, f"{head};", 9.5, weight="bold")
-        line(0.873, tail.strip(), 9.5, weight="bold")
+        line(0.895, f"{head};", 9.5, weight="bold")  # literal-ok: figure layout
+        line(0.873, tail.strip(), 9.5, weight="bold")  # literal-ok: figure layout
     figure.legend(
         handles=[
             Patch(color=_CURTAILED, label="Recortada sin batería"),
             Patch(color=_RESCUED, label="Rescatada con batería"),
         ],
         loc="upper left",
-        bbox_to_anchor=(0.04, 0.845),
+        bbox_to_anchor=(0.04, 0.845),  # literal-ok: figure layout
         ncols=2,
         frameon=False,
         fontsize=9,
@@ -156,17 +183,30 @@ def monthly_figure(data: dict[str, Any]) -> Figure:
     totals = data["totals"]
     bound = "Suma de los meses con dato: " if data["totals_are_lower_bound"] else "Total: "
     line(
-        0.105,
+        0.105,  # literal-ok: figure layout
         f"{bound}{_number(totals['curtailed_mwh'] / 1000.0, 2)} GWh recortados, "
         f"{_number(totals['rescued_mwh'] / 1000.0, 2)} GWh rescatados.",
-        9.5,
+        9.5,  # literal-ok: figure layout
     )
-    line(0.075, data["disclaimer"], 7.5, _INK_MUTED)
-    line(0.056, "El punto de conexión es ficticio. Límite mensual y previsión perfecta:", 7.5,
-         _INK_MUTED)  # fmt: skip
-    line(0.040, "cota superior de lo rescatable. ERNI: Red Eléctrica (ESIOS). Precios: OMIE.",
-         7.5, _INK_MUTED)  # fmt: skip
-    line(0.024, "Meteorología: Open-Meteo (ERA5/IFS), CC BY 4.0.", 7.5, _INK_MUTED)
+    line(0.075, data["disclaimer"], 7.5, _INK_MUTED)  # literal-ok: figure layout
+    line(
+        0.056,  # literal-ok: figure layout
+        "El punto de conexión es ficticio. Límite mensual y previsión perfecta:",
+        7.5,  # literal-ok: figure layout
+        _INK_MUTED,
+    )
+    line(
+        0.040,  # literal-ok: figure layout
+        "cota superior de lo rescatable. ERNI: Red Eléctrica (ESIOS). Precios: OMIE.",
+        7.5,  # literal-ok: figure layout
+        _INK_MUTED,
+    )
+    line(
+        0.024,  # literal-ok: figure layout
+        "Meteorología: Open-Meteo (ERA5/IFS), CC BY 4.0.",
+        7.5,  # literal-ok: figure layout
+        _INK_MUTED,
+    )
     return figure
 
 
