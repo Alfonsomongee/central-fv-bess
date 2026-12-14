@@ -31,6 +31,7 @@ import { useStoryStore } from "../story/storyStore";
 import { Timeline } from "../story/Timeline";
 import { parseStoryQuery, queryTimeFromStep, stepFromQueryTime } from "../story/urlState";
 import { TopBar } from "../TopBar";
+import { daySummary } from "./daySummary";
 import { deriveRunEvents } from "./events";
 import { EmsPanel } from "./EmsPanel";
 import { EventList } from "./EventList";
@@ -215,6 +216,7 @@ export function ControlRoomView() {
   const ready = !hashMismatch && run && registry && topology;
 
   const events = useMemo(() => (ready ? deriveRunEvents(run, registry) : []), [ready, run, registry]);
+  const summary = useMemo(() => (run ? daySummary(run) : null), [run]);
 
   const handleSelectStep = (idx: number) => {
     if (!run) return;
@@ -285,7 +287,7 @@ export function ControlRoomView() {
           {t.runLoadError}
         </p>
       )}
-      {ready && (
+      {ready && summary && (
         <>
           <section className="cr-strip" aria-label={t.crSummaryLabel}>
             <div className="cr-strip__top">
@@ -324,6 +326,32 @@ export function ControlRoomView() {
                 </span>
               </div>
             </div>
+
+            <section className="cr-today" aria-labelledby="cr-today-title">
+              <h2 id="cr-today-title" className="cr-today__title">
+                {shownDay === "today" ? t.crTodayTitle : t.crDayTitle}
+              </h2>
+              <dl className="cr-today__values">
+                <div>
+                  <dt>{t.crTodayPv}</dt>
+                  <dd>{q(summary.pvMwh, "MWh", 1)}</dd>
+                </div>
+                <div>
+                  <dt>{t.crTodayBess}</dt>
+                  <dd>{q(summary.bessDischargedMwh, "MWh", 1)}</dd>
+                </div>
+                <div>
+                  <dt>{t.crTodayPrice}</dt>
+                  <dd>
+                    {formatNumber(summary.priceMin, { digits: 2, locale })} / {q(summary.priceMax, "€/MWh", 2)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t.crTodayNonPositive}</dt>
+                  <dd>{q(summary.nonPositivePriceHours, "h", 2)}</dd>
+                </div>
+              </dl>
+            </section>
 
             <dl className="cr-strip__kpis">
               <div className="cr-kpi-card">
