@@ -19,6 +19,9 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   escribe la figura mensual (1080×1350) y `post-data.json`. `matplotlib` pasa a dependencia de
   desarrollo.
 - `optimize_arbitrage` acepta un límite de exportación por cuarto de hora, opcional.
+### ANDES como extra opcional (ADR 0028)
+- ANDES (GPL-3.0-or-later) pasa al extra `vega[dynamics]` y solo se importa al pedir un evento.
+  Instalación completa: `uv sync --directory engine --extra dynamics`.
 ### Licencias de datos y procedencia (ADR 0028, propuesta)
 - Las descargas CSV y JSON de `/historico` llevan el aviso de planta ficticia y el crédito y la
   licencia de cada fuente. En CSV son líneas `#` antes de la cabecera.
