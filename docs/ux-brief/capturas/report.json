@@ -1,0 +1,10215 @@
+{
+ "frames": [
+  {
+   "ms": 200,
+   "actualMs": 2978,
+   "text": "",
+   "ready": null
+  },
+  {
+   "ms": 600,
+   "actualMs": 3283,
+   "text": "Vega del Guadiana planta ficticia Recorrido Operación Histórico Cómo está hecho EN MÉRIDA 26 de mayo de 2026 Un día real de sol, precios negativos y batería 162",
+   "ready": "false"
+  },
+  {
+   "ms": 1200,
+   "actualMs": 4513,
+   "text": "Vega del Guadiana planta ficticia Recorrido Operación Histórico Cómo está hecho EN MÉRIDA 26 de mayo de 2026 Un día real de sol, precios negativos y batería 162",
+   "ready": "false"
+  },
+  {
+   "ms": 2000,
+   "actualMs": 4853,
+   "text": "Vega del Guadiana planta ficticia Recorrido Operación Histórico Cómo está hecho EN MÉRIDA 26 de mayo de 2026 Un día real de sol, precios negativos y batería 162",
+   "ready": "true"
+  },
+  {
+   "ms": 3000,
+   "actualMs": 7268,
+   "text": "Vega del Guadiana planta ficticia Recorrido Operación Histórico Cómo está hecho EN MÉRIDA 26 de mayo de 2026 Un día real de sol, precios negativos y batería 162",
+   "ready": "true"
+  },
+  {
+   "ms": 5000,
+   "actualMs": 7869,
+   "text": "Vega del Guadiana planta ficticia Recorrido Operación Histórico Cómo está hecho EN MÉRIDA 26 de mayo de 2026 Un día real de sol, precios negativos y batería 162",
+   "ready": "true"
+  },
+  {
+   "ms": 8000,
+   "actualMs": 8423,
+   "text": "Vega del Guadiana planta ficticia Recorrido Operación Histórico Cómo está hecho EN MÉRIDA 26 de mayo de 2026 Un día real de sol, precios negativos y batería 162",
+   "ready": "true"
+  }
+ ],
+ "screens": {
+  "01-portada": {
+   "url": "/",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".intro": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    ".intro__content": [
+     32,
+     125,
+     309,
+     361
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "seguidores solares",
+     "box": [
+      125,
+      278,
+      125,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Empezar recorrido →",
+     "box": [
+      32,
+      381,
+      176,
+      44
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación hoy en directo →",
+     "box": [
+      32,
+      441,
+      159,
+      45
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nMÉRIDA\n26 de mayo de 2026\nUn día real de sol, precios negativos y batería\n162 MWp de seguidores solares y una batería de 96 MW / 384 MWh compartiendo un acceso a red de 120 MW.\nEmpezar recorrido\n→\nOperación hoy en directo\n→\nPrecio OMIE de −0,39 €/MWh a 167,20 €/MWh\nSimulación abierta en pvlib, pandapower, HiGHS y ANDES (RMS)"
+  },
+  "02-planta-al-entrar": {
+   "url": "/planta?cap=1",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     392,
+     360
+    ],
+    ".hud": [
+     0,
+     755,
+     1440,
+     145
+    ],
+    ".timeline": [
+     24,
+     803,
+     1392,
+     81
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "lista de equipos (52)",
+     "box": [
+      224,
+      301,
+      107,
+      17
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      24,
+      351,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      211,
+      351,
+      156,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      826,
+      131,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      351,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      591,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      832,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1216,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1300,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1350,
+      826,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n1\nde 6\nAntes del amanecer\nDe noche la fotovoltaica no produce. La batería espera con un 20 % de carga mientras la energía se paga a 82 €/MWh.\n20 %\ncarga de la batería\nToca un equipo en la escena o abre la lista de equipos (52)\n←\nAnterior\nSiguiente: Amanecer\n→\nFV\n0,0 MW\nBESS\n0,0 MW · 20 % \nen reposo\nPOI\n−0,6 / 120 MWauxiliares y pérdidas\nPrecio\n81,64 €/MWh\nHora local\n04:00\n▶\nReproducir\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "03-capitulo-1": {
+   "url": "/planta?cap=2&t=09:00",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     392,
+     328
+    ],
+    ".hud": [
+     0,
+     755,
+     1440,
+     145
+    ],
+    ".timeline": [
+     24,
+     803,
+     1392,
+     81
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "seguidores",
+     "box": [
+      51,
+      127,
+      74,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      24,
+      319,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      217,
+      319,
+      150,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      826,
+      131,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      351,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      591,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      832,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1216,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1300,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1350,
+      826,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n2\nde 6\nAmanecer\nLos seguidores giran desde el este para seguir al sol sin sombrearse entre filas. Dos horas después de la salida del sol, la fotovoltaica entrega 97 MW.\n97 MW\nproducción fotovoltaica\n←\nAnterior\nSiguiente: Mediodía\n→\nFV\n97,0 MW\nBESS\n0,0 MW · 5 % \nen reposo\nPOI\n95,4 / 120 MW\nPrecio\n45,00 €/MWh\nHora local\n09:00\n▶\nReproducir\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "03-capitulo-2": {
+   "url": "/planta?cap=3&t=14:00",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     392,
+     418
+    ],
+    ".hud": [
+     0,
+     755,
+     1440,
+     145
+    ],
+    ".timeline": [
+     24,
+     803,
+     1392,
+     81
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "alterna",
+     "box": [
+      242,
+      149,
+      46,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "recortan",
+     "box": [
+      102,
+      196,
+      55,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Con batería",
+     "box": [
+      24,
+      254,
+      83,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Sin batería (contrafactual)",
+     "box": [
+      107,
+      254,
+      157,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      24,
+      409,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      213,
+      409,
+      154,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      826,
+      131,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      351,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      591,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      832,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1216,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1300,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1350,
+      826,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n3\nde 6\nMediodía\nLa energía se paga a −0,39 €/MWh y no conviene verter a la red. De los 120 MW en alterna que la fotovoltaica podría entregar, la batería absorbe 96 MW y se recortan 24 MW por mercado.\nEscenario\nCon batería\nSin batería (contrafactual)\n96 MW\nque absorbe la batería\n←\nAnterior\nSiguiente: Atardecer\n→\nFV\n96,0 MW24,0 MW recortados\nBESS\n−96,0 MW · 69 % \ncarga\nPOI\n−2,6 / 120 MWauxiliares y pérdidas\nPrecio\n−0,39 €/MWh\nHora local\n14:00\n▶\nReproducir\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "03-capitulo-3": {
+   "url": "/planta?cap=4&t=22:00",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     392,
+     351
+    ],
+    ".hud": [
+     0,
+     755,
+     1440,
+     145
+    ],
+    ".timeline": [
+     24,
+     803,
+     1392,
+     81
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "diferencial",
+     "box": [
+      29,
+      195,
+      68,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      24,
+      342,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      211,
+      342,
+      156,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      826,
+      131,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      351,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      591,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      832,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1216,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1300,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1350,
+      826,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n4\nde 6\nAtardecer\nCon el sol puesto, la energía sube a 167 €/MWh. La batería descarga 96 MW hacia la red. De media vende a 142 €/MWh la energía que cargó a 0 €/MWh (diferencial de 142 €/MWh).\n142 €/MWh\ndiferencial frente a la carga\n←\nAnterior\nSiguiente: El balance\n→\nFV\n0,0 MW\nBESS\n96,0 MW · 53 % \ndescarga\nPOI\n93,9 / 120 MW\nPrecio\n167,20 €/MWh\nHora local\n22:00\n▶\nReproducir\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "03-capitulo-4": {
+   "url": "/planta?cap=5&t=23:45",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     392,
+     493
+    ],
+    ".hud": [
+     0,
+     755,
+     1440,
+     145
+    ],
+    ".timeline": [
+     24,
+     803,
+     1392,
+     81
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "contrafactual",
+     "box": [
+      29,
+      195,
+      87,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "recortar",
+     "box": [
+      164,
+      195,
+      52,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "previsión perfecta",
+     "box": [
+      146,
+      219,
+      118,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Con batería",
+     "box": [
+      24,
+      299,
+      83,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Sin batería (contrafactual)",
+     "box": [
+      107,
+      299,
+      157,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo se calcula este balance",
+     "box": [
+      24,
+      437,
+      158,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "El año entero",
+     "box": [
+      198,
+      437,
+      70,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      24,
+      484,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      217,
+      484,
+      150,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      826,
+      131,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      351,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      591,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      832,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1216,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1300,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1350,
+      826,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n5\nde 6\nEl balance\nEn el día la planta entrega 793 MWh a la red y la batería desplaza 324 MWh de horas baratas a caras. Frente a un escenario sin batería (contrafactual), evita recortar 368 MWh. El despacho supone previsión perfecta en un día extremo.\nEscenario\nCon batería\nSin batería (contrafactual)\n324 MWh\ndesplazados por la batería\nCómo se calcula este balance\nEl año entero\n←\nAnterior\nSiguiente: El evento\n→\nFV\n0,0 MW\nBESS\n0,0 MW · 20 % \nen reposo\nPOI\n−0,6 / 120 MWauxiliares y pérdidas\nPrecio\n114,71 €/MWh\nHora local\n23:45\n▶\nReproducir\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "03-capitulo-5": {
+   "url": "/planta?cap=6&t=22:00",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     308,
+     428
+    ],
+    ".hud": [
+     0,
+     770,
+     1440,
+     130
+    ],
+    ".timeline": [
+     24,
+     818,
+     1392,
+     66
+    ],
+    ".event-panel": [
+     1048,
+     44,
+     392,
+     726
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "BESS",
+     "box": [
+      102,
+      125,
+      35,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "grid-forming",
+     "box": [
+      157,
+      125,
+      70,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "grid-following",
+     "box": [
+      132,
+      183,
+      77,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "RMS",
+     "box": [
+      217,
+      183,
+      29,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "EMT",
+     "box": [
+      16,
+      202,
+      28,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo se valida el modelo RMS",
+     "box": [
+      16,
+      364,
+      166,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Abrir operación →",
+     "box": [
+      16,
+      386,
+      94,
+      16
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      16,
+      427,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      200,
+      427,
+      91,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-forming",
+     "box": [
+      1207,
+      131,
+      106,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-following",
+     "box": [
+      1313,
+      131,
+      111,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red fuerte (SCR 4,5)",
+     "box": [
+      1166,
+      167,
+      132,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red débil (SCR 1,6)",
+     "box": [
+      1298,
+      167,
+      126,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×0,5",
+     "box": [
+      24,
+      833,
+      128,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1349,
+      833,
+      67,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n6\nde 6\nEl evento\nAnte una pérdida brusca de 120 MW en la red equivalente, el BESS en grid-forming aporta 26,7 MW adicionales en el arranque del transitorio y frena la frecuencia en 49,53 Hz, frente a 49,42 Hz en grid-following (RMS, sin EMT).\n26,7 MW\naporte adicional en grid-forming\nAviso: simulación fasorial RMS (equivalente de red ilustrativo); no representa transitorios electromagnéticos (EMT).\nCómo se valida el modelo RMS\nAbrir operación →\n←\nAnterior\nSiguiente\n→\nDinámica RMS: GFM frente a GFL\nANDES 2.0.0 — REGF2 frente a REGCP1 (modelo RMS, sin EMT)\nCifras ilustrativas: equivalente de red y contingencia sin fuente verificada; las lecturas de las gráficas también lo son.\nControl BESS\nGrid-forming\nGrid-following\nFortaleza de red\nRed fuerte (SCR 4,5)\nRed débil (SCR 1,6)\nNadir de frecuencia\n49,53 Hz (+111 mHz)\nRoCoF inicial\n−0,48 Hz/s (frente a −0,56 Hz/s)\nPico BESS\n74,7 MW (frente a 48,1 MW)\nTensión mínima en el POI\n0,974 pu (frente a 0,967 pu)\nFrecuencia del sistema\nGFM 49,53 Hz / GFL 49,42 Hz\nPotencia activa del BESS\nGFM 71,4 MW / GFL 47,9 MW\nFV\n0,0 MW\nBESS\n96,0 MW · 53 % \ndescarga\nPOI\n93,9 / 120 MW\nPrecio\n167,20 €/MWh\nHora local\n22:00\n▶\nReproducir\n×0,5\nFrecuencia del sistema: grid-forming (continua) y grid-following (discontinua)\n0 s\n3 s\n6 s\n9 s\n12 s\n‖\n6 Evento"
+  },
+  "03-capitulo-6": {
+   "url": "/planta?cap=6&t=22:00",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     308,
+     428
+    ],
+    ".hud": [
+     0,
+     770,
+     1440,
+     130
+    ],
+    ".timeline": [
+     24,
+     818,
+     1392,
+     66
+    ],
+    ".event-panel": [
+     1048,
+     44,
+     392,
+     726
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "BESS",
+     "box": [
+      102,
+      125,
+      35,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "grid-forming",
+     "box": [
+      157,
+      125,
+      70,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "grid-following",
+     "box": [
+      132,
+      183,
+      77,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "RMS",
+     "box": [
+      217,
+      183,
+      29,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "EMT",
+     "box": [
+      16,
+      202,
+      28,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo se valida el modelo RMS",
+     "box": [
+      16,
+      364,
+      166,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Abrir operación →",
+     "box": [
+      16,
+      386,
+      94,
+      16
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      16,
+      427,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      200,
+      427,
+      91,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-forming",
+     "box": [
+      1207,
+      131,
+      106,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-following",
+     "box": [
+      1313,
+      131,
+      111,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red fuerte (SCR 4,5)",
+     "box": [
+      1166,
+      167,
+      132,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red débil (SCR 1,6)",
+     "box": [
+      1298,
+      167,
+      126,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×0,5",
+     "box": [
+      24,
+      833,
+      128,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1349,
+      833,
+      67,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n6\nde 6\nEl evento\nAnte una pérdida brusca de 120 MW en la red equivalente, el BESS en grid-forming aporta 26,7 MW adicionales en el arranque del transitorio y frena la frecuencia en 49,53 Hz, frente a 49,42 Hz en grid-following (RMS, sin EMT).\n26,7 MW\naporte adicional en grid-forming\nAviso: simulación fasorial RMS (equivalente de red ilustrativo); no representa transitorios electromagnéticos (EMT).\nCómo se valida el modelo RMS\nAbrir operación →\n←\nAnterior\nSiguiente\n→\nDinámica RMS: GFM frente a GFL\nANDES 2.0.0 — REGF2 frente a REGCP1 (modelo RMS, sin EMT)\nCifras ilustrativas: equivalente de red y contingencia sin fuente verificada; las lecturas de las gráficas también lo son.\nControl BESS\nGrid-forming\nGrid-following\nFortaleza de red\nRed fuerte (SCR 4,5)\nRed débil (SCR 1,6)\nNadir de frecuencia\n49,53 Hz (+111 mHz)\nRoCoF inicial\n−0,48 Hz/s (frente a −0,56 Hz/s)\nPico BESS\n74,7 MW (frente a 48,1 MW)\nTensión mínima en el POI\n0,974 pu (frente a 0,967 pu)\nFrecuencia del sistema\nGFM 49,53 Hz / GFL 49,42 Hz\nPotencia activa del BESS\nGFM 71,4 MW / GFL 47,9 MW\nFV\n0,0 MW\nBESS\n96,0 MW · 53 % \ndescarga\nPOI\n93,9 / 120 MW\nPrecio\n167,20 €/MWh\nHora local\n22:00\n▶\nReproducir\n×0,5\nFrecuencia del sistema: grid-forming (continua) y grid-following (discontinua)\n0 s\n3 s\n6 s\n9 s\n12 s\n‖\n6 Evento"
+  },
+  "04-reproduciendo": {
+   "url": "/planta?cap=1&t=04:45",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     392,
+     360
+    ],
+    ".hud": [
+     0,
+     755,
+     1440,
+     145
+    ],
+    ".timeline": [
+     24,
+     803,
+     1392,
+     81
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "lista de equipos (52)",
+     "box": [
+      224,
+      301,
+      107,
+      17
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      24,
+      351,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      211,
+      351,
+      156,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "❚❚ Pausa ×600",
+     "box": [
+      24,
+      826,
+      106,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      330,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      576,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      821,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1214,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1300,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1350,
+      826,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n1\nde 6\nAntes del amanecer\nDe noche la fotovoltaica no produce. La batería espera con un 20 % de carga mientras la energía se paga a 82 €/MWh.\n20 %\ncarga de la batería\nToca un equipo en la escena o abre la lista de equipos (52)\n←\nAnterior\nSiguiente: Amanecer\n→\nFV\n0,0 MW\nBESS\n0,0 MW · 20 % \nen reposo\nPOI\n−0,6 / 120 MWauxiliares y pérdidas\nPrecio\n82,12 €/MWh\nHora local\n04:45\n❚❚\nPausa\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "06-ficha-equipo": {
+   "url": "/planta?cap=3&eq=BESS-B07",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 900,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     123,
+     37
+    ],
+    ".hud": [
+     0,
+     755,
+     1440,
+     145
+    ],
+    ".timeline": [
+     24,
+     803,
+     1392,
+     81
+    ],
+    ".sheet": [
+     1060,
+     44,
+     380,
+     711
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1084,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Volver al paso 3",
+     "box": [
+      16,
+      52,
+      90,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Cerrar ficha",
+     "box": [
+      1384,
+      60,
+      32,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "grid-forming",
+     "box": [
+      1090,
+      144,
+      70,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "VSM",
+     "box": [
+      1348,
+      348,
+      26,
+      15
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "fuente",
+     "box": [
+      1386,
+      348,
+      30,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "LFP",
+     "box": [
+      1352,
+      376,
+      22,
+      15
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "fuente",
+     "box": [
+      1386,
+      376,
+      30,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "fuente",
+     "box": [
+      1386,
+      404,
+      30,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "fuente",
+     "box": [
+      1386,
+      431,
+      30,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "fuente",
+     "box": [
+      1386,
+      458,
+      30,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Ver interior 3D",
+     "box": [
+      1085,
+      707,
+      99,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Todos los equipos →",
+     "box": [
+      1307,
+      711,
+      109,
+      25
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      826,
+      131,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      351,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      591,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      832,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1216,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1300,
+      803,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1350,
+      826,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\n←\n3\nMediodía\nBloque BESS 07\nBESS-B07 · =B2.G3\n×\nContenedores de baterías con su conversión de potencia y un skid de media tensión; forma la tensión de la red (grid-forming).\nPotencia de la batería (positiva al descargar)\nTotal de la planta: el run no lo separa por equipo.\n−96,0 MW · 14:00\n00:00 – 23:45\n−96,0 … 96,0 MW\nModo de control\nFormación de red (VSM)\nfuente\nQuímica de la celda\nLitio-ferrofosfato (LFP)\nfuente\nPotencia por contenedor\n1,5 MW\nfuente\nEnergía por contenedor\n6 MWh\nfuente\nPotencia del skid MT\n6,6 MVA\nfuente\nVer interior 3D\nTodos los equipos →\nFV\n96,0 MW24,0 MW recortados\nBESS\n−96,0 MW · 69 % \ncarga\nPOI\n−2,6 / 120 MWauxiliares y pérdidas\nPrecio\n−0,39 €/MWh\nHora local\n14:00\n▶\nReproducir\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "07-operacion": {
+   "url": "/operacion?t=21:30&day=today",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 1393,
+   "quality": null,
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ],
+    ".timeline": [
+     24,
+     833,
+     1392,
+     59
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      81,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1083,
+      0,
+      85,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1167,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Día extremo 26/05/2026",
+     "box": [
+      657,
+      60,
+      89,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Ayer 13/12/2026",
+     "box": [
+      746,
+      60,
+      80,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Hoy 14/12/2026",
+     "box": [
+      827,
+      60,
+      81,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Mañana 15/12/2026",
+     "box": [
+      907,
+      60,
+      80,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0024",
+     "box": [
+      749,
+      996,
+      50,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "◆ P3 · 3",
+     "box": [
+      1229,
+      988,
+      62,
+      30
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "● P4 · 17",
+     "box": [
+      1291,
+      988,
+      65,
+      30
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "08:15",
+     "box": [
+      898,
+      717,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "08:15",
+     "box": [
+      898,
+      747,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "08:15",
+     "box": [
+      898,
+      776,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "08:45",
+     "box": [
+      898,
+      805,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "08:45",
+     "box": [
+      898,
+      834,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "09:00",
+     "box": [
+      898,
+      861,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "09:00",
+     "box": [
+      898,
+      891,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "09:15",
+     "box": [
+      898,
+      920,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "09:45",
+     "box": [
+      898,
+      949,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "10:00",
+     "box": [
+      898,
+      978,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "11:00",
+     "box": [
+      898,
+      1007,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "15:30",
+     "box": [
+      898,
+      1034,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "15:45",
+     "box": [
+      898,
+      1064,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "17:45",
+     "box": [
+      898,
+      1093,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "17:45",
+     "box": [
+      898,
+      1122,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "18:00",
+     "box": [
+      898,
+      1151,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "18:15",
+     "box": [
+      898,
+      1180,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "19:00",
+     "box": [
+      898,
+      1209,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "19:30",
+     "box": [
+      898,
+      1238,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "21:30",
+     "box": [
+      898,
+      1267,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      845,
+      131,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nOperación de la planta y despacho EMS\nElige qué día inspeccionar y mueve la línea de tiempo inferior para ver flujos, consignas y curvas minuto a minuto.\nDía extremo\n26/05/2026\nAyer\n13/12/2026\nHoy\n14/12/2026\nMañana\n15/12/2026\nPlanta en espera · auxiliares\nIrradiancia observada por satélite hasta la última hora publicada y previsión después, precios OMIE del día; se recalcula cada hora · datos: Open-Meteo (CC BY 4.0) y OMIE · Flujo AC cuasiestático · sin EMT\nPunto de conexión (POI)\n−0,6 / 120 MW\nV POI 1,000 pu · Q POI 0,0 Mvar\nGeneración fotovoltaica\n0,0 MW\ndisp. AC 0,0 MW\nBatería (BESS)\n0,0 MW\n20 % · en reposo\nPrecio OMIE y pérdidas\n255,93 €/MWh\nPérd. + aux. 0,6 MW\nInstante\n21:30\n14/12/2026\nUnifilar de planta\nPulsa en cualquier equipo o barra para abrir su ficha técnica.\n220 kV\n30 kV\n0,80 kV / 0,69 kV\nRed externa\nSCR 4,5 (ilust.)\nPOI · 220 kV\n−0,6 / 120 MW\nQ 0,0 Mvar · 1,000 pu\n52\nOHL-220KV · 2,0 km\nAIS · 220 kV\n52\nTR-30-220 · 150 MVA\nYNd11 · OLTC\n52\nGIS A · 30 kV (FV) · 1,000 pu\nGIS B · 30 kV (BESS) · 1,000 pu\nFV1\n0,0 MW\nFV2\n0,0 MW\nFV3\n0,0 MW\nFV4\n0,0 MW\nB1\n0,0 MW\nB2\n0,0 MW\nB3\n0,0 MW\nB4\n0,0 MW\nFV total: 0,0 MW · Q −0,4 Mvar\nBESS: 0,0 MW · Q −0,3 Mvar · SoC 20 %\nReparto simétrico entre los 4 circuitos (como en pandapower). Clic en un equipo para abrir su ficha · Trafo máx. planta: 1 % (línea máx.: 0 %)\nCurvas del día (resolución cuarto-horaria)\nHaz clic sobre cualquier gráfico para sincronizar el instante mostrado.\nPotencia en el POI\n−0,6 / 120 MW\nP POI\nLímite\nSin BESS · contrafactual\nFV real y disponible\n0,0 MW / 0,0 MW\nP FV\nAC disp.\nSin clipping\nRecorte\nBESS potencia y SoC\n0,0 MW · 20 %\nP BESS (+ descarga)\nSoC (%)\nPrecio diario OMIE (España)\n255,93 €/MWh\nPrecio\nUmbral cero\nDemanda peninsular (REE)\nPrevista REE 39,4 GW · aún sin dato real\nReal\nPrevista REE\nFuente: Red Eléctrica (REData), consultado el 14/12/2026, 21:41 · Sistema real; la planta es ficticia y no cambia la demanda\nMotor EMS sombra (OMIE)\nCompara qué ingreso logra el mismo BESS según reglas simples frente a optimización.\nCoste de error de previsión: 166 € · ADR 0024\nEstrategia\tIngreso bruto\tNeto (tras ciclado)\tAñadido vs FV\tDesplazada / Ciclos\nSolo FV (contrafactual)\t\n102.172 €\n—\t—\t—\nReglas fijas (umbral)\t\n100.439 €\n100.439 €\t+−1.733 €\t0,0 MWh · 0,00\nPredictivo D-1 (MPC)\t\n119.277 €\n116.035 €\t+17.104 €\t324,2 MWh · 0,94\nÓptimo teórico (OMIE ex post)\t\n119.442 €\n116.200 €\t+17.270 €\t324,2 MWh · 0,94\nComparativa a nivel energético sobre precio diario OMIE (sin actuación real ni servicios de ajuste). No incluye las pérdidas de la red de la planta, por lo que no coincide con las cifras del relato.\nEventos del día (ISA-18.2)\nPulsa una hora para saltar exactamente a ese cuarto de hora.\n◆\nP3 · 3\n●\nP4 · 17\n20/20\nPrior.\tHora\tEquipo\tEvento\n◆\nP3\n\t08:15\tBESS\tBESS a potencia máxima de descarga (96,0 MW)\n●\nP4\n\t08:15\tBESS\tBESS inicia descarga a red (96,0 MW a 250,57 €/MWh)\n●\nP4\n\t08:15\tPOI-REE\tMáxima exportación del día en el POI (93,9 MW)\n●\nP4\n\t08:45\tPV\tInicio de generación FV (0,9 MW)\n●\nP4\n\t08:45\tBESS\tFin de descarga BESS (SoC 7 %)\n◆\nP3\n\t09:00\tBESS\tBESS alcanza SoC mínimo (5 %)\n●\nP4\n\t09:00\tBESS\tBESS inicia descarga a red (24,1 MW a 245,57 €/MWh)\n●\nP4\n\t09:15\tBESS\tFin de descarga BESS (SoC 5 %)\n●\nP4\n\t09:45\tBESS\tBESS inicia carga desde FV (47,1 MW)\n●\nP4\n\t10:00\tBESS\tFin de carga BESS (SoC 8 %)\n●\nP4\n\t11:00\tBESS\tBESS inicia carga desde FV (55,1 MW)\n◆\nP3\n\t15:30\tBESS\tBESS alcanza SoC máximo (95 %)\n●\nP4\n\t15:45\tBESS\tFin de carga BESS (SoC 95 %)\n●\nP4\n\t17:45\tPV\tParada de generación FV\n●\nP4\n\t17:45\tBESS\tBESS inicia descarga a red (96,0 MW a 257,13 €/MWh)\n●\nP4\n\t18:00\tBESS\tFin de descarga BESS (SoC 88 %)\n●\nP4\n\t18:15\tBESS\tBESS inicia descarga a red (24,7 MW a 256,87 €/MWh)\n●\nP4\n\t19:00\tBESS\tFin de descarga BESS (SoC 73 %)\n●\nP4\n\t19:30\tBESS\tBESS inicia descarga a red (96,0 MW a 257,13 €/MWh)\n●\nP4\n\t21:30\tBESS\tFin de descarga BESS (SoC 20 %)\n▶\nReproducir\n×600\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0"
+  },
+  "08-historico": {
+   "url": "/historico",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 1189,
+   "quality": null,
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      81,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1083,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1166,
+      0,
+      77,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1259,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Año completo (365 días)",
+     "box": [
+      385,
+      323,
+      173,
+      40
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Degradación LFP (10 años)",
+     "box": [
+      560,
+      323,
+      189,
+      40
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Registro diario (3)",
+     "box": [
+      751,
+      323,
+      137,
+      40
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Descargar histórico CSV",
+     "box": [
+      385,
+      511,
+      141,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Descargar histórico JSON",
+     "box": [
+      533,
+      511,
+      148,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0025",
+     "box": [
+      752,
+      558,
+      60,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0020",
+     "box": [
+      861,
+      1041,
+      60,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0023",
+     "box": [
+      931,
+      1041,
+      60,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0025",
+     "box": [
+      385,
+      1041,
+      644,
+      35
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Volver al balance del día",
+     "box": [
+      385,
+      1099,
+      137,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      532,
+      1099,
+      60,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      602,
+      1099,
+      102,
+      14
+     ],
+     "inView": false
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nHistórico y largo plazo de la planta\nEvolución energética y económica de la misma planta FV + BESS en tres horizontes: año real (1 de diciembre de 2025 – 30 de noviembre de 2026), degradación LFP a diez años y registro diario acumulado.\nSimulación energética horaria sobre 365 días reales (Open-Meteo + OMIE): despacho MILP con horizonte de 48 h, arrastre continuo de SoC, consumo de auxiliares, modelo térmico RC de 1 nodo y coste nocional de ciclado; comparativa frente a reglas fijas y proyección a 10 años sin reposición DC.\nAño completo (365 días)\nDegradación LFP (10 años)\nRegistro diario (3)\nHistórico diario real acumulado\nRegistro de cada día real ejecutado por la tubería diaria (ADR 0025), comparando solo FV, reglas fijas, predictivo D-1 y óptimo teórico. Ninguna de las cuatro cifras incluye las pérdidas de la red de la planta, por lo que no coinciden con las del relato.\nDescargar histórico CSV\nDescargar histórico JSON\nFuente: histórico estático en live-runs (respaldo sin Supabase) · ADR 0025\nDías reales registrados\n3\nAcumulado solo FV\n274.755 €\nAcumulado reglas fijas\n269.769 €\nAcumulado óptimo teórico\n317.420 €\nFecha\tTipo\tFV real\tPrecio medio\tCiclos\tReglas fijas\tPredictivo MPC\tÓptimo OMIE\n2026-12-14\ttoday\t540,3 MWh\t215,0 €/MWh\t0,84\t100.439 €\t119.277 €\t119.442 €\n2026-12-13\tobserved\t561,9 MWh\t201,4 €/MWh\t0,84\t92.546 €\t—\t109.914 €\n2026-12-12\tobserved\t442,0 MWh\t201,9 €/MWh\t0,84\t76.784 €\t—\t88.063 €\nFuentes\nMeteorología: Open-Meteo (mejor modelo disponible: reanálisis ERA5 / IFS, Copernicus C3S), CC BY 4.0. Contains modified Copernicus Climate Change Service information. Precios: OMIE, mercado diario, precio marginal de España.\nMotor 0.1.0, registro 62670819b7fd, 4 parámetros ilustrativos. Decisiones y límites: ADR 0020 · ADR 0023 · ADR 0025\nVolver al balance del día · Operación · Cómo está hecho"
+  },
+  "09-como-esta-hecho": {
+   "url": "/como-esta-hecho",
+   "viewport": [
+    1440,
+    900
+   ],
+   "scrollHeight": 6170,
+   "quality": null,
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1440,
+     44
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      1002,
+      0,
+      81,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      1083,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1166,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1258,
+      0,
+      111,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1385,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Ficha del modelo",
+     "box": [
+      385,
+      362,
+      98,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Pruebas de validación",
+     "box": [
+      507,
+      362,
+      127,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Diseño y ADRs",
+     "box": [
+      385,
+      409,
+      72,
+      19
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Día simulado",
+     "box": [
+      472,
+      409,
+      62,
+      19
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Validación",
+     "box": [
+      551,
+      409,
+      50,
+      19
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Ilustrativos (80)",
+     "box": [
+      616,
+      409,
+      75,
+      19
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Registro (259)",
+     "box": [
+      707,
+      409,
+      69,
+      19
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Normativa y fuentes",
+     "box": [
+      792,
+      409,
+      95,
+      19
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      974,
+      731,
+      57,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      974,
+      774,
+      57,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "fuente",
+     "box": [
+      974,
+      817,
+      34,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      974,
+      860,
+      57,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      974,
+      903,
+      57,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0005",
+     "box": [
+      974,
+      946,
+      58,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0005",
+     "box": [
+      974,
+      989,
+      58,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0002",
+     "box": [
+      974,
+      1032,
+      58,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0002",
+     "box": [
+      974,
+      1075,
+      58,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0002",
+     "box": [
+      974,
+      1118,
+      58,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0005",
+     "box": [
+      974,
+      1161,
+      58,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      974,
+      1204,
+      57,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      974,
+      1247,
+      57,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      974,
+      1290,
+      57,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0005",
+     "box": [
+      974,
+      1333,
+      58,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0001",
+     "box": [
+      409,
+      1418,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0002",
+     "box": [
+      409,
+      1445,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0003",
+     "box": [
+      409,
+      1471,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0004",
+     "box": [
+      409,
+      1498,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0005",
+     "box": [
+      409,
+      1525,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0006",
+     "box": [
+      409,
+      1552,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0007",
+     "box": [
+      409,
+      1579,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0008",
+     "box": [
+      409,
+      1605,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0009",
+     "box": [
+      409,
+      1632,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0010",
+     "box": [
+      409,
+      1659,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0011",
+     "box": [
+      409,
+      1686,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0012",
+     "box": [
+      409,
+      1713,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0013",
+     "box": [
+      409,
+      1739,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0014",
+     "box": [
+      409,
+      1766,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0015",
+     "box": [
+      409,
+      1793,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0016",
+     "box": [
+      409,
+      1820,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0017",
+     "box": [
+      409,
+      1847,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0018",
+     "box": [
+      409,
+      1873,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0019",
+     "box": [
+      409,
+      1900,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0020",
+     "box": [
+      409,
+      1927,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0021",
+     "box": [
+      409,
+      1954,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0022",
+     "box": [
+      409,
+      1981,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0023",
+     "box": [
+      409,
+      2007,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0024",
+     "box": [
+      409,
+      2034,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0025",
+     "box": [
+      409,
+      2061,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR-0026",
+     "box": [
+      409,
+      2088,
+      70,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "Todos (259)",
+     "box": [
+      385,
+      4677,
+      85,
+      32
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "Normativa (34)",
+     "box": [
+      470,
+      4677,
+      100,
+      32
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "Mercado (22)",
+     "box": [
+      570,
+      4677,
+      92,
+      32
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "Diseño (123)",
+     "box": [
+      662,
+      4677,
+      89,
+      32
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "Ilustrativo (80)",
+     "box": [
+      750,
+      4677,
+      97,
+      32
+     ],
+     "inView": false
+    },
+    {
+     "tag": "input",
+     "name": "Buscar por clave, norma, ADR o fuente…",
+     "box": [
+      385,
+      4717,
+      300,
+      27
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      4839,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      4938,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      5023,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      5108,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      5207,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1020,
+      5278,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1020,
+      5349,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1038,
+      5420,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      5505,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1020,
+      5576,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      5647,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      5746,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      5845,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1020,
+      5930,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      6001,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      6072,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      6143,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      6214,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1038,
+      6313,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      6398,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1020,
+      6469,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      6554,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      6639,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      6724,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      972,
+      6795,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1014,
+      6866,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      972,
+      6937,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7036,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7036,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7135,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7135,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7192,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      994,
+      7192,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1010,
+      7249,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      951,
+      7263,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7348,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7348,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7433,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7433,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7518,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7518,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7603,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7603,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      986,
+      7688,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      7688,
+      116,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      971,
+      7773,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      7773,
+      100,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7858,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7858,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      7943,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      7943,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      981,
+      8014,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      8014,
+      111,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      8085,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      994,
+      8085,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      976,
+      8142,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      951,
+      8142,
+      106,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1027,
+      8227,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      8241,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      982,
+      8312,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      8312,
+      112,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      8397,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      8397,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      981,
+      8482,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      8482,
+      111,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      8553,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      994,
+      8553,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      8624,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      8624,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      8681,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      994,
+      8681,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1038,
+      8738,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      8752,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      8823,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      994,
+      8823,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      8922,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      994,
+      8922,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1009,
+      8993,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9007,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1028,
+      9092,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9106,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      9205,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      994,
+      9205,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      991,
+      9276,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9276,
+      121,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      991,
+      9389,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9389,
+      121,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1007,
+      9474,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9488,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1010,
+      9559,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9573,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1010,
+      9644,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9658,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1009,
+      9743,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      951,
+      9757,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      9842,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      994,
+      9842,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      9941,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0023]",
+     "box": [
+      994,
+      9941,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1031,
+      9998,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      951,
+      10012,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1023,
+      10097,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      10111,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      986,
+      10182,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      951,
+      10182,
+      116,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1028,
+      10267,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      10281,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      10338,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      994,
+      10338,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      10423,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      10423,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      10494,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      10494,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      993,
+      10551,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      10551,
+      123,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      992,
+      10678,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1005,
+      10763,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      999,
+      10862,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      991,
+      10961,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      11088,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      986,
+      11173,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      951,
+      11173,
+      116,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      11300,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      987,
+      11385,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      11484,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      994,
+      11484,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      987,
+      11583,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      11696,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      11865,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      11992,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12091,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12204,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      994,
+      12204,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12303,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      994,
+      12303,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12444,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      987,
+      12529,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12656,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12755,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12868,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      12953,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      13038,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      994,
+      13038,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      993,
+      13123,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      951,
+      13123,
+      123,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      13254,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      994,
+      13254,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      13339,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      987,
+      13452,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      13551,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      13636,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      13721,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      13820,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      13905,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      13990,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      14089,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      14174,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      14259,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      987,
+      14358,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      14471,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1041,
+      14612,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      14697,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      14782,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      14867,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      14952,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      987,
+      15051,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      15136,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      15221,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      15306,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      987,
+      15405,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      15490,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1019,
+      15575,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      981,
+      15688,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      951,
+      15688,
+      111,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1001,
+      15787,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0011]",
+     "box": [
+      951,
+      15787,
+      131,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      15900,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      15957,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      16056,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      16155,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      16254,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      16353,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      16452,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      16551,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      16650,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      16707,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      16764,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      16821,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      16878,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      16935,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      16992,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      17091,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      17148,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      17205,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1002,
+      17290,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      17347,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      17404,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1023,
+      17461,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      17475,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      17560,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      17560,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      17645,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      17645,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      990,
+      17716,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      17716,
+      120,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      990,
+      17801,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      17801,
+      120,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1009,
+      17900,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      17971,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      17971,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      985,
+      18294,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0007]",
+     "box": [
+      951,
+      18294,
+      114,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      18393,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      18478,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      18563,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      18634,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      18719,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      999,
+      18790,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0010]",
+     "box": [
+      951,
+      18790,
+      129,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      996,
+      18861,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0010]",
+     "box": [
+      951,
+      18861,
+      126,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      18974,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      19045,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      19144,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      19257,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      988,
+      19342,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      977,
+      19469,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0022]",
+     "box": [
+      951,
+      19469,
+      107,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      19582,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0024]",
+     "box": [
+      994,
+      19582,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      19667,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0024]",
+     "box": [
+      994,
+      19667,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      997,
+      19766,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0024]",
+     "box": [
+      951,
+      19766,
+      127,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      984,
+      19865,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0024]",
+     "box": [
+      951,
+      19865,
+      113,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1035,
+      19952,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      19966,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      20037,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      20037,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1021,
+      20122,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      20136,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      974,
+      20179,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      20179,
+      104,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      20306,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1013,
+      20405,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      974,
+      20448,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      20448,
+      104,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1030,
+      20533,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      20547,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1001,
+      20618,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      20618,
+      131,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      20717,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      20717,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1040,
+      20802,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0007]",
+     "box": [
+      951,
+      20816,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      20873,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      994,
+      20873,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1005,
+      20944,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      20958,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      21043,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      21043,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      21114,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      21114,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      997,
+      21157,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      21157,
+      127,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1007,
+      21270,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      21284,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1007,
+      21341,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      21355,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      21398,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      994,
+      21398,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      21483,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      21483,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      983,
+      21554,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      21554,
+      113,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      980,
+      21639,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      21639,
+      110,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      980,
+      21724,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      21724,
+      110,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      21865,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0007]",
+     "box": [
+      994,
+      21865,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      21936,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      21936,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      22007,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      22007,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1023,
+      22080,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      22094,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      973,
+      22165,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      22165,
+      103,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1007,
+      22278,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      22292,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1031,
+      22349,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      22363,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      22574,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0018]",
+     "box": [
+      994,
+      22574,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1001,
+      22645,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      22645,
+      131,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1021,
+      22716,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      22730,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      22801,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      994,
+      22801,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      22886,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      22886,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1001,
+      22957,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      22957,
+      131,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      23042,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      23042,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1028,
+      23113,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23127,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      979,
+      23198,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23198,
+      109,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      997,
+      23283,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23283,
+      127,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      997,
+      23368,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23368,
+      127,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1034,
+      23453,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23467,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      997,
+      23538,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23538,
+      127,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1018,
+      23637,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23651,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      23750,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      23750,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1013,
+      23807,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23821,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      991,
+      23892,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      23892,
+      121,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1021,
+      23963,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      23977,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1038,
+      24048,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      24062,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1021,
+      24133,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      24147,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      985,
+      24246,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      985,
+      24345,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      985,
+      24416,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      24501,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      24586,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      24671,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      24756,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      24841,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      24926,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      25011,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      25096,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      25181,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      997,
+      25266,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      979,
+      25393,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      25492,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1013,
+      25591,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      999,
+      25676,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1028,
+      25761,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      25860,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1032,
+      25931,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      26016,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1005,
+      26087,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      951,
+      26101,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1005,
+      26172,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0002]",
+     "box": [
+      951,
+      26186,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1026,
+      26257,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      26271,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1000,
+      26342,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      26342,
+      130,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      983,
+      26427,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      26427,
+      113,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      982,
+      26528,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      26528,
+      112,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      26613,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      26613,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      968,
+      26684,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      26684,
+      98,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1007,
+      26741,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      26755,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      979,
+      26826,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      26826,
+      109,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      979,
+      26911,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      26911,
+      109,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1007,
+      26968,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0001]",
+     "box": [
+      951,
+      26982,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      27053,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      27053,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      27124,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      27124,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      979,
+      27181,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      27181,
+      109,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      27266,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      27266,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      1007,
+      27337,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      27351,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      951,
+      27436,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      994,
+      27436,
+      71,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[fuente]",
+     "box": [
+      979,
+      27521,
+      41,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "[ADR-0005]",
+     "box": [
+      951,
+      27521,
+      109,
+      28
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2026-15127",
+     "box": [
+      409,
+      5299,
+      132,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2026-24926",
+     "box": [
+      409,
+      5347,
+      132,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2020-17278",
+     "box": [
+      409,
+      5394,
+      132,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2026-3212",
+     "box": [
+      409,
+      5442,
+      123,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2025-22434",
+     "box": [
+      409,
+      5489,
+      132,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2026-6544",
+     "box": [
+      409,
+      5537,
+      123,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2020-8965",
+     "box": [
+      409,
+      5584,
+      123,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2026-3213",
+     "box": [
+      409,
+      5632,
+      123,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "BOE-A-2026-19329",
+     "box": [
+      409,
+      5659,
+      132,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "data/market/omie_2026-05-26.csv",
+     "box": [
+      555,
+      5767,
+      224,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "data/weather/open_meteo_merida_2026-05-26.csv",
+     "box": [
+      688,
+      5815,
+      333,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "https://github.com/Alfonsomongee/central-fv-bess",
+     "box": [
+      409,
+      5991,
+      291,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "docs/MODEL_CARD.md",
+     "box": [
+      409,
+      6018,
+      144,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "docs/VALIDATION.md",
+     "box": [
+      562,
+      6018,
+      130,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "docs/DAY_SELECTION.md",
+     "box": [
+      702,
+      6018,
+      160,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "docs/LICENSING.md",
+     "box": [
+      872,
+      6018,
+      125,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "← Recorrido",
+     "box": [
+      385,
+      6077,
+      103,
+      36
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      504,
+      6077,
+      84,
+      36
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Operación →",
+     "box": [
+      603,
+      6077,
+      106,
+      36
+     ],
+     "inView": false
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nCómo está hecho\nVega del Guadiana es una planta híbrida fotovoltaica y de almacenamiento ficticia en el término de Mérida (Badajoz). Todas las cifras visibles proceden de un registro de parámetros versionado o de una simulación reproducible con meteorología y precios reales.\nEsta planta no existe. Los resultados no sirven para estudios de conexión a red, dimensionado contractual ni decisiones de inversión.\nEl despacho diario publicado usa flujo de cargas AC cuasiestático (pandapower). El capítulo del evento usa dinámica fasorial RMS en secuencia positiva (ANDES con modelos genéricos WECC/EPRI: REGF2 y REGCP1), nunca transitorios electromagnéticos (EMT) ni modelos de fabricante.\nFicha del modelo\nPruebas de validación\nDiseño y ADRs\nDía simulado\nValidación\nIlustrativos (80)\nRegistro (259)\nNormativa y fuentes\nSimulación publicada\nvega-launch-2026-05-26\nVersión motor\n0.1.0\nHash registro\n62670819b7fd\nHash topología\na0dc3de10286\nParámetros\n259 (56 verificados, 80 ilustrativos)\nDinámica RMS\nANDES 2.0.0 · REGF2\nDiseño de la planta y decisiones (ADR)\nEl dimensionado se contrastó con hibridaciones reales en tramitación o construcción en Extremadura y se fijó mediante registros de decisión de arquitectura (ADR). La tabla siguiente lee los valores en vivo del registro publicado.\nClave\tValor\tTipo\tFuente\nCapacidad de acceso\npoi.access_capacity_mw\n\t120 MW\tDiseño\tADR-0001\nTensión de conexión\npoi.voltage_kv\n\t220 kV\tDiseño\tADR-0001\nReactiva mínima exigida (Q/Pmáx)\npoi.reactive_q_over_p_min_ratio\n\t0,3\tNormativa\tfuente\nPotencia FV pico (DC)\npv.dc_power_mwp\n\t162 MWp\tDiseño\tADR-0001\nPotencia FV en alterna (AC)\npv.ac_power_mw\n\t120 MW\tDiseño\tADR-0001\nPotencia del módulo\npv.module_power_wp\n\t660 Wp\tDiseño\tADR-0005\nRelación de cobertura del terreno (GCR)\npv.tracker_gcr_ratio\n\t0,38\tDiseño\tADR-0005\nPotencia nominal del BESS\nbess.power_mw\n\t96 MW\tDiseño\tADR-0002\nEnergía nominal instalada (BOL)\nbess.energy_mwh\n\t384 MWh\tDiseño\tADR-0002\nDuración nominal del BESS\nbess.duration_h\n\t4 h\tDiseño\tADR-0002\nRendimiento ida y vuelta AC-AC\nbess.rte_ac_pct\n\t88 %\tDiseño\tADR-0005\nModo de control\nbess.control_mode_code\n\tFormación de red (VSM)\tDiseño\tADR-0001\nTensión de la colectora\nsubstation.mv_voltage_kv\n\t30 kV\tDiseño\tADR-0001\nPotencia asignada\nsubstation.transformer_rating_mva\n\t150 MVA\tDiseño\tADR-0001\nLongitud\ngrid.evacuation_line_length_km\n\t2 km\tDiseño\tADR-0005\nDecisiones de arquitectura documentadas\nADR-0001 — Planta de referencia alineada con el sector FV + BESS en España\nADR-0002 — Emplazamiento en Mérida (Vega del Guadiana) y dimensionado final del BESS\nADR-0003 — Activos 3D paramétricos generados desde el registro\nADR-0004 — Repositorio público y licencias (Apache-2.0 y CC BY 4.0)\nADR-0005 — Parámetros de diseño de la semana 1 (FV, BESS, PPC, mercado y red)\nADR-0006 — Dependencias del motor Python y compatibilidad bajo Smart App Control\nADR-0007 — Equivalente de Thévenin en el POI, control Q/V por estatismo y contraste PVGIS\nADR-0008 — Dependencias web (Vite 7 WASM, R3F, uPlot, hyparquet y Playwright)\nADR-0009 — Paleta accesible por nivel de tensión verificada para daltonismo\nADR-0010 — Implantación a escala real del campo FV, patio BESS y subestación\nADR-0011 — Dinámica RMS del evento con ANDES 2.0 (REGF2 frente a REGCP1)\nADR-0012 — Escena 3D fotorrealista, subestación completa, flujos ADR 0009 y despiece BESS\nADR-0013 — Tolerancias de validación física y eléctrica con fuente\nADR-0014 — Simulación diaria automática en la rama live-runs (observado y programa)\nADR-0015 — Simulación intradiaria del día en curso (satélite hasta ahora y previsión)\nADR-0016 — Demanda peninsular real y prevista de Red Eléctrica (REData)\nADR-0017 — Nubes reales en los días automáticos y cielo en la escena 3D\nADR-0018 — Modelo de baja irradiancia FV de Huld (PVGIS) en la cadena pvlib\nADR-0019 — Sensibilidad del evento dinámico ante red débil frente a red fuerte\nADR-0020 — Un año real en energía con horizonte deslizante de 48 h, auxiliares y térmica\nADR-0021 — Lenguaje visual de instrumento y tipografía tabular\nADR-0022 — Coste nocional de ciclado del BESS en el despacho diario\nADR-0023 — Proyección de degradación LFP a 10 años (NREL BLAST-Lite)\nADR-0024 — Motor EMS en modo sombra: reglas fijas vs predictivo D-1 y óptimo teórico\nADR-0025 — Histórico diario acumulado en Supabase y JSON estático en live-runs\nADR-0026 — Compartimentación web en cuatro áreas y separación relato vs operación\nDía simulado y sesgos declarados (2026-05-26)\nEl día se seleccionó con un script reproducible (vega select-day) sobre la primavera de 2026: cielo despejado en Mérida, dieciséis cuartos centrales de OMIE España no positivos y mayor diferencial tarde frente a mediodía. Es un día extremo y favorable, no un día medio.\nMagnitud\tValor\tNotas\nExportación neta en el POI\t792,6 MWh\tTras pérdidas en colectora, transformadores y servicios auxiliares\nEnergía desplazada por el BESS\t324,2 MWh\tCiclos equivalentes: 0,84\nDiferencial captado por el BESS\t141,69 €/MWh\t−0,08 €/MWh → 141,61 €/MWh\nIngreso diario planta híbrida\t56.653 €\tCota superior: despacho MILP con previsión perfecta de precios y FV\nIngreso contrafactual solo FV\t11.918 €\tEscenario contrafactual, no simulado como operación de la planta: misma red con la batería parada y sin consumo de auxiliares, y recorte total cuando el precio es ≤ 0\nRecorte evitado por el BESS\t368,4 MWh\tEscenario contrafactual, no simulado como operación de la planta: misma red con la batería parada y sin consumo de auxiliares, y recorte total cuando el precio es ≤ 0\nLímites y sesgos conocidos\nPrevisión perfecta: el optimizador MILP conoce el día entero de precios OMIE y producción FV por adelantado.\nDía extremo: seleccionado por el máximo diferencial del trimestre; el ingreso adicional no es extrapolable a un año.\nDespacho diario a inicio de vida (BOL) con coste nocional de ciclado (ADR 0022) y solo mercado diario OMIE, sin servicios de balance; la proyección LFP a 10 años (ADR 0023) se muestra en /historico.\nContraste anual PVGIS: la irradiancia en el plano y la cadena sin términos térmico ni de baja irradiancia coinciden dentro de tolerancia; tras aplicar el término de baja irradiancia de Huld para silicio cristalino de PVGIS (ADR 0018), el rendimiento anual completo se acerca pero sigue por encima de PVGIS por el comportamiento térmico del módulo (TOPCon en PVWatts frente al silicio cristalino genérico de PVGIS, sin contraste propio que los aísle; documentado en MODEL_CARD).\nSin fenómenos EMT: no se simulan armónicos, conmutación de semiconductores ni protecciones de ciclo rápido.\nNubes de la escena: en los días reales, el cielo, la luz y las sombras de nubes representan la nubosidad media de cada hora, porque la GHI de partida es horaria (GHI frente a la de cielo despejado de Ineichen); la forma y la posición de las nubes no son reales.\nModelos, herramientas y validación\nNingún modelo entra en el repositorio sin tests automáticos de invariantes y cont"
+  },
+  "10-portatil-720-cap3": {
+   "url": "/planta?cap=3",
+   "viewport": [
+    1280,
+    720
+   ],
+   "scrollHeight": 720,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1280,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     392,
+     418
+    ],
+    ".hud": [
+     0,
+     575,
+     1280,
+     145
+    ],
+    ".timeline": [
+     24,
+     623,
+     1232,
+     81
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      842,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      924,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1007,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1099,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1225,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "alterna",
+     "box": [
+      242,
+      149,
+      46,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "recortan",
+     "box": [
+      102,
+      196,
+      55,
+      24
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Con batería",
+     "box": [
+      24,
+      254,
+      83,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Sin batería (contrafactual)",
+     "box": [
+      107,
+      254,
+      157,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      24,
+      409,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      213,
+      409,
+      154,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×600",
+     "box": [
+      24,
+      646,
+      131,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      324,
+      623,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      531,
+      623,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      737,
+      623,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      1068,
+      623,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      1140,
+      623,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1190,
+      646,
+      66,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n3\nde 6\nMediodía\nLa energía se paga a −0,39 €/MWh y no conviene verter a la red. De los 120 MW en alterna que la fotovoltaica podría entregar, la batería absorbe 96 MW y se recortan 24 MW por mercado.\nEscenario\nCon batería\nSin batería (contrafactual)\n96 MW\nque absorbe la batería\n←\nAnterior\nSiguiente: Atardecer\n→\nFV\n96,0 MW24,0 MW recortados\nBESS\n−96,0 MW · 69 % \ncarga\nPOI\n−2,6 / 120 MWauxiliares y pérdidas\nPrecio\n−0,39 €/MWh\nHora local\n14:00\n▶\nReproducir\n×600\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\nSol\nPrecio OMIE\nPrecio ≤ 0\n‖\n6 Evento"
+  },
+  "11-portatil-720-cap6": {
+   "url": "/planta?cap=6",
+   "viewport": [
+    1280,
+    720
+   ],
+   "scrollHeight": 720,
+   "quality": "high",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     1280,
+     44
+    ],
+    ".story": [
+     0,
+     44,
+     308,
+     428
+    ],
+    ".hud": [
+     0,
+     590,
+     1280,
+     130
+    ],
+    ".timeline": [
+     24,
+     638,
+     1232,
+     66
+    ],
+    ".event-panel": [
+     888,
+     44,
+     392,
+     546
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      24,
+      15,
+      128,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      842,
+      0,
+      82,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      924,
+      0,
+      84,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      1007,
+      0,
+      76,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      1099,
+      0,
+      110,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      1225,
+      0,
+      31,
+      43
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "BESS",
+     "box": [
+      102,
+      125,
+      35,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "grid-forming",
+     "box": [
+      157,
+      125,
+      70,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "grid-following",
+     "box": [
+      132,
+      183,
+      77,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "RMS",
+     "box": [
+      217,
+      183,
+      29,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "EMT",
+     "box": [
+      16,
+      202,
+      28,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo se valida el modelo RMS",
+     "box": [
+      16,
+      364,
+      166,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Abrir operación →",
+     "box": [
+      16,
+      386,
+      94,
+      16
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      16,
+      427,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      200,
+      427,
+      91,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-forming",
+     "box": [
+      1047,
+      131,
+      106,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-following",
+     "box": [
+      1153,
+      131,
+      111,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red fuerte (SCR 4,5)",
+     "box": [
+      1006,
+      167,
+      132,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red débil (SCR 1,6)",
+     "box": [
+      1138,
+      167,
+      126,
+      30
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir ×0,5",
+     "box": [
+      24,
+      653,
+      128,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      1189,
+      653,
+      67,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n6\nde 6\nEl evento\nAnte una pérdida brusca de 120 MW en la red equivalente, el BESS en grid-forming aporta 26,7 MW adicionales en el arranque del transitorio y frena la frecuencia en 49,53 Hz, frente a 49,42 Hz en grid-following (RMS, sin EMT).\n26,7 MW\naporte adicional en grid-forming\nAviso: simulación fasorial RMS (equivalente de red ilustrativo); no representa transitorios electromagnéticos (EMT).\nCómo se valida el modelo RMS\nAbrir operación →\n←\nAnterior\nSiguiente\n→\nDinámica RMS: GFM frente a GFL\nANDES 2.0.0 — REGF2 frente a REGCP1 (modelo RMS, sin EMT)\nCifras ilustrativas: equivalente de red y contingencia sin fuente verificada; las lecturas de las gráficas también lo son.\nControl BESS\nGrid-forming\nGrid-following\nFortaleza de red\nRed fuerte (SCR 4,5)\nRed débil (SCR 1,6)\nNadir de frecuencia\n49,53 Hz (+111 mHz)\nRoCoF inicial\n−0,48 Hz/s (frente a −0,56 Hz/s)\nPico BESS\n74,7 MW (frente a 48,1 MW)\nTensión mínima en el POI\n0,974 pu (frente a 0,967 pu)\nFrecuencia del sistema\nGFM 49,53 Hz / GFL 49,42 Hz\nPotencia activa del BESS\nGFM 71,4 MW / GFL 47,9 MW\nFV\n0,0 MW\nBESS\n96,0 MW · 53 % \ndescarga\nPOI\n93,9 / 120 MW\nPrecio\n167,20 €/MWh\nHora local\n22:00\n▶\nReproducir\n×0,5\nFrecuencia del sistema: grid-forming (continua) y grid-following (discontinua)\n0 s\n3 s\n6 s\n9 s\n12 s\n‖\n6 Evento"
+  },
+  "20-movil-portada": {
+   "url": "/",
+   "viewport": [
+    390,
+    844
+   ],
+   "scrollHeight": 844,
+   "quality": "low",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     390,
+     67
+    ],
+    ".intro": [
+     0,
+     0,
+     390,
+     844
+    ],
+    ".intro__content": [
+     16,
+     91,
+     358,
+     210
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      16,
+      6,
+      118,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      16,
+      24,
+      72,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      88,
+      24,
+      74,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      161,
+      24,
+      66,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      234,
+      24,
+      106,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      347,
+      24,
+      27,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "seguidores solares",
+     "box": [
+      97,
+      191,
+      109,
+      21
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Empezar recorrido →",
+     "box": [
+      16,
+      257,
+      176,
+      44
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación hoy en directo →",
+     "box": [
+      208,
+      256,
+      159,
+      45
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nMÉRIDA\n26 de mayo de 2026\nUn día real de sol, precios negativos y batería\n162 MWp de seguidores solares y una batería de 96 MW / 384 MWh compartiendo un acceso a red de 120 MW.\nEmpezar recorrido\n→\nOperación hoy en directo\n→\nPrecio OMIE de −0,39 €/MWh a 167,20 €/MWh\nSimulación abierta en pvlib, pandapower, HiGHS y ANDES (RMS)"
+  },
+  "21-movil-cap0": {
+   "url": "/planta",
+   "viewport": [
+    390,
+    844
+   ],
+   "scrollHeight": 844,
+   "quality": "low",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     390,
+     67
+    ],
+    ".story": [
+     0,
+     67,
+     390,
+     255
+    ],
+    ".hud": [
+     0,
+     658,
+     390,
+     186
+    ],
+    ".timeline": [
+     16,
+     728,
+     358,
+     108
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      16,
+      6,
+      118,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      16,
+      24,
+      72,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      88,
+      24,
+      74,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      161,
+      24,
+      66,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      234,
+      24,
+      106,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      347,
+      24,
+      27,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "lista de equipos (52)",
+     "box": [
+      216,
+      243,
+      107,
+      17
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      16,
+      277,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      218,
+      277,
+      156,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir",
+     "box": [
+      16,
+      800,
+      96,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      64,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      140,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      215,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      336,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      362,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      312,
+      800,
+      62,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n1\nde 6\nAntes del amanecer\nDe noche la fotovoltaica no produce. La batería espera con un 20 % de carga mientras la energía se paga a 82 €/MWh.\n20 %\ncarga de la batería\nToca un equipo en la escena o abre la lista de equipos (52)\n←\nAnterior\nSiguiente: Amanecer\n→\nFV\n0,0 MW\nBESS\n0,0 MW · 20 % \nen reposo\nPOI\n−0,6 / 120 MWauxiliares y pérdidas\nPrecio\n81,64 €/MWh\nHora local\n04:00\n▶\nReproducir\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\n‖\n6 Evento"
+  },
+  "22-movil-cap3": {
+   "url": "/planta?cap=3",
+   "viewport": [
+    390,
+    844
+   ],
+   "scrollHeight": 844,
+   "quality": "low",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     390,
+     67
+    ],
+    ".story": [
+     0,
+     67,
+     390,
+     328
+    ],
+    ".hud": [
+     0,
+     641,
+     390,
+     203
+    ],
+    ".timeline": [
+     16,
+     728,
+     358,
+     108
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      16,
+      6,
+      118,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      16,
+      24,
+      72,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      88,
+      24,
+      74,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      161,
+      24,
+      66,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      234,
+      24,
+      106,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      347,
+      24,
+      27,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "alterna",
+     "box": [
+      147,
+      148,
+      40,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "recortan",
+     "box": [
+      242,
+      168,
+      48,
+      20
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Con batería",
+     "box": [
+      16,
+      241,
+      83,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Sin batería (contrafactual)",
+     "box": [
+      99,
+      241,
+      157,
+      32
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo anterior",
+     "box": [
+      16,
+      350,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Capítulo siguiente",
+     "box": [
+      220,
+      350,
+      154,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir",
+     "box": [
+      16,
+      800,
+      96,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "1 — Antes del amanecer",
+     "box": [
+      64,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "2 — Amanecer",
+     "box": [
+      140,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "3 — Mediodía",
+     "box": [
+      215,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "4 — Atardecer",
+     "box": [
+      336,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "5 — El balance",
+     "box": [
+      362,
+      728,
+      24,
+      22
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      312,
+      800,
+      62,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nPaso\n3\nde 6\nMediodía\nLa energía se paga a −0,39 €/MWh y no conviene verter a la red. De los 120 MW en alterna que la fotovoltaica podría entregar, la batería absorbe 96 MW y se recortan 24 MW por mercado.\nEscenario\nCon batería\nSin batería (contrafactual)\n96 MW\nque absorbe la batería\n←\nAnterior\nSiguiente: Atardecer\n→\nFV\n96,0 MW24,0 MW recortados\nBESS\n−96,0 MW · 69 % \ncarga\nPOI\n−2,6 / 120 MWauxiliares y pérdidas\nPrecio\n−0,39 €/MWh\nHora local\n14:00\n▶\nReproducir\n1\n2\n3\n4\n5\n00\n06\n12\n18\n24\n‖\n6 Evento"
+  },
+  "23-movil-cap6": {
+   "url": "/planta?cap=6",
+   "viewport": [
+    390,
+    844
+   ],
+   "scrollHeight": 844,
+   "quality": "low",
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     390,
+     67
+    ],
+    ".hud": [
+     0,
+     675,
+     390,
+     169
+    ],
+    ".timeline": [
+     16,
+     728,
+     358,
+     108
+    ],
+    ".event-panel": [
+     0,
+     103,
+     390,
+     510
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      16,
+      6,
+      118,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      16,
+      24,
+      72,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      88,
+      24,
+      74,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      161,
+      24,
+      66,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      234,
+      24,
+      106,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      347,
+      24,
+      27,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Relato",
+     "box": [
+      0,
+      67,
+      195,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Gráficas RMS",
+     "box": [
+      195,
+      67,
+      195,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-forming",
+     "box": [
+      16,
+      208,
+      110,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Grid-following",
+     "box": [
+      126,
+      208,
+      115,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red fuerte (SCR 4,5)",
+     "box": [
+      16,
+      268,
+      136,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Red débil (SCR 1,6)",
+     "box": [
+      152,
+      268,
+      130,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir",
+     "box": [
+      16,
+      800,
+      96,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "6 — El evento",
+     "box": [
+      311,
+      800,
+      63,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nAbrir directorio de equipos (52)\nRelato\nGráficas RMS\nDinámica RMS: GFM frente a GFL\nANDES 2.0.0 — REGF2 frente a REGCP1 (modelo RMS, sin EMT)\nCifras ilustrativas: equivalente de red y contingencia sin fuente verificada; las lecturas de las gráficas también lo son.\nControl BESS\nGrid-forming\nGrid-following\nFortaleza de red\nRed fuerte (SCR 4,5)\nRed débil (SCR 1,6)\nNadir de frecuencia\n49,53 Hz (+111 mHz)\nRoCoF inicial\n−0,48 Hz/s (frente a −0,56 Hz/s)\nPico BESS\n74,7 MW (frente a 48,1 MW)\nTensión mínima en el POI\n0,974 pu (frente a 0,967 pu)\nFrecuencia del sistema\nGFM 49,53 Hz / GFL 49,42 Hz\nPotencia activa del BESS\nGFM 71,4 MW / GFL 47,9 MW\nFV\n0,0 MW\nBESS\n96,0 MW · 53 % \ndescarga\nPOI\n93,9 / 120 MW\nPrecio\n167,20 €/MWh\nHora local\n22:00\n▶\nReproducir\nFrecuencia del sistema: grid-forming (continua) y grid-following (discontinua)\n0 s\n3 s\n6 s\n9 s\n12 s\n‖\n6 Evento"
+  },
+  "24-movil-operacion": {
+   "url": "/operacion?t=21:30&day=today",
+   "viewport": [
+    390,
+    844
+   ],
+   "scrollHeight": 3030,
+   "quality": null,
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     390,
+     67
+    ],
+    ".timeline": [
+     16,
+     794,
+     358,
+     44
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      16,
+      6,
+      118,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      16,
+      24,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      87,
+      24,
+      75,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      161,
+      24,
+      66,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      234,
+      24,
+      106,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      347,
+      24,
+      27,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Día extremo 26/05/2026",
+     "box": [
+      16,
+      151,
+      89,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Ayer 13/12/2026",
+     "box": [
+      105,
+      151,
+      80,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Hoy 14/12/2026",
+     "box": [
+      185,
+      151,
+      81,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Mañana 15/12/2026",
+     "box": [
+      266,
+      151,
+      80,
+      39
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0024",
+     "box": [
+      198,
+      2334,
+      50,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "◆ P3 · 3",
+     "box": [
+      32,
+      2654,
+      66,
+      36
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "● P4 · 17",
+     "box": [
+      98,
+      2654,
+      69,
+      36
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "08:15",
+     "box": [
+      72,
+      2135,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "08:15",
+     "box": [
+      72,
+      2178,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "08:15",
+     "box": [
+      72,
+      2221,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "08:45",
+     "box": [
+      72,
+      2264,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "08:45",
+     "box": [
+      72,
+      2307,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "09:00",
+     "box": [
+      72,
+      2348,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "09:00",
+     "box": [
+      72,
+      2391,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "09:15",
+     "box": [
+      72,
+      2434,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "09:45",
+     "box": [
+      72,
+      2477,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "10:00",
+     "box": [
+      72,
+      2520,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "11:00",
+     "box": [
+      72,
+      2549,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "15:30",
+     "box": [
+      72,
+      2590,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "15:45",
+     "box": [
+      72,
+      2633,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "17:45",
+     "box": [
+      72,
+      2662,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "17:45",
+     "box": [
+      72,
+      2691,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "18:00",
+     "box": [
+      72,
+      2734,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "18:15",
+     "box": [
+      72,
+      2777,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "19:00",
+     "box": [
+      72,
+      2820,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "19:30",
+     "box": [
+      72,
+      2863,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "21:30",
+     "box": [
+      72,
+      2906,
+      34,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "button",
+     "name": "▶ Reproducir",
+     "box": [
+      16,
+      798,
+      96,
+      36
+     ],
+     "inView": true
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nOperación de la planta y despacho EMS\nElige qué día inspeccionar y mueve la línea de tiempo inferior para ver flujos, consignas y curvas minuto a minuto.\nDía extremo\n26/05/2026\nAyer\n13/12/2026\nHoy\n14/12/2026\nMañana\n15/12/2026\nPlanta en espera · auxiliares\nIrradiancia observada por satélite hasta la última hora publicada y previsión después, precios OMIE del día; se recalcula cada hora · datos: Open-Meteo (CC BY 4.0) y OMIE · Flujo AC cuasiestático · sin EMT\nPunto de conexión (POI)\n−0,6 / 120 MW\nV POI 1,000 pu · Q POI 0,0 Mvar\nGeneración fotovoltaica\n0,0 MW\ndisp. AC 0,0 MW\nBatería (BESS)\n0,0 MW\n20 % · en reposo\nPrecio OMIE y pérdidas\n255,93 €/MWh\nPérd. + aux. 0,6 MW\nInstante\n21:30\n14/12/2026\nUnifilar de planta\nPulsa en cualquier equipo o barra para abrir su ficha técnica.\n220 kV\n30 kV\n0,80 kV / 0,69 kV\nRed externa\nSCR 4,5 (ilust.)\nPOI · 220 kV\n−0,6 / 120 MW\nQ 0,0 Mvar · 1,000 pu\n52\nOHL-220KV · 2,0 km\nAIS · 220 kV\n52\nTR-30-220 · 150 MVA\nYNd11 · OLTC\n52\nGIS A · 30 kV (FV) · 1,000 pu\nGIS B · 30 kV (BESS) · 1,000 pu\nFV1\n0,0 MW\nFV2\n0,0 MW\nFV3\n0,0 MW\nFV4\n0,0 MW\nB1\n0,0 MW\nB2\n0,0 MW\nB3\n0,0 MW\nB4\n0,0 MW\nFV total: 0,0 MW · Q −0,4 Mvar\nBESS: 0,0 MW · Q −0,3 Mvar · SoC 20 %\nReparto simétrico entre los 4 circuitos (como en pandapower). Clic en un equipo para abrir su ficha · Trafo máx. planta: 1 % (línea máx.: 0 %)\nCurvas del día (resolución cuarto-horaria)\nHaz clic sobre cualquier gráfico para sincronizar el instante mostrado.\nPotencia en el POI\n−0,6 / 120 MW\nP POI\nLímite\nSin BESS · contrafactual\nFV real y disponible\n0,0 MW / 0,0 MW\nP FV\nAC disp.\nSin clipping\nRecorte\nBESS potencia y SoC\n0,0 MW · 20 %\nP BESS (+ descarga)\nSoC (%)\nPrecio diario OMIE (España)\n255,93 €/MWh\nPrecio\nUmbral cero\nDemanda peninsular (REE)\nPrevista REE 39,4 GW · aún sin dato real\nReal\nPrevista REE\nFuente: Red Eléctrica (REData), consultado el 14/12/2026, 21:42 · Sistema real; la planta es ficticia y no cambia la demanda\nMotor EMS sombra (OMIE)\nCompara qué ingreso logra el mismo BESS según reglas simples frente a optimización.\nCoste de error de previsión: 166 € · ADR 0024\nEstrategia\tIngreso bruto\tNeto (tras ciclado)\tAñadido vs FV\tDesplazada / Ciclos\nSolo FV (contrafactual)\t\n102.172 €\n—\t—\t—\nReglas fijas (umbral)\t\n100.439 €\n100.439 €\t+−1.733 €\t0,0 MWh · 0,00\nPredictivo D-1 (MPC)\t\n119.277 €\n116.035 €\t+17.104 €\t324,2 MWh · 0,94\nÓptimo teórico (OMIE ex post)\t\n119.442 €\n116.200 €\t+17.270 €\t324,2 MWh · 0,94\nComparativa a nivel energético sobre precio diario OMIE (sin actuación real ni servicios de ajuste). No incluye las pérdidas de la red de la planta, por lo que no coincide con las cifras del relato.\nEventos del día (ISA-18.2)\nPulsa una hora para saltar exactamente a ese cuarto de hora.\n◆\nP3 · 3\n●\nP4 · 17\n20/20\nPrior.\tHora\tEquipo\tEvento\n◆\nP3\n\t08:15\tBESS\tBESS a potencia máxima de descarga (96,0 MW)\n●\nP4\n\t08:15\tBESS\tBESS inicia descarga a red (96,0 MW a 250,57 €/MWh)\n●\nP4\n\t08:15\tPOI-REE\tMáxima exportación del día en el POI (93,9 MW)\n●\nP4\n\t08:45\tPV\tInicio de generación FV (0,9 MW)\n●\nP4\n\t08:45\tBESS\tFin de descarga BESS (SoC 7 %)\n◆\nP3\n\t09:00\tBESS\tBESS alcanza SoC mínimo (5 %)\n●\nP4\n\t09:00\tBESS\tBESS inicia descarga a red (24,1 MW a 245,57 €/MWh)\n●\nP4\n\t09:15\tBESS\tFin de descarga BESS (SoC 5 %)\n●\nP4\n\t09:45\tBESS\tBESS inicia carga desde FV (47,1 MW)\n●\nP4\n\t10:00\tBESS\tFin de carga BESS (SoC 8 %)\n●\nP4\n\t11:00\tBESS\tBESS inicia carga desde FV (55,1 MW)\n◆\nP3\n\t15:30\tBESS\tBESS alcanza SoC máximo (95 %)\n●\nP4\n\t15:45\tBESS\tFin de carga BESS (SoC 95 %)\n●\nP4\n\t17:45\tPV\tParada de generación FV\n●\nP4\n\t17:45\tBESS\tBESS inicia descarga a red (96,0 MW a 257,13 €/MWh)\n●\nP4\n\t18:00\tBESS\tFin de descarga BESS (SoC 88 %)\n●\nP4\n\t18:15\tBESS\tBESS inicia descarga a red (24,7 MW a 256,87 €/MWh)\n●\nP4\n\t19:00\tBESS\tFin de descarga BESS (SoC 73 %)\n●\nP4\n\t19:30\tBESS\tBESS inicia descarga a red (96,0 MW a 257,13 €/MWh)\n●\nP4\n\t21:30\tBESS\tFin de descarga BESS (SoC 20 %)\n▶\nReproducir\n00\n06\n12\n18\n24"
+  },
+  "25-movil-historico": {
+   "url": "/historico",
+   "viewport": [
+    390,
+    844
+   ],
+   "scrollHeight": 1679,
+   "quality": null,
+   "panels": {
+    ".topbar": [
+     0,
+     0,
+     390,
+     67
+    ]
+   },
+   "controls": [
+    {
+     "tag": "a",
+     "name": "Vega del Guadiana — Volver a la portada",
+     "box": [
+      16,
+      6,
+      118,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Recorrido",
+     "box": [
+      16,
+      24,
+      71,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      87,
+      24,
+      74,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Histórico",
+     "box": [
+      160,
+      24,
+      67,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      234,
+      24,
+      106,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "EN — English",
+     "box": [
+      347,
+      24,
+      27,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Año completo (365 días)",
+     "box": [
+      16,
+      474,
+      171,
+      40
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Degradación LFP (10 años)",
+     "box": [
+      189,
+      474,
+      185,
+      40
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Registro diario (3)",
+     "box": [
+      16,
+      516,
+      358,
+      40
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Descargar histórico CSV",
+     "box": [
+      16,
+      745,
+      141,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "button",
+     "name": "Descargar histórico JSON",
+     "box": [
+      165,
+      745,
+      148,
+      36
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0025",
+     "box": [
+      23,
+      812,
+      60,
+      14
+     ],
+     "inView": true
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0020",
+     "box": [
+      137,
+      1560,
+      60,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0023",
+     "box": [
+      207,
+      1560,
+      60,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "ADR 0025",
+     "box": [
+      277,
+      1560,
+      60,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Volver al balance del día",
+     "box": [
+      16,
+      1596,
+      137,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Operación",
+     "box": [
+      163,
+      1596,
+      60,
+      14
+     ],
+     "inView": false
+    },
+    {
+     "tag": "a",
+     "name": "Cómo está hecho",
+     "box": [
+      233,
+      1596,
+      102,
+      14
+     ],
+     "inView": false
+    }
+   ],
+   "text": "Vega del Guadiana\nplanta ficticia\nRecorrido\nOperación\nHistórico\nCómo está hecho\nEN\nHistórico y largo plazo de la planta\nEvolución energética y económica de la misma planta FV + BESS en tres horizontes: año real (1 de diciembre de 2025 – 30 de noviembre de 2026), degradación LFP a diez años y registro diario acumulado.\nSimulación energética horaria sobre 365 días reales (Open-Meteo + OMIE): despacho MILP con horizonte de 48 h, arrastre continuo de SoC, consumo de auxiliares, modelo térmico RC de 1 nodo y coste nocional de ciclado; comparativa frente a reglas fijas y proyección a 10 años sin reposición DC.\nAño completo (365 días)\nDegradación LFP (10 años)\nRegistro diario (3)\nHistórico diario real acumulado\nRegistro de cada día real ejecutado por la tubería diaria (ADR 0025), comparando solo FV, reglas fijas, predictivo D-1 y óptimo teórico. Ninguna de las cuatro cifras incluye las pérdidas de la red de la planta, por lo que no coinciden con las del relato.\nDescargar histórico CSV\nDescargar histórico JSON\nFuente: histórico estático en live-runs (respaldo sin Supabase) · ADR 0025\nDías reales registrados\n3\nAcumulado solo FV\n274.755 €\nAcumulado reglas fijas\n269.769 €\nAcumulado óptimo teórico\n317.420 €\nFecha\tTipo\tFV real\tPrecio medio\tCiclos\tReglas fijas\tPredictivo MPC\tÓptimo OMIE\n2026-12-14\ttoday\t540,3 MWh\t215,0 €/MWh\t0,84\t100.439 €\t119.277 €\t119.442 €\n2026-12-13\tobserved\t561,9 MWh\t201,4 €/MWh\t0,84\t92.546 €\t—\t109.914 €\n2026-12-12\tobserved\t442,0 MWh\t201,9 €/MWh\t0,84\t76.784 €\t—\t88.063 €\nFuentes\nMeteorología: Open-Meteo (mejor modelo disponible: reanálisis ERA5 / IFS, Copernicus C3S), CC BY 4.0. Contains modified Copernicus Climate Change Service information. Precios: OMIE, mercado diario, precio marginal de España.\nMotor 0.1.0, registro 62670819b7fd, 4 parámetros ilustrativos. Decisiones y límites: ADR 0020 · ADR 0023 · ADR 0025\nVolver al balance del día · Operación · Cómo está hecho"
+  }
+ },
+ "timing": {
+  "paint": [
+   [
+    "first-paint",
+    3280
+   ],
+   [
+    "first-contentful-paint",
+    3420
+   ]
+  ],
+  "resources": 21,
+  "transferKB": 858,
+  "gl": "ANGLE (Intel, Intel(R) Graphics (0x0000B0A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ "fpsIntro": 60,
+ "fpsPlanta": 60,
+ "errorsDesktop": [],
+ "errorsMobile": []
+}
