@@ -4,16 +4,17 @@
       "event_id": "event-dip",
       "scr_ratio": 4.5,
       "kpis": {
-        "v_poi_residual_pu": 0.0569,
-        "v_poi_max_after_clear_pu": 1.1961,
-        "v_poi_above_v_max_ms": 25,
+        "v_poi_residual_pu": 0.0559,
+        "v_poi_max_after_clear_pu": 1.1788,
+        "v_poi_above_v_max_ms": 24,
         "v_poi_end_pu": 0.9976,
-        "i_max_pu": 0.9993,
-        "iq_during_fault_mean_pu": 0.9548,
-        "iq_to_required_min_ratio": 1.0422,
-        "iq_response_time_ms": 38.0,
+        "i_max_pu": 0.8994,
+        "iq_during_fault_mean_pu": 0.8869,
+        "iq_settled_window_ms": 89.9,
+        "iq_to_required_min_ratio": 0.9393,
+        "iq_response_time_ms": 49.9,
         "p_before_mw": 48.0,
-        "p_recovery_after_voltage_s": 0.088
+        "p_recovery_after_voltage_s": 0.09
       },
       "validation_checks": {
         "converged": true,
@@ -22,7 +23,7 @@
         "response_time_within_limit": true,
         "settled_inside_band": true,
         "active_power_recovery_within_limit": true,
-        "step_halving_iq_diff_pct": 0.013454,
+        "step_halving_iq_diff_pct": 0.011321,
         "step_halving_pass": true
       }
     },
@@ -30,16 +31,17 @@
       "event_id": "event-dip-weak-grid",
       "scr_ratio": 1.6,
       "kpis": {
-        "v_poi_residual_pu": 0.0275,
-        "v_poi_max_after_clear_pu": 1.4569,
+        "v_poi_residual_pu": 0.0265,
+        "v_poi_max_after_clear_pu": 1.4289,
         "v_poi_above_v_max_ms": 33,
         "v_poi_end_pu": 0.9919,
-        "i_max_pu": 0.9994,
-        "iq_during_fault_mean_pu": 0.9845,
-        "iq_to_required_min_ratio": 1.0441,
-        "iq_response_time_ms": 37.0,
+        "i_max_pu": 0.8994,
+        "iq_during_fault_mean_pu": 0.8863,
+        "iq_settled_window_ms": 89.9,
+        "iq_to_required_min_ratio": 0.941,
+        "iq_response_time_ms": 49.0,
         "p_before_mw": 48.0,
-        "p_recovery_after_voltage_s": 0.104
+        "p_recovery_after_voltage_s": 0.089
       },
       "validation_checks": {
         "converged": true,
@@ -48,7 +50,7 @@
         "response_time_within_limit": true,
         "settled_inside_band": true,
         "active_power_recovery_within_limit": true,
-        "step_halving_iq_diff_pct": 0.010882,
+        "step_halving_iq_diff_pct": 0.010917,
         "step_halving_pass": true
       }
     }
@@ -63,6 +65,7 @@
   ],
   "gfm_exclusion_reason": "REGF2 no limita corriente: durante la falta entrega unas 3 pu, con picos de 3,9 pu, que ningún convertidor de batería puede dar (ADR 0030).",
   "disclaimer": "Planta híbrida ficticia Vega del Guadiana (Mérida); red externa y falta ilustrativas.",
+  "attribution": "Basado en datos de la Agencia Estatal Boletín Oficial del Estado (https://www.boe.es).",
   "sources": [
     "https://www.boe.es/eli/es/o/2020/07/16/ted749"
   ],
