@@ -5,8 +5,8 @@ import path from "node:path";
 // Real-day runs (ADR 0014) come from the live-runs data branch, which changes every day: the
 // suite never reaches it. By default no real day is available; one test serves the published
 // run under the observed name to exercise the day selector.
-const PUBLIC_RUNS = path.join(import.meta.dirname, "..", "public", "runs");
-const PUBLISHED = "2026-05-26";
+export const PUBLIC_RUNS = path.join(import.meta.dirname, "..", "public", "runs");
+export const PUBLISHED = "2026-05-26";
 
 export async function stubLiveRuns(page: Page, serveObserved = false): Promise<void> {
   const manifest = JSON.parse(readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8")) as {
