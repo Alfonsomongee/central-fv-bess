@@ -21,7 +21,7 @@ CC BY 4.0 del repositorio no los alcanzan. Las citas de cada aviso legal están 
 
 | Fuente | Licencia o condiciones | Qué se redistribuirá | Atribución exacta | Restricciones | Verificado |
 |---|---|---|---|---|---|
-| ESIOS, boletines mensuales ERNI (entrega 1) | [Aviso legal de Red Eléctrica](https://www.ree.es/es/aviso-legal), el mismo que enlaza ESIOS | Cifras mensuales de un nudo (PDBF, ERNI, %ERNI) en `data/`, KPIs derivados y una figura | «Fuente: Red Eléctrica (ESIOS)», URL del boletín y fecha del documento | Solo fines informativos y no comerciales; no CC BY; no redistribuir los boletines completos | 2026-12-14 (aviso legal; los boletines, aún no abiertos) |
+| ESIOS, boletines mensuales ERNI (entrega 1) | [Aviso legal de Red Eléctrica](https://www.ree.es/es/aviso-legal), el mismo que enlaza ESIOS | Cifras mensuales de un nudo (PDBF, ERNI, %ERNI) en `data/`, KPIs derivados y una figura | «Fuente: Red Eléctrica (ESIOS)», URL del boletín y fecha del documento | Solo fines informativos y no comerciales; no CC BY; no redistribuir los boletines completos. ESIOS reutiliza los identificadores: `SOURCE.md` guarda URL, fecha, SHA-256 del PDF y periodo impreso | 2026-12-14 (aviso legal; los boletines, aún no abiertos) |
 
 ## No se usan
 

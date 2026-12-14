@@ -1,6 +1,6 @@
 # ADR 0029 — Recorte por restricciones técnicas: escenario ERNI de MERIDA 220 kV **[modelo]**
 
-- Estado: **propuesta**. No se programa nada hasta que el autor la apruebe.
+- Estado: **aceptada** (2026-12-14, autor), con los cambios de «Decisiones del autor».
 - Fecha: 2026-12-14
 - Relacionada: ADR 0002 (POI ficticio), ADR 0013 (tolerancias), ADR 0020 (año real), ADR 0022
   (coste de ciclado), ADR 0028 (licencias).
@@ -17,14 +17,17 @@ El POI de la planta es ficticio (ADR 0002). Esto es un **escenario de contraste*
 evacuara en un nudo con la congestión de MERIDA 220 kV»—, nunca una afirmación de conexión.
 
 ## Datos
-- `data/market/esios_erni_merida220_2025-12_2026-11.csv`: un mes por fila, con
-  `month, status, pdbf_re_gwh, erni_gwh, erni_pct, source_url, document_date`, y su `SOURCE.md`.
-  `status` es `published` o `not_published` (el nudo no aparece en el Top 30). Un mes sin publicar
-  **nunca es un 0 %**.
-- `%ERNI` mensual también en `data/registry/market.yaml`, `kind: market`, `verified: true` solo
-  tras el procedimiento de `source-verifier`.
-- No se guardan los boletines completos (ADR 0028). ESIOS rechaza las descargas automáticas (403),
-  así que los 12 PDF los baja una persona.
+- `data/market/esios_erni_merida220_2025-12_2026-11.csv`: una **serie de mercado**, un mes por fila,
+  con `month, status, pdbf_re_gwh, erni_gwh, erni_pct, rank, source_url, document_date`. `status` es
+  `published` o `not_published` (el nudo no aparece en el Top 30). Un mes sin publicar **nunca es un
+  0 %**.
+- **El `%ERNI` no va al registro.** El manifiesto de `year_erni.json` incluye el SHA-256 del CSV, así
+  que `registry_hash` no cambia y no se regenera nada del caso base.
+- ESIOS **reutiliza los identificadores de documento**: `documents/3386` mostraba octubre de 2026 y
+  después noviembre. La URL sola no identifica un boletín. Por cada uno, `data/market/SOURCE.md`
+  guarda URL, fecha de descarga, SHA-256 del PDF y el título del periodo tal como aparece impreso.
+- Los PDF no se suben al repositorio (ADR 0028). ESIOS rechaza las descargas automáticas (403), así
+  que los baja una persona.
 
 ## Método
 1. **Base solo FV**, la misma regla del año actual: `p_cf = min(FV disponible, P_acceso)` si el
@@ -39,10 +42,10 @@ evacuara en un nudo con la congestión de MERIDA 220 kV»—, nunca una afirmaci
    despacho conoce el límite en D−1. BESS, auxiliares y térmica, sin cambios. Carga solo desde FV.
 4. **Magnitudes por mes**
    - `L`, energía que la solo FV pierde por el límite.
-   - `R`, energía rescatada en el lado FV: `Σ min(p_ch, max(0, p_cf − C_m))·Δt`. Lo entregado a
-     red es `R · η_ch · η_dis`.
-   - Euros rescatados, por diferencia entre escenarios sin etiquetar electrones:
-     `(ingreso solo FV sin límite − con límite) − (ingreso híbrida sin límite − con límite)`.
+   - Energía y euros rescatados, por diferencia entre escenarios sin etiquetar electrones:
+     `(solo FV sin límite − con límite) − (híbrida sin límite − con límite)`, sobre la energía
+     exportada y sobre el ingreso.
+   - `R`, carga tomada del excedente recortado, en el lado FV: `Σ min(p_ch, max(0, p_cf − C_m))·Δt`.
    - Ciclos equivalentes adicionales frente al año base.
 5. **Meses sin publicar**: sin límite ese mes; el total anual se rotula como cota inferior.
 
@@ -72,9 +75,6 @@ evacuara en un nudo con la congestión de MERIDA 220 kV»—, nunca una afirmaci
   escribe el autor.
 
 ## Consecuencias y límites
-- **Cambiar el registro cambia `registry_hash`**: añadir las claves de `%ERNI` obliga a regenerar el
-  día publicado, los eventos, el año y los JSON derivados. Los valores no cambian, solo el hash. Va
-  en commits de artefactos separados de los de código.
 - No hay perfil horario publicado. Un límite constante en el mes es `illustrative`: decide en qué
   horas cae el recorte y, con ello, cuánto puede rescatar la batería. Irá en `MODEL_CARD.md`.
 - El `%ERNI` es de toda la renovable del nudo y se aplica a una planta FV.
@@ -87,9 +87,13 @@ evacuara en un nudo con la congestión de MERIDA 220 kV»—, nunca una afirmaci
 - Límite solo en horas solares, o perfil del recorte peninsular: añade supuestos sin fuente por
   nudo. Se puede mostrar como sensibilidad si el autor quiere.
 
-## Lo que el autor decide
-1. Base de calibración: lo programable tras mercado (propuesto) o toda la FV disponible.
-2. Definición de energía y euros rescatados (punto 4 del método).
-3. Los dos cambios de invariantes.
-4. `%ERNI` en el registro y regenerar artefactos (propuesto), o solo en `data/market/`.
-5. Bajar los 12 boletines mensuales (diciembre de 2025 a noviembre de 2026).
+## Decisiones del autor (2026-12-14)
+1. La calibración usa lo programable tras mercado.
+2. Energía y euros rescatados, por diferencia entre escenarios.
+3. Se aceptan los dos invariantes de este ADR en lugar de los del encargo.
+4. El `%ERNI` va solo en el CSV de `data/market/`, no en el registro.
+5. El autor entrega los PDF de los 12 meses en la carpeta que indique.
+
+**Aclaración de la decisión 2.** «Por diferencia» se aplica a las dos magnitudes. `R` se publica
+además como magnitud física y es la que acota el invariante 3; la energía por diferencia no tiene
+por qué quedar entre `0` y `L`, porque incluye pérdidas y auxiliares de la batería.
