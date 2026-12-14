@@ -11,6 +11,7 @@ import "uplot/dist/uPlot.min.css";
 import {
   downloadTextFile,
   ledgerToCsv,
+  ledgerToJson,
   loadDailyLedger,
   yearMonthsToCsv,
   type DailyLedgerRow,
@@ -477,7 +478,7 @@ export function YearView() {
                     onClick={() => {
                       downloadTextFile(
                         "vega-daily-ledger.json",
-                        JSON.stringify({ source: ledger.source, updated_utc: ledger.updatedUtc, rows: ledger.rows }, null, 2),
+                        ledgerToJson(ledger),
                         "application/json;charset=utf-8",
                       );
                     }}

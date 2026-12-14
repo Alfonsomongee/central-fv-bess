@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Licencias de datos y procedencia (ADR 0028, propuesta)
+- Las descargas CSV y JSON de `/historico` llevan el aviso de planta ficticia y el crédito y la
+  licencia de cada fuente. En CSV son líneas `#` antes de la cabecera.
+- Nuevos `docs/DATA_LICENSES.md` (una fila por fuente) y `THIRD_PARTY_NOTICES.md` (ANDES y kvxopt,
+  GPL-3.0-or-later; NREL BLAST-Lite, BSD-3-Clause, cuyo aviso de copyright faltaba).
+- `docs/LICENSING.md` corregido: el aviso legal de Red Eléctrica permite publicar con fines
+  informativos y no comerciales citando la fuente y la fecha.
 ### Histórico diario: las cuatro cifras de ingreso se miden igual (ADR 0025, enmienda)
 - La columna «solo FV» del ledger pasa a salir del mismo cálculo que las reglas fijas y los óptimos
   (EMS, sin pérdidas de la red de la planta). Mezclando contornos, las reglas fijas aparecían

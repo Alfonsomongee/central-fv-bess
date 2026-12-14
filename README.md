@@ -86,4 +86,5 @@ Diseño: [`docs/DESIGN.md`](docs/DESIGN.md).
 ## Licencia
 Código bajo [Apache-2.0](LICENSE). Documentación, datos propios y modelos 3D bajo
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Datos de terceros con su propia licencia
-([docs/LICENSING.md](docs/LICENSING.md)).
+([docs/DATA_LICENSES.md](docs/DATA_LICENSES.md)). El motor usa ANDES, con licencia GPL-3.0-or-later
+([avisos de terceros](THIRD_PARTY_NOTICES.md)).
