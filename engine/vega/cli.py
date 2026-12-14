@@ -342,6 +342,29 @@ def _erni(args: argparse.Namespace) -> int:
     return 0
 
 
+def _dip(args: argparse.Namespace) -> int:
+    # Imported here so that the rest of the CLI never loads ANDES (GPL, ADR 0028).
+    try:
+        from vega.dynamics.dip import run_dip, write_dip_artifacts, write_dip_post
+    except ImportError as error:
+        if error.name != "andes":
+            raise
+        print("RMS events need ANDES: uv sync --directory engine --extra dynamics", file=sys.stderr)
+        return 1
+    outputs = [run_dip(grid="normal"), run_dip(grid="weak")]
+    for output in outputs:
+        write_dip_artifacts(output, out_dir=Path(args.out_dir))
+        k = output.manifest["kpis"]
+        print(
+            f"OK: {output.event_id} | SCR {output.manifest['scr_ratio']:g} | "
+            f"I max {k['i_max_pu']} pu, Iq 90 % in {k['iq_response_time_ms']} ms, "
+            f"V max after clearing {k['v_poi_max_after_clear_pu']} pu"
+        )
+    if args.post_dir:
+        write_dip_post(outputs, out_dir=Path(args.post_dir))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="vega", description=__doc__)
     parser.add_argument("--version", action="version", version=f"vega {__version__}")
@@ -533,6 +556,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="grid strength at the POI: grid.scr_normal_ratio or grid.scr_weak_ratio (ADR 0019)",
     )
     event.set_defaults(handler=_run_event)
+
+    dip = sub.add_parser(
+        "dip",
+        help="simulate the RMS voltage dip at the POI and write Parquet + manifest (ADR 0030)",
+    )
+    dip.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    dip.add_argument("--post-dir", default=None, help="also write figure and post-data.json here")
+    dip.set_defaults(handler=_dip)
     return parser
 
 

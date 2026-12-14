@@ -1,0 +1,233 @@
+# Hueco de tensión en el POI (ADR 0030). Mismo formato que data/registry/, fuera de él para
+# no cambiar registry_hash: solo lo usa `vega dip`.
+dip_ted749.envelope_floor_pu:
+  value: 0.0
+  unit: "pu"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.1.1 d), Figura 16 (tipo D, parque eléctrico, >= 110 kV)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.envelope_floor_end_s:
+  value: 0.15
+  unit: "s"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.1.1 d), Figura 16 (tipo D, parque eléctrico, >= 110 kV)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.envelope_recovery_pu:
+  value: 0.85
+  unit: "pu"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.1.1 d), Figura 16 (tipo D, parque eléctrico, >= 110 kV)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.envelope_recovery_s:
+  value: 1.5
+  unit: "s"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.1.1 d), Figura 16 (tipo D, parque eléctrico, >= 110 kV)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.injection_gain_pu:
+  value: 3.5
+  unit: "pu"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 2.3.1
+  rationale: Ganancia por defecto de la inyección rápida.
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.reactive_limit_pu:
+  value: 0.9
+  unit: "pu"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 2.3.1
+  rationale: Saturación por defecto de la corriente reactiva total.
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.response_time_max_ms:
+  value: 50
+  unit: "ms"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 2.3.1
+  rationale: Retraso más respuesta al 90 %.
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.settling_time_max_ms:
+  value: 60
+  unit: "ms"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 2.3.1
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.band_low_ratio:
+  value: 0.9
+  unit: "1"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 2.3.1
+  rationale: Banda de -10 % sobre la respuesta requerida.
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.band_high_ratio:
+  value: 1.2
+  unit: "1"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 2.3.1
+  rationale: Banda de +20 % sobre la respuesta requerida.
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.v_min_pu:
+  value: 0.85
+  unit: "pu"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartados 2.1.1 (tabla 2) y 2.3.1 d)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.v_max_pu:
+  value: 1.15
+  unit: "pu"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartados 2.1.1 (tabla 2) y 2.3.1 e)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.deep_dip_threshold_pu:
+  value: 0.2
+  unit: "pu"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.1.3 a)
+  rationale: Por debajo se permite el bloqueo del convertidor.
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.p_recovery_ratio:
+  value: 0.95
+  unit: "1"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.3.1 c) (párrafos iniciales según la Orden TED/82/2026)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.p_recovery_time_s:
+  value: 3.0
+  unit: "s"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.3.1 c) (párrafos iniciales según la Orden TED/82/2026)
+  rationale: Plazo con tensión residual < 0,2 pu.
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.p_full_recovery_extra_s:
+  value: 2.0
+  unit: "s"
+  kind: normative
+  source: Orden TED/749/2020, de 16 de julio (BOE-A-2020-8965)
+  source_url: https://www.boe.es/eli/es/o/2020/07/16/ted749
+  section: Anexo I, apartado 3.3.1 c) (párrafos iniciales según la Orden TED/82/2026)
+  verified: true
+  verified_on: 2026-12-14
+  verified_by: Claude Code (Sonnet 5.5), texto y figura del BOE
+dip_ted749.fault_time_s:
+  value: 1.0
+  unit: "s"
+  kind: design
+  source: Proyecto (ADR 0030).
+  rationale: Un segundo de régimen antes de la falta.
+  decided_in: ADR-0030
+  verified: false
+dip_ted749.fault_duration_ms:
+  value: 150
+  unit: "ms"
+  kind: design
+  source: Proyecto (ADR 0030).
+  rationale: El plazo a tensión nula de la Figura 16.
+  decided_in: ADR-0030
+  verified: false
+dip_ted749.fault_reactance_pu:
+  value: 0.01
+  unit: "pu"
+  kind: illustrative
+  source: Sin fuente; reactancia de falta en base 100 MVA.
+  rationale: La falta franca no converge con REGCP1; deja una tensión residual < 0,1 pu.
+  typical_range: [0.001, 0.02]
+  verified: false
+dip_ted749.current_limit_pu:
+  value: 1.0
+  unit: "pu"
+  kind: design
+  source: Proyecto (ADR 0030); la Orden exige como mínimo la corriente nominal.
+  rationale: Se limita a la nominal, sin sobrecarga.
+  decided_in: ADR-0030
+  verified: false
+dip_ted749.voltage_filter_s:
+  value: 0.02
+  unit: "s"
+  kind: illustrative
+  source: Sin fuente; filtro de la medida de tensión de REECA1 (Trv).
+  rationale: Valor por defecto de ANDES.
+  typical_range: [0.01, 0.05]
+  verified: false
+dip_ted749.window_duration_s:
+  value: 8.0
+  unit: "s"
+  kind: design
+  source: Proyecto (ADR 0030).
+  rationale: Cubre los 3 s + 2 s de recuperación de la potencia activa.
+  decided_in: ADR-0030
+  verified: false
+dip_ted749.timestep_ms:
+  value: 1.0
+  unit: "ms"
+  kind: design
+  source: Proyecto (ADR 0030).
+  rationale: Resuelve el plazo de 50 ms.
+  decided_in: ADR-0030
+  verified: false
+dip_ted749.step_halving_max_diff_pct:
+  value: 1.0
+  unit: "%"
+  kind: design
+  source: Proyecto (ADR 0030).
+  rationale: Tolerancia de VALIDATION 2.9.
+  decided_in: ADR-0030
+  verified: false
