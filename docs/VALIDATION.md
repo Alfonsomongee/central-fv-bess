@@ -139,6 +139,11 @@ las cifras publicadas por Red Eléctrica.
 - Un mes `not_published` no tiene límite ni cifra de `%ERNI`, y el total anual se rotula como cota
   inferior. El CSV se rechaza si falta un mes, si un mes sin publicar trae un número o si el
   `%ERNI` no casa con `ERNI / PDBF` (≤ 0,05 pp, redondeo de los GWh impresos).
+- Un mes `pending` (boletín sin cargar) no lleva cifra ni límite, sus KPIs son `null` y no entran en
+  los totales; el artefacto, la figura y `post-data.json` llevan la etiqueta «Datos parciales». Solo
+  mientras quede un mes pendiente se admiten filas sin URL ni fecha de documento.
+- `post-data.json` repite las cifras del artefacto sin recalcularlas; la figura mide 1080×1350 px y
+  un mes sin dato se escribe como tal, nunca como una barra de cero.
 
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de

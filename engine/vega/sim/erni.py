@@ -59,6 +59,15 @@ _PCT_ROUNDING_PP = 0.05  # literal-ok: rounding of the printed GWh
 #: Halvings of [0, access capacity]: enough to exhaust double precision.
 _BISECTION_STEPS = 60
 
+_STATUSES = ("published", "not_published", "pending")
+_KPI_KEYS = (
+    "pv_only_lost_mwh",
+    "rescued_mwh",
+    "rescued_eur",
+    "recharged_from_curtailment_mwh",
+    "extra_cycles",
+)
+
 _SCENARIO = (
     "Contraste: si la planta evacuara en un nudo con la congestión de MERIDA 220 kV. "
     "El punto de conexión de la planta es ficticio."
@@ -80,7 +89,9 @@ class ErniOutput:
 def load_erni_series(path: Path, start: date, end: date) -> pd.DataFrame:
     """Read and check the monthly ERNI series; one row per month of ``[start, end]``.
 
-    A month the node was not ranked in is ``not_published`` with empty figures, never zero.
+    A month the node was not ranked in is ``not_published`` with empty figures, never zero. A month
+    whose bulletin is not loaded yet is ``pending``. While one is pending the series is partial and
+    may carry figures not yet traced to a document; a complete series may not.
     """
     raw = pd.read_csv(path, dtype=str, keep_default_na=False)
     if tuple(raw.columns) != _CSV_COLUMNS:
@@ -88,21 +99,24 @@ def load_erni_series(path: Path, start: date, end: date) -> pd.DataFrame:
     if raw["month"].duplicated().any():
         raise ValueError(f"{path.name}: duplicate month")
 
+    partial = bool((raw["status"] == "pending").any())
     rows: dict[str, dict[str, Any]] = {}
     for record in raw.to_dict("records"):
         month = str(record["month"])
         status = str(record["status"])
-        if status not in ("published", "not_published"):
-            raise ValueError(f"{month}: status must be published or not_published, got {status!r}")
-        if not record["source_url"] or not record["document_date"]:
+        if status not in _STATUSES:
+            raise ValueError(
+                f"{month}: status must be one of {', '.join(_STATUSES)}, got {status!r}"
+            )
+        if not partial and not (record["source_url"] and record["document_date"]):
             raise ValueError(f"{month}: source_url and document_date are required")
         figures: dict[str, float] = {}
         for column in _NUMERIC_COLUMNS:
             text = str(record[column])
             if status == "published" and not text:
                 raise ValueError(f"{month}: published month without {column}")
-            if status == "not_published" and text:
-                raise ValueError(f"{month}: not_published month must leave {column} empty")
+            if status != "published" and text:
+                raise ValueError(f"{month}: {status} month must leave {column} empty")
             figures[column] = float(text) if text else float("nan")
         if status == "published":
             pct = figures["erni_pct"]
@@ -224,16 +238,7 @@ def run_erni(
     usable_mwh = cfg.e_max_mwh - cfg.e_min_mwh
     month_of_day = scenario.days.index.str[:7]
     months: list[dict[str, Any]] = []
-    totals = dict.fromkeys(
-        (
-            "pv_only_lost_mwh",
-            "rescued_mwh",
-            "rescued_eur",
-            "recharged_from_curtailment_mwh",
-            "extra_cycles",
-        ),
-        0.0,
-    )
+    totals = dict.fromkeys(_KPI_KEYS, 0.0)
     for month, row in series.iterrows():
         mask = month_of_day == month
         with_limit = scenario.days[mask]
@@ -254,8 +259,10 @@ def run_erni(
             ),
             "extra_cycles": -delta("bess_discharged_mwh") / usable_mwh,
         }
-        for key, value in kpis.items():
-            totals[key] += value
+        pending = row["status"] == "pending"
+        if not pending:
+            for key, value in kpis.items():
+                totals[key] += value
         published = row["status"] == "published"
         months.append(
             {
@@ -268,10 +275,17 @@ def run_erni(
                 "source_url": row["source_url"],
                 "document_date": row["document_date"],
                 "export_limit_mw": (round(limit_by_month[str(month)], 3) if published else None),
-                **_rounded(kpis),
+                **(dict.fromkeys(_KPI_KEYS) if pending else _rounded(kpis)),
             }
         )
 
+    months_pending = [m["month"] for m in months if m["status"] == "pending"]
+    data_label = (
+        f"Datos parciales: faltan {len(months_pending)} de {len(months)} boletines ERNI; "
+        "las cifras cargadas aún no se han contrastado con su PDF."
+        if months_pending
+        else None
+    )
     manifest: dict[str, Any] = {
         "year_id": ERNI_ID,
         "scenario": _SCENARIO,
@@ -318,7 +332,10 @@ def run_erni(
             ),
             "scope": "Node figure covers all renewables and is applied to a PV plant.",
         },
-        "totals_are_lower_bound": any(m["status"] == "not_published" for m in months),
+        "partial_data": bool(months_pending),
+        "months_pending": months_pending,
+        "data_label": data_label,
+        "totals_are_lower_bound": any(m["status"] != "published" for m in months),
         "totals": _rounded(totals),
     }
     return ErniOutput(

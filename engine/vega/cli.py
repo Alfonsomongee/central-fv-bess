@@ -332,6 +332,12 @@ def _erni(args: argparse.Namespace) -> int:
         print(f"ERNI series not found: {error.filename}", file=sys.stderr)
         return 1
     path = write_erni_artifact(output, out_dir=Path(args.out_dir))
+    if args.post_dir:
+        from vega.sim.erni_post import write_erni_post
+
+        write_erni_post(output, out_dir=Path(args.post_dir))
+    if output.manifest["data_label"]:
+        print(output.manifest["data_label"])
     t = output.manifest["totals"]
     bound = (
         " (lower bound: unpublished months)" if output.manifest["totals_are_lower_bound"] else ""
@@ -483,6 +489,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     erni.add_argument("--csv", default=str(DEFAULT_ERNI_CSV), help="monthly ERNI series")
     erni.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    erni.add_argument("--post-dir", help="also write the figure and post-data.json here")
     erni.set_defaults(handler=_erni)
 
     run_cmd = sub.add_parser("run", help="run plant simulations and export static artifacts")

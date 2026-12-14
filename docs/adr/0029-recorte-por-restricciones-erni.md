@@ -93,6 +93,10 @@ evacuara en un nudo con la congestión de MERIDA 220 kV»—, nunca una afirmaci
 3. Se aceptan los dos invariantes de este ADR en lugar de los del encargo.
 4. El `%ERNI` va solo en el CSV de `data/market/`, no en el registro.
 5. El autor entrega los PDF de los 12 meses en la carpeta que indique.
+6. Mientras no estén, se publica con **datos parciales**: estado `pending` para los boletines sin
+   cargar (sin límite, sin cifra, fuera de los totales), etiqueta «Datos parciales» en
+   `year_erni.json`, la figura y `post-data.json`, y URL y fecha opcionales solo mientras quede
+   algún mes pendiente. Al completar la serie se vuelven obligatorias.
 
 **Aclaración de la decisión 2.** «Por diferencia» se aplica a las dos magnitudes. `R` se publica
 además como magnitud física y es la que acota el invariante 3; la energía por diferencia no tiene

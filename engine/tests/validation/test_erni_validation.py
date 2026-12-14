@@ -33,16 +33,27 @@ from vega.sim.erni import (
     run_erni,
     write_erni_artifact,
 )
+from vega.sim.erni_post import monthly_figure, post_data, write_erni_post
 
 _HEADER = "month,status,pdbf_re_gwh,erni_gwh,erni_pct,rank,source_url,document_date"
 _YEAR = ["2025-12"] + [f"2026-{m:02d}" for m in range(1, 12)]
 # Short window across a month boundary, sunny enough for the limit to bind.
 _START, _END = date(2026, 5, 29), date(2026, 6, 3)
+_KPIS = (
+    "pv_only_lost_mwh",
+    "rescued_mwh",
+    "rescued_eur",
+    "recharged_from_curtailment_mwh",
+    "extra_cycles",
+)
 
 
-def _row(month: str, pct: float | None) -> str:
+def _row(month: str, pct: float | str | None) -> str:
+    if pct == "pending":
+        return f"{month},pending,,,,,,"
     if pct is None:
         return f"{month},not_published,,,,,https://example.invalid/{month},2026-01-15"
+    assert isinstance(pct, float | int)
     pdbf = 100.0
     return (
         f"{month},published,{pdbf:.2f},{pdbf * pct / 100.0:.2f},{pct:.2f},7,"
@@ -50,7 +61,7 @@ def _row(month: str, pct: float | None) -> str:
     )
 
 
-def _csv(tmp_path: Path, pct_by_month: dict[str, float | None]) -> Path:
+def _csv(tmp_path: Path, pct_by_month: dict[str, float | str | None]) -> Path:
     path = tmp_path / "erni_test.csv"
     rows = [_row(m, p) for m, p in pct_by_month.items()]
     path.write_text("\n".join([_HEADER, *rows]) + "\n", encoding="utf-8")
@@ -91,6 +102,34 @@ def test_loader_rejects_bad_files(tmp_path: Path, rows: list[str], message: str)
     path = tmp_path / "bad.csv"
     path.write_text("\n".join([_HEADER, *rows]) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match=message):
+        load_erni_series(path, _START, _END)
+
+
+def test_pending_month_is_empty_and_needs_no_source(tmp_path: Path) -> None:
+    series = load_erni_series(_csv(tmp_path, {"2026-05": "pending", "2026-06": 45.0}), _START, _END)
+    assert series.loc["2026-05", "status"] == "pending"
+    assert np.isnan(series.loc["2026-05", "erni_pct"])
+
+
+def test_loader_rejects_a_pending_month_with_a_figure(tmp_path: Path) -> None:
+    path = tmp_path / "bad.csv"
+    rows = ["2026-05,pending,,,3,,,", _row("2026-06", 1.0)]
+    path.write_text("\n".join([_HEADER, *rows]) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="pending"):
+        load_erni_series(path, _START, _END)
+
+
+def test_sources_may_be_blank_only_while_a_month_is_pending(tmp_path: Path) -> None:
+    """Partial data may carry figures not yet checked against the PDF; a complete series may not."""
+    unsourced = "2026-06,published,100.00,45.00,45.00,7,,"
+    path = tmp_path / "erni.csv"
+    partial = [_row("2026-05", "pending"), unsourced]
+    path.write_text("\n".join([_HEADER, *partial]) + "\n", encoding="utf-8")
+    assert load_erni_series(path, _START, _END).loc["2026-06", "erni_pct"] == 45.0
+
+    complete = [_row("2026-05", 1.0), unsourced]
+    path.write_text("\n".join([_HEADER, *complete]) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="source_url"):
         load_erni_series(path, _START, _END)
 
 
@@ -222,6 +261,66 @@ def test_unpublished_month_has_no_limit_and_total_is_a_lower_bound(tmp_path: Pat
     assert out.manifest["totals_are_lower_bound"] is True
 
 
+def test_pending_month_publishes_no_figure_and_marks_the_data_as_partial(tmp_path: Path) -> None:
+    path = _csv(tmp_path, {"2026-05": "pending", "2026-06": 45.0})
+    output = run_erni(start=_START, end=_END, erni_csv=path)
+    may, june = output.months
+    assert may["status"] == "pending"
+    for key in _KPIS:
+        assert may[key] is None, key
+        assert output.manifest["totals"][key] == june[key], key
+    assert may["export_limit_mw"] is None
+    assert output.manifest["partial_data"] is True
+    assert output.manifest["months_pending"] == ["2026-05"]
+    assert output.manifest["totals_are_lower_bound"] is True
+    assert "Datos parciales" in output.manifest["data_label"]
+
+
+def test_complete_series_carries_no_partial_label(tmp_path: Path) -> None:
+    output = run_erni(
+        start=_START, end=_END, erni_csv=_csv(tmp_path, {"2026-05": None, "2026-06": 45.0})
+    )
+    assert output.manifest["partial_data"] is False
+    assert output.manifest["months_pending"] == []
+    assert output.manifest["data_label"] is None
+
+
+# --- Post material ---
+
+
+def test_post_data_repeats_the_artifact_figures_and_their_sources(tmp_path: Path) -> None:
+    path = _csv(tmp_path, {"2026-05": "pending", "2026-06": 45.0})
+    output = run_erni(start=_START, end=_END, erni_csv=path)
+    data = post_data(output)
+    may, june = data["months"]
+    assert (may["curtailed_mwh"], may["rescued_mwh"]) == (None, None)
+    assert june["curtailed_mwh"] == output.months[1]["pv_only_lost_mwh"]
+    assert june["rescued_mwh"] == output.months[1]["rescued_mwh"]
+    assert june["source_url"] == output.months[1]["source_url"]
+    assert data["totals"]["curtailed_mwh"] == output.manifest["totals"]["pv_only_lost_mwh"]
+    assert data["totals"]["rescued_eur"] == output.manifest["totals"]["rescued_eur"]
+    assert data["data_label"] == output.manifest["data_label"]
+    assert data["sources"]["erni"]["sha256"] == output.manifest["erni_data"]["sha256"]
+
+
+def test_figure_is_1080_by_1350_and_says_what_is_missing(tmp_path: Path) -> None:
+    path = _csv(tmp_path, {"2026-05": "pending", "2026-06": 45.0})
+    output = run_erni(start=_START, end=_END, erni_csv=path)
+    png, post_json = write_erni_post(output, out_dir=tmp_path / "post")
+    header = png.read_bytes()[:24]
+    assert header[:8] == b"\x89PNG\r\n\x1a\n"
+    assert (int.from_bytes(header[16:20]), int.from_bytes(header[20:24])) == (1080, 1350)
+    assert json.loads(post_json.read_text(encoding="utf-8")) == post_data(output)
+
+    figure = monthly_figure(post_data(output))
+    words = " ".join(t.get_text() for t in [*figure.texts, *figure.axes[0].texts])
+    assert "Datos parciales" in words
+    assert "pendiente" in words
+    assert "ficticia" in words
+    # One curtailed and one rescued bar, for the only month with data.
+    assert len(figure.axes[0].patches) == 2
+
+
 # --- Artifact ---
 
 
@@ -252,6 +351,17 @@ def test_cli_without_the_data_file_says_so_and_writes_nothing(
     assert main(["erni", "--csv", str(missing), "--out-dir", str(tmp_path / "runs")]) == 1
     assert "not_there.csv" in capsys.readouterr().err
     assert not (tmp_path / "runs").exists()
+
+
+def test_cli_writes_the_artifact_and_the_post_material(tmp_path: Path) -> None:
+    months: dict[str, float | str | None] = dict.fromkeys(_YEAR, "pending")
+    months["2026-06"] = 45.0
+    runs, post = tmp_path / "runs", tmp_path / "post"
+    args = ["erni", "--csv", str(_csv(tmp_path, months))]
+    assert main([*args, "--out-dir", str(runs), "--post-dir", str(post)]) == 0
+    assert (runs / "year_erni.json").is_file()
+    assert (post / "erni-mensual.png").is_file()
+    assert (post / "post-data.json").is_file()
 
 
 # --- Properties ---

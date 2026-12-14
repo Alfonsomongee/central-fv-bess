@@ -1408,6 +1408,7 @@ dynamics = [
 dev = [
     { name = "datamodel-code-generator" },
     { name = "hypothesis" },
+    { name = "matplotlib" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -1436,6 +1437,7 @@ provides-extras = ["dynamics"]
 dev = [
     { name = "datamodel-code-generator", specifier = ">=0.109.0" },
     { name = "hypothesis" },
+    { name = "matplotlib", specifier = ">=3.9" },
     { name = "mypy", specifier = ">=1.18,<1.19" },
     { name = "pytest" },
     { name = "ruff" },
