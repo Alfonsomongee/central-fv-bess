@@ -164,6 +164,16 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 2: hueco de tensión (ADR 0030)
+- Ramas: `model/voltage-dip` (código), sobre `model/erni-curtailment`; artefactos en
+  `artifacts/voltage-dip`.
+- Hecho: VALIDATION §2.9, `test_dip_validation.py`, `vega.dynamics.dip`, `vega dip`,
+  `data/dynamics/dip_ted749.yaml`. `run_single_case` comparte ahora `build_system`; los eventos
+  publicados se regeneran byte a byte iguales y `registry_hash` no cambia.
+- Publicado solo el GFL: `REGF2` no limita corriente.
+- No hecho: nada en la web (entrega 5). Tras fusionar el extra `dynamics` (PR #75), rebasar: la CLI
+  ya importa ANDES dentro del comando.
+
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: artefactos parciales
 - Rama: `artifacts/erni-partial`, sobre `model/erni-curtailment`.
 - Hecho: CSV con los valores del autor (dic-25 y ene-26 `not_published`, jun-26 y nov-26 con cifra,

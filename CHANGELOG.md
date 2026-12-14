@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Hueco de tensión en el punto de conexión, RMS (ADR 0030) **[modelo]**
+- Motor: `vega dip` simula una falta trifásica de `150 ms` en el POI con el inversor seguidor de red,
+  con red normal y débil, y escribe `event-dip*.parquet` y sus manifiestos, la figura y
+  `post-data.json`. Parámetros con cita en `data/dynamics/dip_ted749.yaml`; el registro no cambia.
+- El GFM genérico de ANDES no limita corriente y queda fuera (test `xfail`). Simulación fasorial RMS:
+  no es un estudio EMT ni un ensayo de conformidad.
+- Oscilaciones forzadas: fuera, sin referencia con la que validarlas.
 ### Escenario de recorte por restricciones técnicas (ADR 0029) **[modelo]**
 - Motor: `vega erni` compara el año real con y sin un límite de exportación mensual calibrado con el
   `%ERNI` de MERIDA 220 kV, y escribe `runs/year_erni.json` aparte de `year.json`. El año base no
