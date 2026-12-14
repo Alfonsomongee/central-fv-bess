@@ -76,7 +76,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Motor v1.3, entrega 2: hueco de tensión RMS, solo seguidor de red (ADR 0030) **[modelo]** | hecho; sin nada en la web | PR #78, #79 |
 | v1.3 entrega 3: control de tensión (ADR 0031, `vega volt`) | código en PR; artefactos en PR aparte | `model/voltage-control` |
 | Relanzamiento: correcciones previas T01–T09 (backlog del 2026-12-14) | PR abierta | PR #83 (`fix/pre-launch`) |
-| Relanzamiento: T10, T00 y T11–T25 | pendientes; T11–T21 no se empiezan sin aprobar T00 | — |
+| Relanzamiento: T10, reglas fijas frente a solo FV | PR abierta sobre `fix/pre-launch` | `fix/ems-aux-note` |
+| Relanzamiento: T00 y T11–T25 | pendientes; T11–T21 no se empiezan sin aprobar T00 | — |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -167,6 +168,17 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T10 (reglas fijas frente a solo FV)
+- Rama: `fix/ems-aux-note`, apilada sobre `fix/pre-launch`.
+- Hecho: comprobado en los tres días grabados que, con la batería parada, la diferencia con solo FV
+  es consumo en reposo × precio de cada cuarto (margen de 1 €; `test_real_day.py`). Nota bajo la
+  tabla EMS y «Ciclos (óptimo)» en el registro diario. Sin cambios de modelo.
+- Decisiones: la nota empieza por el nombre de la estrategia parada (el backlog la daba sin sujeto y
+  se habría leído sobre todas las filas); solo sale si no carga ni descarga. El consumo que cuadra es
+  el de reposo, no la columna `p_aux_mw` del run (esa es la batería del óptimo, que sí se mueve).
+- Salida de `pnpm check`: TS verde (web 163) y ruff verde; `pytest` del test nuevo, 3 pasan; la
+  batería completa de Python queda para el CI.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, bloque `fix: pre-launch` (T01–T09)
 - Rama / PR: `fix/pre-launch`, PR #83.
