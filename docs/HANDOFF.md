@@ -71,8 +71,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Lote web/UX v1.2 — 4 áreas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`, ADR 0026 + PRODUCT enmendado), pie REData con fecha, panel EMS, histórico CSV/JSON + Supabase, degradación 10 años, puestas a tierra 3D y ergonomía móvil `390×844` | hecho | PR #68 (`797810f`) |
 | Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`) aprovisionado + rediseño visual de `/operacion` y pestañas de horizonte en `/historico` | hecho | PR de `feat/ux-clarity-v1.2` |
 | Rediseño integral de claridad UX, refactor estructural de `global.css`, dirección de arte 3D/portada y precisión de instrumento (`/`, `/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) | hecho | PR de `refactor/ux-instrument-clarity` |
-| Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ADR 0028 aceptada (ANDES como extra, en PR propio) | PR #73 |
-| Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | ADR aceptada; validación y modelo con datos de prueba; faltan los 12 boletines | PR #74 |
+| Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ANDES es el extra `dynamics` | PR #73, #75 |
+| Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | hecho con **datos parciales**: faltan 8 de 12 boletines y contrastar los PDF | PR #74, #77 |
+| Motor v1.3, entrega 2: hueco de tensión RMS, solo seguidor de red (ADR 0030) **[modelo]** | hecho; sin nada en la web | PR #78, #79 |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -173,6 +174,8 @@ Formato de cada entrada:
 - Publicado solo el GFL: `REGF2` no limita corriente.
 - No hecho: nada en la web (entrega 5). Tras fusionar el extra `dynamics` (PR #75), rebasar: la CLI
   ya importa ANDES dentro del comando.
+- Fusionado en este orden: #76 (capturas), #73, #75, #74, #77, #78, #79. Las ramas de #73 a #75
+  se rebasaron, como pidió el autor, y se subieron con `--force-with-lease`.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: artefactos parciales
 - Rama: `artifacts/erni-partial`, sobre `model/erni-curtailment`.

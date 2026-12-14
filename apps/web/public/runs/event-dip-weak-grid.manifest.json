@@ -1,0 +1,58 @@
+{
+  "andes_version": "2.0.0",
+  "case": "voltage-dip",
+  "engine_version": "0.1.0",
+  "event_id": "event-dip-weak-grid",
+  "export_step_ms": 2.0,
+  "fault": {
+    "clear_s": 1.15,
+    "reactance_pu": 0.01,
+    "time_s": 1.0
+  },
+  "fictional_plant_disclaimer": "Planta híbrida ficticia Vega del Guadiana (Mérida); red externa y falta ilustrativas.",
+  "gfl_model": "REGCP1",
+  "gfm_exclusion_reason": "REGF2 no limita corriente: durante la falta entrega unas 3 pu, con picos de 3,9 pu, que ningún convertidor de batería puede dar (ADR 0030).",
+  "gfm_published": false,
+  "illustrative_parameters": [
+    "dip_ted749.fault_reactance_pu",
+    "dip_ted749.voltage_filter_s"
+  ],
+  "kpis": {
+    "i_max_pu": 0.9994,
+    "iq_during_fault_mean_pu": 0.9845,
+    "iq_response_time_ms": 37.0,
+    "iq_to_required_min_ratio": 1.0441,
+    "p_before_mw": 48.0,
+    "p_recovery_after_voltage_s": 0.104,
+    "v_poi_above_v_max_ms": 33,
+    "v_poi_end_pu": 0.9919,
+    "v_poi_max_after_clear_pu": 1.4569,
+    "v_poi_residual_pu": 0.0275
+  },
+  "model_scope": "Simulación fasorial RMS en secuencia positiva con modelos genéricos (ANDES). No es un estudio EMT ni un ensayo de conformidad, y no acredita cumplimiento del RD 1064/2026 ni de ninguna especificación de Red Eléctrica.",
+  "not_modelled": [
+    "Sin protecciones: la no desconexión no se puede ensayar.",
+    "Sin bloqueo del convertidor por debajo de 0,2 pu ni activación por cambio brusco de 0,1 pu.",
+    "Sin las condiciones de ensayo de la Orden (Scc = 5·Pmax, P = Pmax, absorbiendo reactiva).",
+    "Solo falta trifásica equilibrada.",
+    "La sobretensión posterior al despeje es del modelo genérico y no está validada."
+  ],
+  "parameters_file": "data/dynamics/dip_ted749.yaml",
+  "parameters_sha256": "aa8d934e0918624e2b052366c6b0c10cad30fcf43591382167873ae4af7c651e",
+  "registry_hash": "62670819b7fd3f397315ba67195ec68c1e3b16881d3dc19dfdf5a99f2a9f8349",
+  "scr_key": "grid.scr_weak_ratio",
+  "scr_ratio": 1.6,
+  "steps": 4001,
+  "timestep_ms": 1.0,
+  "validation_checks": {
+    "active_power_recovery_within_limit": true,
+    "converged": true,
+    "current_within_limit": true,
+    "inside_ride_through_profile": true,
+    "response_time_within_limit": true,
+    "settled_inside_band": true,
+    "step_halving_iq_diff_pct": 0.010882,
+    "step_halving_pass": true
+  },
+  "window_duration_s": 8.0
+}
