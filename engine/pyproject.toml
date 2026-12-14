@@ -5,7 +5,6 @@ description = "Simulation engine for the fictional Vega del Guadiana PV + BESS h
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "andes>=2.0",
     "numpy>=2.0",
     "pandas>=2.2",
     "pandapower>=3.0",
@@ -19,6 +18,10 @@ dependencies = [
     "scipy>=1.16,<1.17",
     "tzdata>=2025.1",
 ]
+
+[project.optional-dependencies]
+# ANDES (and its kvxopt) are GPL-3.0-or-later; only the RMS events need them (ADR 0028).
+dynamics = ["andes>=2.0"]
 
 [project.scripts]
 vega = "vega.cli:main"

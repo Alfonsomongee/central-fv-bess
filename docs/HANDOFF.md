@@ -143,6 +143,12 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-14 — Claude Code (Sonnet 5.5) — ANDES como extra opcional (ADR 0028)
+- Rama: `chore/andes-optional-extra`, sobre `docs/data-licenses`.
+- Hecho: extra `vega[dynamics]`, importación diferida en `vega run event`, CI con el extra. El job
+  diario ya no instala ANDES. Sin el extra, toda la batería menos la de dinámica pasa.
+- Para desarrollar: `uv sync --directory engine --extra dynamics` (sin él, `pytest` falla al
+  recoger `test_dynamics_validation.py`, a propósito: no se salta en silencio).
 
 Formato de cada entrada:
 

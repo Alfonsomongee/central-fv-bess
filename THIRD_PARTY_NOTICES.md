@@ -3,8 +3,8 @@
 Software under its own licence. Data sources are listed in `docs/DATA_LICENSES.md`.
 
 ## ANDES and kvxopt (GPL-3.0-or-later)
-The engine imports [ANDES](https://github.com/CURENT/andes) for the RMS dynamic simulation, and
-ANDES depends on [kvxopt](https://github.com/sanurielf/kvxopt). Both are licensed
+The optional extra `vega[dynamics]` installs [ANDES](https://github.com/CURENT/andes) for the RMS
+dynamic simulation, imported only when an event is requested, and ANDES depends on [kvxopt](https://github.com/sanurielf/kvxopt). Both are licensed
 GPL-3.0-or-later. Neither is included in this repository; they are installed from PyPI. The code of
 this project is Apache-2.0, but a distribution that combines it with these libraries must comply
 with the GPLv3. See `docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md`.
