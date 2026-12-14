@@ -111,6 +111,9 @@ def write_voltage_post(payload: dict[str, Any], *, out_dir: Path = DEFAULT_POST_
         "disclaimer",
     )
     data = {key: payload[key] for key in keep}
+    data["attribution"] = (
+        "Basado en datos de la Agencia Estatal Boletín Oficial del Estado (https://www.boe.es)."
+    )
     data["sources"] = ["https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127"]
     path = out_dir / "post-data.json"
     text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"

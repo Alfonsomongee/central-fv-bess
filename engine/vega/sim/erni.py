@@ -322,6 +322,14 @@ def run_erni(
                 "calibrated so that the PV-only plant loses the published ERNI share."
             ),
             "calibration_base": "PV-only export after zero and negative price curtailment.",
+            "limit_hours": (
+                "The limit applies to the 24 hours, so it also holds back the battery's night "
+                "discharge: extra cycles can be negative and the rescued value small."
+            ),
+            "not_published": (
+                "Months marked not_published have no bulletin checked: the node was not located "
+                "in the Top 30, and they add nothing to the totals."
+            ),
             "dispatch": (
                 "Same 48 h MILP as the year, with perfect foresight of prices, PV and limit: "
                 "rescued figures are an upper bound. No intraday or balancing markets."
