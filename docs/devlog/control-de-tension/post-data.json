@@ -1,0 +1,109 @@
+{
+  "label": "Ingreso potencial bajo consigna de tensión ilustrativa (ADR 0031).",
+  "period_start_local": "2025-12-01",
+  "period_end_local": "2026-11-30",
+  "q_obligatory_mvar": 36.0,
+  "u_ref_kv": 223.0,
+  "totals": {
+    "tr": {
+      "q_mvarh": 27519.26,
+      "q_absorbed_mvarh": 18996.51,
+      "variable_eur": 178735.56,
+      "fixed_eur": 212868.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -2038.78,
+      "net_eur": 393642.34
+    },
+    "fixed": {
+      "q_mvarh": 27519.26,
+      "q_absorbed_mvarh": 18996.51,
+      "variable_eur": 138769.52,
+      "fixed_eur": 55188.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -2038.78,
+      "net_eur": 195996.3
+    }
+  },
+  "sensitivity": [
+    {
+      "offset_pu": -0.005,
+      "modality": "tr",
+      "q_mvarh": 22932.41,
+      "q_absorbed_mvarh": 9200.45,
+      "variable_eur": 126688.07,
+      "fixed_eur": 212868.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -1760.57,
+      "net_eur": 341316.64
+    },
+    {
+      "offset_pu": -0.005,
+      "modality": "fixed",
+      "q_mvarh": 22932.41,
+      "q_absorbed_mvarh": 9200.45,
+      "variable_eur": 89946.52,
+      "fixed_eur": 55188.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -1760.57,
+      "net_eur": 146895.09
+    },
+    {
+      "offset_pu": 0.0,
+      "modality": "tr",
+      "q_mvarh": 27519.26,
+      "q_absorbed_mvarh": 18996.51,
+      "variable_eur": 178735.56,
+      "fixed_eur": 212868.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -2038.78,
+      "net_eur": 393642.34
+    },
+    {
+      "offset_pu": 0.0,
+      "modality": "fixed",
+      "q_mvarh": 27519.26,
+      "q_absorbed_mvarh": 18996.51,
+      "variable_eur": 138769.52,
+      "fixed_eur": 55188.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -2038.78,
+      "net_eur": 195996.3
+    },
+    {
+      "offset_pu": 0.005,
+      "modality": "tr",
+      "q_mvarh": 32811.92,
+      "q_absorbed_mvarh": 29161.12,
+      "variable_eur": 232284.49,
+      "fixed_eur": 212868.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -2060.44,
+      "net_eur": 447212.93
+    },
+    {
+      "offset_pu": 0.005,
+      "modality": "fixed",
+      "q_mvarh": 32811.92,
+      "q_absorbed_mvarh": 29161.12,
+      "variable_eur": 187694.82,
+      "fixed_eur": 55188.0,
+      "penalty_eur": 0.0,
+      "loss_cost_eur": -2060.44,
+      "net_eur": 244943.26
+    }
+  ],
+  "assumptions": [
+    "La tensión de red y la consigna son ilustrativas: REE no las publica por nudo.",
+    "Reglas de la resolución de 30-6-2026 aplicadas a todo el año (contrafactual).",
+    "Cumplimiento perfecto: sin penalizaciones.",
+    "El coste son las pérdidas frente a factor de potencia unidad, sin peajes.",
+    "El despacho de potencia activa es el del año publicado y no cambia."
+  ],
+  "engine_version": "0.1.0",
+  "registry_hash": "62670819b7fd3f397315ba67195ec68c1e3b16881d3dc19dfdf5a99f2a9f8349",
+  "parameters_sha256": "15927307897f3e48a64766ee00a20bc5d9e13db7fed8f9f0d5fc0d6047957c7e",
+  "disclaimer": "Planta ficticia: física, mercado y meteorología reales.",
+  "sources": [
+    "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127"
+  ]
+}
