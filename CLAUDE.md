@@ -64,7 +64,7 @@ supabase/         migraciones SQL                  docs/             arquitectur
 
 ## Comandos
 ```bash
-pnpm install && uv sync --directory engine          # instalación
+pnpm install && uv sync --directory engine --extra dynamics   # instalación
 pnpm dev                                             # web en :5173
 pnpm check                                           # typecheck + lint + test (TS y Python)
 pnpm test:visual                                     # regresión visual (Playwright)
