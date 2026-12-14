@@ -27,6 +27,8 @@ vega = "vega.cli:main"
 dev = [
   "datamodel-code-generator>=0.109.0",
   "hypothesis",
+  # Figure of the ERNI post material (ADR 0029).
+  "matplotlib>=3.9",
   # mypy >= 1.19 depends on librt (compiled), which Windows Smart App Control blocks on the
   # author's machine. 1.18 is installed from source as pure Python (see [tool.uv] below).
   "mypy>=1.18,<1.19",
