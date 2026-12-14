@@ -72,6 +72,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Supabase `central-fv-bess` (`cssuiuqnlhmlcxkduimx`, `eu-west-1`) aprovisionado + rediseño visual de `/operacion` y pestañas de horizonte en `/historico` | hecho | PR de `feat/ux-clarity-v1.2` |
 | Rediseño integral de claridad UX, refactor estructural de `global.css`, dirección de arte 3D/portada y precisión de instrumento (`/`, `/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) | hecho | PR de `refactor/ux-instrument-clarity` |
 | Motor v1.3, entrega 0: licencias y procedencia (ADR 0028, `DATA_LICENSES.md`, crédito en las descargas) | hecho; ADR 0028 aceptada (ANDES como extra, en PR propio) | PR #73 |
+| Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | ADR aceptada; validación y modelo con datos de prueba; faltan los 12 boletines | PR #74 |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -162,6 +163,24 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: validación y modelo
+- Rama: `model/erni-curtailment`. ADR 0029 aceptada con las decisiones del autor.
+- Hecho: VALIDATION §2.8 y `test_erni_validation.py` (con CSV de prueba), `vega.sim.erni`,
+  `vega erni`, límite opcional en `optimize_arbitrage` y `simulate_year_detailed`. `registry_hash`
+  sin cambios y `year.json` intacto.
+- No hecho: el CSV real, `year_erni.json`, la figura PNG y `post-data.json` (con ellos se declara
+  `matplotlib`). Faltan los 12 PDF; por cada uno, anotar en `data/market/SOURCE.md` URL, fecha de
+  descarga, SHA-256 y periodo impreso, y verificar los valores preliminares del autor.
+- Ojo: en el CSV, `erni_pct` es el impreso; el cargador admite 0,05 pp frente a `ERNI / PDBF` porque
+  los GWh vienen redondeados.
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 1: propuesta (ADR 0029)
+- Rama: `model/erni-curtailment`, apilada sobre `docs/data-licenses`.
+- Hecho: ADR 0029 en estado propuesta. Sin código ni datos.
+- No hecho: los boletines ERNI. ESIOS responde 403 a descargas automáticas y no se ha forzado; las
+  cifras de junio de 2026 citadas vienen del encargo y no se han reabierto.
+- Pendiente del autor: aprobar el ADR (cinco decisiones al final) y bajar los 12 boletines.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 0: licencias y procedencia
 - Rama / PR / commit: `docs/data-licenses`.
