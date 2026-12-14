@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Escenario de recorte por restricciones técnicas (ADR 0029) **[modelo]**
+- Motor: `vega erni` compara el año real con y sin un límite de exportación mensual calibrado con el
+  `%ERNI` de MERIDA 220 kV, y escribe `runs/year_erni.json` aparte de `year.json`. El año base no
+  cambia. Todavía sin datos ni cifras publicadas.
+- `optimize_arbitrage` acepta un límite de exportación por cuarto de hora, opcional.
 ### ANDES como extra opcional (ADR 0028)
 - ANDES (GPL-3.0-or-later) pasa al extra `vega[dynamics]` y solo se importa al pedir un evento.
   Instalación completa: `uv sync --directory engine --extra dynamics`.
