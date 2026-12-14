@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-13, Antigravity.
+Última actualización: 2026-12-14, Claude Code.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -75,6 +75,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Motor v1.3, entrega 1: recorte ERNI MERIDA 220 kV (ADR 0029) **[modelo]** | hecho con **datos parciales**: faltan 8 de 12 boletines y contrastar los PDF | PR #74, #77 |
 | Motor v1.3, entrega 2: hueco de tensión RMS, solo seguidor de red (ADR 0030) **[modelo]** | hecho; sin nada en la web | PR #78, #79 |
 | v1.3 entrega 3: control de tensión (ADR 0031, `vega volt`) | código en PR; artefactos en PR aparte | `model/voltage-control` |
+| Relanzamiento: correcciones previas T01–T09 (backlog del 2026-12-14) | PR abierta | PR #83 (`fix/pre-launch`) |
+| Relanzamiento: T10, T00 y T11–T25 | pendientes; T11–T21 no se empiezan sin aprobar T00 | — |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -165,6 +167,21 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, bloque `fix: pre-launch` (T01–T09)
+- Rama / PR: `fix/pre-launch`, PR #83.
+- Hecho: primer fotograma oscuro (T01), un solo signo en la columna «añadido frente a FV» (T02), tipo
+  de día traducido y sin «minuto a minuto» (T03, T04), «El día en cifras» sobre las lecturas y
+  unifilar sin franja vacía (T07, T09), potencia previa al evento (T08), póster del vídeo sin texto
+  (T06), pruebas en `e2e/prelaunch.spec.ts` y capturas Linux regeneradas.
+- No hecho o a medias: T05 ya se cumplía en `main` (`.cr-footer` es `sticky`, no fijo): solo queda la
+  prueba; no se añadió `padding-bottom`, que habría dejado una franja vacía. T17 quita la barra.
+- Decisiones: la regresión visual de CI ejecuta ahora `visual.spec.ts` y `prelaunch.spec.ts`.
+- Preguntas abiertas: el backlog cita las secciones 7, 9 y 10 de un documento de «revisión» (textos,
+  pruebas, analítica) que no está en el repo; hacen falta antes de T11, T12, T16 y T22. La ADR del
+  recorrido será la 0032 (0031 ya está usada y 0027 la reserva la PR #71). PR #82 sigue abierta.
+- Salida de `pnpm check`: verde (TS: web 159, unidades 7, tokens 10, assets-src 33; literales OK) y
+  `pytest` 278 pasan, 2 `xfail` sobre la base sin cambios de motor.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Motor v1.3, entrega 2: hueco de tensión (ADR 0030)
 - Ramas: `model/voltage-dip` (código), sobre `model/erni-curtailment`; artefactos en
