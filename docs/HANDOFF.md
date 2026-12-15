@@ -81,7 +81,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | hecho | PR #88 |
 | Relanzamiento: T12, portada nueva | hecho | PR #89 |
 | Relanzamiento: T13 (lecturas llanas) y T14 (gráfica de dos carriles) | PR abierta | `feat/plain-readings` |
-| Relanzamiento: T15–T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T15, columna de texto fija, encuadre y etiqueta del sujeto | PR abierta (apilada sobre T13/T14) | `feat/fixed-panel` |
+| Relanzamiento: T16–T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -226,6 +227,30 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T15 (columna fija, encuadre, sujeto)
+- Rama: `feat/fixed-panel`, apilada sobre `feat/plain-readings` (T13/T14) hasta que esa se fusione.
+- Columna de texto: 400 px (360 px por debajo de 1366 px), del borde de la barra superior al de la
+  inferior; las medidas viven en `@vega/ui-tokens` (`layout.storyPanel*`, variables `--story-w*`). Anterior
+  y Siguiente quedan en la misma `y` en los cuatro pasos (test e2e con ±1 px).
+- Encuadre: la escena rellena la pantalla y la cámara desplaza su proyección (`camera.setViewOffset`, en
+  `scene/viewOffset.ts`) para que el punto objetivo del paso caiga en el centro del área libre que dejan
+  columna, barra superior y barra inferior. Test unitario con la cámara real de three: ≤ 40 px del centro
+  en 1440×900 y en 1280×720. Intro, anexo, equipo elegido y corte de la batería conservan su encuadre.
+- Cada paso declara su `camera` y su `subject` (`story.ts`): 1 seguidores, 2 batería, 3 subestación,
+  4 y cierre planta entera. Presets nuevos `substation` y `plant` en `scene/cameras.ts`.
+- Etiqueta: un único `<span class="scene-label">` junto al lienzo, proyectado en cada fotograma, con el
+  nombre del sujeto y sin cifras. **Decisión:** no uso `<Html>` de drei (el backlog lo nombra): su raíz de
+  React no llegaba a montarse con React 19 y `frameloop="demand"`; un nodo DOM propio es más simple y
+  sigue el vuelo de cámara.
+- Glosario: subrayado sólido de 1 px al 60 %, desplazado 3 px. La «solo primera aparición» ya la
+  cumplía `annotateGlossary` con el conjunto `seen`.
+- **Decisión sobre el 70 %:** la columna ocupa todo el alto libre (primer criterio) y el criterio de «≤ 70 %
+  del alto libre» no es compatible con él; lo traduzco por «el texto cabe sin desplazarse dentro de la
+  columna» en los cuatro pasos a 1280×720 (test e2e). Para el paso 4 hay un ajuste de espaciado en
+  pantallas de menos de 800 px de alto.
+- Pendiente: el recorrido en móvil (≤ 767 px) no usa columna ni desplazamiento de proyección hasta T21.
+- Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T13 y T14 (lecturas y gráfica)
 - Rama: `feat/plain-readings`, desde `main` tras T12; T13 y T14 van juntas porque la hora pasa de la
