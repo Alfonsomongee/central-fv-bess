@@ -1,0 +1,99 @@
+/**
+ * The tour of ADR 0032 (T11): four steps of one day, a closing on the year and an annex.
+ * No reference images: each test reads the page.
+ */
+import { expect, test } from "@playwright/test";
+import { stubLiveRuns } from "./liveRuns";
+
+test.use({ reducedMotion: "reduce" });
+
+test.beforeEach(async ({ page }) => {
+  await stubLiveRuns(page);
+});
+
+const next = (page: import("@playwright/test").Page) => page.locator('[data-control="chapters"] button').nth(1);
+
+test("the intro walks through four steps and ends in the closing about the year", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.locator(".intro__enter").click();
+  await page.waitForURL("**/planta?paso=1**");
+
+  for (const [n, title] of [
+    [1, "Mañana"],
+    [2, "Mediodía"],
+    [3, "Noche"],
+    [4, "El día"],
+  ] as const) {
+    await expect(page.locator(".story__number").first()).toHaveText(String(n));
+    await expect(page.locator(".story__step")).toContainText("de 4");
+    await expect(page.locator(".story__title")).toContainText(title);
+    await expect(page.locator(".story__headline")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`paso=${String(n)}`));
+    await next(page).click();
+  }
+
+  await expect(page).toHaveURL(/paso=cierre/);
+  await expect(page.locator(".story__step")).toHaveText("Cierre");
+  await expect(page.locator(".story__headline")).toBeVisible();
+  await expect(page.locator(".story__points li")).toHaveCount(3);
+  await expect(page.locator(".story__cta")).toHaveAttribute("href", "/historico?tab=anual");
+  // The closing is the end of the walk: there is no next step.
+  await expect(next(page)).toBeDisabled();
+});
+
+test("old ?cap= links land on the step that now tells the same thing", async ({ page }) => {
+  const table: Array<[string, RegExp]> = [
+    ["/planta?cap=1", /paso=1/],
+    ["/planta?cap=2", /paso=1/],
+    ["/planta?cap=3", /paso=2/],
+    ["/planta?cap=4", /paso=3/],
+    ["/planta?cap=5", /paso=4/],
+    ["/planta?cap=6", /anexo=red/],
+  ];
+  for (const [from, to] of table) {
+    await page.goto(from, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".story__title")).toBeVisible();
+    await expect(page, from).toHaveURL(to);
+    await expect(page, from).not.toHaveURL(/cap=/);
+  }
+  await page.goto("/planta?cap=0", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".intro__enter")).toBeVisible();
+  await expect(page).not.toHaveURL(/planta/);
+});
+
+test("the main view keeps five persistent controls at a step", async ({ page }) => {
+  await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".story__headline")).toBeVisible();
+  expect(await page.locator("[data-control]:visible").count()).toBe(5);
+  expect(await page.locator(".values__item:visible").count()).toBeLessThanOrEqual(5);
+});
+
+test("a figure that is the headline is not repeated in the paragraph", async ({ page }) => {
+  for (const paso of ["1", "2", "3", "4", "cierre"]) {
+    await page.goto(`/planta?paso=${paso}`, { waitUntil: "domcontentloaded" });
+    const headline = page.locator(".story__headline-value");
+    await expect(headline).toBeVisible();
+    const big = (await headline.innerText()).trim();
+    expect(await page.locator(".story__body").innerText(), `paso ${paso}`).not.toContain(big);
+  }
+});
+
+test("the balance draws two bars and a text alternative", async ({ page }) => {
+  await page.goto("/planta?paso=4", { waitUntil: "domcontentloaded" });
+  const balance = page.locator(".balance");
+  await expect(balance).toBeVisible();
+  await expect(balance).toHaveAttribute("role", "img");
+  await expect(balance.locator(".balance__row")).toHaveCount(2);
+  const aria = (await balance.getAttribute("aria-label")) ?? "";
+  expect(aria).toContain("Con batería");
+  expect(aria).toContain("Sin batería");
+});
+
+test("the annex is reached from the closing and goes back to it", async ({ page }) => {
+  await page.goto("/planta?paso=cierre", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Un evento de red (anexo)" }).click();
+  await expect(page).toHaveURL(/anexo=red/);
+  await expect(page.locator(".story__step")).toHaveText("Anexo");
+  await page.locator(".timeline__event-mark").click();
+  await expect(page).toHaveURL(/paso=cierre/);
+});

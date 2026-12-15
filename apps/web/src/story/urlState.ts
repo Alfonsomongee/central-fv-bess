@@ -1,42 +1,80 @@
 /**
- * Shareable state of the main view (PRODUCT §3.7, §4): `?cap=3&t=13:15&eq=BESS-B07&cf=1`.
- * Chapter, local time of the run and selected equipment. Anything malformed is ignored rather
- * than shown as an error: a bad link still opens the plant.
+ * Shareable state of the main view (PRODUCT §3.7, §4):
+ * `?paso=2&t=13:15&eq=BESS-B07&cf=1`, `?paso=cierre` or `?anexo=red`.
+ * Step, local time of the run and selected equipment. Anything malformed is ignored rather
+ * than shown as an error: a bad link still opens the plant. Links of the six-chapter tour
+ * (`?cap=`) are redirected to their new step (ADR 0032).
  */
 import type { RunData } from "../data/run";
-import { FIRST_CHAPTER, LAST_CHAPTER } from "./story";
+import { BALANCE_CHAPTER, CLOSE_CHAPTER, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story";
 
 export interface StoryQuery {
-  readonly cap: number | null;
+  /** Chapter id of the tour (story.ts): 1–4 steps, 5 closing, 6 annex; null when the link names none. */
+  readonly chapter: number | null;
   /** Local time "HH:MM" of the run's day. */
   readonly t: string | null;
   /** Equipment id of data/assets/equipment.yaml (W2-8). */
   readonly eq: string | null;
-  /** «Sin batería» side of the chapter comparator (`cf=1`, PRODUCT §5). */
+  /** «Sin batería» side of the midday comparator (`cf=1`, PRODUCT §5). */
   readonly cf?: boolean;
+  /** The link was an old `?cap=` one: the address bar is rewritten to the new form. */
+  readonly legacy?: boolean;
+  /** The old overview (`cap=0`) now lives at the intro. */
+  readonly toIntro?: boolean;
 }
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const EQUIPMENT_ID = /^[A-Z0-9][A-Z0-9_-]{0,31}$/;
 
+/** Old chapter of `?cap=` → chapter of the tour now. The old event is the annex. */
+const LEGACY_CAP: Readonly<Record<number, number>> = {
+  1: DEFAULT_CHAPTER,
+  2: DEFAULT_CHAPTER,
+  3: 2,
+  4: 3,
+  5: BALANCE_CHAPTER,
+  6: EVENT_CHAPTER,
+};
+/** The comparator only existed at the old midday (`cap=3`). */
+const LEGACY_COMPARATOR_CAP = 3;
+
 export function parseStoryQuery(search: string): StoryQuery {
   const q = new URLSearchParams(search);
+  const eqRaw = q.get("eq");
+  const eq = eqRaw !== null && EQUIPMENT_ID.test(eqRaw) ? eqRaw : null;
+  const cf = q.get("cf") === "1";
+
+  const paso = q.get("paso");
+  let chapter: number | null = null;
+  if (q.get("anexo") === "red") chapter = EVENT_CHAPTER;
+  else if (paso === "cierre") chapter = CLOSE_CHAPTER;
+  else if (paso !== null && /^[1-4]$/.test(paso)) chapter = Number(paso);
+  if (chapter !== null) {
+    const t = q.get("t");
+    return { chapter, t: t !== null && HHMM.test(t) ? t : null, eq, ...(cf ? { cf: true } : {}) };
+  }
+
   const capRaw = q.get("cap");
   const cap = capRaw !== null && /^\d+$/.test(capRaw) ? Number(capRaw) : null;
+  if (cap === 0) return { chapter: null, t: null, eq, toIntro: true, legacy: true };
+  const mapped = cap !== null ? LEGACY_CAP[cap] : undefined;
+  if (mapped !== undefined) {
+    // Each step has its own time, so the old `t` goes; the comparator stays only where it was.
+    return { chapter: mapped, t: null, eq, ...(cf && cap === LEGACY_COMPARATOR_CAP ? { cf: true } : {}), legacy: true };
+  }
+
   const t = q.get("t");
-  const eq = q.get("eq");
-  return {
-    cap: cap !== null && cap >= FIRST_CHAPTER && cap <= LAST_CHAPTER ? cap : null,
-    t: t !== null && HHMM.test(t) ? t : null,
-    eq: eq !== null && EQUIPMENT_ID.test(eq) ? eq : null,
-    ...(q.get("cf") === "1" ? { cf: true } : {}),
-  };
+  return { chapter: null, t: t !== null && HHMM.test(t) ? t : null, eq, ...(cf ? { cf: true } : {}) };
 }
 
 /** Query string without the leading "?", keys in a fixed order; empty fields are left out. */
 export function serializeStoryQuery(s: StoryQuery): string {
   const parts: string[] = [];
-  if (s.cap !== null) parts.push(`cap=${String(s.cap)}`);
+  if (s.chapter === EVENT_CHAPTER) parts.push("anexo=red");
+  else if (s.chapter === CLOSE_CHAPTER) parts.push("paso=cierre");
+  else if (s.chapter !== null && s.chapter >= DEFAULT_CHAPTER && s.chapter <= BALANCE_CHAPTER) {
+    parts.push(`paso=${String(s.chapter)}`);
+  }
   if (s.t !== null) parts.push(`t=${s.t}`);
   if (s.eq !== null) parts.push(`eq=${encodeURIComponent(s.eq)}`);
   if (s.cf === true) parts.push("cf=1");

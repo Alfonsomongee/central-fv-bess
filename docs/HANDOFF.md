@@ -78,7 +78,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: correcciones previas T01–T09 (backlog del 2026-12-14) | PR abierta | PR #83 (`fix/pre-launch`) |
 | Relanzamiento: T10, reglas fijas frente a solo FV | PR abierta sobre `fix/pre-launch` | `fix/ems-aux-note` |
 | Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
-| Relanzamiento: T11–T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | PR abierta | `feat/tour-four-steps` |
+| Relanzamiento: T12–T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -214,6 +215,24 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T11 (recorrido de cuatro pasos)
+- Rama: `feat/tour-four-steps`, desde `main`. Sin cambios de motor ni de esquema: los cuatro
+  momentos salen de `manifest.chapters` (09:00, 14:00, 22:00, 23:45) y las cifras del cierre de
+  `runs/year.json`.
+- Hecho: ids de capítulo 0 portada, 1 mañana, 2 mediodía, 3 noche, 4 el día, 5 cierre, 6 anexo
+  (`story.ts`: `slug`, `BALANCE_CHAPTER`, `CLOSE_CHAPTER`, `EVENT_CHAPTER`, `nextChapterId`,
+  `previousChapterId`; el anexo no se alcanza caminando). URL `?paso=1..4`, `?paso=cierre`,
+  `?anexo=red`; los `?cap=` antiguos se redirigen y se reescriben en la barra de direcciones
+  (tabla en la ADR 0032 y PRODUCT §4). Fuentes nuevas de valor: `kpiDiff` (lo que añade la batería
+  al día), `yearKpi` y `atKey` (SoC de madrugada); fechas del periodo del año en palabras.
+  Barras del balance (`BalanceBars`, desde cero, con alternativa de texto), cierre con tres ideas, botón
+  «Ver el año completo» y enlaces de salida. Capturas renombradas a `paso-N`, `cierre`,
+  `anexo-red`; pruebas e2e nuevas en `e2e/tour.spec.ts`.
+- Lo que sigue sin hacer (otras tareas): lecturas llanas y cuatro valores (T13), barra de dos carriles
+  (T14), panel de altura fija (T15), texto del anexo (T16). El texto del anexo es todavía el del
+  evento antiguo y repite su cifra principal; la prueba lo excluye con una nota.
+- Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T10 (reglas fijas frente a solo FV)
 - Rama: `fix/ems-aux-note`, apilada sobre `fix/pre-launch`.

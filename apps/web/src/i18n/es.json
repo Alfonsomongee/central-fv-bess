@@ -11,7 +11,6 @@
   "previousChapter": "Capítulo anterior",
   "nextChapter": "Capítulo siguiente",
   "timeline": "Hora del día",
-  "timelineEventShort": "Evento",
   "timelineEventCaption": "Frecuencia del sistema: grid-forming (continua) y grid-following (discontinua)",
   "timelineLegendPv": "Sol",
   "timelineLegendPrice": "Precio OMIE",
@@ -49,7 +48,7 @@
   "storyPrevShort": "Anterior",
   "storyNextPrefix": "Siguiente",
   "storyFinishToOperation": "Abrir operación",
-  "storyBackToChapter": "Volver al paso {n}",
+  "storyBackToChapter": "Volver: {title}",
   "storySourceBalance": "Cómo se calcula este balance",
   "storySourceEvent": "Cómo se valida el modelo RMS",
   "introEnter": "Empezar recorrido",
@@ -409,5 +408,14 @@
   "yearProvenance": "Motor {engine}, registro {hash}, {n} parámetros ilustrativos. Decisiones y límites:",
   "yearBackToDay": "Volver al balance del día",
   "yearLoadError": "No se han podido cargar los datos históricos.",
-  "storyYearLink": "El año entero"
+  "storyYearLink": "Ver el año completo",
+  "storyCloseKicker": "Cierre",
+  "storyAnnexKicker": "Anexo",
+  "storyYearLoading": "Cargando el año…",
+  "storyCloseToday": "Operación de hoy",
+  "storyCloseHow": "Cómo está hecho",
+  "storyCloseAnnex": "Un evento de red (anexo)",
+  "storyCloseRestart": "Volver al primer paso",
+  "balanceAria": "Ingresos brutos del día.",
+  "timelineAnnexShort": "Anexo"
 }

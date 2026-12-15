@@ -6,7 +6,7 @@ import { create } from "zustand";
 import type { RunData } from "../data/run";
 import { getPlayhead, setPlayheadImmediate, useRunStore } from "../data/store";
 import { advancePlayhead, CHAPTER_TRANSITION_MS, transitionPlayhead } from "./playback";
-import { chapterAtStep, chapterStep, DEFAULT_CHAPTER, FIRST_CHAPTER, hasCounterfactual, LAST_CHAPTER } from "./story";
+import { chapterAtStep, chapterStep, DEFAULT_CHAPTER, FIRST_CHAPTER, hasCounterfactual, MAX_CHAPTER } from "./story";
 
 /** DESIGN §5: cuts instead of flights when the user asks for less motion. */
 export function prefersReducedMotion(): boolean {
@@ -91,7 +91,7 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   },
 
   goToChapter: (run, id, animate = true) => {
-    const chapter = Math.min(Math.max(id, FIRST_CHAPTER), LAST_CHAPTER);
+    const chapter = Math.min(Math.max(id, FIRST_CHAPTER), MAX_CHAPTER);
     stopFrames();
     const fly = animate && !prefersReducedMotion();
     set((s) => ({

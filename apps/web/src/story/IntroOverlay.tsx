@@ -120,10 +120,10 @@ export function IntroOverlay({
           <div className="intro__actions">
             <a
               className="intro__enter"
-              href={`${plantPath}?cap=1`}
+              href={`${plantPath}?paso=1`}
               onClick={(e) => {
                 e.preventDefault();
-                navigate(`${plantPath}?cap=1`);
+                navigate(`${plantPath}?paso=1`);
               }}
             >
               <span>{t.introEnter}</span>

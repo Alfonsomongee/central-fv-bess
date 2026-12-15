@@ -1,14 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { useEventStore } from "./data/event";
 import { registryNumber } from "./data/registry";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
 import { useLiveToday } from "./data/useLiveToday";
+import { useYearStore } from "./data/yearStore";
 import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
-import { useDocumentLocale, useMessages } from "./i18n";
+import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
 import { cameraPose, cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
@@ -16,12 +18,13 @@ import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
 import { EventStartLine } from "./story/EventStartLine";
-import { chapterSpec, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story/story";
+import { chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
 import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
 import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
+import { parseStoryQuery } from "./story/urlState";
 import { TopBar } from "./TopBar";
 
 const EventChartPanel = lazy(() =>
@@ -58,6 +61,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const eventStatus = useEventStore((s) => s.status);
   const event = useEventStore((s) => s.event);
   const loadEvent = useEventStore((s) => s.load);
+  const year = useYearStore((s) => s.year);
+  const yearStatus = useYearStore((s) => s.status);
+  const loadYear = useYearStore((s) => s.load);
+  const [, navigate] = useLocation();
 
   // `/` strictly stays on the published extreme day (ADR 0026) so entering `/planta` never jumps
   // dates; `useLiveToday` only toggles a secondary link to `/operacion?day=today` when valid.
@@ -74,6 +81,16 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   useEffect(() => {
     if (!intro && chapter === EVENT_CHAPTER) void loadEvent();
   }, [intro, chapter, loadEvent]);
+
+  useEffect(() => {
+    if (!intro && chapter === CLOSE_CHAPTER) void loadYear();
+  }, [intro, chapter, loadYear]);
+
+  // The old overview (`/planta?cap=0`) is now the intro (ADR 0032).
+  useEffect(() => {
+    if (intro || !parseStoryQuery(window.location.search).toIntro) return;
+    navigate(localeFromPath(window.location.pathname) === "en" ? "/en" : "/", { replace: true });
+  }, [intro, navigate]);
 
   const runMatches = run !== null && run.manifest.date === PUBLISHED_RUN_DATE;
   const urlReady = useStoryUrl(intro || !runMatches ? null : run);
@@ -139,8 +156,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       }
       if (isTyping(e.target)) return;
       const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (e.key === "ArrowRight") goToChapter(run, c + 1);
-      else if (e.key === "ArrowLeft") goToChapter(run, Math.max(DEFAULT_CHAPTER, c - 1));
+      if (e.key === "ArrowRight") goToChapter(run, nextChapterId(c));
+      else if (e.key === "ArrowLeft") goToChapter(run, previousChapterId(c));
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -181,8 +198,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       const dy = touch.clientY - start.y;
       if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
       const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (dy < 0) goToChapter(run, c + 1);
-      else goToChapter(run, Math.max(DEFAULT_CHAPTER, c - 1));
+      if (dy < 0) goToChapter(run, nextChapterId(c));
+      else goToChapter(run, previousChapterId(c));
     };
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
@@ -287,6 +304,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             run={run}
             registry={registry}
             event={validEvent}
+            year={year}
+            yearStatus={yearStatus}
             dimmed={sidePanelOpen}
             hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
             directoryCount={catalogue ? catalogue.byId.size : null}

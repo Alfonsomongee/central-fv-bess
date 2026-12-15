@@ -6,33 +6,36 @@
       "headlineLabel": ""
     },
     {
-      "title": "Antes del amanecer",
-      "body": "De noche la fotovoltaica no produce. La batería espera con un {soc} de carga mientras la energía se paga a {price}.",
-      "headlineLabel": "carga de la batería"
-    },
-    {
-      "title": "Amanecer",
-      "body": "Los seguidores giran desde el este para seguir al sol sin sombrearse entre filas. Dos horas después de la salida del sol, la fotovoltaica entrega {pv}.",
-      "headlineLabel": "producción fotovoltaica"
+      "title": "Mañana",
+      "body": "Ya ha salido el sol y la fotovoltaica entrega a la red. La batería, que de madrugada tenía {socStart} de carga, ha vendido parte de ella y ahora le queda {socNow}.",
+      "headlineLabel": "entrega la planta a la red"
     },
     {
       "title": "Mediodía",
-      "body": "La energía se paga a {price} y no conviene verter a la red. De los {pvAcAvailable} en alterna que la fotovoltaica podría entregar, la batería absorbe {charge} y se recortan {curtailed} por mercado.",
-      "headlineLabel": "que absorbe la batería",
-      "bodyCounterfactual": "Sin batería (contrafactual), a {price} no compensa verter y no hay dónde guardar la energía: se recortan los {cfCurtailed} que la fotovoltaica podría entregar en alterna. Es la misma planta y la misma red con la batería parada y sin consumo de auxiliares.",
+      "body": "Ahora la energía se paga a {price}: verterla a la red no compensa. De los {pvAcAvailable} que la fotovoltaica podría entregar, la batería guarda todo lo que puede y se recortan {curtailed} por mercado.",
+      "headlineLabel": "que guarda la batería",
+      "bodyCounterfactual": "Sin batería (contrafactual) no hay dónde guardar la energía y a {price} no compensa verter, así que la fotovoltaica recorta todo lo que podría entregar. Es la misma planta y la misma red con la batería parada y sin consumo de auxiliares.",
       "headlineLabelCounterfactual": "recortados sin batería"
     },
     {
-      "title": "Atardecer",
-      "body": "Con el sol puesto, la energía sube a {price}. La batería descarga {discharge} hacia la red. De media vende a {sellPrice} la energía que cargó a {buyPrice} (diferencial de {spread}).",
-      "headlineLabel": "diferencial frente a la carga"
+      "title": "Noche",
+      "body": "Ya no hay sol y la energía se paga a {price}. La batería entrega a la red lo que guardó al mediodía: de media lo vende a {sellPrice} y le costó {buyPrice}.",
+      "headlineLabel": "que entrega la batería"
     },
     {
-      "title": "El balance",
-      "body": "En el día la planta entrega {export} a la red y la batería desplaza {discharged} de horas baratas a caras. Frente a un escenario sin batería (contrafactual), evita recortar {avoided}. El despacho supone previsión perfecta en un día extremo.",
-      "headlineLabel": "desplazados por la batería",
-      "bodyCounterfactual": "Sin batería (contrafactual), la planta entregaría {cfExport} a la red y recortaría {cfCurtailed}. En el día ingresaría {cfRevenue} frente a {revenue} con batería: ingresos brutos del mercado diario, sin coste de ciclado ni degradación y con previsión perfecta en un día extremo.",
-      "headlineLabelCounterfactual": "recortados sin batería"
+      "title": "El día",
+      "body": "En el día, la batería mueve {discharged} de horas baratas a horas caras y evita recortar {avoided}. Son ingresos brutos del mercado diario, sin coste de ciclado ni degradación y con previsión perfecta en un día extremo.",
+      "headlineLabel": "más ingresa la planta con batería"
+    },
+    {
+      "title": "Un año entero",
+      "body": "El mismo cálculo, repetido día a día entre el {yearStart} y el {yearEnd}, da {yearRevenue} con batería frente a {yearCfRevenue} sin ella. Son ingresos brutos del mercado diario, con despacho óptimo.",
+      "headlineLabel": "más ingresa la planta con batería en el año",
+      "points": [
+        "La batería guarda la energía que a mediodía casi no vale.",
+        "La vende por la noche, cuando el precio sube.",
+        "La planta es ficticia; los precios y la meteorología son reales."
+      ]
     },
     {
       "title": "El evento",

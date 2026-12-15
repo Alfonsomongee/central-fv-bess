@@ -1,7 +1,8 @@
 /**
- * The day told in chapters (PRODUCT §6). Texts live in chapters.<lang>.json and contain no
- * numbers: every figure is a `{placeholder}` filled here from the run or the registry
- * (CLAUDE.md rule 1), and formatted with @vega/units.
+ * The tour: a question answered in four steps of one day, a closing on the year and an annex
+ * (PRODUCT §6, ADR 0032). Texts live in chapters.<lang>.json and contain no numbers: every
+ * figure is a `{placeholder}` filled here from the run, the year or the registry (CLAUDE.md
+ * rule 1), and formatted with @vega/units.
  */
 import { formatQuantity, type Locale, type Unit } from "@vega/units";
 import type { EventData, EventKpiKey } from "../data/event";
@@ -9,6 +10,7 @@ import type { Registry } from "../data/registry";
 import type { NumericSignal, RunData } from "../data/run";
 import { stepFromLocalTime } from "../data/run";
 import { clampStep, valueAt } from "../data/store";
+import type { YearData, YearKpi } from "../data/year";
 import chaptersEn from "./chapters.en.json";
 import chaptersEs from "./chapters.es.json";
 
@@ -17,9 +19,18 @@ export type CameraPreset = "overview" | "field" | "bess" | "event";
 
 /** Where a figure of a chapter comes from. Signals are read at the chapter's own step. */
 export type ValueSource =
-  | { readonly kind: "signal"; readonly signal: NumericSignal; readonly negate?: boolean }
+  | {
+      readonly kind: "signal";
+      readonly signal: NumericSignal;
+      readonly negate?: boolean;
+      /** Key of `manifest.chapters` to read at, instead of the chapter's own time. */
+      readonly atKey?: string;
+    }
   | { readonly kind: "registry"; readonly key: string }
   | { readonly kind: "kpi"; readonly key: string }
+  /** Difference of two manifest KPIs (what the battery adds to the day). */
+  | { readonly kind: "kpiDiff"; readonly plus: string; readonly minus: string }
+  | { readonly kind: "yearKpi"; readonly key: YearKpi }
   | { readonly kind: "eventKpi"; readonly key: EventKpiKey };
 
 export interface ValueSpec {
@@ -30,9 +41,13 @@ export interface ValueSpec {
 
 export interface ChapterSpec {
   readonly id: number;
-  /** Key of `manifest.chapters` with the chapter's local time; null for intro & RMS event chapter. */
+  /** Name in code and tests: «intro», the steps of the day, «close» and the «annex». */
+  readonly slug: string;
+  /** Key of `manifest.chapters` with the chapter's local time; null for intro, closing and annex. */
   readonly manifestKey: string | null;
-  /** True for Chapter 6 (slow-motion 12 s RMS dynamic event, outside the 24 h timeline). */
+  /** The closing and the annex keep the scene at the time of this other chapter. */
+  readonly sameStepAs?: number;
+  /** True for the annex (slow-motion RMS dynamic event, outside the 24 h timeline). */
   readonly isEvent?: boolean;
   readonly camera: CameraPreset;
   /** Name of the value shown as the chapter's headline number, if any. */
@@ -43,6 +58,10 @@ export interface ChapterSpec {
    */
   readonly counterfactualHeadline?: string;
   readonly values: Readonly<Record<string, ValueSpec>>;
+  /** Names of `values` that the panel shows outside the text (bars of the balance). */
+  readonly extra?: readonly string[];
+  /** `{placeholders}` that are dates of the year's period, written in words. */
+  readonly dates?: Readonly<Record<string, "start" | "end">>;
 }
 
 export interface ChapterText {
@@ -52,6 +71,8 @@ export interface ChapterText {
   /** Text and headline label of the counterfactual day without BESS (chapters with a comparator). */
   readonly bodyCounterfactual?: string;
   readonly headlineLabelCounterfactual?: string;
+  /** The closing's three ideas, without figures. */
+  readonly points?: readonly string[];
 }
 
 const sig = (signal: NumericSignal, unit: Unit, digits = 0, negate = false): ValueSpec => ({
@@ -59,6 +80,17 @@ const sig = (signal: NumericSignal, unit: Unit, digits = 0, negate = false): Val
   unit,
   digits,
 });
+const sigAt = (signal: NumericSignal, unit: Unit, atKey: string, digits = 0): ValueSpec => ({
+  source: { kind: "signal", signal, atKey },
+  unit,
+  digits,
+});
+const diff = (plus: string, minus: string, unit: Unit, digits = 0): ValueSpec => ({
+  source: { kind: "kpiDiff", plus, minus },
+  unit,
+  digits,
+});
+const yr = (key: YearKpi, unit: Unit, digits = 0): ValueSpec => ({ source: { kind: "yearKpi", key }, unit, digits });
 const reg = (key: string, unit: Unit, digits = 0): ValueSpec => ({ source: { kind: "registry", key }, unit, digits });
 const kpi = (key: string, unit: Unit, digits = 0): ValueSpec => ({ source: { kind: "kpi", key }, unit, digits });
 const evKpi = (key: EventKpiKey, unit: Unit, digits = 1): ValueSpec => ({ source: { kind: "eventKpi", key }, unit, digits });
@@ -66,6 +98,7 @@ const evKpi = (key: EventKpiKey, unit: Unit, digits = 1): ValueSpec => ({ source
 export const CHAPTERS: readonly ChapterSpec[] = [
   {
     id: 0,
+    slug: "intro",
     manifestKey: null,
     camera: "overview",
     headline: null,
@@ -78,20 +111,19 @@ export const CHAPTERS: readonly ChapterSpec[] = [
   },
   {
     id: 1,
-    manifestKey: "1_pre_dawn_local",
-    camera: "bess",
-    headline: "soc",
-    values: { soc: sig("soc_pct", "%"), price: sig("price_es_eur_per_mwh", "€/MWh") },
+    slug: "morning",
+    manifestKey: "2_sunrise_plus_2h_local",
+    camera: "field",
+    headline: "poiExport",
+    values: {
+      poiExport: sig("p_poi_mw", "MW"),
+      socStart: sigAt("soc_pct", "%", "1_pre_dawn_local"),
+      socNow: sig("soc_pct", "%"),
+    },
   },
   {
     id: 2,
-    manifestKey: "2_sunrise_plus_2h_local",
-    camera: "field",
-    headline: "pv",
-    values: { pv: sig("p_pv_mw", "MW") },
-  },
-  {
-    id: 3,
+    slug: "noon",
     manifestKey: "3_midday_charge_local",
     camera: "overview",
     headline: "charge",
@@ -105,37 +137,52 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     },
   },
   {
-    id: 4,
+    id: 3,
+    slug: "night",
     manifestKey: "4_evening_discharge_local",
     camera: "bess",
-    headline: "spread",
+    headline: "discharge",
     values: {
       price: sig("price_es_eur_per_mwh", "€/MWh"),
       discharge: sig("p_bess_mw", "MW"),
       sellPrice: kpi("bess_avg_discharge_price_eur_per_mwh", "€/MWh"),
       buyPrice: kpi("bess_avg_charge_price_eur_per_mwh", "€/MWh"),
-      spread: kpi("bess_captured_spread_eur_per_mwh", "€/MWh"),
     },
   },
   {
-    id: 5,
+    id: 4,
+    slug: "balance",
     manifestKey: "5_daily_balance_local",
     camera: "overview",
-    headline: "discharged",
-    counterfactualHeadline: "cfCurtailed",
+    headline: "gain",
     values: {
-      export: kpi("poi_net_export_mwh", "MWh"),
+      gain: diff("hybrid_revenue_eur", "pv_only_revenue_eur", "€"),
       discharged: kpi("bess_discharged_mwh", "MWh"),
       avoided: kpi("curtailment_avoided_by_bess_mwh", "MWh"),
       revenue: kpi("hybrid_revenue_eur", "€"),
-      cfExport: kpi("pv_only_poi_net_export_mwh", "MWh"),
-      cfCurtailed: kpi("pv_only_curtailed_mwh", "MWh"),
       cfRevenue: kpi("pv_only_revenue_eur", "€"),
     },
+    extra: ["revenue", "cfRevenue"],
+  },
+  {
+    id: 5,
+    slug: "close",
+    manifestKey: null,
+    sameStepAs: 4,
+    camera: "overview",
+    headline: "yearGain",
+    values: {
+      yearGain: yr("bess_added_revenue_eur", "€"),
+      yearRevenue: yr("revenue_eur", "€"),
+      yearCfRevenue: yr("pv_only_revenue_eur", "€"),
+    },
+    dates: { yearStart: "start", yearEnd: "end" },
   },
   {
     id: 6,
+    slug: "annex",
     manifestKey: null,
+    sameStepAs: 3,
     isEvent: true,
     camera: "event",
     headline: "bessSurge",
@@ -149,11 +196,28 @@ export const CHAPTERS: readonly ChapterSpec[] = [
 ];
 
 export const FIRST_CHAPTER = 0;
-export const LAST_CHAPTER = CHAPTERS.length - 1;
-/** Chapter 6 shows the slow-motion ANDES RMS contingency (ADR 0011). */
-export const EVENT_CHAPTER = 6;
 /** Chapter `/planta` opens at when the URL names none (chapter 0 is the intro at `/`). */
 export const DEFAULT_CHAPTER = 1;
+/** Last numbered step of the day: «Paso 4 de 4». */
+export const BALANCE_CHAPTER = 4;
+/** The closing: the year, with the way out of the tour. */
+export const CLOSE_CHAPTER = 5;
+/** Last chapter reached by walking forward. */
+export const LAST_CHAPTER = CLOSE_CHAPTER;
+/** The annex shows the slow-motion ANDES RMS contingency (ADR 0011); only a link reaches it. */
+export const EVENT_CHAPTER = 6;
+/** Highest chapter id (the annex). */
+export const MAX_CHAPTER = EVENT_CHAPTER;
+
+/** Chapter after `id` when walking forward; the annex is not reached by walking. */
+export function nextChapterId(id: number): number {
+  return id >= LAST_CHAPTER ? id : id + 1;
+}
+
+/** Chapter before `id`; from the annex, back to the closing. */
+export function previousChapterId(id: number): number {
+  return id === EVENT_CHAPTER ? CLOSE_CHAPTER : Math.max(DEFAULT_CHAPTER, id - 1);
+}
 
 export const chapterTexts: Record<Locale, readonly ChapterText[]> = {
   es: chaptersEs.chapters,
@@ -190,7 +254,7 @@ export function sunriseStep(run: RunData): number {
 /** Step at which a chapter is told. */
 export function chapterStep(run: RunData, id: number): number {
   const spec = chapterSpec(id);
-  if (spec.isEvent) return chapterStep(run, 4);
+  if (spec.sameStepAs !== undefined) return chapterStep(run, spec.sameStepAs);
   const key = spec.manifestKey;
   if (key === null) return sunriseStep(run);
   const hhmm = run.manifest.chapters[key];
@@ -200,7 +264,7 @@ export function chapterStep(run: RunData, id: number): number {
   return step;
 }
 
-/** Chapter of the day (1–5) a time step belongs to: the last one that has started. */
+/** Step of the day (1–4) a time step belongs to: the last one that has started. */
 export function chapterAtStep(run: RunData, step: number): number {
   let current = DEFAULT_CHAPTER;
   for (const c of CHAPTERS) {
@@ -224,12 +288,27 @@ export function resolveValue(
   registry: Registry,
   step: number,
   event?: EventData | null,
+  year?: YearData | null,
 ): ResolvedValue {
   const s = spec.source;
   let value: number;
   let illustrative = false;
   if (s.kind === "signal") {
-    value = valueAt(run, s.signal, step) * (s.negate === true ? -1 : 1);
+    let at = step;
+    if (s.atKey !== undefined) {
+      const hhmm = run.manifest.chapters[s.atKey];
+      at = hhmm === undefined ? -1 : stepFromLocalTime(run, hhmm);
+      if (at < 0) throw new RangeError(`manifest has no chapter time ${s.atKey}`);
+    }
+    value = valueAt(run, s.signal, at) * (s.negate === true ? -1 : 1);
+  } else if (s.kind === "kpiDiff") {
+    const plus = run.manifest.kpis[s.plus];
+    const minus = run.manifest.kpis[s.minus];
+    if (plus === undefined || minus === undefined) throw new RangeError(`manifest has no kpi ${s.plus} or ${s.minus}`);
+    value = plus - minus;
+  } else if (s.kind === "yearKpi") {
+    if (!year) throw new RangeError(`year data required for ${s.key}`);
+    value = year.kpis[s.key];
   } else if (s.kind === "registry") {
     const p = registry.parameters[s.key];
     if (typeof p?.value !== "number") throw new RangeError(`registry ${s.key} is not a number`);
@@ -259,6 +338,12 @@ export function placeholders(text: string): string[] {
 
 export type TextPart = { readonly text: string } | { readonly value: ResolvedValue; readonly name: string };
 
+/** A date `YYYY-MM-DD` of the year's period in words («1 de diciembre de 2025»). */
+function longDate(iso: string, locale: Locale): string {
+  const date = new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)), 12));
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+}
+
 /** Splits a chapter text into literal text and resolved values (so values can be marked up). */
 export function fillChapterText(
   text: string,
@@ -266,6 +351,8 @@ export function fillChapterText(
   run: RunData,
   registry: Registry,
   event?: EventData | null,
+  year?: YearData | null,
+  locale: Locale = "es",
 ): TextPart[] {
   const spec = chapterSpec(id);
   const step = clampStep(chapterStep(run, id), run.steps);
@@ -273,10 +360,16 @@ export function fillChapterText(
   let last = 0;
   for (const m of text.matchAll(/\{(\w+)\}/g)) {
     const name = m[1] ?? "";
+    const which = spec.dates?.[name];
     const vs = spec.values[name];
-    if (!vs) throw new RangeError(`chapter ${String(id)}: unknown placeholder {${name}}`);
+    if (!vs && which === undefined) throw new RangeError(`chapter ${String(id)}: unknown placeholder {${name}}`);
     if (m.index > last) parts.push({ text: text.slice(last, m.index) });
-    parts.push({ name, value: resolveValue(vs, run, registry, step, event) });
+    if (which !== undefined) {
+      if (!year) throw new RangeError(`year data required for {${name}}`);
+      parts.push({ text: longDate(which === "start" ? year.periodStart : year.periodEnd, locale) });
+    } else if (vs) {
+      parts.push({ name, value: resolveValue(vs, run, registry, step, event, year) });
+    }
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push({ text: text.slice(last) });
@@ -289,11 +382,12 @@ export function chapterHeadline(
   registry: Registry,
   event?: EventData | null,
   counterfactual = false,
+  year?: YearData | null,
 ): ResolvedValue | null {
   const spec = chapterSpec(id);
   const name = counterfactual && spec.counterfactualHeadline !== undefined ? spec.counterfactualHeadline : spec.headline;
   if (name === null) return null;
   const vs = spec.values[name];
   if (!vs) throw new RangeError(`chapter ${String(id)}: headline ${name} is not defined`);
-  return resolveValue(vs, run, registry, chapterStep(run, id), event);
+  return resolveValue(vs, run, registry, chapterStep(run, id), event, year);
 }

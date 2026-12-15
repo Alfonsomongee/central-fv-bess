@@ -87,8 +87,8 @@ test("measures desktop FPS during x600 playback and chapter camera flights", asy
     pageErrors.push(err.message);
   });
 
-  // 1. x600 playback starting at chapter 2 (trackers moving, sun rising).
-  await page.goto("/planta?cap=2", { waitUntil: "domcontentloaded" });
+  // 1. x600 playback starting at step 1 (morning) (trackers moving, sun rising).
+  await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
   await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible();
   await page.waitForTimeout(500);
 
@@ -104,8 +104,8 @@ test("measures desktop FPS during x600 playback and chapter camera flights", asy
 
   expect(endStep, "playback should advance run steps").toBeGreaterThan(startStep);
 
-  // 2. Camera flights across chapters 1 -> 2 -> 3 -> 4 -> 5 (1.2 s transition each).
-  await page.goto("/planta?cap=1", { waitUntil: "domcontentloaded" });
+  // 2. Camera flights across steps 1 -> 2 -> 3 -> 4 -> closing (1.2 s transition each).
+  await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
   await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible();
   await page.waitForTimeout(500);
 

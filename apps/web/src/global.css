@@ -633,6 +633,102 @@ body {
   margin-top: var(--space-2);
 }
 
+/* The closing's three ideas, its way out and the balance's two bars (ADR 0032). */
+.story__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  list-style: none;
+}
+
+.story__points li {
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--color-line);
+}
+
+.story__cta {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  text-decoration: none;
+  background: var(--color-frame);
+  border: 1px solid var(--color-text-secondary);
+  transition: border-color var(--motion-base) var(--easing);
+}
+
+.story__cta:hover,
+.story__cta:focus-visible {
+  border-color: var(--color-text);
+}
+
+.story__cta:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.story__source--button {
+  padding: 0;
+  font-family: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.story__source--button:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.balance__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--space-1);
+  align-items: baseline;
+}
+
+.balance__label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.balance__value {
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.balance__track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 10px;
+  background: var(--color-frame);
+}
+
+.balance__bar {
+  display: block;
+  height: 100%;
+  background: var(--color-text-secondary);
+}
+
+.balance__bar[data-with="true"] {
+  background: var(--color-text);
+}
+
 .story__source,
 .story__next-area {
   display: inline-block;

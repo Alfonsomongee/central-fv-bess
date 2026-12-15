@@ -6,33 +6,36 @@
       "headlineLabel": ""
     },
     {
-      "title": "Before dawn",
-      "body": "At night the solar field produces nothing. The battery waits at {soc} charge while energy sells at {price}.",
-      "headlineLabel": "battery charge"
-    },
-    {
-      "title": "Sunrise",
-      "body": "The trackers turn from the east to follow the sun without shading the next row. Two hours after sunrise the solar field delivers {pv}.",
-      "headlineLabel": "solar output"
+      "title": "Morning",
+      "body": "The sun is up and the PV plant delivers to the grid. The battery, which had {socStart} of charge before dawn, has sold part of it and now holds {socNow}.",
+      "headlineLabel": "the plant delivers to the grid"
     },
     {
       "title": "Midday",
-      "body": "Energy sells at {price}, so exporting to the grid does not pay. Out of {pvAcAvailable} AC the solar field could deliver, the battery absorbs {charge} and {curtailed} are curtailed by price.",
-      "headlineLabel": "absorbed by the battery",
-      "bodyCounterfactual": "Without the battery (counterfactual), at {price} exporting does not pay and there is nowhere to store the energy: the {cfCurtailed} the PV could deliver in AC are curtailed. Same plant and grid, with the battery stopped and drawing no auxiliary power.",
-      "headlineLabelCounterfactual": "curtailed without the battery"
+      "body": "Energy is now paid at {price}: selling it to the grid does not pay. Of the {pvAcAvailable} the PV plant could deliver, the battery stores all it can and {curtailed} is curtailed by the market.",
+      "headlineLabel": "stored by the battery",
+      "bodyCounterfactual": "Without the battery (counterfactual) there is nowhere to store the energy and selling at {price} does not pay, so the PV plant curtails everything it could deliver. It is the same plant and grid with the battery idle and no auxiliary consumption.",
+      "headlineLabelCounterfactual": "curtailed without a battery"
     },
     {
-      "title": "Evening",
-      "body": "After sunset energy rises to {price}. The battery discharges {discharge} into the grid. On average it sells at {sellPrice} the energy it charged at {buyPrice} (a {spread} spread).",
-      "headlineLabel": "captured spread over charging"
+      "title": "Night",
+      "body": "The sun has gone and energy is paid at {price}. The battery delivers to the grid what it stored at midday: on average it sells at {sellPrice} what cost it {buyPrice}.",
+      "headlineLabel": "delivered by the battery"
     },
     {
-      "title": "The balance",
-      "body": "Over the day the plant delivers {export} to the grid and the battery shifts {discharged} from cheap to dear hours. Compared with a scenario without battery (counterfactual), it avoids curtailing {avoided}. Dispatch assumes perfect foresight on an extreme day.",
-      "headlineLabel": "shifted by the battery",
-      "bodyCounterfactual": "Without the battery (counterfactual), the plant would deliver {cfExport} to the grid and curtail {cfCurtailed}. Over the day it would earn {cfRevenue} against {revenue} with the battery: gross day-ahead revenue, with no cycling cost or degradation, and perfect foresight on an extreme day.",
-      "headlineLabelCounterfactual": "curtailed without the battery"
+      "title": "The day",
+      "body": "Over the day, the battery moves {discharged} from cheap hours to expensive ones and avoids curtailing {avoided}. These are gross day-ahead market revenues, with no cycling cost or degradation and with perfect foresight on an extreme day.",
+      "headlineLabel": "more earned by the plant with a battery"
+    },
+    {
+      "title": "A whole year",
+      "body": "The same calculation, repeated day by day between {yearStart} and {yearEnd}, gives {yearRevenue} with the battery against {yearCfRevenue} without it. These are gross day-ahead market revenues, with optimal dispatch.",
+      "headlineLabel": "more earned by the plant with a battery over the year",
+      "points": [
+        "The battery stores the energy that is almost worthless at midday.",
+        "It sells it at night, when the price rises.",
+        "The plant is fictional; prices and weather are real."
+      ]
     },
     {
       "title": "The event",

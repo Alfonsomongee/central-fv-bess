@@ -8,9 +8,23 @@ import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryT
 /** Quiet time before the URL follows a drag or playback (browsers throttle replaceState). */
 const URL_WRITE_DELAY_MS = 250;
 
+/** Replaces the address bar with the current state, leaving the history as it is. */
+function writeUrl(run: RunData): void {
+  const story = useStoryStore.getState();
+  const query = serializeStoryQuery({
+    chapter: story.chapter,
+    t: queryTimeFromStep(run, useRunStore.getState().step),
+    eq: story.equipment,
+    cf: counterfactualActive(story),
+  });
+  const url = `${window.location.pathname}?${query}`;
+  if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", url);
+}
+
 /**
- * Two-way link between the URL and the story (PRODUCT §3.7): reads `?cap=&t=&eq=` once the run
- * is loaded, then keeps the address bar in step without adding history entries.
+ * Two-way link between the URL and the story (PRODUCT §3.7): reads `?paso=&t=&eq=` (or the old
+ * `?cap=`) once the run is loaded, then keeps the address bar in step without adding history
+ * entries, so an old link is rewritten to the new form.
  * Returns `true` once the initial URL parameters have been applied to the store.
  */
 export function useStoryUrl(run: RunData | null): boolean {
@@ -29,10 +43,12 @@ export function useStoryUrl(run: RunData | null): boolean {
     const story = useStoryStore.getState();
     story.setEquipment(q.eq);
     const timeStep = q.t !== null ? stepFromQueryTime(run, q.t) : -1;
-    story.goToChapter(run, q.cap ?? (timeStep >= 0 ? chapterAtStep(run, timeStep) : DEFAULT_CHAPTER), false);
+    story.goToChapter(run, q.chapter ?? (timeStep >= 0 ? chapterAtStep(run, timeStep) : DEFAULT_CHAPTER), false);
     // A shared time wins over the chapter's own time; the chapter keeps its text and camera.
     if (timeStep >= 0) useRunStore.getState().setStep(timeStep);
     if (q.cf === true) story.setCounterfactual(true);
+    // An old `?cap=` link is rewritten at once, not at the first change of the story.
+    if (q.legacy === true) writeUrl(run);
     setReady(true);
   }, [run]);
 
@@ -40,15 +56,7 @@ export function useStoryUrl(run: RunData | null): boolean {
     if (!run) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const write = () => {
-      const story = useStoryStore.getState();
-      const query = serializeStoryQuery({
-        cap: story.chapter,
-        t: queryTimeFromStep(run, useRunStore.getState().step),
-        eq: story.equipment,
-        cf: counterfactualActive(story),
-      });
-      const url = `${window.location.pathname}?${query}`;
-      if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", url);
+      writeUrl(run);
     };
     const schedule = () => {
       if (!applied.current) return;

@@ -74,7 +74,7 @@ async function openAndWaitReady(page: Page, url: string, waitForSelector: string
 
 test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () => {
   test("has <= 5 persistent control groups, <= 5 values, disclaimer, and zero errors", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story__headline");
 
     // Fictional-plant disclaimer is always visible (CLAUDE.md rule 5, PRODUCT §5).
     await expect(page.locator(".topbar__disclaimer")).toBeVisible();
@@ -123,11 +123,11 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     // Chapter navigation works cleanly without errors.
     await page.locator('[data-control="chapters"] button').nth(1).click();
-    await expect(page.locator(".story__number")).toHaveText("4");
+    await expect(page.locator(".story__number")).toHaveText("3");
 
-    // Chapter marks on the ruler are clickable and name their chapter (PRE_LAUNCH_AUDIT 1.1).
+    // Step marks on the ruler are clickable and name their step (PRE_LAUNCH_AUDIT 1.1): four, one per step.
     const marks = page.locator(".ruler__mark");
-    await expect(marks).toHaveCount(5);
+    await expect(marks).toHaveCount(4);
     await marks.nth(1).click();
     await expect(page.locator(".story__number")).toHaveText("2");
     await expect(marks.nth(1)).toHaveAttribute("aria-current", "step");
@@ -166,7 +166,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("opens equipment sheet via ?eq=PV-B03, shows readable code labels, dims story, and closes on Escape", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?cap=3&eq=PV-B03", ".sheet");
+    const errors = await openAndWaitReady(page, "/planta?paso=2&eq=PV-B03", ".sheet");
 
     await expect(page.locator(".sheet__ids")).toContainText("PV-B03");
     await expect(page.locator(".sheet")).toContainText("Seguidor 1P eje N–S con backtracking");
@@ -185,7 +185,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("reveals one-line inline glossary definition on tap and supports keyboard equipment directory (PRODUCT §5, DESIGN §8)", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story__headline");
 
     // Inline technical term in chapter 3 prose reveals a one-line definition on click and closes on Escape.
     const firstTerm = page.locator(".story .glossary-term").first();
@@ -225,7 +225,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("serves English route /en/planta with matching budgets and zero errors", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/en/planta?cap=3", ".story__headline");
+    const errors = await openAndWaitReady(page, "/en/planta?paso=2", ".story__headline");
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".topbar__disclaimer")).toContainText("fictional");
@@ -365,10 +365,10 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
-  test("renders Chapter 6 RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and 3D mode switch", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?cap=6", ".event-panel");
+  test("renders the annex RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and 3D mode switch", async ({ page }) => {
+    const errors = await openAndWaitReady(page, "/planta?anexo=red", ".event-panel");
 
-    await expect(page.locator(".story__number")).toHaveText("6");
+    await expect(page.locator(".story__step")).toContainText("Anexo");
     await expect(page.locator(".story__title")).toContainText("El evento");
     await expect(page.locator(".story__rms-note")).toContainText("RMS");
     await expect(page.locator(".story__rms-note")).toContainText("EMT");
@@ -382,7 +382,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const gflBtn = page.locator(".event-mode-btn").nth(1);
     await gflBtn.click();
     await expect(gflBtn).toHaveAttribute("aria-pressed", "true");
-    // Chapter 6 reuses the persistent ruler and play button (no duplicated slider in the panel).
+    // The annex reuses the persistent ruler and play button (no duplicated slider in the panel).
     await expect(page.locator(".event-panel input[type=range]")).toHaveCount(0);
     await expect(page.locator(".timeline__event-mark")).toHaveAttribute("aria-current", "step");
     const controlNames = await page
@@ -399,7 +399,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("opens interactive 3D cutaway from a BESS block equipment sheet and closes on Escape", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?cap=4&eq=BESS-B01", ".sheet");
+    const errors = await openAndWaitReady(page, "/planta?paso=3&eq=BESS-B01", ".sheet");
     // The grid-forming control mode is one of the five facts of every BESS block (PRE_LAUNCH_AUDIT 1.4).
     await expect(page.locator(".sheet__facts")).toContainText("VSM");
     const cutBtn = page.locator(".sheet__cutaway-btn");
@@ -416,12 +416,12 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   }) => {
     const errors = trackErrors(page);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/planta?cap=3&quality=video", { waitUntil: "domcontentloaded" });
+    await page.goto("/planta?paso=2&quality=video", { waitUntil: "domcontentloaded" });
     const scene = page.locator('.scene[data-run-status="ready"][data-scene-quality="video"][data-frame-ready="true"]');
     await expect(scene).toBeVisible();
     await expect(page.locator(".scene__video")).toBeVisible();
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
-    await expect(page.locator(".story__number")).toHaveText("3");
+    await expect(page.locator(".story__number")).toHaveText("2");
     await expect(page.locator(".story__title")).toContainText("Mediodía");
 
     // No horizontal overflow at 390px mobile width.
@@ -430,12 +430,12 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     // Chapters and equipment sheet still work identically on top of the video fallback.
     await page.locator('[data-control="chapters"] button').nth(1).click();
-    await expect(page.locator(".story__number")).toHaveText("4");
+    await expect(page.locator(".story__number")).toHaveText("3");
 
     // Verify all 4 compartmentalized routes stay free of horizontal overflow on 390x844 mobile.
     for (const check of [
       { url: "/", waitFor: ".intro__enter" },
-      { url: "/planta?cap=6&quality=video", waitFor: ".event-panel" },
+      { url: "/planta?anexo=red&quality=video", waitFor: ".event-panel" },
       { url: "/operacion?quality=video", waitFor: '.cr-page[data-cr-status="ready"]' },
       { url: "/historico", waitFor: '.hiw-page[data-year-status="ready"]' },
       { url: "/como-esta-hecho", waitFor: '.hiw-page[data-hiw-status="ready"]' },
@@ -482,13 +482,13 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
 const VIEWS = [
   { name: "intro", url: "/", waitFor: ".intro__enter" },
-  { name: "cap-1", url: "/planta?cap=1", waitFor: ".story__headline" },
-  { name: "cap-2", url: "/planta?cap=2", waitFor: ".story__headline" },
-  { name: "cap-3", url: "/planta?cap=3", waitFor: ".story__headline" },
-  { name: "cap-4", url: "/planta?cap=4", waitFor: ".story__headline" },
-  { name: "cap-5", url: "/planta?cap=5", waitFor: ".story__headline" },
-  { name: "cap-6", url: "/planta?cap=6", waitFor: ".event-panel" },
-  { name: "cap-3-eq-pv-b03", url: "/planta?cap=3&eq=PV-B03", waitFor: ".sheet" },
+  { name: "paso-1", url: "/planta?paso=1", waitFor: ".story__headline" },
+  { name: "paso-2", url: "/planta?paso=2", waitFor: ".story__headline" },
+  { name: "paso-3", url: "/planta?paso=3", waitFor: ".story__headline" },
+  { name: "paso-4", url: "/planta?paso=4", waitFor: ".story__headline" },
+  { name: "cierre", url: "/planta?paso=cierre", waitFor: ".story__headline" },
+  { name: "anexo-red", url: "/planta?anexo=red", waitFor: ".event-panel" },
+  { name: "paso-2-eq-pv-b03", url: "/planta?paso=2&eq=PV-B03", waitFor: ".sheet" },
 ] as const;
 
 test.describe("4-area separation & live link (ADR 0026)", () => {
@@ -501,7 +501,7 @@ test.describe("4-area separation & live link (ADR 0026)", () => {
     await expect(page.locator(".intro__live-link")).toHaveAttribute("href", "/operacion?day=today");
 
     await page.locator(".intro__enter").click();
-    await page.waitForURL("**/planta?cap=1**");
+    await page.waitForURL("**/planta?paso=1**");
     await expect(page.locator(".story__headline")).toBeVisible();
     assertZeroErrors(errors);
   });
@@ -536,7 +536,7 @@ test.describe("idle rendering (frameloop=\"demand\", PRE_LAUNCH_AUDIT 1.2)", () 
   test.use({ reducedMotion: "no-preference" });
 
   test("issues no WebGL draw calls at rest with the power-flow layer on", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?cap=3", ".story__headline");
+    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story__headline");
     // Let the chapter camera flight and any pending invalidations settle.
     await page.waitForTimeout(2500);
     const drawCalls = await page.evaluate(

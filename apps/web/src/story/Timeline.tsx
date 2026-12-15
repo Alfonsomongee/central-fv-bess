@@ -5,7 +5,7 @@ import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
 import { PLAYBACK_SPEED } from "./playback";
-import { CHAPTERS, chapterStep, chapterTexts, EVENT_CHAPTER } from "./story";
+import { CHAPTERS, chapterStep, chapterTexts, EVENT_CHAPTER, previousChapterId } from "./story";
 import { useStoryStore } from "./storyStore";
 import {
   areaPath,
@@ -311,7 +311,7 @@ export function Timeline({
           </div>
         </div>
 
-        {showChapters && (
+        {isEvent && (
           <>
             <span className="timeline__axis-break" aria-hidden="true">
               ‖
@@ -319,13 +319,13 @@ export function Timeline({
             <button
               type="button"
               className="timeline__button timeline__event-mark"
-              aria-current={isEvent ? "step" : undefined}
-              aria-label={`${String(EVENT_CHAPTER)} — ${texts[EVENT_CHAPTER]?.title ?? ""}`}
+              aria-current="step"
+              aria-label={`${t.timelineAnnexShort} — ${texts[EVENT_CHAPTER]?.title ?? ""}`}
               onClick={() => {
-                goToChapter(run, isEvent ? EVENT_CHAPTER - 1 : EVENT_CHAPTER);
+                goToChapter(run, previousChapterId(EVENT_CHAPTER));
               }}
             >
-              {EVENT_CHAPTER} {t.timelineEventShort}
+              {t.timelineAnnexShort}
             </button>
           </>
         )}
