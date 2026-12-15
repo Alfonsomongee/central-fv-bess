@@ -15,6 +15,7 @@ import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
+import { EventStartLine } from "./story/EventStartLine";
 import { chapterSpec, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
@@ -349,7 +350,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             )
           )}
           <div className="hud" ref={hudRef}>
-            <StoryValues run={run} registry={registry} step={step} />
+            {chapter === EVENT_CHAPTER ? (
+              <EventStartLine event={validEvent} />
+            ) : (
+              <StoryValues run={run} registry={registry} step={step} />
+            )}
             <Timeline run={run} step={step} chapter={chapter} />
           </div>
         </>

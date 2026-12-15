@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run src",
-    "test:visual": "playwright test e2e/visual.spec.ts",
+    "test:visual": "playwright test e2e/visual.spec.ts e2e/prelaunch.spec.ts",
     "test:fps": "playwright test e2e/fps.spec.ts --headed",
     "check:budget": "node scripts/check-budget.mjs"
   },

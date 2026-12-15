@@ -44,7 +44,7 @@ export function VideoFallback({
       ref={videoRef}
       className="scene__video"
       src={`${base}media/day-fallback.mp4`}
-      poster={`${base}og.png`}
+      poster={`${base}media/day-fallback-poster.jpg`}
       muted
       playsInline
       preload="metadata"

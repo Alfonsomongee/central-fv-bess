@@ -91,6 +91,9 @@ Cuatro áreas separadas (ADR 0026): la barra superior conmuta entre tres vistas 
   red, batería fuera de servicio, recorte total con precio ≤ 0 €/MWh), y lo dice en el propio texto.
   No es un control persistente: no aparece en los demás capítulos, se desactiva al cambiar de
   capítulo o reproducir, y la URL lo recoge (`&cf=1`).
+- **Evento** (capítulo 6): los cinco valores del día no se muestran, porque son los de la hora del
+  capítulo anterior y el evento parte de otra potencia. En su sitio, una línea con la potencia que
+  entrega la batería antes del evento, leída del manifiesto del escenario activo.
 - **Disclaimer** "Planta ficticia" siempre visible en la barra superior, en texto, sin modal.
 
 ## 6. Capítulos del lanzamiento (un día real + un evento)
@@ -111,6 +114,9 @@ de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver O
 
 ## 7. Operación diaria (`/operacion`, alias `/sala-de-control`)
 Una sola pantalla ISA-101 para seguir la operación real y comparar estrategias EMS:
+- **El día en cifras**, encima de las lecturas del instante: solar producida, descarga (despacho óptimo) de
+  la batería, precio mínimo y máximo, y horas con precio ≤ 0 €/MWh, calculadas sobre el run entero
+  del día (con el día de hoy, el rótulo dice que mezcla observación y previsión).
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.
 - 4 tendencias del día: P en POI (con la serie contrafactual sin batería en trazo discontinuo y
   etiquetada), FV vs disponible, P y SoC del BESS, precio.

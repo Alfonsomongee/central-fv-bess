@@ -4,6 +4,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Correcciones previas al relanzamiento (backlog T01–T09)
+- La primera imagen ya es oscura: `index.html` lleva en la build el fondo y el `color-scheme` de
+  `ui-tokens`.
+- Operación: «El día en cifras» encima de las lecturas del instante, la comparativa EMS con un solo
+  signo y el unifilar sin la franja vacía sobre el dibujo.
+- Histórico: la columna «Tipo» del registro diario traducida. Operación ya no promete «minuto a
+  minuto».
+- Paso 6: en lugar de las lecturas del día, la potencia de la batería antes del evento.
+- El póster del modo vídeo es un fotograma de la escena sin texto, no `og.png`.
+- Tras la revisión independiente: la cifra del día es «Solar producida» (incluye lo que va a la
+  batería), la descarga se rotula como del despacho óptimo, el paso de tiempo del subtítulo sale del
+  run, la línea previa al evento dice «guarda» si la batería carga, y los totales del día quedan
+  fuera de la región «en este instante».
 ### Correcciones de la revisión independiente de las entregas 0 a 2 **[modelo]**
 - Hueco: la reactiva total satura en `0,9 pu` (§2.3.1 a) y el resto es activa; la ventana de
   establecimiento usa toda la falta, el tiempo de respuesta se interpola, la sobretensión se integra

@@ -1,0 +1,153 @@
+/**
+ * Acceptance checks of the pre-launch fixes (T01, T05–T09). No reference images: each test
+ * measures the page.
+ */
+import { expect, test, type Page } from "@playwright/test";
+import { formatQuantity } from "@vega/units";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubTodayRun } from "./liveRuns";
+
+test.use({ reducedMotion: "reduce" });
+
+test.beforeEach(async ({ page }) => {
+  await stubLiveRuns(page);
+});
+
+/** Share of near-white pixels of a PNG, decoded by the browser itself. */
+async function whiteShare(page: Page, png: Buffer): Promise<number> {
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const canvas = new OffscreenCanvas(img.width, img.height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no 2d context");
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, img.width, img.height);
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if ((data[i] ?? 0) > 240 && (data[i + 1] ?? 0) > 240 && (data[i + 2] ?? 0) > 240) white += 1;
+    }
+    return white / (data.length / 4);
+  }, png.toString("base64"));
+}
+
+test("no white flash between the response and the first dark paint (T01)", async ({ page, context }) => {
+  const analyser = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  // Slow 3G: the stylesheet arrives well after the HTML.
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 400,
+    downloadThroughput: 50_000,
+    uploadThroughput: 50_000,
+  });
+  const frames: string[] = [];
+  cdp.on("Page.screencastFrame", (frame) => {
+    frames.push(frame.data);
+    void cdp.send("Page.screencastFrameAck", { sessionId: frame.sessionId });
+  });
+  // The blank tab before navigating is white whatever the site does: record from the response on.
+  await page.goto("/", { waitUntil: "commit" });
+  await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
+  await page.waitForTimeout(2000);
+  await cdp.send("Page.stopScreencast");
+
+  expect(frames.length, "captured frames").toBeGreaterThan(0);
+  const shares: number[] = [];
+  for (const data of frames) shares.push(await whiteShare(analyser, Buffer.from(data, "base64")));
+  expect(Math.max(...shares), `white share per frame: ${shares.map((s) => s.toFixed(2)).join(" ")}`).toBeLessThanOrEqual(0.05);
+});
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`scrolled to the end, the timeline bar leaves the last event row whole at ${String(viewport.width)}×${String(viewport.height)} (T05)`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      const box = document.querySelector(".cr-events__scroll");
+      if (box) box.scrollTop = box.scrollHeight;
+      const root = document.scrollingElement ?? document.documentElement;
+      root.scrollTop = root.scrollHeight;
+    });
+    const row = await page.locator(".cr-events__row").last().boundingBox();
+    const bar = await page.locator(".cr-footer").boundingBox();
+    expect(row && bar).toBeTruthy();
+    expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+  });
+}
+
+test("in the evening the first row of today's operation still shows the day (T07)", async ({ page }) => {
+  // 21:45 in Madrid on the published day, served as today's run.
+  await stubTodayRun(page, "2026-05-26T19:45:00Z", "2026-05-26T19:00:00Z");
+  await page.goto("/operacion?day=today", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+  await expect(page.locator('.cr-day-tab[data-day="today"]')).toHaveAttribute("aria-pressed", "true");
+  const summary = page.locator(".cr-today");
+  await expect(summary).toBeVisible();
+  // The energies are those of the served run, checked against the totals the engine wrote for it.
+  const { kpis } = JSON.parse(
+    readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8"),
+  ) as { kpis: { pv_ac_generated_mwh: number; bess_discharged_mwh: number } };
+  const mwh = (v: number) => formatQuantity(v, "MWh", { digits: 1, locale: "es" });
+  const values = (await summary.locator("dd").allTextContents()).map((v) => v.trim());
+  expect(values).toHaveLength(4);
+  expect(values[0]).toBe(mwh(kpis.pv_ac_generated_mwh));
+  expect(values[1]).toBe(mwh(kpis.bess_discharged_mwh));
+  const top = (await summary.boundingBox())?.y ?? 0;
+  const cards = (await page.locator(".cr-strip__kpis").boundingBox())?.y ?? 0;
+  expect(top).toBeLessThan(cards);
+});
+
+test("the event step shows the battery's starting power instead of the day's readings (T08)", async ({ page }) => {
+  const manifest = JSON.parse(
+    readFileSync(path.join(import.meta.dirname, "..", "public", "runs", "event-gfm-vs-gfl.manifest.json"), "utf8"),
+  ) as { kpis: { bess_initial_power_mw: number } };
+  const p0 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    manifest.kpis.bess_initial_power_mw,
+  );
+  await page.goto("/planta?cap=6", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".event-panel")).toBeVisible();
+  await expect(page.locator(".values__item:visible")).toHaveCount(0);
+  await expect(page.locator(".hud__event-start")).toHaveText(
+    new RegExp(`^Antes del evento, la batería entrega ${p0}\\sMW$`),
+  );
+});
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+]) {
+  test(`single-line diagram starts right under its header at ${String(viewport.width)}×${String(viewport.height)} (T09)`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    await expect(page.locator(".sld__svg")).toBeVisible();
+    // A taller neighbour (today's run adds the demand chart) stretches the diagram's block.
+    await page.addStyleTag({ content: ".cr-trends-panel { min-height: 1400px; }" });
+    const gap = await page.evaluate(() => {
+      const header = document.querySelector(".cr-panel--sld .cr-panel__header");
+      const drawn = [...document.querySelectorAll(".sld__svg :is(rect, line, text, circle, polyline, polygon, path)")];
+      if (!header || drawn.length === 0) return Number.NaN;
+      return Math.min(...drawn.map((el) => el.getBoundingClientRect().top)) - header.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeLessThanOrEqual(24);
+  });
+}
+
+test("the video fallback poster is a frame of the scene, not the social card (T06)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?quality=video", { waitUntil: "domcontentloaded" });
+  const video = page.locator(".scene__video");
+  await expect(video).toHaveAttribute("poster", /media\/day-fallback-poster\.jpg$/);
+  const res = await page.request.get((await video.getAttribute("poster")) ?? "");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("image/jpeg");
+});

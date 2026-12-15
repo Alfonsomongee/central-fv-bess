@@ -222,7 +222,7 @@ export function SingleLineDiagram({
         </div>
       </header>
 
-      <svg className="sld__svg" viewBox="0 0 640 434" role="img" aria-label={t.sldAriaLabel}>
+      <svg className="sld__svg" viewBox="0 0 640 434" preserveAspectRatio="xMidYMin meet" role="img" aria-label={t.sldAriaLabel}>
         {/* External Grid + POI HV bus */}
         <g
           className="sld__interactive"

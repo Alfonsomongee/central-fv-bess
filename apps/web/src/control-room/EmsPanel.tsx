@@ -123,7 +123,7 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
                   </td>
                   <td className="cr-events__mono num-col">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
                   <td className="cr-events__mono num-col">
-                    {r.id === "pv_only" ? "—" : `+${q(r.revenueEur - pvOnly, "€", 0)}`}
+                    {r.id === "pv_only" ? "—" : formatQuantity(r.revenueEur - pvOnly, "€", { digits: 0, locale, signDisplay: "exceptZero" })}
                   </td>
                   <td className="cr-events__mono num-col">{shiftedTxt}</td>
                 </tr>
