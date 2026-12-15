@@ -28,6 +28,7 @@ import { blockOfInstance } from "../equipment/sheet";
 import { CHAPTER_TRANSITION_MS, easeOut } from "../story/playback";
 import type { CameraPose, Vec3 } from "./cameras";
 import { clampPanTarget, panLimits } from "./panLimits";
+import { EarthGestures } from "./EarthGestures";
 import { applyFreeArea, type FreeAreaInsets } from "./viewOffset";
 import { toScene, trackerRotationZ } from "./frame";
 import { BessCutaway } from "./BessCutaway";
@@ -716,9 +717,13 @@ export function PlantScene({
         makeDefault
         target={initialTarget}
         maxPolarAngle={Math.PI / 2 - 0.03}
-        // Map-like: left-drag moves along the ground, right-drag orbits, the wheel zooms. Two fingers pan and zoom.
+        // Like Google Earth: left-drag grabs the ground, right-drag (or Ctrl/Shift + drag) tilts and turns, the wheel zooms
+        // toward the cursor, double-click flies there, arrow keys pan. Touch: one finger pans, two zoom and turn.
         screenSpacePanning={false}
-        mouseButtons={{ LEFT: MOUSE.PAN, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE }}
+        zoomToCursor
+        panSpeed={1.4}
+        keyPanSpeed={14}
+        mouseButtons={{ LEFT: MOUSE.PAN, MIDDLE: MOUSE.ROTATE, RIGHT: MOUSE.ROTATE }}
         touches={{ ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE }}
         onChange={(e) => {
           const controls = e?.target as { target?: Vector3 } | undefined;
@@ -735,6 +740,7 @@ export function PlantScene({
           cancelFlight.current();
         }}
       />
+      <EarthGestures limits={limits} cancel={cancelFlight} />
       <FreeAreaOffset insets={camera.insets} />
       {camera.subject && <SubjectLabel point={camera.subject.point} text={camera.subject.text} />}
       <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} autoRotate={camera.autoRotate} cancel={cancelFlight} />

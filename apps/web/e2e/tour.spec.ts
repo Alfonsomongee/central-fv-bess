@@ -351,3 +351,20 @@ test("dragging the scene pans along the ground and the view stays inside the pla
   const far = await shot();
   expect(far.length).toBeGreaterThan(20_000);
 });
+
+test("double-clicking the ground flies the view there, and the wheel zooms toward the cursor", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/planta?paso=3&quality=low", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120000 });
+  await page.waitForTimeout(1500);
+  const shot = () => page.screenshot({ clip: { x: 400, y: 60, width: 880, height: 470 }, animations: "allow", caret: "initial" });
+  const before = await shot();
+  await page.mouse.dblclick(1000, 450);
+  await page.waitForTimeout(1500);
+  const afterFly = await shot();
+  expect(afterFly.equals(before)).toBe(false);
+  await page.mouse.move(1000, 450);
+  await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(1200);
+  expect((await shot()).equals(afterFly)).toBe(false);
+});

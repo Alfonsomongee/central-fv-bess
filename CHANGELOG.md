@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Cámara como Google Earth
+- Arrastrar con el botón izquierdo agarra el suelo y lo mueve; botón derecho (o Ctrl/Mayús + arrastrar) inclina y gira; la
+  rueda acerca hacia el cursor; doble clic vuela hasta ese punto del suelo; las flechas del teclado desplazan. En táctil,
+  un dedo mueve y dos dedos acercan y giran.
+
 ### Mover la cámara por el mapa
 - En la escena 3D, arrastrar con el botón izquierdo desplaza la vista sobre el suelo; el botón derecho orbita y la
   rueda acerca. En pantalla táctil, un dedo desplaza y dos dedos acercan y giran. El punto de mira queda limitado
