@@ -13,6 +13,7 @@ import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
 import { usePhone } from "./layout/usePhone";
 import { cameraPose, cutawayCameraPose, equipmentCameraPose, subjectAnchor, type Vec3 } from "./scene/cameras";
+import { cutawayLabelsSourced } from "./scene/cutawayLabels";
 import { useFreeAreaInsets } from "./scene/useFreeAreaInsets";
 import { NO_INSETS } from "./scene/viewOffset";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
@@ -139,6 +140,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     () => (selected && layout ? layout.bessBlocks.find((b) => b.id === selected.id) ?? null : null),
     [selected, layout],
   );
+  // «Ver interior 3D» is offered only when each part it shows has a sourced registry parameter (T23).
+  const interiorOffered = selectedBessBlock !== null && quality !== "video" && registry !== null && cutawayLabelsSourced(registry);
   const cutawayBlock = useMemo(
     () => (cutawayBlockId && layout ? layout.bessBlocks.find((b) => b.id === cutawayBlockId) ?? null : null),
     [cutawayBlockId, layout],
@@ -371,10 +374,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               onClose={() => {
                 setEquipment(null);
               }}
-              cutawayAvailable={selectedBessBlock !== null && quality !== "video"}
+              cutawayAvailable={interiorOffered}
               cutawayOpen={cutawayBlockId === selected.id}
               onToggleCutaway={
-                selectedBessBlock && quality !== "video"
+                interiorOffered
                   ? () => {
                       setCutawayBlockId(cutawayBlockId === selected.id ? null : selected.id);
                     }

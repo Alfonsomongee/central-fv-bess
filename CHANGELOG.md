@@ -26,6 +26,9 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - La cámara centra el sujeto de cada paso (seguidores, batería, subestación) en el área que deja libre el
   texto y lo nombra con una sola etiqueta, sin cifras. Balance y cierre muestran la planta entera.
 - Los términos del glosario se subrayan con una línea fina de 1 px al 60 %.
+### Interior 3D de la batería oculto hasta tener fuentes (backlog T23)
+- La ficha de un bloque de batería ya no ofrece «Ver interior 3D»: una de sus cuatro partes (protección contra
+  incendios) no tiene parámetro con fuente en el registro. Vuelve cuando lo tenga.
 
 ### Lecturas llanas y gráfica de dos carriles (backlog T13 y T14)
 - La barra del recorrido lee Sol, Batería, Red y Precio con verbos («guarda», «entrega», «en
