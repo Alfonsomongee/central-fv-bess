@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
@@ -63,6 +63,7 @@ export function StoryPanel({
   directoryCount = null,
   onOpenDirectory,
   onCloseSidePanel,
+  readings = null,
 }: {
   chapter: number;
   run: RunData;
@@ -78,6 +79,8 @@ export function StoryPanel({
   directoryCount?: number | null;
   onOpenDirectory?: () => void;
   onCloseSidePanel?: () => void;
+  /** Phone layout: the readings line sits at the top of the text, under the chart. */
+  readings?: ReactNode;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -138,6 +141,7 @@ export function StoryPanel({
   const progressPct = Math.min(100, Math.max(0, (chapter / LAST_CHAPTER) * 100));
   const cls = [
     "story",
+    !spec.isEvent ? "story--tour" : "",
     dimmed ? "story--dimmed" : "",
     spec.isEvent && !dimmed ? "story--event" : "",
     spec.isEvent && !dimmed && hiddenMobile ? "story--event-hidden" : "",
@@ -153,6 +157,8 @@ export function StoryPanel({
       <div className="story__progress" aria-hidden="true">
         <div className="story__progress-fill" style={{ width: `${progressPct.toFixed(1)}%` }} />
       </div>
+
+      {readings !== null && !dimmed && <div className="story__readings">{readings}</div>}
 
       <div className="story__scroll">
         {dimmed ? (

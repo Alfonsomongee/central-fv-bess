@@ -85,6 +85,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T25, ficha con «toda la batería» | PR abierta | PR #91 (`feat/sheet-whole-battery`) |
 | Relanzamiento: T15–T21 | en PR (bloque recorrido #95, T17 #96, T18 #94, T20 #97) | — |
 | Relanzamiento: T24, `og.png` sin monoespaciada ni versales | PR abierta (falta revisión del autor y el inspector de LinkedIn) | `feat/og-image` |
+| Relanzamiento: T19, barra superior renombrada y de una fila en móvil | PR abierta (bloque #95) | `feat/topbar-views` |
+| Relanzamiento: T16, el evento como anexo | PR abierta (bloque #95) | `feat/annex` |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -251,6 +253,83 @@ Formato de cada entrada:
   estaba en texto secundario bajo el título.
 - Test sobre los textos ES y EN. Pendiente: captura revisada de `BESS-B07` (la comparación de la ficha en
   Linux no está en los snapshots; se revisa a ojo).
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T21 (recorrido en móvil)
+- Rama: `feat/mobile-tour`, apilada sobre `feat/annex`.
+- Disposición (≤ 767 px, solo pasos 1–5): escena arriba (42 % del alto, `.scene--tour`), gráfica de un
+  carril debajo (`.hud--tour`: el precio sobre la energía tenue, play como icono de 44 px) y, abajo, el
+  texto (`.story--tour`) con las lecturas en una línea y Anterior / Siguiente pegados al borde inferior.
+  Las alturas de las barras son vivas (`--topbar-live-h`, `--hud-live-h`); el texto ocupa el resto.
+- Las lecturas pasan a la columna de texto en móvil (`StoryValues compact`: Sol, Batería y Red; el precio
+  se lee en la aguja de la gráfica) mediante `usePhone` (`matchMedia`). **Decisión:** en el balance y el
+  cierre no hay lecturas en móvil (hablan del día entero y dejan sitio a la cifra grande).
+- Navegación: deslizar en horizontal sobre el texto cambia de paso (antes era vertical, que chocaba con
+  el desplazamiento del texto). Sobre la escena el gesto sigue siendo la órbita de la cámara.
+- Cámara en móvil: sin desplazamiento de proyección (la escena ya es su propia banda).
+- Áreas táctiles ≥ 44 px: Anterior, Siguiente, play, marcas de la gráfica y selector «Con/Sin batería»
+  (test sobre el alto real). La barra superior sigue en 40 px por T19.
+- Pruebas e2e a 390×844 con `hasTouch`: escena ≥ 40 % del alto, Siguiente en los 120 px inferiores,
+  orden gráfico → lecturas → texto, tres lecturas en una fila, un solo carril, `scrollWidth ≤ innerWidth`,
+  deslizar a izquierda y a derecha por CDP.
+- Pendiente: en el paso 4 a 390×844 la cifra grande queda bajo el pliegue y se llega con un desplazamiento
+  corto del texto; no he encontrado hueco sin sacrificar la gráfica. Los snapshots móviles se generan con
+  el flujo de Linux al abrir la PR.
+- Preguntas abiertas para el autor: ninguna.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T16 (el evento como anexo)
+- Rama: `feat/annex`, apilada sobre `feat/topbar-views`.
+- La ruta `/planta?anexo=red` y la redirección de `?cap=6` ya venían de T11; aquí cambia el contenido.
+- Panel: se quita el selector «Grid-forming / Grid-following» (las gráficas muestran ambos); queda
+  «Red fuerte / Red débil». Dos indicadores a la vista (nadir y pico de la batería); RoCoF y tensión
+  mínima pasan a un `<details>` «Para ingenieros». Sin `.figure--illustrative` en el panel: una sola nota
+  encima («Cifras ilustrativas: …»).
+- Texto del anexo reescrito en ES y EN: ya no repite la cifra del titular (`bessSurge`); se quita la
+  exclusión del anexo en el test «nunca repite una cifra».
+- Escena: atenuada (`.scene--annex`, `filter` en CSS). **Decisión:** se quita el halo circular de la
+  batería en `EnergyFlows.tsx` (era solo del modo grid-forming, que deja de ser seleccionable); se
+  conserva la onda de perturbación a lo largo de la línea.
+- Entradas: desde el cierre (ya estaba), desde «Hoy» (enlace tras las bandas, T17 lo recolocará en el pie)
+  y desde «Cómo está hecho» (tras la tabla de validación).
+- Pendiente: el `mode` del store del evento sigue existiendo (por defecto grid-forming) aunque ya no
+  hay selector; si más adelante nadie lo usa, retirarlo. La barra inferior del anexo conserva el
+  comportamiento de T08 sin cambios.
+- Preguntas abiertas para el autor: ninguna.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T19 (barra superior)
+- Rama: `feat/topbar-views`, apilada sobre `feat/fixed-panel`.
+- Las tres vistas se llaman «El día · Hoy · El año» (EN: «The day · Today · The year»); «Cómo está hecho» y
+  «EN» se quedan. Solo cambian textos (`navScene`, `navControlRoom`, `navHistory`, `navViewSwitch`).
+- Móvil (≤ 767 px): barra de una fila de 40 px. Fuera del recorrido muestra «Vega» (nombre corto,
+  `plantNameShort`), «planta ficticia» y las tres pestañas; en el recorrido solo el nombre completo, el
+  aviso y el idioma, y las vistas se alcanzan desde la portada y el cierre. **Decisión:** en móvil
+  «Cómo está hecho» sale de la barra en todas las rutas (no cabe en una fila); queda enlazado desde la
+  portada y el cierre del recorrido. El aviso de planta ficticia está en todas las rutas.
+- Pruebas: e2e a 390×844 en seis rutas (altura ≤ 44 px, aviso visible, sin desbordamiento horizontal).
+- Preguntas abiertas para el autor: ninguna.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T15 (columna fija, encuadre, sujeto)
+- Rama: `feat/fixed-panel`, apilada sobre `feat/plain-readings` (T13/T14) hasta que esa se fusione.
+- Columna de texto: 400 px (360 px por debajo de 1366 px), del borde de la barra superior al de la
+  inferior; las medidas viven en `@vega/ui-tokens` (`layout.storyPanel*`, variables `--story-w*`). Anterior
+  y Siguiente quedan en la misma `y` en los cuatro pasos (test e2e con ±1 px).
+- Encuadre: la escena rellena la pantalla y la cámara desplaza su proyección (`camera.setViewOffset`, en
+  `scene/viewOffset.ts`) para que el punto objetivo del paso caiga en el centro del área libre que dejan
+  columna, barra superior y barra inferior. Test unitario con la cámara real de three: ≤ 40 px del centro
+  en 1440×900 y en 1280×720. Intro, anexo, equipo elegido y corte de la batería conservan su encuadre.
+- Cada paso declara su `camera` y su `subject` (`story.ts`): 1 seguidores, 2 batería, 3 subestación,
+  4 y cierre planta entera. Presets nuevos `substation` y `plant` en `scene/cameras.ts`.
+- Etiqueta: un único `<span class="scene-label">` junto al lienzo, proyectado en cada fotograma, con el
+  nombre del sujeto y sin cifras. **Decisión:** no uso `<Html>` de drei (el backlog lo nombra): su raíz de
+  React no llegaba a montarse con React 19 y `frameloop="demand"`; un nodo DOM propio es más simple y
+  sigue el vuelo de cámara.
+- Glosario: subrayado sólido de 1 px al 60 %, desplazado 3 px. La «solo primera aparición» ya la
+  cumplía `annotateGlossary` con el conjunto `seen`.
+- **Decisión sobre el 70 %:** la columna ocupa todo el alto libre (primer criterio) y el criterio de «≤ 70 %
+  del alto libre» no es compatible con él; lo traduzco por «el texto cabe sin desplazarse dentro de la
+  columna» en los cuatro pasos a 1280×720 (test e2e). Para el paso 4 hay un ajuste de espaciado en
+  pantallas de menos de 800 px de alto.
+- Pendiente: el recorrido en móvil (≤ 767 px) no usa columna ni desplazamiento de proyección hasta T21.
+- Preguntas abiertas para el autor: ninguna.
+
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T24 (`og.png`)
 - Rama: `feat/og-image` (desde `main`). Cambia `scripts/render-video.mjs` (`renderOgImage`) y regenera
   `apps/web/public/og.png` con `node scripts/render-video.mjs --only=og` (1200×627).
