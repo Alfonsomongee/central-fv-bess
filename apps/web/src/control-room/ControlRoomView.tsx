@@ -8,7 +8,6 @@
 import { formatNumber, formatQuantity } from "@vega/units";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  DAY_SOURCES,
   hasExplicitDayParam,
   loadLiveIndex,
   nowPosition,

@@ -112,9 +112,8 @@ describe("EmsPanel leading figure (T17)", () => {
   });
 
   it("falls back to the fixed rules, with their own words and sign, when the run has no predictive strategy", () => {
-    const { predictive_mpc: _omit, ...rest } = ems.strategies;
-    void _omit;
-    const out = html("/operacion", { ...ems, strategies: rest as RunEmsSummary["strategies"] });
+    const rest = Object.fromEntries(Object.entries(ems.strategies).filter(([key]) => key !== "predictive_mpc"));
+    const out = html("/operacion", { ...ems, strategies: rest as unknown as RunEmsSummary["strategies"] });
     expect(out).toContain(`<p class="cr-ems__hero-figure">−1.733${THIN_NBSP}€</p>`);
     expect(out).toContain("reglas fijas");
   });
