@@ -196,6 +196,19 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T20 (un solo flujo de energía en el recorrido)
+- Rama: `feat/single-flow`. En el recorrido (todo menos el anexo) la capa eléctrica se dibuja con un único color,
+  el acento de la batería (`color.battery`, DESIGN §2.4), y solo la ruta del paso: paso 1 sol → red (colectores FV,
+  enlace GIS–transformador–POI y línea de 220 kV), paso 2 sol → batería (colectores FV y bloques BESS), paso 3
+  batería → red (bloques BESS, enlace y línea). Paso 4 y cierre, sin flujo. El anexo (`?anexo=red`) y «Hoy» conservan
+  la paleta por tensiones (ADR 0009) y todas las rutas.
+- `scene/tourFlows.ts` (`tourFlowClasses`) decide qué clases se dibujan; `EnergyFlows.tsx` oculta las demás mallas,
+  recolorea los materiales y apaga el tinte ámbar del recorte (la misma ruta no cambia de color). La velocidad y la
+  longitud del paquete siguen la carga real; el bucle sigue siendo `frameloop="demand"` (test de reposo en verde).
+- Honestidad: el sentido y el tamaño del flujo salen del run (`p_pv_mw`, `p_bess_mw`, `p_poi_mw`); en el paso 2 el
+  flujo FV → batería comparte los colectores con el que iría a la red, el recorte se explica en el texto del paso.
+- Pendiente: snapshots de Linux (pasos 1–3), FPS ≥ 59 en CI (en local el GL es por software y no sirve de medida).
+
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Pie del gráfico de demanda en Hoy
 - El autor vio cortada la nota «Fuente: Red Eléctrica (REData)…» del gráfico de demanda en
   `/operacion`: el panel de tendencias se estira a la altura de la columna izquierda y la última
