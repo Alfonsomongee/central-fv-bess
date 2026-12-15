@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   areaPath,
+  bandPath,
+  powerLaneScale,
+  profileSummary,
   fractionOf,
   hourTicks,
   linePath,
@@ -52,5 +55,74 @@ describe("timeline ruler geometry", () => {
     expect(nearestIndex([0, 0.5, 1, 1.5], 1.1)).toBe(2);
     expect(fractionOf(48, 97)).toBe(0.5);
     expect(fractionOf(5, 1)).toBe(0);
+  });
+});
+
+describe("power lane of the two-lane ruler (T14)", () => {
+  const sun = [0, 10, 20];
+  const bess = [0, -20, 10];
+
+  it("puts the zero line where the largest upward and downward values leave room for both", () => {
+    const scale = powerLaneScale(sun, bess, 40);
+    expect(scale.up).toBe(20);
+    expect(scale.down).toBe(10);
+    expect(scale.zeroY).toBeCloseTo((20 / 30) * 40, 6);
+    expect(scale.unitPx).toBeCloseTo(40 / 30, 6);
+  });
+
+  it("draws an area up from the zero line, and one down from it", () => {
+    const scale = { zeroY: 20, unitPx: 1, up: 20, down: 10 };
+    expect(bandPath([0, 5, 0], scale, "up")).toBe("M0 20L0 20L1 15L2 20L2 20Z");
+    expect(bandPath([0, 5, 0], scale, "down")).toBe("M0 20L0 20L1 25L2 20L2 20Z");
+    expect(bandPath([], scale, "up")).toBe("");
+  });
+
+  it("ignores negative magnitudes instead of drawing them on the wrong side", () => {
+    const scale = { zeroY: 20, unitPx: 1, up: 20, down: 10 };
+    expect(bandPath([-5, 5], scale, "up")).toBe("M0 20L0 20L1 15L1 20Z");
+  });
+
+  it("copes with a day of zeros (nothing to scale)", () => {
+    const scale = powerLaneScale([0, 0], [0, 0], 40);
+    expect(Number.isFinite(scale.zeroY)).toBe(true);
+    expect(Number.isFinite(scale.unitPx)).toBe(true);
+  });
+});
+
+describe("generated summary of the two lanes (T14)", () => {
+  const localTime = ["00:00", "00:15", "00:30", "00:45", "01:00", "01:15"];
+  const input = {
+    localTime,
+    timestepMin: 15,
+    price: [10, -2, -1, 0, 30, 5],
+    pBessMw: [0, -50, -40, 0, 60, 20],
+    pvToGridMw: [0, 0, 0, 0, 0, 1],
+  };
+
+  it("reports the price range and the time at or below zero with its first and last quarter", () => {
+    const s = profileSummary(input);
+    expect(s.priceMin).toBe(-2);
+    expect(s.priceMax).toBe(30);
+    expect(s.nonPositiveHours).toBeCloseTo(0.75, 6);
+    expect(s.nonPositiveFrom).toBe("00:15");
+    expect(s.nonPositiveTo).toBe("00:45");
+  });
+
+  it("reports when and how much the battery stores and delivers", () => {
+    const s = profileSummary(input);
+    expect(s.storeMaxMw).toBe(50);
+    expect(s.storeFrom).toBe("00:15");
+    expect(s.storeTo).toBe("00:30");
+    expect(s.deliverMaxMw).toBe(60);
+    expect(s.deliverFrom).toBe("01:00");
+    expect(s.deliverTo).toBe("01:15");
+  });
+
+  it("leaves the intervals empty when the battery never moves or the price is never ≤ 0", () => {
+    const s = profileSummary({ ...input, price: [5, 6, 7, 8, 9, 10], pBessMw: [0, 0, 0, 0, 0, 0] });
+    expect(s.nonPositiveFrom).toBeNull();
+    expect(s.nonPositiveHours).toBe(0);
+    expect(s.storeFrom).toBeNull();
+    expect(s.deliverFrom).toBeNull();
   });
 });
