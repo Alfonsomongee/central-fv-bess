@@ -232,6 +232,8 @@ Formato de cada entrada:
 - Lo que sigue sin hacer (otras tareas): lecturas llanas y cuatro valores (T13), barra de dos carriles
   (T14), panel de altura fija (T15), texto del anexo (T16). El texto del anexo es todavía el del
   evento antiguo y repite su cifra principal; la prueba lo excluye con una nota.
+- Visto en la captura `cierre` a 1280×720: el botón «Ver el año completo» queda cortado por la
+  navegación del panel (el panel se desplaza). Lo resuelve T15 (panel de altura fija).
 - Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T10 (reglas fijas frente a solo FV)
