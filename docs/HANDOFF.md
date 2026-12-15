@@ -79,8 +79,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T10, reglas fijas frente a solo FV | PR abierta sobre `fix/pre-launch` | `fix/ems-aux-note` |
 | Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
 | Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | hecho | PR #88 |
-| Relanzamiento: T12, portada nueva | PR abierta | `feat/new-cover` |
-| Relanzamiento: T13–T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T12, portada nueva | hecho | PR #89 |
+| Relanzamiento: T13 (lecturas llanas) y T14 (gráfica de dos carriles) | PR abierta | `feat/plain-readings` |
+| Relanzamiento: T15–T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -225,6 +226,25 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T13 y T14 (lecturas y gráfica)
+- Rama: `feat/plain-readings`, desde `main` tras T12; T13 y T14 van juntas porque la hora pasa de la
+  barra de valores a la aguja de la gráfica.
+- T13: cuatro lecturas (Sol, Batería, Red, Precio) en `plainReadings` (función pura con test de los
+  tres signos de cada magnitud). `p_bess_mw < 0` es «guarda», `> 0` «entrega», 0 «en espera»;
+  la red «entrega» o «toma … consumo propio»; el precio negativo lleva «precio negativo». Sin siglas ni
+  signos menos salvo el del precio. Claves viejas sin uso retiradas.
+- T14: `Timeline` dibuja en el recorrido dos carriles (`DayLanes`): precio con el cero y la trama ≤ 0,
+  y potencia con el sol disponible punteado, el sol a la red en gris y la batería en `color.battery`
+  (arriba guarda, abajo entrega). Marcas con nombre (Mañana, Mediodía, Noche), aguja con la hora,
+  sin leyenda de esquina, sin números ni botón «6 Evento». «Reproducir» dice «24 h en 2,4 min»
+  (calculado: `playbackMinutes`). Cada carril es una imagen con resumen generado (`profileSummary`);
+  el control de arrastre lleva `aria-valuetext` con hora, precio y estado de la batería. Barra ≤ 120 px.
+- Decisiones: «Hoy» conserva su perfil de un carril hasta T17, para no llevar el acento fuera de la
+  sala de control (DESIGN §2.4). La marca «El día» (23:45) no existe: el balance cae al borde derecho.
+  Las marcas siguen dentro del grupo `timeline`, no en `chapters`: el presupuesto de controles no cambia.
+- Pendiente: la prueba con lector de pantalla real no se ha hecho; el resumen se comprueba por atributo.
+- Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T12 (portada nueva)
 - Rama: `feat/new-cover`, desde `main` tras T11.
