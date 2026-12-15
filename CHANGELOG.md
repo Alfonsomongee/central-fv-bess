@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Pie del gráfico de demanda en Hoy
+- La nota de fuente de REData ya no queda tapada por los bloques de abajo: la fila del gráfico ancho
+  se dimensiona por su contenido. Prueba nueva a 1440×900 y 1280×720 con REData simulada.
+
 ### Recorrido de una pregunta (ADR 0032)
 - PRODUCT y DESIGN describen el recorrido de cuatro pasos, cierre y anexo, las pestañas «El día, Hoy,
   El año», la barra de dos carriles y el acento «batería». Solo documentos; nada visible cambia aún.

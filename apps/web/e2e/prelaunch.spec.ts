@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { formatQuantity } from "@vega/units";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubTodayRun } from "./liveRuns";
+import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -151,3 +151,37 @@ test("the video fallback poster is a frame of the scene, not the social card (T0
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("image/jpeg");
 });
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+]) {
+  test(`today's charts keep their notes inside the panel, above the next block at ${String(size.width)}×${String(size.height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await stubTodayRun(page, "2026-05-26T14:30:00Z", "2026-05-26T14:00:00Z");
+    await stubRedata(page);
+    await page.goto("/operacion?day=today", { waitUntil: "domcontentloaded" });
+    const note = page.locator(".cr-trend__footnote");
+    await expect(note).toBeVisible();
+    const noteBox = await note.boundingBox();
+    const panelBox = await page.locator(".cr-trends-panel").boundingBox();
+    const nextBox = await page.locator(".cr-panel--events").boundingBox();
+    if (!noteBox || !panelBox || !nextBox) throw new Error("layout boxes not found");
+    const noteBottom = noteBox.y + noteBox.height;
+    expect(noteBottom, "source line bottom vs trends panel bottom").toBeLessThanOrEqual(panelBox.y + panelBox.height + 1);
+    expect(noteBottom, "source line bottom vs next block top").toBeLessThanOrEqual(nextBox.y);
+    // No chart card lets its content (legend, plot or note) hang out of the card.
+    const overflow = await page.locator(".cr-trend").evaluateAll((cards) =>
+      cards
+        .map((card) => {
+          const cardBottom = card.getBoundingClientRect().bottom;
+          const last = card.lastElementChild?.getBoundingClientRect().bottom ?? cardBottom;
+          return Math.round(last - cardBottom);
+        })
+        .filter((px) => px > 1),
+    );
+    expect(overflow).toEqual([]);
+  });
+}

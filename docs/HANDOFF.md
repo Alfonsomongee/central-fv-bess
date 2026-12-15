@@ -192,6 +192,15 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Pie del gráfico de demanda en Hoy
+- El autor vio cortada la nota «Fuente: Red Eléctrica (REData)…» del gráfico de demanda en
+  `/operacion`: el panel de tendencias se estira a la altura de la columna izquierda y la última
+  fila (`0,85fr`) era más baja que su contenido. Ahora es `auto`. La prueba usa `stubRedata`
+  (`apps/web/e2e/liveRuns.ts`), sin red.
+- Las claves de Supabase ya están en Vercel (solo Production) y en GitHub; producción lee
+  `daily_ledger`. T11 sigue pendiente: el manifiesto ya trae 09:00, 14:00 y 22:00, así que no hace
+  falta tocar el motor.
+
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Revisión independiente y decisiones delegadas
 - El autor delegó las decisiones pendientes. ADR 0032 aceptada: `paso=`, números protagonistas y
   acento `#88C888` (el azul propuesto era casi el color de MT 30 kV).
