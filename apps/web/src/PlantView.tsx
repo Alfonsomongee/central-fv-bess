@@ -262,7 +262,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 quality={quality}
                 camera={{
                   insets: tourFraming ? insets : NO_INSETS,
-                  subject: tourFraming && subjectKey !== null && layout ? subjectOf(subjectKey) : null,
+                  subject: tourFraming && subjectKey !== null ? subjectOf(subjectKey) : null,
                   pose:
                     !intro && cutawayBlock
                       ? cutawayCameraPose(cutawayBlock)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alarm, color, cssVariables, fontSize, GRID_PX, space, voltageLevel } from "./index";
+import { alarm, color, cssVariables, fontSize, GRID_PX, layout, space, voltageLevel } from "./index";
 
 /** WCAG relative luminance of an sRGB hex colour. */
 function luminance(hex: string): number {
