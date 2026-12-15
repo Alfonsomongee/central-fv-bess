@@ -63,8 +63,8 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
 - La paleta de capas eléctricas se superpone sobre la escena solo cuando el usuario la activa.
 
 ### 2.4 Acento «batería» (solo en el recorrido, ADR 0032)
-`#88C888` marca en la gráfica y en el flujo 3D lo que hace la batería (se añadirá como
-`color.battery` en la tarea T14; hasta entonces no existe). El sol es gris (`controlRoomNormal`). No se usa en «Hoy», donde manda ISA-101. Nunca va solo: el carril tiene
+`#88C888` (`color.battery` en `@vega/ui-tokens`) marca en la gráfica y, más adelante, en el flujo 3D lo que
+hace la batería. El sol es gris (`controlRoomNormal`). No se usa en «Hoy», donde manda ISA-101. Nunca va solo: el carril tiene
 rótulo y el sentido (guarda o entrega) lo da el lado del cero.
 
 ## 3. Tipografía
