@@ -66,23 +66,54 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`scrolled to the end, the timeline bar leaves the last event row whole at ${String(viewport.width)}×${String(viewport.height)} (T05)`, async ({ page }) => {
+  test(`nothing floats over today's page but the top bar at ${String(viewport.width)}×${String(viewport.height)} (T17)`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      const box = document.querySelector(".cr-events__scroll");
-      if (box) box.scrollTop = box.scrollHeight;
-      const root = document.scrollingElement ?? document.documentElement;
-      root.scrollTop = root.scrollHeight;
-    });
-    const row = await page.locator(".cr-events__row").last().boundingBox();
-    const bar = await page.locator(".cr-footer").boundingBox();
-    expect(row && bar).toBeTruthy();
-    expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+    const floating = await page.evaluate(() =>
+      [...document.querySelectorAll(".cr-page *")]
+        // A table's header cells stick inside their own scroll box; nothing else may stay on screen.
+        .filter((el) => ["fixed", "sticky"].includes(getComputedStyle(el).position) && el.tagName !== "TH")
+        .map((el) => (el as HTMLElement).className),
+    );
+    expect(floating).toEqual(["topbar"]);
+    // The timeline is part of the curves' block.
+    await expect(page.locator(".cr-trends-panel .timeline__group")).toBeVisible();
   });
 }
+
+test("today's page is at most 2200 px tall on a phone and shows the EMS comparison without scrolling on a laptop (T17)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2200);
+  // The diagram becomes a list of equipment with its power.
+  await expect(page.locator(".sld__svg")).toBeHidden();
+  await expect(page.locator(".sld__list-item")).toHaveCount(8);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const bars = await page.locator(".cr-ems__bars").boundingBox();
+  expect((bars?.y ?? 9999) + (bars?.height ?? 0)).toBeLessThanOrEqual(900);
+  await expect(page.locator(".cr-ems__hero-figure")).toBeVisible();
+  // Left to right: yesterday, today, tomorrow and the day the tour tells.
+  const days = await page.locator(".cr-day-tab").evaluateAll((els) => els.map((el) => el.getAttribute("data-day")));
+  expect(days).toEqual(["observed", "today", "scheduled", "extreme"]);
+  await expect(page.locator('.cr-day-tab[data-day="extreme"] .cr-day-tab__name')).toHaveText("El día del recorrido");
+});
+
+test("the event list shows five rows until asked for all of them (T17)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+  await expect(page.locator(".cr-events__row")).toHaveCount(5);
+  await page.locator(".cr-events__more").click();
+  expect(await page.locator(".cr-events__row").count()).toBeGreaterThan(5);
+  await page.locator(".cr-events__more").click();
+  await expect(page.locator(".cr-events__row")).toHaveCount(5);
+});
 
 test("in the evening the first row of today's operation still shows the day (T07)", async ({ page }) => {
   // 21:45 in Madrid on the published day, served as today's run.

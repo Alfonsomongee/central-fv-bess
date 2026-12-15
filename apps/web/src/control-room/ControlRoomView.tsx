@@ -325,9 +325,6 @@ export function ControlRoomView() {
                 <span className="cr-status-badge" data-tone={statusTone}>
                   {statusText}
                 </span>
-                <span className="cr-strip__model" data-testid="cr-day-note">
-                  {fellBack ? t.crDayFallback : dayNote} · {t.crModelNote}
-                </span>
               </div>
             </div>
 
@@ -428,7 +425,7 @@ export function ControlRoomView() {
           </main>
 
           <footer className="cr-footer">
-            <p className="cr-footer__text">
+            <p className="cr-footer__text" data-testid="cr-day-note">
               {fellBack ? t.crDayFallback : dayNote} · {t.crModelNote}
             </p>
           </footer>

@@ -12,6 +12,11 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   los números 1–5, sin leyenda de esquina ni botón «Evento». «Reproducir» dice cuánto dura el día.
 - Accesibilidad: cada carril es una imagen con un resumen generado del día y el control de arrastre
   anuncia hora, precio y estado de la batería.
+### «Hoy» reordenado alrededor de la comparativa EMS (backlog T17)
+- La página de operación empieza por la pregunta y la comparativa de estrategias (cifra protagonista y barras),
+  sigue con el resumen del día, las curvas con su línea de tiempo, el unifilar con las lecturas del instante y
+  cinco eventos. En móvil el unifilar es una lista de equipos y la página mide menos de 2.200 px.
+
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
   solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de

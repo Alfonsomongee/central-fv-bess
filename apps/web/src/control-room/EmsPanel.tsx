@@ -167,13 +167,13 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
           </tbody>
         </table>
       </div>
-      </details>
       {idle.length > 0 ? (
         <p className="cr-ems__note cr-ems__idle">
           {t.emsIdleNote.replace("{strategies}", idle.map((s) => s.label).join(", "))}
         </p>
       ) : null}
       <p className="cr-ems__note">{t.emsScopeNote}</p>
+      </details>
     </section>
   );
 }

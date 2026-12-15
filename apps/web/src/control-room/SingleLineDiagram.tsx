@@ -387,7 +387,9 @@ export function SingleLineDiagram({
         {[
           ...snap.pvBranches.map((b) => ({ b, kind: "pv" as const })),
           ...snap.bessBranches.map((b) => ({ b, kind: "bess" as const })),
-        ].map(({ b, kind }) => (
+        ].map(({ b, kind }, i) => {
+          const idx = kind === "pv" ? i : i - snap.pvBranches.length;
+          return (
           <li key={b.injection.id} className="sld__list-item" data-kind={kind}>
             <button
               type="button"
@@ -396,11 +398,12 @@ export function SingleLineDiagram({
                 openEquipment(b.equipmentId);
               }}
             >
-              {b.injection.name[locale]}
+              {kind === "pv" ? t.valuePv : t.valueBess} {idx + 1}
             </button>
             <span className="sld__list-value">{q(b.pMw, "MW", 1)}</span>
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       <p className="cr-panel__footnote">

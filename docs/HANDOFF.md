@@ -246,6 +246,27 @@ Formato de cada entrada:
 - Pendiente: la prueba con lector de pantalla real no se ha hecho; el resumen se comprueba por atributo.
 - Preguntas abiertas para el autor: ninguna.
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T17 («Hoy» alrededor de la comparativa EMS)
+- Rama: `feat/today-reorder` (desde `main`). Orden de `/operacion`: cabecera con pregunta («¿Cuánto añade la
+  batería según cómo se despache?») y selector de día → comparativa EMS → resumen del día (T07) → curvas con
+  la línea de tiempo dentro del bloque → unifilar con las tarjetas del instante → eventos → pie con la nota
+  del día y sus fuentes.
+- Selector de día: Ayer · Hoy · Mañana · «El día del recorrido» (con su fecha, leída de la constante del run
+  publicado). Mismo `data-day` y mismas reglas de disponibilidad que antes.
+- Comparativa EMS: cifra protagonista (ingreso de la estrategia predictiva D-1 menos solo FV; si el run no la
+  trae, las reglas fijas, con su propio rótulo), barras horizontales de ingreso bruto por estrategia y la
+  tabla completa dentro de un `<details>` (con las notas de alcance). El óptimo teórico queda como techo.
+- Línea de tiempo: ya no es `sticky` ni `fixed`; vive al final del bloque de curvas (`TrendCharts` acepta
+  `children`). En `/operacion` el único elemento fijo es la barra superior (test).
+- Demanda de REE: si no está disponible es una línea (`cr-trends__note`), no un bloque; mientras carga no
+  reserva sitio.
+- Eventos: cinco filas (la ventana sigue al evento actual, `collapsedWindowStart`) y «Ver los N eventos».
+- Móvil (≤ 767 px): el unifilar se sustituye por una lista de los ocho grupos con su potencia (`sld__list`);
+  tarjetas del instante en dos columnas sin la hora (la lleva la aguja); curvas de 104 px. Página de
+  390×844: 2.190 px (criterio ≤ 2.200; margen justo: un día real con la curva de demanda es más alta).
+- **Decisión:** el enlace al anexo desde «Hoy» (T16) se coloca en el pie al fusionar con la rama del recorrido.
+- Pendiente: snapshot `control-room-1400` de Linux (workflow al abrir la PR).
+
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T12 (portada nueva)
 - Rama: `feat/new-cover`, desde `main` tras T11.
 - Hecho: la portada es la pregunta («¿Qué gana una planta solar por tener una batería?»), una línea
