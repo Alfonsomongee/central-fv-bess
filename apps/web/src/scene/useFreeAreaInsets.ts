@@ -10,6 +10,8 @@ function sameInsets(a: FreeAreaInsets, b: FreeAreaInsets): boolean {
 
 /** What the top bar, the bottom bar and the tour's text column cover of the scene, in canvas pixels. */
 export function measureInsets(doc: Document, viewportWidth: number): FreeAreaInsets {
+  // On a phone the scene is its own band between the bars and the text: nothing covers it.
+  if (viewportWidth < SIDE_BY_SIDE_MIN_PX) return NO_INSETS;
   const height = (selector: string): number => doc.querySelector<HTMLElement>(selector)?.getBoundingClientRect().height ?? 0;
   const panel = doc.querySelector<HTMLElement>(".story:not(.story--event)");
   return {

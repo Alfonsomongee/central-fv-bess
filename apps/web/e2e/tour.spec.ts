@@ -265,3 +265,63 @@ test("the annex is reached from the closing, from Hoy and from Cómo está hecho
   await page.goto("/planta?cap=6", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/anexo=red/);
 });
+
+test.describe("the tour on a phone (T21)", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("scene on top, chart, readings and text below, Next in the lower 120 px, nothing wider than the screen", async ({ page }) => {
+    await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".story__headline")).toBeVisible();
+
+    const scene = await page.locator(".scene").boundingBox();
+    expect((scene?.height ?? 0) / 844).toBeGreaterThanOrEqual(0.4);
+
+    const next = await page.locator(".story__nav-btn--next").boundingBox();
+    expect(844 - ((next?.y ?? 0) + (next?.height ?? 0)), "space under Next").toBeLessThanOrEqual(120);
+    expect(next?.y ?? 0, "Next is in the lower 120 px").toBeGreaterThanOrEqual(844 - 120);
+
+    // Order from the top: bar, scene, chart, readings, text, buttons.
+    const chart = await page.locator(".ruler__track--lanes").boundingBox();
+    const readings = await page.locator(".story__readings").boundingBox();
+    const title = await page.locator(".story__title").boundingBox();
+    expect(chart?.y ?? 0).toBeGreaterThanOrEqual((scene?.y ?? 0) + (scene?.height ?? 0) - 1);
+    expect(readings?.y ?? 0).toBeGreaterThanOrEqual((chart?.y ?? 0) + (chart?.height ?? 0));
+    expect(title?.y ?? 0).toBeGreaterThanOrEqual((readings?.y ?? 0) + (readings?.height ?? 0) - 1);
+
+    // Three readings on one line, one lane for the chart.
+    const items = page.locator(".values__item:visible");
+    await expect(items).toHaveCount(3);
+    const ys = await items.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().y)));
+    expect(new Set(ys).size).toBe(1);
+    const lanes = await page.locator(".ruler__lane").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
+    expect(new Set(lanes.map(Math.round)).size).toBe(1);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    // Buttons the thumb presses are at least 44 px tall.
+    for (const selector of [".story__nav-btn--next", ".story__nav-btn--prev", ".timeline__play", ".ruler__mark", ".story__compare button"]) {
+      for (const box of await page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
+        expect(box, selector).toBeGreaterThanOrEqual(43.5);
+      }
+    }
+  });
+
+  test("a horizontal swipe on the text changes the step", async ({ page }) => {
+    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".story__headline")).toBeVisible();
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async (fromX: number, toX: number): Promise<void> => {
+      const y = 700;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: fromX, y }] });
+      for (let i = 1; i <= 6; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: fromX + ((toX - fromX) * i) / 6, y }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await swipe(320, 60);
+    await expect(page.locator(".story__number")).toHaveText("2");
+    await swipe(60, 320);
+    await expect(page.locator(".story__number")).toHaveText("1");
+  });
+});

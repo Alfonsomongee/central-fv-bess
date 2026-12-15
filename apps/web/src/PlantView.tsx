@@ -11,6 +11,7 @@ import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
+import { usePhone } from "./layout/usePhone";
 import { cameraPose, cutawayCameraPose, equipmentCameraPose, subjectAnchor, type Vec3 } from "./scene/cameras";
 import { useFreeAreaInsets } from "./scene/useFreeAreaInsets";
 import { NO_INSETS } from "./scene/viewOffset";
@@ -27,6 +28,9 @@ import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
 import { parseStoryQuery } from "./story/urlState";
 import { TopBar } from "./TopBar";
+
+/** Horizontal travel (px) that counts as a swipe between steps. */
+const SWIPE_MIN_PX = 56;
 
 const SUBJECT_KEYS = {
   trackers: "subjectTrackers",
@@ -106,6 +110,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const sceneMountedRef = useRef(false);
   // Chapter 6 stacks the event panel above the HUD on narrow screens (global.css).
   const hudRef = useLiveHeightVar("--hud-live-h");
+  // Phones lay the tour out as scene, chart and then text (global.css): the readings join the text.
+  const tourPhone = usePhone() && !intro && chapter !== EVENT_CHAPTER;
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
@@ -202,7 +208,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest(".sheet, .directory, .event-panel, .timeline__range")) return;
+      // Horizontal swipes on the text change the step; on the scene they belong to the orbit.
+      if (!target?.closest(".story")) return;
       const touch = e.touches[0];
       if (touch) touchOrigin.current = { x: touch.clientX, y: touch.clientY };
     };
@@ -214,9 +221,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       if (!touch) return;
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
-      if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+      if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.4) return;
       const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (dy < 0) goToChapter(run, nextChapterId(c));
+      if (dx < 0) goToChapter(run, nextChapterId(c));
       else goToChapter(run, previousChapterId(c));
     };
     window.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -242,7 +249,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         </button>
       )}
       <div
-        className={!intro && chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene"}
+        className={
+          intro ? "scene" : chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene scene--tour"
+        }
         role="img"
         aria-label={t.sceneLabel}
         data-run-status={runStatus}
@@ -329,6 +338,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             dimmed={sidePanelOpen}
             hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
             directoryCount={catalogue ? catalogue.byId.size : null}
+            readings={tourPhone ? <StoryValues run={run} registry={registry} step={step} compact /> : null}
             onOpenDirectory={() => {
               setDirectoryOpen(true);
             }}
@@ -388,11 +398,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               </Suspense>
             )
           )}
-          <div className="hud" ref={hudRef}>
+          <div className={tourPhone ? "hud hud--tour" : "hud"} ref={hudRef}>
             {chapter === EVENT_CHAPTER ? (
               <EventStartLine event={validEvent} />
             ) : (
-              <StoryValues run={run} registry={registry} step={step} />
+              !tourPhone && <StoryValues run={run} registry={registry} step={step} />
             )}
             <Timeline run={run} step={step} chapter={chapter} />
           </div>

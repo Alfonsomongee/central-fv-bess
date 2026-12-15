@@ -3548,6 +3548,120 @@ body {
     padding: 0 6px;
   }
 
+  /*
+   * The tour on a phone (T21): scene on top (42 % of the height), then the one-lane chart, then the text
+   * with the three readings on one line and the step buttons within thumb reach. Heights of the bars are
+   * live (`--topbar-live-h`, `--hud-live-h`), the text takes what is left down to the bottom edge.
+   */
+  .scene--tour {
+    top: var(--topbar-live-h, 40px);
+    bottom: auto;
+    height: 42dvh;
+  }
+
+  .hud--tour {
+    inset: calc(var(--topbar-live-h, 40px) + 42dvh) 0 auto 0;
+    padding: var(--space-1) var(--space-2);
+    border-top: 0;
+    border-bottom: 1px solid var(--hairline-subtle);
+  }
+
+  .story--tour {
+    top: calc(var(--topbar-live-h, 40px) + 42dvh + var(--hud-live-h, 120px));
+    bottom: 0;
+    max-height: none;
+    border-bottom: 0;
+  }
+
+  .story__readings {
+    flex: 0 0 auto;
+    padding: var(--space-1) var(--story-pad-x) 0;
+  }
+
+  .values--compact {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--space-1);
+    margin: 0;
+    padding: 0 0 var(--space-1);
+  }
+
+  .values--compact .values__item {
+    flex-direction: column;
+    gap: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .values--compact .values__item + .values__item {
+    padding-left: var(--space-1);
+    border-left: 1px solid var(--hairline-subtle);
+  }
+
+  .values--compact .values__context,
+  .values--compact .values__range {
+    display: none;
+  }
+
+  /* One lane: the price over the dim energy, and the play button as an icon beside it. */
+  .hud--tour .timeline__group--grow {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .hud--tour .timeline__group--grow > .ruler {
+    flex: 1 1 0;
+    order: 0;
+    min-width: 0;
+  }
+
+  .hud--tour .timeline__play {
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .hud--tour .timeline__play-label {
+    display: none;
+  }
+
+  .ruler--lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ruler--lanes > .ruler__head,
+  .ruler--lanes > .ruler__footer,
+  .ruler__track--lanes {
+    grid-column: 1;
+  }
+
+  .ruler--lanes .ruler__labels {
+    display: none;
+  }
+
+  .ruler--lanes .ruler__track--lanes {
+    grid-template-rows: 52px;
+  }
+
+  .ruler--lanes .ruler__lane {
+    grid-area: 1 / 1;
+  }
+
+  .ruler--lanes .ruler__lane:nth-child(2) {
+    opacity: 0.4;
+  }
+
+  /* Touch targets of at least 44 px in the tour. */
+  .story--tour .story__nav-btn,
+  .story--tour .story__compare button,
+  .story--tour .story__cta {
+    min-height: 44px;
+  }
+
+  .hud--tour .ruler__mark {
+    min-height: 44px;
+  }
+
   /* Intro on mobile: top-down directional veil leaving 3D field open in lower half. */
   .intro__panel {
     bottom: auto;
