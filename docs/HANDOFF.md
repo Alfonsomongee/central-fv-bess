@@ -78,8 +78,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: correcciones previas T01–T09 (backlog del 2026-12-14) | PR abierta | PR #83 (`fix/pre-launch`) |
 | Relanzamiento: T10, reglas fijas frente a solo FV | PR abierta sobre `fix/pre-launch` | `fix/ems-aux-note` |
 | Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
-| Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | PR abierta | `feat/tour-four-steps` |
-| Relanzamiento: T12–T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | hecho | PR #88 |
+| Relanzamiento: T12, portada nueva | PR abierta | `feat/new-cover` |
+| Relanzamiento: T13–T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -224,6 +225,20 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T12 (portada nueva)
+- Rama: `feat/new-cover`, desde `main` tras T11.
+- Hecho: la portada es la pregunta («¿Qué gana una planta solar por tener una batería?»), una línea
+  con los ingresos del día con y sin batería (`hybrid_revenue_eur` y `pv_only_revenue_eur` del
+  manifiesto), una línea de planta ficticia con precios y meteorología reales (cifras del registro),
+  un solo botón «Ver el día en 4 pasos» y un pie con las herramientas y el enlace a «Cómo está
+  hecho». El texto sale del capítulo 0 (`body` y `points[0]`); el 4 sale de `BALANCE_CHAPTER`.
+  Fuera de la portada: «Operación hoy en directo» (la portada ya no llama a `useLiveToday`) y el
+  rango de precios. «Mérida» en caja normal.
+- Pruebas: dos de texto en `story.test.ts` y una e2e por tamaño (1440×900 y 390×844) en
+  `tour.spec.ts`: un solo botón, resultado y botón sin scroll, sin versales.
+- Pendiente de T12: la «prueba de 5 segundos» de la sección 9 de la revisión, que no está en el repo.
+- Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T11 (recorrido de cuatro pasos)
 - Rama: `feat/tour-four-steps`, desde `main`. Sin cambios de motor ni de esquema: los cuatro

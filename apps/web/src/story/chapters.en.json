@@ -2,8 +2,11 @@
   "chapters": [
     {
       "title": "The plant",
-      "body": "{pvDc} of solar trackers and a {bessPower} / {bessEnergy} battery sharing {access} of grid access.",
-      "headlineLabel": ""
+      "body": "That day, with the battery the plant earned {revenue}; without it, {cfRevenue}.",
+      "headlineLabel": "",
+      "points": [
+        "A fictional plant of {pvDc} of solar and a {bessPower} / {bessEnergy} battery, with real market prices and weather."
+      ]
     },
     {
       "title": "Morning",

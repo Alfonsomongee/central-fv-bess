@@ -103,10 +103,11 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     camera: "overview",
     headline: null,
     values: {
+      revenue: kpi("hybrid_revenue_eur", "€"),
+      cfRevenue: kpi("pv_only_revenue_eur", "€"),
       pvDc: reg("pv.dc_power_mwp", "MWp"),
       bessPower: reg("bess.power_mw", "MW"),
       bessEnergy: reg("bess.energy_mwh", "MWh"),
-      access: reg("poi.access_capacity_mw", "MW"),
     },
   },
   {

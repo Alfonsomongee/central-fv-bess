@@ -136,7 +136,6 @@ body {
 }
 
 .topbar__name:focus-visible,
-.intro__live-link:focus-visible,
 .story__nav-btn:focus-visible,
 .story__breadcrumb-btn:focus-visible,
 .story__hint-link:focus-visible,
@@ -367,7 +366,6 @@ body {
 .intro__kicker-place {
   color: var(--color-text);
   font-weight: 500;
-  text-transform: uppercase;
 }
 
 .intro__kicker-date {
@@ -375,7 +373,7 @@ body {
 }
 
 .intro__title {
-  max-width: 15ch;
+  max-width: 20ch;
   margin: 0 0 var(--space-2);
   color: var(--color-text);
   font-size: var(--fs-display);
@@ -386,9 +384,34 @@ body {
 
 .intro__body {
   margin: 0;
+  color: var(--color-text);
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+}
+
+.intro__plant {
+  margin: var(--space-1) 0 0;
   color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-  line-height: 1.55;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.intro__how {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 0.2em;
+}
+
+.intro__how:hover,
+.intro__how:focus-visible {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text);
+}
+
+.intro__how:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .intro__body .figure {
@@ -440,24 +463,6 @@ body {
   outline-offset: 2px;
 }
 
-.intro__live-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-1);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  text-decoration: none;
-  border-bottom: 1px solid var(--color-line);
-  transition: color var(--motion-base) var(--easing), border-color var(--motion-base) var(--easing);
-}
-
-.intro__live-link:hover,
-.intro__live-link:focus-visible {
-  color: var(--color-text);
-  border-bottom-color: var(--color-text);
-}
-
 /* Ultra-discrete colophon anchored at bottom of the editorial column (zero dot separators). */
 .intro__meta {
   display: flex;
@@ -469,13 +474,6 @@ body {
   font-size: var(--fs-xs);
   line-height: 1.4;
   pointer-events: auto;
-}
-
-.intro__meta-price {
-  color: var(--color-text);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-variant-numeric: tabular-nums;
 }
 
 .intro__meta-engines {

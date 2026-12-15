@@ -97,3 +97,37 @@ test("the annex is reached from the closing and goes back to it", async ({ page 
   await page.locator(".timeline__event-mark").click();
   await expect(page).toHaveURL(/paso=cierre/);
 });
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`the cover has one primary button and the day's income in view at ${String(viewport.width)}x${String(viewport.height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const enter = page.locator(".intro__enter");
+    await expect(enter).toBeVisible();
+    await expect(enter).toHaveText(/Ver el día en 4 pasos/);
+    // One primary button; the only other link on the panel is the quiet one to «Cómo está hecho».
+    await expect(page.locator(".intro button, .intro a.intro__enter")).toHaveCount(1);
+    await expect(page.locator(".intro__how")).toHaveAttribute("href", "/como-esta-hecho");
+
+    const figures = page.locator(".intro__body .figure");
+    await expect(figures).toHaveCount(2);
+    for (const figure of await figures.all()) {
+      await expect(figure).toContainText("€");
+      const box = await figure.boundingBox();
+      expect(box, "the figure has a box").not.toBeNull();
+      expect((box?.y ?? 0) + (box?.height ?? 0), "visible without scrolling").toBeLessThanOrEqual(viewport.height);
+    }
+    const buttonBox = await enter.boundingBox();
+    expect((buttonBox?.y ?? 0) + (buttonBox?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
+    // «Mérida» is written in lower case, not in capitals (ADR 0021).
+    expect(await page.locator(".intro__kicker-place").evaluate((el) => getComputedStyle(el).textTransform)).toBe("none");
+    // No range of prices and no live-run link on the cover.
+    await expect(page.locator(".intro__meta-price")).toHaveCount(0);
+    await expect(page.locator(".intro__live-link")).toHaveCount(0);
+  });
+}

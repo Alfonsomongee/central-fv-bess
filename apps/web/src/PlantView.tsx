@@ -5,7 +5,6 @@ import { registryNumber } from "./data/registry";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
-import { useLiveToday } from "./data/useLiveToday";
 import { useYearStore } from "./data/yearStore";
 import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
@@ -65,10 +64,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const yearStatus = useYearStore((s) => s.status);
   const loadYear = useYearStore((s) => s.load);
   const [, navigate] = useLocation();
-
-  // `/` strictly stays on the published extreme day (ADR 0026) so entering `/planta` never jumps
-  // dates; `useLiveToday` only toggles a secondary link to `/operacion?day=today` when valid.
-  const live = useLiveToday(intro);
 
   useEffect(() => {
     void loadScene();
@@ -271,7 +266,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         )}
       </div>
       {!cleanRender && ready && runMatches && intro && (
-        <IntroOverlay run={run} registry={registry} liveTodayAvailable={live.status === "live"} />
+        <IntroOverlay run={run} registry={registry} />
       )}
       {!cleanRender && ready && runMatches && !intro && urlReady && (
         <>
