@@ -10,7 +10,7 @@ documento dice cómo se ven.
 
 ## 0. Simplicidad
 - Lo primero que se diseña es qué **no** aparece. Cada elemento en pantalla justifica su sitio.
-- Vista principal: máximo 5 controles persistentes y 5 valores numéricos (PRODUCT §3). Lo demás es
+- Vista principal: máximo 5 controles persistentes y 4 valores numéricos (PRODUCT §3). Lo demás es
   contextual y desaparece al salir.
 - Sin iconos sin texto salvo los universales (reproducir, cerrar, flechas). Sin tooltips para
   explicar botones: si un botón necesita explicación, sobra o está mal nombrado.
@@ -62,6 +62,11 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
   vidrio solar con AR, acero galvanizado, contenedor RAL estándar). Nada saturado.
 - La paleta de capas eléctricas se superpone sobre la escena solo cuando el usuario la activa.
 
+### 2.4 Acento «batería» (solo en el recorrido, ADR 0032)
+`#88C888` marca en la gráfica y en el flujo 3D lo que hace la batería (se añadirá como
+`color.battery` en la tarea T14; hasta entonces no existe). El sol es gris (`controlRoomNormal`). No se usa en «Hoy», donde manda ISA-101. Nunca va solo: el carril tiene
+rótulo y el sentido (guarda o entrega) lo da el lado del cero.
+
 ## 3. Tipografía
 - **Una sola familia: Archivo** (variable, ejes de peso y de anchura; OFL, autoalojada; ADR 0021).
   La **anchura es la jerarquía**, como en la carátula de un instrumento de medida:
@@ -82,6 +87,11 @@ Los colores definitivos se fijan en un ADR con muestras; no se improvisan en com
   entre sí por luminancia, no por líneas.
 - Selectores (vista, comparador, red): pista de grafito; la opción activa lleva texto primario y
   una regla inferior de 2 px, como el índice de un selector rotativo. Nada de contorno por botón.
+- El panel de texto del recorrido es una columna de 400 px (360 px por debajo de 1366 px de ancho)
+  de la barra superior a la inferior, con la navegación anclada abajo. La cámara encuadra el objeto
+  del paso en el centro del área libre y lo nombra con una sola etiqueta, sin cifras.
+- La barra inferior del recorrido mide como mucho 120 px en escritorio.
+- En el recorrido hay un solo flujo de energía a la vez; las capas de tensión son de «Hoy».
 - Rejilla de 8 px. En la escena y en los capítulos, mucho aire. En la sala de control, densidad
   ordenada como un plano: líneas finas (1 px) en vez de cajas.
 - Cada valor se muestra con su contexto: límite, consigna o rango (barra de rango fina, no gauge

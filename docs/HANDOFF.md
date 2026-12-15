@@ -77,7 +77,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | v1.3 entrega 3: control de tensión (ADR 0031, `vega volt`) | hecho; sin nada en la web | PR #80, #81 (correcciones de la revisión), #82 |
 | Relanzamiento: correcciones previas T01–T09 (backlog del 2026-12-14) | PR abierta | PR #83 (`fix/pre-launch`) |
 | Relanzamiento: T10, reglas fijas frente a solo FV | PR abierta sobre `fix/pre-launch` | `fix/ems-aux-note` |
-| Relanzamiento: T00 y T11–T25 | pendientes; T11–T21 no se empiezan sin aprobar T00 | — |
+| Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
+| Relanzamiento: T11–T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
+| Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -188,6 +191,29 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Revisión independiente y decisiones delegadas
+- El autor delegó las decisiones pendientes. ADR 0032 aceptada: `paso=`, números protagonistas y
+  acento `#88C888` (el azul propuesto era casi el color de MT 30 kV).
+- Revisión independiente de las PR 83, 84 y 86: corregidos «Solar entregada» (sumaba lo que carga la
+  batería), la descarga sin decir que es del óptimo, el paso de tiempo escrito a mano, el verbo de la
+  línea del evento, la región accesible «en este instante», la prueba T07 y, en la ADR, `cap=0`, `t`,
+  `cf`, el color y las decisiones que faltaban.
+- Claves que faltan y pone el autor: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Vercel (no
+  tiene ninguna variable) y `SUPABASE_SERVICE_ROLE_KEY` en GitHub. RLS de `daily_ledger` comprobado:
+  la clave anónima solo lee.
+
+### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T00 (ADR 0032)
+- Rama: `docs/one-question-tour-clean`, apilada sobre `fix/ems-aux-note`. **No fusionar sin el autor.**
+- Incidencia: la primera rama (`docs/one-question-tour`, PR #85, cerrada) incluyó por error
+  `docs/ux-brief/`, que no estaba en el repo, con un `git add docs`. El autor pidió borrar la rama
+  remota y está borrada; GitHub conserva el commit en `refs/pull/85/head`, que solo puede purgar
+  GitHub Support. No reabrir la PR 85. Añadir siempre los ficheros por su ruta.
+- Hecho: ADR 0032 (propuesta) y enmienda de PRODUCT §1, §3–§9, §12 y DESIGN §0, §2, §4.
+- Decisiones propuestas fuera del backlog: parámetro `paso=` (reutilizar `cap=` cambiaría el sentido
+  de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
+- Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
+  documento de revisión.
 
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Relanzamiento, T10 (reglas fijas frente a solo FV)
 - Rama: `fix/ems-aux-note`, apilada sobre `fix/pre-launch`.

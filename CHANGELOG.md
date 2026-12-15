@@ -4,6 +4,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Recorrido de una pregunta (ADR 0032)
+- PRODUCT y DESIGN describen el recorrido de cuatro pasos, cierre y anexo, las pestañas «El día, Hoy,
+  El año», la barra de dos carriles y el acento «batería». Solo documentos; nada visible cambia aún.
 ### Reglas fijas frente a solo FV (backlog T10)
 - Operación: cuando una estrategia no mueve la batería, bajo la tabla EMS se dice que su diferencia
   con solo FV es el consumo de los auxiliares. Comprobado con los tres días grabados (consumo en
