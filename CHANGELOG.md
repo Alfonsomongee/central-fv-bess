@@ -8,6 +8,14 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - La ficha de un bloque de batería ya no ofrece «Ver interior 3D»: una de sus cuatro partes (protección contra
   incendios) no tiene parámetro con fuente en el registro. Vuelve cuando lo tenga.
 
+### Lecturas llanas y gráfica de dos carriles (backlog T13 y T14)
+- La barra del recorrido lee Sol, Batería, Red y Precio con verbos («guarda», «entrega», «en
+  espera», «toma … consumo propio») en vez de signos y siglas. La hora pasa a la aguja.
+- La gráfica del recorrido tiene dos carriles rotulados (precio y potencia), con la batería en un
+  acento verde nuevo (`color.battery`): arriba guarda, abajo entrega. Marcas con nombre en lugar de
+  los números 1–5, sin leyenda de esquina ni botón «Evento». «Reproducir» dice cuánto dura el día.
+- Accesibilidad: cada carril es una imagen con un resumen generado del día y el control de arrastre
+  anuncia hora, precio y estado de la batería.
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
   solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de
