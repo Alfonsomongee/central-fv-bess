@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Recorrido de cuatro pasos, cierre y anexo (backlog T11, ADR 0032)
+- `/planta` cuenta una pregunta en cuatro pasos del día (mañana, mediodía, noche, el día), un cierre
+  con el año entero y un anexo con el evento de red. «Paso n de 4» sustituye a los seis capítulos.
+- Enlaces `?paso=1..4`, `?paso=cierre` y `?anexo=red`; los `?cap=` antiguos llevan al paso
+  equivalente y se reescriben. El comparador «Sin batería» queda solo en el mediodía.
+- El balance del día se dibuja como dos barras desde cero. El cierre da las cifras del año de
+  `year.json` (ingresos con y sin batería) y lleva a `/historico?tab=anual`.
+- Textos ES y EN sin cifras escritas; las cifras salen del run, del año y del registro.
+
 ### Pie del gráfico de demanda en Hoy
 - La nota de fuente de REData ya no queda tapada por los bloques de abajo: la fila del gráfico ancho
   se dimensiona por su contenido. Prueba nueva a 1440×900 y 1280×720 con REData simulada.

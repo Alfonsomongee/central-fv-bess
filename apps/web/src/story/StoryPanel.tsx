@@ -3,17 +3,26 @@ import { Link } from "wouter";
 import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
+import type { YearData } from "../data/year";
 import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
+import { BalanceBars } from "./BalanceBars";
 import {
+  BALANCE_CHAPTER,
   chapterHeadline,
   chapterSpec,
+  chapterStep,
   chapterTexts,
+  CLOSE_CHAPTER,
   DEFAULT_CHAPTER,
+  EVENT_CHAPTER,
   fillChapterText,
   formatResolved,
   hasCounterfactual,
   LAST_CHAPTER,
+  nextChapterId,
+  previousChapterId,
+  resolveValue,
   type ResolvedValue,
 } from "./story";
 import { counterfactualActive, useStoryStore } from "./storyStore";
@@ -33,22 +42,22 @@ function Figure({ value }: { value: ResolvedValue }) {
 
 /** Sections of `/como-esta-hecho` a chapter points to, for its figures' sources (≤ 2 clicks). */
 const SOURCE_ANCHORS: Readonly<Partial<Record<number, "hiw-day" | "hiw-validation">>> = {
-  5: "hiw-day",
-  6: "hiw-validation",
+  [BALANCE_CHAPTER]: "hiw-day",
+  [EVENT_CHAPTER]: "hiw-validation",
 };
 
-/** Chapter whose balance links to `/historico?tab=anual`. */
-const YEAR_LINK_CHAPTER = 5;
-
 /**
- * Guided chapter slab (PRODUCT §5): step progress, prose, contextual comparator (cap 3 & 5),
- * headline reading, source links and integrated Previous / Next progression (`data-control="chapters"`).
+ * Guided step slab (PRODUCT §5, §6): progress, prose, the midday comparator, the balance bars,
+ * headline reading, the closing's way out, source links and integrated Previous / Next
+ * progression (`data-control="chapters"`).
  */
 export function StoryPanel({
   chapter,
   run,
   registry,
   event = null,
+  year = null,
+  yearStatus = "idle",
   dimmed = false,
   hiddenMobile = false,
   directoryCount = null,
@@ -59,6 +68,9 @@ export function StoryPanel({
   run: RunData;
   registry: Registry;
   event?: EventData | null;
+  /** Year of the simulation, read when the closing is reached. */
+  year?: YearData | null;
+  yearStatus?: "idle" | "loading" | "ready" | "error";
   /** DESIGN §0: when a sheet or directory opens, the chapter collapses to a clickable breadcrumb. */
   dimmed?: boolean;
   /** On <= 900 px in Chapter 6, switches cleanly between overview and RMS charts without overlap. */
@@ -98,10 +110,25 @@ export function StoryPanel({
   const anchor = SOURCE_ANCHORS[chapter];
   const comparator = hasCounterfactual(chapter);
   const cf = comparator && counterfactual && text.bodyCounterfactual !== undefined;
-  const parts = fillChapterText(cf ? (text.bodyCounterfactual ?? text.body) : text.body, chapter, run, registry, event);
-  const headline = chapterHeadline(chapter, run, registry, event, cf);
+  // The closing needs the year: until it has been read, the panel says so instead of guessing.
+  const yearPending =
+    (spec.dates !== undefined || Object.values(spec.values).some((v) => v.source.kind === "yearKpi")) && year === null;
+  const parts = yearPending
+    ? []
+    : fillChapterText(cf ? (text.bodyCounterfactual ?? text.body) : text.body, chapter, run, registry, event, year, locale);
+  const headline = yearPending ? null : chapterHeadline(chapter, run, registry, event, cf, year);
   const headlineLabel = cf ? (text.headlineLabelCounterfactual ?? text.headlineLabel) : text.headlineLabel;
-  const nextText = chapter < LAST_CHAPTER ? texts[chapter + 1] : undefined;
+  const nextText = chapter < LAST_CHAPTER ? texts[nextChapterId(chapter)] : undefined;
+  const balanceRows =
+    chapter === BALANCE_CHAPTER && spec.values.revenue && spec.values.cfRevenue
+      ? [
+          { label: t.compareWithBess, value: resolveValue(spec.values.revenue, run, registry, chapterStep(run, chapter)) },
+          {
+            label: t.compareWithoutBess,
+            value: resolveValue(spec.values.cfRevenue, run, registry, chapterStep(run, chapter)),
+          },
+        ]
+      : null;
   const prefix = locale === "en" ? "/en" : "";
   const seen = new Set<string>();
   const toggleTerm = (term: ActiveGlossaryTerm) => {
@@ -119,7 +146,7 @@ export function StoryPanel({
     .join(" ")
     .trim();
 
-  const hasLinks = anchor !== undefined || chapter === YEAR_LINK_CHAPTER || spec.isEvent;
+  const hasLinks = anchor !== undefined || chapter === CLOSE_CHAPTER || spec.isEvent;
 
   return (
     <section className={cls} aria-live="polite">
@@ -133,26 +160,33 @@ export function StoryPanel({
             <button
               type="button"
               className="story__breadcrumb-btn"
-              aria-label={t.storyBackToChapter.replace("{n}", String(chapter))}
+              aria-label={t.storyBackToChapter.replace("{title}", text.title)}
               onClick={onCloseSidePanel}
             >
               <span aria-hidden="true">←</span>
-              <span className="story__number">{chapter}</span>
+              {chapter <= BALANCE_CHAPTER && <span className="story__number">{chapter}</span>}
               <span>{text.title}</span>
             </button>
           </h1>
         ) : (
           <>
             <p className="story__step">
-              <span>{t.storyStepPrefix}</span>
-              <span className="story__number">{chapter}</span>
-              <span>{t.storyStepTotal.replace("{total}", String(LAST_CHAPTER))}</span>
+              {chapter <= BALANCE_CHAPTER ? (
+                <>
+                  <span>{t.storyStepPrefix}</span>
+                  <span className="story__number">{chapter}</span>
+                  <span>{t.storyStepTotal.replace("{total}", String(BALANCE_CHAPTER))}</span>
+                </>
+              ) : (
+                <span>{chapter === CLOSE_CHAPTER ? t.storyCloseKicker : t.storyAnnexKicker}</span>
+              )}
             </p>
             <h1 className="story__title">{text.title}</h1>
           </>
         )}
 
         <p className="story__body">
+          {yearPending && (yearStatus === "error" ? t.yearLoadError : t.storyYearLoading)}
           {parts.map((p, i) =>
             "text" in p ? (
               <GlossaryRuns
@@ -168,6 +202,13 @@ export function StoryPanel({
             ),
           )}
         </p>
+
+        {!dimmed && balanceRows && (
+          <BalanceBars
+            rows={balanceRows}
+            ariaLabel={`${t.balanceAria} ${balanceRows.map((r) => `${r.label}: ${formatResolved(r.value, locale)}`).join(" · ")}`}
+          />
+        )}
 
         {!dimmed && comparator && (
           <div className="story__compare-wrap">
@@ -216,6 +257,14 @@ export function StoryPanel({
           </p>
         )}
 
+        {!dimmed && chapter === CLOSE_CHAPTER && text.points !== undefined && (
+          <ul className="story__points">
+            {text.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        )}
+
         {!dimmed && spec.isEvent && <p className="story__rms-note">{t.eventScopeNote}</p>}
 
         {!dimmed && chapter === DEFAULT_CHAPTER && onOpenDirectory && directoryCount !== null && (
@@ -227,6 +276,12 @@ export function StoryPanel({
           </p>
         )}
 
+        {!dimmed && chapter === CLOSE_CHAPTER && (
+          <Link className="story__cta" href={`${prefix}/historico?tab=anual`}>
+            {t.storyYearLink}
+          </Link>
+        )}
+
         {!dimmed && hasLinks && (
           <div className="story__links">
             {anchor !== undefined && (
@@ -234,10 +289,33 @@ export function StoryPanel({
                 {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}
               </Link>
             )}
-            {chapter === YEAR_LINK_CHAPTER && (
-              <Link className="story__source" href={`${prefix}/historico?tab=anual`}>
-                {t.storyYearLink}
-              </Link>
+            {chapter === CLOSE_CHAPTER && (
+              <>
+                <Link className="story__source" href={`${prefix}/operacion`}>
+                  {t.storyCloseToday}
+                </Link>
+                <Link className="story__source" href={`${prefix}/como-esta-hecho`}>
+                  {t.storyCloseHow}
+                </Link>
+                <button
+                  type="button"
+                  className="story__source story__source--button"
+                  onClick={() => {
+                    goToChapter(run, EVENT_CHAPTER);
+                  }}
+                >
+                  {t.storyCloseAnnex}
+                </button>
+                <button
+                  type="button"
+                  className="story__source story__source--button"
+                  onClick={() => {
+                    goToChapter(run, DEFAULT_CHAPTER);
+                  }}
+                >
+                  {t.storyCloseRestart}
+                </button>
+              </>
             )}
             {spec.isEvent && (
               <Link className="story__next-area" href={`${prefix}/operacion`}>
@@ -256,7 +334,7 @@ export function StoryPanel({
             aria-label={t.previousChapter}
             disabled={chapter <= DEFAULT_CHAPTER}
             onClick={() => {
-              goToChapter(run, Math.max(DEFAULT_CHAPTER, chapter - 1));
+              goToChapter(run, previousChapterId(chapter));
             }}
           >
             <span aria-hidden="true">←</span> {t.storyPrevShort}
@@ -267,7 +345,7 @@ export function StoryPanel({
             aria-label={t.nextChapter}
             disabled={chapter >= LAST_CHAPTER}
             onClick={() => {
-              goToChapter(run, chapter + 1);
+              goToChapter(run, nextChapterId(chapter));
             }}
           >
             {nextText ? `${t.storyNextPrefix}: ${nextText.title}` : t.storyNextPrefix}

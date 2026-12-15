@@ -397,7 +397,7 @@ export function YearView() {
 
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   const k = year?.kpis;
-  const plantHref = locale === "en" ? "/en/planta?cap=5" : "/planta?cap=5";
+  const plantHref = locale === "en" ? "/en/planta?paso=4" : "/planta?paso=4";
   const opHref = locale === "en" ? "/en/operacion" : "/operacion";
   const hiwHref = locale === "en" ? "/en/como-esta-hecho" : "/como-esta-hecho";
 

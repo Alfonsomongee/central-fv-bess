@@ -113,7 +113,7 @@ test("the event step shows the battery's starting power instead of the day's rea
   const p0 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
     manifest.kpis.bess_initial_power_mw,
   );
-  await page.goto("/planta?cap=6", { waitUntil: "domcontentloaded" });
+  await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".event-panel")).toBeVisible();
   await expect(page.locator(".values__item:visible")).toHaveCount(0);
   await expect(page.locator(".hud__event-start")).toHaveText(

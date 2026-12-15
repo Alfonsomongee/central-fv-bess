@@ -11,7 +11,6 @@
   "previousChapter": "Previous chapter",
   "nextChapter": "Next chapter",
   "timeline": "Time of day",
-  "timelineEventShort": "Event",
   "timelineEventCaption": "System frequency: grid-forming (solid) and grid-following (dashed)",
   "timelineLegendPv": "Solar",
   "timelineLegendPrice": "OMIE price",
@@ -49,7 +48,7 @@
   "storyPrevShort": "Previous",
   "storyNextPrefix": "Next",
   "storyFinishToOperation": "Open operation",
-  "storyBackToChapter": "Back to step {n}",
+  "storyBackToChapter": "Back: {title}",
   "storySourceBalance": "How this balance is computed",
   "storySourceEvent": "How the RMS model is validated",
   "introEnter": "Start tour",
@@ -409,5 +408,14 @@
   "yearProvenance": "Engine {engine}, registry {hash}, {n} illustrative parameters. Decisions and limits:",
   "yearBackToDay": "Back to the day's balance",
   "yearLoadError": "Historical data could not be loaded.",
-  "storyYearLink": "The whole year"
+  "storyYearLink": "See the whole year",
+  "storyCloseKicker": "Closing",
+  "storyAnnexKicker": "Annex",
+  "storyYearLoading": "Loading the year…",
+  "storyCloseToday": "Today's operation",
+  "storyCloseHow": "How it is built",
+  "storyCloseAnnex": "A grid event (annex)",
+  "storyCloseRestart": "Back to the first step",
+  "balanceAria": "Gross income of the day.",
+  "timelineAnnexShort": "Annex"
 }
