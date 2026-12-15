@@ -200,6 +200,12 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Cámara estilo Google Earth
+- Rama `feat/earth-controls`. A petición del autor («moverse es complicado»): `zoomToCursor`, `panSpeed` 1,4, flechas del
+  teclado, doble clic = volar al punto del suelo (`scene/EarthGestures.tsx`, `scene/groundPoint.ts` con test); botón
+  izquierdo desplaza, derecho/central orbita. Sin controles nuevos en pantalla.
+- Pendiente: que el autor pruebe la sensación (velocidad de desplazamiento) en su equipo.
+
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Cámara: desplazamiento por el mapa
 - Rama `fix/map-pan`. Queja del autor: se podía acercar y girar, pero no desplazarse por el mapa. Ahora
   `OrbitControls` usa clic izquierdo = desplazar sobre el suelo (`screenSpacePanning` desactivado), derecho = orbitar,
