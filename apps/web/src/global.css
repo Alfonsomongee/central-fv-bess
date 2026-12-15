@@ -2269,6 +2269,133 @@ body {
   line-height: 1.35;
 }
 
+/* ---- Today's page in reading order (T17): question, EMS comparison, day, curves, instant, events ---- */
+.cr-band--ems .cr-panel {
+  height: auto;
+}
+
+.cr-ems__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+}
+
+.cr-ems__hero-figure {
+  margin: 0;
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.cr-ems__hero-label {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.cr-ems__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  list-style: none;
+}
+
+.cr-ems__bar-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(0, 2fr) minmax(150px, 0.9fr);
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+
+.cr-ems__bar-row .cr-ems__bar-track {
+  height: 10px;
+  min-width: 0;
+}
+
+.cr-ems__bar-value {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-ems__bar-delta {
+  color: var(--color-text-secondary);
+}
+
+.cr-ems__more {
+  padding: 0 var(--space-2);
+  font-size: var(--fs-sm);
+}
+
+.cr-ems__more summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  padding: 6px 0;
+}
+
+.cr-events__scroll--collapsed {
+  overflow: visible;
+}
+
+.cr-events__more {
+  align-self: flex-start;
+  margin: var(--space-1) var(--space-2) var(--space-2);
+  padding: 8px 12px;
+  min-height: 36px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: var(--color-text);
+  background: var(--color-control-surface);
+  border: 1px solid var(--hairline);
+  cursor: pointer;
+}
+
+.cr-trends__note {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+/* The timeline lives under the curves it drives, as part of their block; it no longer floats over the page. */
+.cr-curves__timeline {
+  padding: 6px var(--space-2) var(--space-1);
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+.cr-band--instant {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+.cr-band--instant .cr-strip__kpis {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.cr-band--instant .cr-kpi-card,
+.cr-band--instant .cr-kpi-card:last-child {
+  border-right: 0;
+  border-bottom: 1px solid var(--hairline-subtle);
+}
+
+.cr-main > .cr-today {
+  padding: var(--space-2);
+  background: var(--color-control-surface);
+}
+
+.sld__list {
+  display: none;
+}
+
 /* The day as a whole, above the readings of the instant: in the evening those are all zero. */
 /* Same inset as the readings below, so both rows share their left edge. */
 .cr-today {
@@ -2866,15 +2993,18 @@ body {
   color: var(--color-alarm-p4);
 }
 
-/* Control-room timeline bar: clean bezel surface floating cleanly over scrollable content. */
+/* Sources and limits at the end of the page; nothing in the control room floats over the content (T17). */
 .cr-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--z-chrome);
-  padding: 6px var(--space-3) var(--space-1);
-  background: var(--color-frame);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   border-top: 1px solid var(--hairline);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cr-footer__text {
+  max-width: 90ch;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
 }
 
 /* ============================================================================
@@ -3341,8 +3471,13 @@ body {
 /* --- Tablet / compact desktop (<= 1024px) --- */
 @media (max-width: 1024px) {
   .cr-band--electrical,
-  .cr-band--analysis {
+  .cr-band--analysis,
+  .cr-band--instant {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cr-ems__bar-row {
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 1.6fr) minmax(120px, 1fr);
   }
 
   .cr-strip__kpis,
@@ -3821,30 +3956,114 @@ body {
     padding: 6px 12px;
   }
 
-  /* Control room mobile padding, 1-column KPIs & compact sticky footer */
+  /* Control room on a phone (T17): shorter curves, the instant's cards in two columns, the diagram as a list. */
   .cr-strip,
   .cr-main {
     padding-left: var(--space-2);
     padding-right: var(--space-2);
   }
 
-  .cr-strip__kpis {
-    grid-template-columns: minmax(0, 1fr);
+  .cr-strip__subtitle,
+  .cr-strip__status .cr-strip__model {
+    display: none;
   }
 
-  .cr-kpi-card:nth-child(odd):not(:last-child) {
-    border-right: 0;
+  .cr-band--instant .cr-strip__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cr-band--instant .cr-kpi-card:nth-child(odd):not(:last-child) {
+    border-right: 1px solid var(--hairline-subtle);
+  }
+
+  .cr-band--instant .cr-kpi-card__sub {
+    display: none;
+  }
+
+  .cr-trend__plot {
+    height: 104px;
+    min-height: 104px;
+  }
+
+  .cr-panel__subtitle,
+  .sld__legend,
+  .cr-panel--sld .cr-panel__footnote {
+    display: none;
+  }
+
+  .cr-ems__bar-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .cr-ems__bar-row .cr-ems__bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .cr-ems__hero-figure {
+    font-size: var(--fs-xl);
+  }
+
+  .cr-panel--sld .sld__svg {
+    display: none;
+  }
+
+  .sld__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    list-style: none;
+  }
+
+  .sld__list-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1);
+    min-height: 44px;
+    border-bottom: 1px solid var(--hairline-subtle);
+  }
+
+  .sld__list-link {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: var(--fs-xs);
+    text-align: left;
+    color: var(--color-text-secondary);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .sld__list-value {
+    font-family: var(--font-data);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The time of day is on the timeline's needle just above. */
+  .cr-band--instant .cr-kpi-card:last-child,
+  .cr-trends-panel__head {
+    display: none;
+  }
+
+  .cr-main {
+    gap: var(--space-1);
   }
 
   .cr-footer {
-    padding: 6px var(--space-2) calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
 
-  .cr-footer .timeline__group--grow {
+  .cr-curves__timeline .timeline__group--grow {
     flex-wrap: nowrap;
   }
 
-  .cr-footer .timeline__group--grow > .ruler {
+  .cr-curves__timeline .timeline__group--grow > .ruler {
     flex: 1 1 auto;
     order: 0;
   }

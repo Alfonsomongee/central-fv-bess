@@ -247,6 +247,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".sld__svg")).toBeVisible();
     await expect(page.locator(".cr-kpi-card")).toHaveCount(5);
     await expect(page.locator(".cr-trend canvas")).toHaveCount(4);
+    await page.locator(".cr-events__more").click();
     expect(await page.locator(".cr-events__row").count()).toBeGreaterThanOrEqual(8);
 
     const layoutCheck = await page.evaluate(() => {
