@@ -170,3 +170,14 @@ describe("scene picking", () => {
     expect(equipmentRects("EMS-SCADA", catalogue, layout, registry)).toEqual([]);
   });
 });
+
+describe("the sheet's chart title says whose power it is (T25)", () => {
+  it("a plant total next to one block names the whole battery or the whole solar plant in its first line", async () => {
+    for (const lang of ["es", "en"]) {
+      const m = JSON.parse(await readFile(new URL(`../i18n/${lang}.json`, import.meta.url), "utf8")) as Record<string, string>;
+      expect(m.signalBess, lang).toMatch(lang === "es" ? /toda la batería \(no solo de este bloque\)/ : /whole battery \(not just this block\)/);
+      expect(m.signalPv, lang).toMatch(lang === "es" ? /toda la fotovoltaica/ : /whole solar plant/);
+      expect(m.sheetSignBess, lang).toBeTruthy();
+    }
+  });
+});

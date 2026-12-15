@@ -4,6 +4,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Ficha de equipo: de quién es la potencia (backlog T25)
+- La minigráfica de la ficha de un bloque de batería (o de FV) dice en su primera línea que muestra la
+  potencia de toda la batería, no solo de ese bloque.
 ### Recorrido en el móvil (backlog T21)
 - En pantallas de móvil el recorrido pone la escena arriba, la gráfica de un carril debajo y el texto con
   las tres lecturas y los botones de paso al alcance del pulgar. Deslizar en horizontal cambia de paso y
