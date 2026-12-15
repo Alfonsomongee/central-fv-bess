@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Imagen para redes sin monoespaciada ni versales (backlog T24)
+- `og.png` se genera con la pregunta del sitio y una línea en Archivo en caja normal, sobre el amanecer del
+  recorrido con los seguidores en backtracking.
+
+### Interior 3D de la batería oculto hasta tener fuentes (backlog T23)
+- La ficha de un bloque de batería ya no ofrece «Ver interior 3D»: una de sus cuatro partes (protección contra
+  incendios) no tiene parámetro con fuente en el registro. Vuelve cuando lo tenga.
+
 ### Lecturas llanas y gráfica de dos carriles (backlog T13 y T14)
 - La barra del recorrido lee Sol, Batería, Red y Precio con verbos («guarda», «entrega», «en
   espera», «toma … consumo propio») en vez de signos y siglas. La hora pasa a la aguja.
@@ -16,6 +24,9 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - La página de operación empieza por la pregunta y la comparativa de estrategias (cifra protagonista y barras),
   sigue con el resumen del día, las curvas con su línea de tiempo, el unifilar con las lecturas del instante y
   cinco eventos. En móvil el unifilar es una lista de equipos y la página mide menos de 2.200 px.
+### Un solo flujo de energía en el recorrido (backlog T20)
+- Cada paso dibuja una sola ruta con el color de acento de la batería: sol → red, sol → batería y batería → red.
+  Las capas por tensión quedan para el anexo y «Hoy».
 
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
