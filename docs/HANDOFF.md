@@ -200,6 +200,13 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Cámara: desplazamiento por el mapa
+- Rama `fix/map-pan`. Queja del autor: se podía acercar y girar, pero no desplazarse por el mapa. Ahora
+  `OrbitControls` usa clic izquierdo = desplazar sobre el suelo (`screenSpacePanning` desactivado), derecho = orbitar,
+  táctil: un dedo desplaza, dos dedos acercan y giran. `scene/panLimits.ts` (con test) limita el punto de mira al
+  recinto más un margen y lo mantiene sobre el suelo. Sin controles nuevos en pantalla (PRODUCT §3).
+- Pendiente: revisar con el autor si prefiere el botón izquierdo para orbitar y el derecho para desplazar.
+
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T20 (un solo flujo de energía en el recorrido)
 - Rama: `feat/single-flow`. En el recorrido (todo menos el anexo) la capa eléctrica se dibuja con un único color,
   el acento de la batería (`color.battery`, DESIGN §2.4), y solo la ruta del paso: paso 1 sol → red (colectores FV,

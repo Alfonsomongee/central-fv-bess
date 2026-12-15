@@ -13,8 +13,10 @@ import {
   Euler,
   Matrix4,
   MeshStandardMaterial,
+  MOUSE,
   PerspectiveCamera,
   Quaternion,
+  TOUCH,
   Vector3,
   type InstancedMesh,
 } from "three";
@@ -25,6 +27,7 @@ import { getPlayhead, sampleSignal, subscribePlayhead } from "../data/store";
 import { blockOfInstance } from "../equipment/sheet";
 import { CHAPTER_TRANSITION_MS, easeOut } from "../story/playback";
 import type { CameraPose, Vec3 } from "./cameras";
+import { clampPanTarget, panLimits } from "./panLimits";
 import { applyFreeArea, type FreeAreaInsets } from "./viewOffset";
 import { toScene, trackerRotationZ } from "./frame";
 import { BessCutaway } from "./BessCutaway";
@@ -662,6 +665,7 @@ export function PlantScene({
   const width = Math.abs(layout.fence[2] - layout.fence[0]);
   const cancelFlight = useRef<() => void>(() => undefined);
   const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
+  const limits = useMemo(() => panLimits(width), [width]);
   const onContextLostRef = useRef(onContextLost);
   onContextLostRef.current = onContextLost;
   const unmountedRef = useRef(false);
@@ -712,6 +716,17 @@ export function PlantScene({
         makeDefault
         target={initialTarget}
         maxPolarAngle={Math.PI / 2 - 0.03}
+        // Map-like: left-drag moves along the ground, right-drag orbits, the wheel zooms. Two fingers pan and zoom.
+        screenSpacePanning={false}
+        mouseButtons={{ LEFT: MOUSE.PAN, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE }}
+        touches={{ ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE }}
+        onChange={(e) => {
+          const controls = e?.target as { target?: Vector3 } | undefined;
+          if (!controls?.target) return;
+          const t = controls.target;
+          const [x, y, z] = clampPanTarget([t.x, t.y, t.z], limits);
+          if (x !== t.x || y !== t.y || z !== t.z) t.set(x, y, z);
+        }}
         minDistance={6}
         maxDistance={width * 2.8}
         autoRotate={camera.autoRotate}
