@@ -6,6 +6,7 @@ This module adds the rules a JSON Schema cannot express: unit suffixes, provenan
 """
 
 import hashlib
+import json
 import re
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass, field
@@ -79,13 +80,32 @@ def load_yaml_unique(text: str) -> Any:
 
 
 def registry_hash(files: Iterable[Path], root: Path) -> str:
-    """sha256 over relative paths and contents (line endings normalised), in sorted order."""
-    digest = hashlib.sha256()
+    """sha256 over the key, value and unit of every parameter (ADR 0033).
+
+    Provenance (source, locator, cites, rationale...) is left out on purpose: improving where a
+    number comes from must not invalidate runs and assets computed with the same numbers. A file
+    that is not a valid mapping is hashed by its bytes, so a broken file still changes the hash.
+    """
+    entries: list[tuple[str, str, str]] = []
+    raw_parts: list[bytes] = []
     for path in sorted(files, key=lambda p: p.relative_to(root).as_posix()):
-        digest.update(path.relative_to(root).as_posix().encode())
-        digest.update(b"\0")
-        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
-        digest.update(b"\0")
+        text = path.read_bytes().replace(b"\r\n", b"\n")
+        try:
+            data = yaml.safe_load(text)
+        except yaml.YAMLError:
+            data = None
+        if not isinstance(data, dict):
+            raw_parts.append(path.relative_to(root).as_posix().encode() + b"\0" + text)
+            continue
+        for key, body in data.items():
+            value = body.get("value") if isinstance(body, dict) else body
+            unit = body.get("unit") if isinstance(body, dict) else None
+            entries.append((str(key), json.dumps(value, sort_keys=True, default=str), str(unit)))
+    digest = hashlib.sha256()
+    for key, value, unit in sorted(entries):
+        digest.update(f"{key}\0{value}\0{unit}\n".encode())
+    for part in raw_parts:
+        digest.update(b"\1" + part)
     return digest.hexdigest()
 
 

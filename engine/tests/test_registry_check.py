@@ -217,3 +217,42 @@ def test_published_registry_json_matches_a_fresh_export() -> None:
     assert reg.ok
     saved = json.loads(DEFAULT_REGISTRY_JSON_PATH.read_text(encoding="utf-8"))
     assert saved == registry_to_json(reg)
+
+
+def test_hash_ignores_provenance(dirs: tuple[Path, Path]) -> None:
+    """ADR 0033: source, locator and the rest of the metadata do not change the hash."""
+    reg, _ = dirs
+    path = reg / "bess.yaml"
+    path.write_text(VALID, encoding="utf-8")
+    before = registry_hash([path], reg)
+    path.write_text(
+        VALID.replace("source: Ficha pública", "source: Ficha pública, página 2").replace(
+            "  verified: false\nbess.chemistry",
+            "  rationale: Elegido así.\n  verified: false\nbess.chemistry",
+        ),
+        encoding="utf-8",
+    )
+    assert registry_hash([path], reg) == before
+
+
+def test_hash_tracks_value_and_unit(dirs: tuple[Path, Path]) -> None:
+    reg, _ = dirs
+    path = reg / "bess.yaml"
+    path.write_text(VALID, encoding="utf-8")
+    before = registry_hash([path], reg)
+    path.write_text(VALID.replace("value: 1.5", "value: 1.6"), encoding="utf-8")
+    assert registry_hash([path], reg) != before
+    path.write_text(VALID.replace("unit: MW", "unit: kW"), encoding="utf-8")
+    assert registry_hash([path], reg) != before
+    path.write_text(VALID.replace("value: 88", "value: '88'"), encoding="utf-8")
+    assert registry_hash([path], reg) != before
+
+
+def test_hash_ignores_key_order(dirs: tuple[Path, Path]) -> None:
+    reg, _ = dirs
+    path = reg / "bess.yaml"
+    path.write_text(VALID, encoding="utf-8")
+    before = registry_hash([path], reg)
+    blocks = VALID.split("bess.")[1:]
+    path.write_text("".join("bess." + b for b in reversed(blocks)), encoding="utf-8")
+    assert registry_hash([path], reg) == before

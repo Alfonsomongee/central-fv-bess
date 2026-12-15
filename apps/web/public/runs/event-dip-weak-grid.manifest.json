@@ -71,8 +71,8 @@
     "La sobretensión posterior al despeje es del modelo genérico y no está validada."
   ],
   "parameters_file": "data/dynamics/dip_ted749.yaml",
-  "parameters_sha256": "aa8d934e0918624e2b052366c6b0c10cad30fcf43591382167873ae4af7c651e",
-  "registry_hash": "62670819b7fd3f397315ba67195ec68c1e3b16881d3dc19dfdf5a99f2a9f8349",
+  "parameters_sha256": "44b7ccf4d24aed4a55a28df489cf65b4ebe947f9d522eeb7928ae7cd014f3c68",
+  "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
   "scr_key": "grid.scr_weak_ratio",
   "scr_ratio": 1.6,
   "steps": 4001,

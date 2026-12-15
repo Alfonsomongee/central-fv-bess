@@ -829,8 +829,8 @@
     "El despacho de potencia activa es el del año publicado y no cambia."
   ],
   "engine_version": "0.1.0",
-  "registry_hash": "62670819b7fd3f397315ba67195ec68c1e3b16881d3dc19dfdf5a99f2a9f8349",
-  "parameters_sha256": "15927307897f3e48a64766ee00a20bc5d9e13db7fed8f9f0d5fc0d6047957c7e",
+  "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+  "parameters_sha256": "a71ed6a7657ad6c7e61ad560cad1b567d722d4c15b631fb78fedc8ee4868669c",
   "weather_file": "open_meteo_merida_year_2025-12_2026-11.csv",
   "market_file": "omie_year_2025-12_2026-11.csv",
   "seed": null,
