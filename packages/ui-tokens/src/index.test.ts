@@ -148,3 +148,17 @@ describe("ui-tokens", () => {
     expect(vars["--topbar-h"]).toBe("44px");
   });
 });
+
+describe("battery accent (ADR 0032, DESIGN §2.4)", () => {
+  it("is the agreed green, legible on the bezel and apart from the grey sun", () => {
+    expect(color.battery).toBe("#88C888");
+    expect(contrast(color.battery, color.frame)).toBeGreaterThanOrEqual(3);
+    // The sun is grey: the accent must differ in hue, not only in lightness.
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.battery.slice(i, i + 2), 16));
+    expect(g).toBeGreaterThan(Math.max(r ?? 0, b ?? 0) + 20);
+  });
+
+  it("is published as a CSS variable", () => {
+    expect(cssVariables()["--color-battery"]).toBe(color.battery);
+  });
+});

@@ -1,9 +1,8 @@
-import { formatNumber, formatQuantity } from "@vega/units";
-import type { ReactNode } from "react";
+import { formatQuantity, type Locale } from "@vega/units";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale, useMessages, type Messages } from "../i18n";
 import { counterfactualActive, useStoryStore } from "./storyStore";
 
 /** Below this magnitude (MW) a power is read as zero: rounding noise of the dispatch. */
@@ -35,71 +34,115 @@ function SocBar({ soc, min, max }: { soc: number; min: number; max: number }) {
   );
 }
 
+export interface Reading {
+  readonly id: "sun" | "battery" | "grid" | "price";
+  readonly label: string;
+  readonly value: string;
+  readonly context?: string;
+  /** Battery only: state of charge for the range bar (not for the counterfactual side). */
+  readonly socPct?: number;
+}
+
+export interface ReadingInput {
+  readonly pPvMw: number;
+  readonly pAvailableMw: number;
+  readonly pBessMw: number;
+  readonly socPct: number;
+  readonly pPoiMw: number;
+  readonly priceEurPerMwh: number;
+  /** «Sin batería» side of the comparator (PRODUCT §5). */
+  readonly counterfactual: boolean;
+}
+
 /**
- * The five values of the main view (PRODUCT §3.6, §5), at the current time step. Each carries its
- * context (DESIGN §4): PV against the AC power available when some is curtailed, the battery with
- * its state and its SoC inside the operating window, the POI against its access limit and, when the
- * plant imports, what that import is. On the «Sin batería» side of the comparator (PRODUCT §5) PV and
- * POI come from the counterfactual series, the battery reads as stopped, and every changed row
- * says «contrafactual» so a cropped screenshot cannot pass it off as plant operation.
+ * The four readings of the tour in plain words (T13, ADR 0032): what the sun gives, what the battery
+ * does (a verb, never a minus sign), what the grid does and the price. The signs of the convention
+ * (CLAUDE.md rule 4) become verbs: `p_bess_mw < 0` stores, `> 0` delivers; `p_poi_mw ≥ 0` the grid
+ * receives the plant's power, `< 0` the plant takes a little for itself.
+ */
+export function plainReadings(input: ReadingInput, t: Messages, locale: Locale): Reading[] {
+  const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) =>
+    formatQuantity(v, unit, { digits, locale });
+  const cf = input.counterfactual;
+  const tagCf = (ctx: string | undefined) =>
+    cf ? (ctx === undefined ? t.valueCounterfactual : `${ctx} · ${t.valueCounterfactual}`) : ctx;
+  const unused = pvUnusedMw(input.pPvMw, input.pAvailableMw);
+  const state = bessState(input.pBessMw);
+  const takes = input.pPoiMw < -POWER_DEADBAND_MW;
+
+  const sunContext = tagCf(unused > 0 ? t.valuePvUnused.replace("{mw}", q(unused, "MW", 1)) : undefined);
+  const gridContext = tagCf(takes ? (cf ? t.valuePoiImportLosses : t.readOwnUse) : undefined);
+  const batteryValue = cf
+    ? t.valueBessOffline
+    : state === "idle"
+      ? t.readStandby
+      : `${state === "charge" ? t.readStores : t.readDelivers} ${q(Math.abs(input.pBessMw), "MW", 1)}`;
+
+  const optional = <K extends string>(key: K, v: string | undefined): Partial<Record<K, string>> =>
+    v === undefined ? {} : ({ [key]: v } as Record<K, string>);
+
+  return [
+    { id: "sun", label: t.readSun, value: q(input.pPvMw, "MW", 1), ...optional("context", sunContext) },
+    {
+      id: "battery",
+      label: t.readBattery,
+      value: batteryValue,
+      ...(cf ? { context: t.valueCounterfactual } : { socPct: input.socPct }),
+    },
+    {
+      id: "grid",
+      label: t.readGrid,
+      value: `${takes ? t.readTakes : t.readDelivers} ${q(Math.abs(input.pPoiMw), "MW", 1)}`,
+      ...optional("context", gridContext),
+    },
+    {
+      id: "price",
+      label: t.readPrice,
+      value: q(input.priceEurPerMwh, "€/MWh", 2),
+      ...(input.priceEurPerMwh < 0 ? { context: t.readNegativePrice } : {}),
+    },
+  ];
+}
+
+/**
+ * The four readings of the main view (PRODUCT §3.6, §5) at the current time step, in plain words.
+ * The battery carries its SoC inside the operating window (DESIGN §4). On the «Sin batería» side of
+ * the comparator the sun and the grid come from the counterfactual series, the battery reads as
+ * stopped, and every changed row says «contrafactual» so a cropped screenshot cannot pass it off as
+ * plant operation.
  */
 export function StoryValues({ run, registry, step }: { run: RunData; registry: Registry; step: number }) {
   const t = useMessages();
   const locale = useLocale();
   const cf = useStoryStore(counterfactualActive);
-  const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) =>
-    formatQuantity(v, unit, { digits, locale });
-  const limit = registryNumber(registry, "poi.access_capacity_mw");
   const socMin = registryNumber(registry, "bess.soc_min_pct");
   const socMax = registryNumber(registry, "bess.soc_max_pct");
-
-  const pPv = valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", step);
-  const unused = pvUnusedMw(pPv, valueAt(run, "p_pv_ac_available_mw", step));
-  const pBess = valueAt(run, "p_bess_mw", step);
-  const soc = valueAt(run, "soc_pct", step);
-  const state = bessState(pBess);
-  const pPoi = valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", step);
-  const tagCf = (ctx: string | undefined) =>
-    cf ? (ctx === undefined ? t.valueCounterfactual : `${ctx} · ${t.valueCounterfactual}`) : ctx;
-  const stateLabel = { charge: t.valueBessCharging, discharge: t.valueBessDischarging, idle: t.valueBessIdle }[state];
-
-  const rows: { label: string; value: ReactNode; context?: ReactNode }[] = [
+  const readings = plainReadings(
     {
-      label: t.valuePv,
-      value: q(pPv, "MW", 1),
-      context: tagCf(unused > 0 ? t.valuePvUnused.replace("{mw}", q(unused, "MW", 1)) : undefined),
+      pPvMw: valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", step),
+      pAvailableMw: valueAt(run, "p_pv_ac_available_mw", step),
+      pBessMw: valueAt(run, "p_bess_mw", step),
+      socPct: valueAt(run, "soc_pct", step),
+      pPoiMw: valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", step),
+      priceEurPerMwh: valueAt(run, "price_es_eur_per_mwh", step),
+      counterfactual: cf,
     },
-    cf
-      ? { label: t.valueBess, value: t.valueBessOffline, context: t.valueCounterfactual }
-      : {
-          label: t.valueBess,
-          value: (
-            <>
-              {q(pBess, "MW", 1)} · {q(soc, "%", 0)} <SocBar soc={soc} min={socMin} max={socMax} />
-            </>
-          ),
-          context: stateLabel,
-        },
-    {
-      label: t.valuePoi,
-      value: `${formatNumber(pPoi, { digits: 1, locale })} / ${q(limit, "MW", 0)}`,
-      // The counterfactual has no BESS auxiliaries: a small import there is the plant's own losses
-      // (no-load losses of the transformers that stay energised).
-      context: tagCf(pPoi < -POWER_DEADBAND_MW ? (cf ? t.valuePoiImportLosses : t.valuePoiImport) : undefined),
-    },
-    {
-      label: t.valuePrice,
-      value: formatQuantity(valueAt(run, "price_es_eur_per_mwh", step), "€/MWh", { digits: 2, locale }),
-    },
-    { label: t.valueTime, value: run.localTime[step] ?? "" },
-  ];
+    t,
+    locale,
+  );
   return (
     <dl className="values" aria-label={t.valuesLabel}>
-      {rows.map(({ label, value, context }) => (
-        <div className="values__item" key={label}>
+      {readings.map(({ id, label, value, context, socPct }) => (
+        <div className="values__item" key={id}>
           <dt className="values__label">{label}</dt>
           <dd className="values__value">
             {value}
+            {socPct !== undefined && (
+              <>
+                {" · "}
+                {formatQuantity(socPct, "%", { digits: 0, locale })} <SocBar soc={socPct} min={socMin} max={socMax} />
+              </>
+            )}
             {context !== undefined && <span className="values__context">{context}</span>}
           </dd>
         </div>

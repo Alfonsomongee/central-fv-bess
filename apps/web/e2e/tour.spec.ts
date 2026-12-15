@@ -65,7 +65,23 @@ test("the main view keeps five persistent controls at a step", async ({ page }) 
   await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".story__headline")).toBeVisible();
   expect(await page.locator("[data-control]:visible").count()).toBe(5);
-  expect(await page.locator(".values__item:visible").count()).toBeLessThanOrEqual(5);
+});
+
+test("the readings are four, in plain words: at 14:00 the battery stores, with no minus sign or acronym (T13)", async ({
+  page,
+}) => {
+  await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".story__headline")).toBeVisible();
+  const items = page.locator(".values__item:visible");
+  await expect(items).toHaveCount(4);
+  await expect(items.locator(".values__label")).toHaveText(["Sol", "Batería", "Red", "Precio"]);
+  const values = page.locator(".values");
+  await expect(values).toContainText("guarda");
+  const text = await values.innerText();
+  expect(text).not.toMatch(/\b(FV|BESS|POI)\b/);
+  // The only minus sign is the price's own: the price at noon is negative.
+  expect(text.match(/−/g)?.length ?? 0).toBe(1);
+  await expect(page.locator(".values__item", { hasText: "Precio" })).toContainText("precio negativo");
 });
 
 test("a figure that is the headline is not repeated in the paragraph", async ({ page }) => {
@@ -129,5 +145,45 @@ for (const viewport of [
     // No range of prices and no live-run link on the cover.
     await expect(page.locator(".intro__meta-price")).toHaveCount(0);
     await expect(page.locator(".intro__live-link")).toHaveCount(0);
+  });
+}
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+]) {
+  test(`the chart has two named lanes, named marks and fits in 120 px at ${String(viewport.width)}x${String(viewport.height)} (T14)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".story__headline")).toBeVisible();
+
+    const bar = await page.locator(".timeline").boundingBox();
+    expect(bar?.height ?? 0, "height of the time bar").toBeLessThanOrEqual(120);
+
+    await expect(page.locator(".ruler__label")).toHaveText(["Precio, €/MWh", "Potencia, MW"]);
+    const lanes = page.locator(".ruler__lane");
+    await expect(lanes).toHaveCount(2);
+    await expect(lanes.nth(0)).toHaveAttribute("role", "img");
+    await expect(lanes.nth(0)).toHaveAttribute("aria-label", /Precio, €\/MWh\. Precio del mercado diario de .* a .*/);
+    await expect(lanes.nth(1)).toHaveAttribute("aria-label", /Potencia, MW\..*La batería guarda hasta .* entre .* y .*/);
+    // The hatch of the hours at or below zero lives in the price lane only.
+    await expect(lanes.nth(0).locator("pattern")).toHaveCount(1);
+    await expect(lanes.nth(1).locator("pattern")).toHaveCount(0);
+
+    // No corner legend, no numerals, no «Evento» button; the play button says how long a day takes.
+    await expect(page.locator(".ruler__legend")).toHaveCount(0);
+    await expect(page.locator(".timeline__event-mark")).toHaveCount(0);
+    await expect(page.locator(".timeline__play")).toContainText(/24 h en 2,4 min/);
+
+    // The three named marks lead to 09:00, 14:00 and 22:00, and the needle says the hour.
+    const marks = page.locator(".ruler__mark");
+    await expect(marks).toHaveText(["Mañana", "Mediodía", "Noche"]);
+    for (const [i, hour] of ["09:00", "14:00", "22:00"].entries()) {
+      await marks.nth(i).click();
+      await expect(page.locator(".ruler__needle-label")).toHaveText(hour);
+      await expect(page.locator(".timeline__range")).toHaveAttribute("aria-valuetext", new RegExp(`^${hour}, precio .*, batería `));
+    }
   });
 }
