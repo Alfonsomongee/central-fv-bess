@@ -245,6 +245,23 @@ Formato de cada entrada:
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T18 («El año» abre en el año)
+- Rama: `feat/year-first` (desde `main`; independiente del resto de la pila).
+- `/historico` abre siempre en «Año completo»: se quitó el salto automático al registro diario.
+- Cabecera con la pregunta («¿Cuánto cambia la batería en un año?»); el recuadro técnico es un
+  `<details>` «Cómo se ha simulado». El titular antiguo y «El año en diez cifras» desaparecen.
+- Cifra protagonista: `bess_added_revenue_eur` (ingreso con batería menos solo FV), con los dos totales y
+  la base rotulada. **Comprobado en `engine/vega/sim/annual.py:269`: `revenue_eur` suma precio × potencia
+  neta sin restar `cycle_cost_eur`**, así que se quitó la palabra «neto» (la etiqueta antigua era «Ingreso
+  neto añadido (MILP)»). Test en `data/year.test.ts`: el total publicado es la suma bruta diaria y ninguna
+  cadena `year*` dice «neto»/«net».
+- Vocabulario de base unificado (paso 4, cierre y año): «sin coste de ciclado ni degradación y con previsión
+  perfecta» (antes el cierre decía «con despacho óptimo»). Test que lo exige.
+- Barras agrupadas por mes (SVG propio, 24 rectángulos; no uPlot, para que se lea igual en móvil), tres cifras
+  de apoyo (desplazada y ciclos, recorte con y sin batería, SoH a diez años) y el resto en `<details>` «Más
+  cifras». «Reglas fijas frente a MILP» pasa a «Ingreso con reglas sencillas de despacho» (sin la sigla).
+- La tabla mes a mes sigue debajo de «Día a día» (renombrada «Tabla mes a mes», con su CSV).
+- Pendiente: snapshots de Linux de `historico` (se regeneran con el workflow al abrir la PR).
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T25 (ficha: «toda la batería»)
 - Rama: `feat/sheet-whole-battery` (desde `main`).
 - El título de la minigráfica de la ficha dice «Potencia de toda la batería (no solo de este bloque)» y, para

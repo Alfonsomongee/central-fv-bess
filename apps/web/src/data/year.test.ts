@@ -69,3 +69,36 @@ describe("monthlyTotals", () => {
     ]);
   });
 });
+
+describe("the year's revenue base (T18)", () => {
+  it("revenue_eur is gross: it does not discount the notional cycling cost, so no label may say «neto»", async () => {
+    const raw = JSON.parse(await readFile(new URL("../../public/runs/year.json", import.meta.url), "utf8")) as unknown;
+    const y = parseYear(raw);
+    const gross = y.days.revenue_eur.reduce((a, b) => a + b, 0);
+    const cycling = y.days.cycle_cost_eur.reduce((a, b) => a + b, 0);
+    expect(cycling).toBeGreaterThan(0);
+    // The published total is the sum of the daily gross revenues, not that sum minus the cycling cost.
+    expect(Math.abs(y.kpis.revenue_eur - gross)).toBeLessThan(Math.abs(cycling) / 2);
+    for (const lang of ["es", "en"]) {
+      const messages = JSON.parse(
+        await readFile(new URL(`../i18n/${lang}.json`, import.meta.url), "utf8"),
+      ) as Record<string, string>;
+      for (const [key, text] of Object.entries(messages)) {
+        if (key.startsWith("year")) expect(text, `${lang}.${key}`).not.toMatch(/\b(neto|net)\b/i);
+      }
+    }
+  });
+
+  it("step 4 and the closing state the same basis with the same words", async () => {
+    for (const lang of ["es", "en"]) {
+      const chapters = JSON.parse(
+        await readFile(new URL(`../story/chapters.${lang}.json`, import.meta.url), "utf8"),
+      ) as { chapters: { body: string }[] } | { body: string }[];
+      const list = Array.isArray(chapters) ? chapters : chapters.chapters;
+      const basis = lang === "es" ? "sin coste de ciclado ni degradación y con previsión perfecta" : "no cycling cost or degradation and with perfect foresight";
+      expect(list.filter((c) => c.body.includes(basis)).length, lang).toBeGreaterThanOrEqual(2);
+      const messages = JSON.parse(await readFile(new URL(`../i18n/${lang}.json`, import.meta.url), "utf8")) as Record<string, string>;
+      expect(messages.yearHeroBasis?.toLowerCase(), lang).toContain(basis);
+    }
+  });
+});

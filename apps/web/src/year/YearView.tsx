@@ -60,6 +60,77 @@ function yearAreaFill(u: uPlot): CanvasGradient | string {
   return g;
 }
 
+interface MonthRow {
+  readonly month: string;
+  readonly withBess: number;
+  readonly without: number;
+}
+
+/**
+ * Grouped bars, one pair per month: revenue with the battery (light) and without it (dim). Plain SVG so
+ * the chart reads the same on a phone; the month-by-month table stays below as the exact source.
+ */
+function MonthlyBars({
+  rows,
+  locale,
+  withLabel,
+  withoutLabel,
+  ariaTemplate,
+}: {
+  rows: readonly MonthRow[];
+  locale: Locale;
+  withLabel: string;
+  withoutLabel: string;
+  ariaTemplate: string;
+}) {
+  const width = 720;
+  const height = 200;
+  const pad = { top: 8, right: 8, bottom: 26, left: 8 };
+  const max = Math.max(1, ...rows.flatMap((r) => [r.withBess, r.without]));
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+  const slot = plotW / Math.max(1, rows.length);
+  const barW = Math.max(2, slot * 0.34);
+  const y = (v: number) => pad.top + plotH - (Math.max(0, v) / max) * plotH;
+  const best = rows.reduce<MonthRow | null>((acc, r) => (acc === null || r.withBess - r.without > acc.withBess - acc.without ? r : acc), null);
+  const aria =
+    best === null
+      ? ""
+      : ariaTemplate
+          .replace("{month}", monthLabel(best.month, locale))
+          .replace("{added}", formatQuantity(best.withBess - best.without, "€", { digits: 0, locale }));
+  return (
+    <figure className="year-bars">
+      <svg viewBox={`0 0 ${String(width)} ${String(height)}`} role="img" aria-label={aria} preserveAspectRatio="xMidYMid meet">
+        <line x1={pad.left} x2={width - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} stroke={color.line} />
+        {rows.map((r, i) => {
+          const x0 = pad.left + i * slot + (slot - 2 * barW - 2) / 2;
+          return (
+            <g key={r.month}>
+              <rect x={x0} y={y(r.withBess)} width={barW} height={pad.top + plotH - y(r.withBess)} fill={color.textPrimary} />
+              <rect x={x0 + barW + 2} y={y(r.without)} width={barW} height={pad.top + plotH - y(r.without)} fill={color.controlRoomNormal} />
+              <text
+                x={pad.left + i * slot + slot / 2}
+                y={height - 8}
+                textAnchor="middle"
+                fontSize="11"
+                fill={color.textSecondary}
+                fontFamily={fontFamily.sans}
+              >
+                {monthLabel(r.month, locale).slice(0, 3)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="year-bars__legend">
+        <span className="year-bars__key year-bars__key--with">{withLabel}</span>
+        <span className="year-bars__key year-bars__key--without">{withoutLabel}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function YearChart({
   title,
   unit,
@@ -328,18 +399,7 @@ export function YearView() {
         }
       });
     void loadDailyLedger(ctrl.signal).then((res) => {
-      if (ctrl.signal.aborted) return;
-      setLedger(res);
-      // Open daily ledger automatically only when real rows exist and the user/URL did not pick another tab.
-      if (
-        !userPickedTabRef.current &&
-        explicitHistoryTab(window.location.search) === null &&
-        window.location.pathname !== "/un-ano" &&
-        window.location.pathname !== "/en/un-ano" &&
-        res.rows.length > 0
-      ) {
-        setActiveTab("diario");
-      }
+      if (!ctrl.signal.aborted) setLedger(res);
     });
     return () => {
       ctrl.abort();
@@ -412,15 +472,16 @@ export function YearView() {
       {ready && k && charts && (
         <main className="hiw-main">
           <header className="hiw-hero hiw-hero--tabs">
-            <h1 className="hiw-title">{t.yearTitle}</h1>
+            <h1 className="hiw-title">{t.yearQuestion}</h1>
             <p className="hiw-lead">
               {t.yearLead
                 .replace("{start}", longDate(year.periodStart, locale))
                 .replace("{end}", longDate(year.periodEnd, locale))}
             </p>
-            <div className="hiw-notice" role="note">
+            <details className="year-how">
+              <summary>{t.yearHowTitle}</summary>
               <p className="hiw-notice__text">{t.yearScopeNote}</p>
-            </div>
+            </details>
             <nav className="history-tabs" role="tablist" aria-label={t.historyTabsLabel}>
               {(
                 [
@@ -568,101 +629,117 @@ export function YearView() {
           {/* 2. Twelve months real year (ADR 0020) */}
           {activeTab === "anual" && (
             <>
-              <section className="hiw-section" aria-labelledby="year-totals">
-                <h2 id="year-totals" className="hiw-h2">
-                  {t.yearTotalsTitle}
-                </h2>
-            <dl className="year-kpis">
-              <div className="year-kpi">
-                <dt>{t.yearKpiPv}</dt>
-                <dd>{q(k.pv_ac_available_gwh * 1000, "MWh", 0)}</dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiExport}</dt>
-                <dd>{q(k.poi_export_gwh * 1000, "MWh", 0)}</dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiShifted}</dt>
-                <dd>
-                  {q(k.bess_discharged_gwh * 1000, "MWh", 0)}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiCycles.replace("{cycles}", formatNumber(k.bess_equivalent_cycles, { digits: 0, locale }))}
-                  </span>
-                </dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiAdded}</dt>
-                <dd>
+              <section className="hiw-section year-hero" aria-labelledby="year-hero-figure">
+                <p id="year-hero-figure" className="year-hero__figure">
                   {q(k.bess_added_revenue_eur, "€", 0)}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiAddedSub
-                      .replace("{revenue}", q(k.revenue_eur, "€", 0))
-                      .replace("{pvOnly}", q(k.pv_only_revenue_eur, "€", 0))}
-                  </span>
-                </dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiRules}</dt>
-                <dd>
-                  {q(k.ems_rules_revenue_eur, "€", 0)}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiRulesSub
-                      .replace("{rulesAdded}", q(k.ems_rules_added_revenue_eur, "€", 0))
-                      .replace("{cycleCost}", q(k.cycle_cost_eur, "€", 0))}
-                  </span>
-                </dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiAuxThermal}</dt>
-                <dd>
-                  {q(k.bess_aux_gwh * 1000, "MWh", 0)}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiAuxSub
-                      .replace("{temp}", q(k.bess_temp_cell_max_c, "°C", 1))
-                      .replace("{carryover}", formatNumber(k.days_with_overnight_carryover, { digits: 0, locale }))}
-                  </span>
-                </dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiDegradation10y}</dt>
-                <dd>
-                  {q(k.soh_year_10_pct, "%", 2)}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiDegradation10ySub
-                      .replace("{usable}", q(k.usable_energy_year_10_mwh, "MWh", 1))
-                      .replace("{efc}", formatNumber(k.cumulative_efc_year_10, { digits: 0, locale }))}
-                  </span>
-                </dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiCurtailed}</dt>
-                <dd>
-                  {q(k.pv_curtailed_mwh, "MWh", 0)}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiCurtailedSub.replace("{pvOnly}", q(k.pv_only_curtailed_mwh, "MWh", 0))}
-                  </span>
-                </dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiNoRecharge}</dt>
-                <dd>
-                  {formatNumber(k.days_pv_cannot_recharge, { digits: 0, locale })}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiDaysOf.replace("{days}", formatNumber(k.days, { digits: 0, locale }))}
-                  </span>
-                </dd>
-              </div>
-              <div className="year-kpi">
-                <dt>{t.yearKpiNegative}</dt>
-                <dd>
-                  {formatNumber(k.days_with_negative_prices, { digits: 0, locale })}
-                  <span className="year-kpi__sub">
-                    {t.yearKpiDaysOf.replace("{days}", formatNumber(k.days, { digits: 0, locale }))}
-                  </span>
-                </dd>
-              </div>
-            </dl>
-          </section>
+                </p>
+                <p className="year-hero__label">{t.yearHeroLabel}</p>
+                <p className="year-hero__sub">
+                  {t.yearKpiAddedSub
+                    .replace("{revenue}", q(k.revenue_eur, "€", 0))
+                    .replace("{pvOnly}", q(k.pv_only_revenue_eur, "€", 0))}
+                </p>
+                <p className="year-hero__basis">{t.yearHeroBasis}</p>
+              </section>
+
+              <section className="hiw-section" aria-labelledby="year-monthly">
+                <h2 id="year-monthly" className="hiw-h2">
+                  {t.yearMonthlyTitle}
+                </h2>
+                <MonthlyBars
+                  rows={months.map((m) => ({ month: m.month, withBess: m.values[2] ?? 0, without: m.values[3] ?? 0 }))}
+                  locale={locale}
+                  withLabel={t.yearSeriesRevenue}
+                  withoutLabel={t.yearSeriesPvOnly}
+                  ariaTemplate={t.yearMonthlyAria}
+                />
+              </section>
+
+              <section className="hiw-section" aria-label={t.yearMoreTitle}>
+                <dl className="year-kpis year-kpis--3">
+                  <div className="year-kpi">
+                    <dt>{t.yearKpiShifted}</dt>
+                    <dd>
+                      {q(k.bess_discharged_gwh * 1000, "MWh", 0)}
+                      <span className="year-kpi__sub">
+                        {t.yearKpiCycles.replace("{cycles}", formatNumber(k.bess_equivalent_cycles, { digits: 0, locale }))}
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="year-kpi">
+                    <dt>{t.yearKpiCurtailed}</dt>
+                    <dd>
+                      {q(k.pv_curtailed_mwh, "MWh", 0)}
+                      <span className="year-kpi__sub">
+                        {t.yearKpiCurtailedSub.replace("{pvOnly}", q(k.pv_only_curtailed_mwh, "MWh", 0))}
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="year-kpi">
+                    <dt>{t.yearKpiDegradation10y}</dt>
+                    <dd>
+                      {q(k.soh_year_10_pct, "%", 2)}
+                      <span className="year-kpi__sub">
+                        {t.yearKpiDegradation10ySub
+                          .replace("{usable}", q(k.usable_energy_year_10_mwh, "MWh", 1))
+                          .replace("{efc}", formatNumber(k.cumulative_efc_year_10, { digits: 0, locale }))}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+                <details className="year-more">
+                  <summary>{t.yearMoreTitle}</summary>
+                  <div className="hiw-table-wrap">
+                    <table className="hiw-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.yearMoreFigure}</th>
+                          <th scope="col" className="num-col">
+                            {t.yearMoreValue}
+                          </th>
+                          <th scope="col">{t.yearMoreDetail}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[
+                          [t.yearKpiPv, q(k.pv_ac_available_gwh * 1000, "MWh", 0), ""],
+                          [t.yearKpiExport, q(k.poi_export_gwh * 1000, "MWh", 0), ""],
+                          [
+                            t.yearKpiRules,
+                            q(k.ems_rules_revenue_eur, "€", 0),
+                            t.yearKpiRulesSub
+                              .replace("{rulesAdded}", q(k.ems_rules_added_revenue_eur, "€", 0))
+                              .replace("{cycleCost}", q(k.cycle_cost_eur, "€", 0)),
+                          ],
+                          [
+                            t.yearKpiAuxThermal,
+                            q(k.bess_aux_gwh * 1000, "MWh", 0),
+                            t.yearKpiAuxSub
+                              .replace("{temp}", q(k.bess_temp_cell_max_c, "°C", 1))
+                              .replace("{carryover}", formatNumber(k.days_with_overnight_carryover, { digits: 0, locale })),
+                          ],
+                          [
+                            t.yearKpiNoRecharge,
+                            formatNumber(k.days_pv_cannot_recharge, { digits: 0, locale }),
+                            t.yearKpiDaysOf.replace("{days}", formatNumber(k.days, { digits: 0, locale })),
+                          ],
+                          [
+                            t.yearKpiNegative,
+                            formatNumber(k.days_with_negative_prices, { digits: 0, locale }),
+                            t.yearKpiDaysOf.replace("{days}", formatNumber(k.days, { digits: 0, locale })),
+                          ],
+                        ].map(([label, value, detail]) => (
+                          <tr key={label}>
+                            <th scope="row">{label}</th>
+                            <td className="hiw-mono num-col">{value}</td>
+                            <td>{detail}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </section>
 
           <section className="hiw-section" aria-labelledby="year-days">
             <h2 id="year-days" className="hiw-h2">
@@ -698,7 +775,7 @@ export function YearView() {
           <section className="hiw-section" aria-labelledby="year-months">
             <div className="year-section-head">
               <h2 id="year-months" className="hiw-h2">
-                {t.yearMonthsTitle}
+                {t.yearMonthsTable}
               </h2>
               <div className="year-actions">
                 <button

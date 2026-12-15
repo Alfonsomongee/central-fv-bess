@@ -32,7 +32,7 @@
     },
     {
       "title": "A whole year",
-      "body": "The same calculation, repeated day by day between {yearStart} and {yearEnd}, gives {yearRevenue} with the battery against {yearCfRevenue} without it. These are gross day-ahead market revenues, with optimal dispatch.",
+      "body": "The same calculation, repeated day by day between {yearStart} and {yearEnd}, gives {yearRevenue} with the battery against {yearCfRevenue} without it. These are gross day-ahead market revenues, with no cycling cost or degradation and with perfect foresight.",
       "headlineLabel": "more earned by the plant with a battery over the year",
       "points": [
         "The battery stores the energy that is almost worthless at midday.",
