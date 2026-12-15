@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parseLayout } from "../data/layout";
 import { CHAPTERS } from "../story/story";
-import { cameraPose, cutawayCameraPose } from "./cameras";
+import { cameraPose, cutawayCameraPose, subjectAnchor } from "./cameras";
 import { toScene } from "./frame";
 
 const layout = parseLayout(
@@ -44,5 +44,42 @@ describe("chapter cameras", () => {
     const pose = cutawayCameraPose(first);
     expect(pose.position[1]).toBeGreaterThan(pose.target[1]);
     expect(pose.target[1]).toBeGreaterThan(0);
+  });
+});
+
+describe("subject of each step (T15)", () => {
+  it("names a subject only where the camera is on a piece of equipment", () => {
+    expect(CHAPTERS.map((c) => [c.slug, c.subject ?? null])).toEqual([
+      ["intro", null],
+      ["morning", "trackers"],
+      ["noon", "battery"],
+      ["night", "substation"],
+      ["balance", null],
+      ["close", null],
+      ["annex", null],
+    ]);
+  });
+
+  it("anchors the label over the target of the step, and nowhere for the wide shots", () => {
+    for (const c of CHAPTERS) {
+      const anchor = subjectAnchor(c.camera, layout);
+      if (c.subject === undefined) {
+        expect(anchor, c.slug).toBeNull();
+      } else {
+        const target = cameraPose(c.camera, layout).target;
+        expect(anchor?.[0], c.slug).toBe(target[0]);
+        expect(anchor?.[2], c.slug).toBe(target[2]);
+        expect(anchor?.[1], c.slug).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("looks at the substation from outside its fence, and at the whole plant from further away", () => {
+    const wide = cameraPose("plant", layout);
+    const sub = cameraPose("substation", layout);
+    const dist = (p: { position: readonly number[]; target: readonly number[] }): number =>
+      Math.hypot(...p.position.map((v, i) => v - (p.target[i] ?? 0)));
+    expect(dist(wide)).toBeGreaterThan(dist(sub));
+    expect(sub.position[1]).toBeGreaterThan(0);
   });
 });

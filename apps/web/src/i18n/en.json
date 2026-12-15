@@ -430,5 +430,8 @@
   "timelineSummaryStore": "The battery stores up to {mw} between {from} and {to}.",
   "timelineSummaryDeliver": "The battery delivers up to {mw} between {from} and {to}.",
   "timelineSummaryIdle": "The battery does not move this day.",
-  "timelineSummarySun": "The sun available, the part that reaches the grid and the part the battery stores are drawn above the zero line."
+  "timelineSummarySun": "The sun available, the part that reaches the grid and the part the battery stores are drawn above the zero line.",
+  "subjectTrackers": "Trackers",
+  "subjectBattery": "Battery",
+  "subjectSubstation": "Substation · grid connection"
 }

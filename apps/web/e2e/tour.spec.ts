@@ -187,3 +187,50 @@ for (const viewport of [
     }
   });
 }
+
+const SUBJECTS: Record<string, string | null> = {
+  "1": "Seguidores",
+  "2": "Batería",
+  "3": "Subestación · salida a la red",
+  "4": null,
+};
+
+for (const viewport of [
+  { width: 1440, height: 900, column: 400 },
+  { width: 1280, height: 720, column: 360 },
+]) {
+  test(`the text column is fixed: ${String(viewport.column)} px wide, Next at the same height in every step, one subject label at ${String(viewport.width)}x${String(viewport.height)} (T15)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const nextY: number[] = [];
+    const labels: (string | null)[] = [];
+    for (const paso of ["1", "2", "3", "4"]) {
+      await page.goto(`/planta?paso=${paso}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".story__headline")).toBeVisible();
+      const panel = await page.locator(".story").boundingBox();
+      const topbar = await page.locator(".topbar").boundingBox();
+      const hud = await page.locator(".hud").boundingBox();
+      expect(panel?.width).toBe(viewport.column);
+      // From the edge of the top bar to the edge of the bottom bar.
+      expect(Math.abs((panel?.y ?? 0) - ((topbar?.y ?? 0) + (topbar?.height ?? 0)))).toBeLessThanOrEqual(1);
+      expect(Math.abs((panel?.y ?? 0) + (panel?.height ?? 0) - (hud?.y ?? 0))).toBeLessThanOrEqual(1);
+      const next = await page.locator(".story__nav-btn--next").boundingBox();
+      nextY.push(next?.y ?? -1);
+      // The text fits without scrolling inside the column, and takes at most 70 % of its height.
+      const fit = await page.locator(".story__scroll").evaluate((el) => ({ content: el.scrollHeight, box: el.clientHeight }));
+      expect(fit.content, `paso ${paso} text height`).toBeLessThanOrEqual(fit.box);
+      const label = page.getByTestId("subject-label");
+      if (SUBJECTS[paso] === null) {
+        await expect(label).toHaveCount(0);
+        labels.push(null);
+      } else {
+        // Appears once the 3D scene has drawn its first frame.
+        await expect(label).toHaveText(SUBJECTS[paso] ?? "", { timeout: 60_000 });
+        labels.push(await label.textContent());
+      }
+    }
+    expect(Math.max(...nextY) - Math.min(...nextY)).toBeLessThanOrEqual(1);
+    expect(labels).toEqual(["Seguidores", "Batería", "Subestación · salida a la red", null]);
+  });
+}

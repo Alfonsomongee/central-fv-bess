@@ -504,6 +504,52 @@ body {
   transition: opacity var(--motion-base) var(--easing);
 }
 
+/*
+ * The tour's text column (T15): from the top bar to the bottom bar, the same height in every step, so the
+ * Previous / Next buttons (pinned at its foot) never move. Text that does not fit scrolls inside it.
+ */
+@media (min-width: 768px) {
+  .story:not(.story--event) {
+    width: min(var(--story-w), 38vw);
+    height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
+    max-height: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1365px) {
+  .story:not(.story--event) {
+    width: min(var(--story-w-compact), 38vw);
+  }
+}
+
+/* On short screens the longest step (the balance) gives up some air so it fits without scrolling. */
+@media (min-width: 768px) and (max-height: 800px) {
+  .story:not(.story--event) .story__scroll {
+    padding-top: var(--space-2);
+  }
+
+  .story:not(.story--event) .story__headline {
+    margin-top: var(--space-1);
+  }
+}
+
+/* Name of the equipment the step looks at: the scene's only label (T15). */
+.scene-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  pointer-events: none;
+  padding: 2px 8px;
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+  white-space: nowrap;
+  background: var(--color-slab);
+  border-left: 2px solid var(--color-text);
+  user-select: none;
+}
+
 /* Ultra-thin 2px progress hairline pinned across the top edge of the chapter slab. */
 .story__progress {
   flex: 0 0 auto;
@@ -1858,14 +1904,17 @@ body {
   line-height: inherit;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--hairline-strong);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .glossary-term:hover,
 .glossary-term:focus-visible,
 .glossary-term--open {
-  border-bottom-color: var(--color-text);
+  text-decoration-color: var(--color-text);
 }
 
 .glossary-def {

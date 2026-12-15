@@ -60,6 +60,20 @@ export function cameraPose(preset: CameraPreset, layout: FieldLayout): CameraPos
     return { target: at(tx, 0, tz), position: at(tx - 92, 44, tz - 168) };
   }
 
+  if (preset === "substation") {
+    // Substation, main transformer and the start of the 220 kV line, from the south-west.
+    const [sx, sz] = centre(layout.substation);
+    return { target: at(sx, 0, sz), position: at(sx - 96, 46, sz - 128) };
+  }
+
+  if (preset === "plant") {
+    // Whole plant, for the balance and the closing: the target is the middle of the fence and the view
+    // gives the text panel no extra room, because the camera shifts the projection by itself (viewOffset).
+    const [fx, fz] = centre(layout.fence);
+    const span = Math.max(layout.fence[2] - layout.fence[0], layout.fence[3] - layout.fence[1]);
+    return { target: at(fx, 0, fz), position: at(fx + span * 0.62, span * 0.3, fz - span * 0.62) };
+  }
+
   // Heroic architectural 3/4 overview from south-east: low grazing elevation removes empty
   // foreground dirt and shifts substation, BESS yard and diagonal PV rows into the right two-thirds
   // clear of the left editorial veil.
@@ -95,4 +109,15 @@ export function equipmentCameraPose(rects: readonly Rect[]): CameraPose | null {
   const [cx, cz] = centre(box);
   const span = Math.max(MIN_FRAMED_SPAN_M, box[2] - box[0], box[3] - box[1]);
   return { target: at(cx, 0, cz), position: at(cx - span * 0.7, span * 0.55, cz - span * 0.95) };
+}
+
+/** Height above the ground (m) of the subject label of each framing, over the equipment it names. */
+const SUBJECT_LABEL_HEIGHT_M: Readonly<Partial<Record<CameraPreset, number>>> = { field: 7, bess: 9, substation: 16 };
+
+/** Scene point where the subject label of a framing is anchored: its target, raised; null for wide shots. */
+export function subjectAnchor(preset: CameraPreset, layout: FieldLayout): Vec3 | null {
+  const height = SUBJECT_LABEL_HEIGHT_M[preset];
+  if (height === undefined) return null;
+  const { target } = cameraPose(preset, layout);
+  return [target[0], target[1] + height, target[2]];
 }

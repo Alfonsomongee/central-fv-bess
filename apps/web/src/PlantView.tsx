@@ -11,13 +11,15 @@ import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
-import { cameraPose, cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
+import { cameraPose, cutawayCameraPose, equipmentCameraPose, subjectAnchor, type Vec3 } from "./scene/cameras";
+import { useFreeAreaInsets } from "./scene/useFreeAreaInsets";
+import { NO_INSETS } from "./scene/viewOffset";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
 import { EventStartLine } from "./story/EventStartLine";
-import { chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId } from "./story/story";
+import { chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId, type SubjectKey } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
 import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
@@ -25,6 +27,12 @@ import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
 import { parseStoryQuery } from "./story/urlState";
 import { TopBar } from "./TopBar";
+
+const SUBJECT_KEYS = {
+  trackers: "subjectTrackers",
+  battery: "subjectBattery",
+  substation: "subjectSubstation",
+} as const satisfies Record<SubjectKey, "subjectTrackers" | "subjectBattery" | "subjectSubstation">;
 
 const EventChartPanel = lazy(() =>
   import("./story/EventChartPanel").then((m) => ({ default: m.EventChartPanel })),
@@ -129,6 +137,21 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     () => (cutawayBlockId && layout ? layout.bessBlocks.find((b) => b.id === cutawayBlockId) ?? null : null),
     [cutawayBlockId, layout],
   );
+
+  // The tour's own framings (steps 1–5) put their subject in the middle of what the text and bars leave
+  // free; the intro, the annex, a chosen piece of equipment and the cutaway keep their own framing.
+  const tourFraming =
+    !intro &&
+    chapter !== EVENT_CHAPTER &&
+    cutawayBlock === null &&
+    !(framedEquipment !== null && framedEquipment === selected?.id);
+  const insets = useFreeAreaInsets(tourFraming && run !== null, chapter);
+  const subjectKey = chapterSpec(enteredChapter).subject ?? null;
+  const subjectOf = (key: SubjectKey): { point: Vec3; text: string } | null => {
+    if (!layout) return null;
+    const point = subjectAnchor(chapterSpec(enteredChapter).camera, layout);
+    return point ? { point, text: t[SUBJECT_KEYS[key]] } : null;
+  };
 
   // Esc closes what is open (PRODUCT §3.4); ← → move between chapters (PRODUCT §5), except
   // while a control that uses them has focus.
@@ -238,6 +261,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 run={run}
                 quality={quality}
                 camera={{
+                  insets: tourFraming ? insets : NO_INSETS,
+                  subject: tourFraming && subjectKey !== null && layout ? subjectOf(subjectKey) : null,
                   pose:
                     !intro && cutawayBlock
                       ? cutawayCameraPose(cutawayBlock)

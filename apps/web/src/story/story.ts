@@ -15,7 +15,10 @@ import chaptersEn from "./chapters.en.json";
 import chaptersEs from "./chapters.es.json";
 
 /** Camera framings of the scene (scene/cameras.ts). */
-export type CameraPreset = "overview" | "field" | "bess" | "event";
+export type CameraPreset = "overview" | "field" | "bess" | "substation" | "plant" | "event";
+
+/** What a step's camera looks at; its name is the only label drawn in the scene (T15). */
+export type SubjectKey = "trackers" | "battery" | "substation";
 
 /** Where a figure of a chapter comes from. Signals are read at the chapter's own step. */
 export type ValueSource =
@@ -50,6 +53,8 @@ export interface ChapterSpec {
   /** True for the annex (slow-motion RMS dynamic event, outside the 24 h timeline). */
   readonly isEvent?: boolean;
   readonly camera: CameraPreset;
+  /** Equipment the camera is on, named in the scene with one label and no figures; none for the wide shots. */
+  readonly subject?: SubjectKey;
   /** Name of the value shown as the chapter's headline number, if any. */
   readonly headline: string | null;
   /**
@@ -115,6 +120,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     slug: "morning",
     manifestKey: "2_sunrise_plus_2h_local",
     camera: "field",
+    subject: "trackers",
     headline: "poiExport",
     values: {
       poiExport: sig("p_poi_mw", "MW"),
@@ -126,7 +132,8 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 2,
     slug: "noon",
     manifestKey: "3_midday_charge_local",
-    camera: "overview",
+    camera: "bess",
+    subject: "battery",
     headline: "charge",
     counterfactualHeadline: "cfCurtailed",
     values: {
@@ -141,7 +148,8 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 3,
     slug: "night",
     manifestKey: "4_evening_discharge_local",
-    camera: "bess",
+    camera: "substation",
+    subject: "substation",
     headline: "discharge",
     values: {
       price: sig("price_es_eur_per_mwh", "€/MWh"),
@@ -154,7 +162,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 4,
     slug: "balance",
     manifestKey: "5_daily_balance_local",
-    camera: "overview",
+    camera: "plant",
     headline: "gain",
     values: {
       gain: diff("hybrid_revenue_eur", "pv_only_revenue_eur", "€"),
@@ -170,7 +178,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     slug: "close",
     manifestKey: null,
     sameStepAs: 4,
-    camera: "overview",
+    camera: "plant",
     headline: "yearGain",
     values: {
       yearGain: yr("bess_added_revenue_eur", "€"),

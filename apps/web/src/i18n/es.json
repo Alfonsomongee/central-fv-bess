@@ -430,5 +430,8 @@
   "timelineSummaryStore": "La batería guarda hasta {mw} entre {from} y {to}.",
   "timelineSummaryDeliver": "La batería entrega hasta {mw} entre {from} y {to}.",
   "timelineSummaryIdle": "La batería no se mueve este día.",
-  "timelineSummarySun": "El sol disponible, el que llega a la red y el que guarda la batería, se dibujan por encima de la línea de cero."
+  "timelineSummarySun": "El sol disponible, el que llega a la red y el que guarda la batería, se dibujan por encima de la línea de cero.",
+  "subjectTrackers": "Seguidores",
+  "subjectBattery": "Batería",
+  "subjectSubstation": "Subestación · salida a la red"
 }

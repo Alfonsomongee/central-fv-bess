@@ -162,3 +162,13 @@ describe("battery accent (ADR 0032, DESIGN §2.4)", () => {
     expect(cssVariables()["--color-battery"]).toBe(color.battery);
   });
 });
+
+describe("tour text column (T15)", () => {
+  it("is 400 px wide, 360 px on narrower screens, and published as CSS variables", () => {
+    expect(layout.storyPanelPx).toBe(400);
+    expect(layout.storyPanelCompactPx).toBe(360);
+    expect(layout.storyPanelCompactBelowPx).toBe(1366);
+    expect(cssVariables()["--story-w"]).toBe("400px");
+    expect(cssVariables()["--story-w-compact"]).toBe("360px");
+  });
+});
