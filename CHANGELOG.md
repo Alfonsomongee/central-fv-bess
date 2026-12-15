@@ -9,6 +9,9 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   año, con su base rotulada), barras por mes y tres cifras de apoyo; el resto queda en «Más cifras». El ingreso
   ya no se llama «neto» porque no descuenta el coste de ciclado, y el cierre del recorrido declara su base con
   las mismas palabras que el paso 4.
+### Ficha de equipo: de quién es la potencia (backlog T25)
+- La minigráfica de la ficha de un bloque de batería (o de FV) dice en su primera línea que muestra la
+  potencia de toda la batería, no solo de ese bloque.
 ### Recorrido en el móvil (backlog T21)
 - En pantallas de móvil el recorrido pone la escena arriba, la gráfica de un carril debajo y el texto con
   las tres lecturas y los botones de paso al alcance del pulgar. Deslizar en horizontal cambia de paso y
@@ -47,6 +50,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   los números 1–5, sin leyenda de esquina ni botón «Evento». «Reproducir» dice cuánto dura el día.
 - Accesibilidad: cada carril es una imagen con un resumen generado del día y el control de arrastre
   anuncia hora, precio y estado de la batería.
+### «Hoy» reordenado alrededor de la comparativa EMS (backlog T17)
+- La página de operación empieza por la pregunta y la comparativa de estrategias (cifra protagonista y barras),
+  sigue con el resumen del día, las curvas con su línea de tiempo, el unifilar con las lecturas del instante y
+  cinco eventos. En móvil el unifilar es una lista de equipos y la página mide menos de 2.200 px.
 ### Un solo flujo de energía en el recorrido (backlog T20)
 - Cada paso dibuja una sola ruta con el color de acento de la batería: sol → red, sol → batería y batería → red.
   Las capas por tensión quedan para el anexo y «Hoy».

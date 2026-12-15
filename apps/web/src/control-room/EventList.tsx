@@ -9,6 +9,14 @@ import type { PlantEvent } from "./events";
 
 const PRIORITIES: readonly AlarmPriority[] = [1, 2, 3, 4];
 
+/** Rows shown before the person asks for all of them (T17). */
+export const COLLAPSED_EVENT_ROWS = 5;
+
+/** First row of the collapsed window: the current event keeps one row above it, and the window never runs past the end. */
+export function collapsedWindowStart(total: number, activeIndex: number, rows = COLLAPSED_EVENT_ROWS): number {
+  return Math.max(0, Math.min(activeIndex - 1, total - rows));
+}
+
 const PRIORITY_SYMBOL: Record<AlarmPriority, string> = {
   1: "■",
   2: "▲",
@@ -42,6 +50,7 @@ export function EventList({
       return next;
     });
   };
+  const [expanded, setExpanded] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const activeRowRef = useRef<HTMLTableRowElement | null>(null);
 
@@ -52,13 +61,18 @@ export function EventList({
     if (ev && ev.step <= step) activeIndex = i;
   }
 
+  const canCollapse = visible.length > COLLAPSED_EVENT_ROWS;
+  const collapsed = canCollapse && !expanded;
+  const windowStart = collapsed ? collapsedWindowStart(visible.length, activeIndex) : 0;
+  const rows = collapsed ? visible.slice(windowStart, windowStart + COLLAPSED_EVENT_ROWS) : visible;
+
   useEffect(() => {
     const box = scrollRef.current;
     const row = activeRowRef.current;
-    if (!box || !row) return;
+    if (!box || !row || collapsed) return;
     const theadH = box.querySelector("thead")?.getBoundingClientRect().height ?? 26;
     box.scrollTop = Math.max(0, row.offsetTop - theadH);
-  }, [activeIndex]);
+  }, [activeIndex, collapsed]);
 
   return (
     <section className="cr-panel cr-panel--events" aria-labelledby="events-title">
@@ -93,7 +107,7 @@ export function EventList({
           </span>
         </div>
       </header>
-      <div className="cr-events__scroll" ref={scrollRef}>
+      <div className={collapsed ? "cr-events__scroll cr-events__scroll--collapsed" : "cr-events__scroll"} ref={scrollRef}>
         <table className="cr-events__table">
           <thead>
             <tr>
@@ -104,8 +118,8 @@ export function EventList({
             </tr>
           </thead>
           <tbody>
-            {visible.map((ev, idx) => {
-              const isCurrent = idx === activeIndex;
+            {rows.map((ev, i) => {
+              const isCurrent = windowStart + i === activeIndex;
               const isFuture = ev.step > step;
               return (
                 <tr
@@ -144,6 +158,18 @@ export function EventList({
           </tbody>
         </table>
       </div>
+      {canCollapse && (
+        <button
+          type="button"
+          className="cr-events__more"
+          aria-expanded={expanded}
+          onClick={() => {
+            setExpanded((v) => !v);
+          }}
+        >
+          {expanded ? t.eventsShowLess : t.eventsShowAll.replace("{count}", String(visible.length))}
+        </button>
+      )}
     </section>
   );
 }

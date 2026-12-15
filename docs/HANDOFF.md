@@ -82,6 +82,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T12, portada nueva | hecho | PR #89 |
 | Relanzamiento: T13 (lecturas llanas) y T14 (gráfica de dos carriles) | hecho | PR #90 |
 | Relanzamiento: T23, interior 3D oculto hasta tener fuentes | hecho | PR #93 |
+| Relanzamiento: T25, ficha con «toda la batería» | PR abierta | PR #91 (`feat/sheet-whole-battery`) |
 | Relanzamiento: T15–T21 | en PR (bloque recorrido #95, T17 #96, T18 #94, T20 #97) | — |
 | Relanzamiento: T24, `og.png` sin monoespaciada ni versales | PR abierta (falta revisión del autor y el inspector de LinkedIn) | `feat/og-image` |
 | Relanzamiento: T19, barra superior renombrada y de una fila en móvil | PR abierta (bloque #95) | `feat/topbar-views` |
@@ -261,6 +262,14 @@ Formato de cada entrada:
   cifras». «Reglas fijas frente a MILP» pasa a «Ingreso con reglas sencillas de despacho» (sin la sigla).
 - La tabla mes a mes sigue debajo de «Día a día» (renombrada «Tabla mes a mes», con su CSV).
 - Pendiente: snapshots de Linux de `historico` (se regeneran con el workflow al abrir la PR).
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T25 (ficha: «toda la batería»)
+- Rama: `feat/sheet-whole-battery` (desde `main`).
+- El título de la minigráfica de la ficha dice «Potencia de toda la batería (no solo de este bloque)» y, para
+  la FV, «Potencia de toda la fotovoltaica (no solo de este bloque)»; va en la primera línea, antes de la
+  nota de alcance. El convenio de signo pasa a una nota propia (`sheetSignBess`). El código IEC 81346 ya
+  estaba en texto secundario bajo el título.
+- Test sobre los textos ES y EN. Pendiente: captura revisada de `BESS-B07` (la comparación de la ficha en
+  Linux no está en los snapshots; se revisa a ojo).
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T21 (recorrido en móvil)
 - Rama: `feat/mobile-tour`, apilada sobre `feat/annex`.
 - Disposición (≤ 767 px, solo pasos 1–5): escena arriba (42 % del alto, `.scene--tour`), gráfica de un
@@ -378,6 +387,27 @@ Formato de cada entrada:
   Las marcas siguen dentro del grupo `timeline`, no en `chapters`: el presupuesto de controles no cambia.
 - Pendiente: la prueba con lector de pantalla real no se ha hecho; el resumen se comprueba por atributo.
 - Preguntas abiertas para el autor: ninguna.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T17 («Hoy» alrededor de la comparativa EMS)
+- Rama: `feat/today-reorder` (desde `main`). Orden de `/operacion`: cabecera con pregunta («¿Cuánto añade la
+  batería según cómo se despache?») y selector de día → comparativa EMS → resumen del día (T07) → curvas con
+  la línea de tiempo dentro del bloque → unifilar con las tarjetas del instante → eventos → pie con la nota
+  del día y sus fuentes.
+- Selector de día: Ayer · Hoy · Mañana · «El día del recorrido» (con su fecha, leída de la constante del run
+  publicado). Mismo `data-day` y mismas reglas de disponibilidad que antes.
+- Comparativa EMS: cifra protagonista (ingreso de la estrategia predictiva D-1 menos solo FV; si el run no la
+  trae, las reglas fijas, con su propio rótulo), barras horizontales de ingreso bruto por estrategia y la
+  tabla completa dentro de un `<details>` (con las notas de alcance). El óptimo teórico queda como techo.
+- Línea de tiempo: ya no es `sticky` ni `fixed`; vive al final del bloque de curvas (`TrendCharts` acepta
+  `children`). En `/operacion` el único elemento fijo es la barra superior (test).
+- Demanda de REE: si no está disponible es una línea (`cr-trends__note`), no un bloque; mientras carga no
+  reserva sitio.
+- Eventos: cinco filas (la ventana sigue al evento actual, `collapsedWindowStart`) y «Ver los N eventos».
+- Móvil (≤ 767 px): el unifilar se sustituye por una lista de los ocho grupos con su potencia (`sld__list`);
+  tarjetas del instante en dos columnas sin la hora (la lleva la aguja); curvas de 104 px. Página de
+  390×844: 2.190 px (criterio ≤ 2.200; margen justo: un día real con la curva de demanda es más alta).
+- **Decisión:** el enlace al anexo desde «Hoy» (T16) se coloca en el pie al fusionar con la rama del recorrido.
+- Pendiente: snapshot `control-room-1400` de Linux (workflow al abrir la PR).
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T12 (portada nueva)
 - Rama: `feat/new-cover`, desde `main` tras T11.

@@ -11,7 +11,7 @@
  */
 import { alarm, color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { formatRedataTimestamp, plantShareAt, type GridDemand } from "../data/redata";
@@ -270,6 +270,7 @@ export function TrendCharts({
   grid = null,
   gridState = "off",
   onSelectStep,
+  children = null,
 }: {
   run: RunData;
   registry: Registry;
@@ -278,6 +279,8 @@ export function TrendCharts({
   grid?: GridDemand | null;
   gridState?: "off" | "loading" | "ready" | "error";
   onSelectStep: (step: number) => void;
+  /** The day's timeline sits at the end of the block, under the curves it drives (T17). */
+  children?: ReactNode;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -477,17 +480,11 @@ export function TrendCharts({
           footnote={gridFootnote}
           onSelectStep={onSelectStep}
         />
-      ) : gridState === "loading" || gridState === "error" ? (
-        <article className="cr-trend cr-trend--wide cr-trend--empty" aria-busy={gridState === "loading"}>
-          <header className="cr-trend__header">
-            <div className="cr-trend__top">
-              <h3 className="cr-trend__title">{t.trendGridTitle}</h3>
-              <span className="cr-trend__readout">{gridState === "error" ? t.trendGridUnavailable : "…"}</span>
-            </div>
-          </header>
-        </article>
       ) : null}
       </div>
+      {/* When the demand cannot be read it is one line, not a block (T17). */}
+      {gridState === "error" && !grid && <p className="cr-trends__note">{t.trendGridUnavailable}</p>}
+      {children}
     </section>
   );
 }

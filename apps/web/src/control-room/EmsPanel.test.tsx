@@ -92,3 +92,33 @@ describe("EmsPanel idle-strategy note", () => {
     expect(idleNote("/operacion", chargedOnly)).toBeNull();
   });
 });
+
+describe("EmsPanel leading figure (T17)", () => {
+  const withMpc: RunEmsSummary = {
+    ...ems,
+    strategies: { ...ems.strategies, predictive_mpc: strategy(12_500) },
+  };
+  const html = (path: string, summary: RunEmsSummary) =>
+    renderToStaticMarkup(
+      <Router ssrPath={path}>
+        <EmsPanel ems={summary} />
+      </Router>,
+    );
+
+  it("leads with the predictive strategy's gain over PV alone, one sign, typographic minus", () => {
+    const out = html("/operacion", withMpc);
+    expect(out).toContain(`<p class="cr-ems__hero-figure">+2.500${THIN_NBSP}€</p>`);
+    expect(out).toContain("previsión del día anterior");
+  });
+
+  it("falls back to the fixed rules, with their own words and sign, when the run has no predictive strategy", () => {
+    const rest = Object.fromEntries(Object.entries(ems.strategies).filter(([key]) => key !== "predictive_mpc"));
+    const out = html("/operacion", { ...ems, strategies: rest as unknown as RunEmsSummary["strategies"] });
+    expect(out).toContain(`<p class="cr-ems__hero-figure">−1.733${THIN_NBSP}€</p>`);
+    expect(out).toContain("reglas fijas");
+  });
+
+  it("draws one bar row per strategy", () => {
+    expect([...html("/operacion", withMpc).matchAll(/class="cr-ems__bar-row"/g)]).toHaveLength(4);
+  });
+});
