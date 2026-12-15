@@ -50,6 +50,29 @@ export async function stubLiveRuns(page: Page, serveObserved = false): Promise<v
 }
 
 /**
+ * Peninsular demand of REData for the published day (`demanda-tiempo-real`), synthetic: the
+ * suite never reaches the network and no REE data is stored in the repo. Real up to 16:30 local,
+ * forecast all day, one sample every 5 minutes.
+ */
+export async function stubRedata(page: Page): Promise<void> {
+  const dayStartUtc = Date.parse(`${PUBLISHED}T00:00:00+02:00`);
+  const samples = (until: number) =>
+    Array.from({ length: until }, (_, k) => ({
+      datetime: new Date(dayStartUtc + k * 300_000).toISOString().replace("Z", "+00:00"),
+      value: 30_000 + 8_000 * Math.sin((k / 288) * Math.PI),
+      percentage: 0.25,
+    }));
+  const answer = {
+    data: { type: "Demanda" },
+    included: [
+      { type: "Real", attributes: { title: "Real", values: samples(198) } },
+      { type: "Prevista", attributes: { title: "Prevista", values: samples(288) } },
+    ],
+  };
+  await page.route("**/apidatos.ree.es/**", (route) => route.fulfill({ json: answer }));
+}
+
+/**
  * `/` in live mode (ADR 0015) without the network: the published run is served as today's run,
  * and the page clock is pinned inside that day so the capture is deterministic.
  */
