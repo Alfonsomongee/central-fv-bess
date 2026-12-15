@@ -242,7 +242,6 @@ export function EventChartPanel({
 
   const mode = useEventStore((s) => s.mode);
   const cursorIdx = useEventStore((s) => s.cursorIdx);
-  const setMode = useEventStore((s) => s.setMode);
   const setCursorIdx = useEventStore((s) => s.setCursorIdx);
   const pauseEvent = useEventStore((s) => s.pauseEvent);
   const grid = useEventStore((s) => s.grid);
@@ -276,42 +275,11 @@ export function EventChartPanel({
           ANDES {manifest.andes_version} — {manifest.gfm_model} {t.eventVs} {manifest.gfl_model} ({t.eventNoEmtBadge})
         </p>
         <p className="event-panel__note">
-          <span className="figure--illustrative" title={t.illustrative}>
-            {t.eventIllustrativeMark}
-          </span>{" "}
-          {t.eventIllustrativeNote}
+          <strong className="event-panel__note-mark">{t.eventIllustrativeMark}</strong> {t.eventIllustrativeNote}
         </p>
       </header>
 
       <div className="event-panel__controls">
-        <div className="event-panel__control-row">
-          <span className="event-panel__control-label">{t.eventModeHeading}</span>
-          <div className="event-panel__modes" role="group" aria-label={t.eventModeSwitchLabel}>
-            <button
-              type="button"
-              className={mode === "gfm" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
-              aria-pressed={mode === "gfm"}
-              onClick={() => {
-                setMode("gfm");
-              }}
-            >
-              <span className="event-panel__swatch event-panel__swatch--gfm" />
-              {t.eventGfmLabel}
-            </button>
-            <button
-              type="button"
-              className={mode === "gfl" ? "event-mode-btn event-mode-btn--active" : "event-mode-btn"}
-              aria-pressed={mode === "gfl"}
-              onClick={() => {
-                setMode("gfl");
-              }}
-            >
-              <span className="event-panel__swatch event-panel__swatch--gfl" />
-              {t.eventGflLabel}
-            </button>
-          </div>
-        </div>
-
         <div className="event-panel__control-row">
           <span className="event-panel__control-label">{t.eventGridHeading}</span>
           <div className="event-panel__modes" role="group" aria-label={t.eventGridSwitchLabel} aria-busy={loading}>
@@ -343,48 +311,46 @@ export function EventChartPanel({
         <div className="event-kpi">
           <dt>{t.eventKpiNadir}</dt>
           <dd>
-            <span className="figure--illustrative" title={t.illustrative}>
-              {formatQuantity(kpis.f_nadir_gfm_hz, "Hz", { digits: 2, locale })}
-            </span>{" "}
+            {formatQuantity(kpis.f_nadir_gfm_hz, "Hz", { digits: 2, locale })}{" "}
             <span className="event-kpi__sub">
-              (+{formatQuantity(kpis.f_nadir_improvement_mhz, "mHz", { digits: 0, locale })})
-            </span>
-          </dd>
-        </div>
-        <div className="event-kpi">
-          <dt>{t.eventKpiRocof}</dt>
-          <dd>
-            <span className="figure--illustrative" title={t.illustrative}>
-              {formatQuantity(kpis.rocof_gfm_hz_per_s, "Hz/s", { digits: 2, locale })}
-            </span>{" "}
-            <span className="event-kpi__sub">
-              ({t.eventVs} {formatQuantity(kpis.rocof_gfl_hz_per_s, "Hz/s", { digits: 2, locale })})
+              ({t.eventVs} {formatQuantity(kpis.f_nadir_gfl_hz, "Hz", { digits: 2, locale })})
             </span>
           </dd>
         </div>
         <div className="event-kpi">
           <dt>{t.eventKpiBessPeak}</dt>
           <dd>
-            <span className="figure--illustrative" title={t.illustrative}>
-              {formatQuantity(kpis.p_bess_gfm_peak_mw, "MW", { digits: 1, locale })}
-            </span>{" "}
+            {formatQuantity(kpis.p_bess_gfm_peak_mw, "MW", { digits: 1, locale })}{" "}
             <span className="event-kpi__sub">
               ({t.eventVs} {formatQuantity(kpis.p_bess_gfl_peak_mw, "MW", { digits: 1, locale })})
             </span>
           </dd>
         </div>
-        <div className="event-kpi">
-          <dt>{t.eventKpiVoltage}</dt>
-          <dd>
-            <span className="figure--illustrative" title={t.illustrative}>
-              {formatQuantity(kpis.v_poi_gfm_min_pu, "pu", { digits: 3, locale })}
-            </span>{" "}
-            <span className="event-kpi__sub">
-              ({t.eventVs} {formatQuantity(kpis.v_poi_gfl_min_pu, "pu", { digits: 3, locale })})
-            </span>
-          </dd>
-        </div>
       </dl>
+
+      <details className="event-engineers">
+        <summary>{t.eventEngineersSummary}</summary>
+        <dl className="event-kpis event-kpis--engineers">
+          <div className="event-kpi">
+            <dt>{t.eventKpiRocof}</dt>
+            <dd>
+              {formatQuantity(kpis.rocof_gfm_hz_per_s, "Hz/s", { digits: 2, locale })}{" "}
+              <span className="event-kpi__sub">
+                ({t.eventVs} {formatQuantity(kpis.rocof_gfl_hz_per_s, "Hz/s", { digits: 2, locale })})
+              </span>
+            </dd>
+          </div>
+          <div className="event-kpi">
+            <dt>{t.eventKpiVoltage}</dt>
+            <dd>
+              {formatQuantity(kpis.v_poi_gfm_min_pu, "pu", { digits: 3, locale })}{" "}
+              <span className="event-kpi__sub">
+                ({t.eventVs} {formatQuantity(kpis.v_poi_gfl_min_pu, "pu", { digits: 3, locale })})
+              </span>
+            </dd>
+          </div>
+        </dl>
+      </details>
 
       <EventMiniPlot
         title={t.eventPlotFreq}

@@ -185,3 +185,35 @@ for (const size of [
     expect(overflow).toEqual([]);
   });
 }
+
+test.describe("top bar in one row on a phone (T19)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  for (const route of ["/", "/planta?paso=1", "/operacion", "/historico", "/como-esta-hecho", "/en/operacion"]) {
+    test(`${route} keeps a bar of at most 44 px with the fictional-plant notice`, async ({ page }) => {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".topbar__disclaimer")).toBeVisible();
+      const bar = await page.locator(".topbar").boundingBox();
+      expect(bar?.height ?? 99).toBeLessThanOrEqual(44);
+      // Nothing of the bar spills out of the screen.
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("the tour keeps only the name, the notice and the language; the other views keep their three tabs", async ({ page }) => {
+    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".topbar__switch")).toBeHidden();
+    await expect(page.locator(".topbar__lang")).toBeVisible();
+    await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".topbar__tab")).toHaveText(["El día", "Hoy", "El año"]);
+  });
+});
+
+test("the three views are called El día, Hoy and El año on a desktop bar (T19)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/historico", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".topbar__tab")).toHaveText(["El día", "Hoy", "El año"]);
+  await expect(page.locator(".topbar__meta")).toHaveText("Cómo está hecho");
+  await expect(page.locator(".topbar__lang")).toHaveText("EN");
+});

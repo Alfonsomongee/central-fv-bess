@@ -362,6 +362,12 @@ export function HowItWorksView() {
               </table>
             </div>
 
+            <p className="hiw-p">
+              <Link className="hiw-link" href={`${plantHref}?anexo=red`}>
+                {t.eventAnnexFromHow}
+              </Link>
+            </p>
+
             {run.manifest.validation_checks && (
               <dl className="hiw-checks">
                 <div className="hiw-meta__item">

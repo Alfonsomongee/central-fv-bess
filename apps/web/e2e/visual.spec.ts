@@ -373,7 +373,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
-  test("renders the annex RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and 3D mode switch", async ({ page }) => {
+  test("renders the annex RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and the grid-strength selector", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?anexo=red", ".event-panel");
 
     await expect(page.locator(".story__step")).toContainText("Anexo");
@@ -386,10 +386,11 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
     await expect(page.locator(".event-plot canvas")).toHaveCount(2);
 
-    // Toggle GFM -> GFL mode and trigger slow-motion RMS playback cleanly.
-    const gflBtn = page.locator(".event-mode-btn").nth(1);
-    await gflBtn.click();
-    await expect(gflBtn).toHaveAttribute("aria-pressed", "true");
+    // The charts already show both controls: the only selector left is the grid's strength (T16).
+    await expect(page.locator(".event-mode-btn")).toHaveCount(2);
+    const weakBtn = page.locator(".event-mode-btn").nth(1);
+    await weakBtn.click();
+    await expect(weakBtn).toHaveAttribute("aria-pressed", "true");
     // The annex reuses the persistent ruler and play button (no duplicated slider in the panel).
     await expect(page.locator(".event-panel input[type=range]")).toHaveCount(0);
     await expect(page.locator(".timeline__event-mark")).toHaveAttribute("aria-current", "step");
