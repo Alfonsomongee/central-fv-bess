@@ -234,3 +234,34 @@ for (const viewport of [
     expect(labels).toEqual(["Seguidores", "Batería", "Subestación · salida a la red", null]);
   });
 }
+
+test("the annex has one selector, two indicators and no dotted figures; the rest is for engineers (T16)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
+  const panel = page.locator(".event-panel");
+  await expect(panel).toBeVisible();
+  // One selector: how strong the grid is (the charts show both controls at once).
+  await expect(panel.locator(".event-panel__control-row")).toHaveCount(1);
+  await expect(panel.locator(".event-mode-btn")).toHaveText([/Red fuerte/, /Red débil/]);
+  // Two indicators in view; the other two inside a closed <details>.
+  await expect(panel.locator("> .event-kpis .event-kpi")).toHaveCount(2);
+  const engineers = panel.locator("details.event-engineers");
+  await expect(engineers).not.toHaveAttribute("open", "");
+  await expect(engineers.locator(".event-kpi")).toHaveCount(2);
+  // A single note, and no figure underlined as illustrative.
+  await expect(panel.locator(".figure--illustrative")).toHaveCount(0);
+  await expect(panel.locator(".event-panel__note")).toHaveCount(1);
+  // The 3D scene stays behind, dimmed.
+  await expect(page.locator(".scene")).toHaveClass(/scene--annex/);
+});
+
+test("the annex is reached from the closing, from Hoy and from Cómo está hecho (T16)", async ({ page }) => {
+  await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".cr-annex-link a")).toHaveAttribute("href", "/planta?anexo=red");
+  await page.goto("/como-esta-hecho", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('a[href="/planta?anexo=red"]')).toHaveCount(1);
+  await page.goto("/en/como-esta-hecho", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('a[href="/en/planta?anexo=red"]')).toHaveCount(1);
+  await page.goto("/planta?cap=6", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/anexo=red/);
+});

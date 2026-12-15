@@ -266,7 +266,7 @@
   "dirCatBess": "BESS blocks",
   "eventPanelTitle": "RMS dynamics: GFM vs GFL",
   "eventIllustrativeMark": "Illustrative figures:",
-  "eventIllustrativeNote": "grid equivalent and contingency without a verified source; the chart readings are too.",
+  "eventIllustrativeNote": "the grid equivalent and the loss of generation have no verified source; every reading in this annex is illustrative.",
   "eventNoEmtBadge": "RMS model, no EMT",
   "eventScopeNote": "Notice: positive-sequence phasor RMS simulation (illustrative grid equivalent); does not model electromagnetic transients (EMT).",
   "eventGfmLabel": "Grid-forming",
@@ -434,5 +434,8 @@
   "subjectTrackers": "Trackers",
   "subjectBattery": "Battery",
   "subjectSubstation": "Substation · grid connection",
-  "plantNameShort": "Vega"
+  "plantNameShort": "Vega",
+  "eventEngineersSummary": "For engineers",
+  "eventAnnexFromToday": "The grid event (annex)",
+  "eventAnnexFromHow": "See the grid event in the annex"
 }

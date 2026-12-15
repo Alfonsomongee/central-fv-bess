@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### El evento de red como anexo (backlog T16)
+- El anexo tiene un solo selector (red fuerte o débil) y dos indicadores; el resto va plegado en «Para
+  ingenieros». Las cifras ya no se subrayan una a una: una sola nota avisa de que son ilustrativas.
+- La escena queda atenuada y se retira el halo circular de la batería. Se llega al anexo desde el cierre,
+  «Hoy» y «Cómo está hecho».
+
 ### Barra superior renombrada y de una fila en móvil (backlog T19)
 - Las vistas pasan a llamarse «El día», «Hoy» y «El año».
 - En el móvil la barra mide una fila de 40 px; en el recorrido solo muestra el nombre, el aviso de planta

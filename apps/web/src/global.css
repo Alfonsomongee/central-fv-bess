@@ -2030,22 +2030,45 @@ body {
   padding: 4px 10px;
 }
 
-.event-panel__swatch {
-  display: inline-block;
-  width: 12px;
-  height: 2px;
+/* The annex is a reading: the plant stays behind, dimmed, and the charts take the attention (T16). */
+.scene--annex canvas,
+.scene--annex .scene__video {
+  filter: brightness(0.5) saturate(0.6);
 }
 
-.event-panel__swatch--gfm {
-  background: var(--color-text);
+.event-panel__note-mark {
+  font-weight: 500;
 }
 
-.event-panel__swatch--gfl {
-  border-top: 2px dashed var(--color-text-secondary);
-  height: 0;
+.event-engineers {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-xs);
 }
 
-/* 2x2 balanced grid for the 4 event KPIs (eliminates orphan row). */
+.event-engineers summary {
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.event-engineers summary:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.event-kpis--engineers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.cr-annex-link {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Two indicators of the annex, side by side. */
 .event-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

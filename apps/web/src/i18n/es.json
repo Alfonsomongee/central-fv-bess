@@ -266,7 +266,7 @@
   "dirCatBess": "Bloques BESS",
   "eventPanelTitle": "Dinámica RMS: GFM frente a GFL",
   "eventIllustrativeMark": "Cifras ilustrativas:",
-  "eventIllustrativeNote": "equivalente de red y contingencia sin fuente verificada; las lecturas de las gráficas también lo son.",
+  "eventIllustrativeNote": "el equivalente de red y la pérdida de generación no tienen fuente verificada; todas las lecturas de este anexo lo son.",
   "eventNoEmtBadge": "modelo RMS, sin EMT",
   "eventScopeNote": "Aviso: simulación fasorial RMS (equivalente de red ilustrativo); no representa transitorios electromagnéticos (EMT).",
   "eventGfmLabel": "Grid-forming",
@@ -434,5 +434,8 @@
   "subjectTrackers": "Seguidores",
   "subjectBattery": "Batería",
   "subjectSubstation": "Subestación · salida a la red",
-  "plantNameShort": "Vega"
+  "plantNameShort": "Vega",
+  "eventEngineersSummary": "Para ingenieros",
+  "eventAnnexFromToday": "El evento de red (anexo)",
+  "eventAnnexFromHow": "Ver el evento de red en el anexo"
 }

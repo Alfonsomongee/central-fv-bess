@@ -242,7 +242,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         </button>
       )}
       <div
-        className="scene"
+        className={!intro && chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene"}
         role="img"
         aria-label={t.sceneLabel}
         data-run-status={runStatus}

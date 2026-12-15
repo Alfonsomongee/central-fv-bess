@@ -83,7 +83,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T13 (lecturas llanas) y T14 (gráfica de dos carriles) | PR abierta | `feat/plain-readings` |
 | Relanzamiento: T15, columna de texto fija, encuadre y etiqueta del sujeto | PR abierta (apilada sobre T13/T14) | `feat/fixed-panel` |
 | Relanzamiento: T19, barra superior renombrada y de una fila en móvil | PR abierta (apilada sobre T15) | `feat/topbar-views` |
-| Relanzamiento: T16, T17, T18, T20, T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T16, el evento como anexo | PR abierta (apilada sobre T19) | `feat/annex` |
+| Relanzamiento: T17, T18, T20, T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -228,6 +229,25 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T16 (el evento como anexo)
+- Rama: `feat/annex`, apilada sobre `feat/topbar-views`.
+- La ruta `/planta?anexo=red` y la redirección de `?cap=6` ya venían de T11; aquí cambia el contenido.
+- Panel: se quita el selector «Grid-forming / Grid-following» (las gráficas muestran ambos); queda
+  «Red fuerte / Red débil». Dos indicadores a la vista (nadir y pico de la batería); RoCoF y tensión
+  mínima pasan a un `<details>` «Para ingenieros». Sin `.figure--illustrative` en el panel: una sola nota
+  encima («Cifras ilustrativas: …»).
+- Texto del anexo reescrito en ES y EN: ya no repite la cifra del titular (`bessSurge`); se quita la
+  exclusión del anexo en el test «nunca repite una cifra».
+- Escena: atenuada (`.scene--annex`, `filter` en CSS). **Decisión:** se quita el halo circular de la
+  batería en `EnergyFlows.tsx` (era solo del modo grid-forming, que deja de ser seleccionable); se
+  conserva la onda de perturbación a lo largo de la línea.
+- Entradas: desde el cierre (ya estaba), desde «Hoy» (enlace tras las bandas, T17 lo recolocará en el pie)
+  y desde «Cómo está hecho» (tras la tabla de validación).
+- Pendiente: el `mode` del store del evento sigue existiendo (por defecto grid-forming) aunque ya no
+  hay selector; si más adelante nadie lo usa, retirarlo. La barra inferior del anexo conserva el
+  comportamiento de T08 sin cambios.
+- Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T19 (barra superior)
 - Rama: `feat/topbar-views`, apilada sobre `feat/fixed-panel`.
