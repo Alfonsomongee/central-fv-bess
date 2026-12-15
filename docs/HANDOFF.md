@@ -83,6 +83,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T13 (lecturas llanas) y T14 (gráfica de dos carriles) | hecho | PR #90 |
 | Relanzamiento: T23, interior 3D oculto hasta tener fuentes | hecho | PR #93 |
 | Relanzamiento: T15–T21 | en PR (bloque recorrido #95, T17 #96, T18 #94, T20 #97) | — |
+| Relanzamiento: T24, `og.png` sin monoespaciada ni versales | PR abierta (falta revisión del autor y el inspector de LinkedIn) | `feat/og-image` |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -241,6 +242,17 @@ Formato de cada entrada:
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T24 (`og.png`)
+- Rama: `feat/og-image` (desde `main`). Cambia `scripts/render-video.mjs` (`renderOgImage`) y regenera
+  `apps/web/public/og.png` con `node scripts/render-video.mjs --only=og` (1200×627).
+- Texto: la pregunta del sitio (`introTitle`, leída de `i18n/es.json`, no escrita en el script) y una sola
+  línea («Vega del Guadiana · planta ficticia · Mérida (Badajoz)»), en Archivo en caja normal. Sin
+  monoespaciada, sin versales, sin cifras ni el kit de rótulos anterior. El aviso de planta ficticia sigue en
+  la imagen.
+- Imagen: amanecer (08:00) en el paso 1 del recorrido (antes usaba `?cap=2`, que ya era una redirección),
+  con los seguidores inclinados al este en backtracking, renderizada desde el propio visor.
+- **Pendiente del autor:** revisar la imagen y pasar `og:image` por el inspector de publicaciones de LinkedIn
+  una vez desplegado en producción (la URL de `og:image` apunta al dominio de producción).
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T23 (interior 3D)
 - Rama: `feat/cutaway-labels` (desde `main`).
 - **Decisión:** se oculta «Ver interior 3D». De las cuatro etiquetas del backlog, celdas (`bess.chemistry_code`),
