@@ -58,11 +58,11 @@
   "signalGhi": "Global horizontal irradiance",
   "signalPv": "Solar power",
   "signalBess": "Battery power (positive when discharging)",
-  "navViewSwitch": "Switch between 3D tour, operation and history",
+  "navViewSwitch": "Switch between the day, today and the year",
   "navHomeLabel": "Back to home",
-  "navScene": "Tour",
-  "navControlRoom": "Operation",
-  "navHistory": "History",
+  "navScene": "The day",
+  "navControlRoom": "Today",
+  "navHistory": "The year",
   "navHowItWorks": "How it works",
   "crSummaryLabel": "Electrical summary at this moment",
   "crHeading": "Plant operation & EMS dispatch",
@@ -433,5 +433,6 @@
   "timelineSummarySun": "The sun available, the part that reaches the grid and the part the battery stores are drawn above the zero line.",
   "subjectTrackers": "Trackers",
   "subjectBattery": "Battery",
-  "subjectSubstation": "Substation · grid connection"
+  "subjectSubstation": "Substation · grid connection",
+  "plantNameShort": "Vega"
 }

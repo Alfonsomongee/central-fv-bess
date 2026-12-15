@@ -192,6 +192,7 @@ body {
 }
 
 .topbar__name {
+  display: inline-flex;
   color: var(--color-text);
   font-weight: 600;
   font-stretch: var(--stretch-data);
@@ -203,6 +204,11 @@ body {
 .topbar__name:hover,
 .topbar__name:focus-visible {
   opacity: 0.82;
+}
+
+/* Short name only on phones, outside the tour (the bar is then one 40 px row). */
+.topbar__name-short {
+  display: none;
 }
 
 /* Fictional-plant disclaimer: always visible, separated by a crisp 1px x 12px vertical hairline. */
@@ -3455,42 +3461,67 @@ body {
 
 /* --- Mobile ergonomics (<= 767px, 390x844 target, PRODUCT §9) --- */
 @media (max-width: 767px) {
+  /*
+   * One row of 40 px (T19): name, «planta ficticia» and the views side by side. In the tour only the name,
+   * the notice and the language stay: the views are reached from the cover and the closing.
+   */
   .topbar {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: var(--topbar-h);
-    padding: 6px var(--space-2);
-    gap: 4px var(--space-1);
+    flex-wrap: nowrap;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 var(--space-2);
+    gap: var(--space-1);
     font-size: var(--fs-xs);
   }
 
   .topbar__brand {
-    width: 100%;
-    justify-content: space-between;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
-  .topbar__disclaimer::before {
+  .topbar__name-long {
     display: none;
   }
 
+  .topbar__name-short {
+    display: inline;
+  }
+
+  .topbar--tour .topbar__name-long {
+    display: inline;
+  }
+
+  .topbar--tour .topbar__name-short {
+    display: none;
+  }
+
+  .topbar__disclaimer::before {
+    margin: 0 6px;
+  }
+
   .topbar__actions {
-    width: 100%;
-    align-self: auto;
-    margin-left: 0;
-    justify-content: space-between;
-    gap: 4px;
+    flex: 1 1 auto;
+    align-self: stretch;
+    margin-left: auto;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+
+  .topbar--tour .topbar__switch {
+    display: none;
+  }
+
+  .topbar__meta {
+    display: none;
   }
 
   .topbar__tab {
-    height: auto;
-    min-height: 36px;
-    padding: 0 9px;
+    height: 100%;
+    padding: 0 8px;
   }
 
-  .topbar__meta,
   .topbar__lang {
-    height: auto;
-    min-height: 36px;
+    height: 100%;
     padding: 0 6px;
   }
 

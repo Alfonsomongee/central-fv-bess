@@ -58,11 +58,11 @@
   "signalGhi": "Irradiancia global horizontal",
   "signalPv": "Potencia fotovoltaica",
   "signalBess": "Potencia de la batería (positiva al descargar)",
-  "navViewSwitch": "Cambiar entre recorrido 3D, operación e histórico",
+  "navViewSwitch": "Cambiar entre el día, hoy y el año",
   "navHomeLabel": "Volver a la portada",
-  "navScene": "Recorrido",
-  "navControlRoom": "Operación",
-  "navHistory": "Histórico",
+  "navScene": "El día",
+  "navControlRoom": "Hoy",
+  "navHistory": "El año",
   "navHowItWorks": "Cómo está hecho",
   "crSummaryLabel": "Resumen eléctrico en este instante",
   "crHeading": "Operación de la planta y despacho EMS",
@@ -433,5 +433,6 @@
   "timelineSummarySun": "El sol disponible, el que llega a la red y el que guarda la batería, se dibujan por encima de la línea de cero.",
   "subjectTrackers": "Seguidores",
   "subjectBattery": "Batería",
-  "subjectSubstation": "Subestación · salida a la red"
+  "subjectSubstation": "Subestación · salida a la red",
+  "plantNameShort": "Vega"
 }

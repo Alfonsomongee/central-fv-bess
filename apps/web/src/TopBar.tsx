@@ -38,10 +38,13 @@ export function TopBar() {
   const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}`;
 
   return (
-    <header className="topbar" ref={barRef}>
+    <header className={isTour ? "topbar topbar--tour" : "topbar"} ref={barRef}>
       <div className="topbar__brand">
         <Link className="topbar__name" href={homeHref} aria-label={`${t.plantName} — ${t.navHomeLabel}`}>
-          {t.plantName}
+          <span className="topbar__name-long">{t.plantName}</span>
+          <span className="topbar__name-short" aria-hidden="true">
+            {t.plantNameShort}
+          </span>
         </Link>
         <span className="topbar__disclaimer">{t.fictionalPlant}</span>
       </div>

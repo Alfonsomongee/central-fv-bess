@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Barra superior renombrada y de una fila en móvil (backlog T19)
+- Las vistas pasan a llamarse «El día», «Hoy» y «El año».
+- En el móvil la barra mide una fila de 40 px; en el recorrido solo muestra el nombre, el aviso de planta
+  ficticia y el idioma.
+
 ### Columna de texto fija, encuadre y etiqueta del sujeto (backlog T15)
 - El texto del recorrido ocupa una columna de 400 px (360 px en pantallas de menos de 1366 px) de la barra
   superior a la inferior: los botones Anterior y Siguiente no cambian de sitio entre pasos.

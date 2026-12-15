@@ -82,7 +82,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T12, portada nueva | hecho | PR #89 |
 | Relanzamiento: T13 (lecturas llanas) y T14 (gráfica de dos carriles) | PR abierta | `feat/plain-readings` |
 | Relanzamiento: T15, columna de texto fija, encuadre y etiqueta del sujeto | PR abierta (apilada sobre T13/T14) | `feat/fixed-panel` |
-| Relanzamiento: T16–T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T19, barra superior renombrada y de una fila en móvil | PR abierta (apilada sobre T15) | `feat/topbar-views` |
+| Relanzamiento: T16, T17, T18, T20, T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -227,6 +228,18 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T19 (barra superior)
+- Rama: `feat/topbar-views`, apilada sobre `feat/fixed-panel`.
+- Las tres vistas se llaman «El día · Hoy · El año» (EN: «The day · Today · The year»); «Cómo está hecho» y
+  «EN» se quedan. Solo cambian textos (`navScene`, `navControlRoom`, `navHistory`, `navViewSwitch`).
+- Móvil (≤ 767 px): barra de una fila de 40 px. Fuera del recorrido muestra «Vega» (nombre corto,
+  `plantNameShort`), «planta ficticia» y las tres pestañas; en el recorrido solo el nombre completo, el
+  aviso y el idioma, y las vistas se alcanzan desde la portada y el cierre. **Decisión:** en móvil
+  «Cómo está hecho» sale de la barra en todas las rutas (no cabe en una fila); queda enlazado desde la
+  portada y el cierre del recorrido. El aviso de planta ficticia está en todas las rutas.
+- Pruebas: e2e a 390×844 en seis rutas (altura ≤ 44 px, aviso visible, sin desbordamiento horizontal).
+- Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T15 (columna fija, encuadre, sujeto)
 - Rama: `feat/fixed-panel`, apilada sobre `feat/plain-readings` (T13/T14) hasta que esa se fusione.
