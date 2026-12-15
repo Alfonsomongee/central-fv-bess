@@ -84,6 +84,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T23, interior 3D oculto hasta tener fuentes | hecho | PR #93 |
 | Relanzamiento: T25, ficha con «toda la batería» | PR abierta | PR #91 (`feat/sheet-whole-battery`) |
 | Relanzamiento: T15–T21 | en PR (bloque recorrido #95, T17 #96, T18 #94, T20 #97) | — |
+| Relanzamiento: T24, `og.png` sin monoespaciada ni versales | PR abierta (falta revisión del autor y el inspector de LinkedIn) | `feat/og-image` |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -197,6 +198,19 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T20 (un solo flujo de energía en el recorrido)
+- Rama: `feat/single-flow`. En el recorrido (todo menos el anexo) la capa eléctrica se dibuja con un único color,
+  el acento de la batería (`color.battery`, DESIGN §2.4), y solo la ruta del paso: paso 1 sol → red (colectores FV,
+  enlace GIS–transformador–POI y línea de 220 kV), paso 2 sol → batería (colectores FV y bloques BESS), paso 3
+  batería → red (bloques BESS, enlace y línea). Paso 4 y cierre, sin flujo. El anexo (`?anexo=red`) y «Hoy» conservan
+  la paleta por tensiones (ADR 0009) y todas las rutas.
+- `scene/tourFlows.ts` (`tourFlowClasses`) decide qué clases se dibujan; `EnergyFlows.tsx` oculta las demás mallas,
+  recolorea los materiales y apaga el tinte ámbar del recorte (la misma ruta no cambia de color). La velocidad y la
+  longitud del paquete siguen la carga real; el bucle sigue siendo `frameloop="demand"` (test de reposo en verde).
+- Honestidad: el sentido y el tamaño del flujo salen del run (`p_pv_mw`, `p_bess_mw`, `p_poi_mw`); en el paso 2 el
+  flujo FV → batería comparte los colectores con el que iría a la red, el recorte se explica en el texto del paso.
+- Pendiente: snapshots de Linux (pasos 1–3), FPS ≥ 59 en CI (en local el GL es por software y no sirve de medida).
+
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Pie del gráfico de demanda en Hoy
 - El autor vio cortada la nota «Fuente: Red Eléctrica (REData)…» del gráfico de demanda en
   `/operacion`: el panel de tendencias se estira a la altura de la columna izquierda y la última
@@ -237,6 +251,17 @@ Formato de cada entrada:
   estaba en texto secundario bajo el título.
 - Test sobre los textos ES y EN. Pendiente: captura revisada de `BESS-B07` (la comparación de la ficha en
   Linux no está en los snapshots; se revisa a ojo).
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T24 (`og.png`)
+- Rama: `feat/og-image` (desde `main`). Cambia `scripts/render-video.mjs` (`renderOgImage`) y regenera
+  `apps/web/public/og.png` con `node scripts/render-video.mjs --only=og` (1200×627).
+- Texto: la pregunta del sitio (`introTitle`, leída de `i18n/es.json`, no escrita en el script) y una sola
+  línea («Vega del Guadiana · planta ficticia · Mérida (Badajoz)»), en Archivo en caja normal. Sin
+  monoespaciada, sin versales, sin cifras ni el kit de rótulos anterior. El aviso de planta ficticia sigue en
+  la imagen.
+- Imagen: amanecer (08:00) en el paso 1 del recorrido (antes usaba `?cap=2`, que ya era una redirección),
+  con los seguidores inclinados al este en backtracking, renderizada desde el propio visor.
+- **Pendiente del autor:** revisar la imagen y pasar `og:image` por el inspector de publicaciones de LinkedIn
+  una vez desplegado en producción (la URL de `og:image` apunta al dominio de producción).
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T23 (interior 3D)
 - Rama: `feat/cutaway-labels` (desde `main`).
 - **Decisión:** se oculta «Ver interior 3D». De las cuatro etiquetas del backlog, celdas (`bess.chemistry_code`),
