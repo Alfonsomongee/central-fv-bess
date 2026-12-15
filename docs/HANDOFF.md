@@ -80,6 +80,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
 | Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | hecho | PR #88 |
 | Relanzamiento: T12, portada nueva | PR abierta | `feat/new-cover` |
+| Relanzamiento: T23, interior 3D oculto hasta tener fuentes | PR abierta | `feat/cutaway-labels` |
 | Relanzamiento: T13–T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
@@ -225,6 +226,18 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T23 (interior 3D)
+- Rama: `feat/cutaway-labels` (desde `main`).
+- **Decisión:** se oculta «Ver interior 3D». De las cuatro etiquetas del backlog, celdas (`bess.chemistry_code`),
+  conversión de potencia (`bess.container_power_mw`) y refrigeración (`bess.cell_temp_nominal_c`) tienen
+  parámetro con fuente, pero la protección contra incendios no (solo existe una separación entre bloques
+  «Sin fuente»). El backlog manda ocultar el botón si falta la fuente de alguna; añadir un parámetro nuevo
+  habría cambiado el hash del registro e invalidado los runs publicados.
+- `scene/cutawayLabels.ts` (con test) declara las cuatro etiquetas y su clave; `PlantView` solo ofrece el
+  interior si `cutawayLabelsSourced(registry)`. El componente `BessCutaway` queda en el código. Para volver a
+  ofrecerlo: añadir el parámetro con fuente y poner su clave allí (línea nueva en `OPEN_QUESTIONS.md`).
+- El e2e del interior se convierte en «la ficha de un bloque no ofrece el interior».
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T12 (portada nueva)
 - Rama: `feat/new-cover`, desde `main` tras T11.

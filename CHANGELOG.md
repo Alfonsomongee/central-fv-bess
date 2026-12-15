@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Interior 3D de la batería oculto hasta tener fuentes (backlog T23)
+- La ficha de un bloque de batería ya no ofrece «Ver interior 3D»: una de sus cuatro partes (protección contra
+  incendios) no tiene parámetro con fuente en el registro. Vuelve cuando lo tenga.
+
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
   solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de

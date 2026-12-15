@@ -398,16 +398,11 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
-  test("opens interactive 3D cutaway from a BESS block equipment sheet and closes on Escape", async ({ page }) => {
+  test("a BESS block sheet does not offer the 3D interior while its parts have no sourced text (T23)", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?paso=3&eq=BESS-B01", ".sheet");
     // The grid-forming control mode is one of the five facts of every BESS block (PRE_LAUNCH_AUDIT 1.4).
     await expect(page.locator(".sheet__facts")).toContainText("VSM");
-    const cutBtn = page.locator(".sheet__cutaway-btn");
-    await expect(cutBtn).toBeVisible();
-    await cutBtn.click();
-    await expect(cutBtn).toHaveAttribute("aria-pressed", "true");
-    await page.keyboard.press("Escape");
-    await expect(cutBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".sheet__cutaway-btn")).toHaveCount(0);
     assertZeroErrors(errors);
   });
 
