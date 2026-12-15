@@ -9,6 +9,13 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   año, con su base rotulada), barras por mes y tres cifras de apoyo; el resto queda en «Más cifras». El ingreso
   ya no se llama «neto» porque no descuenta el coste de ciclado, y el cierre del recorrido declara su base con
   las mismas palabras que el paso 4.
+### Imagen para redes sin monoespaciada ni versales (backlog T24)
+- `og.png` se genera con la pregunta del sitio y una línea en Archivo en caja normal, sobre el amanecer del
+  recorrido con los seguidores en backtracking.
+
+### Interior 3D de la batería oculto hasta tener fuentes (backlog T23)
+- La ficha de un bloque de batería ya no ofrece «Ver interior 3D»: una de sus cuatro partes (protección contra
+  incendios) no tiene parámetro con fuente en el registro. Vuelve cuando lo tenga.
 
 ### Lecturas llanas y gráfica de dos carriles (backlog T13 y T14)
 - La barra del recorrido lee Sol, Batería, Red y Precio con verbos («guarda», «entrega», «en
@@ -18,6 +25,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   los números 1–5, sin leyenda de esquina ni botón «Evento». «Reproducir» dice cuánto dura el día.
 - Accesibilidad: cada carril es una imagen con un resumen generado del día y el control de arrastre
   anuncia hora, precio y estado de la batería.
+### Un solo flujo de energía en el recorrido (backlog T20)
+- Cada paso dibuja una sola ruta con el color de acento de la batería: sol → red, sol → batería y batería → red.
+  Las capas por tensión quedan para el anexo y «Hoy».
+
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
   solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de
