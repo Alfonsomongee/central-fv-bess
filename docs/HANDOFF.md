@@ -169,6 +169,22 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-15 — Claude Code (Opus 5.5) — Trazabilidad y estilo, fase 1 (auditoría)
+- Rama / PR: `docs/audit-traceability-style` (PR de fase 1). **No se fusiona por el agente**: el
+  encargo lo prohíbe y prevalece sobre la autorización general de fusionar PR propios.
+- Hecho: `docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md` y scripts en `scripts/audit/` (registro, enlaces y
+  BOE por API; estilos computados del DOM; volumen del Radar Normativo).
+- Medidas clave: 56/259 parámetros con URL; 0/71 normas con URL consolidada con ancla ni fecha de
+  versión; 0/178 funciones del motor con `References:`; 38 enlaces de la web a `blob/main`, 0 a
+  commit; fuente primaria a 3 clics y una búsqueda. Estética: 12 colores y saturación 0,12 (bien);
+  incumple tamaños (32, 13,5, 14 px), pesos (600, 700), anchura de lecturas (112,5 frente a 125 de
+  DESIGN), rejilla de 8 px y bordes (1.776 en «Cómo está hecho»); medida de línea ~100 car.
+- Choques: no existe `BACKLOG_RELANZAMIENTO.md`; el PR #71 (ADR 0027, sin aprobar) choca con la ADR
+  de dirección visual de la fase 3.
+- No verificado: ninguna publicación de los modelos abierta todavía (fase 2); arXiv sin respuesta
+  local; gradación tonal de la escena (no se miden píxeles).
+- Radar Normativo: solo 30 días de histórico (no 6 meses); precisión de la regla 68 % (17/25).
+
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Cierre de v1.3, entregas 0 a 3
 - Rama / PR: `artifacts/voltage-control`; PR #80, #81 y #82.
 - Hecho: el CI de las tres PR fallaba por un solo test (`€/Mvarh` se convertía en `MVAh`, que `pint`
