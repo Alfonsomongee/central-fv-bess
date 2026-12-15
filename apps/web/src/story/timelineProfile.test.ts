@@ -12,6 +12,7 @@ import {
   seriesMax,
   seriesRange,
   stepLinePath,
+  ticksClearOfNeedle,
 } from "./timelineProfile";
 
 describe("timeline ruler geometry", () => {
@@ -124,5 +125,18 @@ describe("generated summary of the two lanes (T14)", () => {
     expect(s.nonPositiveHours).toBe(0);
     expect(s.storeFrom).toBeNull();
     expect(s.deliverFrom).toBeNull();
+  });
+});
+
+describe("axis labels and the needle's hour (T14)", () => {
+  const ticks = [0, 24, 48, 72, 96].map((index) => ({ index }));
+
+  it("drops the tick the needle is on or next to, and keeps the rest", () => {
+    expect(ticksClearOfNeedle(ticks, 97, 96, 0.08).map((t) => t.index)).toEqual([0, 24, 48, 72]);
+    expect(ticksClearOfNeedle(ticks, 97, 47, 0.08).map((t) => t.index)).toEqual([0, 24, 72, 96]);
+  });
+
+  it("keeps every tick when the needle is between them", () => {
+    expect(ticksClearOfNeedle(ticks, 97, 36, 0.08)).toHaveLength(5);
   });
 });
