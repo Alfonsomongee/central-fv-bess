@@ -14,6 +14,11 @@ describe("i18n", () => {
     expect(all).not.toMatch(/minuto a minuto|minute by minute/i);
   });
 
+  it("says the ledger cycles are those of the optimum, not of the fixed rules", () => {
+    expect(messages.es.ledgerColCycles).toBe("Ciclos (óptimo)");
+    expect(messages.en.ledgerColCycles).toBe("Cycles (optimum)");
+  });
+
   it("does not call the generation delivered, and says whose battery discharge the day total is", () => {
     // PV generation includes what goes into the battery, so it is not what the grid received.
     expect(messages.es.crTodayPv).toBe("Solar producida");

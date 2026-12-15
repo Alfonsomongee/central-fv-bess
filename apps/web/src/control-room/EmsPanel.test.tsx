@@ -44,3 +44,51 @@ describe("EmsPanel added-vs-PV column", () => {
     expect(deltaColumn("/en/operacion")).toEqual(["—", `−1,733${THIN_NBSP}€`, `0${THIN_NBSP}€`, `+17,104${THIN_NBSP}€`]);
   });
 });
+
+/** The note under the table, or null when the panel does not show one. */
+function idleNote(path: string, summary: RunEmsSummary): string | null {
+  const html = renderToStaticMarkup(
+    <Router ssrPath={path}>
+      <EmsPanel ems={summary} />
+    </Router>,
+  );
+  return /<p class="cr-ems__note cr-ems__idle">(.*?)<\/p>/.exec(html)?.[1] ?? null;
+}
+
+const moving = (revenueEur: number): EmsStrategyMetrics => ({
+  ...strategy(revenueEur),
+  bess_charged_mwh: 368.4,
+  bess_discharged_mwh: 324.2,
+});
+
+describe("EmsPanel idle-strategy note", () => {
+  const rulesIdle: RunEmsSummary = {
+    ...ems,
+    strategies: { fixed_rules: strategy(8267), predictive_mpc: moving(16_000), perfect_foresight: moving(27_104) },
+  };
+
+  it("names the strategy that moved no energy and says what the gap is (ES, EN)", () => {
+    expect(idleNote("/operacion", rulesIdle)).toBe(
+      "Reglas fijas (umbral): la diferencia con solo FV es el consumo de los auxiliares de la batería.",
+    );
+    expect(idleNote("/en/operacion", rulesIdle)).toBe(
+      "Fixed rules (threshold): the gap to PV only is the battery&#x27;s auxiliary consumption.",
+    );
+  });
+
+  it("is absent when every strategy moves the battery", () => {
+    const allMove: RunEmsSummary = {
+      ...ems,
+      strategies: { fixed_rules: moving(12_000), predictive_mpc: moving(16_000), perfect_foresight: moving(27_104) },
+    };
+    expect(idleNote("/operacion", allMove)).toBeNull();
+  });
+
+  it("is absent for a strategy that charged without discharging", () => {
+    const chargedOnly: RunEmsSummary = {
+      ...rulesIdle,
+      strategies: { ...rulesIdle.strategies, fixed_rules: { ...strategy(5000), bess_charged_mwh: 40 } },
+    };
+    expect(idleNote("/operacion", chargedOnly)).toBeNull();
+  });
+});

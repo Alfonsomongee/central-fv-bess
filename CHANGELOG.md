@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Reglas fijas frente a solo FV (backlog T10)
+- Operación: cuando una estrategia no mueve la batería, bajo la tabla EMS se dice que su diferencia
+  con solo FV es el consumo de los auxiliares. Comprobado con los tres días grabados (consumo en
+  reposo × precio de cada cuarto, margen de 1 €).
+- Histórico: la columna «Ciclos» del registro diario pasa a «Ciclos (óptimo)». Sin cambios de modelo.
 ### Correcciones previas al relanzamiento (backlog T01–T09)
 - La primera imagen ya es oscura: `index.html` lleva en la build el fondo y el `color-scheme` de
   `ui-tokens`.

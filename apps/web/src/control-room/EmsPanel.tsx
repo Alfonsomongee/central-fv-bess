@@ -15,6 +15,9 @@ interface StrategyRow {
   readonly cycles: number | null;
 }
 
+/** Below this the table prints 0,0 MWh. */
+const IDLE_MWH = 0.05;
+
 /** ISA-101 shadow EMS comparison table (ADR 0024): Fixed Rules vs Predictive D-1 vs MILP Optimum. */
 export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
   const t = useMessages();
@@ -67,6 +70,15 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
   ];
 
   const maxRev = Math.max(1, ...rows.map((r) => r.revenueEur));
+  // A strategy that neither charged nor discharged still pays its auxiliaries: that is its whole gap
+  // to PV only (its daily total is checked in engine/tests/test_real_day.py).
+  const idle = [
+    { label: t.emsStrategyRules, metrics: ems.strategies.fixed_rules },
+    { label: t.emsStrategyMpc, metrics: ems.strategies.predictive_mpc },
+    { label: t.emsStrategyOptimum, metrics: ems.strategies.perfect_foresight },
+  ].filter(
+    ({ metrics }) => metrics && metrics.bess_charged_mwh < IDLE_MWH && metrics.bess_discharged_mwh < IDLE_MWH,
+  );
 
   return (
     <section className="cr-panel cr-panel--ems" aria-label={t.emsTitle}>
@@ -132,6 +144,11 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
           </tbody>
         </table>
       </div>
+      {idle.length > 0 ? (
+        <p className="cr-ems__note cr-ems__idle">
+          {t.emsIdleNote.replace("{strategies}", idle.map((s) => s.label).join(", "))}
+        </p>
+      ) : null}
       <p className="cr-ems__note">{t.emsScopeNote}</p>
     </section>
   );

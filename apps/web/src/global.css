@@ -2495,6 +2495,11 @@ body {
   border-top: 1px solid var(--hairline-subtle);
 }
 
+/* The idle-strategy note sits with the table it explains; only the first note is pushed down. */
+.cr-ems__idle + .cr-ems__note {
+  margin-top: 0;
+}
+
 .cr-events__scroll {
   flex: 1;
   min-height: 0;
