@@ -37,6 +37,7 @@ import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { getPlayhead, sampleSignal } from "../data/store";
 import { flowsVisible } from "../story/story";
+import { tourFlowClasses } from "./tourFlows";
 import { counterfactualActive, prefersReducedMotion, useStoryStore } from "../story/storyStore";
 import { arcLengths, flowRoutes, LANE_WIDTH_M } from "./flowRoutes";
 import { toScene } from "./frame";
@@ -384,6 +385,10 @@ export function EnergyFlows({
   const counterfactual = useStoryStore(counterfactualActive);
   // PRODUCT §3.3 / DESIGN §2.3: the electrical layer is contextual, not always on.
   const visible = flowsVisible(enteredChapter, storyPlaying);
+  // The tour draws one accent stroke along the route of the step; only the annex keeps the voltage palette (T20).
+  const tourMode = !isEventChapter;
+  const tourClasses = tourFlowClasses(enteredChapter);
+  const shown = (cls: "pv" | "bess" | "link" | "hv") => !tourMode || tourClasses.includes(cls);
 
   const plan = useMemo(() => substationPlan(layout, registry), [layout, registry]);
   const pvAcRated = registryNumber(registry, "pv.ac_power_mw");
@@ -440,11 +445,26 @@ export function EnergyFlows({
     [pvMat, bessMat, linkMat, hvMat, waveMat],
   );
 
+  // Colour of the strokes: the battery accent in the tour, the voltage palette in the annex.
+  useEffect(() => {
+    const accent = new Color(color.battery);
+    for (const [mat, hex] of [
+      [pvMat, voltageLevel.mv30],
+      [bessMat, voltageLevel.mv30],
+      [linkMat, voltageLevel.mv30],
+      [hvMat, voltageLevel.hv220],
+    ] as const) {
+      const u = mat.uniforms.uColor;
+      if (u) (u.value as Color).set(tourMode ? accent : new Color(hex));
+    }
+    invalidate();
+  }, [tourMode, pvMat, bessMat, linkMat, hvMat, invalidate]);
+
   // Trigger a frame whenever the layer toggles, the comparator side changes or the Chapter 6 event
   // cursor/mode changes.
   useEffect(() => {
     invalidate();
-  }, [visible, counterfactual, isEventChapter, eventMode, eventCursorIdx, eventPlaying, invalidate]);
+  }, [visible, counterfactual, isEventChapter, eventMode, eventCursorIdx, eventPlaying, enteredChapter, invalidate]);
 
   // Distance (m) the packets of each class have travelled; the sign follows the power.
   const offsetRef = useRef({ pv: 0, bess: 0, link: 0, hv: 0 });
@@ -518,8 +538,8 @@ export function EnergyFlows({
       if (u.uAmbient) u.uAmbient.value = ambient;
       if (u.uPxScale) u.uPxScale.value = pxScale;
     }
-    // Market curtailment tints the idle part of the PV routes amber (capacity not delivered).
-    if (pvMat.uniforms.uAltMix) pvMat.uniforms.uAltMix.value = Math.min(1, curtFrac * 2.5);
+    // Market curtailment tints the idle part of the PV routes amber (capacity not delivered); the tour keeps one colour.
+    if (pvMat.uniforms.uAltMix) pvMat.uniforms.uAltMix.value = tourMode ? 0 : Math.min(1, curtFrac * 2.5);
 
     // Animate Chapter 6 grid disturbance wavefront traveling north from POI into AIS/TR
     if (waveRef.current) {
@@ -549,10 +569,10 @@ export function EnergyFlows({
     <group>
       <BessSocStrips layout={layout} registry={registry} run={run} hiddenBlockId={cutawayBlockId} stopped={counterfactual} />
       <group visible={visible}>
-      <mesh geometry={pvGeom} material={pvMat} renderOrder={2} frustumCulled={false} />
-      <mesh geometry={bessGeom} material={bessMat} renderOrder={2} frustumCulled={false} />
-      <mesh geometry={linkGeom} material={linkMat} renderOrder={2} frustumCulled={false} />
-      <mesh geometry={hvGeom} material={hvMat} renderOrder={2} frustumCulled={false} />
+      <mesh geometry={pvGeom} material={pvMat} renderOrder={2} frustumCulled={false} visible={shown("pv")} />
+      <mesh geometry={bessGeom} material={bessMat} renderOrder={2} frustumCulled={false} visible={shown("bess")} />
+      <mesh geometry={linkGeom} material={linkMat} renderOrder={2} frustumCulled={false} visible={shown("link")} />
+      <mesh geometry={hvGeom} material={hvMat} renderOrder={2} frustumCulled={false} visible={shown("hv")} />
 
       {/* Chapter 6 RMS disturbance wavefront traveling north along the evacuation line */}
       <mesh ref={waveRef} visible={false} material={waveMat} renderOrder={3}>

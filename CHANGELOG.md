@@ -26,6 +26,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - La cámara centra el sujeto de cada paso (seguidores, batería, subestación) en el área que deja libre el
   texto y lo nombra con una sola etiqueta, sin cifras. Balance y cierre muestran la planta entera.
 - Los términos del glosario se subrayan con una línea fina de 1 px al 60 %.
+### Imagen para redes sin monoespaciada ni versales (backlog T24)
+- `og.png` se genera con la pregunta del sitio y una línea en Archivo en caja normal, sobre el amanecer del
+  recorrido con los seguidores en backtracking.
+
 ### Interior 3D de la batería oculto hasta tener fuentes (backlog T23)
 - La ficha de un bloque de batería ya no ofrece «Ver interior 3D»: una de sus cuatro partes (protección contra
   incendios) no tiene parámetro con fuente en el registro. Vuelve cuando lo tenga.
@@ -38,6 +42,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   los números 1–5, sin leyenda de esquina ni botón «Evento». «Reproducir» dice cuánto dura el día.
 - Accesibilidad: cada carril es una imagen con un resumen generado del día y el control de arrastre
   anuncia hora, precio y estado de la batería.
+### Un solo flujo de energía en el recorrido (backlog T20)
+- Cada paso dibuja una sola ruta con el color de acento de la batería: sol → red, sol → batería y batería → red.
+  Las capas por tensión quedan para el anexo y «Hoy».
+
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
   solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de
