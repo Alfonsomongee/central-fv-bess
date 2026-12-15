@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Imagen para redes sin monoespaciada ni versales (backlog T24)
+- `og.png` se genera con la pregunta del sitio y una línea en Archivo en caja normal, sobre el amanecer del
+  recorrido con los seguidores en backtracking.
+
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
   solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de

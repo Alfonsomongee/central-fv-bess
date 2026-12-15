@@ -112,11 +112,11 @@ const OG_LOCAL_TIME = "08:00";
 
 async function renderOgImage(browser, baseUrl) {
   const outPath = path.join(PUBLIC_DIR, "og.png");
-  const reg = JSON.parse(await readFile(path.join(PUBLIC_DIR, "registry", "registry.json"), "utf8")).parameters;
-  const pvMwp = fmtEs(reg["pv.dc_power_mwp"].value, 0);
-  const bessMw = fmtEs(reg["bess.power_mw"].value, 0);
-  const bessMwh = fmtEs(reg["bess.energy_mwh"].value, 0);
-  const accessMw = fmtEs(reg["poi.access_capacity_mw"].value, 0);
+  // Text of the card: the site's question and one line (DESIGN §9, ADR 0021): Archivo in normal case,
+  // no monospace, no capitals, no figures. The words come from the published messages, not from here.
+  const messages = JSON.parse(await readFile(path.join(WEB_DIR, "src", "i18n", "es.json"), "utf8"));
+  const question = messages.introTitle;
+  const line = `${messages.plantName} · ${messages.fictionalPlant} · Mérida (Badajoz)`;
 
   const context = await browser.newContext({
     viewport: { width: 1200, height: 627 },
@@ -124,15 +124,15 @@ async function renderOgImage(browser, baseUrl) {
     deviceScaleFactor: 1,
   });
   const page = await context.newPage();
-  // Sunrise from the chapter 2 camera (DESIGN §9): low sun, trackers still backtracking toward
+  // Sunrise on the first step of the tour (DESIGN §9): low sun, trackers still backtracking toward
   // the east, long shadows between rows. No web chrome.
-  await page.goto(`${baseUrl}/planta?cap=2&t=${OG_LOCAL_TIME}&quality=high`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${baseUrl}/planta?paso=1&t=${OG_LOCAL_TIME}&quality=high`, { waitUntil: "domcontentloaded" });
   await waitSceneReady(page, ".story");
   await page.addStyleTag({
-    content: ".topbar, .story, .hud, .skip-directory { display: none !important; }",
+    content: ".topbar, .story, .hud, .skip-directory, .scene-label { display: none !important; }",
   });
   await page.evaluate(
-    ({ pv, bMw, bMwh, acc }) => {
+    ({ q, l }) => {
       const card = document.createElement("div");
       card.setAttribute(
         "style",
@@ -141,21 +141,20 @@ async function renderOgImage(browser, baseUrl) {
           "left:36px",
           "bottom:36px",
           "z-index:10",
-          "padding:18px 24px",
+          "padding:20px 26px",
           "background:var(--color-veil)",
           "border-left:2px solid var(--color-text-secondary)",
           "font-family:var(--font-sans)",
           "color:var(--color-text)",
-          "max-width:680px",
+          "max-width:760px",
         ].join(";"),
       );
       card.innerHTML =
-        `<div style="font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:6px">Planta híbrida ficticia · Mérida (Badajoz)</div>` +
-        `<div style="font-size:32px;font-weight:500;line-height:1.15;margin-bottom:8px">Vega del Guadiana</div>` +
-        `<div style="font-size:16px;color:var(--color-text-secondary);font-family:var(--font-mono)">${pv} MWp FV · ${bMw} MW / ${bMwh} MWh BESS grid-forming · ${acc} MW POI</div>`;
+        `<div style="font-size:38px;font-weight:500;line-height:1.15;margin-bottom:10px">${q}</div>` +
+        `<div style="font-size:17px;color:var(--color-text-secondary)">${l}</div>`;
       document.body.appendChild(card);
     },
-    { pv: pvMwp, bMw: bessMw, bMwh: bessMwh, acc: accessMw },
+    { q: question, l: line },
   );
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.screenshot({ path: outPath, type: "png" });
