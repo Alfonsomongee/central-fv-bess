@@ -80,6 +80,13 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
     ({ metrics }) => metrics && metrics.bess_charged_mwh < IDLE_MWH && metrics.bess_discharged_mwh < IDLE_MWH,
   );
 
+  // The leading figure is the causal strategy a plant could run: the day-ahead predictive one when the run
+  // has it, the fixed rules otherwise. The theoretical optimum knows the day beforehand and is only a ceiling.
+  const lead = rows.find((r) => r.id === "predictive_mpc") ?? rows.find((r) => r.id === "fixed_rules");
+  const leadDelta = lead ? lead.revenueEur - pvOnly : null;
+  const delta = (r: StrategyRow) =>
+    r.id === "pv_only" ? "—" : formatQuantity(r.revenueEur - pvOnly, "€", { digits: 0, locale, signDisplay: "exceptZero" });
+
   return (
     <section className="cr-panel cr-panel--ems" aria-label={t.emsTitle}>
       <header className="cr-panel__header">
@@ -98,6 +105,30 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
           </a>
         </span>
       </header>
+      {lead && leadDelta !== null && (
+        <div className="cr-ems__hero">
+          <p className="cr-ems__hero-figure">
+            {formatQuantity(leadDelta, "€", { digits: 0, locale, signDisplay: "exceptZero" })}
+          </p>
+          <p className="cr-ems__hero-label">{lead.id === "predictive_mpc" ? t.emsHeroLabelMpc : t.emsHeroLabelRules}</p>
+        </div>
+      )}
+      <ul className="cr-ems__bars" aria-label={t.emsBarsLabel}>
+        {rows.map((r) => (
+          <li className="cr-ems__bar-row" data-strategy={r.id} key={r.id}>
+            <span className="cr-ems__bar-label">{r.label}</span>
+            <span className="cr-ems__bar-track" aria-hidden="true">
+              <span className="cr-ems__bar-fill" style={{ width: `${Math.max(0, Math.min(100, (r.revenueEur / maxRev) * 100)).toFixed(1)}%` }} />
+            </span>
+            <span className="cr-ems__bar-value">
+              {q(r.revenueEur, "€", 0)}
+              <span className="cr-ems__bar-delta">{delta(r)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <details className="cr-ems__more">
+        <summary>{t.emsTableSummary}</summary>
       <div className="cr-ems__scroll">
         <table className="cr-events__table cr-ems__table">
           <thead>
@@ -119,7 +150,6 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
           </thead>
           <tbody>
             {rows.map((r) => {
-              const barPct = Math.max(0, Math.min(100, (r.revenueEur / maxRev) * 100));
               const shiftedTxt =
                 r.displacedMwh === null || r.cycles === null
                   ? "—"
@@ -127,16 +157,9 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
               return (
                 <tr key={r.id}>
                   <th scope="row">{r.label}</th>
-                  <td className="cr-events__mono cr-ems__rev-cell num-col">
-                    <span>{q(r.revenueEur, "€", 0)}</span>
-                    <span className="cr-ems__bar-track" aria-hidden="true">
-                      <span className="cr-ems__bar-fill" style={{ width: `${barPct.toFixed(1)}%` }} />
-                    </span>
-                  </td>
+                  <td className="cr-events__mono num-col">{q(r.revenueEur, "€", 0)}</td>
                   <td className="cr-events__mono num-col">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
-                  <td className="cr-events__mono num-col">
-                    {r.id === "pv_only" ? "—" : formatQuantity(r.revenueEur - pvOnly, "€", { digits: 0, locale, signDisplay: "exceptZero" })}
-                  </td>
+                  <td className="cr-events__mono num-col">{delta(r)}</td>
                   <td className="cr-events__mono num-col">{shiftedTxt}</td>
                 </tr>
               );
@@ -144,6 +167,7 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
           </tbody>
         </table>
       </div>
+      </details>
       {idle.length > 0 ? (
         <p className="cr-ems__note cr-ems__idle">
           {t.emsIdleNote.replace("{strategies}", idle.map((s) => s.label).join(", "))}

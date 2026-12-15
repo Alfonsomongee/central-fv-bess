@@ -39,6 +39,8 @@ import { SingleLineDiagram } from "./SingleLineDiagram";
 import { TrendCharts } from "./TrendCharts";
 
 const URL_WRITE_DELAY_MS = 250;
+/** Left to right: yesterday, today, tomorrow and the day the tour tells (T17). */
+const TAB_ORDER: readonly DaySource[] = ["observed", "today", "scheduled", "extreme"];
 /** REE publishes the real demand every 5 minutes; today's chart re-reads it this often. */
 const GRID_REFRESH_MS = 5 * 60 * 1000;
 
@@ -298,7 +300,7 @@ export function ControlRoomView() {
                 </p>
               </div>
               <div className="cr-day-tabs" role="group" aria-label={t.crDay}>
-                {DAY_SOURCES.map((source) => {
+                {TAB_ORDER.map((source) => {
                   const unavailable = source !== "extreme" && usable(source) === null;
                   const active = shownDay === source;
                   return (
@@ -329,78 +331,40 @@ export function ControlRoomView() {
               </div>
             </div>
 
-            <section className="cr-today" aria-labelledby="cr-today-title">
-              <h2 id="cr-today-title" className="cr-today__title">
-                {shownDay === "today" ? t.crTodayTitle : t.crDayTitle}
-              </h2>
-              <dl className="cr-today__values">
-                <div>
-                  <dt>{t.crTodayPv}</dt>
-                  <dd>{q(summary.pvMwh, "MWh", 1)}</dd>
-                </div>
-                <div>
-                  <dt>{t.crTodayBess}</dt>
-                  <dd>{q(summary.bessDischargedMwh, "MWh", 1)}</dd>
-                </div>
-                <div>
-                  <dt>{t.crTodayPrice}</dt>
-                  <dd>
-                    {formatNumber(summary.priceMin, { digits: 2, locale })} / {q(summary.priceMax, "€/MWh", 2)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.crTodayNonPositive}</dt>
-                  <dd>{q(summary.nonPositivePriceHours, "h", 2)}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section aria-label={t.crSummaryLabel}>
-              <dl className="cr-strip__kpis">
-                <div className="cr-kpi-card">
-                  <dt className="cr-kpi-card__label">{t.crCardPoi}</dt>
-                  <dd className="cr-kpi-card__value">
-                    {formatNumber(pPoi, { digits: 1, locale })} / {q(accessMw, "MW", 0)}
-                  </dd>
-                  <dd className="cr-kpi-card__sub">
-                    {t.crVoltagePoi} {q(vPoi, "pu", 3)} · {t.crReactivePoi} {q(qPoi, "Mvar", 1)}
-                  </dd>
-                </div>
-                <div className="cr-kpi-card">
-                  <dt className="cr-kpi-card__label">{t.crCardPv}</dt>
-                  <dd className="cr-kpi-card__value">{q(pPv, "MW", 1)}</dd>
-                  <dd className="cr-kpi-card__sub">
-                    {curtailedMw > 0.1
-                      ? t.valuePvUnused.replace("{mw}", q(curtailedMw, "MW", 1))
-                      : `${t.crCardAvailSub} ${q(pPvAvail, "MW", 1)}`}
-                  </dd>
-                </div>
-                <div className="cr-kpi-card">
-                  <dt className="cr-kpi-card__label">{t.crCardBess}</dt>
-                  <dd className="cr-kpi-card__value">{q(pBess, "MW", 1)}</dd>
-                  <dd className="cr-kpi-card__sub">
-                    {q(soc, "%", 0)} · {bessStateWord}
-                  </dd>
-                </div>
-                <div className="cr-kpi-card">
-                  <dt className="cr-kpi-card__label">{t.crCardPrice}</dt>
-                  <dd className="cr-kpi-card__value">{q(price, "€/MWh", 2)}</dd>
-                  <dd className="cr-kpi-card__sub">
-                    {t.crLossesAux} {q(pLossAux, "MW", 1)}
-                  </dd>
-                </div>
-                <div className="cr-kpi-card">
-                  <dt className="cr-kpi-card__label">{t.crCardTime}</dt>
-                  <dd className="cr-kpi-card__value">{run.localTime[step]}</dd>
-                  <dd className="cr-kpi-card__sub">{formatRunDate(run.manifest.date)}</dd>
-                </div>
-              </dl>
-            </section>
           </div>
 
           <main className="cr-main">
-            <section className="cr-band cr-band--electrical">
-              <SingleLineDiagram topology={topology} registry={registry} run={run} step={step} />
+            {run.manifest.ems && (
+              <section className="cr-band cr-band--single cr-band--ems">
+                <EmsPanel ems={run.manifest.ems} />
+              </section>
+            )}
+            <section className="cr-today" aria-labelledby="cr-today-title">
+                <h2 id="cr-today-title" className="cr-today__title">
+                  {shownDay === "today" ? t.crTodayTitle : t.crDayTitle}
+                </h2>
+                <dl className="cr-today__values">
+                  <div>
+                    <dt>{t.crTodayPv}</dt>
+                    <dd>{q(summary.pvMwh, "MWh", 1)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.crTodayBess}</dt>
+                    <dd>{q(summary.bessDischargedMwh, "MWh", 1)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.crTodayPrice}</dt>
+                    <dd>
+                      {formatNumber(summary.priceMin, { digits: 2, locale })} / {q(summary.priceMax, "€/MWh", 2)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t.crTodayNonPositive}</dt>
+                    <dd>{q(summary.nonPositivePriceHours, "h", 2)}</dd>
+                  </div>
+                </dl>
+              </section>
+            <section className="cr-band cr-band--curves">
               <TrendCharts
                 run={run}
                 registry={registry}
@@ -408,16 +372,65 @@ export function ControlRoomView() {
                 grid={grid.demand}
                 gridState={grid.status}
                 onSelectStep={handleSelectStep}
-              />
+              >
+                <div className="cr-curves__timeline">
+                  <Timeline run={run} step={step} chapter={chapter} showChapters={false} />
+                </div>
+              </TrendCharts>
             </section>
-            <section className={run.manifest.ems ? "cr-band cr-band--analysis" : "cr-band cr-band--analysis cr-band--single"}>
-              {run.manifest.ems && <EmsPanel ems={run.manifest.ems} />}
+            <section className="cr-band cr-band--instant">
+              <SingleLineDiagram topology={topology} registry={registry} run={run} step={step} />
+              <section aria-label={t.crSummaryLabel}>
+                <dl className="cr-strip__kpis">
+                  <div className="cr-kpi-card">
+                    <dt className="cr-kpi-card__label">{t.crCardPoi}</dt>
+                    <dd className="cr-kpi-card__value">
+                      {formatNumber(pPoi, { digits: 1, locale })} / {q(accessMw, "MW", 0)}
+                    </dd>
+                    <dd className="cr-kpi-card__sub">
+                      {t.crVoltagePoi} {q(vPoi, "pu", 3)} · {t.crReactivePoi} {q(qPoi, "Mvar", 1)}
+                    </dd>
+                  </div>
+                  <div className="cr-kpi-card">
+                    <dt className="cr-kpi-card__label">{t.crCardPv}</dt>
+                    <dd className="cr-kpi-card__value">{q(pPv, "MW", 1)}</dd>
+                    <dd className="cr-kpi-card__sub">
+                      {curtailedMw > 0.1
+                        ? t.valuePvUnused.replace("{mw}", q(curtailedMw, "MW", 1))
+                        : `${t.crCardAvailSub} ${q(pPvAvail, "MW", 1)}`}
+                    </dd>
+                  </div>
+                  <div className="cr-kpi-card">
+                    <dt className="cr-kpi-card__label">{t.crCardBess}</dt>
+                    <dd className="cr-kpi-card__value">{q(pBess, "MW", 1)}</dd>
+                    <dd className="cr-kpi-card__sub">
+                      {q(soc, "%", 0)} · {bessStateWord}
+                    </dd>
+                  </div>
+                  <div className="cr-kpi-card">
+                    <dt className="cr-kpi-card__label">{t.crCardPrice}</dt>
+                    <dd className="cr-kpi-card__value">{q(price, "€/MWh", 2)}</dd>
+                    <dd className="cr-kpi-card__sub">
+                      {t.crLossesAux} {q(pLossAux, "MW", 1)}
+                    </dd>
+                  </div>
+                  <div className="cr-kpi-card">
+                    <dt className="cr-kpi-card__label">{t.crCardTime}</dt>
+                    <dd className="cr-kpi-card__value">{run.localTime[step]}</dd>
+                    <dd className="cr-kpi-card__sub">{formatRunDate(run.manifest.date)}</dd>
+                  </div>
+                </dl>
+              </section>
+            </section>
+            <section className="cr-band cr-band--single">
               <EventList events={events} step={step} onSelectStep={handleSelectStep} />
             </section>
           </main>
 
           <footer className="cr-footer">
-            <Timeline run={run} step={step} chapter={chapter} showChapters={false} />
+            <p className="cr-footer__text">
+              {fellBack ? t.crDayFallback : dayNote} · {t.crModelNote}
+            </p>
           </footer>
         </>
       )}

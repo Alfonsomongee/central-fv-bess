@@ -382,6 +382,27 @@ export function SingleLineDiagram({
         </text>
       </svg>
 
+      {/* On a phone the drawing is too small to read: the same equipment as a list with its power (T17). */}
+      <ul className="sld__list">
+        {[
+          ...snap.pvBranches.map((b) => ({ b, kind: "pv" as const })),
+          ...snap.bessBranches.map((b) => ({ b, kind: "bess" as const })),
+        ].map(({ b, kind }) => (
+          <li key={b.injection.id} className="sld__list-item" data-kind={kind}>
+            <button
+              type="button"
+              className="sld__list-link"
+              onClick={() => {
+                openEquipment(b.equipmentId);
+              }}
+            >
+              {b.injection.name[locale]}
+            </button>
+            <span className="sld__list-value">{q(b.pMw, "MW", 1)}</span>
+          </li>
+        ))}
+      </ul>
+
       <p className="cr-panel__footnote">
         {t.sldSymmetricNote.replace("{count}", String(feederCount))} · {t.sldMaxLoading}{" "}
         {q(snap.maxTrafoLoadingPct, "%", 0)} ({t.sldMaxLine} {q(snap.maxLineLoadingPct, "%", 0)})
