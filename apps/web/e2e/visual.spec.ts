@@ -299,7 +299,14 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator('.hiw-page[data-year-status="ready"]')).toBeVisible();
     // With 0 accumulated daily rows, /historico opens directly on the full-year simulation instead of an empty panel.
     await expect(page.locator('.history-tab[data-history-tab="anual"]')).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("#year-totals")).toBeVisible();
+    // T18: the page opens on the question, the leading figure with its basis, and the monthly bars.
+    await expect(page.locator("h1.hiw-title")).toContainText("?");
+    await expect(page.locator(".year-hero__figure")).toBeVisible();
+    await expect(page.locator(".year-hero__basis")).toContainText(/previsión perfecta/);
+    await expect(page.locator(".year-bars svg rect")).toHaveCount(24);
+    await expect(page.locator("details.year-how")).not.toHaveAttribute("open", "");
+    await expect(page.locator(".year-kpis--3 .year-kpi")).toHaveCount(3);
+    await expect(page.locator("main")).not.toContainText(/\bneto\b/i);
 
     await page.locator('.history-tab[data-history-tab="degradacion"]').click();
     await expect(page).toHaveURL(/\?tab=degradacion$/);
@@ -309,7 +316,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page).toHaveURL(/\?tab=diario$/);
     await expect(page.locator("#ledger-title")).toBeVisible();
 
-    // When daily ledger has accumulated rows, /historico opens directly on the daily ledger tab.
+    // Even with accumulated daily rows, /historico opens on the full year (T18); the ledger is one tab away.
     await page.route("**/live-runs/history/daily-ledger.json", (route) =>
       route.fulfill({
         json: {
@@ -348,7 +355,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     );
     await page.goto("/historico", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.hiw-page[data-year-status="ready"]')).toBeVisible();
-    await expect(page.locator('.history-tab[data-history-tab="diario"]')).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator('.history-tab[data-history-tab="anual"]')).toHaveAttribute("aria-selected", "true");
+    await page.locator('.history-tab[data-history-tab="diario"]').click();
     await expect(page.locator("#ledger-title")).toBeVisible();
 
     assertZeroErrors(errors);

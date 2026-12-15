@@ -32,7 +32,7 @@
     },
     {
       "title": "Un año entero",
-      "body": "El mismo cálculo, repetido día a día entre el {yearStart} y el {yearEnd}, da {yearRevenue} con batería frente a {yearCfRevenue} sin ella. Son ingresos brutos del mercado diario, con despacho óptimo.",
+      "body": "El mismo cálculo, repetido día a día entre el {yearStart} y el {yearEnd}, da {yearRevenue} con batería frente a {yearCfRevenue} sin ella. Son ingresos brutos del mercado diario, sin coste de ciclado ni degradación y con previsión perfecta.",
       "headlineLabel": "más ingresa la planta con batería en el año",
       "points": [
         "La batería guarda la energía que a mediodía casi no vale.",

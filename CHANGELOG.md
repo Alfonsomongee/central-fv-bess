@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### «El año» abre en el año (backlog T18)
+- `/historico` abre en «Año completo» con la pregunta, una cifra protagonista (lo que añade la batería en el
+  año, con su base rotulada), barras por mes y tres cifras de apoyo; el resto queda en «Más cifras». El ingreso
+  ya no se llama «neto» porque no descuenta el coste de ciclado, y el cierre del recorrido declara su base con
+  las mismas palabras que el paso 4.
+
 ### Portada nueva (backlog T12)
 - La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
   solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de

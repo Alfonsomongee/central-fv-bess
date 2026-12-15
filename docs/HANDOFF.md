@@ -80,7 +80,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
 | Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | hecho | PR #88 |
 | Relanzamiento: T12, portada nueva | PR abierta | `feat/new-cover` |
-| Relanzamiento: T13–T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T18, «El año» con cifra protagonista | PR abierta | `feat/year-first` |
+| Relanzamiento: T13–T17, T19–T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -225,6 +226,24 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T18 («El año» abre en el año)
+- Rama: `feat/year-first` (desde `main`; independiente del resto de la pila).
+- `/historico` abre siempre en «Año completo»: se quitó el salto automático al registro diario.
+- Cabecera con la pregunta («¿Cuánto cambia la batería en un año?»); el recuadro técnico es un
+  `<details>` «Cómo se ha simulado». El titular antiguo y «El año en diez cifras» desaparecen.
+- Cifra protagonista: `bess_added_revenue_eur` (ingreso con batería menos solo FV), con los dos totales y
+  la base rotulada. **Comprobado en `engine/vega/sim/annual.py:269`: `revenue_eur` suma precio × potencia
+  neta sin restar `cycle_cost_eur`**, así que se quitó la palabra «neto» (la etiqueta antigua era «Ingreso
+  neto añadido (MILP)»). Test en `data/year.test.ts`: el total publicado es la suma bruta diaria y ninguna
+  cadena `year*` dice «neto»/«net».
+- Vocabulario de base unificado (paso 4, cierre y año): «sin coste de ciclado ni degradación y con previsión
+  perfecta» (antes el cierre decía «con despacho óptimo»). Test que lo exige.
+- Barras agrupadas por mes (SVG propio, 24 rectángulos; no uPlot, para que se lea igual en móvil), tres cifras
+  de apoyo (desplazada y ciclos, recorte con y sin batería, SoH a diez años) y el resto en `<details>` «Más
+  cifras». «Reglas fijas frente a MILP» pasa a «Ingreso con reglas sencillas de despacho» (sin la sigla).
+- La tabla mes a mes sigue debajo de «Día a día» (renombrada «Tabla mes a mes», con su CSV).
+- Pendiente: snapshots de Linux de `historico` (se regeneran con el workflow al abrir la PR).
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T12 (portada nueva)
 - Rama: `feat/new-cover`, desde `main` tras T11.
