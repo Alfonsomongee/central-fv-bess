@@ -491,25 +491,18 @@ const VIEWS = [
   { name: "paso-2-eq-pv-b03", url: "/planta?paso=2&eq=PV-B03", waitFor: ".sheet" },
 ] as const;
 
-test.describe("4-area separation & live link (ADR 0026)", () => {
-  test("keeps / anchored to the extreme day while offering a link to /operacion?day=today when live exists", async ({ page }) => {
+test.describe("4-area separation (ADR 0026)", () => {
+  test("keeps / anchored to the extreme day, with no link to today's live run even when it exists", async ({ page }) => {
     await stubTodayRun(page, "2026-05-26T11:07:00Z", "2026-05-26T10:00:00Z");
     const errors = await openAndWaitReady(page, "/", ".intro__enter");
 
     await expect(page.locator(".intro__meta")).toBeVisible();
     await expect(page.locator(".topbar__disclaimer")).toBeVisible();
-    await expect(page.locator(".intro__live-link")).toHaveAttribute("href", "/operacion?day=today");
+    await expect(page.locator('.intro a[href*="day=today"]')).toHaveCount(0);
 
     await page.locator(".intro__enter").click();
     await page.waitForURL("**/planta?paso=1**");
     await expect(page.locator(".story__headline")).toBeVisible();
-    assertZeroErrors(errors);
-  });
-
-  test("omits the live link on / when no live run is available", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/", ".intro__enter");
-    await expect(page.locator(".intro__live-link")).toHaveCount(0);
-    await expect(page.locator(".intro__meta")).toBeVisible();
     assertZeroErrors(errors);
   });
 });

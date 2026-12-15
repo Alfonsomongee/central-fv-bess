@@ -1,4 +1,4 @@
-import { formatQuantity, type Locale } from "@vega/units";
+import type { Locale } from "@vega/units";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import type { Registry } from "../data/registry";
@@ -6,7 +6,7 @@ import type { RunData } from "../data/run";
 import { useRunStore } from "../data/store";
 import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
-import { chapterTexts, fillChapterText, formatResolved, sunriseStep } from "./story";
+import { BALANCE_CHAPTER, chapterTexts, fillChapterText, formatResolved, sunriseStep, type TextPart } from "./story";
 import { prefersReducedMotion, useStoryStore } from "./storyStore";
 
 /**
@@ -31,28 +31,44 @@ export function formatRunDate(isoDate: string, locale: Locale): string {
 }
 
 /** `/`: 5-second comprehension entry block anchored to the bezel, leaving >= 70% of 3D open. */
-export function IntroOverlay({
-  run,
-  registry,
-  liveTodayAvailable = false,
-}: {
-  run: RunData;
-  registry: Registry;
-  liveTodayAvailable?: boolean;
-}) {
+export function IntroOverlay({ run, registry }: { run: RunData; registry: Registry }) {
   const t = useMessages();
   const locale = useLocale();
   const [, navigate] = useLocation();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
 
   const plantPath = locale === "en" ? "/en/planta" : "/planta";
-  const operationTodayPath = locale === "en" ? "/en/operacion?day=today" : "/operacion?day=today";
-  const priceMin = run.manifest.kpis.price_min_eur_per_mwh;
-  const priceMax = run.manifest.kpis.price_max_eur_per_mwh;
+  const howPath = locale === "en" ? "/en/como-esta-hecho" : "/como-esta-hecho";
   const dateLabel = formatRunDate(run.manifest.date, locale);
   const introText = chapterTexts[locale][0];
   const parts = introText ? fillChapterText(introText.body, 0, run, registry) : [];
+  const plantLine = introText?.points?.[0];
+  const plantParts = plantLine ? fillChapterText(plantLine, 0, run, registry) : [];
   const seen = new Set<string>();
+
+  const renderParts = (list: readonly TextPart[]) =>
+    list.map((p, i) =>
+      "text" in p ? (
+        <GlossaryRuns
+          key={i}
+          text={p.text}
+          locale={locale}
+          seen={seen}
+          activeId={activeTerm?.id ?? null}
+          onToggle={(term) => {
+            setActiveTerm((prev) => (prev?.id === term.id ? null : term));
+          }}
+        />
+      ) : (
+        <span
+          key={i}
+          className={p.value.illustrative ? "figure figure--illustrative" : "figure"}
+          title={p.value.illustrative ? t.illustrative : undefined}
+        >
+          {formatResolved(p.value, locale)}
+        </span>
+      ),
+    );
 
   useEffect(() => {
     setActiveTerm(null);
@@ -84,30 +100,8 @@ export function IntroOverlay({
           <h1 id="intro-title" className="intro__title">
             {t.introTitle}
           </h1>
-          <p className="intro__body">
-            {parts.map((p, i) =>
-              "text" in p ? (
-                <GlossaryRuns
-                  key={i}
-                  text={p.text}
-                  locale={locale}
-                  seen={seen}
-                  activeId={activeTerm?.id ?? null}
-                  onToggle={(term) => {
-                    setActiveTerm((prev) => (prev?.id === term.id ? null : term));
-                  }}
-                />
-              ) : (
-                <span
-                  key={i}
-                  className={p.value.illustrative ? "figure figure--illustrative" : "figure"}
-                  title={p.value.illustrative ? t.illustrative : undefined}
-                >
-                  {formatResolved(p.value, locale)}
-                </span>
-              ),
-            )}
-          </p>
+          <p className="intro__body">{renderParts(parts)}</p>
+          <p className="intro__plant">{renderParts(plantParts)}</p>
           {activeTerm && (
             <GlossaryDefinition
               term={activeTerm}
@@ -126,27 +120,18 @@ export function IntroOverlay({
                 navigate(`${plantPath}?paso=1`);
               }}
             >
-              <span>{t.introEnter}</span>
+              <span>{t.introEnter.replace("{n}", String(BALANCE_CHAPTER))}</span>
               <span className="intro__enter-arrow" aria-hidden="true">
                 →
               </span>
             </a>
-            {liveTodayAvailable && (
-              <Link className="intro__live-link" href={operationTodayPath}>
-                {t.introLiveOperationLink} <span aria-hidden="true">→</span>
-              </Link>
-            )}
           </div>
         </div>
         <footer className="intro__meta">
-          {priceMin !== undefined && priceMax !== undefined && (
-            <span className="intro__meta-price">
-              {t.introMetaPrice
-                .replace("{min}", formatQuantity(priceMin, "€/MWh", { digits: 2, locale }))
-                .replace("{max}", formatQuantity(priceMax, "€/MWh", { digits: 2, locale }))}
-            </span>
-          )}
           <span className="intro__meta-engines">{t.introMetaEngines}</span>
+          <Link className="intro__how" href={howPath}>
+            {t.navHowItWorks}
+          </Link>
         </footer>
       </section>
     </div>

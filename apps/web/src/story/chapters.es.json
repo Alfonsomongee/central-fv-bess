@@ -2,8 +2,11 @@
   "chapters": [
     {
       "title": "La planta",
-      "body": "{pvDc} de seguidores solares y una batería de {bessPower} / {bessEnergy} compartiendo un acceso a red de {access}.",
-      "headlineLabel": ""
+      "body": "Ese día, con batería la planta ingresó {revenue}; sin ella, {cfRevenue}.",
+      "headlineLabel": "",
+      "points": [
+        "Planta ficticia de {pvDc} de solar y una batería de {bessPower} / {bessEnergy}, con precios de mercado y meteorología reales."
+      ]
     },
     {
       "title": "Mañana",

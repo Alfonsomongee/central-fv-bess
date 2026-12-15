@@ -1,3 +1,4 @@
+import { formatQuantity } from "@vega/units";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { asyncBufferFromFile } from "hyparquet";
@@ -72,11 +73,13 @@ describe("chapter texts", () => {
       const en = chapterTexts.en[c.id];
       const esBody = placeholders(es?.body ?? "").sort();
       const esCf = placeholders(es?.bodyCounterfactual ?? "").sort();
+      const esPoints = placeholders((es?.points ?? []).join(" ")).sort();
       expect(placeholders(en?.body ?? "").sort()).toEqual(esBody);
       expect(placeholders(en?.bodyCounterfactual ?? "").sort()).toEqual(esCf);
+      expect(placeholders((en?.points ?? []).join(" ")).sort()).toEqual(esPoints);
       // Every value defined is used: in the text, as the headline, or by the panel itself (`extra`).
       const headlines = [c.headline, c.counterfactualHeadline].filter((h): h is string => h !== null && h !== undefined);
-      expect([...new Set([...esBody, ...esCf, ...headlines, ...(c.extra ?? [])])].sort()).toEqual(
+      expect([...new Set([...esBody, ...esCf, ...esPoints, ...headlines, ...(c.extra ?? [])])].sort()).toEqual(
         [...Object.keys(c.values), ...Object.keys(c.dates ?? {})].sort(),
       );
     }
@@ -406,5 +409,29 @@ describe("the tour is four steps, a closing and an annex (ADR 0032)", () => {
   it("gives the closing three points, the same number in ES and EN", () => {
     expect(chapterTexts.es[CLOSE_CHAPTER]?.points).toHaveLength(3);
     expect(chapterTexts.en[CLOSE_CHAPTER]?.points).toHaveLength(3);
+  });
+});
+
+describe("the cover (T12)", () => {
+  it("answers with the day's income with and without the battery, both from the run", () => {
+    for (const locale of ["es", "en"] as const) {
+      const text = chapterTexts[locale][0];
+      if (!text) throw new Error("no cover text");
+      const body = filled(text.body, 0, locale);
+      const withBattery = formatQuantity(run.manifest.kpis.hybrid_revenue_eur ?? Number.NaN, "€", { digits: 0, locale });
+      const without = formatQuantity(run.manifest.kpis.pv_only_revenue_eur ?? Number.NaN, "€", { digits: 0, locale });
+      expect(body, locale).toContain(withBattery);
+      expect(body, locale).toContain(without);
+    }
+  });
+
+  it("says in one line that the plant is fictional and the prices and weather are real", () => {
+    for (const locale of ["es", "en"] as const) {
+      const [plant] = chapterTexts[locale][0]?.points ?? [];
+      expect(plant, locale).toBeDefined();
+      const line = filled(plant ?? "", 0, locale);
+      expect(line).not.toMatch(/[{}]/);
+      expect(line.toLowerCase()).toMatch(locale === "es" ? /ficticia/ : /fictional/);
+    }
   });
 });

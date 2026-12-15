@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Portada nueva (backlog T12)
+- La portada plantea la pregunta, da los ingresos del día de referencia con y sin batería y tiene un
+  solo botón, «Ver el día en 4 pasos». Se quitan el enlace a la operación en directo y el rango de
+  precios; «Mérida» deja de ir en versales. Las cifras salen del manifiesto del run y del registro.
 ### Recorrido de cuatro pasos, cierre y anexo (backlog T11, ADR 0032)
 - `/planta` cuenta una pregunta en cuatro pasos del día (mañana, mediodía, noche, el día), un cierre
   con el año entero y un anexo con el evento de red. «Paso n de 4» sustituye a los seis capítulos.
