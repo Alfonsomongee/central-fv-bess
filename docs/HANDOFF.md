@@ -80,6 +80,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T00, ADR 0032 (recorrido de una pregunta) | aceptada por delegación del autor | PR #86 |
 | Relanzamiento: T11, recorrido de cuatro pasos + cierre + anexo | hecho | PR #88 |
 | Relanzamiento: T12, portada nueva | PR abierta | `feat/new-cover` |
+| Relanzamiento: T25, ficha con «toda la batería» | PR abierta | `feat/sheet-whole-battery` |
 | Relanzamiento: T13–T21 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
@@ -225,6 +226,15 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T25 (ficha: «toda la batería»)
+- Rama: `feat/sheet-whole-battery` (desde `main`).
+- El título de la minigráfica de la ficha dice «Potencia de toda la batería (no solo de este bloque)» y, para
+  la FV, «Potencia de toda la fotovoltaica (no solo de este bloque)»; va en la primera línea, antes de la
+  nota de alcance. El convenio de signo pasa a una nota propia (`sheetSignBess`). El código IEC 81346 ya
+  estaba en texto secundario bajo el título.
+- Test sobre los textos ES y EN. Pendiente: captura revisada de `BESS-B07` (la comparación de la ficha en
+  Linux no está en los snapshots; se revisa a ojo).
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T12 (portada nueva)
 - Rama: `feat/new-cover`, desde `main` tras T11.
