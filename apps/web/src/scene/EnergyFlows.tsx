@@ -434,19 +434,6 @@ export function EnergyFlows({
     [],
   );
   const waveRef = useRef<Mesh>(null);
-  const surgeRingRef = useRef<Mesh>(null);
-  const surgeRingMat = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        color: new Color(voltageLevel.control),
-        transparent: true,
-        opacity: 0,
-        side: DoubleSide,
-        depthWrite: false,
-      }),
-    [],
-  );
-
   useEffect(
     () => () => {
       pvMat.dispose();
@@ -454,9 +441,8 @@ export function EnergyFlows({
       linkMat.dispose();
       hvMat.dispose();
       waveMat.dispose();
-      surgeRingMat.dispose();
     },
-    [pvMat, bessMat, linkMat, hvMat, waveMat, surgeRingMat],
+    [pvMat, bessMat, linkMat, hvMat, waveMat],
   );
 
   // Colour of the strokes: the battery accent in the tour, the voltage palette in the annex.
@@ -571,21 +557,6 @@ export function EnergyFlows({
       }
     }
 
-    // Subtle expanding GFM inertial-support pulse around TR-30-220 proportional to BESS surge MW
-    if (surgeRingRef.current) {
-      if (isEventChapter && gfmSurgeFrac > 0.08) {
-        const [tx, tz] = toScene(plan.trafoCenter[0], plan.trafoCenter[1]);
-        surgeRingRef.current.position.set(tx, 0.25, tz);
-        const radius = 14 + gfmSurgeFrac * 42;
-        surgeRingRef.current.scale.set(radius, radius, 1);
-        surgeRingMat.opacity = gfmSurgeFrac * 0.55;
-        surgeRingRef.current.visible = true;
-      } else {
-        surgeRingRef.current.visible = false;
-        surgeRingMat.opacity = 0;
-      }
-    }
-
     // frameloop="demand": the day's playback and camera moves already request frames (PlayheadDriver,
     // OrbitControls), so pulses advance only then. The slow-motion event drives its own frames.
     // At rest nothing here asks for another frame (PRE_LAUNCH_AUDIT 1.2).
@@ -606,10 +577,6 @@ export function EnergyFlows({
       {/* Chapter 6 RMS disturbance wavefront traveling north along the evacuation line */}
       <mesh ref={waveRef} visible={false} material={waveMat} renderOrder={3}>
         <ringGeometry args={[8, 12.5, 32]} />
-      </mesh>
-      {/* Chapter 6 GFM inertial surge halo around TR-30-220 (visible in GFM, silent in GFL) */}
-      <mesh ref={surgeRingRef} visible={false} rotation={[-Math.PI / 2, 0, 0]} material={surgeRingMat} renderOrder={3}>
-        <ringGeometry args={[0.88, 1.0, 40]} />
       </mesh>
       </group>
     </group>

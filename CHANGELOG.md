@@ -4,6 +4,28 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Recorrido en el móvil (backlog T21)
+- En pantallas de móvil el recorrido pone la escena arriba, la gráfica de un carril debajo y el texto con
+  las tres lecturas y los botones de paso al alcance del pulgar. Deslizar en horizontal cambia de paso y
+  los botones miden al menos 44 px.
+
+### El evento de red como anexo (backlog T16)
+- El anexo tiene un solo selector (red fuerte o débil) y dos indicadores; el resto va plegado en «Para
+  ingenieros». Las cifras ya no se subrayan una a una: una sola nota avisa de que son ilustrativas.
+- La escena queda atenuada y se retira el halo circular de la batería. Se llega al anexo desde el cierre,
+  «Hoy» y «Cómo está hecho».
+
+### Barra superior renombrada y de una fila en móvil (backlog T19)
+- Las vistas pasan a llamarse «El día», «Hoy» y «El año».
+- En el móvil la barra mide una fila de 40 px; en el recorrido solo muestra el nombre, el aviso de planta
+  ficticia y el idioma.
+
+### Columna de texto fija, encuadre y etiqueta del sujeto (backlog T15)
+- El texto del recorrido ocupa una columna de 400 px (360 px en pantallas de menos de 1366 px) de la barra
+  superior a la inferior: los botones Anterior y Siguiente no cambian de sitio entre pasos.
+- La cámara centra el sujeto de cada paso (seguidores, batería, subestación) en el área que deja libre el
+  texto y lo nombra con una sola etiqueta, sin cifras. Balance y cierre muestran la planta entera.
+- Los términos del glosario se subrayan con una línea fina de 1 px al 60 %.
 ### Imagen para redes sin monoespaciada ni versales (backlog T24)
 - `og.png` se genera con la pregunta del sitio y una línea en Archivo en caja normal, sobre el amanecer del
   recorrido con los seguidores en backtracking.

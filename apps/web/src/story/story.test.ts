@@ -361,8 +361,7 @@ describe("the tour is four steps, a closing and an annex (ADR 0032)", () => {
 
   it("never prints a figure twice: the big number is not also in the paragraph", () => {
     for (const c of CHAPTERS) {
-      // The annex keeps the old event text until T16 rewrites it.
-      if (c.headline === null || c.isEvent === true) continue;
+      if (c.headline === null) continue;
       for (const texts of Object.values(chapterTexts)) {
         const tx = texts[c.id];
         expect(placeholders(tx?.body ?? ""), `${c.slug} body`).not.toContain(c.headline);

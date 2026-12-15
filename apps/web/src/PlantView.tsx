@@ -11,14 +11,17 @@ import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
-import { cameraPose, cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
+import { usePhone } from "./layout/usePhone";
+import { cameraPose, cutawayCameraPose, equipmentCameraPose, subjectAnchor, type Vec3 } from "./scene/cameras";
 import { cutawayLabelsSourced } from "./scene/cutawayLabels";
+import { useFreeAreaInsets } from "./scene/useFreeAreaInsets";
+import { NO_INSETS } from "./scene/viewOffset";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
 import { EventStartLine } from "./story/EventStartLine";
-import { chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId } from "./story/story";
+import { BALANCE_CHAPTER, chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId, type SubjectKey } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
 import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
@@ -26,6 +29,15 @@ import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
 import { parseStoryQuery } from "./story/urlState";
 import { TopBar } from "./TopBar";
+
+/** Horizontal travel (px) that counts as a swipe between steps. */
+const SWIPE_MIN_PX = 56;
+
+const SUBJECT_KEYS = {
+  trackers: "subjectTrackers",
+  battery: "subjectBattery",
+  substation: "subjectSubstation",
+} as const satisfies Record<SubjectKey, "subjectTrackers" | "subjectBattery" | "subjectSubstation">;
 
 const EventChartPanel = lazy(() =>
   import("./story/EventChartPanel").then((m) => ({ default: m.EventChartPanel })),
@@ -99,6 +111,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const sceneMountedRef = useRef(false);
   // Chapter 6 stacks the event panel above the HUD on narrow screens (global.css).
   const hudRef = useLiveHeightVar("--hud-live-h");
+  // Phones lay the tour out as scene, chart and then text (global.css): the readings join the text.
+  const tourPhone = usePhone() && !intro && chapter !== EVENT_CHAPTER;
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
@@ -132,6 +146,21 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     () => (cutawayBlockId && layout ? layout.bessBlocks.find((b) => b.id === cutawayBlockId) ?? null : null),
     [cutawayBlockId, layout],
   );
+
+  // The tour's own framings (steps 1–5) put their subject in the middle of what the text and bars leave
+  // free; the intro, the annex, a chosen piece of equipment and the cutaway keep their own framing.
+  const tourFraming =
+    !intro &&
+    chapter !== EVENT_CHAPTER &&
+    cutawayBlock === null &&
+    !(framedEquipment !== null && framedEquipment === selected?.id);
+  const insets = useFreeAreaInsets(tourFraming && run !== null, chapter);
+  const subjectKey = chapterSpec(enteredChapter).subject ?? null;
+  const subjectOf = (key: SubjectKey): { point: Vec3; text: string } | null => {
+    if (!layout) return null;
+    const point = subjectAnchor(chapterSpec(enteredChapter).camera, layout);
+    return point ? { point, text: t[SUBJECT_KEYS[key]] } : null;
+  };
 
   // Esc closes what is open (PRODUCT §3.4); ← → move between chapters (PRODUCT §5), except
   // while a control that uses them has focus.
@@ -182,7 +211,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest(".sheet, .directory, .event-panel, .timeline__range")) return;
+      // Horizontal swipes on the text change the step; on the scene they belong to the orbit.
+      if (!target?.closest(".story")) return;
       const touch = e.touches[0];
       if (touch) touchOrigin.current = { x: touch.clientX, y: touch.clientY };
     };
@@ -194,9 +224,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       if (!touch) return;
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
-      if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+      if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.4) return;
       const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (dy < 0) goToChapter(run, nextChapterId(c));
+      if (dx < 0) goToChapter(run, nextChapterId(c));
       else goToChapter(run, previousChapterId(c));
     };
     window.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -222,7 +252,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         </button>
       )}
       <div
-        className="scene"
+        className={
+          intro ? "scene" : chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene scene--tour"
+        }
         role="img"
         aria-label={t.sceneLabel}
         data-run-status={runStatus}
@@ -241,6 +273,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 run={run}
                 quality={quality}
                 camera={{
+                  insets: tourFraming ? insets : NO_INSETS,
+                  subject: tourFraming && subjectKey !== null ? subjectOf(subjectKey) : null,
                   pose:
                     !intro && cutawayBlock
                       ? cutawayCameraPose(cutawayBlock)
@@ -307,6 +341,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             dimmed={sidePanelOpen}
             hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
             directoryCount={catalogue ? catalogue.byId.size : null}
+            // The balance and the closing are about the whole day: an instant's readings add nothing there.
+            readings={
+              tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} step={step} compact /> : null
+            }
             onOpenDirectory={() => {
               setDirectoryOpen(true);
             }}
@@ -366,11 +404,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               </Suspense>
             )
           )}
-          <div className="hud" ref={hudRef}>
+          <div className={tourPhone ? "hud hud--tour" : "hud"} ref={hudRef}>
             {chapter === EVENT_CHAPTER ? (
               <EventStartLine event={validEvent} />
             ) : (
-              <StoryValues run={run} registry={registry} step={step} />
+              !tourPhone && <StoryValues run={run} registry={registry} step={step} />
             )}
             <Timeline run={run} step={step} chapter={chapter} />
           </div>

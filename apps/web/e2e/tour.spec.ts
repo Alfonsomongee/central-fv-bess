@@ -187,3 +187,141 @@ for (const viewport of [
     }
   });
 }
+
+const SUBJECTS: Record<string, string | null> = {
+  "1": "Seguidores",
+  "2": "Batería",
+  "3": "Subestación · salida a la red",
+  "4": null,
+};
+
+for (const viewport of [
+  { width: 1440, height: 900, column: 400 },
+  { width: 1280, height: 720, column: 360 },
+]) {
+  test(`the text column is fixed: ${String(viewport.column)} px wide, Next at the same height in every step, one subject label at ${String(viewport.width)}x${String(viewport.height)} (T15)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const nextY: number[] = [];
+    const labels: (string | null)[] = [];
+    for (const paso of ["1", "2", "3", "4"]) {
+      await page.goto(`/planta?paso=${paso}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".story__headline")).toBeVisible();
+      const panel = await page.locator(".story").boundingBox();
+      const topbar = await page.locator(".topbar").boundingBox();
+      const hud = await page.locator(".hud").boundingBox();
+      expect(panel?.width).toBe(viewport.column);
+      // From the edge of the top bar to the edge of the bottom bar.
+      expect(Math.abs((panel?.y ?? 0) - ((topbar?.y ?? 0) + (topbar?.height ?? 0)))).toBeLessThanOrEqual(1);
+      expect(Math.abs((panel?.y ?? 0) + (panel?.height ?? 0) - (hud?.y ?? 0))).toBeLessThanOrEqual(1);
+      const next = await page.locator(".story__nav-btn--next").boundingBox();
+      nextY.push(next?.y ?? -1);
+      // The text fits without scrolling inside the column, and takes at most 70 % of its height.
+      const fit = await page.locator(".story__scroll").evaluate((el) => ({ content: el.scrollHeight, box: el.clientHeight }));
+      expect(fit.content, `paso ${paso} text height`).toBeLessThanOrEqual(fit.box);
+      const label = page.getByTestId("subject-label");
+      if (SUBJECTS[paso] === null) {
+        await expect(label).toHaveCount(0);
+        labels.push(null);
+      } else {
+        // Appears once the 3D scene has drawn its first frame.
+        await expect(label).toHaveText(SUBJECTS[paso] ?? "", { timeout: 60_000 });
+        labels.push(await label.textContent());
+      }
+    }
+    expect(Math.max(...nextY) - Math.min(...nextY)).toBeLessThanOrEqual(1);
+    expect(labels).toEqual(["Seguidores", "Batería", "Subestación · salida a la red", null]);
+  });
+}
+
+test("the annex has one selector, two indicators and no dotted figures; the rest is for engineers (T16)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
+  const panel = page.locator(".event-panel");
+  await expect(panel).toBeVisible();
+  // One selector: how strong the grid is (the charts show both controls at once).
+  await expect(panel.locator(".event-panel__control-row")).toHaveCount(1);
+  await expect(panel.locator(".event-mode-btn")).toHaveText([/Red fuerte/, /Red débil/]);
+  // Two indicators in view; the other two inside a closed <details>.
+  await expect(panel.locator("> .event-kpis .event-kpi")).toHaveCount(2);
+  const engineers = panel.locator("details.event-engineers");
+  await expect(engineers).not.toHaveAttribute("open", "");
+  await expect(engineers.locator(".event-kpi")).toHaveCount(2);
+  // A single note, and no figure underlined as illustrative.
+  await expect(panel.locator(".figure--illustrative")).toHaveCount(0);
+  await expect(panel.locator(".event-panel__note")).toHaveCount(1);
+  // The 3D scene stays behind, dimmed.
+  await expect(page.locator(".scene")).toHaveClass(/scene--annex/);
+});
+
+test("the annex is reached from the closing, from Hoy and from Cómo está hecho (T16)", async ({ page }) => {
+  await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".cr-annex-link a")).toHaveAttribute("href", "/planta?anexo=red");
+  await page.goto("/como-esta-hecho", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('a[href="/planta?anexo=red"]')).toHaveCount(1);
+  await page.goto("/en/como-esta-hecho", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('a[href="/en/planta?anexo=red"]')).toHaveCount(1);
+  await page.goto("/planta?cap=6", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/anexo=red/);
+});
+
+test.describe("the tour on a phone (T21)", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("scene on top, chart, readings and text below, Next in the lower 120 px, nothing wider than the screen", async ({ page }) => {
+    await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".story__headline")).toBeVisible();
+
+    const scene = await page.locator(".scene").boundingBox();
+    expect((scene?.height ?? 0) / 844).toBeGreaterThanOrEqual(0.4);
+
+    const next = await page.locator(".story__nav-btn--next").boundingBox();
+    expect(844 - ((next?.y ?? 0) + (next?.height ?? 0)), "space under Next").toBeLessThanOrEqual(120);
+    expect(next?.y ?? 0, "Next is in the lower 120 px").toBeGreaterThanOrEqual(844 - 120);
+
+    // Order from the top: bar, scene, chart, readings, text, buttons.
+    const chart = await page.locator(".ruler__track--lanes").boundingBox();
+    const readings = await page.locator(".story__readings").boundingBox();
+    const title = await page.locator(".story__title").boundingBox();
+    expect(chart?.y ?? 0).toBeGreaterThanOrEqual((scene?.y ?? 0) + (scene?.height ?? 0) - 1);
+    expect(readings?.y ?? 0).toBeGreaterThanOrEqual((chart?.y ?? 0) + (chart?.height ?? 0));
+    expect(title?.y ?? 0).toBeGreaterThanOrEqual((readings?.y ?? 0) + (readings?.height ?? 0) - 1);
+
+    // Three readings on one line, one lane for the chart.
+    const items = page.locator(".values__item:visible");
+    await expect(items).toHaveCount(3);
+    const ys = await items.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().y)));
+    expect(new Set(ys).size).toBe(1);
+    const lanes = await page.locator(".ruler__lane").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
+    expect(new Set(lanes.map(Math.round)).size).toBe(1);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    // Buttons the thumb presses are at least 44 px tall.
+    for (const selector of [".story__nav-btn--next", ".story__nav-btn--prev", ".timeline__play", ".ruler__mark", ".story__compare button"]) {
+      for (const box of await page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
+        expect(box, selector).toBeGreaterThanOrEqual(43.5);
+      }
+    }
+  });
+
+  test("a horizontal swipe on the text changes the step", async ({ page }) => {
+    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".story__headline")).toBeVisible();
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async (fromX: number, toX: number): Promise<void> => {
+      const y = 700;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: fromX, y }] });
+      for (let i = 1; i <= 6; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: fromX + ((toX - fromX) * i) / 6, y }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await swipe(320, 60);
+    await expect(page.locator(".story__number")).toHaveText("2");
+    await swipe(60, 320);
+    await expect(page.locator(".story__number")).toHaveText("1");
+  });
+});

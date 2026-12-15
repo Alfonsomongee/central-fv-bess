@@ -315,6 +315,7 @@ export function Timeline({
         <button
           type="button"
           className="timeline__button timeline__play"
+          aria-label={isPlaying ? t.pause : t.play}
           aria-pressed={isPlaying}
           disabled={isEvent && !eventReady}
           onClick={() => {
@@ -326,7 +327,7 @@ export function Timeline({
           }}
         >
           <span aria-hidden="true">{isPlaying ? "❚❚" : "▶"}</span>
-          <span>{isPlaying ? t.pause : t.play}</span>
+          <span className="timeline__play-label">{isPlaying ? t.pause : t.play}</span>
           <span className="timeline__speed">
             {isEvent ? t.speedFactor.replace("{speed}", speed) : t.timelinePlaySpan.replace("{minutes}", playSpan)}
           </span>

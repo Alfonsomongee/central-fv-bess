@@ -217,6 +217,11 @@ export const motion = {
 export const layout = {
   /** Thin top bar height. */
   topBarPx: 44,
+  /** Width of the tour's text column, from the top bar to the bottom bar (T15). */
+  storyPanelPx: 400,
+  /** Same column below `storyPanelCompactBelowPx` of viewport width. */
+  storyPanelCompactPx: 360,
+  storyPanelCompactBelowPx: 1366,
   /** Max characters per line of chapter text (DESIGN §0). */
   textMeasureChMobile: 38,
   textMeasureChDesktop: 46,
@@ -262,6 +267,8 @@ export function cssVariables(): Record<string, string> {
     "--color-vl-hv220": voltageLevel.hv220,
     "--color-vl-control": voltageLevel.control,
     "--topbar-h": `${String(layout.topBarPx)}px`,
+    "--story-w": `${String(layout.storyPanelPx)}px`,
+    "--story-w-compact": `${String(layout.storyPanelCompactPx)}px`,
     "--motion-base": `${String(motion.baseMs)}ms`,
     "--easing": motion.easing,
   };
