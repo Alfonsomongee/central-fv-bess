@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Mover la cámara por el mapa
+- En la escena 3D, arrastrar con el botón izquierdo desplaza la vista sobre el suelo; el botón derecho orbita y la
+  rueda acerca. En pantalla táctil, un dedo desplaza y dos dedos acercan y giran. El punto de mira queda limitado
+  al recinto con un margen y nunca baja del suelo.
+
 ### «El año» abre en el año (backlog T18)
 - `/historico` abre en «Año completo» con la pregunta, una cifra protagonista (lo que añade la batería en el
   año, con su base rotulada), barras por mes y tres cifras de apoyo; el resto queda en «Más cifras». El ingreso

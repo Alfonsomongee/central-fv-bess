@@ -325,3 +325,29 @@ test.describe("the tour on a phone (T21)", () => {
     await expect(page.locator(".story__number")).toHaveText("1");
   });
 });
+
+test("dragging the scene pans along the ground and the view stays inside the plant's limits", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/planta?paso=3&quality=low", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120000 });
+  await page.waitForTimeout(1500);
+  const shot = () => page.screenshot({ clip: { x: 400, y: 60, width: 880, height: 470 }, animations: "allow", caret: "initial" });
+  const before = await shot();
+  await page.mouse.move(900, 360);
+  await page.mouse.down();
+  await page.mouse.move(700, 300, { steps: 2 });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  const afterPan = await shot();
+  expect(afterPan.equals(before)).toBe(false);
+  // A huge drag must not lose the plant: the canvas still shows scene content, not a flat sky/ground fill.
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.move(900, 360);
+    await page.mouse.down();
+    await page.mouse.move(100, 360, { steps: 2 });
+    await page.mouse.up();
+  }
+  await page.waitForTimeout(500);
+  const far = await shot();
+  expect(far.length).toBeGreaterThan(20_000);
+});
