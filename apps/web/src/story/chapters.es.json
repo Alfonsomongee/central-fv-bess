@@ -42,8 +42,8 @@
     },
     {
       "title": "El evento",
-      "body": "Ante una pérdida brusca de {trip} en la red equivalente, el BESS en grid-forming aporta {bessSurge} adicionales en el arranque del transitorio y frena la frecuencia en {fGfm}, frente a {fGfl} en grid-following (RMS, sin EMT).",
-      "headlineLabel": "aporte adicional en grid-forming"
+      "body": "Se pierde de golpe {trip} de generación en la red y la frecuencia cae. La batería, que impone su propia tensión y frecuencia (grid-forming), responde al instante y frena la caída en {fGfm}; una batería que solo sigue a la red (grid-following) la deja en {fGfl}. Es una simulación fasorial (RMS), sin transitorios electromagnéticos (EMT).",
+      "headlineLabel": "que aporta de más la batería en los primeros segundos"
     }
   ]
 }

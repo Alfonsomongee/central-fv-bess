@@ -7,6 +7,7 @@
  */
 import { formatNumber, formatQuantity } from "@vega/units";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
 import {
   hasExplicitDayParam,
   loadLiveIndex,
@@ -421,6 +422,11 @@ export function ControlRoomView() {
             <section className="cr-band cr-band--single">
               <EventList events={events} step={step} onSelectStep={handleSelectStep} />
             </section>
+            <p className="cr-annex-link">
+              <Link className="hiw-link" href={`${locale === "en" ? "/en" : ""}/planta?anexo=red`}>
+                {t.eventAnnexFromToday}
+              </Link>
+            </p>
           </main>
 
           <footer className="cr-footer">

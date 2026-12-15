@@ -111,7 +111,18 @@ export function plainReadings(input: ReadingInput, t: Messages, locale: Locale):
  * stopped, and every changed row says «contrafactual» so a cropped screenshot cannot pass it off as
  * plant operation.
  */
-export function StoryValues({ run, registry, step }: { run: RunData; registry: Registry; step: number }) {
+export function StoryValues({
+  run,
+  registry,
+  step,
+  compact = false,
+}: {
+  run: RunData;
+  registry: Registry;
+  step: number;
+  /** Phone layout: three readings on one line (the price is read on the chart's needle). */
+  compact?: boolean;
+}) {
   const t = useMessages();
   const locale = useLocale();
   const cf = useStoryStore(counterfactualActive);
@@ -130,9 +141,10 @@ export function StoryValues({ run, registry, step }: { run: RunData; registry: R
     t,
     locale,
   );
+  const shown = compact ? readings.filter((r) => r.id !== "price") : readings;
   return (
-    <dl className="values" aria-label={t.valuesLabel}>
-      {readings.map(({ id, label, value, context, socPct }) => (
+    <dl className={compact ? "values values--compact" : "values"} aria-label={t.valuesLabel}>
+      {shown.map(({ id, label, value, context, socPct }) => (
         <div className="values__item" key={id}>
           <dt className="values__label">{label}</dt>
           <dd className="values__value">

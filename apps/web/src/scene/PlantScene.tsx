@@ -13,6 +13,7 @@ import {
   Euler,
   Matrix4,
   MeshStandardMaterial,
+  PerspectiveCamera,
   Quaternion,
   Vector3,
   type InstancedMesh,
@@ -23,7 +24,8 @@ import type { RunData } from "../data/run";
 import { getPlayhead, sampleSignal, subscribePlayhead } from "../data/store";
 import { blockOfInstance } from "../equipment/sheet";
 import { CHAPTER_TRANSITION_MS, easeOut } from "../story/playback";
-import type { CameraPose } from "./cameras";
+import type { CameraPose, Vec3 } from "./cameras";
+import { applyFreeArea, type FreeAreaInsets } from "./viewOffset";
 import { toScene, trackerRotationZ } from "./frame";
 import { BessCutaway } from "./BessCutaway";
 import { EnergyFlows } from "./EnergyFlows";
@@ -535,6 +537,64 @@ function CameraRig({
   return null;
 }
 
+/** Shifts the projection so the step's target lands in the middle of what the text and bars leave free. */
+function FreeAreaOffset({ insets }: { insets: FreeAreaInsets }) {
+  const camera = useThree((st) => st.camera);
+  const size = useThree((st) => st.size);
+  const invalidate = useThree((st) => st.invalidate);
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    applyFreeArea(camera, size.width, size.height, insets);
+    invalidate();
+  }, [camera, size.width, size.height, insets, invalidate]);
+  return null;
+}
+
+/**
+ * The one label of the scene: the name of the equipment the step looks at, with no figures. A plain DOM
+ * element next to the canvas, placed every frame by projecting its anchor with the camera (view offset
+ * included), so it follows the flights and the orbit without a second React root.
+ */
+function SubjectLabel({ point, text }: { point: Vec3; text: string }) {
+  const gl = useThree((st) => st.gl);
+  const camera = useThree((st) => st.camera);
+  const size = useThree((st) => st.size);
+  const invalidate = useThree((st) => st.invalidate);
+  const element = useRef<HTMLSpanElement | null>(null);
+  const anchor = useMemo(() => new Vector3(...point), [point[0], point[1], point[2]]);
+  useEffect(() => {
+    const host = gl.domElement.parentElement;
+    if (!host) return undefined;
+    const el = document.createElement("span");
+    el.className = "scene-label";
+    el.setAttribute("data-testid", "subject-label");
+    el.style.visibility = "hidden";
+    host.appendChild(el);
+    element.current = el;
+    invalidate();
+    return () => {
+      host.removeChild(el);
+      element.current = null;
+    };
+  }, [gl, invalidate]);
+  useEffect(() => {
+    if (element.current) element.current.textContent = text;
+    invalidate();
+  }, [text, invalidate]);
+  const projected = useRef(new Vector3());
+  useFrame(() => {
+    const el = element.current;
+    if (!el) return;
+    projected.current.copy(anchor).project(camera);
+    const behind = projected.current.z > 1;
+    el.style.visibility = behind ? "hidden" : "visible";
+    const x = ((projected.current.x + 1) / 2) * size.width;
+    const y = ((1 - projected.current.y) / 2) * size.height;
+    el.style.transform = `translate(${String(Math.round(x))}px, ${String(Math.round(y))}px) translate(-50%, -100%)`;
+  });
+  return null;
+}
+
 const READY_FRAMES = 2;
 
 function FrameReadySignal({ readyKey, onReady }: { readyKey: string; onReady: () => void }) {
@@ -566,6 +626,10 @@ export interface SceneCamera {
   readonly fly: boolean;
   /** Slow orbit of the intro (off with prefers-reduced-motion). */
   readonly autoRotate: boolean;
+  /** Pixels the chrome covers; the projection is shifted so the target falls on the free area's centre. */
+  readonly insets: FreeAreaInsets;
+  /** Name of the equipment the step looks at and where to anchor it; null for the wide shots. */
+  readonly subject: { readonly point: Vec3; readonly text: string } | null;
 }
 
 export function PlantScene({
@@ -656,6 +720,8 @@ export function PlantScene({
           cancelFlight.current();
         }}
       />
+      <FreeAreaOffset insets={camera.insets} />
+      {camera.subject && <SubjectLabel point={camera.subject.point} text={camera.subject.text} />}
       <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} autoRotate={camera.autoRotate} cancel={cancelFlight} />
     </Canvas>
   );
