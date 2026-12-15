@@ -82,6 +82,11 @@ export const color = {
   slab: "#1B2024",
   /** Selector track and pressed state, one step above the slab. */
   raised: "#272D32",
+  /**
+   * «Battery» accent, only in the tour (ADR 0032, DESIGN §2.4): what the battery does in the chart
+   * and in the 3D flow. Never alone: the lane has a label and the side of zero gives the sense.
+   */
+  battery: "#88C888",
   /** Soft dark veil behind text over the scene: not a card (DESIGN §0). High enough opacity for WCAG AA/AAA over sunlit gravel. */
   veil: "rgba(16, 18, 20, 0.84)",
 } as const;
@@ -243,6 +248,7 @@ export function cssVariables(): Record<string, string> {
     "--color-slab": color.slab,
     "--color-raised": color.raised,
     "--color-scene-bg": color.sceneBg,
+    "--color-battery": color.battery,
     "--color-control-bg": color.controlRoomBg,
     "--color-control-surface": color.controlRoomSurface,
     "--color-control-normal": color.controlRoomNormal,

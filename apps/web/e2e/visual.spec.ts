@@ -125,9 +125,9 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await page.locator('[data-control="chapters"] button').nth(1).click();
     await expect(page.locator(".story__number")).toHaveText("3");
 
-    // Step marks on the ruler are clickable and name their step (PRE_LAUNCH_AUDIT 1.1): four, one per step.
+    // Named marks on the ruler (Mañana, Mediodía, Noche) are clickable and lead to their step (PRE_LAUNCH_AUDIT 1.1).
     const marks = page.locator(".ruler__mark");
-    await expect(marks).toHaveCount(4);
+    await expect(marks).toHaveCount(3);
     await marks.nth(1).click();
     await expect(page.locator(".story__number")).toHaveText("2");
     await expect(marks.nth(1)).toHaveAttribute("aria-current", "step");
