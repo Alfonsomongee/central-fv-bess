@@ -21,12 +21,15 @@ import {
   seriesMax,
   seriesRange,
   stepLinePath,
+  ticksClearOfNeedle,
   topLinePath,
 } from "./timelineProfile";
 
 const PROFILE_H = 100;
 /** Height of each lane in the viewBox units of its SVG (the CSS sets the pixels). */
 const LANE_VB = 100;
+/** Fraction of the axis around the needle that keeps no hour label of its own (the needle prints its hour). */
+const NEEDLE_LABEL_GAP = 0.07;
 const TICK_EVERY_HOURS = 6;
 const EVENT_TICK_PARTS = 4;
 
@@ -433,7 +436,7 @@ export function Timeline({
 
           <div className="ruler__footer" aria-hidden="true">
             <div className="ruler__ticks">
-              {(isEvent ? eventTicks : ticks).map((tick) => (
+              {(isEvent ? eventTicks : lanes ? ticksClearOfNeedle(ticks, run.steps, step, NEEDLE_LABEL_GAP) : ticks).map((tick) => (
                 <span
                   key={tick.index}
                   className="ruler__tick"

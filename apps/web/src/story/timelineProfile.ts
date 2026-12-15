@@ -272,3 +272,17 @@ export function profileSummary(input: ProfileSummaryInput): ProfileSummary {
     deliverTo: at(deliverLast),
   };
 }
+
+/**
+ * Axis labels that do not sit under the needle's own hour label: a tick closer than `minGap` (fraction of the
+ * axis) to the needle is dropped, so «23:45» never overprints «24».
+ */
+export function ticksClearOfNeedle<T extends { index: number }>(
+  ticks: readonly T[],
+  steps: number,
+  needleStep: number,
+  minGap: number,
+): T[] {
+  const needle = fractionOf(needleStep, steps);
+  return ticks.filter((tick) => Math.abs(fractionOf(tick.index, steps) - needle) >= minGap);
+}
