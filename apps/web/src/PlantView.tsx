@@ -20,7 +20,7 @@ import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
 import { EventStartLine } from "./story/EventStartLine";
-import { chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId, type SubjectKey } from "./story/story";
+import { BALANCE_CHAPTER, chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId, type SubjectKey } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { StoryValues } from "./story/StoryValues";
 import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
@@ -338,7 +338,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             dimmed={sidePanelOpen}
             hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
             directoryCount={catalogue ? catalogue.byId.size : null}
-            readings={tourPhone ? <StoryValues run={run} registry={registry} step={step} compact /> : null}
+            // The balance and the closing are about the whole day: an instant's readings add nothing there.
+            readings={
+              tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} step={step} compact /> : null
+            }
             onOpenDirectory={() => {
               setDirectoryOpen(true);
             }}

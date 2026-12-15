@@ -3559,14 +3559,14 @@ body {
     height: 42dvh;
   }
 
-  .hud--tour {
+  .hud.hud--tour {
     inset: calc(var(--topbar-live-h, 40px) + 42dvh) 0 auto 0;
     padding: var(--space-1) var(--space-2);
     border-top: 0;
     border-bottom: 1px solid var(--hairline-subtle);
   }
 
-  .story--tour {
+  .story.story--tour {
     top: calc(var(--topbar-live-h, 40px) + 42dvh + var(--hud-live-h, 120px));
     bottom: 0;
     max-height: none;

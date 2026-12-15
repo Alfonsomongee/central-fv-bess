@@ -84,7 +84,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T15, columna de texto fija, encuadre y etiqueta del sujeto | PR abierta (apilada sobre T13/T14) | `feat/fixed-panel` |
 | Relanzamiento: T19, barra superior renombrada y de una fila en móvil | PR abierta (apilada sobre T15) | `feat/topbar-views` |
 | Relanzamiento: T16, el evento como anexo | PR abierta (apilada sobre T19) | `feat/annex` |
-| Relanzamiento: T17, T18, T20, T21 | desbloqueadas, por orden del backlog | — |
+| Relanzamiento: T21, recorrido en móvil | PR abierta (apilada sobre T16) | `feat/mobile-tour` |
+| Relanzamiento: T17, T18, T20 | desbloqueadas, por orden del backlog | — |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
 
@@ -229,6 +230,28 @@ Formato de cada entrada:
   de los enlaces antiguos), acento `#8FB0F0` y los números protagonistas.
 - Preguntas abiertas: las tres del final de la ADR; faltan en el repo las secciones 7, 9 y 10 del
   documento de revisión.
+
+### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T21 (recorrido en móvil)
+- Rama: `feat/mobile-tour`, apilada sobre `feat/annex`.
+- Disposición (≤ 767 px, solo pasos 1–5): escena arriba (42 % del alto, `.scene--tour`), gráfica de un
+  carril debajo (`.hud--tour`: el precio sobre la energía tenue, play como icono de 44 px) y, abajo, el
+  texto (`.story--tour`) con las lecturas en una línea y Anterior / Siguiente pegados al borde inferior.
+  Las alturas de las barras son vivas (`--topbar-live-h`, `--hud-live-h`); el texto ocupa el resto.
+- Las lecturas pasan a la columna de texto en móvil (`StoryValues compact`: Sol, Batería y Red; el precio
+  se lee en la aguja de la gráfica) mediante `usePhone` (`matchMedia`). **Decisión:** en el balance y el
+  cierre no hay lecturas en móvil (hablan del día entero y dejan sitio a la cifra grande).
+- Navegación: deslizar en horizontal sobre el texto cambia de paso (antes era vertical, que chocaba con
+  el desplazamiento del texto). Sobre la escena el gesto sigue siendo la órbita de la cámara.
+- Cámara en móvil: sin desplazamiento de proyección (la escena ya es su propia banda).
+- Áreas táctiles ≥ 44 px: Anterior, Siguiente, play, marcas de la gráfica y selector «Con/Sin batería»
+  (test sobre el alto real). La barra superior sigue en 40 px por T19.
+- Pruebas e2e a 390×844 con `hasTouch`: escena ≥ 40 % del alto, Siguiente en los 120 px inferiores,
+  orden gráfico → lecturas → texto, tres lecturas en una fila, un solo carril, `scrollWidth ≤ innerWidth`,
+  deslizar a izquierda y a derecha por CDP.
+- Pendiente: en el paso 4 a 390×844 la cifra grande queda bajo el pliegue y se llega con un desplazamiento
+  corto del texto; no he encontrado hueco sin sacrificar la gráfica. Los snapshots móviles se generan con
+  el flujo de Linux al abrir la PR.
+- Preguntas abiertas para el autor: ninguna.
 
 ### 2026-12-15 — Claude Code (Sonnet 5.5) — Relanzamiento, T16 (el evento como anexo)
 - Rama: `feat/annex`, apilada sobre `feat/topbar-views`.
