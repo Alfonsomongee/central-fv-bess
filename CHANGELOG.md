@@ -7,6 +7,9 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ### Ficha de equipo: de quién es la potencia (backlog T25)
 - La minigráfica de la ficha de un bloque de batería (o de FV) dice en su primera línea que muestra la
   potencia de toda la batería, no solo de ese bloque.
+### Interior 3D de la batería oculto hasta tener fuentes (backlog T23)
+- La ficha de un bloque de batería ya no ofrece «Ver interior 3D»: una de sus cuatro partes (protección contra
+  incendios) no tiene parámetro con fuente en el registro. Vuelve cuando lo tenga.
 
 ### Lecturas llanas y gráfica de dos carriles (backlog T13 y T14)
 - La barra del recorrido lee Sol, Batería, Red y Precio con verbos («guarda», «entrega», «en
