@@ -125,9 +125,9 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await page.locator('[data-control="chapters"] button').nth(1).click();
     await expect(page.locator(".story__number")).toHaveText("3");
 
-    // Step marks on the ruler are clickable and name their step (PRE_LAUNCH_AUDIT 1.1): four, one per step.
+    // Named marks on the ruler (Mañana, Mediodía, Noche) are clickable and lead to their step (PRE_LAUNCH_AUDIT 1.1).
     const marks = page.locator(".ruler__mark");
-    await expect(marks).toHaveCount(4);
+    await expect(marks).toHaveCount(3);
     await marks.nth(1).click();
     await expect(page.locator(".story__number")).toHaveText("2");
     await expect(marks.nth(1)).toHaveAttribute("aria-current", "step");
@@ -398,16 +398,11 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
-  test("opens interactive 3D cutaway from a BESS block equipment sheet and closes on Escape", async ({ page }) => {
+  test("a BESS block sheet does not offer the 3D interior while its parts have no sourced text (T23)", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?paso=3&eq=BESS-B01", ".sheet");
     // The grid-forming control mode is one of the five facts of every BESS block (PRE_LAUNCH_AUDIT 1.4).
     await expect(page.locator(".sheet__facts")).toContainText("VSM");
-    const cutBtn = page.locator(".sheet__cutaway-btn");
-    await expect(cutBtn).toBeVisible();
-    await cutBtn.click();
-    await expect(cutBtn).toHaveAttribute("aria-pressed", "true");
-    await page.keyboard.press("Escape");
-    await expect(cutBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".sheet__cutaway-btn")).toHaveCount(0);
     assertZeroErrors(errors);
   });
 

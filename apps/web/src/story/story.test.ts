@@ -28,7 +28,7 @@ import {
   previousChapterId,
   sunriseStep,
 } from "./story";
-import { advancePlayhead, CHAPTER_TRANSITION_MS, easeOut, PLAYBACK_SPEED, stepsPerMs, transitionPlayhead, transitionStep } from "./playback";
+import { playbackMinutes, advancePlayhead, CHAPTER_TRANSITION_MS, easeOut, PLAYBACK_SPEED, stepsPerMs, transitionPlayhead, transitionStep } from "./playback";
 import { counterfactualActive } from "./storyStore";
 import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryTime } from "./urlState";
 
@@ -433,5 +433,17 @@ describe("the cover (T12)", () => {
       expect(line).not.toMatch(/[{}]/);
       expect(line.toLowerCase()).toMatch(locale === "es" ? /ficticia/ : /fictional/);
     }
+  });
+});
+
+describe("playing a day (T14)", () => {
+  it("takes the time the button announces: the day over the playback speed", () => {
+    expect(playbackMinutes(run.steps, run.manifest.timestep_min)).toBeCloseTo(
+      ((run.steps - 1) * run.manifest.timestep_min * 60) / PLAYBACK_SPEED / 60,
+      10,
+    );
+    // 24 h at 600 simulated seconds per second is 2.4 minutes; the day's last quarter is not played.
+    expect(playbackMinutes(97, 15)).toBeCloseTo(2.4, 6);
+    expect(playbackMinutes(97, 15, 1200)).toBeCloseTo(1.2, 6);
   });
 });

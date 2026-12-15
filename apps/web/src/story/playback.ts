@@ -14,6 +14,11 @@ export function stepsPerMs(timestepMin: number, speed = PLAYBACK_SPEED): number 
   return speed / (timestepMin * 60_000);
 }
 
+/** Real minutes that playing a whole day takes at the playback speed (first step to the last). */
+export function playbackMinutes(steps: number, timestepMin: number, speed = PLAYBACK_SPEED): number {
+  return ((steps - 1) * timestepMin * 60) / speed / 60;
+}
+
 /** Next playhead (fractional step) after `dtMs`; stops at the last step. */
 export function advancePlayhead(
   position: number,
