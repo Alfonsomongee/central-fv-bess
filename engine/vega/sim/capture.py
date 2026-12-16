@@ -40,7 +40,6 @@ from vega.pv import simulate_pv
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
     Registry,
     load_registry,
 )
@@ -403,12 +402,12 @@ def run_capture_analysis(
 
 
 def write_capture_artifact(artifact: CapturePricesArtifact, *, out_dir: Path) -> Path:
-    """Serialize artifact to ``out_dir / 'capture_prices.json'`` outside web public."""
-    web_public = (REPO_ROOT / "apps" / "web" / "public").resolve()
-    resolved_out = out_dir.resolve()
-    if resolved_out == web_public or web_public in resolved_out.parents:
-        raise ValueError("Prototype artifacts must not be written inside apps/web/public/")
+    """Serialize artifact to ``out_dir / 'capture_prices.json'`` (ADR 0038).
 
+    Since ADR 0038 was accepted the artifact is published next to ``year.json`` in
+    ``apps/web/public/runs/``; any other directory is allowed for local inspection.
+    """
+    resolved_out = out_dir.resolve()
     resolved_out.mkdir(parents=True, exist_ok=True)
     out_path = resolved_out / "capture_prices.json"
     out_path.write_text(
