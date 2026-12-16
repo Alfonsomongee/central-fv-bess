@@ -2,6 +2,20 @@
 
 All physical constants come from ``data/registry/`` (CLAUDE.md rule 1).
 Timestamps are UTC interval starts; solar geometry is evaluated at interval midpoints.
+
+References:
+    [pvlib-0.16.1] pvlib 0.16.1: tracking.singleaxis, irradiance.get_total_irradiance,
+    [pvlib-0.16.1] bifacial.infinite_sheds.get_irradiance, iam.martin_ruiz, temperature.faiman,
+    [pvlib-0.16.1] pvsystem.pvwatts_dc, pvarray.huld, location.Location.get_clearsky
+    [lorenzo2011] seguimiento con backtracking
+    [anderson2020] backtracking con pendiente
+    [perez1990] transposición de Perez
+    [mikofski2019] modelo bifacial infinite_sheds
+    [ineichen2002] cielo despejado de Ineichen-Perez
+    [martin2001] pérdidas angulares (IAM)
+    [faiman2008] temperatura de módulo
+    [dobos2014] potencia DC PVWatts
+    [huld2011] pérdida por baja irradiancia (PVGIS)
 """
 
 from __future__ import annotations

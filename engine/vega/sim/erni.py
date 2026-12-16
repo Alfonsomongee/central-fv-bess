@@ -5,6 +5,11 @@ is fictitious (ADR 0002). Red Electrica publishes per node and month the renewab
 not be integrated (ERNI) as a share of the renewable day-ahead schedule. No hourly profile is
 published, so each month gets one export limit, calibrated so that the PV-only plant loses that
 share of its energy; the hybrid then runs the same 48 h MILP knowing the limit.
+
+References:
+    [open-meteo] meteorología
+    [hersbach2020] ERA5, base de la meteorología histórica de Open-Meteo
+    [omie-marginal] precios del mercado diario
 """
 
 from __future__ import annotations

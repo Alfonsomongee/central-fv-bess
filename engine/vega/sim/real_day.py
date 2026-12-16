@@ -5,6 +5,11 @@ The plant stays fictional; the inputs are the latest real data. Each run goes th
 convergence) as the launch day, and is written as ``observed.*`` / ``today.*`` / ``scheduled.*``
 next to an
 ``index.json`` that the web reads (``apps/web/src/data/live.ts``).
+
+References:
+    [open-meteo] meteorología
+    [hersbach2020] ERA5, base de la meteorología histórica de Open-Meteo
+    [omie-marginal] precios del mercado diario
 """
 
 from __future__ import annotations

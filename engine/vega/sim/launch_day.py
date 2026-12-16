@@ -3,6 +3,11 @@
 Publishes a reproducible static run under ``apps/web/public/runs/`` (ROADMAP week 1,
 VALIDATION §4) with full provenance (engine version, registry_hash, topology_hash,
 data sources, illustrative parameter list, KPIs and chapter anchor timestamps).
+
+References:
+    [open-meteo] meteorología
+    [hersbach2020] ERA5, base de la meteorología histórica de Open-Meteo
+    [omie-marginal] precios del mercado diario
 """
 
 from __future__ import annotations

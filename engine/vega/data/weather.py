@@ -4,6 +4,9 @@ Open-Meteo ``shortwave_radiation`` (GHI), ``direct_normal_irradiance`` (DNI) and
 ``diffuse_radiation`` (DHI) at timestamp ``t`` are the **mean over the preceding hour**
 ``[t - 1 h, t]``. This module indexes each hourly row by ``interval_start_utc = t - 1 h``
 so every local-time window check and Ineichen clear-sky hourly average aligns exactly.
+
+References:
+    [open-meteo] Historical Weather API
 """
 
 from __future__ import annotations

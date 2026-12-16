@@ -8,6 +8,11 @@ continuous BESS energy carryover across days, followed by the BESS electro-therm
 
 Still an *energy* model downstream of the inverters: there is no AC load flow, PPC or reactive
 power, so substation/collector losses are not counted and the manifest says so.
+
+References:
+    [open-meteo] meteorología
+    [hersbach2020] ERA5, base de la meteorología histórica de Open-Meteo
+    [omie-marginal] precios del mercado diario
 """
 
 from __future__ import annotations

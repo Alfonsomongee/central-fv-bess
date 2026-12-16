@@ -1,6 +1,9 @@
 """Read PVGIS 5.3 (JRC) JSON responses stored under ``data/weather/pvgis/`` (ADR 0007).
 
 Only reads local files; the download commands are documented in that folder's ``SOURCE.md``.
+
+References:
+    [pvgis-5.3] respuestas guardadas de TMY y PVcalc
 """
 
 from __future__ import annotations

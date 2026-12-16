@@ -109,6 +109,10 @@ def optimize_arbitrage(
 
     ``export_limit_mw`` optionally caps the export of each timestep below the access capacity
     (ADR 0029). Without it the constraint matrix and bounds are those of the access capacity.
+
+    References:
+        [scipy-1.16] scipy.optimize.milp
+        [huangfu2018] HiGHS, el resolvedor que usa milp
     """
     prices = np.asarray(prices_eur_per_mwh, dtype=float)
     pv_avail = np.asarray(pv_available_ac_mw, dtype=float)

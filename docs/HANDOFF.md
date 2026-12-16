@@ -169,6 +169,21 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Claude Code (Opus 5.5) — Trazabilidad, fase 2.3
+- PR apilado sobre #101 (rama `feat/engine-references`, base `feat/bibliography-registry-citations`).
+- Bloques `References:` en 16 módulos de `engine/vega/`. Yo fijé la lista de citas y un subagente
+  Sonnet la aplicó. Revisé su diff: solo docstrings, sin código.
+- `scripts/check_citations.py`: 19 reglas, cada una une una llamada a un modelo externo con los ids
+  que la sostienen. Está en `pnpm check` (`check:citations`) y en el CI. Resultado: 50 ficheros, 0
+  problemas (eran 32 antes de los bloques).
+- `.github/workflows/link-check.yml`: comprobación semanal (lunes 06:17 UTC) con
+  `scripts/check_links.py`. Respeta robots.txt, espera 1 s por host y no reintenta. Si hay enlaces
+  rotos abre o comenta una incidencia; nunca falla un PR. Los 401/403/429 cuentan como aviso.
+- Medida local (2026-12-16), 45 URL: 1 rota (DOI de dobos2014, ya con `archive_url`) y 13 avisos
+  (6 por robots.txt, 3 por 403 de Wiley, 4 por 202).
+- Sin verificar: el workflow no se ha ejecutado en GitHub; corre al fusionarse o con
+  `workflow_dispatch`.
+
 ### 2026-12-15 — Claude Code (Opus 5.5) — Trazabilidad, fase 2.1–2.2 (bibliografía y citas)
 - Rama / PR: `feat/bibliography-registry-citations`; PR abierto, **sin fusionar**: lo decide el autor
   (ADR 0033 en estado «propuesta»). La fase 1 (auditoría) está en el PR #100. Los dos PR añaden una

@@ -85,6 +85,10 @@ def compute_hourly_ineichen_ghi(
 
     Uses 1-minute sampling averaged across each hour so the integral matches Open-Meteo's
     preceding-hour mean ``shortwave_radiation`` without phase bias.
+
+    References:
+        [pvlib-0.16.1] pvlib.location.Location.get_clearsky
+        [ineichen2002] cielo despejado de Ineichen-Perez
     """
     if interval_starts_utc.empty:
         return pd.Series(dtype=float, index=interval_starts_utc, name="ghi_ineichen_w_per_m2")
