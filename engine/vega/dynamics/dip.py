@@ -2,6 +2,10 @@
 
 Requirements come from Orden TED/749/2020, Anexo I, and live in ``data/dynamics/`` with their
 source. This is a simulation with generic models: not an EMT study, not a conformity test.
+
+References:
+    [andes-2.0.0] simulación en el dominio del tiempo (TDS)
+    [cui2021] ANDES
 """
 
 from __future__ import annotations

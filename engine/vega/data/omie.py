@@ -4,6 +4,9 @@ Downloads and parses OMIE public ``marginalpdbc_YYYYMMDD.1`` files.
 Verified column layout (against OMIE labeled ``INT_PBC_EV_H_1`` on split day 2026-04-12):
 ``YYYY;MM;DD;PERIOD;PRICE_PT_EUR_MWH;PRICE_ES_EUR_MWH;``.
 Column index 4 is Portugal and column index 5 is Spain.
+
+References:
+    [omie-marginal] ficheros marginalpdbc
 """
 
 from __future__ import annotations

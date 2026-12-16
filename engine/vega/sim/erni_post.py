@@ -2,6 +2,11 @@
 
 The post text is written by the author. Both files repeat the figures of the scenario; nothing is
 computed here. A month without data is written as such, never drawn as zero.
+
+References:
+    [open-meteo] meteorología
+    [hersbach2020] ERA5, base de la meteorología histórica de Open-Meteo
+    [omie-marginal] precios del mercado diario
 """
 
 from __future__ import annotations

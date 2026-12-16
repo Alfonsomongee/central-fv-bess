@@ -3,6 +3,11 @@
 Implements the open-source BSD-3-Clause capacity degradation model fitted to large-format (>250 Ah)
 prismatic LFP-graphite cells (Gasper et al., J. Energy Storage, 2023, doi:10.1016/j.est.2023.109042)
 with the Safari & Delacourt (2011) graphite anode potential ``Ua(SoC)``.
+
+References:
+    [blast-lite] modelo Lfp_Gr_250AhPrismatic, _params_life (líneas 96 a 109 del commit fdd0c77)
+    [gasper2023] datos de envejecimiento del modelo
+    [safari2011] potencial del ánodo Ua(SoC)
 """
 
 from __future__ import annotations

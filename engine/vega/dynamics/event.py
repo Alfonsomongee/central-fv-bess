@@ -3,6 +3,11 @@
 Scope boundary: positive-sequence phasor RMS dynamics (fixed integration step) with generic
 WECC/EPRI inverter models, never electromagnetic transients (EMT) or vendor models.
 Sign convention: ``p_bess_mw > 0`` discharging toward the grid (matches ``CLAUDE.md``).
+
+References:
+    [andes-2.0.0] modelos GENROU, TGOV1, SEXS, REGF2, REGCP1, REECA1, PLL1, PLL2
+    [cui2021] ANDES
+    [epri-gfm-memo] modelo REGF2 (cita del docstring de ANDES)
 """
 
 from __future__ import annotations

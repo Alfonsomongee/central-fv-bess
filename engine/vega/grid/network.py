@@ -294,7 +294,12 @@ def run_power_flow(
     pv_group_p_mw: Mapping[str, float] | None = None,
     bess_group_p_mw: Mapping[str, float] | None = None,
 ) -> PowerFlowResult:
-    """Run an AC Newton-Raphson power flow for the requested PV and BESS operating point."""
+    """Run an AC Newton-Raphson power flow for the requested PV and BESS operating point.
+
+    References:
+        [pandapower-3.5.6] pandapower.runpp
+        [thurner2018]
+    """
     net = plant.net
     pv_injs = [inj for inj in plant.topology.injections if inj.kind == InjectionKind.pv]
     bess_injs = [inj for inj in plant.topology.injections if inj.kind == InjectionKind.bess]
@@ -406,7 +411,13 @@ def run_short_circuit_poi(
     case: ShortCircuitCase = "max",
     include_plant_infeed: bool = False,
 ) -> ShortCircuitResult:
-    """Compute balanced 3-phase IEC 60909 short-circuit quantities at the POI bus."""
+    """Compute balanced 3-phase IEC 60909 short-circuit quantities at the POI bus.
+
+    References:
+        [pandapower-3.5.6] pandapower.shortcircuit.calc_sc
+        [thurner2018sc] implementación de IEC 60909 en pandapower
+        [iec-60909-0-2016] Tabla 1 (factor de tensión c), por fuente secundaria
+    """
     net = copy.deepcopy(plant.net)
     poi_id = plant.topology.poi_bus
     poi_idx = plant.bus_idx[poi_id]

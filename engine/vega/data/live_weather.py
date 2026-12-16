@@ -18,6 +18,9 @@ the mean over ``[t - 1 h, t]`` and is re-indexed to ``interval_start_utc = t - 1
 
 The output has exactly the columns of ``data/weather/open_meteo_merida_<date>.csv`` so the same
 ``simulate_day`` pipeline runs on it.
+
+References:
+    [open-meteo] Satellite Radiation y Forecast API
 """
 
 from __future__ import annotations
