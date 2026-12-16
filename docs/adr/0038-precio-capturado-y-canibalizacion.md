@@ -1,6 +1,6 @@
 # ADR 0038 — Métricas de precio capturado y canibalización solar
 
-- Estado: **propuesta** (prototipo de motor en fase 3; integración visual pendiente de `PRODUCT.md`)
+- Estado: **aceptada** (2026-12-16, el autor pidió implementar las mejoras; `PRODUCT.md` §8 enmendado). Publicado en `apps/web/public/runs/capture_prices.json` y leído en «El año»
 - Fecha: 2026-12-16
 - Relacionadas: ADR 0020 (año real), ADR 0024 (contorno EMS y `pv_only`), ADR 0028 (licencias), ADR 0033 (trazabilidad), `docs/research/EXPLORACION_DATOS.md` §3 y §7.1.
 

@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Precio capturado en «El año» (ADR 0038)
+- Nueva sección «Cuánto cobra cada MWh» en la pestaña del año: la media del mercado
+  (90,00 €/MWh), lo que cobraría de media el MWh solo FV (60,84 €/MWh, 67,6 % de la media) y el de la
+  planta con batería (104,21 €/MWh). Debajo, la tabla mes a mes plegada. Las cifras salen de
+  `runs/capture_prices.json`, que escribe `vega capture` junto a `year.json`.
+- La web solo muestra la sección si el artefacto tiene el mismo `registry_hash` y el mismo periodo que
+  `year.json`. Un test comprueba que sus ingresos coinciden con los de `year.json` con ±1 €.
+
 ### Gráficas de «El año» que se pueden leer
 - Las cuatro gráficas diarias tienen un cursor que da la fecha y el valor de cada serie. Los cursores
   van juntos en las cuatro, con el ratón y con las flechas del teclado (también Re Pág, Av Pág, Inicio

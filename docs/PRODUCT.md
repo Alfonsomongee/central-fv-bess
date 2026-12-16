@@ -153,7 +153,9 @@ Estilo ISA-101: gris, el color solo para lo anormal.
 ## 8. Histórico y metodología (`/historico` y `/como-esta-hecho`)
 - **`/historico`** (alias `/un-ano`): abre siempre en el año completo, con una cifra protagonista
   (ingresos con batería frente a solo FV, con su base; «neto» solo si descuenta el ciclado), barras
-  por mes con y sin batería y tres cifras de apoyo; el resto en «Más cifras». Tres horizontes en pestañas — año real de 365 días (ADR 0020 con arrastre 48 h, auxiliares y térmica), proyección de degradación LFP a 10 años (ADR 0023) y registro diario acumulado de mercado real (ADR 0025) con exportación CSV/JSON.
+  por mes con y sin batería y tres cifras de apoyo; el resto en «Más cifras». Debajo, «Cuánto cobra
+  cada MWh» (ADR 0038): precio capturado del año (media del mercado, solo FV y FV con batería) en tres
+  cifras de lectura, sin controles nuevos, y la tabla mes a mes plegada. Tres horizontes en pestañas — año real de 365 días (ADR 0020 con arrastre 48 h, auxiliares y térmica), proyección de degradación LFP a 10 años (ADR 0023) y registro diario acumulado de mercado real (ADR 0025) con exportación CSV/JSON.
 - **`/como-esta-hecho`**: página de lectura, una columna: qué es y qué no es, diseño de la planta y por qué (ADR resumidas),
   modelos y herramientas, resultados de validación (de MODEL_CARD), límites, fuentes, repo y devlog.
   Es la página que un ingeniero escéptico abre: tiene que resistir.
