@@ -92,6 +92,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Revisión de las 13 filas del BOE (ADR 0036) | hecho | PR #108 (`7b71a21`) |
 | Cámara del recorrido y enlaces `?eq=` del unifilar | hecho | PR #109 (`b850745`) |
 | Gráficas interactivas en «El año» (cursor, zoom y barras) | hecho | PR #110 (`1048395`) |
+| Exploración de datos — Fase 1 (inventario y calidad) | PR abierta (sin fusionar) | PR #112 (`research/inventario-datos`) |
+| Exploración de datos — Fase 2 (propuestas, muestras y ADRs 0037–0039 borrador) | PR abierta (sin fusionar) | PR #113 (`research/exploracion-datos`) |
+| Exploración de datos — Fase 3 prototipo 1 (precio capturado y canibalización) | PR en borrador (solo motor) | PR #114 (`research/precio-capturado`) |
+| Exploración de datos — Fase 3 prototipo 2 (matriz sensibilidad BESS) | PR en borrador (solo motor) | PR #115 (`research/sensibilidad-bess`) |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -173,6 +177,35 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Antigravity — Exploración de datos, APIs y prototipos de motor (Fases 1–3)
+- Ramas / PR abiertos (ninguno fusionado, siguiendo las reglas del encargo):
+  - **PR #112** (`research/inventario-datos`, Fase 1): `docs/research/INVENTARIO_DATOS.md` + `scripts/research/check_data_quality.py`.
+  - **PR #113** (`research/exploracion-datos`, Fase 2): `docs/research/EXPLORACION_DATOS.md`, `data/research/samples/` (8 muestras verificadas `<= 5 kB` + `README.md`), `docs/DATA_LICENSES.md`, `scripts/research/explore_line_a.py` y ADRs en borrador `0037-almacenamiento-historico`, `0038-precio-capturado-y-canibalizacion` y `0039-matriz-sensibilidad-bess`.
+  - **PR #114** (`research/precio-capturado`, Fase 3 · **borrador**): prototipo de motor `vega.sim.capture` (`python -m vega capture`), fixtures/tests offline en `engine/tests/test_capture_prices.py` e informe `docs/research/prototipo-precio-capturado.md` (cero cambios en `apps/web/`).
+  - **PR #115** (`research/sensibilidad-bess`, Fase 3 · **borrador**): prototipo de motor `vega.sim.sensitivity` (`python -m vega sensitivity`), fixtures/tests offline en `engine/tests/test_bess_sensitivity.py` e informe `docs/research/prototipo-sensibilidad-bess.md` (cero cambios en `apps/web/`).
+  - Este relevo en rama `docs/handoff-exploracion-datos`.
+- Hecho:
+  - Inventario completo de fuentes, artefactos derivados (señalando en negrita lo calculado no mostrado y lo descargado no usado), calidad cuantitativa (`0` huecos en OMIE/ERA5, DST `92/96/100` cuartos, desfase medio centroides solares `−1,85 min`), fallo de cruce de `registry_hash` en `live-runs` (`2026-12-15` con `pv_forecast_mwh: null`), *throttling* de GitHub Actions (`1,14 runs/día` reales frente a `720/mes` nominales) y crecimiento de `live-runs` (`359,0 kB` hoy, `~19,5 / 58,2 / 96,9 MB` a 1/3/5 años).
+  - Cálculos empíricos reales de Línea A (`explore_line_a.py`), auditoría real de Línea B (`2026-12-16`: 2 085 indicadores ESIOS catalogados, `ENTSO-E` PDF CC BY 4.0 con exclusión DA, `REData` `400` horario y `200` diario, `Ember` CC BY 4.0, `Energy-Charts` descartada por licencia, `Open-Meteo Ensemble/Hist-Forecast`, `PVGIS 5.3 seriescalc/horizon`, `NLR ATB 2025`), comparativa de almacenamiento a 1/3/5 años (`ADR 0037` recomendando `live-runs` con compactación mensual de Parquets frente a DuckDB-WASM `8,3 MB` gzip, Supabase Postgres y Cloudflare R2) y tabla de puntuación de 19 ideas.
+  - Prototipo 1 (`capture`): *baseload* `90,00 €/MWh` vs FV disponible `40,56 €/MWh` (`45,07 %`; `1,24 €/MWh` en feb 2026) vs solo FV exportada `60,84 €/MWh` vs híbrida neta POI `104,21 €/MWh` (`+43,37 €/MWh`), reproduciendo `26 084 996,71 €` / `13 242 905,01 €`.
+  - Prototipo 2 (`sensitivity`): malla `4×4` (`30..120 MW × 1..6 h`), de `+1,10 M€` a `+21,25 M€` anuales brutos, reproduciendo en la celda de referencia `96 MW / 384 MWh` los `12 842 091,69 €`, `309,6 EFC` y `89,48 %` de SoH al año 10 de `year.json`.
+- No verificado (pendiente a `2026-12-16`):
+  - **ESIOS API valores (`403` sin `x-api-key`):** IDs de aFRR/mFRR/desvíos/ERNI localizados en catálogo, pero falta `ESIOS_API_KEY` personal y localizar en catálogo la reserva de sustitución (`RR`) y banda aFRR a subir.
+  - **ENTSO-E API (`401` sin token)** para series `CC BY 4.0` (#18, #22–#27), **Ember API v1** (pide clave; los CSV mensuales sí están verificados), **AEMET OpenData** (bloqueado por WAF sin token), **CAMS McClear/ADS** (exige cuenta), **OMIE SIDC** (`precios_mibc` dio `404`), **REE capacidad nodal JSON/CSV** y **MITECO PRETOR** (`404`), y descarga CSV en **BatteryArchive** (apex `200`, `www.` error SSL).
+- Decisiones y puertas abiertas para el autor (listadas también en `EXPLORACION_DATOS.md` §8):
+  1. Decidir si solicitar tokens personales (`ESIOS_API_KEY`, `ENTSO-E`, `AEMET`, `CAMS`, `Ember API v1`) y confirmar postura sobre el aviso no comercial de REE/ESIOS y Open-Meteo.
+  2. Compartir la URL del Radar Normativo y secretos `VIGENCIA_URL`/`RADAR_READ_TOKEN` (`ADR 0035`/`0036`).
+  3. Aprobar o enmendar los borradores `ADR 0037` (compactación mensual en `live-runs`), `ADR 0038` (`capture`), `ADR 0039` (`sensitivity`), el enlace con Zenodo (`A7`) y la futura integración visual en `PRODUCT.md`.
+- Salida de comprobaciones:
+  - PR #112 en GitHub Actions: `engine` (`pass`), `engine-windows` (`pass`), `web` (`pass`), `data` (`pass`), `Vercel` (`pass`), `visual` (`fail` preexistente en `main`).
+  - PR #113 en GitHub Actions: `web` (`pass`), `data` (`pass`), `Vercel` (`pass`), `visual` (`fail` preexistente), `engine` y `engine-windows` lanzados al cierre.
+  - PR #114 (`precio-capturado`) y PR #115 (`sensibilidad-bess`) verificados localmente antes de abrir PR: `ruff check .`, `ruff format --check .`, `mypy vega` (`strict`, `61` archivos), `pytest` (`25 passed` en #114, `24 passed` en #115), `scripts/check_citations.py` (`55` archivos, `0` problemas) y workspace `pnpm` (`typecheck`, `317` tests en `vitest`, `eslint`, `check-no-domain-literals.mjs` sobre `155` ficheros) todos en verde; cero cambios en `apps/web/`.
+- Orden recomendado para seguir:
+  1. Revisar y fusionar **PR #112** (Fase 1 inventario).
+  2. Revisar **PR #113** (Fase 2 exploración, muestras, `DATA_LICENSES.md` y ADRs `0037`–`0039` en estado `propuesta`) y decidir las preguntas abiertas (§8).
+  3. Si se aprueban `ADR 0038` y `ADR 0039`, sacar de borrador y fusionar **PR #114** (`capture`) y **PR #115** (`sensitivity`), empezando por #114 y resolviendo la línea menor de `cli.py` al fusionar el segundo.
+  4. Enmendar `docs/PRODUCT.md` y abrir PRs separados para la integración visual en «El año» (junto al bug de `registry_hash` de `2026-12-15` en `live-runs`).
+
 ### 2026-12-16 — Antigravity — Fusión de PR #109 y PR #110
 - Rama / PR / commit: PR #109 (`fix/camera-targets` → `b850745`), PR #110 (`feat/year-charts-interactive` → `1048395`), rama de relevo `docs/handoff-merges-109-110`.
 - Hecho:

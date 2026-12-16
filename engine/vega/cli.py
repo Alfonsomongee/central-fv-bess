@@ -6,7 +6,6 @@ Subcommands are added task by task (``registry check``, ``run``, ``select-day``.
 import argparse
 import json
 import sys
-import tempfile
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -445,6 +444,36 @@ def _capture(args: argparse.Namespace) -> int:
     return 0
 
 
+def _sensitivity(args: argparse.Namespace) -> int:
+    from vega.sim.sensitivity import run_bess_sensitivity, write_sensitivity_artifact
+
+    powers = [float(x) for x in args.powers.split(",") if x.strip()] if args.powers else None
+    durations = [float(x) for x in args.durations.split(",") if x.strip()]
+    artifact = run_bess_sensitivity(
+        powers_mw=powers,
+        durations_h=durations,
+        with_degradation=not bool(args.no_degradation),
+        weather_csv=Path(args.weather_csv),
+        market_csv=Path(args.market_csv),
+        start=date.fromisoformat(args.start) if args.start else None,
+        end=date.fromisoformat(args.end) if args.end else None,
+        registry_dir=Path(args.registry_dir),
+        adr_dir=Path(args.adr_dir),
+    )
+    out_path = write_sensitivity_artifact(artifact, out_dir=Path(args.out_dir))
+    ref = [c for c in artifact.cells if c.is_reference]
+    ref_msg = (
+        (
+            f"ref {ref[0].p_bess_mw:g} MW / {ref[0].e_nom_mwh:g} MWh = "
+            f"+{ref[0].added_revenue_eur:.0f} EUR"
+        )
+        if ref
+        else "no reference cell in grid"
+    )
+    print(f"OK: {out_path} ({len(artifact.cells)} cells | {ref_msg})")
+    return 0
+
+
 def _erni(args: argparse.Namespace) -> int:
     from vega.sim.erni import run_erni, write_erni_artifact
 
@@ -729,14 +758,48 @@ def build_parser() -> argparse.ArgumentParser:
     capture.add_argument("--end", default=None, help="optional end date YYYY-MM-DD")
     capture.add_argument(
         "--out-dir",
-        default=str(Path(tempfile.gettempdir()) / "vega-capture"),
-        help="output directory (outside apps/web/public)",
+        default=str(DEFAULT_RUNS_DIR),
+        help="output runs directory (published next to year.json, ADR 0038)",
     )
     capture.add_argument(
         "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
     )
     capture.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     capture.set_defaults(handler=_capture)
+
+    sensitivity = sub.add_parser(
+        "sensitivity",
+        help="BESS power x duration sensitivity matrix prototype (ADR 0039)",
+    )
+    sensitivity.add_argument(
+        "--powers",
+        default=None,
+        help="comma-separated BESS power ratings in MW (default: 0.25,0.5,0.8,1.0 x POI)",
+    )
+    sensitivity.add_argument(
+        "--durations",
+        default="1,2,4,6",
+        help="comma-separated nominal durations in hours (default: 1,2,4,6)",
+    )
+    sensitivity.add_argument(
+        "--no-degradation",
+        action="store_true",
+        help="skip 10-year BLAST-Lite LFP degradation projection per cell",
+    )
+    sensitivity.add_argument("--weather-csv", default=str(DEFAULT_WEATHER_CSV), help="weather CSV")
+    sensitivity.add_argument("--market-csv", default=str(DEFAULT_MARKET_CSV), help="OMIE CSV")
+    sensitivity.add_argument("--start", default=None, help="optional start date YYYY-MM-DD")
+    sensitivity.add_argument("--end", default=None, help="optional end date YYYY-MM-DD")
+    sensitivity.add_argument(
+        "--out-dir",
+        default=str(Path(tempfile.gettempdir()) / "vega-sensitivity"),
+        help="output directory (outside apps/web/public)",
+    )
+    sensitivity.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    sensitivity.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    sensitivity.set_defaults(handler=_sensitivity)
 
     run_cmd = sub.add_parser("run", help="run plant simulations and export static artifacts")
     run_sub = run_cmd.add_subparsers(dest="run_command", required=True)
