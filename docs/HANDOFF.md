@@ -169,6 +169,21 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Claude Code (Opus 5.5) — Fusión del encargo de trazabilidad y estética
+- El autor delegó las decisiones y autorizó fusionar. Fusionados en `main` con merge commit, en orden:
+  #100, #101, #102, #103, #104, #105 y #106; en el radar, radar-normativo#1.
+- Conflictos resueltos:
+  - `docs/HANDOFF.md`: se conservan las entradas de las fases 1 y 2.
+  - `scripts/audit/out/style.json`: se queda la medida de la fase 3, que es la posterior.
+- Vercel desplegó `main` (07d38d7) en `web-ekwi.vercel.app`. Comprobado en el navegador:
+  - la escena carga sin errores de consola;
+  - «Cómo está hecho» muestra «Bibliografía (45)» y la línea de pendientes del BOE (13 leídos, 0 revisados).
+- Sigue pendiente:
+  - revisar a mano las 13 filas de `data/references/boe_projects.yaml` (ADR 0036);
+  - configurar `VIGENCIA_URL` o `RADAR_READ_TOKEN`;
+  - regenerar las capturas visuales. El job `visual` ya fallaba en `main` antes de esta fusión.
+  - en el radar, el job «Carrusel semanal (PDF)» falla por desbordamiento. Ese fallo no viene de radar-normativo#1.
+
 ### 2026-12-16 — Claude Code (Opus 5.5) — BOE, fase 4.2 (proyectos reales de hibridación)
 - PR #106 apilado sobre #105 (rama `feat/boe-projects`); ADR 0036 en estado propuesta.
 - Fuente: 13 anuncios BOE-B del radar (2026-10-22 a 2026-11-25). Se descartan cuatro híbridos con
