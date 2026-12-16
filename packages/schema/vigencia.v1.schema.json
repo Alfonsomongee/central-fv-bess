@@ -1,0 +1,257 @@
+{
+  "$defs": {
+    "BloqueCambiado": {
+      "additionalProperties": false,
+      "description": "Bloque del texto consolidado que una norma modificadora cambió.",
+      "properties": {
+        "id": {
+          "description": "Identificador del bloque en la API (p. ej. «a1-11»).",
+          "title": "Id",
+          "type": "string"
+        },
+        "titulo": {
+          "description": "Título del bloque (p. ej. «Artículo 19»).",
+          "title": "Titulo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "titulo"
+      ],
+      "title": "BloqueCambiado",
+      "type": "object"
+    },
+    "Cambio": {
+      "additionalProperties": false,
+      "description": "Una norma modificadora y los bloques que cambió.",
+      "properties": {
+        "id_norma": {
+          "description": "Identificador BOE de la norma modificadora.",
+          "title": "Id Norma",
+          "type": "string"
+        },
+        "fecha_publicacion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Publicación en el BOE (AAAA-MM-DD).",
+          "title": "Fecha Publicacion"
+        },
+        "fecha_vigencia": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Entrada en vigor del cambio (AAAA-MM-DD).",
+          "title": "Fecha Vigencia"
+        },
+        "bloques": {
+          "items": {
+            "$ref": "#/$defs/BloqueCambiado"
+          },
+          "title": "Bloques",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id_norma",
+        "fecha_publicacion",
+        "fecha_vigencia",
+        "bloques"
+      ],
+      "title": "Cambio",
+      "type": "object"
+    },
+    "Norma": {
+      "additionalProperties": false,
+      "description": "Estado de una norma ancla según la API de legislación consolidada del BOE.",
+      "properties": {
+        "id": {
+          "description": "Identificador BOE (BOE-A-AAAA-NNNNN).",
+          "title": "Id",
+          "type": "string"
+        },
+        "numero_oficial": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Numero Oficial"
+        },
+        "titulo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Titulo"
+        },
+        "rango": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rango"
+        },
+        "url_eli": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url Eli"
+        },
+        "url_html_consolidada": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url Html Consolidada"
+        },
+        "fecha_actualizacion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fecha (AAAA-MM-DD) de la última actualización del texto consolidado.",
+          "title": "Fecha Actualizacion"
+        },
+        "estado_consolidacion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estado Consolidacion"
+        },
+        "vigencia_agotada": {
+          "description": "`vigencia_agotada` de la API vale «S».",
+          "title": "Vigencia Agotada",
+          "type": "boolean"
+        },
+        "derogada": {
+          "description": "`estatus_derogacion` de la API vale «S».",
+          "title": "Derogada",
+          "type": "boolean"
+        },
+        "estatus_derogacion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Valor de la API, sin interpretar.",
+          "title": "Estatus Derogacion"
+        },
+        "cambios": {
+          "description": "Normas modificadoras, de la más antigua a la última.",
+          "items": {
+            "$ref": "#/$defs/Cambio"
+          },
+          "title": "Cambios",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "numero_oficial",
+        "titulo",
+        "rango",
+        "url_eli",
+        "url_html_consolidada",
+        "fecha_actualizacion",
+        "estado_consolidacion",
+        "vigencia_agotada",
+        "derogada",
+        "estatus_derogacion",
+        "cambios"
+      ],
+      "title": "Norma",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Documento publicado: `data/consolidada/vigencia.json` y `site/public/data/vigencia.json`.",
+  "properties": {
+    "contrato": {
+      "const": "radar-normativo/vigencia",
+      "title": "Contrato",
+      "type": "string"
+    },
+    "version_contrato": {
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "title": "Version Contrato",
+      "type": "string"
+    },
+    "comprobado_el": {
+      "description": "Día (UTC, AAAA-MM-DD) de la última consulta a la API.",
+      "title": "Comprobado El",
+      "type": "string"
+    },
+    "fuente": {
+      "title": "Fuente",
+      "type": "string"
+    },
+    "aviso": {
+      "title": "Aviso",
+      "type": "string"
+    },
+    "normas": {
+      "items": {
+        "$ref": "#/$defs/Norma"
+      },
+      "title": "Normas",
+      "type": "array"
+    }
+  },
+  "required": [
+    "contrato",
+    "version_contrato",
+    "comprobado_el",
+    "fuente",
+    "aviso",
+    "normas"
+  ],
+  "title": "Vigencia",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/radar-normativo/packages/contracts/vigencia.v1.schema.json"
+}

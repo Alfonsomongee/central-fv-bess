@@ -169,6 +169,30 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Claude Code (Opus 5.5) — BOE, fase 4.1 (vigencia de normas citadas)
+- La fase 1 justificaba 4.1 y 4.2; la 4.3 (novedades normativas) **no se hace**: solo 2 de 120
+  títulos en 5 semanas eran disposiciones generales (auditoría §3).
+- Radar: PR Alfonsomongee/radar-normativo#1, rama `feat/contrato-vigencia`.
+  - Contrato `radar-normativo/vigencia` v1 y esquema en `packages/contracts/`.
+  - `radar consolidada` escribe `data/consolidada/vigencia.json`.
+  - Seis anclas nuevas, resueltas por la API.
+  - Pasan 207 tests y ruff.
+- Aquí: PR apilado sobre #104 (rama `feat/vigencia-watch`).
+  - `scripts/check_vigencia.py` y sus 8 tests sin red.
+  - Flujo `vigencia.yml` (martes) y ADR 0035, en estado propuesta.
+- Comprobado con datos reales: `radar consolidada` contra la API del BOE, el 2026-12-16 y en una
+  copia temporal; después, este lector sobre su salida.
+  - Las 7 normas consolidadas citadas coinciden con `consolidated_on`: 0 hallazgos.
+  - TED/82/2026 y el P.O. 7.4 aparecen como fuera de control (sin texto consolidado).
+- Medidas: normas citadas bajo vigilancia automática, 0 de 9 antes y 7 de 9 después. Las 2
+  restantes no tienen texto consolidado.
+- **Sin hacer: decide el autor.**
+  - El radar es privado y su sitio de Vercel devuelve 404, así que el flujo no tiene fuente.
+    Falla con un error que dice qué configurar y no abre issues.
+  - Para dárselo: variable `VIGENCIA_URL` (sitio publicado) o secret `RADAR_READ_TOKEN` (solo
+    lectura).
+  - `vigencia.json` no existirá hasta fusionar radar#1 y que corra su flujo del lunes.
+
 ### 2026-12-16 — Claude Code (Opus 5.5) — Estética, fase 3 (ADR 0034)
 - PR apilado sobre #103 (rama `feat/visual-direction`). Orden de fusión: #101, #102, #103 y este.
 - ADR 0034, **propuesta**: cinco neutros + acento, cinco tamaños, dos pesos, rejilla de 4/8 px,

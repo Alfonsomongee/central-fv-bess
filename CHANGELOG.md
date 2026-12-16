@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Vigencia de las normas citadas (ADR 0035, fase 4.1)
+- `scripts/check_vigencia.py` lee el contrato `radar-normativo/vigencia` v1 (esquema copiado en
+  `packages/schema/vigencia.v1.schema.json`). Avisa si una norma citada tiene un texto consolidado
+  posterior a `consolidated_on`, se ha derogado o no está vigilada. Sin LLM.
+- Flujo semanal `vigencia.yml`: abre o comenta el issue «Normas citadas con cambios». Necesita una
+  fuente: la variable `VIGENCIA_URL` o el secret `RADAR_READ_TOKEN`.
+
 ### Dirección visual sobria (ADR 0034, fase 3)
 - Paleta de cinco neutros y un acento («batería»). Los grises de trazo se obtienen mezclando neutros.
   Se retiran los tokens `frame`, `slab`, `controlRoomBg`, `controlRoomSurface`, `sceneBg`,
