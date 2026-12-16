@@ -1,0 +1,957 @@
+{
+ "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+ "coverage": {
+  "parameters": 259,
+  "sourced": 56,
+  "sourced_cited": 56,
+  "sourced_verified": 56,
+  "illustrative": 80,
+  "illustrative_explained": 80,
+  "references": 45,
+  "references_verified": 41
+ },
+ "references": [
+  {
+   "id": "anderson2020",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.2172/1660126",
+   "archive_url": "https://www.osti.gov/biblio/1660126",
+   "es": [
+    "K. Anderson y M. Mikofski, \"Slope-Aware Backtracking for Single-Axis Trackers,\" ",
+    "National Renewable Energy Laboratory, informe técnico",
+    ", 2020, doi: 10.2172/1660126."
+   ],
+   "en": [
+    "K. Anderson and M. Mikofski, \"Slope-Aware Backtracking for Single-Axis Trackers,\" ",
+    "National Renewable Energy Laboratory, informe técnico",
+    ", 2020, doi: 10.2172/1660126."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "andes-2.0.0",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://docs.andes.app/en/v2.0.0/",
+   "archive_url": null,
+   "es": [
+    "CURENT, ",
+    "ANDES: Python software for symbolic power system modeling and numerical analysis",
+    ", versión 2.0.0, 2026. [En línea]. Disponible en: https://docs.andes.app/en/v2.0.0/"
+   ],
+   "en": [
+    "CURENT, ",
+    "ANDES: Python software for symbolic power system modeling and numerical analysis",
+    ", version 2.0.0, 2026. [Online]. Available: https://docs.andes.app/en/v2.0.0/"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "blast-lite",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py",
+   "archive_url": null,
+   "es": [
+    "National Renewable Energy Laboratory, ",
+    "BLAST-Lite, modelo Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)",
+    ", versión commit fdd0c778de5714a45ad4b512cc5328bd426c0341 (2024-08-01), 2024. [En línea]. Disponible en: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py"
+   ],
+   "en": [
+    "National Renewable Energy Laboratory, ",
+    "BLAST-Lite, modelo Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)",
+    ", version commit fdd0c778de5714a45ad4b512cc5328bd426c0341 (2024-08-01), 2024. [Online]. Available: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py"
+   ],
+   "cited_by": [
+    "bess.deg_lfp_p1_ratio",
+    "bess.deg_lfp_p2_ratio",
+    "bess.deg_lfp_p3_ratio",
+    "bess.deg_lfp_p4_ratio",
+    "bess.deg_lfp_p5_ratio",
+    "bess.deg_lfp_p6_ratio",
+    "bess.deg_lfp_p7_ratio",
+    "bess.deg_lfp_p8_ratio",
+    "bess.deg_lfp_pcal_ratio",
+    "bess.deg_lfp_pcyc_ratio"
+   ]
+  },
+  {
+   "id": "boe-a-2020-17278",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2020-17278",
+   "archive_url": null,
+   "es": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 1183/2020, de 29 de diciembre, de acceso y conexión a las redes de transporte y distribución de energía eléctrica,\" ",
+    "Boletín Oficial del Estado, núm. 340",
+    ", pp. 124893–124931, 2020, texto consolidado de 27 nov. 2026. [En línea]. Disponible en: https://www.boe.es/buscar/act.php?id=BOE-A-2020-17278 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 1183/2020, de 29 de diciembre, de acceso y conexión a las redes de transporte y distribución de energía eléctrica,\" ",
+    "Boletín Oficial del Estado, núm. 340",
+    ", pp. 124893–124931, 2020, consolidated text of 27 Nov. 2026. [Online]. Available: https://www.boe.es/buscar/act.php?id=BOE-A-2020-17278 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "regulation.rd_1183_2020_code"
+   ]
+  },
+  {
+   "id": "boe-a-2020-8965",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965",
+   "archive_url": null,
+   "es": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Orden TED/749/2020, de 16 de julio, por la que se establecen los requisitos técnicos para la conexión a la red necesarios para la implementación de los códigos de red de conexión,\" ",
+    "Boletín Oficial del Estado, núm. 208",
+    ", pp. 62406–62458, 2020, texto consolidado de 27 nov. 2026. [En línea]. Disponible en: https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Orden TED/749/2020, de 16 de julio, por la que se establecen los requisitos técnicos para la conexión a la red necesarios para la implementación de los códigos de red de conexión,\" ",
+    "Boletín Oficial del Estado, núm. 208",
+    ", pp. 62406–62458, 2020, consolidated text of 27 Nov. 2026. [Online]. Available: https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "grid.nominal_frequency_hz",
+    "poi.reactive_q_over_p_min_ratio",
+    "regulation.ted_749_2020_code"
+   ]
+  },
+  {
+   "id": "boe-a-2025-22434",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-22434",
+   "archive_url": null,
+   "es": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 997/2025, de 5 de noviembre, por el que se aprueban medidas urgentes para el refuerzo del sistema eléctrico,\" ",
+    "Boletín Oficial del Estado, núm. 267",
+    ", pp. 145447–145468, 2025, texto consolidado de 20 dic. 2025. [En línea]. Disponible en: https://www.boe.es/buscar/act.php?id=BOE-A-2025-22434 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 997/2025, de 5 de noviembre, por el que se aprueban medidas urgentes para el refuerzo del sistema eléctrico,\" ",
+    "Boletín Oficial del Estado, núm. 267",
+    ", pp. 145447–145468, 2025, consolidated text of 20 Dec. 2025. [Online]. Available: https://www.boe.es/buscar/act.php?id=BOE-A-2025-22434 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "regulation.rd_997_2025_code"
+   ]
+  },
+  {
+   "id": "boe-a-2026-15127",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127",
+   "archive_url": null,
+   "es": [
+    "Comisión Nacional de los Mercados y la Competencia, \"Resolución de 30 de junio de 2026, de la Comisión Nacional de los Mercados y la Competencia, por la que se modifican los procedimientos de operación eléctricos 7.4 y 14.4 para fomentar la prestación dinámica del servicio de control de tensión,\" ",
+    "Boletín Oficial del Estado, núm. 167",
+    ", pp. 96648–96692, 2026. [En línea]. Disponible en: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Comisión Nacional de los Mercados y la Competencia, \"Resolución de 30 de junio de 2026, de la Comisión Nacional de los Mercados y la Competencia, por la que se modifican los procedimientos de operación eléctricos 7.4 y 14.4 para fomentar la prestación dinámica del servicio de control de tensión,\" ",
+    "Boletín Oficial del Estado, núm. 167",
+    ", pp. 96648–96692, 2026. [Online]. Available: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "regulation.po_7_4_2026_code"
+   ]
+  },
+  {
+   "id": "boe-a-2026-19329",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-19329",
+   "archive_url": null,
+   "es": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Orden TED/966/2026, de 15 de septiembre, por la que se crea un mercado de capacidad en el sistema eléctrico peninsular español,\" ",
+    "Boletín Oficial del Estado, núm. 230",
+    ", pp. 122656–122687, 2026, texto consolidado de 5 oct. 2026. [En línea]. Disponible en: https://www.boe.es/buscar/act.php?id=BOE-A-2026-19329 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Orden TED/966/2026, de 15 de septiembre, por la que se crea un mercado de capacidad en el sistema eléctrico peninsular español,\" ",
+    "Boletín Oficial del Estado, núm. 230",
+    ", pp. 122656–122687, 2026, consolidated text of 5 Oct. 2026. [Online]. Available: https://www.boe.es/buscar/act.php?id=BOE-A-2026-19329 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "regulation.ted_966_2026_code"
+   ]
+  },
+  {
+   "id": "boe-a-2026-24926",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-24926",
+   "archive_url": null,
+   "es": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 1064/2026, de 26 de noviembre, por el que se establecen requisitos mínimos de diseño, equipamiento, funcionamiento y seguridad de las instalaciones que se conecten a las redes de transporte y distribución de energía eléctrica,\" ",
+    "Boletín Oficial del Estado, núm. 295",
+    ", pp. 161776–161861, 2026, texto consolidado de 27 nov. 2026. [En línea]. Disponible en: https://www.boe.es/buscar/act.php?id=BOE-A-2026-24926 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 1064/2026, de 26 de noviembre, por el que se establecen requisitos mínimos de diseño, equipamiento, funcionamiento y seguridad de las instalaciones que se conecten a las redes de transporte y distribución de energía eléctrica,\" ",
+    "Boletín Oficial del Estado, núm. 295",
+    ", pp. 161776–161861, 2026, consolidated text of 27 Nov. 2026. [Online]. Available: https://www.boe.es/buscar/act.php?id=BOE-A-2026-24926 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "poi.hybrid_limit_timer_s",
+    "regulation.rd_1064_2026_code"
+   ]
+  },
+  {
+   "id": "boe-a-2026-3212",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-3212",
+   "archive_url": null,
+   "es": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 88/2026, de 11 de febrero, por el que se aprueba el Reglamento general de suministro, comercialización y agregación de energía eléctrica,\" ",
+    "Boletín Oficial del Estado, núm. 38",
+    ", pp. 22233–22308, 2026, texto consolidado de 30 nov. 2026. [En línea]. Disponible en: https://www.boe.es/buscar/act.php?id=BOE-A-2026-3212 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Real Decreto 88/2026, de 11 de febrero, por el que se aprueba el Reglamento general de suministro, comercialización y agregación de energía eléctrica,\" ",
+    "Boletín Oficial del Estado, núm. 38",
+    ", pp. 22233–22308, 2026, consolidated text of 30 Nov. 2026. [Online]. Available: https://www.boe.es/buscar/act.php?id=BOE-A-2026-3212 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "regulation.rd_88_2026_code"
+   ]
+  },
+  {
+   "id": "boe-a-2026-3213",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-3213",
+   "archive_url": null,
+   "es": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Orden TED/82/2026, de 9 de febrero, por la que se modifica la Orden TED/749/2020, de 16 de julio, por la que se establecen los requisitos técnicos para la conexión a la red necesarios para la implementación de los códigos de red de conexión,\" ",
+    "Boletín Oficial del Estado, núm. 38",
+    ", pp. 22309–22315, 2026. [En línea]. Disponible en: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-3213 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Ministerio para la Transición Ecológica y el Reto Demográfico, \"Orden TED/82/2026, de 9 de febrero, por la que se modifica la Orden TED/749/2020, de 16 de julio, por la que se establecen los requisitos técnicos para la conexión a la red necesarios para la implementación de los códigos de red de conexión,\" ",
+    "Boletín Oficial del Estado, núm. 38",
+    ", pp. 22309–22315, 2026. [Online]. Available: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-3213 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "regulation.ted_82_2026_code"
+   ]
+  },
+  {
+   "id": "boe-a-2026-6544",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-6544",
+   "archive_url": null,
+   "es": [
+    "Jefatura del Estado, \"Real Decreto-ley 7/2026, de 20 de marzo, por el que se aprueba el Plan Integral de Respuesta a la Crisis en Oriente Medio,\" ",
+    "Boletín Oficial del Estado, núm. 71",
+    ", pp. 43245–43387, 2026, texto consolidado de 23 nov. 2026. [En línea]. Disponible en: https://www.boe.es/buscar/act.php?id=BOE-A-2026-6544 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Jefatura del Estado, \"Real Decreto-ley 7/2026, de 20 de marzo, por el que se aprueba el Plan Integral de Respuesta a la Crisis en Oriente Medio,\" ",
+    "Boletín Oficial del Estado, núm. 71",
+    ", pp. 43245–43387, 2026, consolidated text of 23 Nov. 2026. [Online]. Available: https://www.boe.es/buscar/act.php?id=BOE-A-2026-6544 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "regulation.rdl_7_2026_code"
+   ]
+  },
+  {
+   "id": "boe-b-2026-23608",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf",
+   "archive_url": null,
+   "es": [
+    "Área de Industria y Energía de la Delegación del Gobierno en Extremadura, \"Anuncio por el que se somete a información pública la solicitud de autorización administrativa previa y autorización administrativa de construcción del proyecto del módulo de almacenamiento \"BESS Gaetana\", en la provincia de Badajoz. Exp. PFot-101-ALM,\" ",
+    "Boletín Oficial del Estado, núm. 166, sección V-B",
+    ", pp. 37627–37630, 2026. [En línea]. Disponible en: https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Área de Industria y Energía de la Delegación del Gobierno en Extremadura, \"Anuncio por el que se somete a información pública la solicitud de autorización administrativa previa y autorización administrativa de construcción del proyecto del módulo de almacenamiento \"BESS Gaetana\", en la provincia de Badajoz. Exp. PFot-101-ALM,\" ",
+    "Boletín Oficial del Estado, núm. 166, sección V-B",
+    ", pp. 37627–37630, 2026. [Online]. Available: https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "references.gaetana_bess_power_mw",
+    "references.gaetana_pv_mw"
+   ]
+  },
+  {
+   "id": "boe-b-2026-34144",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf",
+   "archive_url": null,
+   "es": [
+    "Área de Industria y Energía de la Delegación del Gobierno en Extremadura, \"Anuncio por el que se somete a información pública la solicitud de autorización administrativa previa y autorización administrativa de construcción para el módulo de almacenamiento \"ALM HIB San Serván 2020\", para su hibridación con el parque fotovoltaico existente \"FV San Serván 2020\", y para una parte de su infraestructura de evacuación, en la provincia de Badajoz. Exp. PFOT-ALM-173,\" ",
+    "Boletín Oficial del Estado, núm. 260, sección V-B",
+    ", pp. 55437–55439, 2026. [En línea]. Disponible en: https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Área de Industria y Energía de la Delegación del Gobierno en Extremadura, \"Anuncio por el que se somete a información pública la solicitud de autorización administrativa previa y autorización administrativa de construcción para el módulo de almacenamiento \"ALM HIB San Serván 2020\", para su hibridación con el parque fotovoltaico existente \"FV San Serván 2020\", y para una parte de su infraestructura de evacuación, en la provincia de Badajoz. Exp. PFOT-ALM-173,\" ",
+    "Boletín Oficial del Estado, núm. 260, sección V-B",
+    ", pp. 55437–55439, 2026. [Online]. Available: https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "references.san_servan_bess_energy_mwh",
+    "references.san_servan_bess_power_mw",
+    "references.san_servan_pv_mw"
+   ]
+  },
+  {
+   "id": "catl-2024-tener",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.catl.com/en/news/6232.html",
+   "archive_url": null,
+   "es": [
+    "Nota de prensa de un fabricante de equipos (la interfaz omite la marca), 2024.",
+    "",
+    ""
+   ],
+   "en": [
+    "Equipment manufacturer press release (the interface omits the brand), 2024.",
+    "",
+    ""
+   ],
+   "cited_by": [
+    "references.container_20ft_class_low_energy_mwh"
+   ]
+  },
+  {
+   "id": "cui2021",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1109/TPWRS.2020.3017019",
+   "archive_url": null,
+   "es": [
+    "H. Cui, F. Li, y K. Tomsovic, \"Hybrid Symbolic-Numeric Framework for Power System Modeling and Analysis,\" ",
+    "IEEE Transactions on Power Systems",
+    ", vol. 36, no. 2, pp. 1373–1384, 2021, doi: 10.1109/TPWRS.2020.3017019."
+   ],
+   "en": [
+    "H. Cui, F. Li, and K. Tomsovic, \"Hybrid Symbolic-Numeric Framework for Power System Modeling and Analysis,\" ",
+    "IEEE Transactions on Power Systems",
+    ", vol. 36, no. 2, pp. 1373–1384, 2021, doi: 10.1109/TPWRS.2020.3017019."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "dobos2014",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.2172/1158421",
+   "archive_url": "https://www.osti.gov/biblio/1158421",
+   "es": [
+    "A. Dobos, \"PVWatts Version 5 Manual,\" ",
+    "National Renewable Energy Laboratory, informe técnico",
+    ", 2014, doi: 10.2172/1158421."
+   ],
+   "en": [
+    "A. Dobos, \"PVWatts Version 5 Manual,\" ",
+    "National Renewable Energy Laboratory, informe técnico",
+    ", 2014, doi: 10.2172/1158421."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "endesa-2026-ardila",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares",
+   "archive_url": null,
+   "es": [
+    "Endesa, \"Endesa inicia la construcción de sus primeros proyectos de baterías de litio en plantas solares en la península,\" ",
+    "Sala de prensa de Endesa",
+    ", 4 nov. 2026. [En línea]. Disponible en: https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Endesa, \"Endesa inicia la construcción de sus primeros proyectos de baterías de litio en plantas solares en la península,\" ",
+    "Sala de prensa de Endesa",
+    ", 4 Nov. 2026. [Online]. Available: https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "references.ardila_bess_energy_mwh",
+    "references.ardila_bess_power_mw",
+    "references.ardila_container_energy_mwh"
+   ]
+  },
+  {
+   "id": "energyglobal-2026-zelestra",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/",
+   "archive_url": null,
+   "es": [
+    "Energy Global, \"Zelestra and EDP expand hybrid solar-plus-storage partnership in Spain,\" ",
+    "Energy Global",
+    ", 5 oct. 2026. [En línea]. Disponible en: https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/ (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Energy Global, \"Zelestra and EDP expand hybrid solar-plus-storage partnership in Spain,\" ",
+    "Energy Global",
+    ", 5 Oct. 2026. [Online]. Available: https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/ (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "references.trujillo_bess_energy_mwh",
+    "references.trujillo_pv_dc_mwp"
+   ]
+  },
+  {
+   "id": "epri-gfm-memo",
+   "group": "modelos",
+   "status": "missing",
+   "verified": false,
+   "url": "https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html",
+   "archive_url": null,
+   "es": [
+    "D. Ramasubramanian, \"Proposal for suite of generic grid forming (GFM) positive sequence models,\" ",
+    "EPRI, memorando técnico",
+    ". [En línea]. Disponible en: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "D. Ramasubramanian, \"Proposal for suite of generic grid forming (GFM) positive sequence models,\" ",
+    "EPRI, memorando técnico",
+    ". [Online]. Available: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "esios-erni",
+   "group": "datos",
+   "status": "ok",
+   "verified": false,
+   "url": "https://www.esios.ree.es/",
+   "archive_url": null,
+   "es": [
+    "Red Eléctrica, \"ESIOS, boletines mensuales de energía renovable no integrada (ERNI),\" ",
+    "",
+    ". [En línea]. Disponible en: https://www.esios.ree.es/ (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Red Eléctrica, \"ESIOS, boletines mensuales de energía renovable no integrada (ERNI),\" ",
+    "",
+    ". [Online]. Available: https://www.esios.ree.es/ (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "eu-2016-631",
+   "group": "normativa",
+   "status": "ok",
+   "verified": false,
+   "url": "http://data.europa.eu/eli/reg/2016/631/oj",
+   "archive_url": null,
+   "es": [
+    "Comisión Europea, \"Reglamento (UE) 2016/631 de la Comisión, de 14 de abril de 2016, que establece un código de red sobre requisitos de conexión de generadores a la red,\" ",
+    "Diario Oficial de la Unión Europea, L 112",
+    ", 2016. [En línea]. Disponible en: http://data.europa.eu/eli/reg/2016/631/oj (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Comisión Europea, \"Reglamento (UE) 2016/631 de la Comisión, de 14 de abril de 2016, que establece un código de red sobre requisitos de conexión de generadores a la red,\" ",
+    "Diario Oficial de la Unión Europea, L 112",
+    ", 2016. [Online]. Available: http://data.europa.eu/eli/reg/2016/631/oj (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "faiman2008",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1002/pip.813",
+   "archive_url": null,
+   "es": [
+    "D. Faiman, \"Assessing the outdoor operating temperature of photovoltaic modules,\" ",
+    "Progress in Photovoltaics: Research and Applications",
+    ", vol. 16, no. 4, pp. 307–315, 2008, doi: 10.1002/pip.813."
+   ],
+   "en": [
+    "D. Faiman, \"Assessing the outdoor operating temperature of photovoltaic modules,\" ",
+    "Progress in Photovoltaics: Research and Applications",
+    ", vol. 16, no. 4, pp. 307–315, 2008, doi: 10.1002/pip.813."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "gasper2023",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1016/j.est.2023.109042",
+   "archive_url": null,
+   "es": [
+    "P. Gasper, A. Saxon, Y. Shi, E. Endler, K. Smith, y F. M. Thakkar, \"Degradation and modeling of large-format commercial lithium-ion cells as a function of chemistry, design, and aging conditions,\" ",
+    "Journal of Energy Storage",
+    ", vol. 73, Art. no. 109042, 2023, doi: 10.1016/j.est.2023.109042."
+   ],
+   "en": [
+    "P. Gasper, A. Saxon, Y. Shi, E. Endler, K. Smith, and F. M. Thakkar, \"Degradation and modeling of large-format commercial lithium-ion cells as a function of chemistry, design, and aging conditions,\" ",
+    "Journal of Energy Storage",
+    ", vol. 73, Art. no. 109042, 2023, doi: 10.1016/j.est.2023.109042."
+   ],
+   "cited_by": [
+    "bess.deg_lfp_p1_ratio",
+    "bess.deg_lfp_p2_ratio",
+    "bess.deg_lfp_p3_ratio",
+    "bess.deg_lfp_p4_ratio",
+    "bess.deg_lfp_p5_ratio",
+    "bess.deg_lfp_p6_ratio",
+    "bess.deg_lfp_p7_ratio",
+    "bess.deg_lfp_p8_ratio",
+    "bess.deg_lfp_pcal_ratio",
+    "bess.deg_lfp_pcyc_ratio"
+   ]
+  },
+  {
+   "id": "hersbach2020",
+   "group": "datos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1002/qj.3803",
+   "archive_url": null,
+   "es": [
+    "H. Hersbach, B. Bell, P. Berrisford et al., \"The ERA5 global reanalysis,\" ",
+    "Quarterly Journal of the Royal Meteorological Society",
+    ", vol. 146, no. 730, pp. 1999–2049, 2020, doi: 10.1002/qj.3803."
+   ],
+   "en": [
+    "H. Hersbach, B. Bell, P. Berrisford et al., \"The ERA5 global reanalysis,\" ",
+    "Quarterly Journal of the Royal Meteorological Society",
+    ", vol. 146, no. 730, pp. 1999–2049, 2020, doi: 10.1002/qj.3803."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "huangfu2018",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1007/s12532-017-0130-5",
+   "archive_url": null,
+   "es": [
+    "Q. Huangfu y J. A. J. Hall, \"Parallelizing the dual revised simplex method,\" ",
+    "Mathematical Programming Computation",
+    ", vol. 10, no. 1, pp. 119–142, 2018, doi: 10.1007/s12532-017-0130-5."
+   ],
+   "en": [
+    "Q. Huangfu and J. A. J. Hall, \"Parallelizing the dual revised simplex method,\" ",
+    "Mathematical Programming Computation",
+    ", vol. 10, no. 1, pp. 119–142, 2018, doi: 10.1007/s12532-017-0130-5."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "huld2011",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1016/j.solmat.2011.07.026",
+   "archive_url": null,
+   "es": [
+    "T. Huld et al., \"A power-rating model for crystalline silicon PV modules,\" ",
+    "Solar Energy Materials and Solar Cells",
+    ", vol. 95, no. 12, pp. 3359–3369, 2011, doi: 10.1016/j.solmat.2011.07.026."
+   ],
+   "en": [
+    "T. Huld et al., \"A power-rating model for crystalline silicon PV modules,\" ",
+    "Solar Energy Materials and Solar Cells",
+    ", vol. 95, no. 12, pp. 3359–3369, 2011, doi: 10.1016/j.solmat.2011.07.026."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "iec-60909-0-2016",
+   "group": "normativa",
+   "status": "secondary",
+   "verified": false,
+   "url": "https://webstore.iec.ch/en/publication/24100",
+   "archive_url": null,
+   "es": [
+    "International Electrotechnical Commission, ",
+    "IEC 60909-0:2016 Short-circuit currents in three-phase a.c. systems – Part 0: Calculation of currents",
+    ", IEC, 2016. [En línea]. Disponible en: https://webstore.iec.ch/en/publication/24100"
+   ],
+   "en": [
+    "International Electrotechnical Commission, ",
+    "IEC 60909-0:2016 Short-circuit currents in three-phase a.c. systems – Part 0: Calculation of currents",
+    ", IEC, 2016. [Online]. Available: https://webstore.iec.ch/en/publication/24100"
+   ],
+   "cited_by": [
+    "grid.sc_voltage_factor_cmax_ratio"
+   ]
+  },
+  {
+   "id": "ineichen2002",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1016/S0038-092X(02)00045-2",
+   "archive_url": null,
+   "es": [
+    "P. Ineichen y R. Perez, \"A new airmass independent formulation for the Linke turbidity coefficient,\" ",
+    "Solar Energy",
+    ", vol. 73, no. 3, pp. 151–157, 2002, doi: 10.1016/S0038-092X(02)00045-2."
+   ],
+   "en": [
+    "P. Ineichen and R. Perez, \"A new airmass independent formulation for the Linke turbidity coefficient,\" ",
+    "Solar Energy",
+    ", vol. 73, no. 3, pp. 151–157, 2002, doi: 10.1016/S0038-092X(02)00045-2."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "lorenzo2011",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1002/pip.1085",
+   "archive_url": null,
+   "es": [
+    "E. Lorenzo, L. Narvarte, y J. Muñoz, \"Tracking and back-tracking,\" ",
+    "Progress in Photovoltaics: Research and Applications",
+    ", vol. 19, no. 6, pp. 747–753, 2011, doi: 10.1002/pip.1085."
+   ],
+   "en": [
+    "E. Lorenzo, L. Narvarte, and J. Muñoz, \"Tracking and back-tracking,\" ",
+    "Progress in Photovoltaics: Research and Applications",
+    ", vol. 19, no. 6, pp. 747–753, 2011, doi: 10.1002/pip.1085."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "martin2001",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1016/S0927-0248(00)00408-6",
+   "archive_url": null,
+   "es": [
+    "N. Martin y J. M. Ruiz, \"Calculation of the PV modules angular losses under field conditions by means of an analytical model,\" ",
+    "Solar Energy Materials and Solar Cells",
+    ", vol. 70, no. 1, pp. 25–38, 2001, doi: 10.1016/S0927-0248(00)00408-6."
+   ],
+   "en": [
+    "N. Martin and J. M. Ruiz, \"Calculation of the PV modules angular losses under field conditions by means of an analytical model,\" ",
+    "Solar Energy Materials and Solar Cells",
+    ", vol. 70, no. 1, pp. 25–38, 2001, doi: 10.1016/S0927-0248(00)00408-6."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "mikofski2019",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1109/PVSC40753.2019.8980572",
+   "archive_url": null,
+   "es": [
+    "M. A. Mikofski, R. Darawali, M. Hamer, A. Neubert, y J. Newmiller, \"Bifacial Performance Modeling in Large Arrays,\" en ",
+    "2019 IEEE 46th Photovoltaic Specialists Conference (PVSC)",
+    ", 2019, pp. 1282–1287, doi: 10.1109/PVSC40753.2019.8980572."
+   ],
+   "en": [
+    "M. A. Mikofski, R. Darawali, M. Hamer, A. Neubert, and J. Newmiller, \"Bifacial Performance Modeling in Large Arrays,\" in ",
+    "2019 IEEE 46th Photovoltaic Specialists Conference (PVSC)",
+    ", 2019, pp. 1282–1287, doi: 10.1109/PVSC40753.2019.8980572."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "omie-marginal",
+   "group": "datos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.omie.es/es/file-access-list",
+   "archive_url": null,
+   "es": [
+    "OMIE, \"Precios marginales del mercado diario, zona española (marginalpdbc),\" ",
+    "",
+    ". [En línea]. Disponible en: https://www.omie.es/es/file-access-list (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "OMIE, \"Precios marginales del mercado diario, zona española (marginalpdbc),\" ",
+    "",
+    ". [Online]. Available: https://www.omie.es/es/file-access-list (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "open-meteo",
+   "group": "datos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://open-meteo.com/",
+   "archive_url": null,
+   "es": [
+    "Open-Meteo, \"Open-Meteo Historical Weather, Satellite Radiation and Forecast APIs,\" ",
+    "",
+    ". [En línea]. Disponible en: https://open-meteo.com/ (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Open-Meteo, \"Open-Meteo Historical Weather, Satellite Radiation and Forecast APIs,\" ",
+    "",
+    ". [Online]. Available: https://open-meteo.com/ (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "pandapower-3.5.6",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://pandapower.readthedocs.io/en/v3.5.6/",
+   "archive_url": null,
+   "es": [
+    "pandapower developers, ",
+    "pandapower",
+    ", versión 3.5.6, 2026. [En línea]. Disponible en: https://pandapower.readthedocs.io/en/v3.5.6/"
+   ],
+   "en": [
+    "pandapower developers, ",
+    "pandapower",
+    ", version 3.5.6, 2026. [Online]. Available: https://pandapower.readthedocs.io/en/v3.5.6/"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "perez1990",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1016/0038-092X(90)90055-H",
+   "archive_url": null,
+   "es": [
+    "R. Perez, P. Ineichen, R. Seals, J. Michalsky, y R. Stewart, \"Modeling daylight availability and irradiance components from direct and global irradiance,\" ",
+    "Solar Energy",
+    ", vol. 44, no. 5, pp. 271–289, 1990, doi: 10.1016/0038-092X(90)90055-H."
+   ],
+   "en": [
+    "R. Perez, P. Ineichen, R. Seals, J. Michalsky, and R. Stewart, \"Modeling daylight availability and irradiance components from direct and global irradiance,\" ",
+    "Solar Energy",
+    ", vol. 44, no. 5, pp. 271–289, 1990, doi: 10.1016/0038-092X(90)90055-H."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "pvgis-5.3",
+   "group": "datos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en",
+   "archive_url": null,
+   "es": [
+    "Joint Research Centre European Commission, \"Photovoltaic Geographical Information System (PVGIS) 5.3,\" ",
+    "",
+    ". [En línea]. Disponible en: https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Joint Research Centre European Commission, \"Photovoltaic Geographical Information System (PVGIS) 5.3,\" ",
+    "",
+    ". [Online]. Available: https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "pvlib-0.16.1",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://pvlib-python.readthedocs.io/en/v0.16.1/",
+   "archive_url": null,
+   "es": [
+    "pvlib python developers, ",
+    "pvlib python",
+    ", versión 0.16.1, 2026. [En línea]. Disponible en: https://pvlib-python.readthedocs.io/en/v0.16.1/"
+   ],
+   "en": [
+    "pvlib python developers, ",
+    "pvlib python",
+    ", version 0.16.1, 2026. [Online]. Available: https://pvlib-python.readthedocs.io/en/v0.16.1/"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "ree-etgfm-2025",
+   "group": "normativa",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf",
+   "archive_url": null,
+   "es": [
+    "Red Eléctrica de España, ",
+    "Especificación técnica de capacidades grid-forming (ET-GFM)",
+    ", Red Eléctrica (ree.es), 2025. [En línea]. Disponible en: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf"
+   ],
+   "en": [
+    "Red Eléctrica de España, ",
+    "Especificación técnica de capacidades grid-forming (ET-GFM)",
+    ", Red Eléctrica (ree.es), 2025. [Online]. Available: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf"
+   ],
+   "cited_by": [
+    "gfm.damping_bess_min_pct",
+    "gfm.damping_mpe_min_pct",
+    "gfm.energy_reserve_s",
+    "gfm.fault_current_duration_ms",
+    "gfm.fault_current_min_pu",
+    "gfm.h_default_s",
+    "gfm.h_max_s",
+    "gfm.h_min_s",
+    "gfm.h_proposed_s",
+    "gfm.island_response_max_ms",
+    "gfm.island_settling_max_ms",
+    "gfm.passivity_max_freq_hz",
+    "gfm.phase_jump_ip_min_pct",
+    "gfm.rocof_limit_hz_per_s",
+    "gfm.settling_time_ms",
+    "gfm.tm_proposed_s",
+    "gfm.voltage_step_t90_inst_ms",
+    "gfm.voltage_step_t90_posseq_ms",
+    "gfm.xeff_default_pu",
+    "gfm.xeff_max_poc_hv_pu",
+    "gfm.xeff_max_uge_lv_pu"
+   ]
+  },
+  {
+   "id": "ree-redata",
+   "group": "datos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.ree.es/es/datos/apidatos",
+   "archive_url": null,
+   "es": [
+    "Red Eléctrica, \"REData, API de datos del sistema eléctrico,\" ",
+    "",
+    ". [En línea]. Disponible en: https://www.ree.es/es/datos/apidatos (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Red Eléctrica, \"REData, API de datos del sistema eléctrico,\" ",
+    "",
+    ". [Online]. Available: https://www.ree.es/es/datos/apidatos (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "safari2011",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1149/1.3567007",
+   "archive_url": null,
+   "es": [
+    "M. Safari y C. Delacourt, \"Modeling of a Commercial Graphite/LiFePO4 Cell,\" ",
+    "Journal of The Electrochemical Society",
+    ", vol. 158, no. 5, A562, 2011, doi: 10.1149/1.3567007."
+   ],
+   "en": [
+    "M. Safari and C. Delacourt, \"Modeling of a Commercial Graphite/LiFePO4 Cell,\" ",
+    "Journal of The Electrochemical Society",
+    ", vol. 158, no. 5, A562, 2011, doi: 10.1149/1.3567007."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "scipy-1.16",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://docs.scipy.org/doc/scipy-1.16.2/reference/generated/scipy.optimize.milp.html",
+   "archive_url": null,
+   "es": [
+    "SciPy developers, ",
+    "SciPy: scipy.optimize.milp",
+    ", versión 1.16.3 (documentación publicada más cercana, 1.16.2), 2025. [En línea]. Disponible en: https://docs.scipy.org/doc/scipy-1.16.2/reference/generated/scipy.optimize.milp.html"
+   ],
+   "en": [
+    "SciPy developers, ",
+    "SciPy: scipy.optimize.milp",
+    ", version 1.16.3 (documentación publicada más cercana, 1.16.2), 2025. [Online]. Available: https://docs.scipy.org/doc/scipy-1.16.2/reference/generated/scipy.optimize.milp.html"
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "sungrow-2025-powertitan3",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.sungrowpower.com/en/newsdetail/6491",
+   "archive_url": null,
+   "es": [
+    "Nota de prensa de un fabricante de equipos (la interfaz omite la marca), 2025.",
+    "",
+    ""
+   ],
+   "en": [
+    "Equipment manufacturer press release (the interface omits the brand), 2025.",
+    "",
+    ""
+   ],
+   "cited_by": [
+    "references.container_20ft_class_high_energy_mwh"
+   ]
+  },
+  {
+   "id": "thurner2018",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://doi.org/10.1109/TPWRS.2018.2829021",
+   "archive_url": null,
+   "es": [
+    "L. Thurner et al., \"pandapower—An Open-Source Python Tool for Convenient Modeling, Analysis, and Optimization of Electric Power Systems,\" ",
+    "IEEE Transactions on Power Systems",
+    ", vol. 33, no. 6, pp. 6510–6521, 2018, doi: 10.1109/TPWRS.2018.2829021."
+   ],
+   "en": [
+    "L. Thurner et al., \"pandapower—An Open-Source Python Tool for Convenient Modeling, Analysis, and Optimization of Electric Power Systems,\" ",
+    "IEEE Transactions on Power Systems",
+    ", vol. 33, no. 6, pp. 6510–6521, 2018, doi: 10.1109/TPWRS.2018.2829021."
+   ],
+   "cited_by": []
+  },
+  {
+   "id": "thurner2018sc",
+   "group": "modelos",
+   "status": "ok",
+   "verified": true,
+   "url": "https://arxiv.org/abs/1802.01502",
+   "archive_url": null,
+   "es": [
+    "Thurner, L., Braun, y M., \"Vectorized Calculation of Short Circuit Currents Considering Distributed Generation - An Open Source Implementation of IEC 60909,\" ",
+    "arXiv:1802.01502",
+    ", 2018. [En línea]. Disponible en: https://arxiv.org/abs/1802.01502 (Consultado el 15 dic. 2026)"
+   ],
+   "en": [
+    "Thurner, L., Braun, and M., \"Vectorized Calculation of Short Circuit Currents Considering Distributed Generation - An Open Source Implementation of IEC 60909,\" ",
+    "arXiv:1802.01502",
+    ", 2018. [Online]. Available: https://arxiv.org/abs/1802.01502 (Accessed 15 Dec. 2026)"
+   ],
+   "cited_by": [
+    "grid.sc_voltage_factor_cmax_ratio"
+   ]
+  }
+ ]
+}
