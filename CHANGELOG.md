@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### «¿Por qué esta batería y no otra?» y coste de ciclado frente a desgaste (ADR 0039)
+- `vega sensitivity` escribe `runs/bess_sensitivity.json` junto a `year.json`: 16 combinaciones de
+  potencia y horas de batería, cada una un año completo simulado, más la batería de la planta con
+  siete costes de ciclado (0 a 5 veces el del registro) y su SoH proyectado al año diez.
+- «El año» muestra la matriz como tabla con la planta marcada y la nota de que es ingreso bruto sin
+  inversión; la pestaña de degradación muestra el barrido. Solo aparecen si el artefacto se calculó
+  con el mismo registro y año que la página. ADR 0039 aceptada.
+
 ### Gráficas de «El año» que se pueden leer
 - Las cuatro gráficas diarias tienen un cursor que da la fecha y el valor de cada serie. Los cursores
   van juntos en las cuatro, con el ratón y con las flechas del teclado (también Re Pág, Av Pág, Inicio

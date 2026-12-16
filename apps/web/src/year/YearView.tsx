@@ -17,6 +17,7 @@ import {
   type LedgerLoadResult,
 } from "../data/ledger";
 import { useSceneData } from "../data/sceneData";
+import { cellAt, loadSensitivity, type SensitivityData } from "../data/sensitivity";
 import { loadYear, monthlyTotals, type YearColumn, type YearData, type YearDegradationPoint } from "../data/year";
 import { REPO_URL } from "../equipment/sheet";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
@@ -29,6 +30,7 @@ const CHART_HEIGHT = 190;
 const MONTH_S = 28 * 86400;
 const ADR_YEAR_HREF = `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`;
 const ADR_DEG_HREF = `${REPO_URL}/blob/main/docs/adr/0023-degradacion-bess-lfp-10-anos.md`;
+const ADR_SIZING_HREF = `${REPO_URL}/blob/main/docs/adr/0039-matriz-sensibilidad-bess.md`;
 const ADR_LEDGER_HREF = `${REPO_URL}/blob/main/docs/adr/0025-historico-diario-supabase-y-ledger.md`;
 
 interface Line {
@@ -439,6 +441,7 @@ export function YearView() {
   const [year, setYear] = useState<YearData | null>(null);
   const [ledger, setLedger] = useState<LedgerLoadResult>({ source: "empty", updatedUtc: null, rows: [] });
   const [failed, setFailed] = useState(false);
+  const [sizing, setSizing] = useState<SensitivityData | null>(null);
 
   useEffect(() => {
     void loadScene();
@@ -450,6 +453,12 @@ export function YearView() {
           console.error(err);
           setFailed(true);
         }
+      });
+    // Optional section: without its artifact the rest of the year still shows.
+    loadSensitivity(ctrl.signal)
+      .then(setSizing)
+      .catch((err: unknown) => {
+        if (!ctrl.signal.aborted) console.error(err);
       });
     void loadDailyLedger(ctrl.signal).then((res) => {
       if (!ctrl.signal.aborted) setLedger(res);
@@ -508,6 +517,10 @@ export function YearView() {
       values: totals.map((col) => col[i]?.[1] ?? 0),
     }));
   }, [year]);
+
+  // Shown only when computed with the same registry and year as the page.
+  const size = sizing && year && sizing.registryHash === year.registryHash && sizing.periodStart === year.periodStart ? sizing : null;
+  const sizeRef = size?.cells.find((c) => c.isReference);
 
   const ledgerTotals = useMemo(() => sumLedger(ledger.rows), [ledger.rows]);
   const ledgerSourceLabel =
@@ -863,6 +876,99 @@ export function YearView() {
             />
           </section>
 
+          {size && sizeRef && (
+            <section className="hiw-section" aria-labelledby="year-sizing" data-sizing-section>
+              <h2 id="year-sizing" className="hiw-h2">
+                {t.sizingTitle}
+              </h2>
+              <p className="hiw-p">
+                {t.sizingLead
+                  .replace("{power}", q(sizeRef.pBessMw, "MW", 0))
+                  .replace("{energy}", q(sizeRef.eNomMwh, "MWh", 0))}
+              </p>
+              <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                <table className="hiw-table sizing-table">
+                  <caption>{t.sizingCaption}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.sizingColPower}</th>
+                      {size.durationsH.map((d) => (
+                        <th key={d} scope="col" className="num-col">
+                          {q(d, "h", 0)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {size.powersMw.map((p) => (
+                      <tr key={p}>
+                        <th scope="row">{q(p, "MW", 0)}</th>
+                        {size.durationsH.map((d) => {
+                          const c = cellAt(size, p, d);
+                          return (
+                            <td
+                              key={d}
+                              className={c?.isReference ? "hiw-mono num-col sizing-table__ref" : "hiw-mono num-col"}
+                              {...(c?.isReference ? { "aria-label": `${q(c.addedRevenueEur, "€", 0)} · ${t.sizingRefMark}` } : {})}
+                            >
+                              {c ? q(c.addedRevenueEur, "€", 0) : "—"}
+                              {c?.isReference && <span className="sizing-table__mark"> · {t.sizingRefMark}</span>}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="year-hero__basis">
+                {t.sizingBasis}{" "}
+                <a href={ADR_SIZING_HREF} target="_blank" rel="noreferrer">
+                  {t.sizingAdrLink}
+                </a>
+              </p>
+              <details className="year-more">
+                <summary>{t.sizingMoreTitle}</summary>
+                <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                  <table className="hiw-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t.sizingColPower}</th>
+                        <th scope="col" className="num-col">
+                          {t.sizingColEnergy}
+                        </th>
+                        <th scope="col" className="num-col">
+                          {t.sizingColAdded}
+                        </th>
+                        <th scope="col" className="num-col">
+                          {t.sizingColPerMwh}
+                        </th>
+                        <th scope="col" className="num-col">
+                          {t.sizingColCycles}
+                        </th>
+                        <th scope="col" className="num-col">
+                          {t.sizingColSoh}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {size.cells.map((c) => (
+                        <tr key={`${String(c.pBessMw)}-${String(c.durationH)}`}>
+                          <th scope="row">{q(c.pBessMw, "MW", 0)}</th>
+                          <td className="hiw-mono num-col">{q(c.eNomMwh, "MWh", 0)}</td>
+                          <td className="hiw-mono num-col">{q(c.addedRevenueEur, "€", 0)}</td>
+                          <td className="hiw-mono num-col">{q(c.addedRevenuePerMwhEurYr, "€", 0)}</td>
+                          <td className="hiw-mono num-col">{formatNumber(c.equivalentCycles, { digits: 0, locale })}</td>
+                          <td className="hiw-mono num-col">{c.sohYear10Pct === null ? "—" : q(c.sohYear10Pct, "%", 2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+          )}
+
           <section className="hiw-section" aria-labelledby="year-months">
             <div className="year-section-head">
               <h2 id="year-months" className="hiw-h2">
@@ -1006,6 +1112,58 @@ export function YearView() {
                   </tbody>
                 </table>
               </div>
+            </section>
+          )}
+
+          {activeTab === "degradacion" && size && size.cycleCostSweep.length > 0 && (
+            <section className="hiw-section" aria-labelledby="deg-cycle-cost" data-cycle-cost-section>
+              <h2 id="deg-cycle-cost" className="hiw-h2">
+                {t.cycleTitle}
+              </h2>
+              <p className="hiw-p">{t.cycleLead}</p>
+              <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                <table className="hiw-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.cycleColCost}</th>
+                      <th scope="col" className="num-col">
+                        {t.cycleColCycles}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.cycleColAdded}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.cycleColSoh}
+                      </th>
+                      <th scope="col" className="num-col">
+                        {t.cycleColAdded10y}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {size.cycleCostSweep.map((pt) => (
+                      <tr key={pt.cycleCostEurPerMwh} className={pt.isReference ? "sizing-table__ref" : undefined}>
+                        <th scope="row">
+                          {q(pt.cycleCostEurPerMwh, "€/MWh", 0)}
+                          {pt.isReference && <span className="sizing-table__mark"> · {t.cycleRefMark}</span>}
+                        </th>
+                        <td className="hiw-mono num-col">{formatNumber(pt.equivalentCycles, { digits: 1, locale })}</td>
+                        <td className="hiw-mono num-col">{q(pt.addedRevenueEur, "€", 0)}</td>
+                        <td className="hiw-mono num-col">{pt.sohYear10Pct === null ? "—" : q(pt.sohYear10Pct, "%", 2)}</td>
+                        <td className="hiw-mono num-col">
+                          {pt.addedRevenue10yEur === null ? "—" : q(pt.addedRevenue10yEur, "€", 0)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="year-hero__basis">
+                {t.cycleBasis}{" "}
+                <a href={ADR_DEG_HREF} target="_blank" rel="noreferrer">
+                  {t.cycleAdrLink}
+                </a>
+              </p>
             </section>
           )}
 
