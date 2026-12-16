@@ -35,6 +35,7 @@ EQUIPMENT_BRANDS: tuple[str, ...] = (
     "tesla",
     "byd",
     "wartsila",
+    "powin",
     "wärtsilä",
 )
 
