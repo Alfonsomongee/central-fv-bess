@@ -4,10 +4,9 @@
  */
 import { color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale, type Unit } from "@vega/units";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import uPlot from "uplot";
-import "uplot/dist/uPlot.min.css";
 import {
   downloadTextFile,
   ledgerToCsv,
@@ -22,9 +21,12 @@ import { loadYear, monthlyTotals, type YearColumn, type YearData, type YearDegra
 import { REPO_URL } from "../equipment/sheet";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
+import { CursorPlot, type XRange } from "./CursorPlot";
 import { dayKindLabel } from "./dayKind";
 
 const CHART_HEIGHT = 190;
+/** Seconds in the shortest month, the tick step below which the x axis names the day. */
+const MONTH_S = 28 * 86400;
 const ADR_YEAR_HREF = `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`;
 const ADR_DEG_HREF = `${REPO_URL}/blob/main/docs/adr/0023-degradacion-bess-lfp-10-anos.md`;
 const ADR_LEDGER_HREF = `${REPO_URL}/blob/main/docs/adr/0025-historico-diario-supabase-y-ledger.md`;
@@ -51,6 +53,13 @@ function longDate(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+/** Date of a chart point (seconds at local noon), as «12 mar 2026». */
+function dayLabel(seconds: number, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+    new Date(seconds * 1000),
+  );
+}
+
 function yearAreaFill(u: uPlot): CanvasGradient | string {
   const { top, height } = u.bbox;
   if (!(height > 0)) return color.trendFill;
@@ -69,20 +78,26 @@ interface MonthRow {
 /**
  * Grouped bars, one pair per month: revenue with the battery (light) and without it (dim). Plain SVG so
  * the chart reads the same on a phone; the month-by-month table stays below as the exact source.
+ * Hovering or focusing a month lights it and gives its figures in the line under the chart.
  */
 function MonthlyBars({
   rows,
   locale,
   withLabel,
   withoutLabel,
+  addedLabel,
+  hint,
   ariaTemplate,
 }: {
   rows: readonly MonthRow[];
   locale: Locale;
   withLabel: string;
   withoutLabel: string;
+  addedLabel: string;
+  hint: string;
   ariaTemplate: string;
 }) {
+  const [active, setActive] = useState<number | null>(null);
   const width = 720;
   const height = 200;
   const pad = { top: 8, right: 8, bottom: 26, left: 8 };
@@ -92,21 +107,45 @@ function MonthlyBars({
   const slot = plotW / Math.max(1, rows.length);
   const barW = Math.max(2, slot * 0.34);
   const y = (v: number) => pad.top + plotH - (Math.max(0, v) / max) * plotH;
+  const eur = (v: number) => formatQuantity(v, "€", { digits: 0, locale });
   const best = rows.reduce<MonthRow | null>((acc, r) => (acc === null || r.withBess - r.without > acc.withBess - acc.without ? r : acc), null);
   const aria =
     best === null
       ? ""
       : ariaTemplate
           .replace("{month}", monthLabel(best.month, locale))
-          .replace("{added}", formatQuantity(best.withBess - best.without, "€", { digits: 0, locale }));
+          .replace("{added}", eur(best.withBess - best.without));
+  const describe = (r: MonthRow) =>
+    `${monthLabel(r.month, locale)}: ${withLabel} ${eur(r.withBess)} · ${withoutLabel} ${eur(r.without)} · ${addedLabel} ${eur(r.withBess - r.without)}`;
+  const current = active === null ? null : (rows[active] ?? null);
   return (
     <figure className="year-bars">
-      <svg viewBox={`0 0 ${String(width)} ${String(height)}`} role="img" aria-label={aria} preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={`0 0 ${String(width)} ${String(height)}`} role="group" aria-label={aria} preserveAspectRatio="xMidYMid meet">
         <line x1={pad.left} x2={width - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} stroke={color.line} />
         {rows.map((r, i) => {
           const x0 = pad.left + i * slot + (slot - 2 * barW - 2) / 2;
+          const dim = active !== null && active !== i;
           return (
-            <g key={r.month}>
+            <g
+              key={r.month}
+              className={dim ? "year-bars__month year-bars__month--dim" : "year-bars__month"}
+              tabIndex={0}
+              role="img"
+              aria-label={describe(r)}
+              onMouseEnter={() => {
+                setActive(i);
+              }}
+              onMouseLeave={() => {
+                setActive(null);
+              }}
+              onFocus={() => {
+                setActive(i);
+              }}
+              onBlur={() => {
+                setActive(null);
+              }}
+            >
+              <rect className="year-bars__hit" x={pad.left + i * slot} y={pad.top} width={slot} height={plotH} />
               <rect x={x0} y={y(r.withBess)} width={barW} height={pad.top + plotH - y(r.withBess)} fill={color.textPrimary} />
               <rect x={x0 + barW + 2} y={y(r.without)} width={barW} height={pad.top + plotH - y(r.without)} fill={color.controlRoomNormal} />
               <text
@@ -114,7 +153,7 @@ function MonthlyBars({
                 y={height - 8}
                 textAnchor="middle"
                 fontSize="11"
-                fill={color.textSecondary}
+                fill={active === i ? color.textPrimary : color.textSecondary}
                 fontFamily={fontFamily.sans}
               >
                 {monthLabel(r.month, locale).slice(0, 3)}
@@ -127,9 +166,19 @@ function MonthlyBars({
         <span className="year-bars__key year-bars__key--with">{withLabel}</span>
         <span className="year-bars__key year-bars__key--without">{withoutLabel}</span>
       </figcaption>
+      <p className="year-chart__readout" aria-live="polite">
+        {current === null ? <span className="year-chart__hint">{hint}</span> : describe(current)}
+      </p>
     </figure>
   );
 }
+
+const axisStyle = {
+  stroke: color.textSecondary,
+  grid: { stroke: color.trendGrid, width: 1 },
+  ticks: { stroke: color.line, width: 1 },
+  font: `11px ${fontFamily.data}`,
+} as const;
 
 function YearChart({
   title,
@@ -140,6 +189,9 @@ function YearChart({
   band,
   threshold,
   locale,
+  hint,
+  zoom,
+  onZoom,
 }: {
   title: string;
   unit: Unit;
@@ -149,13 +201,12 @@ function YearChart({
   band?: readonly [number, number];
   threshold?: { readonly value: number; readonly label: string };
   locale: Locale;
+  hint: string;
+  zoom: XRange | null;
+  onZoom: (range: XRange | null) => void;
 }) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const data: uPlot.AlignedData = [xs, ...lines.map((l) => Array.from(l.values))];
+  const data = useMemo<uPlot.AlignedData>(() => [xs, ...lines.map((l) => Array.from(l.values))], [xs, lines]);
+  const options = useMemo(() => {
     const thresholdPlugin: uPlot.Plugin = {
       hooks: {
         draw: [
@@ -176,31 +227,28 @@ function YearChart({
         ],
       },
     };
-    const opts: uPlot.Options = {
-      width: Math.max(260, Math.floor(host.clientWidth)),
-      height: CHART_HEIGHT,
+    return {
       legend: { show: false },
-      cursor: { show: false },
-      select: { show: false, left: 0, top: 0, width: 0, height: 0 },
       padding: [8, 12, 0, 0],
-      tzDate: (ts) => uPlot.tzDate(new Date(ts * 1000), "UTC"),
+      tzDate: (ts: number) => uPlot.tzDate(new Date(ts * 1000), "UTC"),
       scales: { x: { time: true } },
       axes: [
         {
-          stroke: color.textSecondary,
-          grid: { stroke: color.trendGrid, width: 1 },
-          ticks: { stroke: color.line, width: 1 },
-          font: `11px ${fontFamily.data}`,
-          values: (_u, vals) =>
-            vals.map((v) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(v * 1000))),
+          ...axisStyle,
+          // Months over the whole year; day and month once a zoom brings the ticks closer than a month.
+          values: (_u: uPlot, vals: number[]) => {
+            const step = vals.length > 1 ? Math.abs((vals[1] ?? 0) - (vals[0] ?? 0)) : Infinity;
+            const fmt = new Intl.DateTimeFormat(
+              locale,
+              step < MONTH_S ? { day: "numeric", month: "short", timeZone: "UTC" } : { month: "short", timeZone: "UTC" },
+            );
+            return vals.map((v) => fmt.format(new Date(v * 1000)));
+          },
         },
         {
-          stroke: color.textSecondary,
-          grid: { stroke: color.trendGrid, width: 1 },
-          ticks: { stroke: color.line, width: 1 },
-          font: `11px ${fontFamily.data}`,
+          ...axisStyle,
           size: 56,
-          values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
+          values: (_u: uPlot, vals: number[]) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
         },
       ],
       series: [
@@ -213,21 +261,30 @@ function YearChart({
           points: { show: false },
         })),
       ],
-      ...(band
-        ? { bands: [{ series: [band[1] + 1, band[0] + 1] as [number, number], fill: color.trendShade }] }
-        : {}),
+      ...(band ? { bands: [{ series: [band[1] + 1, band[0] + 1] as [number, number], fill: color.trendShade }] } : {}),
       plugins: [thresholdPlugin],
-    };
-    const plot = new uPlot(opts, data, host);
-    const ro = new ResizeObserver(() => {
-      plot.setSize({ width: Math.max(260, Math.floor(host.clientWidth)), height: CHART_HEIGHT });
+    } satisfies Omit<uPlot.Options, "width" | "height" | "cursor" | "select">;
+  }, [lines, band, threshold, locale]);
+
+  const readout = (i: number) => {
+    const x = xs[i];
+    const parts: string[] = x === undefined ? [] : [dayLabel(x, locale)];
+    const val = (line: Line | undefined) => line?.values[i];
+    lines.forEach((l, li) => {
+      if (band && li === band[0]) return;
+      if (band && li === band[1]) {
+        const lo = val(lines[band[0]]);
+        const hi = val(l);
+        if (lo !== undefined && hi !== undefined) {
+          parts.push(`${l.label} ${formatNumber(lo, { digits, locale })} – ${formatQuantity(hi, unit, { digits, locale })}`);
+        }
+        return;
+      }
+      const v = val(l);
+      if (v !== undefined) parts.push(`${l.label} ${formatQuantity(v, unit, { digits, locale })}`);
     });
-    ro.observe(host);
-    return () => {
-      ro.disconnect();
-      plot.destroy();
-    };
-  }, [xs, lines, band, threshold, locale]);
+    return parts.join(" · ");
+  };
 
   return (
     <figure className="year-chart">
@@ -253,7 +310,18 @@ function YearChart({
           </li>
         )}
       </ul>
-      <div className="year-chart__plot" ref={hostRef} aria-hidden="true" />
+      <CursorPlot
+        data={data}
+        options={options}
+        height={CHART_HEIGHT}
+        label={title}
+        hint={hint}
+        readout={readout}
+        syncKey="vega-year-days"
+        zoomable
+        zoom={zoom}
+        onZoom={onZoom}
+      />
     </figure>
   );
 }
@@ -263,56 +331,41 @@ function DegradationChart({
   seriesLabel,
   points,
   locale,
+  hint,
+  labels,
 }: {
   title: string;
   seriesLabel: string;
   points: readonly YearDegradationPoint[];
   locale: Locale;
+  hint: string;
+  labels: { readonly year: string; readonly soh: string; readonly usable: string };
 }) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host || points.length === 0) return;
-    const xs = points.map((p) => p.year);
-    const ys = points.map((p) => p.soh_pct);
-    const opts: uPlot.Options = {
-      width: Math.max(260, Math.floor(host.clientWidth)),
-      height: 170,
-      legend: { show: false },
-      cursor: { show: false },
-      select: { show: false, left: 0, top: 0, width: 0, height: 0 },
-      padding: [8, 12, 0, 0],
-      scales: { x: { time: false }, y: { range: [80, 102] } },
-      axes: [
-        {
-          stroke: color.textSecondary,
-          grid: { stroke: color.trendGrid, width: 1 },
-          ticks: { stroke: color.line, width: 1 },
-          font: `11px ${fontFamily.data}`,
-          values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
-        },
-        {
-          stroke: color.textSecondary,
-          grid: { stroke: color.trendGrid, width: 1 },
-          ticks: { stroke: color.line, width: 1 },
-          font: `11px ${fontFamily.data}`,
-          size: 52,
-          values: (_u, vals) => vals.map((v) => formatQuantity(v, "%", { digits: 0, locale })),
-        },
-      ],
-      series: [{}, { stroke: color.textPrimary, width: 1.6, fill: yearAreaFill, points: { show: true, size: 4 } }],
-    };
-    const plot = new uPlot(opts, [xs, ys], host);
-    const ro = new ResizeObserver(() => {
-      plot.setSize({ width: Math.max(260, Math.floor(host.clientWidth)), height: 170 });
-    });
-    ro.observe(host);
-    return () => {
-      ro.disconnect();
-      plot.destroy();
-    };
-  }, [points, locale]);
+  const data = useMemo<uPlot.AlignedData>(() => [points.map((p) => p.year), points.map((p) => p.soh_pct)], [points]);
+  const options = useMemo(
+    () =>
+      ({
+        legend: { show: false },
+        padding: [8, 12, 0, 0],
+        scales: { x: { time: false }, y: { range: [80, 102] } },
+        axes: [
+          { ...axisStyle, values: (_u: uPlot, vals: number[]) => vals.map((v) => formatNumber(v, { digits: 0, locale })) },
+          {
+            ...axisStyle,
+            size: 52,
+            values: (_u: uPlot, vals: number[]) => vals.map((v) => formatQuantity(v, "%", { digits: 0, locale })),
+          },
+        ],
+        series: [{}, { stroke: color.textPrimary, width: 1.6, fill: yearAreaFill, points: { show: true, size: 4 } }],
+      }) satisfies Omit<uPlot.Options, "width" | "height" | "cursor" | "select">,
+    [locale],
+  );
+  if (points.length === 0) return null;
+  const readout = (i: number) => {
+    const p = points[i];
+    if (!p) return "";
+    return `${labels.year} ${formatNumber(p.year, { digits: 0, locale })} · ${labels.soh} ${formatQuantity(p.soh_pct, "%", { digits: 2, locale })} · ${labels.usable} ${formatQuantity(p.usable_energy_mwh, "MWh", { digits: 1, locale })}`;
+  };
 
   return (
     <figure className="year-chart">
@@ -325,7 +378,7 @@ function DegradationChart({
           {seriesLabel}
         </li>
       </ul>
-      <div className="year-chart__plot" ref={hostRef} aria-hidden="true" />
+      <CursorPlot data={data} options={options} height={170} label={title} hint={hint} readout={readout} />
     </figure>
   );
 }
@@ -411,6 +464,15 @@ export function YearView() {
   const ready = !error && year !== null && registry !== null;
 
   const xs = useMemo(() => (year ? dayX(year.dates) : []), [year]);
+  // One x range for the four daily charts: a drag in any of them zooms all, the button undoes it.
+  const [dayZoom, setDayZoom] = useState<XRange | null>(null);
+  const onDayZoom = useCallback((range: XRange | null) => {
+    setDayZoom((prev) => {
+      if (prev === range) return prev;
+      if (prev && range && Math.abs(prev[0] - range[0]) < 1e-6 && Math.abs(prev[1] - range[1]) < 1e-6) return prev;
+      return range;
+    });
+  }, []);
   const charts = useMemo(() => {
     if (!year) return null;
     const d = year.days;
@@ -651,6 +713,8 @@ export function YearView() {
                   locale={locale}
                   withLabel={t.yearSeriesRevenue}
                   withoutLabel={t.yearSeriesPvOnly}
+                  addedLabel={t.yearBarsAdded}
+                  hint={t.yearBarsHint}
                   ariaTemplate={t.yearMonthlyAria}
                 />
               </section>
@@ -742,10 +806,28 @@ export function YearView() {
               </section>
 
           <section className="hiw-section" aria-labelledby="year-days">
-            <h2 id="year-days" className="hiw-h2">
-              {t.yearDaysTitle}
-            </h2>
-            <YearChart title={t.yearChartEnergy} unit="MWh" digits={0} xs={xs} lines={charts.energy} locale={locale} />
+            <div className="year-section-head">
+              <h2 id="year-days" className="hiw-h2">
+                {t.yearDaysTitle}
+              </h2>
+              {dayZoom && (
+                <div className="year-actions">
+                  <button
+                    type="button"
+                    className="year-btn"
+                    onClick={() => {
+                      setDayZoom(null);
+                    }}
+                  >
+                    {t.yearChartReset}
+                  </button>
+                </div>
+              )}
+            </div>
+            <YearChart title={t.yearChartEnergy} unit="MWh" digits={0} xs={xs} lines={charts.energy} locale={locale}
+              hint={t.yearChartHint}
+              zoom={dayZoom}
+              onZoom={onDayZoom} />
             <p className="hiw-p">
               {t.yearRechargeNote
                 .replace("{usable}", q(k.bess_usable_energy_mwh, "MWh", 0))
@@ -759,8 +841,14 @@ export function YearView() {
               lines={charts.recharge}
               {...(rechargeThreshold ? { threshold: rechargeThreshold } : {})}
               locale={locale}
+              hint={t.yearChartHint}
+              zoom={dayZoom}
+              onZoom={onDayZoom}
             />
-            <YearChart title={t.yearChartRevenue} unit="€" digits={0} xs={xs} lines={charts.revenue} locale={locale} />
+            <YearChart title={t.yearChartRevenue} unit="€" digits={0} xs={xs} lines={charts.revenue} locale={locale}
+              hint={t.yearChartHint}
+              zoom={dayZoom}
+              onZoom={onDayZoom} />
             <YearChart
               title={t.yearChartPrice}
               unit="€/MWh"
@@ -769,6 +857,9 @@ export function YearView() {
               lines={charts.price}
               band={priceBand}
               locale={locale}
+              hint={t.yearChartHint}
+              zoom={dayZoom}
+              onZoom={onDayZoom}
             />
           </section>
 
@@ -870,6 +961,8 @@ export function YearView() {
                 seriesLabel={t.degSeriesSoh}
                 points={year.degradation10y}
                 locale={locale}
+                hint={t.degChartHint}
+                labels={{ year: t.degColYear, soh: t.degColSoh, usable: t.degColUsable }}
               />
               <div className="hiw-table-wrap hiw-table-wrap--scroll">
                 <table className="hiw-table deg-table">

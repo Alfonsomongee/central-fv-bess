@@ -3532,6 +3532,55 @@ b {
 
 .year-chart__plot {
   width: 100%;
+  cursor: crosshair;
+}
+
+.year-chart__plot:focus-visible {
+  outline: 1px solid var(--color-text-secondary);
+  outline-offset: 4px;
+}
+
+.year-chart__plot .u-cursor-x {
+  border-right: 1px solid var(--color-text-secondary);
+}
+
+.year-chart__plot .u-select {
+  background: var(--color-raised);
+  opacity: 0.6;
+}
+
+/* One line, always present, so reading a point never shifts the page. */
+.year-chart__readout {
+  min-height: 1.5em;
+  margin: 0 0 4px;
+  color: var(--color-text);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.year-chart__hint {
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-stretch: var(--stretch-text);
+}
+
+.year-bars__month {
+  cursor: default;
+  outline: none;
+}
+
+.year-bars__month--dim {
+  opacity: 0.4;
+}
+
+.year-bars__month:focus-visible .year-bars__hit {
+  stroke: var(--color-text-secondary);
+}
+
+.year-bars__hit {
+  fill: transparent;
 }
 
 .year-section-head {
