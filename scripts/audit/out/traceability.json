@@ -1,0 +1,634 @@
+{
+ "registry_total": 259,
+ "coverage": {
+  "normative": {
+   "total": 34,
+   "source_url": 34,
+   "section_any": 34,
+   "locator": 34,
+   "verified": 34,
+   "decided_in": 1,
+   "rationale": 33,
+   "typical_range": 2,
+   "url_and_locator_and_verified": 34,
+   "doi": 0
+  },
+  "market": {
+   "total": 22,
+   "source_url": 22,
+   "section_any": 22,
+   "locator": 8,
+   "verified": 22,
+   "decided_in": 10,
+   "rationale": 3,
+   "typical_range": 0,
+   "url_and_locator_and_verified": 8,
+   "doi": 10
+  },
+  "design": {
+   "total": 123,
+   "source_url": 0,
+   "section_any": 0,
+   "locator": 0,
+   "verified": 0,
+   "decided_in": 123,
+   "rationale": 37,
+   "typical_range": 68,
+   "url_and_locator_and_verified": 0,
+   "doi": 0
+  },
+  "illustrative": {
+   "total": 80,
+   "source_url": 0,
+   "section_any": 0,
+   "locator": 0,
+   "verified": 0,
+   "decided_in": 0,
+   "rationale": 3,
+   "typical_range": 47,
+   "url_and_locator_and_verified": 0,
+   "doi": 0
+  }
+ },
+ "satellite_total": 52,
+ "satellite_coverage": {
+  "normative": {
+   "total": 37,
+   "source_url": 37,
+   "section_any": 37,
+   "locator": 37,
+   "verified": 37,
+   "decided_in": 0,
+   "rationale": 7,
+   "typical_range": 0,
+   "url_and_locator_and_verified": 37,
+   "doi": 0
+  },
+  "market": {
+   "total": 0,
+   "source_url": 0,
+   "section_any": 0,
+   "locator": 0,
+   "verified": 0,
+   "decided_in": 0,
+   "rationale": 0,
+   "typical_range": 0,
+   "url_and_locator_and_verified": 0,
+   "doi": 0
+  },
+  "design": {
+   "total": 6,
+   "source_url": 0,
+   "section_any": 0,
+   "locator": 0,
+   "verified": 0,
+   "decided_in": 6,
+   "rationale": 6,
+   "typical_range": 0,
+   "url_and_locator_and_verified": 0,
+   "doi": 0
+  },
+  "illustrative": {
+   "total": 9,
+   "source_url": 0,
+   "section_any": 0,
+   "locator": 0,
+   "verified": 0,
+   "decided_in": 7,
+   "rationale": 9,
+   "typical_range": 2,
+   "url_and_locator_and_verified": 0,
+   "doi": 0
+  }
+ },
+ "links": {
+  "by_area": {
+   "registry": {
+    "urls": 56
+   },
+   "engine": {
+    "urls": 10
+   },
+   "web": {
+    "urls": 19
+   },
+   "docs": {
+    "urls": 60
+   }
+  },
+  "github_refs": {
+   "web:main(template)": 38,
+   "docs:main(template)": 1,
+   "docs:main": 1
+  },
+  "unique_urls": 70,
+  "urls": {
+   "https://ads.atmosphere.copernicus.eu/licences/cc-by": [
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://api.esios.ree.es/documents/4245/download?locale=es": [
+    "docs/adr/0029-recorte-por-restricciones-erni.md"
+   ],
+   "https://api.open-meteo.com/v1/forecast": [
+    "engine/vega/data/live_weather.py"
+   ],
+   "https://apidatos.ree.es/es/datos/demanda/demanda-tiempo-real": [
+    "apps/web/src/data/redata.ts"
+   ],
+   "https://archive-api.open-meteo.com/v1/archive": [
+    "engine/vega/data/weather.py"
+   ],
+   "https://arxiv.org/abs/1802.01502": [
+    "data/registry/grid.yaml"
+   ],
+   "https://boe.es/boe/dias/2025/07/30/pdfs/BOE-B-2025-27847.pdf": [
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ],
+   "https://boe.es/boe/dias/2026/03/17/pdfs/BOE-B-2026-8272.pdf": [
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ],
+   "https://boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf": [
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ],
+   "https://cds.climate.copernicus.eu/licences/cc-by": [
+    "apps/web/src/data/attribution.ts",
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://central-fv-bess.vercel.app": [
+    "docs/HANDOFF.md",
+    "docs/PRE_LAUNCH_AUDIT.md"
+   ],
+   "https://central-fv-bess.vercel.app/og.png": [
+    "docs/PRE_LAUNCH_AUDIT.md"
+   ],
+   "https://creativecommons.org/licenses/by/4.0/": [
+    "apps/web/src/data/attribution.ts",
+    "apps/web/src/data/ledger.test.ts"
+   ],
+   "https://example.supabase.co": [
+    "apps/web/src/data/ledger.test.ts"
+   ],
+   "https://github.com/Alfonsomongee/central-fv-bess": [
+    "apps/web/src/equipment/sheet.ts",
+    "engine/vega/data/live_weather.py",
+    "engine/vega/data/omie.py",
+    "engine/vega/data/weather.py"
+   ],
+   "https://github.com/NatLabRockies/BLAST-Lite/blob/main/LICENSE": [
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://iberdrola.com/press-room/news/detail/aranuelo-iii-first-photovoltaic-plant-spain-storage-battery": [
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ],
+   "https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/general-information/usage-conditions-data-protection_en": [
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://live/": [
+    "apps/web/src/data/ledger.test.ts"
+   ],
+   "https://open-meteo.com/": [
+    "apps/web/src/data/attribution.ts",
+    "apps/web/src/data/ledger.test.ts",
+    "docs/DATA_LICENSES.md"
+   ],
+   "https://open-meteo.com/en/licence": [
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://open-meteo.com/en/terms": [
+    "docs/DATA_LICENSES.md",
+    "docs/DAY_SELECTION.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://ratedpower.com/blog/renewable-solar-trends-spain/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://raw.githubusercontent.com/Alfonsomongee/central-fv-bess/live-runs/": [
+    "apps/web/src/data/live.ts"
+   ],
+   "https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py": [
+    "data/registry/bess.yaml"
+   ],
+   "https://satellite-api.open-meteo.com/v1/archive": [
+    "docs/PRE_LAUNCH_AUDIT.md",
+    "engine/vega/data/live_weather.py"
+   ],
+   "https://solarquarter.com/2026/01/28/iberdrola-espana-activates-spains-first-large-scale-batteries-in-cuenca-adding-60-mwh-storage-systems-at-romeral-and-olmedilla-to-power-13000-homes-for-two-hours/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://thundersaidenergy.com/downloads/renewables-plus-batteries-co-deployments-over-time/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions": [
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://www.apache.org/licenses/GPL-compatibility.html": [
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://www.boe.es": [
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md",
+    "engine/vega/dynamics/dip.py",
+    "engine/vega/grid/voltage_post.py"
+   ],
+   "https://www.boe.es/boe/dias/2020/08/01/pdfs/BOE-A-2020-8965.pdf": [
+    "data/registry/grid.yaml",
+    "data/registry/poi.yaml"
+   ],
+   "https://www.boe.es/boe/dias/2025/01/06/pdfs/BOE-A-2025-281.pdf": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.boe.es/boe/dias/2025/08/27/pdfs/BOE-A-2025-17250.pdf": [
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ],
+   "https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf": [
+    "data/registry/references.yaml"
+   ],
+   "https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf": [
+    "data/registry/references.yaml",
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ],
+   "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127": [
+    "data/registry/regulation.yaml",
+    "engine/vega/grid/voltage_post.py"
+   ],
+   "https://www.boe.es/eli/es/o/2020/07/16/ted749": [
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/eli/es/o/2026/02/09/ted82": [
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/eli/es/o/2026/09/15/ted966": [
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/eli/es/rd/2020/12/29/1183": [
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/eli/es/rd/2025/11/05/997": [
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/eli/es/rd/2026/02/11/88": [
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/eli/es/rd/2026/11/26/1064": [
+    "data/registry/poi.yaml",
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/eli/es/rdl/2026/03/20/7": [
+    "data/registry/regulation.yaml"
+   ],
+   "https://www.boe.es/informacion/aviso_legal/index.php": [
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://www.catl.com/en/news/6232.html": [
+    "data/registry/references.yaml"
+   ],
+   "https://www.cuatrecasas.com/resources/real-decreto-1064-2026requisitos-conexion-red-txt-6b112227ba3e6172823083.pdf": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares": [
+    "data/registry/references.yaml",
+    "docs/adr/0001-planta-de-referencia.md",
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ],
+   "https://www.energy-storage.news/catl-launches-9mwh-two-in-one-stacked-bess-product-in-response-to-transportation-weight-limits/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.energy-storage.news/catl-unveils-five-year-zero-degradation-bess-with-6-25mwh-per-container/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.energy-storage.news/edp-developer-zelestra-sign-spains-first-solar-plus-storage-ppa/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.energy-storage.news/iberdrola-hires-ingeteam-for-100mw-200mwh-bess-hybridisation-of-pv-plants-in-spain/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/": [
+    "data/registry/references.yaml"
+   ],
+   "https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/amp/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.ess-news.com/2026/11/05/endesa-and-masdar-build-120-mwh-of-solar-linked-batteries-in-spain/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.mdpi.com/2227-9717/12/6/1143/html": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.omie.es/": [
+    "apps/web/src/data/attribution.ts",
+    "apps/web/src/data/ledger.test.ts",
+    "docs/DATA_LICENSES.md"
+   ],
+   "https://www.omie.es/es/aviso-legal": [
+    "apps/web/src/data/attribution.ts",
+    "docs/DATA_LICENSES.md",
+    "docs/DAY_SELECTION.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_{ymd": [
+    "engine/vega/data/omie.py"
+   ],
+   "https://www.pv-magazine.com/2026/10/14/study-reveals-up-to-15-gap-between-expected-and-actual-bifacial-gains-in-utility-scale-pv/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.ree.es/es/aviso-legal": [
+    "docs/DATA_LICENSES.md",
+    "docs/adr/0028-licencias-de-datos-y-frontera-del-codigo.md"
+   ],
+   "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf": [
+    "data/registry/gfm.yaml",
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.smartgridsinfo.es/2026/12/02/marcha-dos-instalaciones-baterias-hibridadas-plantas-fotovoltaicas-almeria": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.solarpowerworldonline.com/2025/09/sungrow-powertitan-3-0-bess-reaches-6-9-mwh-in-20-ft-container/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.sungrowpower.com/en/newsdetail/6491": [
+    "data/registry/references.yaml"
+   ],
+   "https://www.trinasolar.com/en-glb/newsroom202602230939/": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://www.wartsila.com/energy/learn-more/references/ipps/zenobe": [
+    "docs/adr/0001-planta-de-referencia.md"
+   ],
+   "https://x/": [
+    "apps/web/src/data/live.test.ts"
+   ],
+   "https://zelestra.energy/en/news/edp": [
+    "docs/adr/0002-emplazamiento-y-dimensionado.md"
+   ]
+  }
+ },
+ "boe_ids": {
+  "BOE-A-2020-17278": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/HANDOFF.md",
+   "docs/LEGACY_AUDIT.md",
+   "docs/OPEN_QUESTIONS.md"
+  ],
+  "BOE-A-2020-17287": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/HANDOFF.md",
+   "docs/LEGACY_AUDIT.md",
+   "docs/OPEN_QUESTIONS.md"
+  ],
+  "BOE-A-2020-8965": [
+   "data/registry/grid.yaml",
+   "data/registry/poi.yaml",
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/HANDOFF.md",
+   "docs/LEGACY_AUDIT.md",
+   "docs/adr/0005-parametros-diseno-semana-1.md",
+   "docs/adr/0030-huecos-de-tension-rms.md"
+  ],
+  "BOE-A-2025-17250": [
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/adr/0002-emplazamiento-y-dimensionado.md"
+  ],
+  "BOE-A-2025-22434": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md"
+  ],
+  "BOE-A-2025-281": [
+   "data/registry/references.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/adr/0001-planta-de-referencia.md"
+  ],
+  "BOE-A-2026-15127": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md",
+   "docs/VALIDATION.md",
+   "docs/adr/0031-control-de-tension.md",
+   "engine/vega/grid/voltage_post.py"
+  ],
+  "BOE-A-2026-19329": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md"
+  ],
+  "BOE-A-2026-24926": [
+   "data/registry/poi.yaml",
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md",
+   "docs/adr/0030-huecos-de-tension-rms.md"
+  ],
+  "BOE-A-2026-3212": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md"
+  ],
+  "BOE-A-2026-3213": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md"
+  ],
+  "BOE-A-2026-6544": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md"
+  ],
+  "BOE-A-2026-6868": [
+   "data/registry/regulation.yaml",
+   "docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md",
+   "docs/LEGACY_AUDIT.md"
+  ],
+  "BOE-B-2025-27847": [
+   "docs/adr/0002-emplazamiento-y-dimensionado.md"
+  ],
+  "BOE-B-2026-23608": [
+   "data/registry/references.yaml",
+   "docs/HANDOFF.md",
+   "docs/adr/0002-emplazamiento-y-dimensionado.md"
+  ],
+  "BOE-B-2026-34144": [
+   "data/registry/references.yaml",
+   "docs/HANDOFF.md",
+   "docs/adr/0002-emplazamiento-y-dimensionado.md"
+  ],
+  "BOE-B-2026-8272": [
+   "docs/adr/0002-emplazamiento-y-dimensionado.md"
+  ]
+ },
+ "engine": {
+  "public_functions": 178,
+  "with_references_block": 0,
+  "with_url_or_doi_in_docstring": 0
+ },
+ "url_status": {
+  "https://ads.atmosphere.copernicus.eu/licences/cc-by": "200",
+  "https://api.esios.ree.es/documents/4245/download?locale=es": "200",
+  "https://api.open-meteo.com/v1/forecast": "400",
+  "https://apidatos.ree.es/es/datos/demanda/demanda-tiempo-real": "400",
+  "https://archive-api.open-meteo.com/v1/archive": "400",
+  "https://arxiv.org/abs/1802.01502": "URLError",
+  "https://boe.es/boe/dias/2025/07/30/pdfs/BOE-B-2025-27847.pdf": "200",
+  "https://boe.es/boe/dias/2026/03/17/pdfs/BOE-B-2026-8272.pdf": "200",
+  "https://boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf": "200",
+  "https://cds.climate.copernicus.eu/licences/cc-by": "200",
+  "https://central-fv-bess.vercel.app": "200",
+  "https://central-fv-bess.vercel.app/og.png": "404",
+  "https://creativecommons.org/licenses/by/4.0/": "200",
+  "https://example.supabase.co": "skipped",
+  "https://github.com/Alfonsomongee/central-fv-bess": "200",
+  "https://github.com/NatLabRockies/BLAST-Lite/blob/main/LICENSE": "200",
+  "https://iberdrola.com/press-room/news/detail/aranuelo-iii-first-photovoltaic-plant-spain-storage-battery": "403",
+  "https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/general-information/usage-conditions-data-protection_en": "200",
+  "https://live/": "URLError",
+  "https://open-meteo.com/": "200",
+  "https://open-meteo.com/en/licence": "200",
+  "https://open-meteo.com/en/terms": "200",
+  "https://ratedpower.com/blog/renewable-solar-trends-spain/": "200",
+  "https://raw.githubusercontent.com/Alfonsomongee/central-fv-bess/live-runs/": "404",
+  "https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py": "200",
+  "https://satellite-api.open-meteo.com/v1/archive": "200",
+  "https://solarquarter.com/2026/01/28/iberdrola-espana-activates-spains-first-large-scale-batteries-in-cuenca-adding-60-mwh-storage-systems-at-romeral-and-olmedilla-to-power-13000-homes-for-two-hours/": "200",
+  "https://thundersaidenergy.com/downloads/renewables-plus-batteries-co-deployments-over-time/": "200",
+  "https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions": "200",
+  "https://www.apache.org/licenses/GPL-compatibility.html": "200",
+  "https://www.boe.es": "200",
+  "https://www.boe.es/boe/dias/2020/08/01/pdfs/BOE-A-2020-8965.pdf": "200",
+  "https://www.boe.es/boe/dias/2025/01/06/pdfs/BOE-A-2025-281.pdf": "200",
+  "https://www.boe.es/boe/dias/2025/08/27/pdfs/BOE-A-2025-17250.pdf": "200",
+  "https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf": "200",
+  "https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf": "200",
+  "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127": "200",
+  "https://www.boe.es/eli/es/o/2020/07/16/ted749": "200",
+  "https://www.boe.es/eli/es/o/2026/02/09/ted82": "200",
+  "https://www.boe.es/eli/es/o/2026/09/15/ted966": "200",
+  "https://www.boe.es/eli/es/rd/2020/12/29/1183": "200",
+  "https://www.boe.es/eli/es/rd/2025/11/05/997": "200",
+  "https://www.boe.es/eli/es/rd/2026/02/11/88": "200",
+  "https://www.boe.es/eli/es/rd/2026/11/26/1064": "200",
+  "https://www.boe.es/eli/es/rdl/2026/03/20/7": "200",
+  "https://www.boe.es/informacion/aviso_legal/index.php": "200",
+  "https://www.catl.com/en/news/6232.html": "200",
+  "https://www.cuatrecasas.com/resources/real-decreto-1064-2026requisitos-conexion-red-txt-6b112227ba3e6172823083.pdf": "200",
+  "https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares": "200",
+  "https://www.energy-storage.news/catl-launches-9mwh-two-in-one-stacked-bess-product-in-response-to-transportation-weight-limits/": "403",
+  "https://www.energy-storage.news/catl-unveils-five-year-zero-degradation-bess-with-6-25mwh-per-container/": "403",
+  "https://www.energy-storage.news/edp-developer-zelestra-sign-spains-first-solar-plus-storage-ppa/": "403",
+  "https://www.energy-storage.news/iberdrola-hires-ingeteam-for-100mw-200mwh-bess-hybridisation-of-pv-plants-in-spain/": "403",
+  "https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/": "200",
+  "https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/amp/": "404",
+  "https://www.ess-news.com/2026/11/05/endesa-and-masdar-build-120-mwh-of-solar-linked-batteries-in-spain/": "200",
+  "https://www.mdpi.com/2227-9717/12/6/1143/html": "200",
+  "https://www.omie.es/": "200",
+  "https://www.omie.es/es/aviso-legal": "200",
+  "https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_{ymd": "skipped",
+  "https://www.pv-magazine.com/2026/10/14/study-reveals-up-to-15-gap-between-expected-and-actual-bifacial-gains-in-utility-scale-pv/": "200",
+  "https://www.ree.es/es/aviso-legal": "200",
+  "https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf": "200",
+  "https://www.smartgridsinfo.es/2026/12/02/marcha-dos-instalaciones-baterias-hibridadas-plantas-fotovoltaicas-almeria": "200",
+  "https://www.solarpowerworldonline.com/2025/09/sungrow-powertitan-3-0-bess-reaches-6-9-mwh-in-20-ft-container/": "200",
+  "https://www.sungrowpower.com/en/newsdetail/6491": "200",
+  "https://www.trinasolar.com/en-glb/newsroom202602230939/": "200",
+  "https://www.wartsila.com/energy/learn-more/references/ipps/zenobe": "200",
+  "https://x/": "URLError",
+  "https://zelestra.energy/en/news/edp": "200"
+ },
+ "boe_status": {
+  "BOE-A-2020-17278": {
+   "titulo": "Real Decreto 1183/2020, de 29 de diciembre, de acceso y conexión a las redes de transporte y distribución de energía eléctrica.",
+   "fecha_actualizacion": "20261127T092915Z",
+   "vigencia_agotada": "N",
+   "derogada": "N",
+   "anulada": "N",
+   "consolidacion": "Finalizado",
+   "url_html_consolidada": "https://www.boe.es/buscar/act.php?id=BOE-A-2020-17278",
+   "url_eli": "https://www.boe.es/eli/es/rd/2020/12/29/1183"
+  },
+  "BOE-A-2020-17287": {
+   "error": "HTTP 404 (no consolidated text)"
+  },
+  "BOE-A-2020-8965": {
+   "titulo": "Orden TED/749/2020, de 16 de julio, por la que se establecen los requisitos técnicos para la conexión a la red necesarios para la implementación de los códigos de red de conexión.",
+   "fecha_actualizacion": "20261127T123609Z",
+   "vigencia_agotada": "N",
+   "derogada": "N",
+   "anulada": "N",
+   "consolidacion": "Finalizado",
+   "url_html_consolidada": "https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965",
+   "url_eli": "https://www.boe.es/eli/es/o/2020/07/16/ted749"
+  },
+  "BOE-A-2025-17250": {
+   "error": "HTTP 404 (no consolidated text)"
+  },
+  "BOE-A-2025-22434": {
+   "titulo": "Real Decreto 997/2025, de 5 de noviembre, por el que se aprueban medidas urgentes para el refuerzo del sistema eléctrico.",
+   "fecha_actualizacion": "20251220T190003Z",
+   "vigencia_agotada": "N",
+   "derogada": "N",
+   "anulada": "N",
+   "consolidacion": "Finalizado",
+   "url_html_consolidada": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-22434",
+   "url_eli": "https://www.boe.es/eli/es/rd/2025/11/05/997"
+  },
+  "BOE-A-2025-281": {
+   "error": "HTTP 404 (no consolidated text)"
+  },
+  "BOE-A-2026-15127": {
+   "error": "HTTP 404 (no consolidated text)"
+  },
+  "BOE-A-2026-19329": {
+   "titulo": "Orden TED/966/2026, de 15 de septiembre, por la que se crea un mercado de capacidad en el sistema eléctrico peninsular español.",
+   "fecha_actualizacion": "20261005T101055Z",
+   "vigencia_agotada": "N",
+   "derogada": "N",
+   "anulada": "N",
+   "consolidacion": "Finalizado",
+   "url_html_consolidada": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-19329",
+   "url_eli": "https://www.boe.es/eli/es/o/2026/09/15/ted966"
+  },
+  "BOE-A-2026-24926": {
+   "titulo": "Real Decreto 1064/2026, de 26 de noviembre, por el que se establecen requisitos mínimos de diseño, equipamiento, funcionamiento y seguridad de las instalaciones que se conecten a las redes de transporte y distribución de energía eléctrica.",
+   "fecha_actualizacion": "20261127T123609Z",
+   "vigencia_agotada": "N",
+   "derogada": "N",
+   "anulada": "N",
+   "consolidacion": "Finalizado",
+   "url_html_consolidada": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-24926",
+   "url_eli": "https://www.boe.es/eli/es/rd/2026/11/26/1064"
+  },
+  "BOE-A-2026-3212": {
+   "titulo": "Real Decreto 88/2026, de 11 de febrero, por el que se aprueba el Reglamento general de suministro, comercialización y agregación de energía eléctrica.",
+   "fecha_actualizacion": "20261130T133529Z",
+   "vigencia_agotada": "N",
+   "derogada": "N",
+   "anulada": "N",
+   "consolidacion": "Finalizado",
+   "url_html_consolidada": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-3212",
+   "url_eli": "https://www.boe.es/eli/es/rd/2026/02/11/88"
+  },
+  "BOE-A-2026-3213": {
+   "error": "HTTP 404 (no consolidated text)"
+  },
+  "BOE-A-2026-6544": {
+   "titulo": "Real Decreto-ley 7/2026, de 20 de marzo, por el que se aprueba el Plan Integral de Respuesta a la Crisis en Oriente Medio.",
+   "fecha_actualizacion": "20261123T123254Z",
+   "vigencia_agotada": "N",
+   "derogada": "N",
+   "anulada": "N",
+   "consolidacion": "Finalizado",
+   "url_html_consolidada": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-6544",
+   "url_eli": "https://www.boe.es/eli/es/rdl/2026/03/20/7"
+  },
+  "BOE-A-2026-6868": {
+   "error": "HTTP 404 (no consolidated text)"
+  }
+ }
+}
