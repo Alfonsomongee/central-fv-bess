@@ -127,8 +127,9 @@ nota). Si lees esto en `main`, las tres están dentro.
   - si ningún día cumple, se relaja solo el precio (≥ 12 de 16 cuartos ≤ 0) y se documenta.
 - Si un paso exige permisos de administrador: parar y proponer una alternativa a nivel de usuario.
 
-Sin preguntar (autorizado por el autor): ramas de trabajo, push, abrir PR y **hacer merge de tus
-propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo a `main` ni `--force`.
+Sin preguntar (autorizado por el autor): ramas de trabajo, push, abrir PR, **fusionar PR cuando lo
+estimes oportuno** con las condiciones de `CLAUDE.md` («Forma de trabajar», punto 6) y encadenar
+tareas. Nunca push directo a `main` ni `--force`.
 
 ## 3. Entorno de esta máquina (Windows, sin admin, Smart App Control activo)
 

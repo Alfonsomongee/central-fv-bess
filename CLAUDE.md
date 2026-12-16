@@ -91,6 +91,13 @@ Si un comando aún no existe, créalo cuando toque con ese nombre exacto.
 3. Verifica con comandos reales y muestra la salida. No declares "hecho" sin evidencia.
 4. Cambios visuales: captura con Playwright y compárala con la referencia.
 5. Al cerrar un hito: `/devlog`, revisión con el subagente `independent-reviewer`, tag `vX.Y`.
+6. **Fusión autónoma.** El agente puede fusionar PR (propios o de otros agentes del repo) cuando lo
+   estime oportuno, sin pedir permiso, si: el CI está en verde (un job que falla igual en `main` no
+   bloquea, pero se anota en el PR), no hay conflictos sin resolver, y el PR no tiene una puerta
+   explícita del autor (p. ej. «no fusionar hasta…», ADR pendiente de aprobación) ni cambia el
+   modelo físico, el esquema de datos o el convenio de signos sin su confirmación (punto 2).
+   Siempre `gh pr merge <n> --merge`; nunca push directo a `main` ni `--force`. Respeta el orden de
+   PR apilados y registra cada fusión en `docs/HANDOFF.md`.
 
 ### Hecho = todo esto
 - [ ] `pnpm check` en verde.
