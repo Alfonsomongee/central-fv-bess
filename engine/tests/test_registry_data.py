@@ -95,7 +95,7 @@ def test_verified_sources_from_t6(reg: Registry) -> None:
             assert param.verified_on is not None, key
             assert param.verified_by is not None, key
             if param.kind == Kind.normative:
-                assert param.section is not None, key
+                assert param.locator is not None, key
 
     for key in (
         "grid.nominal_frequency_hz",
@@ -105,7 +105,7 @@ def test_verified_sources_from_t6(reg: Registry) -> None:
         param = reg.parameters[key]
         assert param.kind == Kind.normative, key
         assert param.verified is True, key
-        assert param.section is not None, key
+        assert param.locator is not None, key
 
     # Regression guard against the transposed BOE ID inherited from v0 (BOE-A-2020-17287).
     assert reg.parameters["regulation.rd_1183_2020_code"].value == "BOE-A-2020-17278"
@@ -151,7 +151,7 @@ def test_no_equipment_brand_names_in_registry_prose(reg: Registry) -> None:
         "wärtsilä",
     )
     for key, param in reg.parameters.items():
-        prose = f"{param.source} {param.rationale or ''} {param.section or ''}".lower()
+        prose = f"{param.source} {param.rationale or ''} {param.locator or ''}".lower()
         for brand in forbidden_brands:
             assert brand not in prose, f"{key} mentions equipment brand {brand!r} in prose"
 

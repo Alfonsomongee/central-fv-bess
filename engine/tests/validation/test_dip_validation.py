@@ -84,7 +84,7 @@ def test_every_dip_parameter_states_its_source(dip: DipParams) -> None:
     for key, parameter in dip.parameters.items():
         assert parameter.source, key
         if parameter.kind.value == "normative":
-            assert parameter.verified and parameter.section and parameter.source_url, key
+            assert parameter.verified and parameter.locator and parameter.source_url, key
 
 
 def test_envelope_follows_figure_16(dip: DipParams) -> None:

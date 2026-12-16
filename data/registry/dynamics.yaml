@@ -8,6 +8,7 @@ dynamics.sys_equiv_sn_mva:
   kind: illustrative
   source: Sin fuente; potencia aparente del generador síncrono equivalente reducido (GENROU) para representar una pérdida local de generación en red con penetración renovable alta (ADR 0011).
   typical_range: [600.0, 3000.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_h_s:
   value: 4.0
@@ -15,6 +16,7 @@ dynamics.sys_equiv_h_s:
   kind: illustrative
   source: Sin fuente; constante de inercia H del sistema síncrono equivalente reducido en escenario de baja inercia (ADR 0011).
   typical_range: [2.5, 6.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_d_pu:
   value: 2.0
@@ -22,6 +24,7 @@ dynamics.sys_equiv_d_pu:
   kind: illustrative
   source: Sin fuente; coeficiente de amortiguamiento de carga/generador del sistema síncrono equivalente (ADR 0011).
   typical_range: [0.0, 4.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_droop_ratio:
   value: 0.05
@@ -29,6 +32,7 @@ dynamics.sys_equiv_droop_ratio:
   kind: illustrative
   source: Sin fuente; estatismo primario R del regulador de turbina equivalente TGOV1 (ADR 0011).
   typical_range: [0.04, 0.08]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_initial_load_mw:
   value: 648.0
@@ -36,6 +40,7 @@ dynamics.sys_equiv_initial_load_mw:
   kind: illustrative
   source: Sin fuente; carga activa inicial del sistema equivalente (480 MW síncrono + 120 MW unidad que dispara + 48 MW BESS; ADR 0011).
   typical_range: [400.0, 1000.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_xd_pu:
   value: 1.8
@@ -43,6 +48,7 @@ dynamics.sys_equiv_xd_pu:
   kind: illustrative
   source: Sin fuente; reactancia síncrona eje d típica de generador térmico equivalente GENROU (orden Kundur; ADR 0011).
   typical_range: [1.4, 2.2]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_xq_pu:
   value: 1.7
@@ -50,6 +56,7 @@ dynamics.sys_equiv_xq_pu:
   kind: illustrative
   source: Sin fuente; reactancia síncrona eje q típica de generador térmico equivalente GENROU (orden Kundur; ADR 0011).
   typical_range: [1.3, 2.1]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_xd1_pu:
   value: 0.3
@@ -57,6 +64,7 @@ dynamics.sys_equiv_xd1_pu:
   kind: illustrative
   source: Sin fuente; reactancia transitoria eje d típica de generador térmico equivalente GENROU (ADR 0011).
   typical_range: [0.2, 0.4]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_xq1_pu:
   value: 0.55
@@ -64,6 +72,7 @@ dynamics.sys_equiv_xq1_pu:
   kind: illustrative
   source: Sin fuente; reactancia transitoria eje q típica de generador térmico equivalente GENROU (ADR 0011).
   typical_range: [0.35, 0.75]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_xd2_pu:
   value: 0.25
@@ -71,6 +80,7 @@ dynamics.sys_equiv_xd2_pu:
   kind: illustrative
   source: Sin fuente; reactancia subtransitoria eje d típica de generador térmico equivalente GENROU (ADR 0011).
   typical_range: [0.18, 0.3]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_xq2_pu:
   value: 0.25
@@ -78,6 +88,7 @@ dynamics.sys_equiv_xq2_pu:
   kind: illustrative
   source: Sin fuente; reactancia subtransitoria eje q típica de generador térmico equivalente GENROU (ADR 0011).
   typical_range: [0.18, 0.3]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_xl_pu:
   value: 0.15
@@ -85,6 +96,7 @@ dynamics.sys_equiv_xl_pu:
   kind: illustrative
   source: Sin fuente; reactancia de dispersión típica de generador térmico equivalente GENROU (ADR 0011).
   typical_range: [0.1, 0.2]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_td10_s:
   value: 8.0
@@ -92,6 +104,7 @@ dynamics.sys_equiv_td10_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo transitoria en circuito abierto eje d de GENROU equivalente (ADR 0011).
   typical_range: [4.0, 10.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_tq10_s:
   value: 0.4
@@ -99,6 +112,7 @@ dynamics.sys_equiv_tq10_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo transitoria en circuito abierto eje q de GENROU equivalente (ADR 0011).
   typical_range: [0.3, 1.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_td20_s:
   value: 0.03
@@ -106,6 +120,7 @@ dynamics.sys_equiv_td20_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo subtransitoria eje d de GENROU equivalente (ADR 0011).
   typical_range: [0.02, 0.05]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_tq20_s:
   value: 0.05
@@ -113,6 +128,7 @@ dynamics.sys_equiv_tq20_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo subtransitoria eje q de GENROU equivalente (ADR 0011).
   typical_range: [0.03, 0.08]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_gov_vmax_pu:
   value: 1.2
@@ -120,6 +136,7 @@ dynamics.sys_equiv_gov_vmax_pu:
   kind: illustrative
   source: Sin fuente; apertura máxima de válvula del regulador equivalente TGOV1 (ADR 0011).
   typical_range: [1.05, 1.3]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_gov_t1_s:
   value: 0.5
@@ -127,6 +144,7 @@ dynamics.sys_equiv_gov_t1_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo del servomotor del regulador equivalente TGOV1 (ADR 0011).
   typical_range: [0.2, 0.8]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_gov_t2_s:
   value: 2.0
@@ -134,6 +152,7 @@ dynamics.sys_equiv_gov_t2_s:
   kind: illustrative
   source: Sin fuente; constante de adelanto del recalentador del regulador equivalente TGOV1 (ADR 0011).
   typical_range: [1.0, 3.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_gov_t3_s:
   value: 7.0
@@ -141,6 +160,7 @@ dynamics.sys_equiv_gov_t3_s:
   kind: illustrative
   source: Sin fuente; constante de retardo del recalentador del regulador equivalente TGOV1 (ADR 0011).
   typical_range: [4.0, 10.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_avr_tatb_ratio:
   value: 0.1
@@ -148,6 +168,7 @@ dynamics.sys_equiv_avr_tatb_ratio:
   kind: illustrative
   source: Sin fuente; relación TA/TB del regulador automático de tensión equivalente SEXS sobre GENROU (ADR 0011).
   typical_range: [0.05, 0.25]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_avr_tb_s:
   value: 10.0
@@ -155,6 +176,7 @@ dynamics.sys_equiv_avr_tb_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo TB del filtro de adelanto-retraso del AVR equivalente SEXS (ADR 0011).
   typical_range: [5.0, 15.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_avr_gain_pu:
   value: 100.0
@@ -162,6 +184,7 @@ dynamics.sys_equiv_avr_gain_pu:
   kind: illustrative
   source: Sin fuente; ganancia proporcional K del AVR equivalente SEXS para sostener la tensión de red en régimen post-contingencia (ADR 0011).
   typical_range: [50.0, 200.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_avr_te_s:
   value: 0.05
@@ -169,6 +192,7 @@ dynamics.sys_equiv_avr_te_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo de excitación TE del AVR equivalente SEXS (ADR 0011).
   typical_range: [0.02, 0.2]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.sys_equiv_avr_emax_pu:
   value: 5.0
@@ -176,6 +200,7 @@ dynamics.sys_equiv_avr_emax_pu:
   kind: illustrative
   source: Sin fuente; techo de tensión de campo EMAX del AVR equivalente SEXS (ADR 0011).
   typical_range: [3.0, 6.0]
+  rationale: "Parámetro del sistema equivalente reducido de la ADR 0011, que no modela ninguna red real: es un valor de orden de magnitud para el modelo genérico de ANDES. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.contingency_trip_mw:
   value: 120.0
@@ -183,6 +208,7 @@ dynamics.contingency_trip_mw:
   kind: illustrative
   source: Sin fuente; pérdida brusca de generación del sistema equivalente (igual en magnitud a la capacidad de acceso de la planta; ADR 0011).
   typical_range: [60.0, 200.0]
+  rationale: "Escenario elegido en la ADR 0011: una pérdida de generación del tamaño del acceso de la planta, para que el evento se lea a la escala de la planta. No describe ningún incidente real. El rango plausible está en typical_range."
   verified: false
 dynamics.contingency_time_s:
   value: 1.0
@@ -234,6 +260,7 @@ dynamics.bess_initial_power_mw:
   kind: illustrative
   source: Sin fuente; despacho inicial del BESS al 50 % de potencia nominal antes de la contingencia para preservar margen de subida inercial y primaria (ADR 0011).
   typical_range: [0.0, 60.0]
+  rationale: "Punto de partida del escenario (ADR 0011): la batería a media potencia deja margen para subir y bajar. Es una elección de escenario, no un dato. El rango plausible está en typical_range."
   verified: false
 dynamics.gfm_model_code:
   value: REGF2
@@ -263,6 +290,7 @@ dynamics.gfm_damping_dd_pu:
   kind: illustrative
   source: Sin fuente; ganancia de amortiguamiento auxiliar dd por defecto del memorando EPRI en REGF2 (ADR 0011).
   typical_range: [0.0, 2.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfm_rf_pu:
   value: 0.01
@@ -270,6 +298,7 @@ dynamics.gfm_rf_pu:
   kind: illustrative
   source: Sin fuente; resistencia virtual efectiva rf del modelo REGF2 en base del BESS (ADR 0011).
   typical_range: [0.005, 0.03]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfm_plim_tpm_s:
   value: 0.01
@@ -277,6 +306,7 @@ dynamics.gfm_plim_tpm_s:
   kind: illustrative
   source: Sin fuente; retardo de entrada Tpm del limitador de potencia activa de REGF2 ajustado para evitar deriva estacionaria fuera de límite (ADR 0011).
   typical_range: [0.005, 0.03]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfm_plim_kp_pu:
   value: 5.0
@@ -284,6 +314,7 @@ dynamics.gfm_plim_kp_pu:
   kind: illustrative
   source: Sin fuente; ganancia proporcional KPplim del limitador de potencia activa de REGF2 (ADR 0011).
   typical_range: [1.0, 10.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfm_plim_ki_pu:
   value: 2.0
@@ -291,6 +322,7 @@ dynamics.gfm_plim_ki_pu:
   kind: illustrative
   source: Sin fuente; ganancia integral KIplim del limitador de potencia activa de REGF2 para mantener el estatismo estacionario dentro de ±2 % fuera de saturación (ADR 0011).
   typical_range: [0.5, 10.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfm_pll_kp_pu:
   value: 0.1
@@ -298,6 +330,7 @@ dynamics.gfm_pll_kp_pu:
   kind: illustrative
   source: Sin fuente; ganancia proporcional del PLL2 auxiliar de amortiguamiento de REGF2 configurado a 50 Hz (ADR 0011).
   typical_range: [0.05, 1.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfm_pll_ki_pu:
   value: 0.1
@@ -305,6 +338,7 @@ dynamics.gfm_pll_ki_pu:
   kind: illustrative
   source: Sin fuente; ganancia integral del PLL2 auxiliar de amortiguamiento de REGF2 configurado a 50 Hz (ADR 0011).
   typical_range: [0.05, 1.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfl_converter_lag_s:
   value: 0.02
@@ -312,6 +346,7 @@ dynamics.gfl_converter_lag_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo de corriente Tg del inversor seguidor de red REGCP1 (ADR 0011).
   typical_range: [0.01, 0.05]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfl_pll_kp_pu:
   value: 50.0
@@ -319,6 +354,7 @@ dynamics.gfl_pll_kp_pu:
   kind: illustrative
   source: Sin fuente; ganancia proporcional estándar del PLL1 de sincronización del inversor seguidor de red REGCP1 (ADR 0011).
   typical_range: [20.0, 80.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfl_pll_ki_pu:
   value: 500.0
@@ -326,6 +362,7 @@ dynamics.gfl_pll_ki_pu:
   kind: illustrative
   source: Sin fuente; ganancia integral estándar del PLL1 de sincronización del inversor seguidor de red REGCP1 (ADR 0011).
   typical_range: [200.0, 1000.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfl_reec_tp_s:
   value: 0.02
@@ -333,6 +370,7 @@ dynamics.gfl_reec_tp_s:
   kind: illustrative
   source: Sin fuente; constante de tiempo del filtro de potencia activa Tp y orden de potencia Tpord en el controlador eléctrico REECA1 de REGCP1 (ADR 0011).
   typical_range: [0.01, 0.05]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false
 dynamics.gfl_reec_imax_pu:
   value: 10.0
@@ -340,4 +378,5 @@ dynamics.gfl_reec_imax_pu:
   kind: illustrative
   source: Sin fuente; límite de corriente del controlador REECA1 fijado por encima de la operación nominal para mantener potencia activa constante sin recorte espurio en contingencias de frecuencia (ADR 0011).
   typical_range: [1.2, 10.0]
+  rationale: "Ajuste del modelo genérico de ANDES (ADR 0011) elegido para que la simulación RMS sea estable; no reproduce el ajuste de ningún equipo real. El rango plausible está en typical_range y tampoco está verificado."
   verified: false

@@ -169,6 +169,51 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-15 — Claude Code (Opus 5.5) — Trazabilidad, fase 2.1–2.2 (bibliografía y citas)
+- Rama / PR: `feat/bibliography-registry-citations`; PR abierto, **sin fusionar**: lo decide el autor
+  (ADR 0033 en estado «propuesta»). La fase 1 (auditoría) está en el PR #100. Los dos PR añaden una
+  entrada en esta bitácora, así que el segundo en fusionarse tendrá un conflicto trivial: hay que
+  conservar ambas.
+- Hecho:
+  - `data/bibliography/references.yaml` (45 obras) con su esquema. Cotejé autores, volumen, número,
+    páginas y año de los 15 DOI con Crossref por script, y título, departamento, páginas y fechas de
+    los 11 documentos del BOE con su API.
+  - El cotejo encontró errores en el borrador, ya corregidos:
+    - autores partidos por comas;
+    - RD 1183/2020 atribuido a la Jefatura del Estado;
+    - páginas de la TED/749 (62406–62458) y de los dos anuncios BOE-B;
+    - títulos abreviados;
+    - números de informe NREL que no estaban en Crossref (retirados).
+  - `vega.bibliography`: cargador, reglas y formateador IEEE en ES y EN, con 11 tests.
+  - `registry_hash` cubre ahora solo clave, valor y unidad, en un commit propio que cambia la huella
+    vieja por la nueva en 27 artefactos. La suite completa (286 passed, 2 xfailed) pasó antes de ese
+    commit.
+  - Migración `scripts/migrations/0033_registry_citations.py`: `section` → `locator`, `cites`, URL
+    consolidadas del BOE con ancla, permalink de BLAST-Lite y 77 razones de cifras ilustrativas
+    escritas por mí. Las tres huellas no cambian (registry `aee977ee…`, regulation `a71ed6a7…`,
+    dynamics `44b7ccf4…`). El script es idempotente y reproduce lo mismo desde los datos originales.
+- Medidas antes → después:
+  - normativas y de mercado con cita a la bibliografía: 0 → 56 de 56 (más 37 de 37 en `data/regulation` y
+    `data/dynamics`);
+  - cifras que enlazan el texto consolidado (`buscar/act.php`): 0 → 26 (10 en el registro, 16 fuera);
+  - ilustrativas con razón: 3 → 80 de 80;
+  - obras con DOI: 0 → 15.
+- No verificado: el memorando EPRI de REGF2 (`status: missing`) y la norma IEC 60909-0, de pago
+  (`secondary`). No abrí los PDF del BOE de los artículos: los anclajes salen del índice de la API.
+  El `verified` de los parámetros no cambia en este PR, y ninguna cifra pasó a verificada.
+- Siguiente: fase 2.3, con `References:` en el motor y `scripts/check_citations.py`, que ya marca 32
+  llamadas a modelos y datos sin cita.
+- Salida de las comprobaciones (Windows local, 2026-12-16):
+  - TypeScript: typecheck, lint y `check:literals` en verde; tests `apps/web` 240, `assets-src` 33,
+    `ui-tokens` 13 y `units` 7.
+  - Python: ruff y mypy en verde. La suite completa dio `298 passed, 3 failed, 2 xfailed` (48 min).
+    Los 3 fallos eran tests que aún leían `section`; ya renombrados, pasan aislados (90 passed en
+    los ficheros afectados). No volví a correr la suite entera: lo hace el CI del PR.
+  - Aviso para quien pruebe en local: `test_real_day_run_keeps_the_run_invariants` tarda unos
+    4,5 min. Una noche con el PC suspendido parece un cuelgue y no lo es.
+  - `scripts/check_links.py` (2.3) encontró un DOI roto, el de dobos2014, que redirige a
+    `docs.nlr.gov` y devuelve 404. Añadí `archive_url` a la ficha de OSTI.
+
 ### 2026-12-14 — Claude Code (Sonnet 5.5) — Cierre de v1.3, entregas 0 a 3
 - Rama / PR: `artifacts/voltage-control`; PR #80, #81 y #82.
 - Hecho: el CI de las tres PR fallaba por un solo test (`€/Mvarh` se convertía en `MVAh`, que `pint`

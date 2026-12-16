@@ -70,8 +70,18 @@
           "default": null,
           "pattern": "^https?://[^ ]+$"
         },
-        "section": {
-          "description": "Exact section, article or table of the source.",
+        "cites": {
+          "description": "Ids of data/bibliography/references.yaml that support the value (ADR 0033).",
+          "type": "array",
+          "default": [],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*[a-z0-9]$"
+          }
+        },
+        "locator": {
+          "description": "Where in the cited work the value is: article, section, table, figure, page or line (ADR 0033).",
           "type": [
             "string",
             "null"
@@ -80,7 +90,7 @@
           "minLength": 1
         },
         "rationale": {
-          "description": "Why this value was chosen.",
+          "description": "Why this value was chosen. Required for illustrative values: why there is no source and, if known, the plausible range.",
           "type": [
             "string",
             "null"

@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Bibliografía y citas del registro (ADR 0033, propuesta)
+- `data/bibliography/references.yaml`: 45 obras (normas, artículos de los modelos, datos y fuentes de mercado) con
+  esquema propio. Autores, páginas, DOI y fechas se cotejaron con Crossref, la API del BOE, arXiv o la propia
+  página; las dos que no se pudieron completar llevan `status: missing` o `secondary`.
+- Formateador IEEE propio (`vega.bibliography.ieee`), en ES y EN, con tests; sin dependencias nuevas.
+- Registro: `section` pasa a `locator` y se añade `cites`. `vega registry check` exige cita y localizador en las
+  cifras normativas y de mercado, razón en las ilustrativas y texto consolidado del BOE (con ancla de bloque)
+  para las normas que lo tienen. Las 77 cifras ilustrativas sin razón la tienen ahora.
+- `registry_hash` cubre solo clave, valor y unidad: corregir una fuente ya no invalida corridas ni activos 3D.
+  La migración de metadatos deja la huella igual, prueba de que ningún valor cambió.
 ### Cámara como Google Earth
 - Arrastrar con el botón izquierdo agarra el suelo y lo mueve; botón derecho (o Ctrl/Mayús + arrastrar) inclina y gira; la
   rueda acerca hacia el cursor; doble clic vuela hasta ese punto del suelo; las flechas del teclado desplazan. En táctil,

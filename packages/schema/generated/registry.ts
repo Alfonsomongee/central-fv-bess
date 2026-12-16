@@ -30,11 +30,15 @@ export interface Parameter {
    */
   source_url?: string | null;
   /**
-   * Exact section, article or table of the source.
+   * Ids of data/bibliography/references.yaml that support the value (ADR 0033).
    */
-  section?: string | null;
+  cites?: string[];
   /**
-   * Why this value was chosen.
+   * Where in the cited work the value is: article, section, table, figure, page or line (ADR 0033).
+   */
+  locator?: string | null;
+  /**
+   * Why this value was chosen. Required for illustrative values: why there is no source and, if known, the plausible range.
    */
   rationale?: string | null;
   /**

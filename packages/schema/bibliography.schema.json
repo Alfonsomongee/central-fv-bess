@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/bibliography.schema.json",
+  "title": "BibliographyFile",
+  "description": "data/bibliography/references.yaml: a mapping from reference id to reference (ADR 0033). Ids are lower case, digits and hyphens.",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^[a-z][a-z0-9.-]*[a-z0-9]$"
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/Reference"
+  },
+  "$defs": {
+    "ReferenceType": {
+      "title": "ReferenceType",
+      "description": "Kind of work; decides the IEEE layout.",
+      "type": "string",
+      "enum": ["article", "inproceedings", "report", "standard", "legislation", "notice", "software", "dataset", "web"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Section of the bibliography in the web (Cómo está hecho).",
+      "type": "string",
+      "enum": ["normativa", "modelos", "datos", "mercado"]
+    },
+    "Status": {
+      "title": "Status",
+      "description": "ok: the work is identified and reachable. missing: part of the reference could not be found. secondary: the work is cited through another source.",
+      "type": "string",
+      "enum": ["ok", "missing", "secondary"]
+    },
+    "Reference": {
+      "title": "Reference",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "group", "authors", "title", "url", "accessed", "status", "verified", "verified_against"],
+      "properties": {
+        "type": { "$ref": "#/$defs/ReferenceType" },
+        "group": { "$ref": "#/$defs/Group" },
+        "authors": {
+          "description": "\"Family, I.\" for people, the full name for organisations. \"et al.\" may close a truncated list.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "year": { "type": ["integer", "null"], "default": null, "minimum": 1800, "maximum": 2100 },
+        "title": { "type": "string", "minLength": 1 },
+        "container": { "description": "Journal, proceedings, gazette or site.", "type": ["string", "null"], "default": null, "minLength": 1 },
+        "publisher": { "type": ["string", "null"], "default": null, "minLength": 1 },
+        "volume": { "type": ["string", "null"], "default": null, "minLength": 1 },
+        "issue": { "type": ["string", "null"], "default": null, "minLength": 1 },
+        "pages": { "description": "Page range or article number, as printed.", "type": ["string", "null"], "default": null, "minLength": 1 },
+        "doi": { "type": ["string", "null"], "default": null, "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
+        "url": { "type": "string", "pattern": "^https?://[^ ]+$" },
+        "version": { "description": "Software version, commit or document revision.", "type": ["string", "null"], "default": null, "minLength": 1 },
+        "consolidated_on": { "description": "Date of the consolidated text that the url points to (BOE).", "type": ["string", "null"], "default": null, "format": "date" },
+        "published_on": { "type": ["string", "null"], "default": null, "format": "date" },
+        "accessed": { "type": "string", "format": "date" },
+        "archive_url": { "type": ["string", "null"], "default": null, "pattern": "^https?://[^ ]+$" },
+        "license": { "type": ["string", "null"], "default": null, "minLength": 1 },
+        "status": { "$ref": "#/$defs/Status" },
+        "verified": { "description": "True only if the bibliographic data were checked against verified_against. It does not mean that the work supports any figure.", "type": "boolean" },
+        "verified_against": { "type": "string", "minLength": 1 },
+        "notes": { "type": ["string", "null"], "default": null, "minLength": 1 }
+      }
+    }
+  }
+}

@@ -20,40 +20,47 @@ layout.tracker_column_gap_m:
   unit: m
   kind: illustrative
   source: Sin fuente; pasillo de mantenimiento entre columnas de seguidores de un bloque (ADR 0010).
+  rationale: "Distancia de implantación que usa vega.layout.geometry para trazar la planta. La real la fijan el proyecto y la normativa local, que esta planta ficticia no tiene; por eso no hay fuente ni rango."
   verified: false
 layout.internal_road_width_m:
   value: 6
   unit: m
   kind: illustrative
   source: Sin fuente; ancho de los viales internos entre bloques (ADR 0010).
+  rationale: "Distancia de implantación que usa vega.layout.geometry para trazar la planta. La real la fijan el proyecto y la normativa local, que esta planta ficticia no tiene; por eso no hay fuente ni rango."
   verified: false
 layout.fence_setback_m:
   value: 10
   unit: m
   kind: illustrative
   source: Sin fuente; distancia del vallado a la estructura más exterior. Depende de la normativa municipal (ADR 0010).
+  rationale: "Distancia de implantación que usa vega.layout.geometry para trazar la planta. La real la fijan el proyecto y la normativa local, que esta planta ficticia no tiene; por eso no hay fuente ni rango."
   verified: false
 layout.bess_container_gap_m:
   value: 3
   unit: m
   kind: illustrative
   source: Sin fuente; la separación real la fijan el análisis de incendio del fabricante y la normativa (ADR 0010).
+  rationale: "Distancia de implantación que usa vega.layout.geometry para trazar la planta. La real la fijan el proyecto y la normativa local, que esta planta ficticia no tiene; por eso no hay fuente ni rango."
   verified: false
 layout.bess_block_gap_m:
   value: 10
   unit: m
   kind: illustrative
   source: Sin fuente; separación entre bloques BESS del patio (ADR 0010).
+  rationale: "Distancia de implantación que usa vega.layout.geometry para trazar la planta. La real la fijan el proyecto y la normativa local, que esta planta ficticia no tiene; por eso no hay fuente ni rango."
   verified: false
 layout.substation_width_m:
   value: 120
   unit: m
   kind: illustrative
   source: Sin fuente; huella E-O del recinto de la subestación (AIS 220 kV, transformador y GIS) en la escena (ADR 0010, enmienda W2-4).
+  rationale: "Distancia de implantación que usa vega.layout.geometry para trazar la planta. La real la fijan el proyecto y la normativa local, que esta planta ficticia no tiene; por eso no hay fuente ni rango."
   verified: false
 layout.substation_depth_m:
   value: 80
   unit: m
   kind: illustrative
   source: Sin fuente; huella N-S del recinto de la subestación en la escena (ADR 0010, enmienda W2-4).
+  rationale: "Distancia de implantación que usa vega.layout.geometry para trazar la planta. La real la fijan el proyecto y la normativa local, que esta planta ficticia no tiene; por eso no hay fuente ni rango."
   verified: false
