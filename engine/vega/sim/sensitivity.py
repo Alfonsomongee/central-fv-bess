@@ -54,15 +54,8 @@ FICTIONAL_PLANT_DISCLAIMER = (
 DEFAULT_POWER_RATIOS: tuple[float, ...] = (0.25, 0.5, 0.8, 1.0)  # literal-ok: ADR 0039 P/POI grid
 DEFAULT_DURATIONS_H: tuple[float, ...] = (1.0, 2.0, 4.0, 6.0)  # literal-ok: ADR 0039 duration grid
 #: Cycling-cost sweep (A6) as multiples of ``market.bess_cycle_cost_eur_per_mwh``.
-DEFAULT_CYCLE_COST_MULTIPLIERS: tuple[float, ...] = (
-    0.0,
-    0.5,
-    1.0,
-    1.5,
-    2.0,
-    3.0,
-    5.0,
-)  # literal-ok: A6 sweep multipliers of the registry cycling cost
+CYCLE_COST_MULTS = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0)  # literal-ok: A6 sweep multipliers
+DEFAULT_CYCLE_COST_MULTIPLIERS: tuple[float, ...] = CYCLE_COST_MULTS
 
 
 class PvOnlyBaseline(BaseModel):
