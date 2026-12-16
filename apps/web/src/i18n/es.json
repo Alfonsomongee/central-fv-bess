@@ -452,5 +452,22 @@
   "plantNameShort": "Vega",
   "eventEngineersSummary": "Para ingenieros",
   "eventAnnexFromToday": "El evento de red (anexo)",
-  "eventAnnexFromHow": "Ver el evento de red en el anexo"
+  "eventAnnexFromHow": "Ver el evento de red en el anexo",
+  "storySources": "Fuentes de estas cifras",
+  "sourcesWorks": "Obras citadas",
+  "sourcesCode": "Código que las calcula",
+  "sourcesParameters": "Parámetros del registro",
+  "sourcesLoading": "Cargando fuentes…",
+  "sourcesError": "No se pudieron cargar las fuentes.",
+  "sourcesPinned": "Enlaces al código fijados al commit {commit}.",
+  "hiwBibliographyHeading": "Bibliografía",
+  "hiwBibliographyIntro": "Obras que citan el registro y el código del motor, en formato IEEE. Busca por autor, título, identificador o clave del registro.",
+  "hiwBibliographySearch": "Buscar en la bibliografía",
+  "hiwCoverage": "Cobertura: {cited} de {sourced} cifras normativas y de mercado citan obra y localizador; {explained} de {illustrative} cifras ilustrativas explican por qué lo son; {verified} de {references} obras cotejadas con su fuente.",
+  "hiwRefNotVerified": "sin verificar",
+  "hiwRefMissing": "fuente no localizada",
+  "hiwRefSecondary": "fuente secundaria",
+  "hiwRefArchive": "copia",
+  "hiwRefCitedBy": "Citada por",
+  "hiwColCites": "Obras"
 }

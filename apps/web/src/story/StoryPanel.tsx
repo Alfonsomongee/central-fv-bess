@@ -25,6 +25,7 @@ import {
   resolveValue,
   type ResolvedValue,
 } from "./story";
+import { SourcePanel } from "./SourcePanel";
 import { counterfactualActive, useStoryStore } from "./storyStore";
 
 function Figure({ value }: { value: ResolvedValue }) {
@@ -85,6 +86,7 @@ export function StoryPanel({
   const t = useMessages();
   const locale = useLocale();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const counterfactual = useStoryStore(counterfactualActive);
   const setCounterfactual = useStoryStore((s) => s.setCounterfactual);
   const goToChapter = useStoryStore((s) => s.goToChapter);
@@ -92,6 +94,10 @@ export function StoryPanel({
   useEffect(() => {
     setActiveTerm(null);
   }, [chapter, locale, dimmed, counterfactual]);
+
+  useEffect(() => {
+    setSourcesOpen(false);
+  }, [chapter, dimmed]);
 
   useEffect(() => {
     if (!activeTerm) return;
@@ -150,7 +156,9 @@ export function StoryPanel({
     .join(" ")
     .trim();
 
-  const hasLinks = anchor !== undefined || chapter === CLOSE_CHAPTER || spec.isEvent;
+  const hasSources = Object.keys(spec.values).length > 0;
+  const sourcesId = `story-sources-${String(chapter)}`;
+  const hasLinks = hasSources || anchor !== undefined || chapter === CLOSE_CHAPTER || spec.isEvent;
 
   return (
     <section className={cls} aria-live="polite">
@@ -290,6 +298,19 @@ export function StoryPanel({
 
         {!dimmed && hasLinks && (
           <div className="story__links">
+            {hasSources && (
+              <button
+                type="button"
+                className="story__source story__source--button"
+                aria-expanded={sourcesOpen}
+                aria-controls={sourcesId}
+                onClick={() => {
+                  setSourcesOpen((v) => !v);
+                }}
+              >
+                {t.storySources}
+              </button>
+            )}
             {anchor !== undefined && (
               <Link className="story__source" href={`${prefix}/como-esta-hecho#${anchor}`}>
                 {anchor === "hiw-day" ? t.storySourceBalance : t.storySourceEvent}
@@ -330,6 +351,7 @@ export function StoryPanel({
             )}
           </div>
         )}
+        {!dimmed && hasSources && sourcesOpen && <SourcePanel spec={spec} registry={registry} id={sourcesId} />}
       </div>
 
       {!dimmed && chapter >= DEFAULT_CHAPTER && (

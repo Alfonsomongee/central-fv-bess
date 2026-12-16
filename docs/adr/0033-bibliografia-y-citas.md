@@ -68,7 +68,7 @@ un solo número. El equipo ya lo esquivaba sacando parámetros del registro: `da
     conoce.
   - Todo id de `cites` existe en la bibliografía.
 - **Marcas de fabricante.** Dos cifras de mercado citan comunicados de fabricantes (entradas
-  `catl-2024-tener` y `sungrow-2025-powertitan3`). El nombre queda en la bibliografía y en el
+  `fabricante-2024-contenedor-lfp` y `fabricante-2025-plataforma-bess`). El nombre queda en la bibliografía y en el
   registro, que son datos; la interfaz los muestra sin marca, con su grupo «mercado», y el panel de
   fuentes de la fase 2.4 tendrá un test que lo comprueba (CLAUDE.md, regla 5).
 
@@ -86,6 +86,29 @@ un solo número. El equipo ya lo esquivaba sacando parámetros del registro: `da
      unidad cambió.** El script de migración la comprueba antes de escribir.
 - **Alcance.** `data/dynamics/` y `data/regulation/` usan la misma función, así que siguen la misma
   definición.
+
+### 4. Trazas publicadas y panel «Fuente» (fase 2.4)
+- **`vega bibliography export`** escribe `apps/web/public/bibliography/bibliography.json`. Contiene
+  cada obra formateada en IEEE (ES y EN), las claves del registro que la citan y los recuentos de
+  cobertura.
+- **Marcas de fabricante.** Las notas de prensa de fabricantes de equipos se publican con una
+  descripción neutra; el enlace a la fuente se mantiene. Sus identificadores pasan a
+  `fabricante-2024-contenedor-lfp` y `fabricante-2025-plataforma-bess`, porque la página muestra los
+  identificadores. Un test comprueba que el JSON publicado no nombra ninguna marca.
+- **`vega trace export`** escribe `apps/web/public/runs/trace.json`. Para cada cifra de la historia
+  (KPI del día, señales, KPI del año y del evento) recoge:
+  - las funciones que la calculan, como permalinks fijados a un commit (nunca a `main`);
+  - los prefijos del registro que la alimentan;
+  - sus obras.
+
+  Se fija a `HEAD` y no se exporta si algún fichero trazado difiere de `HEAD`. Por eso va en un
+  commit propio, justo después del código. Cada corrida publicada aparece con su `registry_hash`.
+- **Panel «Fuente».** Cada paso con cifras lleva el enlace «Fuentes de estas cifras». Al pulsarlo se
+  despliega, dentro del mismo panel, la lista de obras, código y parámetros. No es un control
+  persistente, así que no consume presupuesto de PRODUCT §3. Desde la cifra, la fuente primaria
+  queda a dos clics.
+- **«Cómo está hecho».** Gana una bibliografía con buscador y una línea de cobertura calculada del
+  registro. Las claves del registro enlazan a sus obras (`#ref-<id>`).
 
 ## Consecuencias
 - Corregir una fuente deja de invalidar las corridas y los activos 3D, y ya no hace falta sacar
