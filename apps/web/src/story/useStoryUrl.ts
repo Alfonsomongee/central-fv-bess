@@ -46,6 +46,8 @@ export function useStoryUrl(run: RunData | null): boolean {
     story.goToChapter(run, q.chapter ?? (timeStep >= 0 ? chapterAtStep(run, timeStep) : DEFAULT_CHAPTER), false);
     // A shared time wins over the chapter's own time; the chapter keeps its text and camera.
     if (timeStep >= 0) useRunStore.getState().setStep(timeStep);
+    // A link that names an equipment (single-line diagram, shared link) frames it, not the chapter.
+    if (q.eq !== null) story.focusEquipment(q.eq, false);
     if (q.cf === true) story.setCounterfactual(true);
     // An old `?cap=` link is rewritten at once, not at the first change of the story.
     if (q.legacy === true) writeUrl(run);
