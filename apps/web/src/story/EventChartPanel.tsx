@@ -157,7 +157,7 @@ function EventMiniPlot({
                 ctx.fillStyle = color.textPrimary;
                 ctx.fill();
                 ctx.lineWidth = 1.5 * dpr;
-                ctx.strokeStyle = color.slab;
+                ctx.strokeStyle = color.surface;
                 ctx.stroke();
               }
             }

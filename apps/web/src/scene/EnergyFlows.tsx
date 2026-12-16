@@ -352,7 +352,7 @@ function BessSocStrips({
   return (
     <group>
       <instancedMesh ref={trackRef} args={[trackGeom, undefined, containers.length]} frustumCulled={false}>
-        <meshBasicMaterial color={color.controlRoomBg} />
+        <meshBasicMaterial color={color.surface} />
       </instancedMesh>
       <instancedMesh ref={fillRef} args={[barGeom, undefined, containers.length]} frustumCulled={false}>
         <meshBasicMaterial color={voltageLevel.control} />

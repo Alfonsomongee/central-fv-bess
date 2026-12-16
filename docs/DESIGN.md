@@ -35,8 +35,15 @@ documento dice cómo se ven.
 
 ## 2. Color
 
+### 2.0 Neutros de toda la interfaz (ADR 0034)
+Cinco neutros y un acento. `bg` `#15191C` (bisel, campos, pistas), `surface` `#1E2328` (panel del
+recorrido, fondo de las páginas de lectura y de «Hoy»), `raised` `#2A3036` (opción activa, paneles
+de «Hoy», banda de cabecera de tabla), `textSecondary` `#BCC3CA` y `textPrimary` `#ECEEF0`. Los
+grises de trazo (`line`, `controlRoomNormal`) se obtienen mezclando esos neutros, no se eligen a
+mano. Los valores viven en `@vega/ui-tokens`; aquí solo se nombran.
+
 ### 2.1 Sala de control (ISA-101, alto rendimiento; solo en `/sala-de-control`)
-- Fondo de pantalla: gris neutro medio-oscuro, no negro puro (`#1E2226` orientativo).
+- Fondo de pantalla: gris neutro medio-oscuro, no negro puro (`surface`; paneles en `raised`).
 - Equipos en estado normal: grises de distinta luminancia. **El color se gana** con un estado
   anormal o con información que lo requiera.
 - Alarmas (ISA-18.2): prioridad 1 rojo, 2 ámbar, 3 amarillo, 4 cian/azul. Siempre con forma o
@@ -70,12 +77,16 @@ rótulo y el sentido (guarda o entrega) lo da el lado del cero.
 ## 3. Tipografía
 - **Una sola familia: Archivo** (variable, ejes de peso y de anchura; OFL, autoalojada; ADR 0021).
   La **anchura es la jerarquía**, como en la carátula de un instrumento de medida:
-  - lecturas (valores de proceso, cifras de capítulo): anchura 125, peso 500, cifras tabulares;
+  - lecturas (valores de proceso, cifras de capítulo): anchura 112,5, peso 500, cifras tabulares;
   - texto: anchura 100, peso 400;
   - rótulos, unidades e identificadores: anchura 87,5, peso 500, en caja normal.
 - Sin monoespaciada: las cifras tabulares de Archivo alinean las columnas.
 - Cifras tabulares (`font-variant-numeric: tabular-nums`) en todo valor que cambie.
-- Escala modular corta: 12 / 13 / 15 / 18 / 24 px. Sin tamaños intermedios ad hoc.
+- Cinco tamaños (ADR 0034): 12 rótulos y controles · 15 texto y lecturas · 18 títulos de sección ·
+  24 títulos de página · 32 la cifra protagonista de la vista (una por vista). Sin tamaños
+  intermedios ni literales, tampoco en el unifilar.
+- Dos pesos: 400 y 500. La negrita no existe; el énfasis en prosa es 500.
+- Medida: los párrafos de las páginas de lectura miden unos 66 caracteres (`--measure-reading`).
 - Formato de magnitudes centralizado en `packages/units`: coma decimal en ES, punto en EN; espacio
   fino entre número y unidad (`120 MW`); decimales por magnitud (MW 1, pu 3, Hz 3, °C 1, % 0).
 - Siglas técnicas en versalita o mayúscula con tracking leve; nunca en negrita gritona.
@@ -92,8 +103,11 @@ rótulo y el sentido (guarda o entrega) lo da el lado del cero.
   del paso en el centro del área libre y lo nombra con una sola etiqueta, sin cifras.
 - La barra inferior del recorrido mide como mucho 120 px en escritorio.
 - En el recorrido hay un solo flujo de energía a la vez; las capas de tensión son de «Hoy».
-- Rejilla de 8 px. En la escena y en los capítulos, mucho aire. En la sala de control, densidad
-  ordenada como un plano: líneas finas (1 px) en vez de cajas.
+- Rejilla de 4/8 px: todo margen, relleno y hueco es múltiplo de 4. En la escena y en los
+  capítulos, mucho aire. **El espacio separa, no las líneas**: fuera de «Hoy» no hay filetes entre
+  bloques ni rejilla en las tablas (fila con 8 px de relleno y banda de cabecera `raised`). En la
+  sala de control, densidad ordenada como un plano: una sola línea fina (`--hairline`) en vez de
+  cajas.
 - Cada valor se muestra con su contexto: límite, consigna o rango (barra de rango fina, no gauge
   circular decorativo).
 - Tres destinos (planta, sala de control, cómo está hecho), sin menús anidados ni modales para
