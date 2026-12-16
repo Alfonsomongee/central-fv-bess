@@ -452,5 +452,22 @@
   "plantNameShort": "Vega",
   "eventEngineersSummary": "For engineers",
   "eventAnnexFromToday": "The grid event (annex)",
-  "eventAnnexFromHow": "See the grid event in the annex"
+  "eventAnnexFromHow": "See the grid event in the annex",
+  "storySources": "Sources of these figures",
+  "sourcesWorks": "Works cited",
+  "sourcesCode": "Code that computes them",
+  "sourcesParameters": "Registry parameters",
+  "sourcesLoading": "Loading sources…",
+  "sourcesError": "The sources could not be loaded.",
+  "sourcesPinned": "Code links pinned to commit {commit}.",
+  "hiwBibliographyHeading": "Bibliography",
+  "hiwBibliographyIntro": "Works cited by the registry and the engine code, in IEEE style. Search by author, title, identifier or registry key.",
+  "hiwBibliographySearch": "Search the bibliography",
+  "hiwCoverage": "Coverage: {cited} of {sourced} normative and market figures cite a work and a locator; {explained} of {illustrative} illustrative figures say why they are illustrative; {verified} of {references} works checked against their source.",
+  "hiwRefNotVerified": "not verified",
+  "hiwRefMissing": "source not found",
+  "hiwRefSecondary": "secondary source",
+  "hiwRefArchive": "archive",
+  "hiwRefCitedBy": "Cited by",
+  "hiwColCites": "Works"
 }

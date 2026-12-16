@@ -275,7 +275,7 @@ blast-lite:
   group: modelos
   authors: [National Renewable Energy Laboratory]
   year: 2024
-  title: BLAST-Lite, modelo Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)
+  title: "BLAST-Lite: Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)"
   version: commit fdd0c778de5714a45ad4b512cc5328bd426c0341 (2024-08-01)
   url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py
   accessed: 2026-12-15
@@ -290,7 +290,7 @@ epri-gfm-memo:
   group: modelos
   authors: ["Ramasubramanian, D."]
   title: Proposal for suite of generic grid forming (GFM) positive sequence models
-  container: EPRI, memorando técnico
+  container: EPRI
   url: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html
   accessed: 2026-12-15
   status: missing
@@ -304,7 +304,7 @@ anderson2020:
   authors: ["Anderson, K.", "Mikofski, M."]
   year: 2020
   title: Slope-Aware Backtracking for Single-Axis Trackers
-  container: National Renewable Energy Laboratory, informe técnico
+  container: National Renewable Energy Laboratory
   publisher: OSTI
   doi: 10.2172/1660126
   url: https://doi.org/10.2172/1660126
@@ -421,7 +421,7 @@ dobos2014:
   authors: ["Dobos, A."]
   year: 2014
   title: PVWatts Version 5 Manual
-  container: National Renewable Energy Laboratory, informe técnico
+  container: National Renewable Energy Laboratory
   publisher: OSTI
   doi: 10.2172/1158421
   url: https://doi.org/10.2172/1158421
@@ -655,7 +655,7 @@ energyglobal-2026-zelestra:
   verified: true
   verified_against: la página (cifras de Trujillo localizadas en el texto)
 
-catl-2024-tener:
+fabricante-2024-contenedor-lfp:
   type: web
   group: mercado
   authors: [CATL]
@@ -670,7 +670,7 @@ catl-2024-tener:
   verified_against: la página (fecha 2024-04-09 y cifra localizadas)
   notes: Marca de fabricante solo en el registro; la interfaz no la muestra (CLAUDE.md, regla 5).
 
-sungrow-2025-powertitan3:
+fabricante-2025-plataforma-bess:
   type: web
   group: mercado
   authors: [Sungrow]

@@ -27,7 +27,7 @@ from vega.pv.benchmark import (
     benchmark_to_json,
     run_pvgis_benchmark,
 )
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
+from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, REPO_ROOT, load_registry
 from vega.registry.export import DEFAULT_REGISTRY_JSON_PATH, registry_to_json
 from vega.registry.generated import Kind
 from vega.sim import (
@@ -81,6 +81,36 @@ def _registry_export(args: argparse.Namespace) -> int:
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"OK: {len(doc['parameters'])} parameters -> {out}")
     print(f"registry_hash: {doc['registry_hash']}")
+    return 0
+
+
+def _bibliography_export(args: argparse.Namespace) -> int:
+    from vega.bibliography.check import load_bibliography
+    from vega.bibliography.export import bibliography_to_json
+
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    bib = load_bibliography()
+    if not reg.ok or not bib.ok:
+        for issue in [*reg.issues, *bib.issues]:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    doc = bibliography_to_json(bib, reg)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"OK: {len(doc['references'])} references -> {out}")
+    return 0
+
+
+def _trace_export(args: argparse.Namespace) -> int:
+    from vega.trace import export_trace
+
+    try:
+        out = export_trace(Path(args.out))
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    print(f"OK: trace -> {out}")
     return 0
 
 
@@ -410,6 +440,34 @@ def build_parser() -> argparse.ArgumentParser:
     )
     reg_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     reg_export.set_defaults(handler=_registry_export)
+
+    bibliography = sub.add_parser("bibliography", help="works cited (data/bibliography/)")
+    bibliography_sub = bibliography.add_subparsers(dest="bibliography_command", required=True)
+    bib_export = bibliography_sub.add_parser(
+        "export", help="write apps/web/public/bibliography/bibliography.json"
+    )
+    bib_export.add_argument(
+        "--out",
+        default=str(REPO_ROOT / "apps" / "web" / "public" / "bibliography" / "bibliography.json"),
+        help="output JSON",
+    )
+    bib_export.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    bib_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    bib_export.set_defaults(handler=_bibliography_export)
+
+    trace = sub.add_parser("trace", help="trace of published figures to code and sources")
+    trace_sub = trace.add_subparsers(dest="trace_command", required=True)
+    trace_export = trace_sub.add_parser(
+        "export", help="write apps/web/public/runs/trace.json pinned to HEAD"
+    )
+    trace_export.add_argument(
+        "--out",
+        default=str(REPO_ROOT / "apps" / "web" / "public" / "runs" / "trace.json"),
+        help="output JSON",
+    )
+    trace_export.set_defaults(handler=_trace_export)
 
     topology = sub.add_parser("topology", help="electrical topology (data/topology/plant.yaml)")
     topology_sub = topology.add_subparsers(dest="topology_command", required=True)

@@ -11,9 +11,11 @@ import { Link } from "wouter";
 import { useEventStore } from "../data/event";
 import { PUBLISHED_RUN_DATE } from "../data/run";
 import { useSceneData } from "../data/sceneData";
+import { filterReferences, useSources } from "../data/sources";
 import { useRunStore } from "../data/store";
 import { loadPvgisBenchmark, type BenchmarkKey, type PvgisBenchmark } from "../data/validation";
 import { REPO_URL } from "../equipment/sheet";
+import { ReferenceText } from "../story/SourcePanel";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
 import {
@@ -46,13 +48,19 @@ export function HowItWorksView() {
 
   const [benchmark, setBenchmark] = useState<PvgisBenchmark | null>(null);
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
-  const [query, setQuery] = useState("");
+  // `?q=` comes from the «Fuente» panel of a chapter: open the registry already filtered.
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
+  const [bibQuery, setBibQuery] = useState("");
+  const sourcesStatus = useSources((s) => s.status);
+  const bibliography = useSources((s) => s.bibliography);
+  const loadSources = useSources((s) => s.load);
 
   useEffect(() => {
     void loadRun(PUBLISHED_RUN_DATE);
     void loadScene();
     void loadEvent();
-  }, [loadRun, loadScene, loadEvent]);
+    void loadSources();
+  }, [loadRun, loadScene, loadEvent, loadSources]);
 
   useEffect(() => {
     let alive = true;
@@ -82,6 +90,18 @@ export function HowItWorksView() {
     const id = window.location.hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView();
   }, [ready]);
+
+  // The bibliography loads after the page: scroll again to its anchors once it is in.
+  useEffect(() => {
+    if (!ready || !bibliography) return;
+    const id = window.location.hash.slice(1);
+    if (id.startsWith("ref-") || id === "hiw-bibliography") document.getElementById(id)?.scrollIntoView();
+  }, [ready, bibliography]);
+
+  const filteredRefs = useMemo(
+    () => (bibliography ? filterReferences(bibliography.references, bibQuery, locale) : []),
+    [bibliography, bibQuery, locale],
+  );
 
   const words = useMemo(() => ({ yes: t.yes, no: t.no }), [t.yes, t.no]);
   const allRows = useMemo(
@@ -160,6 +180,9 @@ export function HowItWorksView() {
               </a>
               <a className="hiw-toc__link" href="#hiw-registry">
                 {t.hiwTocRegistry} ({counts.total})
+              </a>
+              <a className="hiw-toc__link" href="#hiw-bibliography">
+                {t.hiwBibliographyHeading}
               </a>
               <a className="hiw-toc__link" href="#hiw-sources">
                 {t.hiwTocSources}
@@ -533,6 +556,14 @@ export function HowItWorksView() {
                           <a className="hiw-link" href={r.href} target="_blank" rel="noreferrer">
                             [{t.sheetSource}]
                           </a>
+                          {(registry.parameters[r.key]?.cites ?? []).map((c) => (
+                            <span key={c}>
+                              {" "}
+                              <a className="hiw-link hiw-mono" href={`#ref-${c}`}>
+                                [{c}]
+                              </a>
+                            </span>
+                          ))}
                           {adrUrl && r.decidedIn && (
                             <>
                               {" "}
@@ -550,7 +581,70 @@ export function HowItWorksView() {
             </div>
           </section>
 
-          {/* 6. Verified Spanish regulation, third-party data licenses, repo */}
+          {/* 6. Bibliography with coverage (ADR 0033) */}
+          <section className="hiw-section" aria-labelledby="hiw-bibliography">
+            <h2 id="hiw-bibliography" className="hiw-h2">
+              {t.hiwBibliographyHeading}
+              {bibliography && ` (${String(bibliography.coverage.references)})`}
+            </h2>
+            <p className="hiw-p">{t.hiwBibliographyIntro}</p>
+            {sourcesStatus === "error" && <p className="hiw-p">{t.sourcesError}</p>}
+            {bibliography && (
+              <>
+                <p className="hiw-p" data-testid="hiw-coverage">
+                  {t.hiwCoverage
+                    .replace("{cited}", String(bibliography.coverage.sourced_cited))
+                    .replace("{sourced}", String(bibliography.coverage.sourced))
+                    .replace("{explained}", String(bibliography.coverage.illustrative_explained))
+                    .replace("{illustrative}", String(bibliography.coverage.illustrative))
+                    .replace("{verified}", String(bibliography.coverage.references_verified))
+                    .replace("{references}", String(bibliography.coverage.references))}
+                </p>
+                <div className="hiw-filter-bar">
+                  <input
+                    type="search"
+                    className="hiw-search"
+                    value={bibQuery}
+                    onChange={(e) => {
+                      setBibQuery(e.currentTarget.value);
+                    }}
+                    placeholder={t.hiwBibliographySearch}
+                    aria-label={t.hiwBibliographySearch}
+                  />
+                </div>
+                <ol className="hiw-list hiw-bib">
+                  {filteredRefs.map((ref) => (
+                    <li key={ref.id} id={`ref-${ref.id}`} className="hiw-list__item">
+                      <span className="hiw-mono">[{ref.id}]</span>{" "}
+                      <ReferenceText reference={ref} locale={locale} />{" "}
+                      <a className="hiw-link" href={ref.url} target="_blank" rel="noreferrer">
+                        [{t.sheetSource}]
+                      </a>
+                      {ref.archive_url && (
+                        <>
+                          {" "}
+                          <a className="hiw-link" href={ref.archive_url} target="_blank" rel="noreferrer">
+                            [{t.hiwRefArchive}]
+                          </a>
+                        </>
+                      )}
+                      {ref.status === "missing" && <span> ({t.hiwRefMissing})</span>}
+                      {ref.status === "secondary" && <span> ({t.hiwRefSecondary})</span>}
+                      {ref.status === "ok" && !ref.verified && <span> ({t.hiwRefNotVerified})</span>}
+                      {ref.cited_by.length > 0 && (
+                        <span className="hiw-bib__cited">
+                          {" "}
+                          {t.hiwRefCitedBy}: <span className="hiw-mono">{ref.cited_by.join(", ")}</span>
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </section>
+
+          {/* 7. Verified Spanish regulation, third-party data licenses, repo */}
           <section className="hiw-section" aria-labelledby="hiw-sources">
             <h2 id="hiw-sources" className="hiw-h2">
               {t.hiwSourcesHeading}

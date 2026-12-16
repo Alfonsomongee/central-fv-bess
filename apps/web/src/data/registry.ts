@@ -8,6 +8,10 @@ export interface RegistryParameter {
   readonly source: string;
   readonly source_url: string | null;
   readonly decided_in: string | null;
+  /** Bibliography ids (ADR 0033); absent in registries exported before it. */
+  readonly cites?: readonly string[];
+  readonly locator?: string | null;
+  readonly rationale?: string | null;
 }
 
 export interface Registry {

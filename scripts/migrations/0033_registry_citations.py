@@ -66,8 +66,8 @@ BY_URL: dict[str, tuple[list[str], str | None]] = {
         ["energyglobal-2026-zelestra"],
         None,
     ),
-    "https://www.catl.com/en/news/6232.html": (["catl-2024-tener"], None),
-    "https://www.sungrowpower.com/en/newsdetail/6491": (["sungrow-2025-powertitan3"], None),
+    "https://www.catl.com/en/news/6232.html": (["fabricante-2024-contenedor-lfp"], None),
+    "https://www.sungrowpower.com/en/newsdetail/6491": (["fabricante-2025-plataforma-bess"], None),
     "https://www.boe.es/eli/es/rd/2020/12/29/1183": (
         ["boe-a-2020-17278"],
         ACT + "BOE-A-2020-17278#a2-9",

@@ -4187,3 +4187,51 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* «Fuente» panel of a chapter (ADR 0033, phase 2.4). */
+.sources {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.sources__h {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.sources__list {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.sources__list li + li {
+  margin-top: var(--space-1);
+}
+
+.sources__link {
+  color: inherit;
+}
+
+.sources__link:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.sources__params {
+  margin: 0;
+}
+
+.sources__note {
+  color: var(--color-text-secondary);
+}
+
+.hiw-bib {
+  overflow-wrap: anywhere;
+}
+
+.hiw-bib__cited {
+  color: var(--color-text-secondary);
+}

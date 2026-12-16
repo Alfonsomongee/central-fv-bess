@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Fuentes en la web (ADR 0033, fase 2.4)
+- Panel «Fuentes de estas cifras» en cada paso con cifras: obras, código fijado a commit y parámetros del
+  registro; la fuente primaria queda a dos clics de la cifra.
+- «Cómo está hecho»: bibliografía con buscador, línea de cobertura y enlaces de cada clave a sus obras.
+- `vega bibliography export` y `vega trace export` (`runs/trace.json`, permalinks a commit). Las obras de
+  fabricantes se muestran sin marca.
+
 ### Citas en el motor (ADR 0033, fase 2.3)
 - Bloques `References:` en 16 módulos de `engine/vega/`. `scripts/check_citations.py` exige la cita junto a cada
   llamada a un modelo externo y forma parte de `pnpm check` y del CI.

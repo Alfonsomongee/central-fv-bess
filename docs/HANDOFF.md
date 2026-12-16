@@ -169,6 +169,35 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Claude Code (Opus 5.5) — Trazabilidad, fase 2.4
+- PR apilado sobre #102 (rama `feat/source-panel`). Orden de fusión: #101, #102 y este.
+- Motor:
+  - `vega bibliography export` → `public/bibliography/bibliography.json`.
+  - `vega trace export` → `public/runs/trace.json`, fijado al commit `d93323f`.
+  - Si vuelves a exportar la traza, hazlo con el código ya en un commit.
+- Web:
+  - Botón «Fuentes de estas cifras» en cada paso con cifras.
+  - Bibliografía buscable con línea de cobertura en «Cómo está hecho».
+  - `?q=` rellena el buscador del registro.
+- Medidas:
+  - Clics de la cifra a la fuente primaria: 3 y una búsqueda antes, 2 ahora.
+  - Enlaces a código fijados a commit en la web: 0 antes; ahora todos los del panel.
+  - Cobertura publicada: 56/56 cifras citadas, 80/80 ilustrativas explicadas, 41/45 obras cotejadas.
+- Datos:
+  - Dos identificadores de obra llevaban marca de fabricante y la página los mostraba; renombrados.
+  - El tipo «informe técnico» pasa del dato al formateador para que salga en cada idioma.
+  - La huella del registro no cambia.
+- Comprobado en el navegador (ES y EN, escritorio y 375 px):
+  - el panel se abre y enlaza a DOI, BOE y permalinks;
+  - la página no contiene marcas;
+  - el ancla `#hiw-bibliography` funciona.
+- Sin hacer:
+  - Las líneas base visuales cambian por el botón nuevo. Hay que regenerarlas con el flujo
+    `update-visual-snapshots`; no las regeneré en local.
+  - Los permalinks de `d93323f` solo resuelven cuando la rama está en GitHub (ya subida). Tras un
+    *squash merge* siguen resolviendo por la referencia del PR.
+  - Los enlaces a código del resto de la web (`blob/main`, 38) siguen igual: están fuera del panel.
+
 ### 2026-12-16 — Claude Code (Opus 5.5) — Trazabilidad, fase 2.3
 - PR apilado sobre #101 (rama `feat/engine-references`, base `feat/bibliography-registry-citations`).
 - Bloques `References:` en 16 módulos de `engine/vega/`. Yo fijé la lista de citas y un subagente
