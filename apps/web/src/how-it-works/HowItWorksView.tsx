@@ -8,6 +8,7 @@
 import { formatNumber, formatQuantity, THIN_NBSP } from "@vega/units";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
+import { useBoeProjects } from "../data/boeProjects";
 import { useEventStore } from "../data/event";
 import { PUBLISHED_RUN_DATE } from "../data/run";
 import { useSceneData } from "../data/sceneData";
@@ -18,6 +19,7 @@ import { REPO_URL } from "../equipment/sheet";
 import { ReferenceText } from "../story/SourcePanel";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
+import { BoeProjectsSection } from "./BoeProjectsSection";
 import {
   ADRS,
   adrHref,
@@ -54,13 +56,16 @@ export function HowItWorksView() {
   const sourcesStatus = useSources((s) => s.status);
   const bibliography = useSources((s) => s.bibliography);
   const loadSources = useSources((s) => s.load);
+  const boeProjects = useBoeProjects((s) => s.data);
+  const loadBoeProjects = useBoeProjects((s) => s.load);
 
   useEffect(() => {
     void loadRun(PUBLISHED_RUN_DATE);
     void loadScene();
     void loadEvent();
     void loadSources();
-  }, [loadRun, loadScene, loadEvent, loadSources]);
+    void loadBoeProjects();
+  }, [loadRun, loadScene, loadEvent, loadSources, loadBoeProjects]);
 
   useEffect(() => {
     let alive = true;
@@ -267,6 +272,8 @@ export function HowItWorksView() {
                 </li>
               ))}
             </ul>
+
+            {boeProjects && <BoeProjectsSection data={boeProjects} registry={registry} locale={locale} t={t} />}
           </section>
 
           {/* 2. Published day, results & declared biases */}

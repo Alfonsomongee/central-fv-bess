@@ -1,0 +1,235 @@
+/**
+ * Real PV + BESS hybridisation projects from BOE-B notices next to the fictitious plant (ADR 0036).
+ * Two strip plots, one measure each (no shared axis), and the table they come from. Only rows a
+ * person verified reach this component; with none, it says how many notices await review.
+ */
+import { formatNumber, type Locale } from "@vega/units";
+import { useMemo } from "react";
+import {
+  plantMetrics,
+  projectMetrics,
+  type BoeProjects,
+  type EnergyBasis,
+  type HybridMetrics,
+} from "../data/boeProjects";
+import type { Registry } from "../data/registry";
+import type { Messages } from "../i18n";
+
+interface Props {
+  readonly data: BoeProjects;
+  readonly registry: Registry;
+  readonly locale: Locale;
+  readonly t: Messages;
+}
+
+const W = 720;
+const PAD_X = 16;
+/** Room above the dots for the plant label. */
+const TOP = 18;
+/** Vertical step between dots that fall on the same spot (stacked, not hidden). */
+const STACK = 11;
+/** Dots closer than this, in viewBox units, share a column. */
+const BUCKET = 10;
+
+function basisLabel(basis: EnergyBasis, t: Messages): string {
+  switch (basis) {
+    case "util":
+      return t.hiwBoeBasisUsable;
+    case "nominal":
+      return t.hiwBoeBasisNominal;
+    case "instalada":
+      return t.hiwBoeBasisInstalled;
+    case "comienzo_de_vida":
+      return t.hiwBoeBasisBol;
+  }
+}
+
+interface StripPoint {
+  readonly id: string;
+  readonly value: number;
+  readonly title: string;
+}
+
+function Strip(props: {
+  readonly label: string;
+  readonly max: number;
+  readonly ticks: readonly number[];
+  readonly digits: number;
+  readonly points: readonly StripPoint[];
+  readonly plant: number;
+  readonly plantLabel: string;
+  readonly locale: Locale;
+  readonly testId: string;
+}) {
+  const x = (v: number) => PAD_X + (v / props.max) * (W - 2 * PAD_X);
+  const fmt = (v: number) => formatNumber(v, { digits: props.digits, locale: props.locale });
+  const seen = new Map<number, number>();
+  const placed = [...props.points]
+    .sort((a, b) => a.value - b.value)
+    .map((p) => {
+      const col = Math.round(x(p.value) / BUCKET);
+      const k = seen.get(col) ?? 0;
+      seen.set(col, k + 1);
+      return { ...p, k };
+    });
+  const maxK = Math.max(0, ...placed.map((p) => p.k));
+  const axisY = TOP + 14 + STACK * maxK;
+  const height = axisY + 20;
+  const px = x(props.plant);
+  const anchor = px > W * 0.75 ? "end" : "start";
+  return (
+    <figure className="hiw-strip" data-testid={props.testId}>
+      <figcaption className="hiw-strip__label">{props.label}</figcaption>
+      <svg viewBox={`0 0 ${String(W)} ${String(height)}`} className="hiw-strip__svg" role="img" aria-label={props.label}>
+        <line className="hiw-strip__axis" x1={PAD_X} x2={W - PAD_X} y1={axisY} y2={axisY} />
+        {props.ticks.map((v) => (
+          <g key={v}>
+            <line className="hiw-strip__tick" x1={x(v)} x2={x(v)} y1={axisY} y2={axisY + 4} />
+            <text className="hiw-strip__tick-text" x={x(v)} y={axisY + 16} textAnchor="middle">
+              {fmt(v)}
+            </text>
+          </g>
+        ))}
+        <line className="hiw-strip__plant" x1={px} x2={px} y1={TOP - 4} y2={axisY}>
+          <title>{`${props.plantLabel}: ${fmt(props.plant)}`}</title>
+        </line>
+        <text className="hiw-strip__plant-text" x={anchor === "start" ? px + 4 : px - 4} y={TOP - 6} textAnchor={anchor}>
+          {`${props.plantLabel}: ${fmt(props.plant)}`}
+        </text>
+        {placed.map((p) => (
+          <circle key={p.id} className="hiw-strip__dot" cx={x(p.value)} cy={axisY - 8 - STACK * p.k} r={4.5}>
+            <title>{p.title}</title>
+          </circle>
+        ))}
+      </svg>
+    </figure>
+  );
+}
+
+function ticksFor(max: number, step: number): number[] {
+  const out: number[] = [];
+  for (let v = 0; v <= max + 1e-9; v += step) out.push(Number(v.toFixed(6)));
+  return out;
+}
+
+export function BoeProjectsSection({ data, registry, locale, t }: Props) {
+  const plant = useMemo<HybridMetrics>(() => plantMetrics(registry), [registry]);
+  const rows = useMemo(() => data.projects.map((p) => ({ p, m: projectMetrics(p) })), [data]);
+  const fmt = (v: number, digits: number) => formatNumber(v, { digits, locale });
+  const count = t.hiwBoeCount.replace("{verified}", String(data.verified)).replace("{candidates}", String(data.candidates));
+
+  if (rows.length === 0) {
+    return (
+      <>
+        <h3 className="hiw-h3" id="hiw-boe">
+          {t.hiwBoeHeading}
+        </h3>
+        <p className="hiw-p">{t.hiwBoeIntro}</p>
+        <p className="hiw-p" data-testid="hiw-boe-pending">
+          {t.hiwBoePending.replace("{candidates}", String(data.candidates))}
+        </p>
+      </>
+    );
+  }
+
+  const ratioMax = Math.max(1, plant.bessOverAccess, ...rows.map((r) => r.m.bessOverAccess));
+  const durationMax = Math.ceil(Math.max(plant.durationH, ...rows.map((r) => r.m.durationH)) + 1);
+  const anyProxy = rows.some((r) => r.m.accessIsPvProxy);
+
+  return (
+    <>
+      <h3 className="hiw-h3" id="hiw-boe">
+        {t.hiwBoeHeading}
+      </h3>
+      <p className="hiw-p">{t.hiwBoeIntro}</p>
+      <p className="hiw-p" data-testid="hiw-boe-count">
+        {count}
+      </p>
+      <div className="hiw-strip-legend">
+        <span className="hiw-strip-legend__item">
+          <svg viewBox="0 0 12 12" className="hiw-strip-legend__mark" aria-hidden="true">
+            <circle className="hiw-strip__dot" cx={6} cy={6} r={4} />
+          </svg>
+          {t.hiwBoeReal}
+        </span>
+        <span className="hiw-strip-legend__item">
+          <svg viewBox="0 0 12 12" className="hiw-strip-legend__mark" aria-hidden="true">
+            <line className="hiw-strip__plant" x1={6} x2={6} y1={0} y2={12} />
+          </svg>
+          {t.hiwBoePlant}
+        </span>
+      </div>
+      <Strip
+        testId="hiw-boe-ratio"
+        label={t.hiwBoeRatioAxis}
+        max={ratioMax}
+        ticks={ticksFor(ratioMax, 0.25)}
+        digits={2}
+        points={rows.map(({ p, m }) => ({ id: p.id, value: m.bessOverAccess, title: `${p.bess_name}: ${fmt(m.bessOverAccess, 2)}` }))}
+        plant={plant.bessOverAccess}
+        plantLabel={t.hiwBoePlant}
+        locale={locale}
+      />
+      <Strip
+        testId="hiw-boe-duration"
+        label={t.hiwBoeDurationAxis}
+        max={durationMax}
+        ticks={ticksFor(durationMax, 1)}
+        digits={0}
+        points={rows.map(({ p, m }) => ({ id: p.id, value: m.durationH, title: `${p.bess_name}: ${fmt(m.durationH, 1)} h` }))}
+        plant={plant.durationH}
+        plantLabel={t.hiwBoePlant}
+        locale={locale}
+      />
+      <div className="hiw-table-wrap">
+        <table className="hiw-table" data-testid="hiw-boe-table">
+          <thead>
+            <tr>
+              <th scope="col">{t.hiwBoeColProject}</th>
+              <th scope="col">{t.hiwBoeColProvince}</th>
+              <th scope="col" className="num-col">{t.hiwBoeColPv}</th>
+              <th scope="col" className="num-col">{t.hiwBoeColBessMw}</th>
+              <th scope="col" className="num-col">{t.hiwBoeColBessMwh}</th>
+              <th scope="col" className="num-col">{t.hiwBoeColRatio}</th>
+              <th scope="col" className="num-col">{t.hiwBoeColDuration}</th>
+              <th scope="col">{t.hiwBoeColNotice}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ p, m }) => (
+              <tr key={p.id}>
+                <td>
+                  {p.bess_name}
+                  <span className="hiw-param-label">{p.pv_name}</span>
+                </td>
+                <td>{`${p.municipality} (${p.province})`}</td>
+                <td className="num-col hiw-mono">{fmt(p.pv_mw.value, 2)}</td>
+                <td className="num-col hiw-mono">{fmt(p.bess_mw.value, 2)}</td>
+                <td className="num-col hiw-mono">
+                  {fmt(p.bess_mwh.value, 1)} <span className="hiw-param-label">{basisLabel(p.bess_mwh.basis, t)}</span>
+                </td>
+                <td className="num-col hiw-mono">
+                  {fmt(m.bessOverAccess, 2)}
+                  {m.accessIsPvProxy ? "*" : ""}
+                </td>
+                <td className="num-col hiw-mono">{fmt(m.durationH, 1)}</td>
+                <td>
+                  <a className="hiw-link hiw-mono" href={p.pdf_url} target="_blank" rel="noreferrer">
+                    {p.notice}
+                  </a>{" "}
+                  <span className="hiw-param-label">
+                    {t.hiwBoePages
+                      .replace("{pv}", String(p.pv_mw.page))
+                      .replace("{bess}", String(p.bess_mw.page))
+                      .replace("{energy}", String(p.bess_mwh.page))}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {anyProxy && <p className="hiw-p hiw-note">{t.hiwBoeProxyNote}</p>}
+    </>
+  );
+}

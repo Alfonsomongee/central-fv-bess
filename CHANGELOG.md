@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Proyectos reales de hibridación del BOE (ADR 0036, fase 4.2)
+- `data/references/boe_projects.yaml`: 13 proyectos FV + BESS de 9 anuncios BOE-B (oct–nov 2026).
+  Cada cifra lleva página del BOE y cita literal. Esquema `boe-projects.schema.json`, comprobaciones
+  en `vega.references.boe` y `vega references export`, que publica solo las filas verificadas.
+- «Cómo está hecho», dentro de «Diseño de la planta»: dos gráficas de tiras (MW de baterías / MW de
+  acceso y horas a potencia nominal) con la planta ficticia como referencia, sacada del registro, y
+  la tabla con el PDF y las páginas. Mientras ninguna fila esté revisada, solo se ve una línea que
+  lo dice. Todas las filas tienen hoy `verified: false`.
+
 ### Vigencia de las normas citadas (ADR 0035, fase 4.1)
 - `scripts/check_vigencia.py` lee el contrato `radar-normativo/vigencia` v1 (esquema copiado en
   `packages/schema/vigencia.v1.schema.json`). Avisa si una norma citada tiene un texto consolidado
