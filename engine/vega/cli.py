@@ -6,6 +6,7 @@ Subcommands are added task by task (``registry check``, ``run``, ``select-day``.
 import argparse
 import json
 import sys
+import tempfile
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -383,6 +384,33 @@ def _volt(args: argparse.Namespace) -> int:
     return 0
 
 
+def _capture(args: argparse.Namespace) -> int:
+    from vega.sim.capture import run_capture_analysis, write_capture_artifact
+
+    artifact = run_capture_analysis(
+        weather_csv=Path(args.weather_csv),
+        market_csv=Path(args.market_csv),
+        start=date.fromisoformat(args.start) if args.start else None,
+        end=date.fromisoformat(args.end) if args.end else None,
+        registry_dir=Path(args.registry_dir),
+        adr_dir=Path(args.adr_dir),
+    )
+    out_path = write_capture_artifact(artifact, out_dir=Path(args.out_dir))
+    a = artifact.annual
+    print(
+        f"OK: {out_path} ({artifact.manifest.period_start_local}.."
+        f"{artifact.manifest.period_end_local})"
+    )
+    print(
+        f"Baseload {a.baseload_eur_per_mwh:.2f} EUR/MWh | PV deliv "
+        f"{a.pv_deliverable_captured_eur_per_mwh:.2f} | PV-only "
+        f"{a.pv_only_exported_captured_eur_per_mwh:.2f} | Hybrid "
+        f"{a.hybrid_net_captured_eur_per_mwh:.2f} EUR/MWh "
+        f"(+{a.capture_gain_vs_pv_only_eur_per_mwh:.2f} EUR/MWh vs PV-only)"
+    )
+    return 0
+
+
 def _erni(args: argparse.Namespace) -> int:
     from vega.sim.erni import run_erni, write_erni_artifact
 
@@ -626,6 +654,27 @@ def build_parser() -> argparse.ArgumentParser:
     volt.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
     volt.add_argument("--post-dir", help="also write the figure and post-data.json here")
     volt.set_defaults(handler=_volt)
+
+    from vega.sim.annual import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV
+
+    capture = sub.add_parser(
+        "capture",
+        help="capture price and solar cannibalization prototype (ADR 0038)",
+    )
+    capture.add_argument("--weather-csv", default=str(DEFAULT_WEATHER_CSV), help="weather CSV")
+    capture.add_argument("--market-csv", default=str(DEFAULT_MARKET_CSV), help="OMIE market CSV")
+    capture.add_argument("--start", default=None, help="optional start date YYYY-MM-DD")
+    capture.add_argument("--end", default=None, help="optional end date YYYY-MM-DD")
+    capture.add_argument(
+        "--out-dir",
+        default=str(Path(tempfile.gettempdir()) / "vega-capture"),
+        help="output directory (outside apps/web/public)",
+    )
+    capture.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    capture.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    capture.set_defaults(handler=_capture)
 
     run_cmd = sub.add_parser("run", help="run plant simulations and export static artifacts")
     run_sub = run_cmd.add_subparsers(dest="run_command", required=True)
