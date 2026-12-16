@@ -11,7 +11,6 @@ import pandas as pd
 import pytest
 
 from vega import cli
-from vega.registry.check import REPO_ROOT
 from vega.sim.capture import (
     CaptureManifest,
     CapturePeriodMetrics,
@@ -86,7 +85,7 @@ def test_run_capture_analysis_offline_fixture() -> None:
     assert abs(implied_rev - art.annual.hybrid_revenue_eur) < 50.0
 
 
-def test_capture_contract_validation_and_web_public_guard(tmp_path: Path) -> None:
+def test_capture_contract_validation_and_round_trip(tmp_path: Path) -> None:
     base = {
         "period": "2026-05",
         "quarters": 96,
@@ -130,10 +129,6 @@ def test_capture_contract_validation_and_web_public_guard(tmp_path: Path) -> Non
         annual=valid,
         monthly=[valid],
     )
-    forbidden = REPO_ROOT / "apps" / "web" / "public" / "runs"
-    with pytest.raises(ValueError, match="apps/web/public"):
-        write_capture_artifact(artifact, out_dir=forbidden)
-
     out_file = write_capture_artifact(artifact, out_dir=tmp_path)
     assert out_file.is_file()
 

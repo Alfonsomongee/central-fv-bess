@@ -6,7 +6,6 @@ Subcommands are added task by task (``registry check``, ``run``, ``select-day``.
 import argparse
 import json
 import sys
-import tempfile
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -702,8 +701,8 @@ def build_parser() -> argparse.ArgumentParser:
     capture.add_argument("--end", default=None, help="optional end date YYYY-MM-DD")
     capture.add_argument(
         "--out-dir",
-        default=str(Path(tempfile.gettempdir()) / "vega-capture"),
-        help="output directory (outside apps/web/public)",
+        default=str(DEFAULT_RUNS_DIR),
+        help="output runs directory (published next to year.json, ADR 0038)",
     )
     capture.add_argument(
         "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"

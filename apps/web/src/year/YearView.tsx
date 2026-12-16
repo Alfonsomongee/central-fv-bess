@@ -16,6 +16,7 @@ import {
   type DailyLedgerRow,
   type LedgerLoadResult,
 } from "../data/ledger";
+import { loadCapture, type CaptureData } from "../data/capture";
 import { useSceneData } from "../data/sceneData";
 import { cellAt, loadSensitivity, type SensitivityData } from "../data/sensitivity";
 import { loadYear, monthlyTotals, type YearColumn, type YearData, type YearDegradationPoint } from "../data/year";
@@ -31,6 +32,7 @@ const MONTH_S = 28 * 86400;
 const ADR_YEAR_HREF = `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`;
 const ADR_DEG_HREF = `${REPO_URL}/blob/main/docs/adr/0023-degradacion-bess-lfp-10-anos.md`;
 const ADR_SIZING_HREF = `${REPO_URL}/blob/main/docs/adr/0039-matriz-sensibilidad-bess.md`;
+const ADR_CAPTURE_HREF = `${REPO_URL}/blob/main/docs/adr/0038-precio-capturado-y-canibalizacion.md`;
 const ADR_LEDGER_HREF = `${REPO_URL}/blob/main/docs/adr/0025-historico-diario-supabase-y-ledger.md`;
 
 interface Line {
@@ -442,6 +444,7 @@ export function YearView() {
   const [ledger, setLedger] = useState<LedgerLoadResult>({ source: "empty", updatedUtc: null, rows: [] });
   const [failed, setFailed] = useState(false);
   const [sizing, setSizing] = useState<SensitivityData | null>(null);
+  const [capture, setCapture] = useState<CaptureData | null>(null);
 
   useEffect(() => {
     void loadScene();
@@ -457,6 +460,12 @@ export function YearView() {
     // Optional section: without its artifact the rest of the year still shows.
     loadSensitivity(ctrl.signal)
       .then(setSizing)
+      .catch((err: unknown) => {
+        if (!ctrl.signal.aborted) console.error(err);
+      });
+    // The captured-price section is optional: if its artifact is missing the rest of the year still shows.
+    loadCapture(ctrl.signal)
+      .then(setCapture)
       .catch((err: unknown) => {
         if (!ctrl.signal.aborted) console.error(err);
       });
@@ -521,6 +530,11 @@ export function YearView() {
   // Shown only when computed with the same registry and year as the page.
   const size = sizing && year && sizing.registryHash === year.registryHash && sizing.periodStart === year.periodStart ? sizing : null;
   const sizeRef = size?.cells.find((c) => c.isReference);
+  // Shown only when it comes from the same registry and period as the year it explains.
+  const cap =
+    capture && year && capture.registryHash === year.registryHash && capture.periodStart === year.periodStart
+      ? capture
+      : null;
 
   const ledgerTotals = useMemo(() => sumLedger(ledger.rows), [ledger.rows]);
   const ledgerSourceLabel =
@@ -818,6 +832,98 @@ export function YearView() {
                 </details>
               </section>
 
+              {cap && (
+                <section className="hiw-section" aria-labelledby="year-capture" data-capture-section>
+                  <h2 id="year-capture" className="hiw-h2">
+                    {t.captureTitle}
+                  </h2>
+                  <p className="hiw-p">{t.captureLead}</p>
+                  <dl className="year-kpis year-kpis--3">
+                    <div className="year-kpi">
+                      <dt>{t.captureBaseload}</dt>
+                      <dd>
+                        {q(cap.annual.values.baseload_eur_per_mwh, "€/MWh", 2)}
+                        <span className="year-kpi__sub">
+                          {t.captureBaseloadSub
+                            .replace("{quarters}", formatNumber(cap.annual.values.quarters, { digits: 0, locale }))
+                            .replace("{negative}", formatNumber(cap.annual.values.quarters_le_zero, { digits: 0, locale }))}
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="year-kpi">
+                      <dt>{t.capturePvOnly}</dt>
+                      <dd>
+                        {q(cap.annual.values.pv_only_exported_captured_eur_per_mwh, "€/MWh", 2)}
+                        <span className="year-kpi__sub">
+                          {t.capturePvOnlySub
+                            .replace(
+                              "{ratio}",
+                              cap.annual.pvOnlyCaptureRatioPct === null ? "—" : q(cap.annual.pvOnlyCaptureRatioPct, "%", 1),
+                            )
+                            .replace("{deliverable}", q(cap.annual.values.pv_deliverable_captured_eur_per_mwh, "€/MWh", 2))}
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="year-kpi">
+                      <dt>{t.captureHybrid}</dt>
+                      <dd>
+                        {q(cap.annual.values.hybrid_net_captured_eur_per_mwh, "€/MWh", 2)}
+                        <span className="year-kpi__sub">
+                          {t.captureHybridSub.replace(
+                            "{gain}",
+                            q(cap.annual.values.capture_gain_vs_pv_only_eur_per_mwh, "€/MWh", 2),
+                          )}
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="year-hero__basis">
+                    {t.captureBasis}{" "}
+                    <a href={ADR_CAPTURE_HREF} target="_blank" rel="noreferrer">
+                      {t.captureAdrLink}
+                    </a>
+                  </p>
+                  <details className="year-more">
+                    <summary>{t.captureMonthsTitle}</summary>
+                    <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                      <table className="hiw-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">{t.yearColMonth}</th>
+                            <th scope="col" className="num-col">
+                              {t.captureColBaseload}
+                            </th>
+                            <th scope="col" className="num-col">
+                              {t.captureColPvOnly}
+                            </th>
+                            <th scope="col" className="num-col">
+                              {t.captureColHybrid}
+                            </th>
+                            <th scope="col" className="num-col">
+                              {t.captureColNonPositive}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {cap.monthly.map((m) => (
+                            <tr key={m.period}>
+                              <th scope="row">{monthLabel(m.period, locale)}</th>
+                              <td className="hiw-mono num-col">{q(m.values.baseload_eur_per_mwh, "€/MWh", 2)}</td>
+                              <td className="hiw-mono num-col">
+                                {q(m.values.pv_only_exported_captured_eur_per_mwh, "€/MWh", 2)}
+                              </td>
+                              <td className="hiw-mono num-col">{q(m.values.hybrid_net_captured_eur_per_mwh, "€/MWh", 2)}</td>
+                              <td className="hiw-mono num-col">
+                                {formatNumber(m.values.quarters_le_zero, { digits: 0, locale })}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                </section>
+              )}
           <section className="hiw-section" aria-labelledby="year-days">
             <div className="year-section-head">
               <h2 id="year-days" className="hiw-h2">
