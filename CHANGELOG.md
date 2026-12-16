@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Citas en el motor (ADR 0033, fase 2.3)
+- Bloques `References:` en 16 módulos de `engine/vega/`. `scripts/check_citations.py` exige la cita junto a cada
+  llamada a un modelo externo y forma parte de `pnpm check` y del CI.
+- Comprobación semanal de enlaces de fuentes (`.github/workflows/link-check.yml`): respeta robots.txt y abre una
+  incidencia si hay enlaces rotos.
+
 ### Bibliografía y citas del registro (ADR 0033, propuesta)
 - `data/bibliography/references.yaml`: 45 obras (normas, artículos de los modelos, datos y fuentes de mercado) con
   esquema propio. Autores, páginas, DOI y fechas se cotejaron con Crossref, la API del BOE, arXiv o la propia
