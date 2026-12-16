@@ -26,6 +26,9 @@ export interface BoeProject {
   readonly bess_mw: PagedFigure;
   readonly bess_mwh: PagedFigure & { readonly basis: EnergyBasis };
   readonly access_mw: PagedFigure | null;
+  /** Who checked the row against the PDF, and when (ISO date). */
+  readonly verified_by: string;
+  readonly verified_on: string;
 }
 
 export interface BoeProjects {
@@ -69,7 +72,9 @@ export function parseBoeProjects(json: unknown): BoeProjects {
       isFigure(p.pv_mw) &&
       isFigure(p.bess_mw) &&
       isFigure(p.bess_mwh) &&
-      (p.access_mw === null || isFigure(p.access_mw));
+      (p.access_mw === null || isFigure(p.access_mw)) &&
+      typeof p.verified_by === "string" &&
+      typeof p.verified_on === "string";
     if (!ok) throw new BoeProjectsFormatError("boe_projects.json: bad project");
   }
   const projects = json.projects as BoeProject[];
