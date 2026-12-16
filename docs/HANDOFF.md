@@ -170,7 +170,7 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
 ### 2026-12-16 — Claude Code (Opus 5.5) — BOE, fase 4.2 (proyectos reales de hibridación)
-- PR apilado sobre #105 (rama `feat/boe-projects`); ADR 0036 en estado propuesta.
+- PR #106 apilado sobre #105 (rama `feat/boe-projects`); ADR 0036 en estado propuesta.
 - Fuente: 13 anuncios BOE-B del radar (2026-10-22 a 2026-11-25). Se descartan cuatro híbridos con
   eólica. Los 9 restantes dan 13 proyectos FV + BESS.
 - Abrí los 13 PDF del BOE y extraje el texto por página. Cada cifra lleva página impresa y cita
