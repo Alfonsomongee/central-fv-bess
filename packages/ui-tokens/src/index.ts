@@ -19,10 +19,12 @@ export const space = {
   8: GRID_PX * 8,
 } as const;
 
-/** Short modular type scale in px (DESIGN §3). No intermediate sizes. */
+/**
+ * Five sizes, no intermediate ones (DESIGN §3, ADR 0034): labels 12, reading text 15, section
+ * titles 18, page titles 24 and the one hero figure of a view at 32.
+ */
 export const fontSize = {
   xs: 12,
-  sm: 13,
   md: 15,
   lg: 18,
   xl: 24,
@@ -45,50 +47,53 @@ export const fontStretch = {
   data: 112.5,
 } as const;
 
-export const fontWeight = {
-  regular: 400,
-  medium: 500,
-  semibold: 600,
+/** Hex `#RRGGBB` of `a` over `b` with weight `t` of `a`: derived greys, never chosen by hand. */
+export function mix(a: string, b: string, t: number): string {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  const out = [0, 1, 2].map((i) => Math.round(ch(a, i) * t + ch(b, i) * (1 - t)));
+  return `#${out.map((v) => v.toString(16).padStart(2, "0").toUpperCase()).join("")}`;
+}
+
+/**
+ * The five neutrals of the interface (ADR 0034). Surfaces are told apart by luminance, not by
+ * borders, so each step is clearly visible; text sits at AAA on all three.
+ */
+const neutral = {
+  /** Bezel (top and bottom bars), fields and selector tracks. */
+  bg: "#15191C",
+  /** Tour panel and the background of the reading and control-room pages. */
+  surface: "#1E2328",
+  /** Pressed option, control-room panels, table header band. */
+  raised: "#2A3036",
+  /** Labels, units and secondary text. */
+  textSecondary: "#BCC3CA",
+  /** Text and readings. */
+  textPrimary: "#ECEEF0",
 } as const;
 
 /**
- * Neutral palette. Colour is earned by an abnormal state or by information that needs it
- * (DESIGN §2.1); everything else is grey of different luminance.
+ * Interface colours: the five neutrals, the «battery» accent and greys derived from them.
+ * Colour is earned by an abnormal state or by information that needs it (DESIGN §2.1).
  */
 export const color = {
-  /** Control-room background, "#1E2226 orientativo" in DESIGN §2.1. */
-  controlRoomBg: "#1E2226",
-  /** Slightly lifted neutral panel surface inside the ISA-101 control room. */
-  controlRoomSurface: "#252A30",
-  /** Normal-state equipment and process lines in ISA-101 neutral grey. */
-  controlRoomNormal: "#8A929A",
-  /** Scene clear colour before the sky is drawn. */
-  sceneBg: "#2A2F33",
-  /** Primary text on the scene veil and on dark backgrounds (WCAG AAA on `veil`). */
-  textPrimary: "#ECEEF0",
-  /** Secondary text (labels, units) on dark backgrounds (WCAG AAA >= 7:1 on `veil` and control room). */
-  textSecondary: "#BCC3CA",
-  /** Hairlines (1 px) instead of boxes (DESIGN §4). */
-  line: "#4A5157",
+  ...neutral,
+  /** Hairlines, axes and tick marks: a mix of text and surface, not a grey of its own. */
+  line: mix(neutral.textPrimary, neutral.surface, 0.24),
+  /** ISA-101 normal-state equipment and the sun lane: a mix of secondary text and surface. */
+  controlRoomNormal: mix(neutral.textSecondary, neutral.surface, 0.68),
   /** Delicate gridlines inside trend plots (ISA-101 restraint). */
   trendGrid: "rgba(236, 238, 240, 0.06)",
   /** Ultra-subtle vertical area fill under primary trend curves (ISA-101 neutral). */
   trendFill: "rgba(236, 238, 240, 0.055)",
   /** Neutral shading of PV energy not delivered (curtailed or clipped) in the trends: ISA-101 grey, not an alarm. */
   trendShade: "rgba(138, 146, 154, 0.22)",
-  /** Opaque graphite of the bezel: top bar and bottom bar (DESIGN §4, ADR 0021). */
-  frame: "#15191C",
-  /** Chapter slab, one luminance step above the frame. */
-  slab: "#1B2024",
-  /** Selector track and pressed state, one step above the slab. */
-  raised: "#272D32",
   /**
    * «Battery» accent, only in the tour (ADR 0032, DESIGN §2.4): what the battery does in the chart
    * and in the 3D flow. Never alone: the lane has a label and the side of zero gives the sense.
    */
   battery: "#88C888",
-  /** Soft dark veil behind text over the scene: not a card (DESIGN §0). High enough opacity for WCAG AA/AAA over sunlit gravel. */
-  veil: "rgba(16, 18, 20, 0.84)",
+  /** Dark veil behind text over the scene: `bg` with transparency, not a card (DESIGN §0). */
+  veil: "rgba(21, 25, 28, 0.87)",
 } as const;
 
 /**
@@ -111,7 +116,7 @@ export type AlarmPriority = 1 | 2 | 3 | 4;
 
 /**
  * One colour per voltage level for the 3D layers, the single-line diagram and the legend
- * (DESIGN §2.2, ADR 0009). Desaturated, at least 3:1 against `sceneBg` (WCAG 1.4.11) and kept
+ * (DESIGN §2.2, ADR 0009). Desaturated, at least 3:1 against `bg` and `surface` (WCAG 1.4.11) and kept
  * apart under simulated protanopia, deuteranopia and tritanopia. Colour is never the only cue:
  * every use also carries the level's name or line pattern.
  */
@@ -161,11 +166,11 @@ export const sceneMaterial = {
   coolant: "#5B8FA8",
   /** Internal LFP battery rack cabinets in the BESS cutaway. */
   rackBody: "#454C54",
-  /** Muted distant Extremadura hill silhouette along the horizon. */
   /** Holm oak canopy of the surrounding dehesa: dusty olive integrated with dry soil. */
   oakCanopy: "#6D705B",
   /** Holm oak bark. */
   oakTrunk: "#665C4E",
+  /** Muted distant Extremadura hill silhouette along the horizon. */
   horizonHill: "#6A6D68",
 } as const;
 
@@ -174,12 +179,6 @@ export const sceneMaterial = {
  * Kept neutral and restrained so the sky never competes with the plant or UI.
  */
 export const sceneSky = {
-  /** Deep night (elevation <= -12 deg), lifted slightly so the plant silhouette stays readable. */
-  night: "#1B222C",
-  /** Civil and nautical twilight (-12 deg < elevation <= 0 deg). */
-  twilight: "#272E3A",
-  /** Dry Extremadura clear-sky horizon during daylight. */
-  day: "#9DA7B2",
   /** Grazing warm residual light tint during twilight and sunrise. */
   warmHorizon: "#DFC4A4",
   /** Cool sky hemisphere tint at night so plant geometry remains legible. */
@@ -207,9 +206,7 @@ export const sceneSoil = {
 
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */
 export const motion = {
-  fastMs: 120,
   baseMs: 160,
-  slowMs: 200,
   easing: "cubic-bezier(0.2, 0, 0, 1)",
 } as const;
 
@@ -225,6 +222,11 @@ export const layout = {
   /** Max characters per line of chapter text (DESIGN §0). */
   textMeasureChMobile: 38,
   textMeasureChDesktop: 46,
+  /**
+   * Width of paragraphs on the reading pages, in `ch` (ADR 0034). `ch` is the width of «0», wider
+   * than the average letter of Spanish prose: 56ch gives lines of about 66 characters.
+   */
+  readingMeasureCh: 56,
 } as const;
 
 /** CSS custom properties derived from the tokens, to be set once on :root. */
@@ -236,7 +238,6 @@ export function cssVariables(): Record<string, string> {
     "--stretch-text": `${String(fontStretch.text)}%`,
     "--stretch-data": `${String(fontStretch.data)}%`,
     "--fs-xs": `${String(fontSize.xs)}px`,
-    "--fs-sm": `${String(fontSize.sm)}px`,
     "--fs-md": `${String(fontSize.md)}px`,
     "--fs-lg": `${String(fontSize.lg)}px`,
     "--fs-xl": `${String(fontSize.xl)}px`,
@@ -245,17 +246,19 @@ export function cssVariables(): Record<string, string> {
     "--space-2": `${String(space[2])}px`,
     "--space-3": `${String(space[3])}px`,
     "--space-4": `${String(space[4])}px`,
+    "--space-6": `${String(space[6])}px`,
+    "--space-8": `${String(space[8])}px`,
+    "--measure-story": `${String(layout.textMeasureChDesktop)}ch`,
+    "--measure-story-mobile": `${String(layout.textMeasureChMobile)}ch`,
+    "--measure-reading": `${String(layout.readingMeasureCh)}ch`,
     "--color-text": color.textPrimary,
     "--color-text-secondary": color.textSecondary,
     "--color-line": color.line,
     "--color-veil": color.veil,
-    "--color-frame": color.frame,
-    "--color-slab": color.slab,
+    "--color-bg": color.bg,
+    "--color-surface": color.surface,
     "--color-raised": color.raised,
-    "--color-scene-bg": color.sceneBg,
     "--color-battery": color.battery,
-    "--color-control-bg": color.controlRoomBg,
-    "--color-control-surface": color.controlRoomSurface,
     "--color-control-normal": color.controlRoomNormal,
     "--color-alarm-p1": alarm.p1,
     "--color-alarm-p2": alarm.p2,

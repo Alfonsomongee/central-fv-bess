@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { alarm, color, cssVariables, fontSize, GRID_PX, layout, space, voltageLevel } from "./index";
+import {
+  alarm,
+  color,
+  cssVariables,
+  fontSize,
+  GRID_PX,
+  layout,
+  mix,
+  sceneMaterial,
+  sceneSky,
+  sceneSoil,
+  space,
+  voltageLevel,
+} from "./index";
 
 /** WCAG relative luminance of an sRGB hex colour. */
 function luminance(hex: string): number {
@@ -89,45 +102,65 @@ function compositeOver(rgba: string, bgHex: string): string {
 }
 
 describe("ui-tokens", () => {
-  it("uses the DESIGN §3 type scale exactly", () => {
-    expect(Object.values(fontSize)).toEqual([12, 13, 15, 18, 24, 32]);
+  it("uses the five sizes of ADR 0034 exactly", () => {
+    expect(Object.values(fontSize)).toEqual([12, 15, 18, 24, 32]);
   });
 
   it("keeps every spacing value on the 8 px grid (DESIGN §4)", () => {
     for (const v of Object.values(space)) expect(v % GRID_PX).toBe(0);
   });
 
-  it("meets WCAG contrast on the darkest backgrounds and on the veil over bright sunlit surfaces (DESIGN §2.1)", () => {
-    // Text over the scene sits on a dark veil; check both dark scene background and sunlit gravel/containers.
+  it("has five neutrals, with visible steps between surfaces (ADR 0034)", () => {
+    expect(contrast(color.bg, color.surface)).toBeGreaterThanOrEqual(1.1);
+    expect(contrast(color.surface, color.raised)).toBeGreaterThanOrEqual(1.1);
+    const neutrals = [color.bg, color.surface, color.raised, color.textSecondary, color.textPrimary];
+    expect(new Set(neutrals).size).toBe(5);
+  });
+
+  it("derives the stroke greys from the neutrals instead of choosing them", () => {
+    expect(color.line).toBe(mix(color.textPrimary, color.surface, 0.24));
+    expect(color.controlRoomNormal).toBe(mix(color.textSecondary, color.surface, 0.68));
+    expect(mix("#000000", "#FFFFFF", 0.5)).toBe("#808080");
+  });
+
+  it("meets WCAG contrast on every surface and on the veil over bright sunlit surfaces (DESIGN §2.1)", () => {
+    // Text over the scene sits on a dark veil; check it over sunlit gravel and containers too.
     const veilOverSunlit = compositeOver(color.veil, "#D8D7D5");
-    expect(contrast(color.textPrimary, color.sceneBg)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textSecondary, color.sceneBg)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textPrimary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
     expect(contrast(color.textSecondary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textPrimary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
-    for (const surface of [color.frame, color.slab, color.raised]) {
+    for (const surface of [color.bg, color.surface, color.raised]) {
       expect(contrast(color.textPrimary, surface)).toBeGreaterThanOrEqual(7);
       expect(contrast(color.textSecondary, surface)).toBeGreaterThanOrEqual(7);
+      expect(contrast(color.controlRoomNormal, surface)).toBeGreaterThanOrEqual(3);
+      expect(contrast(color.line, surface)).toBeGreaterThanOrEqual(1.5);
     }
-    expect(contrast(color.textPrimary, color.controlRoomSurface)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textSecondary, color.controlRoomBg)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textSecondary, color.controlRoomSurface)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.controlRoomNormal, color.controlRoomBg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(color.controlRoomNormal, color.controlRoomSurface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.controlRoomNormal, color.surface)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps ISA-18.2 alarm colours at WCAG AA contrast in the control room (DESIGN §2.1)", () => {
     for (const hex of Object.values(alarm)) {
-      expect(contrast(hex, color.controlRoomBg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(hex, color.controlRoomSurface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex, color.surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex, color.raised)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it("keeps voltage-level colours visible on the scene and in the control room (WCAG 1.4.11, ADR 0009)", () => {
     for (const hex of Object.values(voltageLevel)) {
-      expect(contrast(hex, color.sceneBg)).toBeGreaterThanOrEqual(3);
-      expect(contrast(hex, color.controlRoomBg)).toBeGreaterThanOrEqual(3);
-      expect(contrast(hex, color.controlRoomSurface)).toBeGreaterThanOrEqual(3);
+      for (const surface of [color.bg, color.surface, color.raised]) {
+        expect(contrast(hex, surface)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it("keeps the scene free of pure colours (ADR 0034: HSL saturation <= 0.6 or chroma <= 0.35)", () => {
+    for (const [name, hex] of Object.entries({ ...sceneMaterial, ...sceneSky, ...sceneSoil })) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      const chroma = max - min;
+      const sat = chroma === 0 ? 0 : chroma / (1 - Math.abs(2 * l - 1));
+      expect(sat > 0.6 && chroma > 0.35, name).toBe(false);
     }
   });
 
@@ -145,6 +178,8 @@ describe("ui-tokens", () => {
     const vars = cssVariables();
     expect(vars["--fs-md"]).toBe("15px");
     expect(vars["--fs-display"]).toBe("32px");
+    expect(vars["--measure-reading"]).toBe("56ch");
+    expect(Object.keys(vars).some((k) => k.startsWith("--fs-sm"))).toBe(false);
     expect(vars["--topbar-h"]).toBe("44px");
   });
 });
@@ -152,7 +187,8 @@ describe("ui-tokens", () => {
 describe("battery accent (ADR 0032, DESIGN §2.4)", () => {
   it("is the agreed green, legible on the bezel and apart from the grey sun", () => {
     expect(color.battery).toBe("#88C888");
-    expect(contrast(color.battery, color.frame)).toBeGreaterThanOrEqual(3);
+    expect(contrast(color.battery, color.bg)).toBeGreaterThanOrEqual(3);
+    expect(contrast(color.battery, color.surface)).toBeGreaterThanOrEqual(3);
     // The sun is grey: the accent must differ in hue, not only in lightness.
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.battery.slice(i, i + 2), 16));
     expect(g).toBeGreaterThan(Math.max(r ?? 0, b ?? 0) + 20);

@@ -9,7 +9,7 @@ import { color } from "../../../../packages/ui-tokens/src/index";
 export function criticalHeadTags(): HtmlTagDescriptor[] {
   return [
     { tag: "meta", attrs: { name: "color-scheme", content: "dark" }, injectTo: "head" },
-    { tag: "meta", attrs: { name: "theme-color", content: color.frame }, injectTo: "head" },
-    { tag: "style", children: `html,body{background:${color.sceneBg};margin:0}`, injectTo: "head" },
+    { tag: "meta", attrs: { name: "theme-color", content: color.bg }, injectTo: "head" },
+    { tag: "style", children: `html,body{background:${color.bg};margin:0}`, injectTo: "head" },
   ];
 }

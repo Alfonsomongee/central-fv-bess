@@ -101,7 +101,7 @@ function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlo
                 ctx.fillStyle = color.textPrimary;
                 ctx.fill();
                 ctx.lineWidth = 1.5 * dpr;
-                ctx.strokeStyle = color.controlRoomBg;
+                ctx.strokeStyle = color.surface;
                 ctx.stroke();
               }
             }

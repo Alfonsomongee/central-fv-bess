@@ -4,6 +4,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Dirección visual sobria (ADR 0034, fase 3)
+- Paleta de cinco neutros y un acento («batería»). Los grises de trazo se obtienen mezclando neutros.
+  Se retiran los tokens `frame`, `slab`, `controlRoomBg`, `controlRoomSurface`, `sceneBg`,
+  `fontSize.sm`, `fontWeight` y tres tonos de cielo que nada usaba.
+- Tipografía: cinco tamaños (12/15/18/24/32), dos pesos (400/500). La cifra del paso es la protagonista,
+  a 32 px. El unifilar deja sus tamaños literales.
+- Composición: los espaciados pasan a la rejilla de 4/8 px; fuera de «Hoy», el espacio sustituye a los
+  filetes y las tablas pierden la rejilla. Los párrafos de las páginas de lectura miden unos 66 caracteres.
+- Tests de tokens: escalones visibles entre superficies, contraste AA/AAA en las tres superficies y
+  ningún color puro en la escena.
+- Antes/después con el mismo script: bordes en «Cómo está hecho» de 1779 a 10; pesos de 3–4 a 2; línea
+  mediana de 92 a 60 caracteres; 0 fallos de contraste antes y después.
+
 ### Fuentes en la web (ADR 0033, fase 2.4)
 - Panel «Fuentes de estas cifras» en cada paso con cifras: obras, código fijado a commit y parámetros del
   registro; la fuente primaria queda a dos clics de la cifra.

@@ -26,7 +26,7 @@ function Breaker({ x, y, sw, labelX }: { x: number; y: number; sw: TopologySwitc
         y={y - 5}
         width={10}
         height={10}
-        fill={closed ? color.controlRoomSurface : color.controlRoomBg}
+        fill={closed ? color.raised : color.surface}
         stroke={stroke}
         strokeWidth={1.5}
       />
@@ -85,7 +85,7 @@ function TrafoSymbol({
   ]);
   return (
     <g>
-      <circle cx={cx} cy={cy - r * 0.55} r={r} fill={color.controlRoomBg} stroke={hvColor} strokeWidth={1.6} />
+      <circle cx={cx} cy={cy - r * 0.55} r={r} fill={color.surface} stroke={hvColor} strokeWidth={1.6} />
       <circle cx={cx} cy={cy + r * 0.55} r={r} fill="none" stroke={lvColor} strokeWidth={1.6} />
       {oltc && (
         <g stroke={color.textSecondary} strokeWidth={1.1}>
@@ -168,7 +168,7 @@ export function SingleLineDiagram({
         <line x1={x} y1={322} x2={x} y2={kind === "pv" ? 340 : 342} stroke={voltageLevel.lvAc} strokeWidth={1.6} />
         {kind === "pv" ? (
           <g>
-            <circle cx={x} cy={356} r={16} fill={color.controlRoomSurface} stroke={color.controlRoomNormal} strokeWidth={1.5} />
+            <circle cx={x} cy={356} r={16} fill={color.raised} stroke={color.controlRoomNormal} strokeWidth={1.5} />
             <text x={x} y={360} className="sld__sym" textAnchor="middle">
               {t.valuePv}
               {idx + 1}
@@ -181,7 +181,7 @@ export function SingleLineDiagram({
               y={342}
               width={34}
               height={28}
-              fill={color.controlRoomSurface}
+              fill={color.raised}
               stroke={snap.bessThermalAlarm ? alarm.p1 : color.controlRoomNormal}
               strokeWidth={1.5}
             />
@@ -241,7 +241,7 @@ export function SingleLineDiagram({
         >
           <title>{`${topology.externalGrid.name[locale]} — ${t.sldOpenSheet}`}</title>
           {/* External transmission grid symbol */}
-          <rect x={274} y={8} width={92} height={24} fill={color.controlRoomSurface} stroke={voltageLevel.hv220} strokeWidth={1.5} />
+          <rect x={274} y={8} width={92} height={24} fill={color.raised} stroke={voltageLevel.hv220} strokeWidth={1.5} />
           <text x={320} y={24} className="sld__label" textAnchor="middle">
             {t.sldGrid}
           </text>

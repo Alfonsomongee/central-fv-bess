@@ -3,7 +3,7 @@
   "colors": {
    "text": 3,
    "bg": 4,
-   "border": 1,
+   "border": 0,
    "distinct": 5,
    "neutrals": 5,
    "hueGroups": {
@@ -12,22 +12,20 @@
    "meanSaturation": 0.121,
    "list": {
     "#bcc3ca": 15,
-    "#eceef0": 11,
+    "#eceef0": 10,
     "#15191c": 3,
-    "#1b2024": 1,
-    "#272d32": 1
+    "#1e2328": 1,
+    "#2a3036": 1
    }
   },
   "fontSizes": {
-   "12": 10,
-   "13": 10,
+   "12": 20,
    "18": 5,
    "32": 1
   },
   "fontWeights": {
    "400": 20,
-   "500": 3,
-   "600": 3
+   "500": 6
   },
   "fontStretches": {
    "100%": 18,
@@ -35,25 +33,21 @@
    "112.5%": 3
   },
   "spacing": {
-   "distinct": 11,
-   "offGrid4": 6,
-   "offGrid8": 7,
+   "distinct": 7,
+   "offGrid4": 2,
+   "offGrid8": 3,
    "values": [
     4,
-    6,
     8,
-    10,
-    14,
     16,
-    22,
     24,
     32,
     81,
-    834.844
+    838.797
    ]
   },
   "boxes": {
-   "borders": 1,
+   "borders": 0,
    "shadows": 1,
    "cardBgs": 3,
    "radii": 0
@@ -76,67 +70,59 @@
   "colors": {
    "text": 3,
    "bg": 5,
-   "border": 3,
+   "border": 2,
    "distinct": 6,
    "neutrals": 6,
    "hueGroups": {
     "neutral": 6
    },
-   "meanSaturation": 0.119,
+   "meanSaturation": 0.118,
    "list": {
-    "#eceef0": 34,
-    "#bcc3ca": 28,
+    "#bcc3ca": 29,
+    "#eceef0": 25,
     "#15191c": 6,
-    "#1b2024": 5,
-    "#4a5157": 4,
-    "#272d32": 2
+    "#1e2328": 5,
+    "#4f5458": 4,
+    "#2a3036": 2
    }
   },
   "fontSizes": {
-   "12": 36,
-   "13": 5,
-   "15": 5,
+   "12": 38,
+   "15": 9,
    "18": 1,
-   "24": 1
+   "32": 1
   },
   "fontWeights": {
-   "400": 39,
-   "500": 3,
-   "600": 6
+   "400": 40,
+   "500": 9
   },
   "fontStretches": {
-   "100%": 20,
+   "100%": 21,
    "112.5%": 14,
    "87.5%": 14
   },
   "spacing": {
-   "distinct": 12,
-   "offGrid4": 7,
-   "offGrid8": 9,
+   "distinct": 6,
+   "offGrid4": 1,
+   "offGrid8": 3,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
     8,
     12,
-    14,
     16,
     24,
-    834.844
+    838.797
    ]
   },
   "boxes": {
-   "borders": 12,
+   "borders": 4,
    "shadows": 2,
    "cardBgs": 6,
    "radii": 0
   },
   "lineLength": null,
   "contrast": {
-   "pairs": 48,
+   "pairs": 49,
    "fails": 0,
    "overScene": 0,
    "worst": []
@@ -152,68 +138,59 @@
   "colors": {
    "text": 3,
    "bg": 5,
-   "border": 3,
+   "border": 2,
    "distinct": 6,
    "neutrals": 6,
    "hueGroups": {
     "neutral": 6
    },
-   "meanSaturation": 0.119,
+   "meanSaturation": 0.118,
    "list": {
-    "#eceef0": 37,
-    "#bcc3ca": 32,
+    "#bcc3ca": 33,
+    "#eceef0": 28,
     "#15191c": 7,
-    "#1b2024": 5,
-    "#4a5157": 4,
-    "#272d32": 3
+    "#1e2328": 5,
+    "#4f5458": 4,
+    "#2a3036": 3
    }
   },
   "fontSizes": {
-   "12": 40,
-   "13": 5,
-   "15": 8,
+   "12": 42,
+   "15": 12,
    "18": 1,
-   "24": 1
+   "32": 1
   },
   "fontWeights": {
-   "400": 45,
-   "500": 4,
-   "600": 6
+   "400": 46,
+   "500": 10
   },
   "fontStretches": {
-   "100%": 26,
+   "100%": 27,
    "87.5%": 15,
    "112.5%": 14
   },
   "spacing": {
-   "distinct": 13,
-   "offGrid4": 8,
-   "offGrid8": 10,
+   "distinct": 6,
+   "offGrid4": 1,
+   "offGrid8": 3,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
     8,
-    10,
     12,
-    14,
     16,
     24,
-    834.844
+    838.797
    ]
   },
   "boxes": {
-   "borders": 12,
+   "borders": 4,
    "shadows": 3,
    "cardBgs": 6,
    "radii": 0
   },
   "lineLength": null,
   "contrast": {
-   "pairs": 55,
+   "pairs": 56,
    "fails": 0,
    "overScene": 0,
    "worst": []
@@ -229,67 +206,59 @@
   "colors": {
    "text": 3,
    "bg": 6,
-   "border": 3,
+   "border": 2,
    "distinct": 6,
    "neutrals": 6,
    "hueGroups": {
     "neutral": 6
    },
-   "meanSaturation": 0.119,
+   "meanSaturation": 0.118,
    "list": {
-    "#eceef0": 38,
-    "#bcc3ca": 32,
+    "#bcc3ca": 33,
+    "#eceef0": 29,
     "#15191c": 8,
-    "#1b2024": 5,
-    "#4a5157": 4,
-    "#272d32": 1
+    "#1e2328": 5,
+    "#4f5458": 4,
+    "#2a3036": 1
    }
   },
   "fontSizes": {
-   "12": 37,
-   "13": 7,
-   "15": 8,
+   "12": 39,
+   "15": 14,
    "18": 1,
-   "24": 1
+   "32": 1
   },
   "fontWeights": {
-   "400": 46,
-   "500": 3,
-   "600": 5
+   "400": 47,
+   "500": 8
   },
   "fontStretches": {
-   "100%": 25,
+   "100%": 26,
    "112.5%": 15,
    "87.5%": 14
   },
   "spacing": {
-   "distinct": 12,
-   "offGrid4": 7,
-   "offGrid8": 9,
+   "distinct": 6,
+   "offGrid4": 1,
+   "offGrid8": 3,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
     8,
     12,
-    14,
     16,
     24,
-    834.844
+    838.797
    ]
   },
   "boxes": {
-   "borders": 12,
+   "borders": 4,
    "shadows": 1,
    "cardBgs": 6,
    "radii": 0
   },
   "lineLength": null,
   "contrast": {
-   "pairs": 54,
+   "pairs": 55,
    "fails": 0,
    "overScene": 0,
    "worst": []
@@ -305,67 +274,59 @@
   "colors": {
    "text": 3,
    "bg": 5,
-   "border": 3,
+   "border": 2,
    "distinct": 6,
    "neutrals": 6,
    "hueGroups": {
     "neutral": 6
    },
-   "meanSaturation": 0.118,
+   "meanSaturation": 0.115,
    "list": {
-    "#eceef0": 40,
-    "#bcc3ca": 37,
-    "#4a5157": 7,
+    "#bcc3ca": 38,
+    "#eceef0": 31,
+    "#4f5458": 7,
     "#15191c": 6,
-    "#1b2024": 5,
-    "#272d32": 1
+    "#1e2328": 5,
+    "#2a3036": 1
    }
   },
   "fontSizes": {
-   "12": 36,
-   "13": 5,
-   "15": 15,
+   "12": 38,
+   "15": 19,
    "18": 1,
-   "24": 1
+   "32": 1
   },
   "fontWeights": {
-   "400": 53,
-   "500": 3,
-   "600": 2
+   "400": 54,
+   "500": 5
   },
   "fontStretches": {
-   "100%": 33,
+   "100%": 34,
    "87.5%": 13,
    "112.5%": 12
   },
   "spacing": {
-   "distinct": 12,
-   "offGrid4": 7,
-   "offGrid8": 9,
+   "distinct": 6,
+   "offGrid4": 1,
+   "offGrid8": 3,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
     8,
     12,
-    14,
     16,
     24,
-    834.844
+    838.797
    ]
   },
   "boxes": {
-   "borders": 16,
+   "borders": 8,
    "shadows": 1,
    "cardBgs": 6,
    "radii": 0
   },
   "lineLength": null,
   "contrast": {
-   "pairs": 58,
+   "pairs": 59,
    "fails": 0,
    "overScene": 0,
    "worst": []
@@ -380,42 +341,39 @@
  "hoy@desktop": {
   "colors": {
    "text": 2,
-   "bg": 11,
+   "bg": 9,
    "border": 4,
-   "distinct": 12,
-   "neutrals": 8,
+   "distinct": 11,
+   "neutrals": 7,
    "hueGroups": {
-    "neutral": 8,
+    "neutral": 7,
     "210°": 2,
     "0°": 1,
     "60°": 1
    },
    "meanSaturation": 0.122,
    "list": {
-    "#eceef0": 138,
+    "#eceef0": 137,
     "#bcc3ca": 101,
-    "#252a30": 19,
-    "#1e2226": 6,
-    "#272d32": 4,
-    "#8a929a": 4,
+    "#2a3036": 23,
+    "#1e2328": 9,
     "#15191c": 3,
-    "#1b2024": 3,
+    "#899096": 3,
+    "#8a929a": 1,
     "#c68f8a": 1,
     "#82b3e5": 1,
     "#828037": 1,
-    "#4a5157": 1
+    "#4f5458": 1
    }
   },
   "fontSizes": {
-   "12": 127,
-   "13": 16,
+   "12": 143,
    "15": 11,
    "32": 1
   },
   "fontWeights": {
    "400": 101,
-   "500": 52,
-   "600": 2
+   "500": 54
   },
   "fontStretches": {
    "100%": 58,
@@ -423,30 +381,22 @@
    "87.5%": 44
   },
   "spacing": {
-   "distinct": 16,
-   "offGrid4": 9,
-   "offGrid8": 12,
+   "distinct": 8,
+   "offGrid4": 1,
+   "offGrid8": 4,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
-    7,
     8,
-    10,
     12,
-    14,
     16,
     24,
     32,
     44,
-    834.984
+    838.938
    ]
   },
   "boxes": {
-   "borders": 76,
+   "borders": 75,
    "shadows": 4,
    "cardBgs": 12,
    "radii": 0
@@ -472,39 +422,34 @@
  "el-ano@desktop": {
   "colors": {
    "text": 2,
-   "bg": 5,
+   "bg": 3,
    "border": 4,
-   "distinct": 9,
-   "neutrals": 8,
+   "distinct": 7,
+   "neutrals": 7,
    "hueGroups": {
-    "neutral": 8,
-    "210°": 1
+    "neutral": 7
    },
-   "meanSaturation": 0.118,
+   "meanSaturation": 0.117,
    "list": {
-    "#eceef0": 208,
+    "#eceef0": 109,
     "#bcc3ca": 41,
-    "#1b2024": 10,
-    "#252a30": 6,
-    "#8a929a": 3,
+    "#2a3036": 14,
+    "#1e2328": 3,
+    "#899096": 3,
     "#15191c": 2,
-    "#272d32": 2,
-    "#1e2226": 1,
-    "#4a5157": 1
+    "#4f5458": 1
    }
   },
   "fontSizes": {
-   "12": 99,
-   "13": 27,
-   "15": 10,
+   "12": 113,
+   "15": 23,
    "18": 7,
    "24": 1,
    "32": 1
   },
   "fontWeights": {
    "400": 121,
-   "500": 23,
-   "600": 1
+   "500": 24
   },
   "fontStretches": {
    "100%": 72,
@@ -512,36 +457,31 @@
    "87.5%": 14
   },
   "spacing": {
-   "distinct": 14,
-   "offGrid4": 7,
-   "offGrid8": 10,
+   "distinct": 9,
+   "offGrid4": 2,
+   "offGrid8": 5,
    "values": [
-    2,
-    3,
     4,
-    6,
-    7,
     8,
     12,
-    14,
     16,
     24,
-    32,
     44,
-    360.797,
-    834.844
+    48,
+    266.25,
+    838.797
    ]
   },
   "boxes": {
-   "borders": 108,
+   "borders": 9,
    "shadows": 2,
-   "cardBgs": 9,
+   "cardBgs": 6,
    "radii": 0
   },
   "lineLength": {
    "n": 6,
    "max": 97,
-   "median": 75
+   "median": 66
   },
   "contrast": {
    "pairs": 145,
@@ -559,83 +499,73 @@
  "como-esta-hecho@desktop": {
   "colors": {
    "text": 2,
-   "bg": 5,
-   "border": 3,
-   "distinct": 8,
-   "neutrals": 8,
+   "bg": 3,
+   "border": 2,
+   "distinct": 6,
+   "neutrals": 6,
    "hueGroups": {
-    "neutral": 8
+    "neutral": 6
    },
    "meanSaturation": 0.118,
    "list": {
-    "#eceef0": 4009,
-    "#bcc3ca": 75,
-    "#1b2024": 28,
-    "#252a30": 7,
-    "#15191c": 3,
-    "#1e2226": 1,
-    "#272d32": 1,
-    "#4a5157": 1
+    "#eceef0": 2490,
+    "#bcc3ca": 116,
+    "#2a3036": 26,
+    "#1e2328": 5,
+    "#15191c": 4,
+    "#4f5458": 2
    }
   },
   "fontSizes": {
-   "12": 2172,
-   "13": 135,
-   "15": 1,
-   "18": 6,
+   "12": 2271,
+   "15": 326,
+   "18": 7,
    "24": 1
   },
   "fontWeights": {
-   "400": 2273,
-   "500": 39,
-   "600": 1,
-   "700": 2
+   "400": 2562,
+   "500": 43
   },
   "fontStretches": {
-   "112.5%": 1170,
-   "100%": 1097,
-   "87.5%": 48
+   "112.5%": 1302,
+   "100%": 1254,
+   "87.5%": 49
   },
   "spacing": {
-   "distinct": 13,
-   "offGrid4": 7,
-   "offGrid8": 9,
+   "distinct": 8,
+   "offGrid4": 2,
+   "offGrid8": 4,
    "values": [
-    2,
     4,
-    6,
-    7,
     8,
-    10,
-    14,
     16,
     24,
-    32,
     44,
-    360.797,
-    834.062
+    48,
+    266.25,
+    838.016
    ]
   },
   "boxes": {
-   "borders": 1776,
+   "borders": 10,
    "shadows": 2,
-   "cardBgs": 8,
+   "cardBgs": 2,
    "radii": 0
   },
   "lineLength": {
-   "n": 18,
-   "max": 115,
-   "median": 92
+   "n": 63,
+   "max": 73,
+   "median": 60
   },
   "contrast": {
-   "pairs": 2315,
+   "pairs": 2605,
    "fails": 0,
    "overScene": 0,
    "worst": []
   },
   "attention": {
    "bigText": 1,
-   "numbers": 13,
+   "numbers": 5,
    "colored": 0
   },
   "uppercaseTracked": []
@@ -644,7 +574,7 @@
   "colors": {
    "text": 3,
    "bg": 2,
-   "border": 1,
+   "border": 0,
    "distinct": 3,
    "neutrals": 3,
    "hueGroups": {
@@ -653,19 +583,18 @@
    "meanSaturation": 0.12,
    "list": {
     "#bcc3ca": 12,
-    "#eceef0": 10,
+    "#eceef0": 9,
     "#15191c": 3
    }
   },
   "fontSizes": {
-   "12": 7,
-   "13": 14,
+   "12": 16,
+   "15": 5,
    "24": 1
   },
   "fontWeights": {
    "400": 17,
-   "500": 2,
-   "600": 3
+   "500": 5
   },
   "fontStretches": {
    "100%": 14,
@@ -673,24 +602,19 @@
    "112.5%": 3
   },
   "spacing": {
-   "distinct": 10,
-   "offGrid4": 5,
-   "offGrid8": 6,
+   "distinct": 5,
+   "offGrid4": 0,
+   "offGrid8": 1,
    "values": [
-    2,
     4,
-    6,
     8,
-    10,
-    14,
     16,
-    22,
     24,
     32
    ]
   },
   "boxes": {
-   "borders": 1,
+   "borders": 0,
    "shadows": 0,
    "cardBgs": 1,
    "radii": 0
@@ -713,58 +637,180 @@
   "colors": {
    "text": 3,
    "bg": 4,
-   "border": 2,
+   "border": 1,
    "distinct": 6,
    "neutrals": 6,
    "hueGroups": {
     "neutral": 6
    },
-   "meanSaturation": 0.12,
+   "meanSaturation": 0.119,
    "list": {
-    "#eceef0": 27,
-    "#bcc3ca": 19,
+    "#eceef0": 21,
+    "#bcc3ca": 20,
     "#15191c": 6,
-    "#1b2024": 4,
-    "#4a5157": 3,
-    "#272d32": 1
+    "#1e2328": 4,
+    "#4f5458": 3,
+    "#2a3036": 1
    }
   },
   "fontSizes": {
-   "12": 31,
-   "13": 5,
-   "15": 1,
-   "18": 1
+   "12": 32,
+   "15": 6,
+   "24": 1
   },
   "fontWeights": {
-   "400": 30,
-   "500": 2,
-   "600": 6
+   "400": 31,
+   "500": 8
   },
   "fontStretches": {
-   "100%": 15,
+   "100%": 16,
    "112.5%": 13,
    "87.5%": 10
   },
   "spacing": {
-   "distinct": 9,
-   "offGrid4": 5,
-   "offGrid8": 7,
+   "distinct": 4,
+   "offGrid4": 0,
+   "offGrid8": 2,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
     8,
     12,
     16
    ]
   },
   "boxes": {
-   "borders": 9,
+   "borders": 3,
    "shadows": 1,
    "cardBgs": 4,
+   "radii": 0
+  },
+  "lineLength": null,
+  "contrast": {
+   "pairs": 39,
+   "fails": 0,
+   "overScene": 0,
+   "worst": []
+  },
+  "attention": {
+   "bigText": 1,
+   "numbers": 15,
+   "colored": 0
+  },
+  "uppercaseTracked": []
+ },
+ "paso2@mobile": {
+  "colors": {
+   "text": 3,
+   "bg": 4,
+   "border": 1,
+   "distinct": 6,
+   "neutrals": 6,
+   "hueGroups": {
+    "neutral": 6
+   },
+   "meanSaturation": 0.119,
+   "list": {
+    "#eceef0": 24,
+    "#bcc3ca": 21,
+    "#15191c": 7,
+    "#1e2328": 4,
+    "#4f5458": 3,
+    "#2a3036": 2
+   }
+  },
+  "fontSizes": {
+   "12": 33,
+   "15": 9,
+   "24": 1
+  },
+  "fontWeights": {
+   "400": 34,
+   "500": 9
+  },
+  "fontStretches": {
+   "100%": 19,
+   "112.5%": 13,
+   "87.5%": 11
+  },
+  "spacing": {
+   "distinct": 4,
+   "offGrid4": 0,
+   "offGrid8": 2,
+   "values": [
+    4,
+    8,
+    12,
+    16
+   ]
+  },
+  "boxes": {
+   "borders": 3,
+   "shadows": 2,
+   "cardBgs": 6,
+   "radii": 0
+  },
+  "lineLength": null,
+  "contrast": {
+   "pairs": 43,
+   "fails": 0,
+   "overScene": 0,
+   "worst": []
+  },
+  "attention": {
+   "bigText": 1,
+   "numbers": 16,
+   "colored": 0
+  },
+  "uppercaseTracked": []
+ },
+ "paso4@mobile": {
+  "colors": {
+   "text": 3,
+   "bg": 4,
+   "border": 1,
+   "distinct": 5,
+   "neutrals": 5,
+   "hueGroups": {
+    "neutral": 5
+   },
+   "meanSaturation": 0.119,
+   "list": {
+    "#eceef0": 22,
+    "#bcc3ca": 20,
+    "#15191c": 8,
+    "#1e2328": 4,
+    "#4f5458": 3
+   }
+  },
+  "fontSizes": {
+   "12": 26,
+   "15": 11,
+   "24": 1
+  },
+  "fontWeights": {
+   "400": 31,
+   "500": 7
+  },
+  "fontStretches": {
+   "100%": 20,
+   "112.5%": 11,
+   "87.5%": 7
+  },
+  "spacing": {
+   "distinct": 4,
+   "offGrid4": 0,
+   "offGrid8": 2,
+   "values": [
+    4,
+    8,
+    12,
+    16
+   ]
+  },
+  "boxes": {
+   "borders": 3,
+   "shadows": 0,
+   "cardBgs": 3,
    "radii": 0
   },
   "lineLength": null,
@@ -775,69 +821,60 @@
    "worst": []
   },
   "attention": {
-   "bigText": 0,
-   "numbers": 15,
+   "bigText": 1,
+   "numbers": 13,
    "colored": 0
   },
   "uppercaseTracked": []
  },
- "paso2@mobile": {
+ "cierre@mobile": {
   "colors": {
    "text": 3,
-   "bg": 4,
+   "bg": 3,
    "border": 2,
-   "distinct": 6,
-   "neutrals": 6,
+   "distinct": 5,
+   "neutrals": 5,
    "hueGroups": {
-    "neutral": 6
+    "neutral": 5
    },
-   "meanSaturation": 0.12,
+   "meanSaturation": 0.115,
    "list": {
-    "#eceef0": 30,
-    "#bcc3ca": 20,
-    "#15191c": 7,
-    "#1b2024": 4,
-    "#4a5157": 3,
-    "#272d32": 2
+    "#bcc3ca": 25,
+    "#eceef0": 24,
+    "#15191c": 6,
+    "#4f5458": 6,
+    "#1e2328": 4
    }
   },
   "fontSizes": {
-   "12": 32,
-   "13": 8,
-   "15": 1,
-   "18": 1
+   "12": 25,
+   "15": 16,
+   "24": 1
   },
   "fontWeights": {
-   "400": 33,
-   "500": 3,
-   "600": 6
+   "400": 38,
+   "500": 4
   },
   "fontStretches": {
-   "100%": 18,
-   "112.5%": 13,
-   "87.5%": 11
+   "100%": 28,
+   "112.5%": 8,
+   "87.5%": 6
   },
   "spacing": {
-   "distinct": 10,
-   "offGrid4": 6,
-   "offGrid8": 8,
+   "distinct": 4,
+   "offGrid4": 0,
+   "offGrid8": 2,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
     8,
-    10,
     12,
     16
    ]
   },
   "boxes": {
-   "borders": 9,
-   "shadows": 2,
-   "cardBgs": 6,
+   "borders": 7,
+   "shadows": 0,
+   "cardBgs": 4,
    "radii": 0
   },
   "lineLength": null,
@@ -848,149 +885,7 @@
    "worst": []
   },
   "attention": {
-   "bigText": 0,
-   "numbers": 16,
-   "colored": 0
-  },
-  "uppercaseTracked": []
- },
- "paso4@mobile": {
-  "colors": {
-   "text": 3,
-   "bg": 4,
-   "border": 2,
-   "distinct": 5,
-   "neutrals": 5,
-   "hueGroups": {
-    "neutral": 5
-   },
-   "meanSaturation": 0.121,
-   "list": {
-    "#eceef0": 25,
-    "#bcc3ca": 19,
-    "#15191c": 8,
-    "#1b2024": 4,
-    "#4a5157": 3
-   }
-  },
-  "fontSizes": {
-   "12": 25,
-   "13": 10,
-   "15": 1,
-   "18": 1
-  },
-  "fontWeights": {
-   "400": 30,
-   "500": 2,
-   "600": 5
-  },
-  "fontStretches": {
-   "100%": 19,
-   "112.5%": 11,
-   "87.5%": 7
-  },
-  "spacing": {
-   "distinct": 9,
-   "offGrid4": 5,
-   "offGrid8": 7,
-   "values": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    8,
-    12,
-    16
-   ]
-  },
-  "boxes": {
-   "borders": 6,
-   "shadows": 0,
-   "cardBgs": 3,
-   "radii": 0
-  },
-  "lineLength": null,
-  "contrast": {
-   "pairs": 37,
-   "fails": 0,
-   "overScene": 0,
-   "worst": []
-  },
-  "attention": {
-   "bigText": 0,
-   "numbers": 13,
-   "colored": 0
-  },
-  "uppercaseTracked": []
- },
- "cierre@mobile": {
-  "colors": {
-   "text": 3,
-   "bg": 3,
-   "border": 3,
-   "distinct": 5,
-   "neutrals": 5,
-   "hueGroups": {
-    "neutral": 5
-   },
-   "meanSaturation": 0.118,
-   "list": {
-    "#eceef0": 27,
-    "#bcc3ca": 24,
-    "#15191c": 6,
-    "#4a5157": 6,
-    "#1b2024": 4
-   }
-  },
-  "fontSizes": {
-   "12": 24,
-   "13": 11,
-   "15": 5,
-   "18": 1
-  },
-  "fontWeights": {
-   "400": 37,
-   "500": 2,
-   "600": 2
-  },
-  "fontStretches": {
-   "100%": 27,
-   "112.5%": 8,
-   "87.5%": 6
-  },
-  "spacing": {
-   "distinct": 9,
-   "offGrid4": 5,
-   "offGrid8": 7,
-   "values": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    8,
-    12,
-    16
-   ]
-  },
-  "boxes": {
-   "borders": 10,
-   "shadows": 0,
-   "cardBgs": 4,
-   "radii": 0
-  },
-  "lineLength": null,
-  "contrast": {
-   "pairs": 41,
-   "fails": 0,
-   "overScene": 0,
-   "worst": []
-  },
-  "attention": {
-   "bigText": 0,
+   "bigText": 1,
    "numbers": 11,
    "colored": 0
   },
@@ -999,37 +894,34 @@
  "hoy@mobile": {
   "colors": {
    "text": 2,
-   "bg": 7,
+   "bg": 5,
    "border": 4,
-   "distinct": 9,
-   "neutrals": 8,
+   "distinct": 8,
+   "neutrals": 7,
    "hueGroups": {
-    "neutral": 8,
+    "neutral": 7,
     "210°": 1
    },
    "meanSaturation": 0.118,
    "list": {
-    "#eceef0": 150,
+    "#eceef0": 149,
     "#bcc3ca": 88,
-    "#252a30": 19,
-    "#1e2226": 6,
-    "#272d32": 4,
-    "#8a929a": 4,
+    "#2a3036": 23,
+    "#1e2328": 9,
     "#15191c": 3,
-    "#1b2024": 3,
-    "#4a5157": 1
+    "#899096": 3,
+    "#8a929a": 1,
+    "#4f5458": 1
    }
   },
   "fontSizes": {
-   "12": 116,
-   "13": 22,
-   "15": 10,
+   "12": 130,
+   "15": 18,
    "24": 1
   },
   "fontWeights": {
    "400": 97,
-   "500": 50,
-   "600": 2
+   "500": 52
   },
   "fontStretches": {
    "100%": 67,
@@ -1037,19 +929,12 @@
    "87.5%": 30
   },
   "spacing": {
-   "distinct": 14,
-   "offGrid4": 7,
-   "offGrid8": 9,
+   "distinct": 7,
+   "offGrid4": 0,
+   "offGrid8": 2,
    "values": [
-    1,
-    2,
-    3,
     4,
-    5,
-    6,
-    7,
     8,
-    10,
     12,
     16,
     24,
@@ -1058,7 +943,7 @@
    ]
   },
   "boxes": {
-   "borders": 80,
+   "borders": 79,
    "shadows": 4,
    "cardBgs": 0,
    "radii": 0
@@ -1084,39 +969,34 @@
  "el-ano@mobile": {
   "colors": {
    "text": 2,
-   "bg": 5,
+   "bg": 3,
    "border": 4,
-   "distinct": 9,
-   "neutrals": 8,
+   "distinct": 7,
+   "neutrals": 7,
    "hueGroups": {
-    "neutral": 8,
-    "210°": 1
+    "neutral": 7
    },
-   "meanSaturation": 0.118,
+   "meanSaturation": 0.117,
    "list": {
-    "#eceef0": 208,
+    "#eceef0": 109,
     "#bcc3ca": 40,
-    "#1b2024": 10,
-    "#252a30": 6,
-    "#8a929a": 3,
+    "#2a3036": 14,
+    "#1e2328": 3,
+    "#899096": 3,
     "#15191c": 2,
-    "#272d32": 2,
-    "#1e2226": 1,
-    "#4a5157": 1
+    "#4f5458": 1
    }
   },
   "fontSizes": {
-   "12": 102,
-   "13": 23,
-   "15": 10,
+   "12": 112,
+   "15": 23,
    "18": 7,
    "24": 1,
    "32": 1
   },
   "fontWeights": {
    "400": 120,
-   "500": 23,
-   "600": 1
+   "500": 24
   },
   "fontStretches": {
    "100%": 71,
@@ -1124,34 +1004,29 @@
    "87.5%": 14
   },
   "spacing": {
-   "distinct": 12,
-   "offGrid4": 6,
-   "offGrid8": 8,
+   "distinct": 7,
+   "offGrid4": 0,
+   "offGrid8": 2,
    "values": [
-    2,
-    3,
     4,
-    6,
-    7,
     8,
-    10,
     12,
-    14,
     16,
     24,
-    40
+    40,
+    48
    ]
   },
   "boxes": {
-   "borders": 108,
+   "borders": 9,
    "shadows": 2,
    "cardBgs": 5,
    "radii": 0
   },
   "lineLength": {
    "n": 6,
-   "max": 58,
-   "median": 53
+   "max": 53,
+   "median": 45
   },
   "contrast": {
    "pairs": 144,
@@ -1161,7 +1036,7 @@
   },
   "attention": {
    "bigText": 2,
-   "numbers": 2,
+   "numbers": 1,
    "colored": 0
   },
   "uppercaseTracked": []
@@ -1169,72 +1044,64 @@
  "como-esta-hecho@mobile": {
   "colors": {
    "text": 2,
-   "bg": 5,
-   "border": 3,
-   "distinct": 8,
-   "neutrals": 8,
+   "bg": 3,
+   "border": 2,
+   "distinct": 6,
+   "neutrals": 6,
    "hueGroups": {
-    "neutral": 8
+    "neutral": 6
    },
    "meanSaturation": 0.118,
    "list": {
-    "#eceef0": 4008,
-    "#bcc3ca": 75,
-    "#1b2024": 28,
-    "#252a30": 7,
-    "#15191c": 3,
-    "#1e2226": 1,
-    "#272d32": 1,
-    "#4a5157": 1
+    "#eceef0": 2489,
+    "#bcc3ca": 116,
+    "#2a3036": 26,
+    "#1e2328": 5,
+    "#15191c": 4,
+    "#4f5458": 2
    }
   },
   "fontSizes": {
-   "12": 2172,
-   "13": 134,
-   "15": 1,
-   "18": 6,
+   "12": 2270,
+   "15": 326,
+   "18": 7,
    "24": 1
   },
   "fontWeights": {
-   "400": 2273,
-   "500": 38,
-   "600": 1,
-   "700": 2
+   "400": 2562,
+   "500": 42
   },
   "fontStretches": {
-   "112.5%": 1170,
-   "100%": 1096,
-   "87.5%": 48
+   "112.5%": 1302,
+   "100%": 1253,
+   "87.5%": 49
   },
   "spacing": {
-   "distinct": 9,
-   "offGrid4": 4,
-   "offGrid8": 5,
+   "distinct": 6,
+   "offGrid4": 0,
+   "offGrid8": 1,
    "values": [
-    2,
     4,
-    6,
-    7,
     8,
-    10,
     16,
     24,
-    40
+    40,
+    48
    ]
   },
   "boxes": {
-   "borders": 1776,
+   "borders": 10,
    "shadows": 1,
    "cardBgs": 5,
    "radii": 0
   },
   "lineLength": {
-   "n": 18,
-   "max": 58,
-   "median": 50
+   "n": 63,
+   "max": 52,
+   "median": 42
   },
   "contrast": {
-   "pairs": 2314,
+   "pairs": 2604,
    "fails": 0,
    "overScene": 0,
    "worst": []

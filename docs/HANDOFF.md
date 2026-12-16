@@ -169,6 +169,38 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Claude Code (Opus 5.5) — Estética, fase 3 (ADR 0034)
+- PR apilado sobre #103 (rama `feat/visual-direction`). Orden de fusión: #101, #102, #103 y este.
+- ADR 0034, **propuesta**: cinco neutros + acento, cinco tamaños, dos pesos, rejilla de 4/8 px,
+  espacio en vez de filetes fuera de «Hoy», una cifra protagonista por vista. Se presenta como
+  alternativa a ADR 0027 (PR #71, tono claro). Decide el autor.
+- Hecho:
+  - tokens en `@vega/ui-tokens` y sus tests; los que no se usaban, fuera;
+  - migración de `global.css` y de 5 componentes a los tokens nuevos;
+  - DESIGN §2.0, §3 y §4 actualizados.
+- Arreglado de paso en #103 (commit `5fb72b5`): el test de presupuesto contaba el botón «Fuentes de
+  estas cifras» como control sin grupo. ADR 0033 §4 propone la enmienda a PRODUCT §2.2 y el test
+  excluye `.story__links`. **Decide el autor.**
+- Medidas (mismo script, antes/después, tabla completa en ADR 0034):
+  - bordes en «Cómo está hecho» de 1779 a 10;
+  - pesos de 3–4 a 2 en todas las vistas;
+  - espaciados fuera de la rejilla de 4 px de 7–9 a 0–2;
+  - línea mediana en «Cómo está hecho» de 92 a 60 caracteres;
+  - 0 fallos de contraste AA antes y después.
+- Comprobado:
+  - `typecheck`, `lint`, `check:literals` y 303 tests TS en verde;
+  - e2e de presupuesto (ES y EN) y de vídeo móvil en verde;
+  - en el navegador: recorrido, «Hoy» y «Cómo está hecho» en escritorio, y recorrido en 375 px.
+- FPS (`test:fps`, local, Intel integrada):
+  - reproducción 60 antes y después;
+  - vuelos de cámara 55,6–55,7 antes y después, por un tirón de 383 ms en el paso 3→4 que ya existía;
+  - **el objetivo de 59 en los vuelos no se cumple, ni antes ni después**.
+- Sin hacer:
+  - líneas base visuales: cambian todas; regenerarlas con el flujo `update-visual-snapshots`;
+  - en el panel del navegador de esta máquina la escena 3D sale sin equipos también sin este cambio
+    (entorno, no regresión); el e2e y el test de FPS sí la renderizan;
+  - el tirón del paso 3→4 queda para otra tarea.
+
 ### 2026-12-16 — Claude Code (Opus 5.5) — Trazabilidad, fase 2.4
 - PR apilado sobre #102 (rama `feat/source-panel`). Orden de fusión: #101, #102 y este.
 - Motor:
