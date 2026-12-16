@@ -1,0 +1,32 @@
+# Adjunta el paquete de datos citable (propuesta A7) a cada release publicada. Si el repositorio
+# está enlazado con Zenodo, Zenodo archiva la release y le asigna DOI.
+name: dataset-release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "3.12" }
+      - run: uv sync --frozen
+      - run: uv run python -m pytest -q tests/test_dataset.py
+      - run: uv run python -m vega dataset export --out-dir "$RUNNER_TEMP/vega-dataset"
+      - name: Zip and attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          cd "$RUNNER_TEMP/vega-dataset"
+          zip -r "$RUNNER_TEMP/vega-dataset-$TAG.zip" .
+          gh release upload "$TAG" "$RUNNER_TEMP/vega-dataset-$TAG.zip" --clobber --repo "$GITHUB_REPOSITORY"

@@ -174,6 +174,14 @@ def _layout_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _dataset_export(args: argparse.Namespace) -> int:
+    from vega.dataset import DATASET_FILES, export_dataset
+
+    out = export_dataset(Path(args.out_dir))
+    print(f"OK: {out} ({len(DATASET_FILES)} files, datapackage.json, SHA256SUMS)")
+    return 0
+
+
 def _validation_export(args: argparse.Namespace) -> int:
     reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
     if not reg.ok:
@@ -603,6 +611,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     val_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     val_export.set_defaults(handler=_validation_export)
+
+    dataset = sub.add_parser("dataset", help="citable dataset package for Zenodo (A7)")
+    dataset_sub = dataset.add_subparsers(dest="dataset_command", required=True)
+    ds_export = dataset_sub.add_parser(
+        "export", help="copy the redistributable published files + datapackage.json + SHA256SUMS"
+    )
+    ds_export.add_argument("--out-dir", required=True, help="output directory (not committed)")
+    ds_export.set_defaults(handler=_dataset_export)
 
     select_day = sub.add_parser(
         "select-day", help="rank candidate launch days using OMIE and Open-Meteo data (T7)"
