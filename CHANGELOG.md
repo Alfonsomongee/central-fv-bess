@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Previsión D−1 que no se pierde al editar el registro
+- `live-runs` descartaba la previsión archivada de un día si `registry_hash` había cambiado, aunque el
+  cambio no tocara el modelo FV (así se perdió la de 2026-12-15 tras la ADR 0033). Las instantáneas
+  guardan ahora `pv_model_hash`, que solo cubre los parámetros `pv.`, `site.` y `layout.`, y se comparan
+  por él. Las instantáneas antiguas siguen comparándose por `registry_hash`.
+
 ### Gráficas de «El año» que se pueden leer
 - Las cuatro gráficas diarias tienen un cursor que da la fecha y el valor de cada serie. Los cursores
   van juntos en las cuatro, con el ratón y con las flechas del teclado (también Re Pág, Av Pág, Inicio
