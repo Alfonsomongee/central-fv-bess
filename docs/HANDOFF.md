@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-14, Claude Code (Sonnet 5.5).
+Última actualización: 2026-12-16, Antigravity.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -89,6 +89,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Relanzamiento: T16, el evento como anexo | PR abierta (bloque #95) | `feat/annex` |
 | Relanzamiento: T22 (medición) | espera a que el autor elija herramienta y cree la cuenta | — |
 | Relanzamiento: T23–T25 (P2, sin puerta) | pendientes, después del relanzamiento | — |
+| Revisión de las 13 filas del BOE (ADR 0036) | hecho | PR #108 (`7b71a21`) |
+| Cámara del recorrido y enlaces `?eq=` del unifilar | hecho | PR #109 (`b850745`) |
+| Gráficas interactivas en «El año» (cursor, zoom y barras) | hecho | PR #110 (`1048395`) |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -169,6 +172,18 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Antigravity — Fusión de PR #109 y PR #110
+- Rama / PR / commit: PR #109 (`fix/camera-targets` → `b850745`), PR #110 (`feat/year-charts-interactive` → `1048395`), rama de relevo `docs/handoff-merges-109-110`.
+- Hecho:
+  - Fusionados en `main` con merge commit (`--merge`) los PR #109 y #110.
+  - En #110: integrado `origin/main` resolviendo el conflicto en `CHANGELOG.md` (se conservan ambos apartados bajo `## [Sin publicar]`) y corregido `apps/web/e2e/visual.spec.ts:310` (`.year-bars svg rect:not(.year-bars__hit)`) para excluir los 12 rectángulos de área táctil de `MonthlyBars`, dejando en verde el test de `/historico`.
+- No hecho o a medias (y por qué):
+  - PR #71 (`design/maqueta-fase-0`, ADR 0027) queda abierto sin fusionar: tiene puerta explícita del autor («No fusionar hasta que el autor apruebe el ADR»), presenta conflictos con `main` y está superado por el ADR 0034 (PR #104).
+- Decisiones tomadas (y si necesitan ADR): ninguna; solo reconciliación y mantenimiento de tests.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: ¿se cierra el PR #71 (`design/maqueta-fase-0`) al haber quedado sustituido por el ADR 0034?
+- Salida de `pnpm check`: en CI de GitHub (`web`, `data` y `Vercel` en verde en #109 y #110; `engine` y `engine-windows` en verde en #109). El job `visual` sigue rojo en `main` por causas preexistentes: instantáneas visuales sin regenerar, `e2e/prelaunch.spec.ts:85` (2260 px > 2200 px), `e2e/visual.spec.ts:380` (modo estricto sobre `.story__source`) y `e2e/visual.spec.ts:460` (modo estricto sobre `.hiw-search`).
+
 ### 2026-12-16 — Claude Code (Opus 5.5) — Revisión de las 13 filas del BOE (ADR 0036)
 - El autor pidió que la revisión la hiciera el agente. Rama `data/boe-verify`.
 - Método:
