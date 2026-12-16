@@ -14,6 +14,7 @@ irradiation (Open-Meteo ERA5, a different dataset) falls in the PVGIS distributi
 References:
     [pvgis-5.3] PVGIS 5.3, JRC (SARAH3 radiation, ERA5 meteorology)
     [open-meteo] Open-Meteo historical weather (reference year)
+    [hersbach2020] ERA5, the reanalysis behind Open-Meteo and PVGIS meteorology
 """
 
 from __future__ import annotations
