@@ -666,7 +666,7 @@ export function PlantScene({
   const width = Math.abs(layout.fence[2] - layout.fence[0]);
   const cancelFlight = useRef<() => void>(() => undefined);
   const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
-  const limits = useMemo(() => panLimits(width), [width]);
+  const limits = useMemo(() => panLimits(layout.fence), [layout.fence]);
   const onContextLostRef = useRef(onContextLost);
   onContextLostRef.current = onContextLost;
   const unmountedRef = useRef(false);
