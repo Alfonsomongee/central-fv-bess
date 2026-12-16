@@ -102,6 +102,22 @@ def _bibliography_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _references_export(args: argparse.Namespace) -> int:
+    from vega.references.boe import export_boe_projects, load_boe_projects
+
+    projects = load_boe_projects(Path(args.data))
+    if not projects.ok:
+        for issue in projects.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    doc = export_boe_projects(projects)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"OK: {doc['verified']} of {doc['candidates']} BOE projects verified -> {out}")
+    return 0
+
+
 def _trace_export(args: argparse.Namespace) -> int:
     from vega.trace import export_trace
 
@@ -456,6 +472,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     bib_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     bib_export.set_defaults(handler=_bibliography_export)
+
+    references = sub.add_parser("references", help="real projects from official notices (ADR 0036)")
+    references_sub = references.add_subparsers(dest="references_command", required=True)
+    ref_export = references_sub.add_parser(
+        "export", help="write apps/web/public/references/boe_projects.json (verified rows only)"
+    )
+    ref_export.add_argument(
+        "--data",
+        default=str(REPO_ROOT / "data" / "references" / "boe_projects.yaml"),
+        help="BOE projects YAML",
+    )
+    ref_export.add_argument(
+        "--out",
+        default=str(REPO_ROOT / "apps" / "web" / "public" / "references" / "boe_projects.json"),
+        help="output JSON",
+    )
+    ref_export.set_defaults(handler=_references_export)
 
     trace = sub.add_parser("trace", help="trace of published figures to code and sources")
     trace_sub = trace.add_subparsers(dest="trace_command", required=True)

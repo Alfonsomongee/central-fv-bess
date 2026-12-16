@@ -3145,6 +3145,74 @@ b {
   margin-bottom: 8px;
 }
 
+/* BOE projects next to the plant (ADR 0036): two strip plots, neutrals only; shape tells the plant apart. */
+.hiw-strip {
+  margin: 0 0 var(--space-2);
+}
+
+.hiw-strip__label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hiw-strip__axis,
+.hiw-strip__tick {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.hiw-strip__tick-text {
+  fill: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip__dot {
+  fill: var(--color-bg);
+  stroke: var(--color-text-secondary);
+  stroke-width: 2;
+}
+
+.hiw-strip__plant {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.hiw-strip__plant-text {
+  fill: var(--color-text);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip-legend {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hiw-strip-legend__mark {
+  width: 12px;
+  height: 12px;
+}
+
+.hiw-note {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
 .hiw-param-label {
   display: block;
   color: var(--color-text);

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/boe-projects.schema.json",
+  "title": "BoeProjects",
+  "description": "Real PV + BESS hybridisation projects read from BOE-B notices (ADR 0036). Every figure carries the notice page and a literal quote; a row is published only after a person sets verified: true.",
+  "type": "object",
+  "additionalProperties": { "$ref": "#/$defs/Project" },
+  "$defs": {
+    "Figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "page", "quote"],
+      "properties": {
+        "value": { "description": "Figure in the unit of the field name (MW or MWh).", "type": "number", "exclusiveMinimum": 0 },
+        "page": { "description": "BOE page number printed on the notice (Pág.).", "type": "integer", "minimum": 1 },
+        "quote": { "description": "Literal passage of the notice that states the figure, at most 25 words.", "type": "string", "minLength": 1 }
+      }
+    },
+    "EnergyFigure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "page", "quote", "basis"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "page": { "type": "integer", "minimum": 1 },
+        "quote": { "type": "string", "minLength": 1 },
+        "basis": {
+          "description": "What the notice says the energy is: usable, nominal at a stated duration, installed, or at beginning of life.",
+          "type": "string",
+          "enum": ["util", "nominal", "instalada", "comienzo_de_vida"]
+        }
+      }
+    },
+    "Project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notice", "published_on", "pdf_url", "province", "municipality", "bess_name", "pv_name",
+        "pv_mw", "bess_mw", "bess_mwh", "access_mw", "extracted_by", "extracted_on", "verified"
+      ],
+      "properties": {
+        "notice": { "type": "string", "pattern": "^BOE-B-\\d{4}-\\d+$" },
+        "published_on": { "type": "string", "format": "date" },
+        "pdf_url": { "type": "string", "pattern": "^https://www\\.boe\\.es/boe/dias/\\d{4}/\\d{2}/\\d{2}/pdfs/BOE-B-\\d{4}-\\d+\\.pdf$" },
+        "province": { "type": "string", "minLength": 1 },
+        "municipality": { "type": "string", "minLength": 1 },
+        "bess_name": { "description": "Name of the storage module as the notice gives it.", "type": "string", "minLength": 1 },
+        "pv_name": { "description": "Name of the PV plant it hybridises.", "type": "string", "minLength": 1 },
+        "pv_mw": { "$ref": "#/$defs/Figure" },
+        "bess_mw": { "$ref": "#/$defs/Figure" },
+        "bess_mwh": { "$ref": "#/$defs/EnergyFigure" },
+        "access_mw": {
+          "description": "Granted access capacity, only when the notice states it as a number.",
+          "anyOf": [{ "$ref": "#/$defs/Figure" }, { "type": "null" }]
+        },
+        "notes": { "type": ["string", "null"], "default": null },
+        "extracted_by": { "type": "string", "minLength": 1 },
+        "extracted_on": { "type": "string", "format": "date" },
+        "verified": { "description": "A person opened the PDF and checked every figure, page and quote of this row.", "type": "boolean" },
+        "verified_by": { "type": ["string", "null"], "default": null },
+        "verified_on": { "type": ["string", "null"], "format": "date", "default": null }
+      }
+    }
+  }
+}

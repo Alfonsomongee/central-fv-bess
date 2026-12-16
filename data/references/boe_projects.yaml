@@ -1,0 +1,222 @@
+# Proyectos reales de hibridación FV + BESS leídos de anuncios BOE-B (ADR 0036, fase 4.2).
+# Licencia de este fichero: CC BY 4.0; los anuncios son del BOE (reutilización según su aviso legal).
+#
+# Cada cifra lleva la página del BOE (Pág. impresa en el anuncio) y la cita literal que la da.
+# `verified: true` solo cuando una persona abrió el PDF y comprobó cifras, páginas y citas de la fila.
+# Solo las filas verificadas se publican en la web. Las marcas de equipos de los anuncios no se copian.
+#
+# Candidatos: títulos del Radar Normativo (2026-10-22 a 2026-11-25) que combinan almacenamiento o
+# baterías con hibridación, fotovoltaica o solar, sección 5B. Se descartan los híbridos con eólica
+# (BOE-B-2026-35162, -35371, -35372, -36166): no son FV + BESS.
+
+larral:
+  notice: BOE-B-2026-34373
+  published_on: 2026-10-22
+  pdf_url: https://www.boe.es/boe/dias/2026/10/22/pdfs/BOE-B-2026-34373.pdf
+  province: Zaragoza
+  municipality: Zaragoza
+  bess_name: Hibridación Larral
+  pv_name: Larral
+  pv_mw: {value: 43.9, page: 55917, quote: "para su hibridación con el parque fotovoltaico existente Larral de 43,9 MW de potencia instalada"}
+  bess_mw: {value: 26.74, page: 55917, quote: "Módulo de almacenamiento Hibridación Larral, de 26,74 MW de potencia instalada"}
+  bess_mwh: {value: 126, basis: instalada, page: 55918, quote: "dan una potencia total instalada de 31,5 MW (reserva energética total instalada de 126 MWh)"}
+  access_mw: null
+  notes: Las baterías suman 31,5 MW a 4 h; los bloques de potencia limitan la potencia instalada a 26,74 MW.
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+ribadelago:
+  notice: BOE-B-2026-34479
+  published_on: 2026-10-23
+  pdf_url: https://www.boe.es/boe/dias/2026/10/23/pdfs/BOE-B-2026-34479.pdf
+  province: Zamora
+  municipality: Palacios de Sanabria
+  bess_name: Ribadelago Híbrido
+  pv_name: Ribadelago
+  pv_mw: {value: 36.96, page: 56099, quote: "para su hibridación con el parque fotovoltaico Ribadelago, de 36,96 MW"}
+  bess_mw: {value: 32.148, page: 56101, quote: "Instalación de almacenamiento de energía por baterías Ribadelago Híbrido de 32,148 MW de potencia instalada"}
+  bess_mwh: {value: 128.592, basis: nominal, page: 56101, quote: "Capacidad: 128.592 kWh (4 horas)"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+sanabria:
+  notice: BOE-B-2026-34479
+  published_on: 2026-10-23
+  pdf_url: https://www.boe.es/boe/dias/2026/10/23/pdfs/BOE-B-2026-34479.pdf
+  province: Zamora
+  municipality: Palacios de Sanabria
+  bess_name: Sanabria Híbrido
+  pv_name: Sanabria
+  pv_mw: {value: 43.89, page: 56099, quote: "para su hibridación con el parque fotovoltaico Sanabria, de 43,89 MW"}
+  bess_mw: {value: 37.506, page: 56102, quote: "Instalación de almacenamiento de energía por baterías Sanabria Híbrido de 37,506 MW de potencia instalada"}
+  bess_mwh: {value: 150.024, basis: nominal, page: 56102, quote: "Capacidad: 150.024 kWh (4 horas)"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+sirius:
+  notice: BOE-B-2026-34914
+  published_on: 2026-10-26
+  pdf_url: https://www.boe.es/boe/dias/2026/10/26/pdfs/BOE-B-2026-34914.pdf
+  province: Zamora
+  municipality: Zamora
+  bess_name: Sirius Solar
+  pv_name: Sirius Solar
+  pv_mw: {value: 48.11, page: 56623, quote: "para su hibridación con la planta fotovoltaica Sirius Solar de 48,11 MW de potencia instalada"}
+  bess_mw: {value: 19.993, page: 56624, quote: "Hibridación sistema de almacenamiento en baterías Sirius (19,993 MW - 80 MWh)"}
+  bess_mwh: {value: 80, basis: nominal, page: 56624, quote: "Capacidad: 80 MWh (equivalente a 4 horas)"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+ayora-iii:
+  notice: BOE-B-2026-35253
+  published_on: 2026-10-28
+  pdf_url: https://www.boe.es/boe/dias/2026/10/28/pdfs/BOE-B-2026-35253.pdf
+  province: Albacete
+  municipality: Carcelén
+  bess_name: Elawan Ayora III Híbrido
+  pv_name: Elawan Ayora III
+  pv_mw: {value: 20.99, page: 57187, quote: "con la instalación solar fotovoltaica Elawan Ayora III, de 20,99 MW"}
+  bess_mw: {value: 18, page: 57189, quote: "La potencia instalada del sistema de almacenamiento es de 18 MW"}
+  bess_mwh: {value: 72, basis: util, page: 57189, quote: "Capacidad total útil de almacenamiento de la instalación: 72 MWh"}
+  access_mw: null
+  notes: Ayora III y Ayora IV tienen la misma descripción técnica en la página 57189.
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+ayora-iv:
+  notice: BOE-B-2026-35253
+  published_on: 2026-10-28
+  pdf_url: https://www.boe.es/boe/dias/2026/10/28/pdfs/BOE-B-2026-35253.pdf
+  province: Albacete
+  municipality: Carcelén
+  bess_name: Elawan Ayora IV Híbrido
+  pv_name: Elawan Ayora IV
+  pv_mw: {value: 20.99, page: 57187, quote: "y con la instalación solar fotovoltaica Elawan Ayora IV, de 20,99 MW"}
+  bess_mw: {value: 18, page: 57189, quote: "La potencia instalada del sistema de almacenamiento es de 18 MW"}
+  bess_mwh: {value: 72, basis: util, page: 57189, quote: "Capacidad total útil de almacenamiento de la instalación: 72 MWh"}
+  access_mw: null
+  notes: Ayora III y Ayora IV tienen la misma descripción técnica en la página 57189.
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+trevago-2:
+  notice: BOE-B-2026-36301
+  published_on: 2026-11-06
+  pdf_url: https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-B-2026-36301.pdf
+  province: Soria
+  municipality: Fuentestrún, Castilruiz y Matalebreras
+  bess_name: Módulo de Hibridación por Baterías
+  pv_name: OPDE Trévago 2
+  pv_mw: {value: 34.8, page: 58908, quote: "de la Planta Fotovoltaica existente OPDE Trévago 2 (34,8 MW de potencia instalada)"}
+  bess_mw: {value: 30, page: 58909, quote: "Potencia instalada: 30,00 MW Capacidad útil: 120,00 MWh"}
+  bess_mwh: {value: 120, basis: util, page: 58909, quote: "Potencia instalada: 30,00 MW Capacidad útil: 120,00 MWh"}
+  access_mw: {value: 30, page: 58909, quote: "tendrá limitada la potencia en inversores a 30,00 MW, capacidad de acceso concedida de la Planta Solar Fotovoltaica OPDE Trévago 2"}
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+prisca:
+  notice: BOE-B-2026-36324
+  published_on: 2026-11-06
+  pdf_url: https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-B-2026-36324.pdf
+  province: Cádiz
+  municipality: Jerez de la Frontera
+  bess_name: BESS Prisca
+  pv_name: Prisca
+  pv_mw: {value: 49.45, page: 58940, quote: "para su hibridación con el parque solar fotovoltaico existente Prisca, de 49,45 MW"}
+  bess_mw: {value: 42, page: 58941, quote: "se concibe para una potencia instalada de 42,0 MW y una capacidad útil de 161,02 MWh"}
+  bess_mwh: {value: 161.02, basis: util, page: 58941, quote: "se concibe para una potencia instalada de 42,0 MW y una capacidad útil de 161,02 MWh"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+penarrubia:
+  notice: BOE-B-2026-36327
+  published_on: 2026-11-06
+  pdf_url: https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-B-2026-36327.pdf
+  province: Murcia
+  municipality: Yecla
+  bess_name: BAT Peñarrubia
+  pv_name: FV Peñarrubia
+  pv_mw: {value: 44.681, page: 58946, quote: "para su hibridación con la planta fotovoltaica FV Peñarrubia de 44,681 MW"}
+  bess_mw: {value: 40.5, page: 58946, quote: "Potencia instalada: 40,500 MW. - Capacidad de almacenamiento (4h): 168,688 MWh"}
+  bess_mwh: {value: 168.688, basis: nominal, page: 58946, quote: "Potencia instalada: 40,500 MW. - Capacidad de almacenamiento (4h): 168,688 MWh"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+torrijos-i:
+  notice: BOE-B-2026-37129
+  published_on: 2026-11-13
+  pdf_url: https://www.boe.es/boe/dias/2026/11/13/pdfs/BOE-B-2026-37129.pdf
+  province: Toledo
+  municipality: Novés
+  bess_name: Almacenamiento Elawan Torrijos I Híbrido
+  pv_name: Elawan Torrijos I
+  pv_mw: {value: 48.818, page: 60241, quote: "Planta Fotovoltaica existente Elawan Torrijos I de 48,818 MW de potencia instalada"}
+  bess_mw: {value: 20, page: 60243, quote: "Potencia instalada (potencia activa máxima de los convertidores): 20 MW"}
+  bess_mwh: {value: 87.67, basis: comienzo_de_vida, page: 60243, quote: "Resultando en una capacidad total en comienzo de vida de 87,67 MWh"}
+  access_mw: null
+  notes: Modificación de un proyecto ya autorizado; la potencia instalada no cambia.
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+el-caballero:
+  notice: BOE-B-2026-38457
+  published_on: 2026-11-21
+  pdf_url: https://www.boe.es/boe/dias/2026/11/21/pdfs/BOE-B-2026-38457.pdf
+  province: Valladolid
+  municipality: La Zarza
+  bess_name: BESS El Caballero
+  pv_name: El Caballero
+  pv_mw: {value: 49.61, page: 62124, quote: "El Caballero, Sinfonía I y Adaja I, de 49,61 MW de potencia instalada cada una"}
+  bess_mw: {value: 48.9, page: 62125, quote: "es de 195,585 MWh a régimen de 4 horas y la potencia instalada es de 48,90 MW"}
+  bess_mwh: {value: 195.585, basis: nominal, page: 62125, quote: "es de 195,585 MWh a régimen de 4 horas y la potencia instalada es de 48,90 MW"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+sinfonia-i:
+  notice: BOE-B-2026-38457
+  published_on: 2026-11-21
+  pdf_url: https://www.boe.es/boe/dias/2026/11/21/pdfs/BOE-B-2026-38457.pdf
+  province: Valladolid
+  municipality: San Vicente de Palacio
+  bess_name: BESS Sinfonía I
+  pv_name: Sinfonía I
+  pv_mw: {value: 49.61, page: 62124, quote: "El Caballero, Sinfonía I y Adaja I, de 49,61 MW de potencia instalada cada una"}
+  bess_mw: {value: 45.14, page: 62126, quote: "es de 180,54 MWh a régimen de 4 horas y la potencia instalada es de 45,14 MW"}
+  bess_mwh: {value: 180.54, basis: nominal, page: 62126, quote: "es de 180,54 MWh a régimen de 4 horas y la potencia instalada es de 45,14 MW"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false
+
+adaja-i:
+  notice: BOE-B-2026-38457
+  published_on: 2026-11-21
+  pdf_url: https://www.boe.es/boe/dias/2026/11/21/pdfs/BOE-B-2026-38457.pdf
+  province: Valladolid
+  municipality: Medina del Campo
+  bess_name: BESS Adaja I
+  pv_name: Adaja I
+  pv_mw: {value: 49.61, page: 62124, quote: "El Caballero, Sinfonía I y Adaja I, de 49,61 MW de potencia instalada cada una"}
+  bess_mw: {value: 48.9, page: 62127, quote: "es de 195,585 MWh a régimen de 4 horas y la potencia instalada es de 48,90 MW"}
+  bess_mwh: {value: 195.585, basis: nominal, page: 62127, quote: "es de 195,585 MWh a régimen de 4 horas y la potencia instalada es de 48,90 MW"}
+  access_mw: null
+  extracted_by: Claude Code (Opus 5.5)
+  extracted_on: 2026-12-16
+  verified: false

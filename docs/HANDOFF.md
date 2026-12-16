@@ -169,6 +169,27 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Claude Code (Opus 5.5) — BOE, fase 4.2 (proyectos reales de hibridación)
+- PR #106 apilado sobre #105 (rama `feat/boe-projects`); ADR 0036 en estado propuesta.
+- Fuente: 13 anuncios BOE-B del radar (2026-10-22 a 2026-11-25). Se descartan cuatro híbridos con
+  eólica. Los 9 restantes dan 13 proyectos FV + BESS.
+- Abrí los 13 PDF del BOE y extraje el texto por página. Cada cifra lleva página impresa y cita
+  literal. Un script comprobó que las 40 citas aparecen tal cual en su página.
+- `vega.references.boe` comprueba el enlace, que la cifra esté en su cita, que no haya marcas de
+  equipos y quién verificó. `vega references export` publica solo las filas verificadas.
+- Web: subapartado en «Cómo está hecho» › «Diseño de la planta». Dos tiras (baterías/acceso y horas)
+  con la planta como línea de referencia sacada del registro, y la tabla con PDF y páginas.
+  Comprobado en el navegador con una copia temporal de las 13 filas, después restaurada.
+- Medidas: proyectos reales con cifra, página y cita, de 0 a 13. Publicados en la web: 0, a la
+  espera de revisión.
+- **Sin verificar: decide el autor.**
+  - Ninguna fila está verificada. Las leí yo, no una persona. El procedimiento está en ADR 0036.
+  - Solo un anuncio da la potencia de acceso como cifra. En los demás el cociente usa la potencia
+    instalada de la FV existente, con asterisco y nota.
+  - Esquema de datos nuevo (aditivo): CLAUDE.md pide que lo apruebe el autor.
+  - Instantáneas visuales sin regenerar: el texto nuevo cambia la de «Cómo está hecho».
+- 4.3 (novedades normativas) sigue sin hacerse, por lo que midió la fase 1 (ver la entrada de 4.1).
+
 ### 2026-12-16 — Claude Code (Opus 5.5) — BOE, fase 4.1 (vigencia de normas citadas)
 - La fase 1 justificaba 4.1 y 4.2; la 4.3 (novedades normativas) **no se hace**: solo 2 de 120
   títulos en 5 semanas eran disposiciones generales (auditoría §3).
