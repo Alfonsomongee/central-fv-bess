@@ -307,7 +307,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator("h1.hiw-title")).toContainText("?");
     await expect(page.locator(".year-hero__figure")).toBeVisible();
     await expect(page.locator(".year-hero__basis")).toContainText(/previsión perfecta/);
-    await expect(page.locator(".year-bars svg rect")).toHaveCount(24);
+    await expect(page.locator(".year-bars svg rect:not(.year-bars__hit)")).toHaveCount(24);
     await expect(page.locator("details.year-how")).not.toHaveAttribute("open", "");
     await expect(page.locator(".year-kpis--3 .year-kpi")).toHaveCount(3);
     await expect(page.locator("main")).not.toContainText(/\bneto\b/i);
