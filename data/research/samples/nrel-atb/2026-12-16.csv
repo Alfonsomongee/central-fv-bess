@@ -1,0 +1,26 @@
+technology,techdetail,techdetail2,metric,parameter,parameterdetail,value,units,$year,scenario,year,atb_year,description,resourcedetail,resourcedetail2,source,notes,revision
+Residential Scale Battery Storage,- 5 kW 12.5 kWh,,Cost,Capital Cost,Total,0.0,$,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Lithium-ion Battery Cabinets,816.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Battery Central Inverter,100.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Structural BOS,20.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Electrical BOS,240.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Installation Labor & Equipment,8.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,EPC Overhead,24.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Sale Tax,68.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Total EPC Cost,1276.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Land acquisition,0.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Permitting fee,8.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Interconnection fee,0.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Contingency,28.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Developer overhead,0.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,EPC/developer net profit,60.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Total Developer cost,96.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Utility Scale Battery Storage,60MW 240MWh,,Cost,Capital Cost,Total energy storage system cost,1372.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,Lithium-ion Battery Cabinets,816.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,Battery Central Inverter,100.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,Structural BOS,20.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,Electrical BOS,236.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,Installation Labor & Equipment,8.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,EPC Overhead,196.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,Sale Tax,68.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88
+Commercial Scale Battery Storage,1800 kW 7200 kWh,,Cost,Capital Cost,Total EPC Cost,1444.0,$/kW,2023,Base,2024.0,2025.0,,,,,,88

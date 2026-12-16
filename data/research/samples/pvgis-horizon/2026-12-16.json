@@ -1,0 +1,55 @@
+{
+  "inputs": {
+    "location": {
+      "latitude": 38.92,
+      "longitude": -6.34,
+      "elevation": 225.0
+    },
+    "horizon_db": "DEM-calculated"
+  },
+  "outputs": {
+    "horizon_profile_len": 49,
+    "horizon_profile_head": [
+      {
+        "A": -180.0,
+        "H_hor": 1.1
+      },
+      {
+        "A": -172.5,
+        "H_hor": 1.1
+      },
+      {
+        "A": -165.0,
+        "H_hor": 1.1
+      },
+      {
+        "A": -157.5,
+        "H_hor": 1.1
+      },
+      {
+        "A": -150.0,
+        "H_hor": 1.1
+      },
+      {
+        "A": -142.5,
+        "H_hor": 1.1
+      },
+      {
+        "A": -135.0,
+        "H_hor": 1.1
+      },
+      {
+        "A": -127.5,
+        "H_hor": 0.4
+      },
+      {
+        "A": -120.0,
+        "H_hor": 0.4
+      },
+      {
+        "A": -112.5,
+        "H_hor": 0.8
+      }
+    ]
+  }
+}

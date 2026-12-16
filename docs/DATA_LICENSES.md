@@ -18,13 +18,24 @@ CC BY 4.0 del repositorio no los alcanzan. Las citas de cada aviso legal están 
 | ESIOS, boletines mensuales ERNI | [Aviso legal de Red Eléctrica](https://www.ree.es/es/aviso-legal), el mismo que enlaza ESIOS | Cifras mensuales de un nudo (PDBF, ERNI, %ERNI) en `data/market/`, KPIs derivados en `year_erni.json` y una figura | Nada | «Fuente: Red Eléctrica (ESIOS)», URL del boletín y fecha del documento | Solo fines informativos y no comerciales; no CC BY; no redistribuir los boletines completos. ESIOS reutiliza los identificadores: `SOURCE.md` guarda URL, fecha, SHA-256 del PDF y periodo impreso | 2026-12-14 (aviso legal; los boletines, aún no abiertos) |
 | BOE (normativa) | [Licencia de reutilización](https://www.boe.es/informacion/aviso_legal/index.php): comercial y no comercial | Citas y valores normativos en `data/registry/`, `data/dynamics/` y `data/regulation/`; cifras y citas de anuncios BOE-B en `data/references/boe_projects.yaml` (ADR 0036) | — | «Basado en datos de la Agencia Estatal Boletín Oficial del Estado» con enlace a https://www.boe.es | No desnaturalizar; los textos consolidados se declaran informativos | 2026-12-14 |
 
+## Muestras de investigación (`data/research/samples/`)
+
+Las muestras adicionales de **OMIE** (`omie-intraday`, `omie-curves`), **Open-Meteo** (`open-meteo-ensemble`, `open-meteo-historical-forecast`) y **PVGIS 5.3** (`pvgis-seriescalc`, `pvgis-horizon`) en `data/research/samples/` se cubren bajo las filas anteriores de sus respectivos proveedores (verificadas el `2026-12-16`).
+
+| Fuente | Licencia o condiciones | Qué se redistribuye (repositorio y web) | Qué se redistribuye en `live-runs` | Atribución exacta | Restricciones | Verificado |
+|---|---|---|---|---|---|---|
+| Ember, datos abiertos de electricidad | [CC BY 4.0](https://ember-energy.org/creative-commons/) ([OpenAPI](https://api.ember-energy.org/v1/openapi.json)) | Muestra recortada `data/research/samples/ember/2026-12-16.csv` | Nada | «Monthly wholesale electricity price data, Ember (CC BY 4.0)» | Sin restricciones comerciales; la API v1 (`/electricity-generation/monthly`, etc.) exige clave gratuita | 2026-12-16 |
+| NLR / NREL Annual Technology Baseline (ATB 2025, vía OEDI) | Datos abiertos DOE / OEDI ([OEDI 8759](https://data.openei.org/submissions/8759), [ATB](https://atb.nlr.gov/)) | Muestra recortada `data/research/samples/nrel-atb/2026-12-16.csv` | Nada | «National Laboratory of the Rockies (NLR / NREL), 2025 Annual Technology Baseline (ATB), OEDI submission 8759» | Costes de referencia de EE. UU. en USD 2023; declarar siempre ámbito geográfico y año | 2026-12-16 |
+
 ## No se usan
 
 | Fuente | Situación |
 |---|---|
-| ENTSO-E Transparency Platform | Antes de usar un dato, comprobar que figura en la [lista de reutilización libre](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions) |
-| CAMS (Atmosphere Data Store) | [CC BY](https://ads.atmosphere.copernicus.eu/licences/cc-by) |
-| API de ESIOS con token | Exige token personal; no se ha pedido |
+| ENTSO-E Transparency Platform | Lista oficial del `2023-10-18` ([List of Data available for reuse](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions), consultada `2026-12-16`): CC BY 4.0 cubre flujos físicos (#18), reservas/precios de balanceo (#22–#26) y precios de desbalance (#27), pero **excluye** precios del mercado diario (Art. 12.1.d). La API exige token (`401`) |
+| CAMS (Atmosphere Data Store) | [CC BY](https://ads.atmosphere.copernicus.eu/licences/cc-by); exige cuenta/clave ADS y no se verificó con llamada real (`2026-12-16`) |
+| API de ESIOS con token | Catálogo `/indicators` abierto (2 085 indicadores); la lectura de series `/indicators/{id}` devuelve `403` sin `x-api-key` personal y bajo aviso legal no comercial de REE (`2026-12-16`) |
+| AEMET OpenData | Exige clave personal gratuita; llamada sin clave rechazada por WAF (`2026-12-16`) |
+| Energy-Charts API (Fraunhofer ISE) | **Descartada por licencia incompatible** (`2026-12-16`): la respuesta declara *«for private and internal use only. The utilization of any data, whether in its raw or derived form, for external or commercial purposes is expressly prohibited»* |
 
 ## Dentro de las descargas
 CSV y JSON de `/historico` llevan el aviso de planta ficticia y el crédito de cada fuente
