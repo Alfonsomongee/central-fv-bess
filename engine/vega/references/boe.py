@@ -152,6 +152,8 @@ def export_boe_projects(projects: BoeProjects) -> dict[str, Any]:
                 "bess_mw": _figure(p.bess_mw),
                 "bess_mwh": {**_figure(p.bess_mwh), "basis": p.bess_mwh.basis.value},
                 "access_mw": None if p.access_mw is None else _figure(p.access_mw),
+                "verified_by": p.verified_by,
+                "verified_on": None if p.verified_on is None else p.verified_on.isoformat(),
             }
         )
     return {"candidates": len(projects.projects), "verified": len(rows), "projects": rows}

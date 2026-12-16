@@ -230,6 +230,12 @@ export function BoeProjectsSection({ data, registry, locale, t }: Props) {
         </table>
       </div>
       {anyProxy && <p className="hiw-p hiw-note">{t.hiwBoeProxyNote}</p>}
+      <p className="hiw-p hiw-note" data-testid="hiw-boe-reviewed">
+        {t.hiwBoeReviewedBy.replace(
+          "{who}",
+          [...new Set(data.projects.map((p) => `${p.verified_by} (${p.verified_on})`))].join("; "),
+        )}
+      </p>
     </>
   );
 }

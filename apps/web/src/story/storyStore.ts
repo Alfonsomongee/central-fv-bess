@@ -35,8 +35,8 @@ interface StoryState {
   counterfactual: boolean;
   setCounterfactual: (on: boolean) => void;
   setEquipment: (id: string | null) => void;
-  /** Select an equipment and fly the camera to it (directory, shared link). */
-  focusEquipment: (id: string) => void;
+  /** Select an equipment and move the camera to it (directory, single-line diagram, shared link). `animate: false` cuts. */
+  focusEquipment: (id: string, animate?: boolean) => void;
   setCutawayBlockId: (id: string | null) => void;
   /** Enter a chapter: time (and camera) move to it. `animate: false` cuts. */
   goToChapter: (run: RunData, id: number, animate?: boolean) => void;
@@ -73,13 +73,13 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
       cutawayBlockId: equipment !== null && s.cutawayBlockId === equipment ? s.cutawayBlockId : null,
     }));
   },
-  focusEquipment: (id) => {
+  focusEquipment: (id, animate = true) => {
     set((s) => ({
       equipment: id,
       framedEquipment: id,
       cutawayBlockId: null,
       chapterEntry: s.chapterEntry + 1,
-      entryAnimated: !prefersReducedMotion(),
+      entryAnimated: animate && !prefersReducedMotion(),
     }));
   },
   setCutawayBlockId: (cutawayBlockId) => {

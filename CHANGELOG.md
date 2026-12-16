@@ -13,6 +13,15 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   ingresos con y sin batería y lo que aporta la batería.
 - Degradación: el cursor da el año, el estado de salud y la energía útil.
 
+### Cámara del recorrido y del unifilar
+- La cámara de cada paso del recorrido miraba al lado de lo que nombra el paso. El límite de
+  desplazamiento centraba su caja en el origen de la escena, que es el POI y queda fuera del vallado.
+  Al llegar al paso, recortaba el punto al que mira la cámara y lo dejaba en el borde de la caja. La
+  caja abarca ahora el vallado y el POI. Un test comprueba que no mueve el encuadre de ningún paso,
+  equipo o vista interior de un contenedor de baterías.
+- Al pinchar un equipo en el unifilar de la sala de control, la cámara se queda ahora en ese equipo.
+  Antes lo seleccionaba pero dejaba el encuadre del paso.
+
 ### Proyectos reales de hibridación del BOE (ADR 0036, fase 4.2)
 - `data/references/boe_projects.yaml`: 13 proyectos FV + BESS de 9 anuncios BOE-B (oct–nov 2026).
   Cada cifra lleva página del BOE y cita literal. Esquema `boe-projects.schema.json`, comprobaciones

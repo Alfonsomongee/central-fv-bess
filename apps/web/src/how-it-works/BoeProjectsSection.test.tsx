@@ -30,6 +30,8 @@ const row = (over: Partial<BoeProject>): BoeProject => ({
   bess_mw: { value: 20, page: 11 },
   bess_mwh: { value: 80, page: 11, basis: "nominal" },
   access_mw: null,
+  verified_by: "Reviewer",
+  verified_on: "2026-01-03",
   ...over,
 });
 
@@ -89,5 +91,6 @@ describe("BoeProjectsSection", () => {
     expect(html).toContain('href="https://www.boe.es/boe/dias/2026/01/02/pdfs/BOE-B-2026-1.pdf"');
     expect(html).toContain("pp. PV 10, MW 11, MWh 11");
     expect(html).toContain(messages.en.hiwBoeProxyNote);
+    expect(html).toContain("Rows checked against the notice PDF by: Reviewer (2026-01-03).");
   });
 });
