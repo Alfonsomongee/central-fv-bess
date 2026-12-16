@@ -169,6 +169,20 @@ propios PR cuando el CI está en verde**, y encadenar tareas. Nunca push directo
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-16 — Claude Code (Opus 5.5) — Revisión de las 13 filas del BOE (ADR 0036)
+- El autor pidió que la revisión la hiciera el agente. Rama `data/boe-verify`.
+- Método:
+  - los 9 PDF se volvieron a bajar de boe.es y eran idénticos byte a byte a los de la extracción;
+  - cada cifra se leyó en su página, con contexto: valor en la cita, cita del proyecto correcto,
+    `basis` bien puesto;
+  - en los anuncios con varios módulos, cada párrafo se asignó por título o término municipal.
+- Resultado: las 13 pasan.
+  - Se publican con `verified_by: Claude Code (Opus 5.5), a petición del autor`.
+  - La web lo dice bajo la tabla (export y tabla con `verified_by` y `verified_on`).
+  - ADR 0036 pasa a aceptada, con la sección «Revisión de las 13 filas».
+- Pendiente: no es una revisión independiente. Si el autor quiere la suya, basta con poner
+  `verified: false` en las filas que no haya visto y ejecutar `vega references export`.
+
 ### 2026-12-16 — Claude Code (Opus 5.5) — Fusión del encargo de trazabilidad y estética
 - El autor delegó las decisiones y autorizó fusionar. Fusionados en `main` con merge commit, en orden:
   #100, #101, #102, #103, #104, #105 y #106; en el radar, radar-normativo#1.

@@ -1,5 +1,347 @@
 {
  "candidates": 13,
- "verified": 0,
- "projects": []
+ "verified": 13,
+ "projects": [
+  {
+   "id": "larral",
+   "notice": "BOE-B-2026-34373",
+   "published_on": "2026-10-22",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/10/22/pdfs/BOE-B-2026-34373.pdf",
+   "province": "Zaragoza",
+   "municipality": "Zaragoza",
+   "bess_name": "Hibridación Larral",
+   "pv_name": "Larral",
+   "pv_mw": {
+    "value": 43.9,
+    "page": 55917
+   },
+   "bess_mw": {
+    "value": 26.74,
+    "page": 55917
+   },
+   "bess_mwh": {
+    "value": 126.0,
+    "page": 55918,
+    "basis": "instalada"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "ribadelago",
+   "notice": "BOE-B-2026-34479",
+   "published_on": "2026-10-23",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/10/23/pdfs/BOE-B-2026-34479.pdf",
+   "province": "Zamora",
+   "municipality": "Palacios de Sanabria",
+   "bess_name": "Ribadelago Híbrido",
+   "pv_name": "Ribadelago",
+   "pv_mw": {
+    "value": 36.96,
+    "page": 56099
+   },
+   "bess_mw": {
+    "value": 32.148,
+    "page": 56101
+   },
+   "bess_mwh": {
+    "value": 128.592,
+    "page": 56101,
+    "basis": "nominal"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "sanabria",
+   "notice": "BOE-B-2026-34479",
+   "published_on": "2026-10-23",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/10/23/pdfs/BOE-B-2026-34479.pdf",
+   "province": "Zamora",
+   "municipality": "Palacios de Sanabria",
+   "bess_name": "Sanabria Híbrido",
+   "pv_name": "Sanabria",
+   "pv_mw": {
+    "value": 43.89,
+    "page": 56099
+   },
+   "bess_mw": {
+    "value": 37.506,
+    "page": 56102
+   },
+   "bess_mwh": {
+    "value": 150.024,
+    "page": 56102,
+    "basis": "nominal"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "sirius",
+   "notice": "BOE-B-2026-34914",
+   "published_on": "2026-10-26",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/10/26/pdfs/BOE-B-2026-34914.pdf",
+   "province": "Zamora",
+   "municipality": "Zamora",
+   "bess_name": "Sirius Solar",
+   "pv_name": "Sirius Solar",
+   "pv_mw": {
+    "value": 48.11,
+    "page": 56623
+   },
+   "bess_mw": {
+    "value": 19.993,
+    "page": 56624
+   },
+   "bess_mwh": {
+    "value": 80.0,
+    "page": 56624,
+    "basis": "nominal"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "ayora-iii",
+   "notice": "BOE-B-2026-35253",
+   "published_on": "2026-10-28",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/10/28/pdfs/BOE-B-2026-35253.pdf",
+   "province": "Albacete",
+   "municipality": "Carcelén",
+   "bess_name": "Elawan Ayora III Híbrido",
+   "pv_name": "Elawan Ayora III",
+   "pv_mw": {
+    "value": 20.99,
+    "page": 57187
+   },
+   "bess_mw": {
+    "value": 18.0,
+    "page": 57189
+   },
+   "bess_mwh": {
+    "value": 72.0,
+    "page": 57189,
+    "basis": "util"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "ayora-iv",
+   "notice": "BOE-B-2026-35253",
+   "published_on": "2026-10-28",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/10/28/pdfs/BOE-B-2026-35253.pdf",
+   "province": "Albacete",
+   "municipality": "Carcelén",
+   "bess_name": "Elawan Ayora IV Híbrido",
+   "pv_name": "Elawan Ayora IV",
+   "pv_mw": {
+    "value": 20.99,
+    "page": 57187
+   },
+   "bess_mw": {
+    "value": 18.0,
+    "page": 57189
+   },
+   "bess_mwh": {
+    "value": 72.0,
+    "page": 57189,
+    "basis": "util"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "penarrubia",
+   "notice": "BOE-B-2026-36327",
+   "published_on": "2026-11-06",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-B-2026-36327.pdf",
+   "province": "Murcia",
+   "municipality": "Yecla",
+   "bess_name": "BAT Peñarrubia",
+   "pv_name": "FV Peñarrubia",
+   "pv_mw": {
+    "value": 44.681,
+    "page": 58946
+   },
+   "bess_mw": {
+    "value": 40.5,
+    "page": 58946
+   },
+   "bess_mwh": {
+    "value": 168.688,
+    "page": 58946,
+    "basis": "nominal"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "prisca",
+   "notice": "BOE-B-2026-36324",
+   "published_on": "2026-11-06",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-B-2026-36324.pdf",
+   "province": "Cádiz",
+   "municipality": "Jerez de la Frontera",
+   "bess_name": "BESS Prisca",
+   "pv_name": "Prisca",
+   "pv_mw": {
+    "value": 49.45,
+    "page": 58940
+   },
+   "bess_mw": {
+    "value": 42.0,
+    "page": 58941
+   },
+   "bess_mwh": {
+    "value": 161.02,
+    "page": 58941,
+    "basis": "util"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "trevago-2",
+   "notice": "BOE-B-2026-36301",
+   "published_on": "2026-11-06",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-B-2026-36301.pdf",
+   "province": "Soria",
+   "municipality": "Fuentestrún, Castilruiz y Matalebreras",
+   "bess_name": "Módulo de Hibridación por Baterías",
+   "pv_name": "OPDE Trévago 2",
+   "pv_mw": {
+    "value": 34.8,
+    "page": 58908
+   },
+   "bess_mw": {
+    "value": 30.0,
+    "page": 58909
+   },
+   "bess_mwh": {
+    "value": 120.0,
+    "page": 58909,
+    "basis": "util"
+   },
+   "access_mw": {
+    "value": 30.0,
+    "page": 58909
+   },
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "torrijos-i",
+   "notice": "BOE-B-2026-37129",
+   "published_on": "2026-11-13",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/11/13/pdfs/BOE-B-2026-37129.pdf",
+   "province": "Toledo",
+   "municipality": "Novés",
+   "bess_name": "Almacenamiento Elawan Torrijos I Híbrido",
+   "pv_name": "Elawan Torrijos I",
+   "pv_mw": {
+    "value": 48.818,
+    "page": 60241
+   },
+   "bess_mw": {
+    "value": 20.0,
+    "page": 60243
+   },
+   "bess_mwh": {
+    "value": 87.67,
+    "page": 60243,
+    "basis": "comienzo_de_vida"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "adaja-i",
+   "notice": "BOE-B-2026-38457",
+   "published_on": "2026-11-21",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/11/21/pdfs/BOE-B-2026-38457.pdf",
+   "province": "Valladolid",
+   "municipality": "Medina del Campo",
+   "bess_name": "BESS Adaja I",
+   "pv_name": "Adaja I",
+   "pv_mw": {
+    "value": 49.61,
+    "page": 62124
+   },
+   "bess_mw": {
+    "value": 48.9,
+    "page": 62127
+   },
+   "bess_mwh": {
+    "value": 195.585,
+    "page": 62127,
+    "basis": "nominal"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "el-caballero",
+   "notice": "BOE-B-2026-38457",
+   "published_on": "2026-11-21",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/11/21/pdfs/BOE-B-2026-38457.pdf",
+   "province": "Valladolid",
+   "municipality": "La Zarza",
+   "bess_name": "BESS El Caballero",
+   "pv_name": "El Caballero",
+   "pv_mw": {
+    "value": 49.61,
+    "page": 62124
+   },
+   "bess_mw": {
+    "value": 48.9,
+    "page": 62125
+   },
+   "bess_mwh": {
+    "value": 195.585,
+    "page": 62125,
+    "basis": "nominal"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  },
+  {
+   "id": "sinfonia-i",
+   "notice": "BOE-B-2026-38457",
+   "published_on": "2026-11-21",
+   "pdf_url": "https://www.boe.es/boe/dias/2026/11/21/pdfs/BOE-B-2026-38457.pdf",
+   "province": "Valladolid",
+   "municipality": "San Vicente de Palacio",
+   "bess_name": "BESS Sinfonía I",
+   "pv_name": "Sinfonía I",
+   "pv_mw": {
+    "value": 49.61,
+    "page": 62124
+   },
+   "bess_mw": {
+    "value": 45.14,
+    "page": 62126
+   },
+   "bess_mwh": {
+    "value": 180.54,
+    "page": 62126,
+    "basis": "nominal"
+   },
+   "access_mw": null,
+   "verified_by": "Claude Code (Opus 5.5), a petición del autor",
+   "verified_on": "2026-12-16"
+  }
+ ]
 }

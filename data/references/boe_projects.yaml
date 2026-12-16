@@ -2,7 +2,8 @@
 # Licencia de este fichero: CC BY 4.0; los anuncios son del BOE (reutilización según su aviso legal).
 #
 # Cada cifra lleva la página del BOE (Pág. impresa en el anuncio) y la cita literal que la da.
-# `verified: true` solo cuando una persona abrió el PDF y comprobó cifras, páginas y citas de la fila.
+# `verified: true` solo cuando alguien abrió el PDF y comprobó cifras, páginas y citas de la fila;
+# `verified_by` dice quién. Las 13 filas las revisó Claude Code a petición del autor (ADR 0036).
 # Solo las filas verificadas se publican en la web. Las marcas de equipos de los anuncios no se copian.
 #
 # Candidatos: títulos del Radar Normativo (2026-10-22 a 2026-11-25) que combinan almacenamiento o
@@ -24,7 +25,9 @@ larral:
   notes: Las baterías suman 31,5 MW a 4 h; los bloques de potencia limitan la potencia instalada a 26,74 MW.
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 ribadelago:
   notice: BOE-B-2026-34479
@@ -40,7 +43,9 @@ ribadelago:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 sanabria:
   notice: BOE-B-2026-34479
@@ -56,7 +61,9 @@ sanabria:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 sirius:
   notice: BOE-B-2026-34914
@@ -72,7 +79,9 @@ sirius:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 ayora-iii:
   notice: BOE-B-2026-35253
@@ -89,7 +98,9 @@ ayora-iii:
   notes: Ayora III y Ayora IV tienen la misma descripción técnica en la página 57189.
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 ayora-iv:
   notice: BOE-B-2026-35253
@@ -106,7 +117,9 @@ ayora-iv:
   notes: Ayora III y Ayora IV tienen la misma descripción técnica en la página 57189.
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 trevago-2:
   notice: BOE-B-2026-36301
@@ -122,7 +135,9 @@ trevago-2:
   access_mw: {value: 30, page: 58909, quote: "tendrá limitada la potencia en inversores a 30,00 MW, capacidad de acceso concedida de la Planta Solar Fotovoltaica OPDE Trévago 2"}
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 prisca:
   notice: BOE-B-2026-36324
@@ -138,7 +153,9 @@ prisca:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 penarrubia:
   notice: BOE-B-2026-36327
@@ -154,7 +171,9 @@ penarrubia:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 torrijos-i:
   notice: BOE-B-2026-37129
@@ -171,7 +190,9 @@ torrijos-i:
   notes: Modificación de un proyecto ya autorizado; la potencia instalada no cambia.
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 el-caballero:
   notice: BOE-B-2026-38457
@@ -187,7 +208,9 @@ el-caballero:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 sinfonia-i:
   notice: BOE-B-2026-38457
@@ -203,7 +226,9 @@ sinfonia-i:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16
 
 adaja-i:
   notice: BOE-B-2026-38457
@@ -219,4 +244,6 @@ adaja-i:
   access_mw: null
   extracted_by: Claude Code (Opus 5.5)
   extracted_on: 2026-12-16
-  verified: false
+  verified: true
+  verified_by: Claude Code (Opus 5.5), a petición del autor
+  verified_on: 2026-12-16

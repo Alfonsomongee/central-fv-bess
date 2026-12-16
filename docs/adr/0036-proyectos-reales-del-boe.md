@@ -1,6 +1,6 @@
 # ADR 0036 — Proyectos reales de hibridación FV + BESS del BOE (fase 4.2)
 
-- Estado: **propuesta** (decide el autor)
+- Estado: **aceptada** (2026-12-16; el autor delegó la decisión y la revisión de las filas)
 - Fecha: 2026-12-16
 - Relacionadas: ADR 0001 y 0002 (dimensionado), ADR 0033 (fuentes), ADR 0035 (vigencia),
   `docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md` §3
@@ -48,15 +48,15 @@ concluyó que cada fila necesita revisión humana antes de publicarse.
    el cociente usa la potencia instalada de la planta fotovoltaica existente y lleva un asterisco
    con su nota. Es una aproximación declarada, no un dato del anuncio.
 
-## Cómo verifica una fila el autor
+## Cómo se verifica una fila
 1. Abrir `pdf_url` e ir a la página de cada cifra.
 2. Comprobar el valor, la página y la cita, y que `basis` describe bien la energía.
-3. Poner `verified: true`, `verified_by` y `verified_on`.
+3. Poner `verified: true`, `verified_by` (quién revisó) y `verified_on`.
 4. Ejecutar `uv run --directory engine vega references export` y hacer commit del JSON.
 
 ## Consecuencias
-- La comparación es honesta por construcción: nada sale en la web sin que una persona haya abierto
-  el PDF. Mientras tanto la página lo dice.
+- La comparación es honesta por construcción: nada sale en la web sin que alguien haya abierto el PDF
+  y comprobado la fila. Mientras tanto la página lo dice.
 - La muestra es pequeña (cinco semanas de BOE) y sesgada: son anuncios en tramitación, no plantas
   construidas. La nota de la tabla debería decirlo cuando se publique; queda como pregunta abierta.
 - Al cambiar `bess.power_mw`, `bess.energy_mwh` o `poi.access_capacity_mw`, la posición de la planta
@@ -67,9 +67,22 @@ concluyó que cada fila necesita revisión humana antes de publicarse.
   ahí. Si el autor prefiere que el documento lo nombre, la enmienda propuesta es añadir a §8, tras
   «(ADR resumidas)»: «comparación con proyectos reales de hibridación del BOE revisados a mano».
 
+## Revisión de las 13 filas (2026-12-16)
+El autor pidió que la revisión la hiciera Claude Code (Opus 5.5) en lugar de él. Se hizo así:
+- se volvieron a descargar los 9 PDF de boe.es; eran idénticos byte a byte a los usados al extraer;
+- para cada cifra se leyó la página citada con su contexto. Se comprobó que el valor está en la cita,
+  que la cita habla de ese proyecto y que `basis` describe la energía como la da el anuncio;
+- en los anuncios que describen varios módulos (34479, 35253 y 38457) cada párrafo se asignó por su
+  título o por el término municipal que da. En 35253, Ayora III y Ayora IV tienen párrafos de igual
+  redacción en la pág. 57189, y la cita vale para los dos.
+
+Las 13 filas pasaron. `verified_by` dice «Claude Code (Opus 5.5), a petición del autor». No es una
+revisión independiente: la hizo el mismo agente que extrajo las cifras. Si el autor quiere una revisión
+propia, basta con volver a poner `verified: false` en las filas que no haya comprobado y exportar.
+
 ## Alternativas descartadas
-- **Publicar sin revisión y marcar las filas como pendientes.** El encargo pide revisión humana antes
-  de publicar.
+- **Publicar sin revisión y marcar las filas como pendientes.** Nada se publica sin revisar la fila
+  contra su PDF.
 - **Extraer las cifras con un LLM en el flujo semanal.** El encargo excluye LLM en tiempo de
   ejecución, y la extracción falla justo donde importa (energía útil frente a instalada).
 - **Una gráfica de dispersión ratio frente a duración.** Con 13 puntos y nueve a 4 h se tapan; las
