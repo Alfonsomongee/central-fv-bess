@@ -21,6 +21,9 @@ def registry_to_json(reg: Registry) -> dict[str, Any]:
             "verified": p.verified,
             "source": p.source,
             "source_url": p.source_url,
+            "cites": [c.root for c in p.cites or []],
+            "locator": p.locator,
+            "rationale": p.rationale,
             "decided_in": p.decided_in,
         }
     return {"registry_hash": reg.registry_hash, "parameters": params}

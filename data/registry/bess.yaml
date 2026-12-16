@@ -131,6 +131,7 @@ bess.thermal_ambient_coupling_ratio:
   kind: illustrative
   source: Sin fuente; sensibilidad ilustrativa de la temperatura de equilibrio de celda a la temperatura ambiente (condensador del chiller).
   typical_range: [0.0, 0.2]
+  rationale: "Sensibilidad del modelo térmico simplificado de la batería; no hay dato público para esta clase de producto. El rango plausible está en typical_range y no está verificado."
   verified: false
 bess.container_power_mw:
   value: 1.5
@@ -311,8 +312,9 @@ bess.deg_lfp_p1_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p1 de tasa calendario
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -322,8 +324,9 @@ bess.deg_lfp_p2_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p2 de activación térmica calendario (K)
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -333,8 +336,9 @@ bess.deg_lfp_p3_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p3 de sensibilidad al potencial anódico Ua (K/V)
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -344,8 +348,9 @@ bess.deg_lfp_pcal_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, exponente temporal pcal de envejecimiento calendario
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -355,8 +360,9 @@ bess.deg_lfp_p4_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro base p4 de ciclado
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -366,8 +372,9 @@ bess.deg_lfp_p5_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p5 de profundidad de descarga DoD en ciclado
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -377,8 +384,9 @@ bess.deg_lfp_p6_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p6 de tasa C en ciclado
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -388,8 +396,9 @@ bess.deg_lfp_p7_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro térmico p7 de ciclado (K)
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -399,8 +408,9 @@ bess.deg_lfp_p8_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro térmico p8 de ciclado (K)
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12
@@ -410,8 +420,9 @@ bess.deg_lfp_pcyc_ratio:
   unit: "1"
   kind: market
   source: NREL BLAST-Lite Lfp_Gr_250AhPrismatic, exponente pcyc de ciclos equivalentes EFC
-  source_url: https://raw.githubusercontent.com/NatLabRockies/BLAST-Lite/main/blast/models/lfp_gr_250AhPrismatic_2019.py
-  section: Lfp_Gr_250AhPrismatic._params_life (doi:10.1016/j.est.2023.109042)
+  source_url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109
+  cites: [blast-lite, gasper2023]
+  locator: Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77
   decided_in: ADR-0023
   verified: true
   verified_on: 2026-12-12

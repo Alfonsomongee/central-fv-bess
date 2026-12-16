@@ -24,6 +24,7 @@ bess.chemistry_name:
   unit: "1"
   kind: illustrative
   source: Sin fuente; valor plausible.
+  rationale: Sin ficha pública de la clase de producto.
   verified: false
 bess.rte_pct:
   value: 88
@@ -31,6 +32,8 @@ bess.rte_pct:
   kind: market
   source: Ficha pública
   source_url: https://example.org/datasheet.pdf
+  cites: [faiman2008]
+  locator: Tabla 2
   verified: true
   verified_on: 2026-12-01
   verified_by: source-verifier
@@ -120,7 +123,7 @@ def test_verified_fields_without_verified(dirs: tuple[Path, Path]) -> None:
     assert any("verified is false" in m for m in msgs)
 
 
-def test_normative_needs_url_and_section(dirs: tuple[Path, Path]) -> None:
+def test_normative_needs_url_and_locator(dirs: tuple[Path, Path]) -> None:
     body = BASE.replace("kind: design", "kind: normative")
     assert any("requires source_url" in m for m in _one(*dirs, body))
     body = body.replace("verified: false", "verified: true") + (
@@ -128,7 +131,7 @@ def test_normative_needs_url_and_section(dirs: tuple[Path, Path]) -> None:
         "  verified_on: 2026-12-01\n"
         "  verified_by: source-verifier\n"
     )
-    assert any("exact section" in m for m in _one(*dirs, body))
+    assert any("exact locator" in m for m in _one(*dirs, body))
 
 
 def test_illustrative_cannot_be_verified(dirs: tuple[Path, Path]) -> None:
@@ -217,3 +220,74 @@ def test_published_registry_json_matches_a_fresh_export() -> None:
     assert reg.ok
     saved = json.loads(DEFAULT_REGISTRY_JSON_PATH.read_text(encoding="utf-8"))
     assert saved == registry_to_json(reg)
+
+
+def test_hash_ignores_provenance(dirs: tuple[Path, Path]) -> None:
+    """ADR 0033: source, locator and the rest of the metadata do not change the hash."""
+    reg, _ = dirs
+    path = reg / "bess.yaml"
+    path.write_text(VALID, encoding="utf-8")
+    before = registry_hash([path], reg)
+    path.write_text(
+        VALID.replace("source: Ficha pública", "source: Ficha pública, página 2").replace(
+            "  verified: false\nbess.chemistry",
+            "  rationale: Elegido así.\n  verified: false\nbess.chemistry",
+        ),
+        encoding="utf-8",
+    )
+    assert registry_hash([path], reg) == before
+
+
+def test_hash_tracks_value_and_unit(dirs: tuple[Path, Path]) -> None:
+    reg, _ = dirs
+    path = reg / "bess.yaml"
+    path.write_text(VALID, encoding="utf-8")
+    before = registry_hash([path], reg)
+    path.write_text(VALID.replace("value: 1.5", "value: 1.6"), encoding="utf-8")
+    assert registry_hash([path], reg) != before
+    path.write_text(VALID.replace("unit: MW", "unit: kW"), encoding="utf-8")
+    assert registry_hash([path], reg) != before
+    path.write_text(VALID.replace("value: 88", "value: '88'"), encoding="utf-8")
+    assert registry_hash([path], reg) != before
+
+
+def test_hash_ignores_key_order(dirs: tuple[Path, Path]) -> None:
+    reg, _ = dirs
+    path = reg / "bess.yaml"
+    path.write_text(VALID, encoding="utf-8")
+    before = registry_hash([path], reg)
+    blocks = VALID.split("bess.")[1:]
+    path.write_text("".join("bess." + b for b in reversed(blocks)), encoding="utf-8")
+    assert registry_hash([path], reg) == before
+
+
+def test_market_needs_cites_and_locator(dirs: tuple[Path, Path]) -> None:
+    """ADR 0033: normative and market values name the work and where in it."""
+    msgs = _one(*dirs, BASE.replace("kind: design", "kind: market"))
+    assert any("requires cites" in m for m in msgs)
+    assert any("requires locator" in m for m in msgs)
+
+
+def test_illustrative_needs_rationale(dirs: tuple[Path, Path]) -> None:
+    msgs = _one(*dirs, BASE.replace("kind: design", "kind: illustrative"))
+    assert any("requires rationale" in m for m in msgs)
+
+
+def test_cites_must_exist(dirs: tuple[Path, Path]) -> None:
+    body = BASE + "  cites: [no-such-work]\n"
+    assert any("not in data/bibliography" in m for m in _one(*dirs, body))
+
+
+def test_consolidated_norm_needs_consolidated_url(dirs: tuple[Path, Path]) -> None:
+    body = BASE.replace("kind: design", "kind: normative") + (
+        "  source_url: https://www.boe.es/eli/es/rd/2020/12/29/1183\n"
+        "  cites: [boe-a-2020-17278]\n"
+        "  locator: Artículo 27\n"
+    )
+    msgs = _one(*dirs, body)
+    assert any("consolidated text" in m for m in msgs)
+    fixed = body.replace(
+        "https://www.boe.es/eli/es/rd/2020/12/29/1183",
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2020-17278#a2-9",
+    )
+    assert not any("consolidated text" in m for m in _one(*dirs, fixed))

@@ -1,0 +1,714 @@
+# Bibliografía del proyecto (ADR 0033). Licencia de este fichero: CC BY 4.0; las obras citadas
+# conservan la suya. Una entrada por obra; la usan `cites` en data/registry/, data/regulation/,
+# data/dynamics/ y los bloques `References:` del motor (scripts/check_citations.py).
+#
+# `verified: true` aquí significa: los datos bibliográficos (autores, título, año, revista,
+# volumen, páginas, DOI, versión) se cotejaron con un registro autoritativo, anotado en
+# `verified_against` (Crossref, API de datos abiertos del BOE, arXiv o la propia página). NO
+# significa que la obra sostenga una cifra: eso lo dicen `verified` y `locator` de cada parámetro.
+
+# ---------------------------------------------------------------- normativa
+boe-a-2020-17278:
+  type: legislation
+  group: normativa
+  authors: [Ministerio para la Transición Ecológica y el Reto Demográfico]
+  year: 2020
+  title: Real Decreto 1183/2020, de 29 de diciembre, de acceso y conexión a las redes de transporte y distribución de energía eléctrica
+  container: Boletín Oficial del Estado, núm. 340
+  pages: 124893-124931
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2020-17278
+  consolidated_on: 2026-11-27
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de legislación consolidada del BOE (metadatos e índice)
+  notes: Texto consolidado de carácter informativo. Artículo 27 = bloque `a2-9`.
+
+boe-a-2020-8965:
+  type: legislation
+  group: normativa
+  authors: [Ministerio para la Transición Ecológica y el Reto Demográfico]
+  year: 2020
+  title: Orden TED/749/2020, de 16 de julio, por la que se establecen los requisitos técnicos para la conexión a la red necesarios para la implementación de los códigos de red de conexión
+  container: Boletín Oficial del Estado, núm. 208
+  pages: 62406-62458
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965
+  consolidated_on: 2026-11-27
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de legislación consolidada del BOE (metadatos e índice)
+  notes: >-
+    Los anexos forman un solo bloque consolidado (`ai`, sin cambios desde 2020-08-01); los
+    apartados y figuras del anexo se localizan por la paginación del BOE original. La
+    disposición adicional primera (bloque `da`) la modificó la Orden TED/82/2026.
+
+boe-a-2026-3213:
+  type: legislation
+  group: normativa
+  authors: [Ministerio para la Transición Ecológica y el Reto Demográfico]
+  year: 2026
+  title: Orden TED/82/2026, de 9 de febrero, por la que se modifica la Orden TED/749/2020, de 16 de julio, por la que se establecen los requisitos técnicos para la conexión a la red necesarios para la implementación de los códigos de red de conexión
+  container: Boletín Oficial del Estado, núm. 38
+  pages: 22309-22315
+  url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-3213
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de sumario del BOE (título); sin texto consolidado propio
+  notes: Disposición modificadora; su efecto está en la versión consolidada de BOE-A-2020-8965.
+
+boe-a-2025-22434:
+  type: legislation
+  group: normativa
+  authors: [Ministerio para la Transición Ecológica y el Reto Demográfico]
+  year: 2025
+  title: Real Decreto 997/2025, de 5 de noviembre, por el que se aprueban medidas urgentes para el refuerzo del sistema eléctrico
+  container: Boletín Oficial del Estado, núm. 267
+  pages: 145447-145468
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2025-22434
+  consolidated_on: 2025-12-20
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de legislación consolidada del BOE (metadatos e índice)
+
+boe-a-2026-3212:
+  type: legislation
+  group: normativa
+  authors: [Ministerio para la Transición Ecológica y el Reto Demográfico]
+  year: 2026
+  title: Real Decreto 88/2026, de 11 de febrero, por el que se aprueba el Reglamento general de suministro, comercialización y agregación de energía eléctrica
+  container: Boletín Oficial del Estado, núm. 38
+  pages: 22233-22308
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2026-3212
+  consolidated_on: 2026-11-30
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de legislación consolidada del BOE (metadatos e índice)
+
+boe-a-2026-6544:
+  type: legislation
+  group: normativa
+  authors: [Jefatura del Estado]
+  year: 2026
+  title: Real Decreto-ley 7/2026, de 20 de marzo, por el que se aprueba el Plan Integral de Respuesta a la Crisis en Oriente Medio
+  container: Boletín Oficial del Estado, núm. 71
+  pages: 43245-43387
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2026-6544
+  consolidated_on: 2026-11-23
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de legislación consolidada del BOE (metadatos); corrección de errores BOE-A-2026-6868 (título por la API de sumario)
+  notes: El registro no fija aún el artículo que regula el almacenamiento (OPEN_QUESTIONS).
+
+boe-a-2026-19329:
+  type: legislation
+  group: normativa
+  authors: [Ministerio para la Transición Ecológica y el Reto Demográfico]
+  year: 2026
+  title: Orden TED/966/2026, de 15 de septiembre, por la que se crea un mercado de capacidad en el sistema eléctrico peninsular español
+  container: Boletín Oficial del Estado, núm. 230
+  pages: 122656-122687
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2026-19329
+  consolidated_on: 2026-10-05
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de legislación consolidada del BOE (metadatos e índice)
+
+boe-a-2026-24926:
+  type: legislation
+  group: normativa
+  authors: [Ministerio para la Transición Ecológica y el Reto Demográfico]
+  year: 2026
+  title: Real Decreto 1064/2026, de 26 de noviembre, por el que se establecen requisitos mínimos de diseño, equipamiento, funcionamiento y seguridad de las instalaciones que se conecten a las redes de transporte y distribución de energía eléctrica
+  container: Boletín Oficial del Estado, núm. 295
+  pages: 161776-161861
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2026-24926
+  consolidated_on: 2026-11-27
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de legislación consolidada del BOE (metadatos e índice)
+  notes: Anexo II = bloque `ai-2`; anexo V = bloque `av`. En vigor el 2027-01-01.
+
+boe-a-2026-15127:
+  type: legislation
+  group: normativa
+  authors: [Comisión Nacional de los Mercados y la Competencia]
+  year: 2026
+  title: Resolución de 30 de junio de 2026, de la Comisión Nacional de los Mercados y la Competencia, por la que se modifican los procedimientos de operación eléctricos 7.4 y 14.4 para fomentar la prestación dinámica del servicio de control de tensión
+  container: Boletín Oficial del Estado, núm. 167
+  pages: 96648-96692
+  url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127
+  accessed: 2026-12-15
+  license: Reutilización BOE (https://www.boe.es/informacion/aviso_legal/index.php)
+  status: ok
+  verified: true
+  verified_against: API de sumario del BOE (título); el BOE no consolida resoluciones
+  notes: >-
+    Procedimientos de operación de Red Eléctrica (P.O. 7.4 y 14.4) en el texto de su modificación.
+    Falta citar la resolución que aprobó la versión base de cada P.O. (OPEN_QUESTIONS).
+
+eu-2016-631:
+  type: legislation
+  group: normativa
+  authors: [Comisión Europea]
+  year: 2016
+  title: Reglamento (UE) 2016/631 de la Comisión, de 14 de abril de 2016, que establece un código de red sobre requisitos de conexión de generadores a la red
+  container: Diario Oficial de la Unión Europea, L 112
+  url: http://data.europa.eu/eli/reg/2016/631/oj
+  accessed: 2026-12-15
+  license: Reutilización de documentos de la Comisión (Decisión 2011/833/UE)
+  status: ok
+  verified: false
+  verified_against: el identificador ELI responde (HTTP 202); el texto no se ha cotejado
+  notes: Lo desarrolla en España la Orden TED/749/2020; ningún parámetro lo cita directamente.
+
+ree-etgfm-2025:
+  type: standard
+  group: normativa
+  authors: [Red Eléctrica de España]
+  year: 2025
+  title: Especificación técnica de capacidades grid-forming (ET-GFM)
+  container: Red Eléctrica (ree.es)
+  version: 2025-11 (nombre del fichero); PDF creado el 2025-12-10; SHA-256 ecedda013ae88d8d2c3368da22dd192cf72f8847e419d2d498818dbcaaea18f7
+  url: https://www.ree.es/sites/default/files/gallery/especificacion-tecnica-capacidades-grid-forming-et-gfm-2025-11.pdf
+  accessed: 2026-12-15
+  license: Aviso legal de Red Eléctrica (https://www.ree.es/es/aviso-legal), uso informativo no comercial
+  status: ok
+  verified: true
+  verified_against: el PDF descargado (metadatos de creación y huella)
+  notes: Especificación técnica de REE, no publicada en el BOE; el RD 1064/2026 remite a una futura especificación aprobada por la DGPEM.
+
+iec-60909-0-2016:
+  type: standard
+  group: normativa
+  authors: [International Electrotechnical Commission]
+  year: 2016
+  title: "IEC 60909-0:2016 Short-circuit currents in three-phase a.c. systems – Part 0: Calculation of currents"
+  container: IEC
+  url: https://webstore.iec.ch/en/publication/24100
+  accessed: 2026-12-15
+  status: secondary
+  verified: false
+  verified_against: norma de pago no consultada; la Tabla 1 se toma de thurner2018sc (ADR 0013)
+  notes: Fuente secundaria aceptada por la ADR 0013 para c_max.
+
+# ---------------------------------------------------------------- modelos
+pvlib-0.16.1:
+  type: software
+  group: modelos
+  authors: [pvlib python developers]
+  year: 2026
+  title: pvlib python
+  version: 0.16.1
+  url: https://pvlib-python.readthedocs.io/en/v0.16.1/
+  accessed: 2026-12-15
+  license: BSD-3-Clause
+  status: ok
+  verified: true
+  verified_against: versión de engine/uv.lock y páginas de la referencia v0.16.1 (HTTP 200)
+  notes: >-
+    Páginas usadas como localizador: reference/generated/pvlib.<módulo>.<función>.html
+    (tracking.singleaxis, irradiance.perez, irradiance.get_total_irradiance,
+    bifacial.infinite_sheds.get_irradiance, clearsky.ineichen, iam.martin_ruiz,
+    iam.martin_ruiz_diffuse, temperature.faiman, pvsystem.pvwatts_dc, pvarray.huld,
+    irradiance.get_extra_radiation, irradiance.aoi).
+
+pandapower-3.5.6:
+  type: software
+  group: modelos
+  authors: [pandapower developers]
+  year: 2026
+  title: pandapower
+  version: 3.5.6
+  url: https://pandapower.readthedocs.io/en/v3.5.6/
+  accessed: 2026-12-15
+  license: BSD-3-Clause
+  status: ok
+  verified: true
+  verified_against: versión de engine/uv.lock; páginas powerflow.html y shortcircuit.html de v3.5.6 (HTTP 200)
+
+scipy-1.16:
+  type: software
+  group: modelos
+  authors: [SciPy developers]
+  year: 2025
+  title: "SciPy: scipy.optimize.milp"
+  version: 1.16.3 (documentación publicada más cercana, 1.16.2)
+  url: https://docs.scipy.org/doc/scipy-1.16.2/reference/generated/scipy.optimize.milp.html
+  accessed: 2026-12-15
+  license: BSD-3-Clause
+  status: ok
+  verified: true
+  verified_against: versión de engine/uv.lock; la página de 1.16.3 no existe (HTTP 404) y la de 1.16.2 sí
+  notes: milp resuelve con HiGHS (huangfu2018).
+
+andes-2.0.0:
+  type: software
+  group: modelos
+  authors: [CURENT]
+  year: 2026
+  title: "ANDES: Python software for symbolic power system modeling and numerical analysis"
+  version: 2.0.0
+  url: https://docs.andes.app/en/v2.0.0/
+  accessed: 2026-12-15
+  license: GPL-3.0-or-later
+  status: ok
+  verified: true
+  verified_against: versión de engine/uv.lock; páginas reference/models/{RenGen,RenExciter,SynGen,TurbineGov,Exciter,PLL}.html de v2.0.0 (HTTP 200)
+
+blast-lite:
+  type: software
+  group: modelos
+  authors: [National Renewable Energy Laboratory]
+  year: 2024
+  title: BLAST-Lite, modelo Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)
+  version: commit fdd0c778de5714a45ad4b512cc5328bd426c0341 (2024-08-01)
+  url: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py
+  accessed: 2026-12-15
+  license: BSD-3-Clause
+  status: ok
+  verified: true
+  verified_against: API de GitHub (último commit del fichero) y el fichero en ese commit
+  notes: Los datos experimentales del modelo están en gasper2023.
+
+epri-gfm-memo:
+  type: report
+  group: modelos
+  authors: ["Ramasubramanian, D."]
+  title: Proposal for suite of generic grid forming (GFM) positive sequence models
+  container: EPRI, memorando técnico
+  url: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html
+  accessed: 2026-12-15
+  status: missing
+  verified: false
+  verified_against: solo la cita en el docstring de andes.models.renewable.REGF2 (ANDES 2.0.0); sin año ni URL del memorando
+  notes: Fuente del modelo REGF2. Se enlaza la documentación de ANDES hasta localizar el memorando (OPEN_QUESTIONS).
+
+anderson2020:
+  type: report
+  group: modelos
+  authors: ["Anderson, K.", "Mikofski, M."]
+  year: 2020
+  title: Slope-Aware Backtracking for Single-Axis Trackers
+  container: National Renewable Energy Laboratory, informe técnico
+  publisher: OSTI
+  doi: 10.2172/1660126
+  url: https://doi.org/10.2172/1660126
+  accessed: 2026-12-15
+  archive_url: https://www.osti.gov/biblio/1660126
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+lorenzo2011:
+  type: article
+  group: modelos
+  authors: ["Lorenzo, E.", "Narvarte, L.", "Muñoz, J."]
+  year: 2011
+  title: Tracking and back-tracking
+  container: "Progress in Photovoltaics: Research and Applications"
+  volume: "19"
+  issue: "6"
+  pages: 747-753
+  doi: 10.1002/pip.1085
+  url: https://doi.org/10.1002/pip.1085
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+perez1990:
+  type: article
+  group: modelos
+  authors: ["Perez, R.", "Ineichen, P.", "Seals, R.", "Michalsky, J.", "Stewart, R."]
+  year: 1990
+  title: Modeling daylight availability and irradiance components from direct and global irradiance
+  container: Solar Energy
+  volume: "44"
+  issue: "5"
+  pages: 271-289
+  doi: 10.1016/0038-092X(90)90055-H
+  url: https://doi.org/10.1016/0038-092X(90)90055-H
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+  notes: Coeficientes `allsitescomposite1990`, los que usa pvlib.irradiance.perez por defecto.
+
+mikofski2019:
+  type: inproceedings
+  group: modelos
+  authors: ["Mikofski, M. A.", "Darawali, R.", "Hamer, M.", "Neubert, A.", "Newmiller, J."]
+  year: 2019
+  title: Bifacial Performance Modeling in Large Arrays
+  container: 2019 IEEE 46th Photovoltaic Specialists Conference (PVSC)
+  pages: 1282-1287
+  doi: 10.1109/PVSC40753.2019.8980572
+  url: https://doi.org/10.1109/PVSC40753.2019.8980572
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+ineichen2002:
+  type: article
+  group: modelos
+  authors: ["Ineichen, P.", "Perez, R."]
+  year: 2002
+  title: A new airmass independent formulation for the Linke turbidity coefficient
+  container: Solar Energy
+  volume: "73"
+  issue: "3"
+  pages: 151-157
+  doi: 10.1016/S0038-092X(02)00045-2
+  url: https://doi.org/10.1016/S0038-092X(02)00045-2
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+martin2001:
+  type: article
+  group: modelos
+  authors: ["Martin, N.", "Ruiz, J. M."]
+  year: 2001
+  title: Calculation of the PV modules angular losses under field conditions by means of an analytical model
+  container: Solar Energy Materials and Solar Cells
+  volume: "70"
+  issue: "1"
+  pages: 25-38
+  doi: 10.1016/S0927-0248(00)00408-6
+  url: https://doi.org/10.1016/S0927-0248(00)00408-6
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+faiman2008:
+  type: article
+  group: modelos
+  authors: ["Faiman, D."]
+  year: 2008
+  title: Assessing the outdoor operating temperature of photovoltaic modules
+  container: "Progress in Photovoltaics: Research and Applications"
+  volume: "16"
+  issue: "4"
+  pages: 307-315
+  doi: 10.1002/pip.813
+  url: https://doi.org/10.1002/pip.813
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+dobos2014:
+  type: report
+  group: modelos
+  authors: ["Dobos, A."]
+  year: 2014
+  title: PVWatts Version 5 Manual
+  container: National Renewable Energy Laboratory, informe técnico
+  publisher: OSTI
+  doi: 10.2172/1158421
+  url: https://doi.org/10.2172/1158421
+  accessed: 2026-12-15
+  archive_url: https://www.osti.gov/biblio/1158421
+  notes: El DOI redirige a docs.nlr.gov, que devuelve 404 (2026-12-16); la ficha de OSTI sí responde.
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+huld2011:
+  type: article
+  group: modelos
+  authors: ["Huld, T.", "Friesen, G.", "Skoczek, A.", "Kenny, R. P.", "Sample, T.", "Field, M.", "Dunlop, E. D."]
+  year: 2011
+  title: A power-rating model for crystalline silicon PV modules
+  container: Solar Energy Materials and Solar Cells
+  volume: "95"
+  issue: "12"
+  pages: 3359-3369
+  doi: 10.1016/j.solmat.2011.07.026
+  url: https://doi.org/10.1016/j.solmat.2011.07.026
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+thurner2018:
+  type: article
+  group: modelos
+  authors: ["Thurner, L.", "Scheidler, A.", "Schafer, F.", "Menke, J.-H.", "Dollichon, J.", "Meier, F.", "Meinecke, S.", "Braun, M."]
+  year: 2018
+  title: pandapower—An Open-Source Python Tool for Convenient Modeling, Analysis, and Optimization of Electric Power Systems
+  container: IEEE Transactions on Power Systems
+  volume: "33"
+  issue: "6"
+  pages: 6510-6521
+  doi: 10.1109/TPWRS.2018.2829021
+  url: https://doi.org/10.1109/TPWRS.2018.2829021
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref; cita recomendada en https://www.pandapower.org/references/
+
+thurner2018sc:
+  type: report
+  group: modelos
+  authors: [Thurner, L., Braun, M.]
+  year: 2018
+  title: Vectorized Calculation of Short Circuit Currents Considering Distributed Generation - An Open Source Implementation of IEC 60909
+  container: arXiv:1802.01502
+  url: https://arxiv.org/abs/1802.01502
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: API de arXiv
+
+huangfu2018:
+  type: article
+  group: modelos
+  authors: ["Huangfu, Q.", "Hall, J. A. J."]
+  year: 2018
+  title: Parallelizing the dual revised simplex method
+  container: Mathematical Programming Computation
+  volume: "10"
+  issue: "1"
+  pages: 119-142
+  doi: 10.1007/s12532-017-0130-5
+  url: https://doi.org/10.1007/s12532-017-0130-5
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref (publicado en línea en 2017; número de 2018) y referencias de scipy.optimize.milp
+
+cui2021:
+  type: article
+  group: modelos
+  authors: ["Cui, H.", "Li, F.", "Tomsovic, K."]
+  year: 2021
+  title: Hybrid Symbolic-Numeric Framework for Power System Modeling and Analysis
+  container: IEEE Transactions on Power Systems
+  volume: "36"
+  issue: "2"
+  pages: 1373-1384
+  doi: 10.1109/TPWRS.2020.3017019
+  url: https://doi.org/10.1109/TPWRS.2020.3017019
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref; cita recomendada en los metadatos del paquete andes 2.0.0
+
+gasper2023:
+  type: article
+  group: modelos
+  authors: ["Gasper, P.", "Saxon, A.", "Shi, Y.", "Endler, E.", "Smith, K.", "Thakkar, F. M."]
+  year: 2023
+  title: Degradation and modeling of large-format commercial lithium-ion cells as a function of chemistry, design, and aging conditions
+  container: Journal of Energy Storage
+  volume: "73"
+  pages: "109042"
+  doi: 10.1016/j.est.2023.109042
+  url: https://doi.org/10.1016/j.est.2023.109042
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref
+
+safari2011:
+  type: article
+  group: modelos
+  authors: ["Safari, M.", "Delacourt, C."]
+  year: 2011
+  title: Modeling of a Commercial Graphite/LiFePO4 Cell
+  container: Journal of The Electrochemical Society
+  volume: "158"
+  issue: "5"
+  pages: A562
+  doi: 10.1149/1.3567007
+  url: https://doi.org/10.1149/1.3567007
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: Crossref; es el DOI que cita blast/models/degradation_model.py de BLAST-Lite para Ua(SoC)
+
+# ---------------------------------------------------------------- datos
+omie-marginal:
+  type: dataset
+  group: datos
+  authors: [OMIE]
+  title: Precios marginales del mercado diario, zona española (marginalpdbc)
+  url: https://www.omie.es/es/file-access-list
+  accessed: 2026-12-15
+  license: Aviso legal de OMIE (https://www.omie.es/es/aviso-legal)
+  status: ok
+  verified: true
+  verified_against: docs/DATA_LICENSES.md y data/market/SOURCE.md
+  notes: Ficheros descargados con su fecha en data/market/SOURCE.md.
+
+open-meteo:
+  type: dataset
+  group: datos
+  authors: [Open-Meteo]
+  title: Open-Meteo Historical Weather, Satellite Radiation and Forecast APIs
+  url: https://open-meteo.com/
+  accessed: 2026-12-15
+  license: CC BY 4.0 (https://open-meteo.com/en/licence)
+  status: ok
+  verified: true
+  verified_against: docs/DATA_LICENSES.md
+
+hersbach2020:
+  type: article
+  group: datos
+  authors: ["Hersbach, H.", "Bell, B.", "Berrisford, P.", "et al."]
+  year: 2020
+  title: The ERA5 global reanalysis
+  container: Quarterly Journal of the Royal Meteorological Society
+  volume: "146"
+  issue: "730"
+  pages: 1999-2049
+  doi: 10.1002/qj.3803
+  url: https://doi.org/10.1002/qj.3803
+  accessed: 2026-12-15
+  license: CC BY (datos ERA5, https://cds.climate.copernicus.eu/licences/cc-by)
+  status: ok
+  verified: true
+  verified_against: Crossref (43 autores; IEEE abrevia con et al.)
+
+pvgis-5.3:
+  type: dataset
+  group: datos
+  authors: ["European Commission, Joint Research Centre"]
+  title: Photovoltaic Geographical Information System (PVGIS) 5.3
+  url: https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en
+  accessed: 2026-12-15
+  license: Uso sin restricciones con reconocimiento (condiciones de uso de PVGIS)
+  status: ok
+  verified: true
+  verified_against: docs/DATA_LICENSES.md
+
+ree-redata:
+  type: dataset
+  group: datos
+  authors: [Red Eléctrica]
+  title: REData, API de datos del sistema eléctrico
+  url: https://www.ree.es/es/datos/apidatos
+  accessed: 2026-12-15
+  license: Aviso legal de Red Eléctrica, uso informativo no comercial
+  status: ok
+  verified: true
+  verified_against: docs/DATA_LICENSES.md
+
+esios-erni:
+  type: dataset
+  group: datos
+  authors: [Red Eléctrica]
+  title: ESIOS, boletines mensuales de energía renovable no integrada (ERNI)
+  url: https://www.esios.ree.es/
+  accessed: 2026-12-15
+  license: Aviso legal de Red Eléctrica, uso informativo no comercial
+  status: ok
+  verified: false
+  verified_against: docs/DATA_LICENSES.md; 8 de 12 boletines sin abrir (HANDOFF)
+
+# ---------------------------------------------------------------- mercado
+endesa-2026-ardila:
+  type: web
+  group: mercado
+  authors: [Endesa]
+  year: 2026
+  title: Endesa inicia la construcción de sus primeros proyectos de baterías de litio en plantas solares en la península
+  container: Sala de prensa de Endesa
+  published_on: 2026-11-04
+  url: https://www.endesa.com/es/prensa/sala-de-prensa/noticias/transicion-energetica/renovables/construccion-proyectos-baterias-litio-plantas-solares
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: la página (cifras de Ardila localizadas en el texto)
+
+energyglobal-2026-zelestra:
+  type: web
+  group: mercado
+  authors: [Energy Global]
+  year: 2026
+  title: Zelestra and EDP expand hybrid solar-plus-storage partnership in Spain
+  container: Energy Global
+  published_on: 2026-10-05
+  url: https://www.energyglobal.com/energy-storage/05102026/zelestra-and-edp-expand-hybrid-solar-plus-storage-partnership-in-spain/
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: la página (cifras de Trujillo localizadas en el texto)
+
+catl-2024-tener:
+  type: web
+  group: mercado
+  authors: [CATL]
+  year: 2024
+  title: CATL Unveils TENER, the World's First Five-Year Zero Degradation Energy Storage System with 6.25MWh Capacity
+  container: Noticias de CATL
+  published_on: 2024-04-09
+  url: https://www.catl.com/en/news/6232.html
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: la página (fecha 2024-04-09 y cifra localizadas)
+  notes: Marca de fabricante solo en el registro; la interfaz no la muestra (CLAUDE.md, regla 5).
+
+sungrow-2025-powertitan3:
+  type: web
+  group: mercado
+  authors: [Sungrow]
+  year: 2025
+  title: Sungrow Releases the Groundbreaking PowerTitan 3.0 Energy Storage System Platform
+  container: Noticias de Sungrow
+  published_on: 2025-06-06
+  url: https://www.sungrowpower.com/en/newsdetail/6491
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: la página (fecha 2025-06-06 y cifra localizadas)
+  notes: Marca de fabricante solo en el registro; la interfaz no la muestra (CLAUDE.md, regla 5).
+
+boe-b-2026-34144:
+  type: notice
+  group: mercado
+  authors: [Área de Industria y Energía de la Delegación del Gobierno en Extremadura]
+  year: 2026
+  title: Anuncio por el que se somete a información pública la solicitud de autorización administrativa previa y autorización administrativa de construcción para el módulo de almacenamiento "ALM HIB San Serván 2020", para su hibridación con el parque fotovoltaico existente "FV San Serván 2020", y para una parte de su infraestructura de evacuación, en la provincia de Badajoz. Exp. PFOT-ALM-173
+  container: Boletín Oficial del Estado, núm. 260, sección V-B
+  pages: 55437-55439
+  url: https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: API de sumario del BOE (título)
+
+boe-b-2026-23608:
+  type: notice
+  group: mercado
+  authors: [Área de Industria y Energía de la Delegación del Gobierno en Extremadura]
+  year: 2026
+  title: Anuncio por el que se somete a información pública la solicitud de autorización administrativa previa y autorización administrativa de construcción del proyecto del módulo de almacenamiento "BESS Gaetana", en la provincia de Badajoz. Exp. PFot-101-ALM
+  container: Boletín Oficial del Estado, núm. 166, sección V-B
+  pages: 37627-37630
+  url: https://www.boe.es/boe/dias/2026/07/09/pdfs/BOE-B-2026-23608.pdf
+  accessed: 2026-12-15
+  status: ok
+  verified: true
+  verified_against: API de sumario del BOE (título)

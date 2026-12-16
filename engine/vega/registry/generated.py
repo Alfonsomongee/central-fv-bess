@@ -21,6 +21,10 @@ class Kind(StrEnum):
     illustrative = "illustrative"
 
 
+class Cite(RootModel[str]):
+    root: Annotated[str, Field(pattern="^[a-z][a-z0-9.-]*[a-z0-9]$")]
+
+
 class Parameter(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -42,13 +46,17 @@ class Parameter(BaseModel):
     """
     Public URL of the source, if any.
     """
-    section: Annotated[str | None, Field(min_length=1)] = None
+    cites: Annotated[list[Cite] | None, Field(validate_default=True)] = []
     """
-    Exact section, article or table of the source.
+    Ids of data/bibliography/references.yaml that support the value (ADR 0033).
+    """
+    locator: Annotated[str | None, Field(min_length=1)] = None
+    """
+    Where in the cited work the value is: article, section, table, figure, page or line (ADR 0033).
     """
     rationale: Annotated[str | None, Field(min_length=1)] = None
     """
-    Why this value was chosen.
+    Why this value was chosen. Required for illustrative values: why there is no source and, if known, the plausible range.
     """
     typical_range: Annotated[list[float] | None, Field(max_length=2, min_length=2)] = None
     """

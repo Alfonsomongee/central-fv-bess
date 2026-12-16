@@ -6,8 +6,9 @@ This module adds the rules a JSON Schema cannot express: unit suffixes, provenan
 """
 
 import hashlib
+import json
 import re
-from collections.abc import Hashable, Iterable
+from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -15,12 +16,14 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
+from vega.bibliography.generated import Reference
 from vega.registry.generated import Kind, Parameter
 from vega.registry.units import expected_unit
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_REGISTRY_DIR = REPO_ROOT / "data" / "registry"
 DEFAULT_ADR_DIR = REPO_ROOT / "docs" / "adr"
+DEFAULT_BIBLIOGRAPHY_PATH = REPO_ROOT / "data" / "bibliography" / "references.yaml"
 
 # Same pattern as propertyNames in packages/schema/registry.schema.json.
 KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
@@ -79,14 +82,63 @@ def load_yaml_unique(text: str) -> Any:
 
 
 def registry_hash(files: Iterable[Path], root: Path) -> str:
-    """sha256 over relative paths and contents (line endings normalised), in sorted order."""
-    digest = hashlib.sha256()
+    """sha256 over the key, value and unit of every parameter (ADR 0033).
+
+    Provenance (source, locator, cites, rationale...) is left out on purpose: improving where a
+    number comes from must not invalidate runs and assets computed with the same numbers. A file
+    that is not a valid mapping is hashed by its bytes, so a broken file still changes the hash.
+    """
+    entries: list[tuple[str, str, str]] = []
+    raw_parts: list[bytes] = []
     for path in sorted(files, key=lambda p: p.relative_to(root).as_posix()):
-        digest.update(path.relative_to(root).as_posix().encode())
-        digest.update(b"\0")
-        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
-        digest.update(b"\0")
+        text = path.read_bytes().replace(b"\r\n", b"\n")
+        try:
+            data = yaml.safe_load(text)
+        except yaml.YAMLError:
+            data = None
+        if not isinstance(data, dict):
+            raw_parts.append(path.relative_to(root).as_posix().encode() + b"\0" + text)
+            continue
+        for key, body in data.items():
+            value = body.get("value") if isinstance(body, dict) else body
+            unit = body.get("unit") if isinstance(body, dict) else None
+            entries.append((str(key), json.dumps(value, sort_keys=True, default=str), str(unit)))
+    digest = hashlib.sha256()
+    for key, value, unit in sorted(entries):
+        digest.update(f"{key}\0{value}\0{unit}\n".encode())
+    for part in raw_parts:
+        digest.update(b"\1" + part)
     return digest.hexdigest()
+
+
+def _check_citations(p: Parameter, bib: Mapping[str, Reference] | None) -> list[str]:
+    """ADR 0033: cites, locator, consolidated BOE urls and rationale of illustrative values."""
+    problems: list[str] = []
+    cites = [c.root for c in p.cites or []]
+    if p.kind in (Kind.normative, Kind.market):
+        if not cites:
+            problems.append(f"kind {p.kind.value} requires cites")
+        if p.locator is None:
+            problems.append(f"kind {p.kind.value} requires locator")
+    if p.kind == Kind.illustrative and p.rationale is None:
+        problems.append("kind illustrative requires rationale (why there is no source)")
+    if bib is None:
+        return problems
+    for ref_id in cites:
+        ref = bib.get(ref_id)
+        if ref is None:
+            problems.append(f"cites {ref_id!r}, which is not in data/bibliography/references.yaml")
+            continue
+        if (
+            ref.consolidated_on is not None
+            and p.source_url is not None
+            and p.source_url.startswith("https://www.boe.es/")
+            and not (p.source_url == ref.url or p.source_url.startswith(ref.url + "#"))
+        ):
+            problems.append(
+                f"{ref_id} has a consolidated text: source_url must be {ref.url}[#block]"
+            )
+    return problems
 
 
 def _check_parameter(key: str, p: Parameter, adr_ids: set[str]) -> list[str]:
@@ -118,8 +170,8 @@ def _check_parameter(key: str, p: Parameter, adr_ids: set[str]) -> list[str]:
         ]
         if missing:
             problems.append(f"verified: true requires {', '.join(missing)}")
-        if p.kind == Kind.normative and p.section is None:
-            problems.append("a verified normative value requires the exact section")
+        if p.kind == Kind.normative and p.locator is None:
+            problems.append("a verified normative value requires the exact locator")
     elif p.verified_on is not None or p.verified_by is not None:
         problems.append("verified_on/verified_by set but verified is false")
 
@@ -135,6 +187,16 @@ def _check_parameter(key: str, p: Parameter, adr_ids: set[str]) -> list[str]:
     return problems
 
 
+def _load_bibliography(path: Path | None, reg: Registry) -> Mapping[str, Reference] | None:
+    if path is None:
+        return None
+    from vega.bibliography.check import load_bibliography  # avoids a circular import
+
+    bib = load_bibliography(path)
+    reg.issues.extend(bib.issues)
+    return bib.references
+
+
 def _adr_ids(adr_dir: Path) -> set[str]:
     ids: set[str] = set()
     for path in adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md"):
@@ -143,8 +205,15 @@ def _adr_ids(adr_dir: Path) -> set[str]:
 
 
 def load_registry(
-    registry_dir: Path = DEFAULT_REGISTRY_DIR, adr_dir: Path = DEFAULT_ADR_DIR
+    registry_dir: Path = DEFAULT_REGISTRY_DIR,
+    adr_dir: Path = DEFAULT_ADR_DIR,
+    bibliography_path: Path | None = DEFAULT_BIBLIOGRAPHY_PATH,
 ) -> Registry:
+    """Load and check one registry-format directory.
+
+    ``bibliography_path=None`` skips the checks that need the bibliography (cites that exist,
+    consolidated urls); the per-kind rules on cites, locator and rationale still apply.
+    """
     reg = Registry()
     if not registry_dir.is_dir():
         reg.issues.append(Issue(str(registry_dir), None, "registry directory does not exist"))
@@ -156,6 +225,7 @@ def load_registry(
         return reg
     reg.registry_hash = registry_hash(files, registry_dir)
     adr_ids = _adr_ids(adr_dir)
+    bib = _load_bibliography(bibliography_path, reg)
 
     for path in files:
         name = path.name
@@ -190,7 +260,7 @@ def load_registry(
                 continue
             reg.parameters[key_s] = param
             reg.files[name].append(key_s)
-            for problem in _check_parameter(key_s, param, adr_ids):
+            for problem in _check_parameter(key_s, param, adr_ids) + _check_citations(param, bib):
                 reg.issues.append(Issue(name, key_s, problem))
 
     return reg

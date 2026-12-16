@@ -73,7 +73,8 @@ bess.container_power_mw:
   kind: design            # normative | market | design | illustrative
   source: "Clase de producto AC-block 20 ft, mercado europeo 2026"
   source_url: null
-  section: null
+  cites: []              # ids de data/bibliography/references.yaml (ADR 0033)
+  locator: null          # artículo, apartado, tabla, página o línea de la obra citada
   rationale: "AC-block de 20 ft de la clase 6,0–6,25 MWh a 4 h (ADR 0001)"
   typical_range: null     # [min, max] de la clase de producto, si se conoce
   decided_in: ADR-0001    # decidido en una ADR no significa verificado
@@ -85,10 +86,18 @@ bess.container_power_mw:
 Estructura: `packages/schema/registry.schema.json` (de él salen los tipos TS y los modelos
 pydantic con `pnpm schema:gen`). `vega registry check` añade lo que el JSON Schema no expresa: la
 unidad debe coincidir con el sufijo de la clave (`engine/vega/registry/units.py`), `verified: true`
-exige `source_url`, `verified_on` y `verified_by` (y `section` si es normativo), un valor
-`illustrative` no puede estar verificado, `normative` y `market` exigen `source_url`, `design` exige
-`decided_in` o `source_url`, `decided_in` debe existir en `docs/adr/`, y no hay claves duplicadas.
-Imprime el `registry_hash` que cada run guarda.
+exige `source_url`, `verified_on` y `verified_by` (y `locator` si es normativo), un valor
+`illustrative` no puede estar verificado y exige `rationale`, `normative` y `market` exigen
+`source_url`, `cites` y `locator`, cada id de `cites` existe en la bibliografía, una norma con texto
+consolidado se enlaza a `buscar/act.php` (con ancla de bloque cuando el localizador señala uno),
+`design` exige `decided_in` o `source_url`, `decided_in` debe existir en `docs/adr/`, y no hay
+claves duplicadas. Imprime el `registry_hash` que cada run guarda: sha256 de clave, valor y unidad
+de cada parámetro, sin los metadatos de procedencia (ADR 0033).
+
+La bibliografía (`data/bibliography/references.yaml`, esquema
+`packages/schema/bibliography.schema.json`) tiene una entrada por obra y se formatea en estilo IEEE
+con `vega.bibliography.ieee`. Su `verified` dice que los datos bibliográficos se cotejaron con
+`verified_against` (Crossref, API del BOE, arXiv o la página); no que la obra sostenga una cifra.
 
 ### 4.2 Activos y topología (git)
 - `data/assets/equipment.yaml`: `id` (legacy), `rds` (IEC 81346), `category`, `parent`,

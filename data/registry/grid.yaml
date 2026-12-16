@@ -6,8 +6,9 @@ grid.nominal_frequency_hz:
   unit: Hz
   kind: normative
   source: Orden TED/749/2020 (BOE-A-2020-8965); frecuencia nominal del sistema eléctrico peninsular
-  source_url: https://www.boe.es/boe/dias/2020/08/01/pdfs/BOE-A-2020-8965.pdf
-  section: Anexo I, apartados 1.3 y 1.7 (págs. 62414 y 62416)
+  source_url: https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965#ai
+  cites: [boe-a-2020-8965]
+  locator: Anexo I, apartados 1.3 y 1.7 (págs. 62414 y 62416)
   verified: true
   verified_on: 2026-12-07
   verified_by: antigravity
@@ -25,6 +26,7 @@ grid.scr_normal_ratio:
   kind: illustrative
   source: Sin fuente; relación de cortocircuito ilustrativa de red normal en el POI ficticio (ADR 0005).
   typical_range: [3.0, 8.0]
+  rationale: "La planta es ficticia y su punto de conexión no tiene potencia de cortocircuito publicada; el valor ilustra una red normal en 220 kV (ADR 0005). El rango plausible está en typical_range y no está verificado."
   verified: false
   legacy_key: system.scr_normal_grid
 grid.scr_weak_ratio:
@@ -33,6 +35,7 @@ grid.scr_weak_ratio:
   kind: illustrative
   source: Sin fuente; relación de cortocircuito ilustrativa de red débil en el POI ficticio (ADR 0005).
   typical_range: [1.2, 2.0]
+  rationale: "La planta es ficticia y su punto de conexión no tiene potencia de cortocircuito publicada; el valor ilustra una red débil en 220 kV (ADR 0005). El rango plausible está en typical_range y no está verificado."
   verified: false
   legacy_key: system.scr_weak_grid
 grid.x_over_r_ratio:
@@ -41,6 +44,7 @@ grid.x_over_r_ratio:
   kind: illustrative
   source: Sin fuente; relación X/R ilustrativa del equivalente de red en 220 kV (ADR 0005).
   typical_range: [8.0, 15.0]
+  rationale: "La planta es ficticia y su punto de conexión no tiene potencia de cortocircuito publicada; el valor ilustra la relación X/R de un equivalente de red típico en 220 kV (ADR 0005). El rango plausible está en typical_range y no está verificado."
   verified: false
 grid.evacuation_line_length_km:
   value: 2.0
@@ -88,7 +92,8 @@ grid.sc_voltage_factor_cmax_ratio:
   kind: normative
   source: IEC 60909-0:2016, Tabla 1 (factor de tensión c, redes > 1 kV, c_max = 1,10; c_min = 1,00), según su reproducción en Kruse et al., «Vectorized Calculation of Short Circuit Currents Considering Distributed Generation – An Open Source Implementation of IEC 60909», arXiv:1802.01502, Tabla I, y en la documentación de pandapower v3.3.0 (shortcircuit/ikss); norma original no consultada (de pago). Usado para Z_th = c_max·U_n²/S''_k (ADR 0007)
   source_url: https://arxiv.org/abs/1802.01502
-  section: IEC 60909-0:2016, Tabla 1 (reproducida en arXiv:1802.01502, Tabla I)
+  cites: [thurner2018sc, iec-60909-0-2016]
+  locator: IEC 60909-0:2016, Tabla 1 (reproducida en arXiv:1802.01502, Tabla I)
   rationale: Verificado el 2026-12-10 con dos fuentes secundarias coherentes que citan IEC 60909-0:2016 (política de ADR 0013 para normas de pago); pandapower usa el mismo valor en su cálculo IEC 60909.
   decided_in: ADR-0007
   verified: true
