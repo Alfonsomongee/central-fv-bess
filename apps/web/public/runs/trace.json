@@ -1,0 +1,513 @@
+{
+ "commit": "d93323f242bef8975dd01c298fcc7e091fa0be3e",
+ "repo": "https://github.com/Alfonsomongee/central-fv-bess",
+ "runs": {
+  "launch-day": {
+   "artifact": "runs/2026-05-26.manifest.json",
+   "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6"
+  },
+  "year": {
+   "artifact": "runs/year.json",
+   "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6"
+  },
+  "event-gfm-vs-gfl": {
+   "artifact": "runs/event-gfm-vs-gfl.manifest.json",
+   "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6"
+  }
+ },
+ "figures": {
+  "kpi:hybrid_revenue_eur": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_day",
+     "path": "engine/vega/sim/launch_day.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "kpi:pv_only_revenue_eur": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_day",
+     "path": "engine/vega/sim/launch_day.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "kpi:bess_discharged_mwh": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_day",
+     "path": "engine/vega/sim/launch_day.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "kpi:bess_avg_charge_price_eur_per_mwh": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_day",
+     "path": "engine/vega/sim/launch_day.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "kpi:bess_avg_discharge_price_eur_per_mwh": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_day",
+     "path": "engine/vega/sim/launch_day.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "kpi:curtailment_avoided_by_bess_mwh": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_day",
+     "path": "engine/vega/sim/launch_day.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "signal:p_poi_mw": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_day",
+     "path": "engine/vega/sim/launch_day.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+    },
+    {
+     "name": "HybridPPC.step",
+     "path": "engine/vega/ppc/controller.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/ppc/controller.py#L241-L325"
+    },
+    {
+     "name": "run_power_flow",
+     "path": "engine/vega/grid/network.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/grid/network.py#L287-L405"
+    }
+   ],
+   "parameter_prefixes": [
+    "poi.",
+    "grid.",
+    "pv.",
+    "bess."
+   ],
+   "cites": [
+    "pandapower-3.5.6",
+    "thurner2018",
+    "pvlib-0.16.1",
+    "perez1990",
+    "mikofski2019",
+    "faiman2008",
+    "dobos2014",
+    "huld2011",
+    "open-meteo"
+   ]
+  },
+  "signal:p_pv_ac_available_mw": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "simulate_pv",
+     "path": "engine/vega/pv/model.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/pv/model.py#L157-L384"
+    }
+   ],
+   "parameter_prefixes": [
+    "pv.",
+    "layout."
+   ],
+   "cites": [
+    "pvlib-0.16.1",
+    "perez1990",
+    "mikofski2019",
+    "faiman2008",
+    "dobos2014",
+    "huld2011",
+    "open-meteo",
+    "hersbach2020"
+   ]
+  },
+  "signal:p_bess_mw": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    },
+    {
+     "name": "BessModel.step",
+     "path": "engine/vega/bess/model.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/bess/model.py#L114-L166"
+    }
+   ],
+   "parameter_prefixes": [
+    "bess.",
+    "market."
+   ],
+   "cites": [
+    "omie-marginal",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "signal:soc_pct": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "BessModel.step",
+     "path": "engine/vega/bess/model.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/bess/model.py#L114-L166"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "bess."
+   ],
+   "cites": [
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "signal:p_pv_curtailed_market_mw": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "poi."
+   ],
+   "cites": [
+    "omie-marginal",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "signal:pv_only_p_pv_curtailed_mw": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "poi."
+   ],
+   "cites": [
+    "omie-marginal",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "signal:price_es_eur_per_mwh": {
+   "run": "launch-day",
+   "code": [
+    {
+     "name": "parse_marginalpdbc",
+     "path": "engine/vega/data/omie.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/data/omie.py#L28-L78"
+    }
+   ],
+   "parameter_prefixes": [],
+   "cites": [
+    "omie-marginal"
+   ]
+  },
+  "year:revenue_eur": {
+   "run": "year",
+   "code": [
+    {
+     "name": "annual_kpis",
+     "path": "engine/vega/sim/annual.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/annual.py#L317-L349"
+    },
+    {
+     "name": "simulate_days",
+     "path": "engine/vega/sim/annual.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/annual.py#L303-L314"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "year:pv_only_revenue_eur": {
+   "run": "year",
+   "code": [
+    {
+     "name": "annual_kpis",
+     "path": "engine/vega/sim/annual.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/annual.py#L317-L349"
+    },
+    {
+     "name": "simulate_days",
+     "path": "engine/vega/sim/annual.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/annual.py#L303-L314"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "year:bess_added_revenue_eur": {
+   "run": "year",
+   "code": [
+    {
+     "name": "annual_kpis",
+     "path": "engine/vega/sim/annual.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/annual.py#L317-L349"
+    },
+    {
+     "name": "simulate_days",
+     "path": "engine/vega/sim/annual.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/annual.py#L303-L314"
+    },
+    {
+     "name": "optimize_arbitrage",
+     "path": "engine/vega/market/arbitrage.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+    }
+   ],
+   "parameter_prefixes": [
+    "market.",
+    "bess.",
+    "pv."
+   ],
+   "cites": [
+    "omie-marginal",
+    "open-meteo",
+    "hersbach2020",
+    "scipy-1.16",
+    "huangfu2018"
+   ]
+  },
+  "event:contingency_trip_mw": {
+   "run": "event-gfm-vs-gfl",
+   "code": [
+    {
+     "name": "run_gfm_vs_gfl_event",
+     "path": "engine/vega/dynamics/event.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/dynamics/event.py#L583-L732"
+    }
+   ],
+   "parameter_prefixes": [
+    "dynamics.",
+    "gfm."
+   ],
+   "cites": [
+    "andes-2.0.0",
+    "cui2021",
+    "epri-gfm-memo"
+   ]
+  },
+  "event:f_nadir_gfl_hz": {
+   "run": "event-gfm-vs-gfl",
+   "code": [
+    {
+     "name": "run_gfm_vs_gfl_event",
+     "path": "engine/vega/dynamics/event.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/dynamics/event.py#L583-L732"
+    }
+   ],
+   "parameter_prefixes": [
+    "dynamics.",
+    "gfm."
+   ],
+   "cites": [
+    "andes-2.0.0",
+    "cui2021",
+    "epri-gfm-memo"
+   ]
+  },
+  "event:f_nadir_gfm_hz": {
+   "run": "event-gfm-vs-gfl",
+   "code": [
+    {
+     "name": "run_gfm_vs_gfl_event",
+     "path": "engine/vega/dynamics/event.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/dynamics/event.py#L583-L732"
+    }
+   ],
+   "parameter_prefixes": [
+    "dynamics.",
+    "gfm."
+   ],
+   "cites": [
+    "andes-2.0.0",
+    "cui2021",
+    "epri-gfm-memo"
+   ]
+  },
+  "event:p_bess_gfm_delta_mw": {
+   "run": "event-gfm-vs-gfl",
+   "code": [
+    {
+     "name": "run_gfm_vs_gfl_event",
+     "path": "engine/vega/dynamics/event.py",
+     "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/dynamics/event.py#L583-L732"
+    }
+   ],
+   "parameter_prefixes": [
+    "dynamics.",
+    "gfm."
+   ],
+   "cites": [
+    "andes-2.0.0",
+    "cui2021",
+    "epri-gfm-memo"
+   ]
+  }
+ }
+}
