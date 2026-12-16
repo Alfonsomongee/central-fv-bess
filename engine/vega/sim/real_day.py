@@ -36,6 +36,7 @@ from vega.data.live_weather import (
 from vega.data.omie import OMIE_MARGINALPDBC_URL, fetch_omie_day
 from vega.pv import simulate_pv
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
+from vega.sim.history import compact_months
 from vega.sim.launch_day import LaunchDayOutput, simulate_day, write_launch_day_artifacts
 from vega.sim.ledger import (
     build_ledger_row,
@@ -301,6 +302,8 @@ def run_real_days(
 
     if history_dir is not None and ledger_rows:
         update_daily_ledger(history_dir, ledger_rows, observed_output=observed_out)
+    if history_dir is not None:
+        compact_months(history_dir, today)
     if sync_supabase and ledger_rows:
         upsert_ledger_supabase(ledger_rows)
 
