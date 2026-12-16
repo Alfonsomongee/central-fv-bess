@@ -54,6 +54,7 @@ def test_web_figure_ids_are_all_traced() -> None:
 def test_bibliography_json_shows_no_equipment_brand() -> None:
     doc = bibliography_to_json(load_bibliography(), load_registry())
     for ref in doc["references"]:
+        assert not names_a_brand(ref["id"]), ref["id"]
         for lang in ("es", "en"):
             assert not names_a_brand("".join(ref[lang])), ref["id"]
     assert doc["coverage"]["sourced_cited"] == doc["coverage"]["sourced"]

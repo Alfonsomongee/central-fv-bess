@@ -20,13 +20,13 @@
    "archive_url": "https://www.osti.gov/biblio/1660126",
    "es": [
     "K. Anderson y M. Mikofski, \"Slope-Aware Backtracking for Single-Axis Trackers,\" ",
-    "National Renewable Energy Laboratory, informe técnico",
-    ", 2020, doi: 10.2172/1660126."
+    "National Renewable Energy Laboratory",
+    ", Informe técnico, 2020, doi: 10.2172/1660126."
    ],
    "en": [
     "K. Anderson and M. Mikofski, \"Slope-Aware Backtracking for Single-Axis Trackers,\" ",
-    "National Renewable Energy Laboratory, informe técnico",
-    ", 2020, doi: 10.2172/1660126."
+    "National Renewable Energy Laboratory",
+    ", Tech. Rep., 2020, doi: 10.2172/1660126."
    ],
    "cited_by": []
   },
@@ -58,12 +58,12 @@
    "archive_url": null,
    "es": [
     "National Renewable Energy Laboratory, ",
-    "BLAST-Lite, modelo Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)",
+    "BLAST-Lite: Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)",
     ", versión commit fdd0c778de5714a45ad4b512cc5328bd426c0341 (2024-08-01), 2024. [En línea]. Disponible en: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py"
    ],
    "en": [
     "National Renewable Energy Laboratory, ",
-    "BLAST-Lite, modelo Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)",
+    "BLAST-Lite: Lfp_Gr_250AhPrismatic (lfp_gr_250AhPrismatic_2019.py)",
     ", version commit fdd0c778de5714a45ad4b512cc5328bd426c0341 (2024-08-01), 2024. [Online]. Available: https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py"
    ],
    "cited_by": [
@@ -317,27 +317,6 @@
    ]
   },
   {
-   "id": "catl-2024-tener",
-   "group": "mercado",
-   "status": "ok",
-   "verified": true,
-   "url": "https://www.catl.com/en/news/6232.html",
-   "archive_url": null,
-   "es": [
-    "Nota de prensa de un fabricante de equipos (la interfaz omite la marca), 2024.",
-    "",
-    ""
-   ],
-   "en": [
-    "Equipment manufacturer press release (the interface omits the brand), 2024.",
-    "",
-    ""
-   ],
-   "cited_by": [
-    "references.container_20ft_class_low_energy_mwh"
-   ]
-  },
-  {
    "id": "cui2021",
    "group": "modelos",
    "status": "ok",
@@ -365,13 +344,13 @@
    "archive_url": "https://www.osti.gov/biblio/1158421",
    "es": [
     "A. Dobos, \"PVWatts Version 5 Manual,\" ",
-    "National Renewable Energy Laboratory, informe técnico",
-    ", 2014, doi: 10.2172/1158421."
+    "National Renewable Energy Laboratory",
+    ", Informe técnico, 2014, doi: 10.2172/1158421."
    ],
    "en": [
     "A. Dobos, \"PVWatts Version 5 Manual,\" ",
-    "National Renewable Energy Laboratory, informe técnico",
-    ", 2014, doi: 10.2172/1158421."
+    "National Renewable Energy Laboratory",
+    ", Tech. Rep., 2014, doi: 10.2172/1158421."
    ],
    "cited_by": []
   },
@@ -429,13 +408,13 @@
    "archive_url": null,
    "es": [
     "D. Ramasubramanian, \"Proposal for suite of generic grid forming (GFM) positive sequence models,\" ",
-    "EPRI, memorando técnico",
-    ". [En línea]. Disponible en: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html (Consultado el 15 dic. 2026)"
+    "EPRI",
+    ", Informe técnico. [En línea]. Disponible en: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html (Consultado el 15 dic. 2026)"
    ],
    "en": [
     "D. Ramasubramanian, \"Proposal for suite of generic grid forming (GFM) positive sequence models,\" ",
-    "EPRI, memorando técnico",
-    ". [Online]. Available: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html (Accessed 15 Dec. 2026)"
+    "EPRI",
+    ", Tech. Rep.. [Online]. Available: https://docs.andes.app/en/v2.0.0/reference/models/RenGen.html (Accessed 15 Dec. 2026)"
    ],
    "cited_by": []
   },
@@ -476,6 +455,48 @@
     ", 2016. [Online]. Available: http://data.europa.eu/eli/reg/2016/631/oj (Accessed 15 Dec. 2026)"
    ],
    "cited_by": []
+  },
+  {
+   "id": "fabricante-2024-contenedor-lfp",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.catl.com/en/news/6232.html",
+   "archive_url": null,
+   "es": [
+    "Nota de prensa de un fabricante de equipos (la interfaz omite la marca), 2024.",
+    "",
+    ""
+   ],
+   "en": [
+    "Equipment manufacturer press release (the interface omits the brand), 2024.",
+    "",
+    ""
+   ],
+   "cited_by": [
+    "references.container_20ft_class_low_energy_mwh"
+   ]
+  },
+  {
+   "id": "fabricante-2025-plataforma-bess",
+   "group": "mercado",
+   "status": "ok",
+   "verified": true,
+   "url": "https://www.sungrowpower.com/en/newsdetail/6491",
+   "archive_url": null,
+   "es": [
+    "Nota de prensa de un fabricante de equipos (la interfaz omite la marca), 2025.",
+    "",
+    ""
+   ],
+   "en": [
+    "Equipment manufacturer press release (the interface omits the brand), 2025.",
+    "",
+    ""
+   ],
+   "cited_by": [
+    "references.container_20ft_class_high_energy_mwh"
+   ]
   },
   {
    "id": "faiman2008",
@@ -893,27 +914,6 @@
    "cited_by": []
   },
   {
-   "id": "sungrow-2025-powertitan3",
-   "group": "mercado",
-   "status": "ok",
-   "verified": true,
-   "url": "https://www.sungrowpower.com/en/newsdetail/6491",
-   "archive_url": null,
-   "es": [
-    "Nota de prensa de un fabricante de equipos (la interfaz omite la marca), 2025.",
-    "",
-    ""
-   ],
-   "en": [
-    "Equipment manufacturer press release (the interface omits the brand), 2025.",
-    "",
-    ""
-   ],
-   "cited_by": [
-    "references.container_20ft_class_high_energy_mwh"
-   ]
-  },
-  {
    "id": "thurner2018",
    "group": "modelos",
    "status": "ok",
@@ -942,12 +942,12 @@
    "es": [
     "Thurner, L., Braun, y M., \"Vectorized Calculation of Short Circuit Currents Considering Distributed Generation - An Open Source Implementation of IEC 60909,\" ",
     "arXiv:1802.01502",
-    ", 2018. [En línea]. Disponible en: https://arxiv.org/abs/1802.01502 (Consultado el 15 dic. 2026)"
+    ", Informe técnico, 2018. [En línea]. Disponible en: https://arxiv.org/abs/1802.01502 (Consultado el 15 dic. 2026)"
    ],
    "en": [
     "Thurner, L., Braun, and M., \"Vectorized Calculation of Short Circuit Currents Considering Distributed Generation - An Open Source Implementation of IEC 60909,\" ",
     "arXiv:1802.01502",
-    ", 2018. [Online]. Available: https://arxiv.org/abs/1802.01502 (Accessed 15 Dec. 2026)"
+    ", Tech. Rep., 2018. [Online]. Available: https://arxiv.org/abs/1802.01502 (Accessed 15 Dec. 2026)"
    ],
    "cited_by": [
     "grid.sc_voltage_factor_cmax_ratio"

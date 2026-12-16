@@ -55,6 +55,7 @@ _WORDS: dict[Lang, dict[str, str]] = {
         "consolidated": "consolidated text of",
         "version": "version",
         "in": "in",
+        "report": "Tech. Rep.",
     },
     "es": {
         "and": "y",
@@ -63,6 +64,7 @@ _WORDS: dict[Lang, dict[str, str]] = {
         "consolidated": "texto consolidado de",
         "version": "versión",
         "in": "en",
+        "report": "Informe técnico",
     },
 }
 MAX_AUTHORS = 6
@@ -143,6 +145,8 @@ def format_reference(ref: Reference, lang: Lang = "en") -> tuple[str, str, str]:
 
     # report, legislation, notice, dataset, web: "Title," Container, details. [Online]...
     details: list[str] = []
+    if t is ReferenceType.report:
+        details.append(w["report"])
     if ref.pages:
         details.append(_pages(ref.pages))
     if ref.published_on is not None:
