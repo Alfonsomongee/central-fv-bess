@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### ¿Fue un año normal? PVGIS 2005–2023 (propuesta B3)
+- Nuevo comando `vega validation interannual` que lee la serie horaria `seriescalc` de PVGIS 5.3
+  (2005–2023) y escribe `validation/pvgis_interannual.json`. El artefacto da la producción
+  específica de cada año, P50 y P90, el coeficiente de variación, la pérdida por horizonte y en qué
+  lugar queda la irradiación del año simulado.
+- «Cómo está hecho» lo muestra junto al contraste con PVGIS, avisando de que el año simulado y PVGIS
+  usan fuentes distintas (ERA5 y SARAH3).
+
 ### Gráficas de «El año» que se pueden leer
 - Las cuatro gráficas diarias tienen un cursor que da la fecha y el valor de cada serie. Los cursores
   van juntos en las cuatro, con el ratón y con las flechas del teclado (también Re Pág, Av Pág, Inicio

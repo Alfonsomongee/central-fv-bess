@@ -174,6 +174,40 @@ def _layout_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _validation_interannual(args: argparse.Namespace) -> int:
+    from vega.data.pvgis_multiyear import (
+        ANNUAL_CSV,
+        REQUESTS_JSON,
+        build_interannual,
+        load_annual_table,
+        prepare_annual_table,
+        reference_year_ghi,
+        write_interannual,
+    )
+
+    reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
+    if not reg.ok:
+        for issue in reg.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return 1
+    if args.prepare:
+        print(f"written {prepare_annual_table(reg)}")
+    artifact = build_interannual(
+        reg,
+        years=load_annual_table(ANNUAL_CSV),
+        requests_meta=json.loads(REQUESTS_JSON.read_text(encoding="utf-8")),
+        reference=reference_year_ghi(Path(args.weather_csv)),
+    )
+    out = write_interannual(artifact, Path(args.out))
+    s, r = artifact.stats, artifact.reference_year
+    print(
+        f"OK: {out} | yield P50 {s.yield_p50_kwh_per_kwp} P90 {s.yield_p90_kwh_per_kwp} kWh/kWp, "
+        f"CV {s.yield_cv_pct} %, horizon {s.horizon_loss_pct} % | reference GHI "
+        f"{r.ghi_kwh_per_m2} kWh/m2 above {r.pvgis_years_below}/{s.years_count} PVGIS years"
+    )
+    return 0
+
+
 def _validation_export(args: argparse.Namespace) -> int:
     reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
     if not reg.ok:
@@ -603,6 +637,34 @@ def build_parser() -> argparse.ArgumentParser:
     )
     val_export.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
     val_export.set_defaults(handler=_validation_export)
+    from vega.sim.annual import DEFAULT_WEATHER_CSV as YEAR_WEATHER_CSV
+
+    val_inter = validation_sub.add_parser(
+        "interannual",
+        help="write validation/pvgis_interannual.json (PVGIS 2005-2023 variability, B3)",
+    )
+    val_inter.add_argument(
+        "--prepare",
+        action="store_true",
+        help="download PVGIS seriescalc and rewrite data/weather/pvgis/*annual.csv",
+    )
+    val_inter.add_argument(
+        "--out",
+        default=str(
+            REPO_ROOT / "apps" / "web" / "public" / "validation" / "pvgis_interannual.json"
+        ),
+        help="output JSON",
+    )
+    val_inter.add_argument(
+        "--weather-csv",
+        default=str(YEAR_WEATHER_CSV),
+        help="reference-year weather CSV (Open-Meteo)",
+    )
+    val_inter.add_argument(
+        "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
+    )
+    val_inter.add_argument("--adr-dir", default=str(DEFAULT_ADR_DIR), help="ADR directory")
+    val_inter.set_defaults(handler=_validation_interannual)
 
     select_day = sub.add_parser(
         "select-day", help="rank candidate launch days using OMIE and Open-Meteo data (T7)"

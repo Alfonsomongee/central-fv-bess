@@ -14,7 +14,13 @@ import { PUBLISHED_RUN_DATE } from "../data/run";
 import { useSceneData } from "../data/sceneData";
 import { filterReferences, useSources } from "../data/sources";
 import { useRunStore } from "../data/store";
-import { loadPvgisBenchmark, type BenchmarkKey, type PvgisBenchmark } from "../data/validation";
+import {
+  loadPvgisBenchmark,
+  loadPvgisInterannual,
+  type BenchmarkKey,
+  type PvgisBenchmark,
+  type PvgisInterannual,
+} from "../data/validation";
 import { REPO_URL } from "../equipment/sheet";
 import { ReferenceText } from "../story/SourcePanel";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
@@ -49,6 +55,7 @@ export function HowItWorksView() {
   const loadEvent = useEventStore((s) => s.load);
 
   const [benchmark, setBenchmark] = useState<PvgisBenchmark | null>(null);
+  const [interannual, setInterannual] = useState<PvgisInterannual | null>(null);
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   // `?q=` comes from the «Fuente» panel of a chapter: open the registry already filtered.
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
@@ -75,6 +82,13 @@ export function HowItWorksView() {
       })
       .catch(() => {
         // Optional section: the page stays complete without it.
+      });
+    loadPvgisInterannual()
+      .then((d) => {
+        if (alive) setInterannual(d);
+      })
+      .catch(() => {
+        // Optional section as well.
       });
     return () => {
       alive = false;
@@ -461,6 +475,73 @@ export function HowItWorksView() {
                     </tbody>
                   </table>
                 </div>
+                <p className="hiw-attribution">{t.hiwPvgisAttribution}</p>
+              </>
+            )}
+
+            {interannual && interannual.registryHash === registry.registryHash && (
+              <>
+                <h3 className="hiw-h3" id="hiw-pvgis-years">
+                  {t.hiwYearsHeading}
+                </h3>
+                <p className="hiw-p">
+                  {t.hiwYearsIntro
+                    .replace("{first}", String(interannual.years[0]?.year ?? ""))
+                    .replace("{last}", String(interannual.years[interannual.years.length - 1]?.year ?? ""))}
+                </p>
+                <dl className="hiw-meta">
+                  <div className="hiw-meta__item">
+                    <dt>{t.hiwYearsP50}</dt>
+                    <dd className="hiw-mono">{q(interannual.yieldP50, "kWh/kWp", 0)}</dd>
+                  </div>
+                  <div className="hiw-meta__item">
+                    <dt>{t.hiwYearsP90}</dt>
+                    <dd className="hiw-mono">{q(interannual.yieldP90, "kWh/kWp", 0)}</dd>
+                  </div>
+                  <div className="hiw-meta__item">
+                    <dt>{t.hiwYearsCv}</dt>
+                    <dd className="hiw-mono">{q(interannual.yieldCvPct, "%", 1)}</dd>
+                  </div>
+                  <div className="hiw-meta__item">
+                    <dt>{t.hiwYearsHorizon}</dt>
+                    <dd className="hiw-mono">{q(interannual.horizonLossPct, "%", 2)}</dd>
+                  </div>
+                </dl>
+                <p className="hiw-p">
+                  {t.hiwYearsReference
+                    .replace("{ghi}", q(interannual.referenceGhi, "kWh/m²", 0))
+                    .replace("{below}", formatNumber(interannual.referenceYearsBelow, { digits: 0, locale }))
+                    .replace("{count}", formatNumber(interannual.years.length, { digits: 0, locale }))
+                    .replace("{min}", q(interannual.ghiMin, "kWh/m²", 0))
+                    .replace("{max}", q(interannual.ghiMax, "kWh/m²", 0))}
+                </p>
+                <details className="year-more">
+                  <summary>{t.hiwYearsTable}</summary>
+                  <div className="hiw-table-wrap hiw-table-wrap--scroll">
+                    <table className="hiw-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.hiwYearsColYear}</th>
+                          <th scope="col" className="num-col">
+                            {t.hiwYearsColGhi}
+                          </th>
+                          <th scope="col" className="num-col">
+                            {t.hiwYearsColYield}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {interannual.years.map((y) => (
+                          <tr key={y.year}>
+                            <th scope="row">{y.year}</th>
+                            <td className="hiw-mono num-col">{q(y.ghiKwhPerM2, "kWh/m²", 0)}</td>
+                            <td className="hiw-mono num-col">{q(y.yieldKwhPerKwp, "kWh/kWp", 0)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
                 <p className="hiw-attribution">{t.hiwPvgisAttribution}</p>
               </>
             )}

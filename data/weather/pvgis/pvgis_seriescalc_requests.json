@@ -1,0 +1,29 @@
+{
+  "retrieved_utc": "2026-12-16T20:36:42Z",
+  "requests": [
+    {
+      "column": "ghi_kwh_per_m2",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc?lat=38.92&lon=-6.34&startyear=2005&endyear=2023&outputformat=json&angle=0&aspect=0&usehorizon=0",
+      "radiation_db": "PVGIS-SARAH3",
+      "meteo_db": "ERA5",
+      "hours": 166536,
+      "sha256_sorted_json": "44f8fbbe6b917579ee07b8a4c3d0f747d1550a1f1be9983ab08749e50235d0c9"
+    },
+    {
+      "column": "yield_kwh_per_kwp",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc?lat=38.92&lon=-6.34&startyear=2005&endyear=2023&outputformat=json&pvcalculation=1&peakpower=1&loss=6.72&pvtechchoice=crystSi&mountingplace=free&trackingtype=1&usehorizon=1",
+      "radiation_db": "PVGIS-SARAH3",
+      "meteo_db": "ERA5",
+      "hours": 166536,
+      "sha256_sorted_json": "078c911e57fb5f410c6720c42544421ed520ff2b23bc71a0ddd3f5742c1e9470"
+    },
+    {
+      "column": "yield_no_horizon_kwh_per_kwp",
+      "url": "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc?lat=38.92&lon=-6.34&startyear=2005&endyear=2023&outputformat=json&pvcalculation=1&peakpower=1&loss=6.72&pvtechchoice=crystSi&mountingplace=free&trackingtype=1&usehorizon=0",
+      "radiation_db": "PVGIS-SARAH3",
+      "meteo_db": "ERA5",
+      "hours": 166536,
+      "sha256_sorted_json": "64e06a0b5ae3152f4c90dd80c4a20a70b7ce1dc84e7168fae8840efd0987aeb4"
+    }
+  ]
+}
