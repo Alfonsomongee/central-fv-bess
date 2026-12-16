@@ -26,7 +26,9 @@ cualquier cifra.
    paso anterior/siguiente (incluidas las marcas con nombre de la gráfica), selector de vista
    (`El día | Hoy | El año`), idioma, "Cómo está hecho". Todo lo demás aparece **solo cuando hace
    falta** (al seleccionar un equipo, al entrar en un paso) y desaparece al salir. El único control
-   contextual de paso es el comparador «Con batería / Sin batería» del paso 2 (§5).
+   contextual de paso es el comparador «Con batería / Sin batería» del paso 2 (§5). Los enlaces de
+   referencia del paso y el desplegable «Fuentes de estas cifras» son consulta, no controles
+   (enmienda propuesta en ADR 0033 §4, pendiente del autor).
 3. **La escena es la interfaz.** Se navega tocando la planta, no menús. Cada paso mueve la
    cámara, el tiempo y las capas por el usuario; nadie tiene que buscar el botón de "capa MT".
 4. **Siempre se sabe dónde se está y cómo volver.** Título del paso visible, una flecha atrás,

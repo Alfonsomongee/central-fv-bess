@@ -99,6 +99,9 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
           if (el.classList.contains("topbar__name")) return false;
           // Contextual comparator of chapters 3 and 5 (PRODUCT §3.2, §5): not a persistent control.
           if (el.closest(".story__compare")) return false;
+          // Step references and the «sources of these figures» disclosure are lookup, not story
+          // controls (PRODUCT §2.2 amendment proposed in ADR 0033 §4).
+          if (el.closest(".story__links")) return false;
           const style = window.getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           return style.visibility !== "hidden" && style.display !== "none" && rect.width > 1 && rect.height > 1;

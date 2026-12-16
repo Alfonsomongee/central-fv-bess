@@ -106,7 +106,11 @@ un solo número. El equipo ya lo esquivaba sacando parámetros del registro: `da
 - **Panel «Fuente».** Cada paso con cifras lleva el enlace «Fuentes de estas cifras». Al pulsarlo se
   despliega, dentro del mismo panel, la lista de obras, código y parámetros. No es un control
   persistente, así que no consume presupuesto de PRODUCT §3. Desde la cifra, la fuente primaria
-  queda a dos clics.
+  queda a dos clics. **Enmienda propuesta a PRODUCT §2.2**, que hoy admite un único control
+  contextual de paso (el comparador): el desplegable de fuentes y los enlaces de referencia del
+  paso (`.story__links`) son consulta, no controles de la historia, y el test de presupuesto los
+  excluye como excluye el comparador. Si el autor la rechaza, el panel se convierte en un enlace a
+  `/como-esta-hecho?q=<paso>#hiw-bibliography` y desaparece el botón.
 - **«Cómo está hecho».** Gana una bibliografía con buscador y una línea de cobertura calculada del
   registro. Las claves del registro enlazan a sus obras (`#ref-<id>`).
 
@@ -135,3 +139,5 @@ un solo número. El equipo ya lo esquivaba sacando parámetros del registro: `da
    regenera los artefactos con la huella por bytes.
 2. Aceptar la sustitución de `section` por `locator`. La alternativa es añadir `locator` y dejar
    `section` como alias obsoleto durante una versión.
+3. Aceptar la enmienda a PRODUCT §2.2 de §4: el desplegable «Fuentes de estas cifras» como
+   segundo elemento contextual del paso, fuera del presupuesto de controles.
