@@ -419,7 +419,11 @@ def _capture(args: argparse.Namespace) -> int:
 
 
 def _sensitivity(args: argparse.Namespace) -> int:
-    from vega.sim.sensitivity import run_bess_sensitivity, write_sensitivity_artifact
+    from vega.sim.sensitivity import (
+        DEFAULT_CYCLE_COST_MULTIPLIERS,
+        run_bess_sensitivity,
+        write_sensitivity_artifact,
+    )
 
     powers = [float(x) for x in args.powers.split(",") if x.strip()] if args.powers else None
     durations = [float(x) for x in args.durations.split(",") if x.strip()]
@@ -427,6 +431,7 @@ def _sensitivity(args: argparse.Namespace) -> int:
         powers_mw=powers,
         durations_h=durations,
         with_degradation=not bool(args.no_degradation),
+        cycle_cost_multipliers=() if args.no_cycle_cost_sweep else DEFAULT_CYCLE_COST_MULTIPLIERS,
         weather_csv=Path(args.weather_csv),
         market_csv=Path(args.market_csv),
         start=date.fromisoformat(args.start) if args.start else None,
@@ -740,14 +745,19 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="skip 10-year BLAST-Lite LFP degradation projection per cell",
     )
+    sensitivity.add_argument(
+        "--no-cycle-cost-sweep",
+        action="store_true",
+        help="skip the cycling-cost sweep of the reference battery (A6)",
+    )
     sensitivity.add_argument("--weather-csv", default=str(DEFAULT_WEATHER_CSV), help="weather CSV")
     sensitivity.add_argument("--market-csv", default=str(DEFAULT_MARKET_CSV), help="OMIE CSV")
     sensitivity.add_argument("--start", default=None, help="optional start date YYYY-MM-DD")
     sensitivity.add_argument("--end", default=None, help="optional end date YYYY-MM-DD")
     sensitivity.add_argument(
         "--out-dir",
-        default=str(Path(tempfile.gettempdir()) / "vega-sensitivity"),
-        help="output directory (outside apps/web/public)",
+        default=str(DEFAULT_RUNS_DIR),
+        help="output runs directory (published next to year.json, ADR 0039)",
     )
     sensitivity.add_argument(
         "--registry-dir", default=str(DEFAULT_REGISTRY_DIR), help="registry directory"
