@@ -104,7 +104,13 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | ADR 0037 compactación mensual de `live-runs` (aceptada) | hecho | PR #122 |
 | A1 + A6 Matriz de batería y coste de ciclado en «El año» (ADR 0039 aceptada) | hecho | PR #123 (`656a930`) |
 | B4 Open-Meteo Ensemble | no empezado: espera la respuesta sobre uso no comercial de Open-Meteo | — |
-| Clientes ESIOS / AEMET / CAMS | no empezados: espera la decisión de licencia de ESIOS | — |
+| Clientes de contraste AEMET / CAMS / ENTSO-E (ADR 0040) | hecho; falta la primera descarga real con las claves (`scripts/research/validate_weather_inputs.py`) | PR #126 |
+| Cliente ESIOS | aplazado por el autor («deja ESIOS por ahora») | — |
+| Correcciones de la revisión independiente del hito de datos | hecho | PR #121 (C3S), #126 (claves), #128 (resto) |
+| e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
+| Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
+| ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
+| Encargo 4: auditoría pre-lanzamiento | prompt redactado, sin ejecutar | `docs/prompts/04-auditoria-prelanzamiento.md` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -186,37 +192,52 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
-### 2026-12-17 — Claude Code (Opus 5.5) — Mejoras de la exploración de datos (A1, A3, A6, A7, B3, ADR 0037)
-- Encargo del autor: «procede a implementar todas las mejoras», un PR por bloque, fusionando con CI
-  en verde (CLAUDE.md §6, añadido en PR #117).
-- Fusionados, en este orden: #112, #113, #114, #117, #118, #115, #116, #123, #119, #120, #121, #122.
-  En todos, el único job rojo es `visual`, que falla igual en `main` (se anotó en cada PR).
-- Incidencia: al fusionar #115 después de #118 se quedó `main` sin `import tempfile` en
-  `engine/vega/cli.py` (`NameError` en los tests de CLI) durante unas horas. Lo arregló #123, que
-  cambia la salida por defecto de `vega sensitivity` a `runs/`. Lección: volver a traer `main` y
-  esperar la CI antes de fusionar un PR que toque los mismos ficheros que uno recién fusionado.
+### 2026-12-17 — Claude Code (Opus 5.5) — Mejoras de la exploración de datos, tono A y relato en scroll
+- Encargos del autor:
+  - «procede a implementar todas las mejoras» y «deja ESIOS por ahora y haz todo lo demás»;
+  - «vamos con la elección A» (tono de la escena) y el token de ENTSO-E;
+  - «Aprobado» para la ADR 0041, con dos condiciones: primero escritorio y revisar el móvil antes de cerrar;
+  - redactar el prompt del encargo 4.
+- Fusionados, en este orden: #112, #113, #114, #117, #118, #115, #116, #123, #119, #120, #127, #124,
+  #122 y después #125, #121, #126, #128 y #129. En todos, el único job rojo hasta #125 fue `visual`,
+  que fallaba igual en `main` por capturas antiguas; se anotó en cada PR. #125 trae las capturas
+  regeneradas en Linux, y #129 las vuelve a regenerar sin los botones del recorrido.
+- Incidencia: al fusionar #115 después de #118, `main` se quedó sin `import tempfile` en
+  `engine/vega/cli.py` unas horas; lo arregló #123. Lección: volver a traer `main` y esperar la CI
+  antes de fusionar un PR que toque los mismos ficheros que uno recién fusionado.
 - Qué hay nuevo:
-  - **A3** (#118): «Cuánto cobra cada MWh» en «El año» desde `runs/capture_prices.json`.
-  - **A1 + A6** (#123): «¿Por qué esta batería y no otra?» (16 tamaños) y «¿Cuidar la batería o
-    exprimirla?» (7 costes de ciclado) desde `runs/bess_sensitivity.json`. La referencia reproduce
-    12 842 092 € y 89,48 % de SoH al año diez. El ingreso a 10 años es casi plano entre 0 y 20 €/MWh.
-  - **B3** (#120): P50 2152,0 y P90 2103,5 kWh/kWp con PVGIS 2005–2023; el año de referencia queda en
-    el percentil bajo de irradiación (supera a 6 de 19 años).
-  - **A7** (#121): `vega dataset export` + workflow `dataset-release.yml` que adjunta el zip a cada
-    *release*. Excluye todo lo de ESIOS/REData.
-  - **ADR 0037** (#122): `vega run real-days` compacta los meses cerrados en `history/months/`.
-    La primera compactación real será el 1 de enero de 2027: revisar ese día que `live-runs` la hizo.
-  - **Bug de `live-runs`** (#119): la previsión D−1 se compara por un hash del modelo FV y no por el
-    hash del registro entero. La fila del 2026-12-15 no se recupera sola.
+  - **A3** (#118): «Cuánto cobra cada MWh» en «El año».
+  - **A1 + A6** (#123): matriz de 16 tamaños de batería y 7 costes de ciclado. La referencia reproduce
+    12 842 092 € y 89,48 % de SoH al año diez.
+  - **B3** (#120): PVGIS 2005–2023, P50 2152,0 y P90 interanual 2103,5 kWh/kWp.
+  - **A7** (#121): `vega dataset export` y `dataset-release.yml`, con la atribución de Copernicus
+    C3S para los datos ERA5 (hallazgo bloqueante de la revisión).
+  - **ADR 0037** (#122): compactación mensual de `live-runs`. La primera real será el 1 de enero de
+    2027: ese día hay que revisar que se hizo.
+  - **ADR 0040** (#126): clientes AEMET, CAMS y ENTSO-E solo para métricas de contraste.
+    - La clave de AEMET solo se envía a `https://opendata.aemet.es`.
+    - El token de ENTSO-E nunca aparece en un error.
+    - Las tres fuentes siguen en `verified: false` hasta la primera descarga real.
+  - **#128**: P90 rotulado «interanual», columna €/(MWh·año) y prueba de coherencia de
+    `capture_prices.json` y `bess_sensitivity.json` frente a `year.json` (VALIDATION §2.7).
+  - **Tono A** (#125): colores reales apagados (55 % de saturación) y velo en la columna.
+  - **ADR 0041** (#129):
+    - el recorrido se lee bajando, con un capítulo por pantalla y la columna como zona de scroll;
+    - cuatro controles persistentes;
+    - en móvil la escena queda fija y las lecturas bajo la gráfica: revisado a 375 × 812 y aceptado.
+- Pruebas que fallan solo en esta máquina: «dragging the scene» (`tour.spec.ts`) también falla en
+  `main` en local (WebGL lento); en el CI de Linux pasa.
 - Pendiente del autor:
-  1. Activar la integración GitHub ↔ Zenodo y publicar una *release* para obtener el DOI.
-  2. Responder a Open-Meteo (uso no comercial) antes de B4, y decidir la licencia de ESIOS antes
-     de escribir sus clientes.
-  3. Poner `SUPABASE_SERVICE_ROLE_KEY` (y en su día `ESIOS_API_KEY`, `AEMET_API_KEY`,
-     `CAMS_ADS_KEY`) en GitHub Secrets; `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Vercel.
-     Nunca claves privadas en Vercel.
-  4. Añadir los nombres de las claves (sin valores) a `.env.example`: el agente no tiene permiso
-     para tocar ficheros `.env*`.
+  1. Ejecutar con las claves `engine\.venv\Scripts\python.exe scripts/research/validate_weather_inputs.py`.
+     Si todo cuadra, pasar `aemet-opendata`, `cams-radiation` y `entsoe-tp` a `verified: true`.
+  2. Activar GitHub ↔ Zenodo y publicar una *release* para obtener el DOI.
+  3. Responder a Open-Meteo (uso no comercial) antes de B4.
+  4. GitHub Secrets: `SUPABASE_SERVICE_ROLE_KEY`, `AEMET_API_KEY`, `CAMS_ADS_KEY` (+ `CAMS_ADS_URL`)
+     y `ENTSOE_API_KEY`. En Vercel, solo `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+  5. Añadir a `.env.example` los nombres de las claves, sin valores: el agente no puede tocar `.env*`.
+  6. Decidir si se etiqueta `v1.2` (no se crea sin su confirmación).
+  7. Confirmar el dominio canónico (`og:url` apunta a `web-ekwi.vercel.app`) antes del encargo 4.
+- Siguiente: el encargo 4 (`docs/prompts/04-auditoria-prelanzamiento.md`).
 - Sin tocar: PR #71, `docs/ux-brief/`, `tmp-design-audit/`, `.claude/launch.json`.
 
 ### 2026-12-16 — Antigravity — Exploración de datos, APIs y prototipos de motor (Fases 1–3)

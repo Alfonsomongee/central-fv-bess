@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Devlog del hito «mejoras de la exploración de datos»
+- `docs/devlog/2026-12-17-mejoras-exploracion-datos.md`: dimensionado de la batería, precio
+  capturado y variabilidad interanual, con su validación, límites y borrador de post.
+
 ### ¿Fue un año normal? PVGIS 2005–2023 (propuesta B3)
 - Nuevo comando `vega validation interannual` que lee la serie horaria `seriescalc` de PVGIS 5.3
   (2005–2023) y escribe `validation/pvgis_interannual.json`. El artefacto da la producción
