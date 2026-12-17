@@ -37,7 +37,6 @@ from vega.pv import simulate_pv
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
     Registry,
     load_registry,
 )
@@ -54,6 +53,9 @@ FICTIONAL_PLANT_DISCLAIMER = (
 )
 DEFAULT_POWER_RATIOS: tuple[float, ...] = (0.25, 0.5, 0.8, 1.0)  # literal-ok: ADR 0039 P/POI grid
 DEFAULT_DURATIONS_H: tuple[float, ...] = (1.0, 2.0, 4.0, 6.0)  # literal-ok: ADR 0039 duration grid
+#: Cycling-cost sweep (A6) as multiples of ``market.bess_cycle_cost_eur_per_mwh``.
+CYCLE_COST_MULTS = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0)  # literal-ok: A6 sweep multipliers
+DEFAULT_CYCLE_COST_MULTIPLIERS: tuple[float, ...] = CYCLE_COST_MULTS
 
 
 class PvOnlyBaseline(BaseModel):
@@ -125,6 +127,19 @@ class SensitivityManifest(BaseModel):
     sources: dict[str, dict[str, str]]
 
 
+class CycleCostPoint(BaseModel):
+    """Reference battery dispatched with another cycling cost in the MILP objective (A6)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cycle_cost_eur_per_mwh: float = Field(ge=0.0)
+    is_reference: bool
+    added_revenue_eur: float
+    bess_equivalent_cycles: float = Field(ge=0.0)
+    soh_year_10_pct: float | None = None
+    projected_added_revenue_10yr_eur: float | None = None
+
+
 class SensitivityArtifact(BaseModel):
     """Complete precomputed BESS sizing sensitivity artifact."""
 
@@ -135,6 +150,7 @@ class SensitivityArtifact(BaseModel):
     powers_mw: list[float]
     durations_h: list[float]
     cells: list[SensitivityCell]
+    cycle_cost_sweep: list[CycleCostPoint] = Field(default_factory=list)
 
 
 def _num(reg: Registry, key: str) -> float:
@@ -331,6 +347,7 @@ def run_bess_sensitivity(
     powers_mw: Sequence[float] | None = None,
     durations_h: Sequence[float] = DEFAULT_DURATIONS_H,
     with_degradation: bool = True,
+    cycle_cost_multipliers: Sequence[float] = (),
     weather_csv: Path = DEFAULT_WEATHER_CSV,
     market_csv: Path = DEFAULT_MARKET_CSV,
     start: date | None = None,
@@ -434,6 +451,38 @@ def run_bess_sensitivity(
         for dur_h in resolved_durations
     ]
 
+    # A6: the reference battery with other cycling costs. The cost only shapes the dispatch; the
+    # revenue reported is gross, as in the matrix, so the curves show how wear trades for income.
+    ref_p = _num(reg, "bess.power_mw")
+    ref_d = _num(reg, "bess.energy_mwh") / ref_p
+    sweep: list[CycleCostPoint] = []
+    for mult in cycle_cost_multipliers:
+        cost = round(base_cfg.cycle_cost_eur_per_mwh * float(mult), 3)
+        cell = _simulate_cell(
+            day_grids=day_grids,
+            pv_ac=pv_ac,
+            temp_air=temp_air,
+            price=price,
+            p_bess_mw=ref_p,
+            duration_h=ref_d,
+            s_nom_ratio=s_nom_ratio,
+            base_cfg=replace(base_cfg, cycle_cost_eur_per_mwh=cost),
+            reg=reg,
+            pv_only_rev=pv_only_rev,
+            pv_only_curt_mwh=pv_only_curt_mwh,
+            with_degradation=with_degradation,
+        )
+        sweep.append(
+            CycleCostPoint(
+                cycle_cost_eur_per_mwh=cost,
+                is_reference=abs(cost - base_cfg.cycle_cost_eur_per_mwh) < 1e-9,
+                added_revenue_eur=cell.added_revenue_eur,
+                bess_equivalent_cycles=cell.bess_equivalent_cycles,
+                soh_year_10_pct=cell.soh_year_10_pct,
+                projected_added_revenue_10yr_eur=cell.projected_added_revenue_10yr_eur,
+            )
+        )
+
     manifest = SensitivityManifest(
         period_start_local=resolved_start.isoformat(),
         period_end_local=resolved_end.isoformat(),
@@ -479,15 +528,16 @@ def run_bess_sensitivity(
         powers_mw=resolved_powers,
         durations_h=resolved_durations,
         cells=cells,
+        cycle_cost_sweep=sweep,
     )
 
 
 def write_sensitivity_artifact(artifact: SensitivityArtifact, *, out_dir: Path) -> Path:
-    """Serialize artifact to ``out_dir / 'bess_sensitivity.json'`` outside web public."""
-    web_public = (REPO_ROOT / "apps" / "web" / "public").resolve()
+    """Serialize artifact to ``out_dir / 'bess_sensitivity.json'`` (ADR 0039).
+
+    Since ADR 0039 was accepted it is published next to ``year.json`` in ``apps/web/public/runs``.
+    """
     resolved_out = out_dir.resolve()
-    if resolved_out == web_public or web_public in resolved_out.parents:
-        raise ValueError("Prototype artifacts must not be written inside apps/web/public/")
 
     resolved_out.mkdir(parents=True, exist_ok=True)
     out_path = resolved_out / "bess_sensitivity.json"
