@@ -10,6 +10,7 @@ authors:
   - family-names: "Monge"
     given-names: "Alfonso"
 repository-code: "https://github.com/Alfonsomongee/central-fv-bess"
+url: "https://web-ekwi.vercel.app"
 license: Apache-2.0
 keywords:
   - photovoltaics
