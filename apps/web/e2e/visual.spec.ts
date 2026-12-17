@@ -306,10 +306,11 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     // T18: the page opens on the question, the leading figure with its basis, and the monthly bars.
     await expect(page.locator("h1.hiw-title")).toContainText("?");
     await expect(page.locator(".year-hero__figure")).toBeVisible();
-    await expect(page.locator(".year-hero__basis")).toContainText(/previsión perfecta/);
+    await expect(page.locator(".year-hero__figure ~ .year-hero__basis")).toContainText(/previsión perfecta/);
     await expect(page.locator(".year-bars svg rect:not(.year-bars__hit)")).toHaveCount(24);
     await expect(page.locator("details.year-how")).not.toHaveAttribute("open", "");
-    await expect(page.locator(".year-kpis--3 .year-kpi")).toHaveCount(3);
+    // The capture section (ADR 0038) reuses the class: count only the "more" block's KPIs.
+    await expect(page.locator(".year-kpis--3").first().locator(".year-kpi")).toHaveCount(3);
     await expect(page.locator("main")).not.toContainText(/\bneto\b/i);
 
     await page.locator('.history-tab[data-history-tab="degradacion"]').click();
@@ -385,7 +386,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".story__rms-note")).toContainText("RMS");
     await expect(page.locator(".story__rms-note")).toContainText("EMT");
     // Sources of the chapter's figures in <= 2 clicks (PRODUCT §1, PRE_LAUNCH_AUDIT 1.3).
-    await expect(page.locator(".story__source")).toHaveAttribute("href", "/como-esta-hecho#hiw-validation");
+    await expect(page.locator("a.story__source")).toHaveAttribute("href", "/como-esta-hecho#hiw-validation");
     await expect(page.locator(".event-panel__scope")).toContainText("REGF2");
     await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
     await expect(page.locator(".event-plot canvas")).toHaveCount(2);
@@ -473,11 +474,11 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     });
 
     // Verify any figure's source in <= 2 clicks via search filter (PRODUCT §12).
-    await page.locator(".hiw-search").fill("1064/2026");
+    await page.getByRole("searchbox", { name: /Buscar por clave/ }).fill("1064/2026");
     const rows = page.locator("#hiw-registry ~ .hiw-table-wrap tbody tr");
     expect(await rows.count()).toBeGreaterThanOrEqual(1);
     await expect(page.locator("#hiw-registry ~ .hiw-table-wrap")).toContainText("BOE-A-2026-24926");
-    await page.locator(".hiw-search").fill("");
+    await page.getByRole("searchbox", { name: /Buscar por clave/ }).fill("");
 
     await page.goto("/en/como-esta-hecho", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.hiw-page[data-hiw-status="ready"]')).toBeVisible();

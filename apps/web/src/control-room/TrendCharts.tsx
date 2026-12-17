@@ -140,7 +140,7 @@ function TrendPlot({
     const host = hostRef.current;
     if (!host) return;
     const width = Math.max(220, Math.floor(host.clientWidth));
-    const height = Math.max(120, Math.floor(host.clientHeight || CHART_HEIGHT));
+    const height = Math.max(64, Math.floor(host.clientHeight || CHART_HEIGHT));
     const opts: uPlot.Options = {
       width,
       height,
@@ -170,7 +170,8 @@ function TrendPlot({
       const rect = entries[0]?.contentRect;
       const w = Math.floor(rect?.width ?? 0);
       const h = Math.floor(rect?.height ?? 0);
-      if (w > 120 && h > 90) plot.setSize({ width: w, height: h });
+      // 64 px is the smallest plot that still reads (phones, T17 height budget).
+      if (w > 120 && h > 64) plot.setSize({ width: w, height: h });
     });
     ro.observe(host);
 
