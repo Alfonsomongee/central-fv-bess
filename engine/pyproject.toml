@@ -22,6 +22,8 @@ dependencies = [
 [project.optional-dependencies]
 # ANDES (and its kvxopt) are GPL-3.0-or-later; only the RMS events need them (ADR 0028).
 dynamics = ["andes>=2.0"]
+# Copernicus ADS client, only for the CAMS radiation cross-check of the inputs (ADR 0040).
+validation = ["cdsapi>=0.7.7"]
 
 [project.scripts]
 vega = "vega.cli:main"

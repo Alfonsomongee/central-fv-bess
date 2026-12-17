@@ -122,6 +122,9 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
   del manifiesto).
 - KPI del evento RMS frente a un run nuevo: ≤ 1e-4 Hz.
 - Implantación discreta frente a cifras de diseño del registro: DC instalada ≤ 0,2 % relativo.
+- Precio capturado (`capture_prices.json`, ADR 0038) y matriz de batería (`bess_sensitivity.json`,
+  ADR 0039) frente a `year.json`: misma huella del registro y mismo periodo; ingresos híbrido, solo
+  FV y añadido, y celda de referencia de la matriz, ≤ 0,05 € (`test_published_annual_consistency.py`).
 
 ### 2.8 Escenario de recorte por restricciones (ADR 0029)
 `engine/tests/validation/test_erni_validation.py`. Se usa un CSV de prueba: ningún test depende de

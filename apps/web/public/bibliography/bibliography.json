@@ -7,10 +7,29 @@
   "sourced_verified": 56,
   "illustrative": 80,
   "illustrative_explained": 80,
-  "references": 45,
+  "references": 48,
   "references_verified": 41
  },
  "references": [
+  {
+   "id": "aemet-opendata",
+   "group": "datos",
+   "status": "ok",
+   "verified": false,
+   "url": "https://opendata.aemet.es/centrodedescargas/inicio",
+   "archive_url": null,
+   "es": [
+    "Agencia Estatal de Meteorología (AEMET), \"AEMET OpenData, valores climatológicos diarios e inventario de estaciones,\" ",
+    "",
+    ". [En línea]. Disponible en: https://opendata.aemet.es/centrodedescargas/inicio (Consultado el 17 dic. 2026)"
+   ],
+   "en": [
+    "Agencia Estatal de Meteorología (AEMET), \"AEMET OpenData, valores climatológicos diarios e inventario de estaciones,\" ",
+    "",
+    ". [Online]. Available: https://opendata.aemet.es/centrodedescargas/inicio (Accessed 17 Dec. 2026)"
+   ],
+   "cited_by": []
+  },
   {
    "id": "anderson2020",
    "group": "modelos",
@@ -317,6 +336,25 @@
    ]
   },
   {
+   "id": "cams-radiation",
+   "group": "datos",
+   "status": "ok",
+   "verified": false,
+   "url": "https://doi.org/10.24381/5cab0912",
+   "archive_url": null,
+   "es": [
+    "Copernicus Atmosphere Monitoring Service (CAMS), \"CAMS solar radiation time-series,\" ",
+    "",
+    ", doi: 10.24381/5cab0912."
+   ],
+   "en": [
+    "Copernicus Atmosphere Monitoring Service (CAMS), \"CAMS solar radiation time-series,\" ",
+    "",
+    ", doi: 10.24381/5cab0912."
+   ],
+   "cited_by": []
+  },
+  {
    "id": "cui2021",
    "group": "modelos",
    "status": "ok",
@@ -398,6 +436,25 @@
     "references.trujillo_bess_energy_mwh",
     "references.trujillo_pv_dc_mwp"
    ]
+  },
+  {
+   "id": "entsoe-tp",
+   "group": "datos",
+   "status": "ok",
+   "verified": false,
+   "url": "https://transparency.entsoe.eu/",
+   "archive_url": null,
+   "es": [
+    "ENTSO-E, \"ENTSO-E Transparency Platform, 17.1.G Imbalance prices,\" ",
+    "",
+    ". [En línea]. Disponible en: https://transparency.entsoe.eu/ (Consultado el 17 dic. 2026)"
+   ],
+   "en": [
+    "ENTSO-E, \"ENTSO-E Transparency Platform, 17.1.G Imbalance prices,\" ",
+    "",
+    ". [Online]. Available: https://transparency.entsoe.eu/ (Accessed 17 Dec. 2026)"
+   ],
+   "cited_by": []
   },
   {
    "id": "epri-gfm-memo",
