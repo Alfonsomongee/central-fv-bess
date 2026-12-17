@@ -1,6 +1,6 @@
 # ADR 0039 — Matriz precalculada de sensibilidad de dimensionado BESS
 
-- Estado: **propuesta** (prototipo de motor en fase 3; integración visual pendiente de `PRODUCT.md`)
+- Estado: **aceptada** (2026-12-16). Se publica en `apps/web/public/runs/bess_sensitivity.json` y se lee en «El año» (`PRODUCT.md` §8), con el barrido de coste de ciclado de la batería de referencia en la pestaña de degradación
 - Fecha: 2026-12-16
 - Relacionadas: ADR 0001 y ADR 0002 (dimensionado de referencia 96 MW / 384 MWh), ADR 0020 (año real), ADR 0022 (coste de ciclado), ADR 0023 (degradación 10 años), ADR 0036 (proyectos BOE), `docs/research/EXPLORACION_DATOS.md` §3 y §7.2.
 

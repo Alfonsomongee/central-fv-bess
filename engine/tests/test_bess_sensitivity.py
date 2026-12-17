@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from vega import cli
-from vega.registry.check import REPO_ROOT
 from vega.sim.sensitivity import (
     PvOnlyBaseline,
     SensitivityArtifact,
@@ -53,7 +52,7 @@ def test_run_bess_sensitivity_offline_subgrid() -> None:
         assert cell.projected_added_revenue_10yr_eur is not None
 
 
-def test_sensitivity_contract_validation_and_web_public_guard(tmp_path: Path) -> None:
+def test_sensitivity_contract_validation_and_round_trip(tmp_path: Path) -> None:
     cell_kw = {
         "p_bess_mw": 96.0,
         "duration_h": 4.0,
@@ -104,10 +103,6 @@ def test_sensitivity_contract_validation_and_web_public_guard(tmp_path: Path) ->
         durations_h=[4.0],
         cells=[valid],
     )
-    forbidden = REPO_ROOT / "apps" / "web" / "public" / "runs"
-    with pytest.raises(ValueError, match="apps/web/public"):
-        write_sensitivity_artifact(artifact, out_dir=forbidden)
-
     out_file = write_sensitivity_artifact(artifact, out_dir=tmp_path)
     assert out_file.is_file()
 
@@ -140,3 +135,25 @@ def test_cli_sensitivity_writes_to_temp_dir(tmp_path: Path) -> None:
     assert parsed.manifest.artifact_id == "bess-sensitivity"
     assert len(parsed.cells) == 4
     assert all(c.soh_year_10_pct is None for c in parsed.cells)
+
+
+def test_cycle_cost_sweep_trades_cycles_for_wear() -> None:
+    """A6: a dearer cycling cost never cycles more and never wears the cells faster."""
+    art = run_bess_sensitivity(
+        powers_mw=(96.0,),
+        durations_h=(4.0,),
+        with_degradation=True,
+        cycle_cost_multipliers=(0.0, 1.0, 5.0),
+        weather_csv=FIXTURES / "sensitivity_sample_weather.csv",
+        market_csv=FIXTURES / "sensitivity_sample_market.csv",
+        start=date(2026, 5, 25),
+        end=date(2026, 5, 26),
+    )
+    sweep = art.cycle_cost_sweep
+    assert [p.is_reference for p in sweep] == [False, True, False]
+    # The reference point is the matrix's reference cell.
+    assert sweep[1].added_revenue_eur == art.cells[0].added_revenue_eur
+    cycles = [p.bess_equivalent_cycles for p in sweep]
+    assert cycles == sorted(cycles, reverse=True)
+    soh = [p.soh_year_10_pct or 0.0 for p in sweep]
+    assert soh == sorted(soh)

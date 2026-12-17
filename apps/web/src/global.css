@@ -3387,6 +3387,25 @@ b {
   border-left: 2px solid var(--color-text-secondary);
 }
 
+.sizing-table caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.sizing-table__ref {
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.sizing-table__mark {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
 .year-hero {
   display: flex;
   flex-direction: column;

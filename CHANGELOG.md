@@ -10,6 +10,14 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   simular después se funde con el fichero del mes y sustituye sus filas. El ledger y las previsiones
   D−1 no cambian, y la web no lee estos ficheros.
 
+### «¿Por qué esta batería y no otra?» y coste de ciclado frente a desgaste (ADR 0039)
+- `vega sensitivity` escribe `runs/bess_sensitivity.json` junto a `year.json`: 16 combinaciones de
+  potencia y horas de batería, cada una un año completo simulado, más la batería de la planta con
+  siete costes de ciclado (0 a 5 veces el del registro) y su SoH proyectado al año diez.
+- «El año» muestra la matriz como tabla con la planta marcada y la nota de que es ingreso bruto sin
+  inversión; la pestaña de degradación muestra el barrido. Solo aparecen si el artefacto se calculó
+  con el mismo registro y año que la página. ADR 0039 aceptada.
+
 ### Precio capturado en «El año» (ADR 0038)
 - Nueva sección «Cuánto cobra cada MWh» en la pestaña del año: la media del mercado
   (90,00 €/MWh), lo que cobraría de media el MWh solo FV (60,84 €/MWh, 67,6 % de la media) y el de la
