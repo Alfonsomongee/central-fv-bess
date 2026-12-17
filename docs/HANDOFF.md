@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-17, Claude Code (Opus 5.5).
+Última actualización: 2026-12-17, Antigravity.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -110,7 +110,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | prompt redactado, sin ejecutar | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 0: 0-3 hecha) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | rama `chore/canonical-domain` (`apps/web/src/siteConfig.ts`, `CITATION.cff`) |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -192,6 +193,16 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-17 — Antigravity — Encargo 4 · Fase 0 (0-3 Dominio canónico)
+- Decisión del dominio canónico (delegada por el autor): `https://web-ekwi.vercel.app`.
+  - CLI `vercel` no instalado en esta máquina (`Get-Command vercel` vacío).
+  - `gh api repos/Alfonsomongee/central-fv-bess -q .homepage` → `https://web-ekwi.vercel.app`.
+  - `curl -s https://web-ekwi.vercel.app` → `<title>Vega del Guadiana · planta ficticia</title>` (v1).
+  - `curl -s https://central-fv-bess.vercel.app` → `<title>Planta Híbrida Vega del Guadiana — FV + BESS Grid-Forming</title>` (v0, material de referencia; nunca canónico).
+- Definición única en `apps/web/src/siteConfig.ts` (`DEFAULT_SITE_URL`, `VITE_SITE_URL`, `canonicalPath`, `canonicalUrl`).
+  - `apps/web/src/build/criticalStyle.ts` y `apps/web/vite.config.ts` inyectan `og:url`, `og:image`, `twitter:image` y `<link rel="canonical">` en `index.html` al compilar; `useDocumentLocale` en `apps/web/src/i18n/index.ts` actualiza `canonical` y `og:url` por ruta; `CITATION.cff` añade `url`.
+  - Comprobado `git grep -n "vercel\.app" apps/web/src apps/web/index.html apps/web/public`: una sola coincidencia en `apps/web/src/siteConfig.ts`.
+
 ### 2026-12-17 — Claude Code (Opus 5.5) — Mejoras de la exploración de datos, tono A y relato en scroll
 - Encargos del autor:
   - «procede a implementar todas las mejoras» y «deja ESIOS por ahora y haz todo lo demás»;

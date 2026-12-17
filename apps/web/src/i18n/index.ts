@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import type { Locale } from "@vega/units";
+import { canonicalUrl } from "../siteConfig";
 import en from "./en.json";
 import es from "./es.json";
 
@@ -29,12 +30,23 @@ export function useMessages(): Messages {
   return messages[useLocale()];
 }
 
-/** Keeps `<html lang>` and the document title in step with the route locale. */
+/** Keeps `<html lang>`, document title, canonical link and `og:url` in step with the route. */
 export function useDocumentLocale(): void {
-  const locale = useLocale();
+  const [location] = useLocation();
+  const locale = localeFromPath(location);
   const title = messages[locale].documentTitle;
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = title;
-  }, [locale, title]);
+    const url = canonicalUrl(location);
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = url;
+    const ogUrl = document.head.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = url;
+  }, [locale, location, title]);
 }

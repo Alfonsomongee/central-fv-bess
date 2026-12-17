@@ -1,15 +1,47 @@
 import { color } from "@vega/ui-tokens";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_SITE_URL } from "../siteConfig";
 import { criticalHeadTags } from "./criticalStyle";
 
 describe("critical head tags", () => {
-  it("paints the dark background of the tokens before the stylesheet arrives", () => {
+  it("paints the dark background and injects canonical and social URLs from the site config", () => {
     const tags = criticalHeadTags();
     expect(tags).toContainEqual({ tag: "meta", attrs: { name: "color-scheme", content: "dark" }, injectTo: "head" });
     expect(tags).toContainEqual({ tag: "meta", attrs: { name: "theme-color", content: color.bg }, injectTo: "head" });
+    expect(tags).toContainEqual({ tag: "meta", attrs: { property: "og:url", content: `${DEFAULT_SITE_URL}/` }, injectTo: "head" });
+    expect(tags).toContainEqual({
+      tag: "meta",
+      attrs: { property: "og:image", content: `${DEFAULT_SITE_URL}/og.png` },
+      injectTo: "head",
+    });
+    expect(tags).toContainEqual({
+      tag: "meta",
+      attrs: { name: "twitter:image", content: `${DEFAULT_SITE_URL}/og.png` },
+      injectTo: "head",
+    });
+    expect(tags).toContainEqual({
+      tag: "link",
+      attrs: { rel: "canonical", href: `${DEFAULT_SITE_URL}/` },
+      injectTo: "head",
+    });
     expect(tags).toContainEqual({
       tag: "style",
       children: `html,body{background:${color.bg};margin:0}`,
+      injectTo: "head",
+    });
+  });
+
+  it("uses an overridden site URL cleanly without double slashes", () => {
+    const tags = criticalHeadTags("https://example.test/");
+    expect(tags).toContainEqual({ tag: "meta", attrs: { property: "og:url", content: "https://example.test/" }, injectTo: "head" });
+    expect(tags).toContainEqual({
+      tag: "meta",
+      attrs: { property: "og:image", content: "https://example.test/og.png" },
+      injectTo: "head",
+    });
+    expect(tags).toContainEqual({
+      tag: "link",
+      attrs: { rel: "canonical", href: "https://example.test/" },
       injectTo: "head",
     });
   });
