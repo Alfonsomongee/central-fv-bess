@@ -6,7 +6,7 @@
  */
 import { Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { color } from "@vega/ui-tokens";
+import { color, sceneMaterial } from "@vega/ui-tokens";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   ACESFilmicToneMapping,
@@ -76,10 +76,11 @@ function Field({
         if (textures && p.material instanceof MeshStandardMaterial && p.material.name === "module-glass") {
           const mat = p.material.clone();
           mat.map = textures.solarCellMap;
-          mat.color.set("#FFFFFF");
-          mat.roughness = 0.16;
+          // Tone A (DESIGN §6): the glass reflects the sky instead of reading as a dark blue block.
+          mat.color.set(sceneMaterial.moduleGlassTint);
+          mat.roughness = 0.3;
           mat.metalness = 0.12;
-          mat.envMapIntensity = 1.35;
+          mat.envMapIntensity = 1.8;
           mat.needsUpdate = true;
           return { geometry: p.geometry, material: mat };
         }
@@ -685,7 +686,7 @@ export function PlantScene({
     <Canvas
       frameloop="demand"
       shadows
-      gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.04 }}
+      gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
       camera={{ position: [...camera.pose.position], fov: 42, near: 0.5, far: width * 10 }}
       dpr={quality === "low" ? 1 : [1, 1.5]}
       onCreated={({ gl }) => {

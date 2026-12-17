@@ -311,7 +311,8 @@ def build_interannual(
         yield_p10_kwh_per_kwp=round(float(np.percentile(yields, 90)), 1),
         yield_min_kwh_per_kwp=round(float(yields.min()), 1),
         yield_max_kwh_per_kwp=round(float(yields.max()), 1),
-        yield_cv_pct=round(float(yields.std() / yields.mean() * 100.0), 2),
+        # Population standard deviation (ddof=0) of the 19 years, stated in the artifact docs.
+        yield_cv_pct=round(float(yields.std(ddof=0) / yields.mean() * 100.0), 2),
         ghi_mean_kwh_per_m2=round(float(ghi.mean()), 1),
         ghi_min_kwh_per_m2=round(float(ghi.min()), 1),
         ghi_max_kwh_per_m2=round(float(ghi.max()), 1),
