@@ -123,6 +123,12 @@ rótulo y el sentido (guarda o entrega) lo da el lado del cero.
 
 ## 6. Escena 3D: dirección de arte
 - Fotorrealismo técnico, no publicitario: luz de un día concreto, a una hora concreta, en 38,9° N.
+- **Tono A (2026-12-17, elegido por el autor frente al tono claro de la ADR 0027):** colores reales
+  apagados. Materiales con un 55 % de la saturación de partida, tierra seca más clara, y el vidrio
+  de los módulos claro para que refleje el cielo en vez de leerse como un bloque azul oscuro. En
+  escritorio, la columna del recorrido es un velo (90 % → 60 % de opacidad) y no un bloque opaco,
+  para que la planta siga a la vista. Los valores viven en `sceneMaterial` y `sceneSoil` de
+  `packages/ui-tokens`; los `.glb` se regeneran con `pnpm assets:build`.
 - Modelado paramétrico por código (y Blender para piezas protagonistas) con dimensiones del registro; topología limpia, normales correctas,
   bisel en aristas visibles, UVs para texturas de detalle (rotulación técnica, rejillas, tornillería).
 - Texturas KTX2 con mipmaps; materiales PBR (metallic/roughness) calibrados con referencias.

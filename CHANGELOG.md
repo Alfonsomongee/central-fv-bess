@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Escena con colores reales apagados (tono A)
+- Materiales de la escena con menos saturación, tierra seca más clara y módulos que reflejan el
+  cielo. La columna del recorrido en escritorio pasa de bloque opaco a velo, y la cifra principal
+  ya no va en una caja. Elegido por el autor tras comparar en el visor real colores reales apagados
+  y el tono claro de arcilla de la ADR 0027. Sin cambios de modelo ni de datos.
+
 ### Previsión D−1 que no se pierde al editar el registro
 - `live-runs` descartaba la previsión archivada de un día si `registry_hash` había cambiado, aunque el
   cambio no tocara el modelo FV (así se perdió la de 2026-12-15 tras la ADR 0033). Las instantáneas
