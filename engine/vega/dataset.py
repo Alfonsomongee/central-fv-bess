@@ -41,10 +41,19 @@ LICENSES: dict[str, dict[str, str]] = {
     },
 }
 
+C3S_ATTRIBUTION = (
+    "Contains modified Copernicus Climate Change Service information [2025-2026]. "
+    "Neither the European Commission nor ECMWF is responsible for any use that may be made "
+    "of the Copernicus information or data it contains."
+)
+
 ATTRIBUTION: dict[str, str] = {
     GENERATED: "Planta Híbrida Vega del Guadiana (fictional plant), simulation outputs",
     OMIE: "Fuente: OMIE (https://www.omie.es/)",
-    OPEN_METEO: "Weather data by Open-Meteo.com (https://open-meteo.com/)",
+    # The weather CSVs are ERA5 via Open-Meteo: the C3S line is required too (DATA_LICENSES.md).
+    OPEN_METEO: (
+        "Weather data by Open-Meteo.com (https://open-meteo.com/), CC BY 4.0. " + C3S_ATTRIBUTION
+    ),
 }
 
 

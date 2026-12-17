@@ -36,3 +36,13 @@ def test_export_writes_package_with_verifiable_checksums(tmp_path: Path) -> None
         assert hashlib.sha256((out / rel).read_bytes()).hexdigest() == digest
     for res in package["resources"]:
         assert res["licenses"] and res["sources"]
+
+
+def test_weather_files_carry_the_copernicus_attribution() -> None:
+    """ERA5 via Open-Meteo: the C3S line is mandatory (DATA_LICENSES.md), also on Zenodo."""
+    from vega.dataset import ATTRIBUTION, OPEN_METEO
+
+    assert "Copernicus Climate Change Service" in ATTRIBUTION[OPEN_METEO]
+    assert "Neither the European Commission nor ECMWF" in ATTRIBUTION[OPEN_METEO]
+    zenodo = (Path(__file__).resolve().parents[2] / ".zenodo.json").read_text(encoding="utf-8")
+    assert "Copernicus Climate Change Service" in zenodo
