@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Paquete de datos citable (propuesta A7)
+- `vega dataset export --out-dir <dir>` copia los 17 ficheros publicados que se pueden redistribuir
+  (runs, eventos RMS, OMIE y Open-Meteo) y escribe `datapackage.json` (Frictionless), con la licencia
+  y la atribución de cada fichero, y `SHA256SUMS`. Una lista explícita de ficheros permitidos deja
+  fuera REData y lo derivado de ESIOS ERNI, incluido `year_erni.json`.
+- La acción `dataset-release` adjunta el paquete en zip a cada release publicada. `CITATION.cff`
+  amplía sus metadatos y `.zenodo.json` describe el depósito para cuando el repositorio se enlace
+  con Zenodo.
+
 ### Histórico de `live-runs` compactado por meses (ADR 0037)
 - Al cerrarse un mes en hora peninsular, `vega run real-days` junta sus Parquets diarios observados
   en `history/months/YYYY-MM.parquet` (zstd) y borra los ficheros diarios. Un día que se vuelve a
