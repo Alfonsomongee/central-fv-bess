@@ -90,7 +90,7 @@ def fetch(
 ) -> pd.DataFrame:
     """Download the CSV to ``target`` with ``cdsapi`` (extra ``validation``) and parse it."""
     try:
-        import cdsapi  # type: ignore[import-untyped]
+        import cdsapi  # type: ignore[import-not-found,import-untyped,unused-ignore]
     except ImportError as exc:  # pragma: no cover - depends on the installed extras
         raise CamsError("install the 'validation' extra: uv sync --extra validation") from exc
     import os
