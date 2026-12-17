@@ -115,7 +115,7 @@ El autor delega en ti tres tareas que estaban a su cargo. Las claves ya están e
 - No leas, abras, copies ni imprimas `.env` ni ningún `.env*`. Los scripts cargan las claves por sí mismos.
 - No pegues en un PR, log o commit nada que contenga una clave, una URL con un token o la cabecera de una petición autenticada.
 - Para ver qué secretos hay en GitHub usa `gh secret list`, que solo da los nombres.
-  - A 2026-12-17 no aparecían `ENTSOE_API_KEY` ni `CAMS_ADS_URL`.
+  - A 2026-12-17 no aparecía `ENTSOE_API_KEY`. `CAMS_ADS_URL` no es un secreto: es la dirección de la API, opcional, con valor por defecto en `cams_radiation.py`.
   - Si siguen faltando, anótalo en «Preguntas para el autor». Para esta fase no hacen falta, porque se ejecuta en local.
 
 ### 0-1 · Primera descarga real de las fuentes de contraste (ADR 0040)

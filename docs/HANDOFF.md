@@ -237,7 +237,8 @@ tareas. Nunca push directo a `main` ni `--force`.
   `main` en local (WebGL lento); en el CI de Linux pasa.
 - Pendiente del autor:
   - Ya hecho por el autor: puso las claves en `.env` y en GitHub Secrets. `gh secret list` no muestra
-    todavía `ENTSOE_API_KEY` ni `CAMS_ADS_URL`.
+    todavía `ENTSOE_API_KEY`. `CAMS_ADS_URL` no hace falta: es la dirección de la API, con valor por
+    defecto en el código.
   - Delegado al agente (Fase 0 del encargo 4):
     - la primera descarga real de AEMET, CAMS y ENTSO-E y el `verified` de esas fuentes;
     - el DOI de Zenodo: el autor solo activa el interruptor OAuth y dice «sí» al tag;
