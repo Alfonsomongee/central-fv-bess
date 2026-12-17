@@ -13,6 +13,12 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   amplía sus metadatos y `.zenodo.json` describe el depósito para cuando el repositorio se enlace
   con Zenodo.
 
+### Histórico de `live-runs` compactado por meses (ADR 0037)
+- Al cerrarse un mes en hora peninsular, `vega run real-days` junta sus Parquets diarios observados
+  en `history/months/YYYY-MM.parquet` (zstd) y borra los ficheros diarios. Un día que se vuelve a
+  simular después se funde con el fichero del mes y sustituye sus filas. El ledger y las previsiones
+  D−1 no cambian, y la web no lee estos ficheros.
+
 ### ¿Fue un año normal? PVGIS 2005–2023 (propuesta B3)
 - Nuevo comando `vega validation interannual` que lee la serie horaria `seriescalc` de PVGIS 5.3
   (2005–2023) y escribe `validation/pvgis_interannual.json`. El artefacto da la producción
