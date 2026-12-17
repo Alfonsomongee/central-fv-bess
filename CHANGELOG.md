@@ -4,6 +4,20 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### ¿Fue un año normal? PVGIS 2005–2023 (propuesta B3)
+- Nuevo comando `vega validation interannual` que lee la serie horaria `seriescalc` de PVGIS 5.3
+  (2005–2023) y escribe `validation/pvgis_interannual.json`. El artefacto da la producción
+  específica de cada año, P50 y P90, el coeficiente de variación, la pérdida por horizonte y en qué
+  lugar queda la irradiación del año simulado.
+- «Cómo está hecho» lo muestra junto al contraste con PVGIS, avisando de que el año simulado y PVGIS
+  usan fuentes distintas (ERA5 y SARAH3).
+
+### Previsión D−1 que no se pierde al editar el registro
+- `live-runs` descartaba la previsión archivada de un día si `registry_hash` había cambiado, aunque el
+  cambio no tocara el modelo FV (así se perdió la de 2026-12-15 tras la ADR 0033). Las instantáneas
+  guardan ahora `pv_model_hash`, que solo cubre los parámetros `pv.`, `site.` y `layout.`, y se comparan
+  por él. Las instantáneas antiguas siguen comparándose por `registry_hash`.
+
 ### «¿Por qué esta batería y no otra?» y coste de ciclado frente a desgaste (ADR 0039)
 - `vega sensitivity` escribe `runs/bess_sensitivity.json` junto a `year.json`: 16 combinaciones de
   potencia y horas de batería, cada una un año completo simulado, más la batería de la planta con

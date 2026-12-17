@@ -1,0 +1,194 @@
+{
+  "manifest": {
+    "artifact_id": "pvgis-interannual",
+    "engine_version": "0.1.0",
+    "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+    "pvgis_retrieved_utc": "2026-12-16T20:36:42Z",
+    "pvgis_requests": [
+      {
+        "column": "ghi_kwh_per_m2",
+        "url": "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc?lat=38.92&lon=-6.34&startyear=2005&endyear=2023&outputformat=json&angle=0&aspect=0&usehorizon=0",
+        "radiation_db": "PVGIS-SARAH3",
+        "meteo_db": "ERA5",
+        "hours": 166536,
+        "sha256_sorted_json": "44f8fbbe6b917579ee07b8a4c3d0f747d1550a1f1be9983ab08749e50235d0c9"
+      },
+      {
+        "column": "yield_kwh_per_kwp",
+        "url": "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc?lat=38.92&lon=-6.34&startyear=2005&endyear=2023&outputformat=json&pvcalculation=1&peakpower=1&loss=6.72&pvtechchoice=crystSi&mountingplace=free&trackingtype=1&usehorizon=1",
+        "radiation_db": "PVGIS-SARAH3",
+        "meteo_db": "ERA5",
+        "hours": 166536,
+        "sha256_sorted_json": "078c911e57fb5f410c6720c42544421ed520ff2b23bc71a0ddd3f5742c1e9470"
+      },
+      {
+        "column": "yield_no_horizon_kwh_per_kwp",
+        "url": "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc?lat=38.92&lon=-6.34&startyear=2005&endyear=2023&outputformat=json&pvcalculation=1&peakpower=1&loss=6.72&pvtechchoice=crystSi&mountingplace=free&trackingtype=1&usehorizon=0",
+        "radiation_db": "PVGIS-SARAH3",
+        "meteo_db": "ERA5",
+        "hours": 166536,
+        "sha256_sorted_json": "64e06a0b5ae3152f4c90dd80c4a20a70b7ce1dc84e7168fae8840efd0987aeb4"
+      }
+    ],
+    "system_loss_pct": 6.72,
+    "attribution": "Data and calculations based on PVGIS – © European Union, Joint Research Centre",
+    "model_scope": "PVGIS 5.3 seriescalc for an isolated horizontal N-S tracker (c-Si, lumped loss equal to the registry chain). Not the plant model: it measures how much a year varies, not the plant's yield. The reference year uses ERA5 via Open-Meteo, not SARAH3."
+  },
+  "years": [
+    {
+      "year": 2005,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1881.84,
+      "yield_kwh_per_kwp": 2250.53,
+      "yield_no_horizon_kwh_per_kwp": 2260.93
+    },
+    {
+      "year": 2006,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1824.11,
+      "yield_kwh_per_kwp": 2132.82,
+      "yield_no_horizon_kwh_per_kwp": 2135.23
+    },
+    {
+      "year": 2007,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1834.12,
+      "yield_kwh_per_kwp": 2180.06,
+      "yield_no_horizon_kwh_per_kwp": 2182.31
+    },
+    {
+      "year": 2008,
+      "hours": 8784,
+      "ghi_kwh_per_m2": 1796.2,
+      "yield_kwh_per_kwp": 2121.68,
+      "yield_no_horizon_kwh_per_kwp": 2122.98
+    },
+    {
+      "year": 2009,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1816.21,
+      "yield_kwh_per_kwp": 2141.45,
+      "yield_no_horizon_kwh_per_kwp": 2142.99
+    },
+    {
+      "year": 2010,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1789.94,
+      "yield_kwh_per_kwp": 2088.03,
+      "yield_no_horizon_kwh_per_kwp": 2089.59
+    },
+    {
+      "year": 2011,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1824.05,
+      "yield_kwh_per_kwp": 2151.99,
+      "yield_no_horizon_kwh_per_kwp": 2153.98
+    },
+    {
+      "year": 2012,
+      "hours": 8784,
+      "ghi_kwh_per_m2": 1866.27,
+      "yield_kwh_per_kwp": 2220.82,
+      "yield_no_horizon_kwh_per_kwp": 2223.16
+    },
+    {
+      "year": 2013,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1818.64,
+      "yield_kwh_per_kwp": 2157.83,
+      "yield_no_horizon_kwh_per_kwp": 2159.31
+    },
+    {
+      "year": 2014,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1799.04,
+      "yield_kwh_per_kwp": 2117.96,
+      "yield_no_horizon_kwh_per_kwp": 2119.58
+    },
+    {
+      "year": 2015,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1863.71,
+      "yield_kwh_per_kwp": 2193.16,
+      "yield_no_horizon_kwh_per_kwp": 2195.16
+    },
+    {
+      "year": 2016,
+      "hours": 8784,
+      "ghi_kwh_per_m2": 1798.8,
+      "yield_kwh_per_kwp": 2112.14,
+      "yield_no_horizon_kwh_per_kwp": 2114.12
+    },
+    {
+      "year": 2017,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1888.16,
+      "yield_kwh_per_kwp": 2220.0,
+      "yield_no_horizon_kwh_per_kwp": 2221.02
+    },
+    {
+      "year": 2018,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1776.09,
+      "yield_kwh_per_kwp": 2067.85,
+      "yield_no_horizon_kwh_per_kwp": 2068.87
+    },
+    {
+      "year": 2019,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1904.56,
+      "yield_kwh_per_kwp": 2260.71,
+      "yield_no_horizon_kwh_per_kwp": 2261.78
+    },
+    {
+      "year": 2020,
+      "hours": 8784,
+      "ghi_kwh_per_m2": 1810.09,
+      "yield_kwh_per_kwp": 2107.33,
+      "yield_no_horizon_kwh_per_kwp": 2108.13
+    },
+    {
+      "year": 2021,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1840.36,
+      "yield_kwh_per_kwp": 2155.96,
+      "yield_no_horizon_kwh_per_kwp": 2156.55
+    },
+    {
+      "year": 2022,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1824.76,
+      "yield_kwh_per_kwp": 2124.73,
+      "yield_no_horizon_kwh_per_kwp": 2125.21
+    },
+    {
+      "year": 2023,
+      "hours": 8760,
+      "ghi_kwh_per_m2": 1858.89,
+      "yield_kwh_per_kwp": 2169.94,
+      "yield_no_horizon_kwh_per_kwp": 2170.37
+    }
+  ],
+  "stats": {
+    "years_count": 19,
+    "yield_mean_kwh_per_kwp": 2156.6,
+    "yield_p50_kwh_per_kwp": 2152.0,
+    "yield_p90_kwh_per_kwp": 2103.5,
+    "yield_p10_kwh_per_kwp": 2226.8,
+    "yield_min_kwh_per_kwp": 2067.8,
+    "yield_max_kwh_per_kwp": 2260.7,
+    "yield_cv_pct": 2.41,
+    "ghi_mean_kwh_per_m2": 1832.4,
+    "ghi_min_kwh_per_m2": 1776.1,
+    "ghi_max_kwh_per_m2": 1904.6,
+    "horizon_loss_pct": 0.088
+  },
+  "reference_year": {
+    "period_start_local": "2025-12-01",
+    "period_end_local": "2026-11-30",
+    "ghi_kwh_per_m2": 1814.8,
+    "source": "Open-Meteo Historical Weather API (ERA5 / IFS)",
+    "pvgis_years_below": 6,
+    "pvgis_percentile_pct": 31.6
+  }
+}
