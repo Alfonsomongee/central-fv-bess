@@ -110,10 +110,11 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 0 cerrada/documentada) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 1 completa; Fase 2 Bloque A siguiente) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
 | Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
-| Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada; CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | rama `data/input-crosscheck` |
+| Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
+| Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | `docs/audit/PRELANZAMIENTO.md`, `apps/web/e2e/audit.spec.ts` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -195,6 +196,20 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-17 — Antigravity — Encargo 4 · Fase 1 (Auditoría pre-lanzamiento sin código de producto)
+
+- **Alcance:** ejecutada la auditoría completa §§1.1–1.8 sobre el build de producción (`vite preview` con `VITE_LIVE_RUNS_URL=https://raw.githubusercontent.com/Alfonsomongee/central-fv-bess/live-runs/`, commit `71b991c`) mediante [`apps/web/e2e/audit.spec.ts`](apps/web/e2e/audit.spec.ts) (`serial`, excluido de CI hasta Fase 3). Cero cambios en `apps/web/src/`.
+- **Resultados medidos:**
+  - Matriz `15` rutas × `4` tamaños (`1440×900`, `1280×720`, `768×1024`, `390×844`): `overflowX: false` en `60/60`, `0` peticiones duplicadas en las 15 rutas tras aislar la navegación de inspección, aviso de planta ficticia visible y `4` controles persistentes en `/planta`. Avisos WebGL upstream (`THREE.Clock` / `PCFSoftShadowMap`) de `r3f`/`drei` sobre `three ~0.187.0`.
+  - Presupuesto (`check:budget`): `462,9 / 475 kB` inicial (`12,1 kB` de margen), `526,1 / 540 kB` total, `88,0 / 120 kB` `.woff2`. `idleWebGl`: `0` draw calls y `0` clears en `3 s` tras `data-frame-ready="true"` + `1,5 s`.
+  - Hallazgos catalogados en [`docs/audit/PRELANZAMIENTO.md`](docs/audit/PRELANZAMIENTO.md): **26** en total (**3 S1**, **12 S2**, **10 S3**, **1 S4**):
+    - **S1:** falta de `ErrorBoundary` (`A-01`), fallback silencioso a `extreme` en `/operacion` ante caída de `live-runs` (`A-03`), y ausencia de timeout/`AbortController`/reintentos en los `18` `fetch(` de `src/data/` (`A-04`).
+    - **S2:** falso HTTP 200 en `/no-existe` (`A-02`), `.run-error` sin recuperación (`A-06`), parámetros de URL sucios (`A-07`), `console.error` en 404/esquema de `/historico` (`A-08`), `vercel.json` sin cabeceras ni caché (`A-09`), `h1`/`main` faltantes en rutas de escena y tab móvil RMS (`A-11`), metadatos SEO/hreflang/og:locale sin variar por ruta/idioma (`A-12`), descargas 3D/parquet/year innecesarias (`A-14`), corte vertical del cierre en `1280×720` (`605 > 495 px`, `A-17`), pérdida de `#hash` y `day=` (`A-18`), foco perdido a `BODY` tras `Escape` al desmontar `<StoryReel>` (`A-23`), y contraste `< 4,5:1` en `.story-section` inactiva y borde derecho Tono A (`A-24`).
+    - **S3/S4:** doble descarga inicial en `/operacion` (`A-05`), código muerto y 11 claves i18n sin uso (`A-10`), `robots.txt`/`sitemap.xml`/`apple-touch-icon` (`A-13`), peso de `index-*.js` y falta de preload de fuente (`A-15`), `substation-ais.glb` `849 kB` (`A-16`), truncamiento `.ruler__event-caption` en móvil (`A-19`), áreas táctiles `< 44 px` fuera del tour (`A-20`), ausencia de `:active` (`A-21`), `px` literales en `global.css` (`A-22`), bloqueo de scroll tras `PageDown` (`A-25`), e i18n/glosario (`A-26`, `hiwColVerified`).
+- **Preguntas abiertas para el autor (en `PRELANZAMIENTO.md` §1.9):** Zenodo OAuth, confirmación de release `v1.2`, licencia ADS de CAMS, `AEMET_API_KEY` / `ENTSOE_API_KEY`, contraste del borde derecho del velo Tono A frente a `DESIGN.md §6`, y orígenes externos permitidos en CSP.
+- **Siguiente:** abrir y fusionar PR de Fase 1 (`docs/audit-prelaunch`) y pasar a planificación del **Bloque A (Robustez y errores)**.
+
 ### 2026-12-17 — Antigravity — Encargo 4 · Fase 0 (0-1 Contraste real ADR 0040 y 0-2 Zenodo)
 - **0-3 fusionado:** PR #132 (`chore/canonical-domain`) en verde en los 7 jobs de CI y fusionado en `main` (`3039807`).
 - **0-2 (Zenodo, sin tag ni release):**
