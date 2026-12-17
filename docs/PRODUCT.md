@@ -156,6 +156,10 @@ Estilo ISA-101: gris, el color solo para lo anormal.
   por mes con y sin batería y tres cifras de apoyo; el resto en «Más cifras». Debajo, «Cuánto cobra
   cada MWh» (ADR 0038): precio capturado del año (media del mercado, solo FV y FV con batería) en tres
   cifras de lectura, sin controles nuevos, y la tabla mes a mes plegada. Tres horizontes en pestañas — año real de 365 días (ADR 0020 con arrastre 48 h, auxiliares y térmica), proyección de degradación LFP a 10 años (ADR 0023) y registro diario acumulado de mercado real (ADR 0025) con exportación CSV/JSON.
+- En la pestaña del año, una tabla estática «¿Por qué esta batería y no otra?» (ADR 0039): ingreso
+  bruto añadido de 16 tamaños precalculados de batería, con la de la planta marcada. En la pestaña de
+  degradación, la misma batería con siete costes de ciclado (ciclos, SoH al año diez, ingreso). Son
+  tablas de lectura sin controles; no son el «comparador de configuraciones» del §11.
 - **`/como-esta-hecho`**: página de lectura, una columna: qué es y qué no es, diseño de la planta y por qué (ADR resumidas),
   modelos y herramientas, resultados de validación (de MODEL_CARD), límites, fuentes, repo y devlog.
   Es la página que un ingeniero escéptico abre: tiene que resistir.
