@@ -94,6 +94,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
       return interactive
         .filter((el) => {
           if (el.closest(".sheet") || el.closest(".directory")) return false;
+          // Other chapters' sections of the scrolling column (ADR 0041): their content, not persistent controls.
+          if (el.closest(".story-section:not(.story--active)")) return false;
           if (el.classList.contains("glossary-term")) return false;
           // Brand wordmark returns to `/` (PRODUCT §3.4); not a separate toolbar control.
           if (el.classList.contains("topbar__name")) return false;
