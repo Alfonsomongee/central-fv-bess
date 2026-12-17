@@ -569,8 +569,8 @@ aemet-opendata:
   accessed: 2026-12-17
   license: Uso y reproducción autorizados citando a AEMET (http://www.aemet.es/es/nota_legal)
   status: ok
-  verified: true
-  verified_against: Especificación OpenAPI https://opendata.aemet.es/AEMET_OpenData_specification.json y docs/DATA_LICENSES.md
+  verified: false
+  verified_against: Pendiente de la primera descarga real (ADR 0040); documentación leída en Especificación OpenAPI https://opendata.aemet.es/AEMET_OpenData_specification.json y docs/DATA_LICENSES.md
 
 cams-radiation:
   type: dataset
@@ -582,8 +582,8 @@ cams-radiation:
   accessed: 2026-12-17
   license: CC BY (página del conjunto en el Atmosphere Data Store)
   status: ok
-  verified: true
-  verified_against: Página del conjunto y formulario de descarga del ADS
+  verified: false
+  verified_against: Pendiente de la primera descarga real (ADR 0040); documentación leída en Página del conjunto y formulario de descarga del ADS
 
 entsoe-tp:
   type: dataset
@@ -594,8 +594,8 @@ entsoe-tp:
   accessed: 2026-12-17
   license: CC BY 4.0 (ítem #27 de la lista de datos reutilizables de 2023-10-18)
   status: ok
-  verified: true
-  verified_against: Colección Postman oficial del API REST (https://documenter.getpostman.com/view/7009892/2s93JtP3F6) y docs/DATA_LICENSES.md
+  verified: false
+  verified_against: Pendiente de la primera descarga real (ADR 0040); documentación leída en Colección Postman oficial del API REST (https://documenter.getpostman.com/view/7009892/2s93JtP3F6) y docs/DATA_LICENSES.md
 
 open-meteo:
   type: dataset

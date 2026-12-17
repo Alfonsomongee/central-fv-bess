@@ -50,12 +50,12 @@ def test_aemet_two_step_flow_and_decimal_comma(monkeypatch: pytest.MonkeyPatch) 
 
     def get(url: str, headers: dict[str, str]) -> bytes:
         calls.append((url, headers))
-        if url.startswith(aemet.BASE_URL):
+        if url.startswith(aemet.BASE_URL + "/api/"):
             body = {
                 "descripcion": "exito",
                 "estado": 200,
-                "datos": "https://x/d",
-                "metadatos": "https://x/m",
+                "datos": "https://opendata.aemet.es/opendata/sh/d",
+                "metadatos": "https://opendata.aemet.es/opendata/sh/m",
             }
             return json.dumps(body).encode()
         return json.dumps(records if url.endswith("/d") else meta).encode("latin-1")
@@ -198,3 +198,32 @@ def test_cams_csv_converts_wh_per_step_to_mean_irradiance() -> None:
 def test_cams_csv_with_other_columns_fails_loudly() -> None:
     with pytest.raises(cams_radiation.CamsError, match="missing"):
         cams_radiation.parse_csv("# a;b\n1;2\n")
+
+
+def test_aemet_refuses_to_send_the_key_elsewhere(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AEMET_API_KEY", "k")
+    sent: list[str] = []
+
+    def get(url: str, headers: dict[str, str]) -> bytes:
+        sent.append(url)
+        body = {"estado": 200, "datos": "https://evil.example/d", "metadatos": None}
+        return json.dumps(body).encode()
+
+    with pytest.raises(aemet.AemetError, match="refusing"):
+        aemet.fetch_daily("4410X", date(2026, 1, 1), date(2026, 1, 2), get=get)
+    assert all(u.startswith(aemet.BASE_URL) for u in sent)
+
+
+def test_entsoe_errors_never_contain_the_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    import requests
+
+    token = "tok-SECRET-123"
+
+    def boom(*args: object, **kwargs: object) -> object:
+        raise requests.exceptions.InvalidURL(f"bad url ...?securityToken={token}")
+
+    monkeypatch.setattr(entsoe.requests, "get", boom)
+    with pytest.raises(entsoe.EntsoeError) as exc:
+        entsoe._http_get(entsoe.BASE_URL, {"securityToken": token})
+    assert token not in str(exc.value)
+    assert exc.value.__cause__ is None and exc.value.__suppress_context__

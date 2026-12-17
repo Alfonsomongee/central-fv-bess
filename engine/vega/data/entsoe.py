@@ -50,9 +50,10 @@ def _http_get(url: str, params: dict[str, str]) -> bytes:
     for attempt in range(4):
         try:
             resp = requests.get(url, params=params, timeout=120)
-        except (requests.ConnectionError, requests.Timeout) as exc:
-            # The URL carries the token: report the error type only.
-            if attempt == 3:
+        except requests.RequestException as exc:
+            # The URL carries the token: report the error type only, never the exception text.
+            retryable = isinstance(exc, (requests.ConnectionError, requests.Timeout))
+            if attempt == 3 or not retryable:
                 raise EntsoeError(f"ENTSO-E unreachable: {type(exc).__name__}") from None
             time.sleep(2**attempt)
             continue

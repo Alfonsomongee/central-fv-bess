@@ -28,6 +28,7 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import pandas as pd
 import requests
@@ -85,15 +86,26 @@ def decode_json(raw: bytes) -> Any:
         return json.loads(raw.decode("latin-1"))
 
 
+ALLOWED_HOST = "opendata.aemet.es"
+
+
+def _check_url(url: str) -> str:
+    """The key is only ever sent to AEMET over HTTPS, whatever URL the answer points to."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname != ALLOWED_HOST:
+        raise AemetError(f"refusing to send the key to {parsed.scheme}://{parsed.hostname}")
+    return url
+
+
 def _two_step(path: str, key: str, get: Getter) -> tuple[Any, Any]:
     headers = {"api_key": key, "Accept": "application/json"}
     envelope = decode_json(get(BASE_URL + path, headers))
     estado = envelope.get("estado") if isinstance(envelope, dict) else None
     if estado != 200 or not envelope.get("datos"):
         raise AemetError(f"AEMET estado={estado}: {envelope.get('descripcion', '')}")
-    data = decode_json(get(str(envelope["datos"]), headers))
+    data = decode_json(get(_check_url(str(envelope["datos"])), headers))
     meta_url = envelope.get("metadatos")
-    meta = decode_json(get(str(meta_url), headers)) if meta_url else None
+    meta = decode_json(get(_check_url(str(meta_url)), headers)) if meta_url else None
     return data, meta
 
 

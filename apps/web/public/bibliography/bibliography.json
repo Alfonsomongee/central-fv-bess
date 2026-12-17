@@ -8,14 +8,14 @@
   "illustrative": 80,
   "illustrative_explained": 80,
   "references": 48,
-  "references_verified": 44
+  "references_verified": 41
  },
  "references": [
   {
    "id": "aemet-opendata",
    "group": "datos",
    "status": "ok",
-   "verified": true,
+   "verified": false,
    "url": "https://opendata.aemet.es/centrodedescargas/inicio",
    "archive_url": null,
    "es": [
@@ -339,7 +339,7 @@
    "id": "cams-radiation",
    "group": "datos",
    "status": "ok",
-   "verified": true,
+   "verified": false,
    "url": "https://doi.org/10.24381/5cab0912",
    "archive_url": null,
    "es": [
@@ -441,7 +441,7 @@
    "id": "entsoe-tp",
    "group": "datos",
    "status": "ok",
-   "verified": true,
+   "verified": false,
    "url": "https://transparency.entsoe.eu/",
    "archive_url": null,
    "es": [
