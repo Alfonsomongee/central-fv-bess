@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-16, Antigravity.
+Última actualización: 2026-12-17, Claude Code (Opus 5.5).
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -92,10 +92,25 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Revisión de las 13 filas del BOE (ADR 0036) | hecho | PR #108 (`7b71a21`) |
 | Cámara del recorrido y enlaces `?eq=` del unifilar | hecho | PR #109 (`b850745`) |
 | Gráficas interactivas en «El año» (cursor, zoom y barras) | hecho | PR #110 (`1048395`) |
-| Exploración de datos — Fase 1 (inventario y calidad) | PR abierta (sin fusionar) | PR #112 (`research/inventario-datos`) |
-| Exploración de datos — Fase 2 (propuestas, muestras y ADRs 0037–0039 borrador) | PR abierta (sin fusionar) | PR #113 (`research/exploracion-datos`) |
-| Exploración de datos — Fase 3 prototipo 1 (precio capturado y canibalización) | PR en borrador (solo motor) | PR #114 (`research/precio-capturado`) |
-| Exploración de datos — Fase 3 prototipo 2 (matriz sensibilidad BESS) | PR en borrador (solo motor) | PR #115 (`research/sensibilidad-bess`) |
+| Exploración de datos — Fase 1 (inventario y calidad) | hecho | PR #112 (`e058676`) |
+| Exploración de datos — Fase 2 (propuestas, muestras y ADRs 0037–0039) | hecho | PR #113 (`d2f752b`) |
+| Exploración de datos — Fase 3 prototipo 1 (precio capturado, motor) | hecho | PR #114 (`44ab61f`) |
+| Exploración de datos — Fase 3 prototipo 2 (matriz sensibilidad, motor) | hecho | PR #115 |
+| Fusión autónoma en `CLAUDE.md` §6 | hecho | PR #117 (`a5ba872`) |
+| A3 Precio capturado en «El año» (ADR 0038 aceptada) | hecho | PR #118 |
+| Bug de `live-runs`: previsión D−1 perdida al cambiar el registro | hecho | PR #119 |
+| B3 Año interanual PVGIS 2005–2023 en `/como-esta-hecho` | hecho | PR #120 |
+| A7 Conjunto de datos citable (`vega dataset export`, Zenodo) | hecho; falta que el autor active Zenodo | PR #121 |
+| ADR 0037 compactación mensual de `live-runs` (aceptada) | hecho | PR #122 |
+| A1 + A6 Matriz de batería y coste de ciclado en «El año» (ADR 0039 aceptada) | hecho | PR #123 (`656a930`) |
+| B4 Open-Meteo Ensemble | no empezado: espera la respuesta sobre uso no comercial de Open-Meteo | — |
+| Clientes de contraste AEMET / CAMS / ENTSO-E (ADR 0040) | hecho; falta la primera descarga real con las claves (`scripts/research/validate_weather_inputs.py`) | PR #126 |
+| Cliente ESIOS | aplazado por el autor («deja ESIOS por ahora») | — |
+| Correcciones de la revisión independiente del hito de datos | hecho | PR #121 (C3S), #126 (claves), #128 (resto) |
+| e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
+| Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
+| ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
+| Encargo 4: auditoría pre-lanzamiento | prompt redactado, sin ejecutar | `docs/prompts/04-auditoria-prelanzamiento.md` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -177,6 +192,64 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-17 — Claude Code (Opus 5.5) — Mejoras de la exploración de datos, tono A y relato en scroll
+- Encargos del autor:
+  - «procede a implementar todas las mejoras» y «deja ESIOS por ahora y haz todo lo demás»;
+  - «vamos con la elección A» (tono de la escena) y el token de ENTSO-E;
+  - «Aprobado» para la ADR 0041, con dos condiciones: primero escritorio y revisar el móvil antes de cerrar;
+  - redactar el prompt del encargo 4.
+- Fusionados, en este orden: #112, #113, #114, #117, #118, #115, #116, #123, #119, #120, #127, #124,
+  #122, #121, #125, #128, #126 y #129.
+  - Hasta #125, el único job rojo fue `visual`, que fallaba igual en `main` por capturas antiguas; se
+    anotó en cada PR.
+  - #125 trae las capturas regeneradas en Linux, y #129 las vuelve a regenerar sin los botones del
+    recorrido.
+  - Desde #125, `main` está en verde en los 7 jobs. #128, #126 y #129 se fusionaron con los 7 jobs en
+    verde.
+  - Para no repetir conflictos del CHANGELOG, se encadenaron: #126 contenía #128, y #129 contenía #126.
+- Incidencia: un script de resolución automática dejó marcas de conflicto en el CHANGELOG de la rama
+  de #126 (commit `5f1ee45`). Se corrigió en `7cc43a1` antes de fusionar. Tras resolver un conflicto,
+  hay que comprobar `grep '^<<<<<<<'` antes de subir.
+- Incidencia: al fusionar #115 después de #118, `main` se quedó sin `import tempfile` en
+  `engine/vega/cli.py` unas horas; lo arregló #123. Lección: volver a traer `main` y esperar la CI
+  antes de fusionar un PR que toque los mismos ficheros que uno recién fusionado.
+- Qué hay nuevo:
+  - **A3** (#118): «Cuánto cobra cada MWh» en «El año».
+  - **A1 + A6** (#123): matriz de 16 tamaños de batería y 7 costes de ciclado. La referencia reproduce
+    12 842 092 € y 89,48 % de SoH al año diez.
+  - **B3** (#120): PVGIS 2005–2023, P50 2152,0 y P90 interanual 2103,5 kWh/kWp.
+  - **A7** (#121): `vega dataset export` y `dataset-release.yml`, con la atribución de Copernicus
+    C3S para los datos ERA5 (hallazgo bloqueante de la revisión).
+  - **ADR 0037** (#122): compactación mensual de `live-runs`. La primera real será el 1 de enero de
+    2027: ese día hay que revisar que se hizo.
+  - **ADR 0040** (#126): clientes AEMET, CAMS y ENTSO-E solo para métricas de contraste.
+    - La clave de AEMET solo se envía a `https://opendata.aemet.es`.
+    - El token de ENTSO-E nunca aparece en un error.
+    - Las tres fuentes siguen en `verified: false` hasta la primera descarga real.
+  - **#128**: P90 rotulado «interanual», columna €/(MWh·año) y prueba de coherencia de
+    `capture_prices.json` y `bess_sensitivity.json` frente a `year.json` (VALIDATION §2.7).
+  - **Tono A** (#125): colores reales apagados (55 % de saturación) y velo en la columna.
+  - **ADR 0041** (#129):
+    - el recorrido se lee bajando, con un capítulo por pantalla y la columna como zona de scroll;
+    - cuatro controles persistentes;
+    - en móvil la escena queda fija y las lecturas bajo la gráfica: revisado a 375 × 812 y aceptado.
+- Pruebas que fallan solo en esta máquina: «dragging the scene» (`tour.spec.ts`) también falla en
+  `main` en local (WebGL lento); en el CI de Linux pasa.
+- Pendiente del autor:
+  1. Ejecutar con las claves `engine\.venv\Scripts\python.exe scripts/research/validate_weather_inputs.py`.
+     Si todo cuadra, pasar `aemet-opendata`, `cams-radiation` y `entsoe-tp` a `verified: true`.
+  2. Activar GitHub ↔ Zenodo y publicar una *release* para obtener el DOI.
+  3. Responder a Open-Meteo (uso no comercial) antes de B4.
+  4. GitHub Secrets: `SUPABASE_SERVICE_ROLE_KEY`, `AEMET_API_KEY`, `CAMS_ADS_KEY` (+ `CAMS_ADS_URL`)
+     y `ENTSOE_API_KEY`. En Vercel, solo `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+  5. Añadir a `.env.example` los nombres de las claves, sin valores: el agente no puede tocar `.env*`.
+  6. Decidir si se etiqueta `v1.2` (no se crea sin su confirmación).
+  7. Confirmar el dominio canónico (`og:url` apunta a `web-ekwi.vercel.app`) antes del encargo 4.
+- Siguiente: el encargo 4 (`docs/prompts/04-auditoria-prelanzamiento.md`). Hallazgo ya visto para su
+  bloque E: a 1280 × 720 la sección del cierre es más alta que la columna y «Ver el año completo»
+  solo aparece al seguir bajando (captura `cierre-hud.png`).
+- Sin tocar: PR #71, `docs/ux-brief/`, `tmp-design-audit/`, `.claude/launch.json`.
+
 ### 2026-12-16 — Antigravity — Exploración de datos, APIs y prototipos de motor (Fases 1–3)
 - Ramas / PR abiertos (ninguno fusionado, siguiendo las reglas del encargo):
   - **PR #112** (`research/inventario-datos`, Fase 1): `docs/research/INVENTARIO_DATOS.md` + `scripts/research/check_data_quality.py`.

@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Devlog del hito «mejoras de la exploración de datos»
+- `docs/devlog/2026-12-17-mejoras-exploracion-datos.md`: dimensionado de la batería, precio
+  capturado y variabilidad interanual, con su validación, límites y borrador de post.
+
 ### El recorrido se lee bajando (ADR 0041)
 - Cada capítulo del día ocupa una pantalla de la columna del relato. Al bajar, la sección que cruza
   la mitad pasa a ser el capítulo activo y la cámara y la hora se animan una vez, como antes.
