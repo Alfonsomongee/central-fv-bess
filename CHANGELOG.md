@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### Primera descarga real de contraste de entradas (ADR 0040)
+- `data/validation/input_crosscheck.json`: descargados los precios de desbalance de España en
+  ENTSO-E 17.1.G (`2025-12-01` a `2026-11-30`, `69.935` filas a `15 min`), y marcada `entsoe-tp` como
+  `verified: true` en `data/bibliography/references.yaml`.
+- CAMS (`HTTP 403`: licencias del conjunto pendientes en ADS) y AEMET (`AEMET_API_KEY` ausente en
+  el `.env` local) permanecen en `verified: false` con su motivo.
+
 ### Devlog del hito «mejoras de la exploración de datos»
 - `docs/devlog/2026-12-17-mejoras-exploracion-datos.md`: dimensionado de la batería, precio
   capturado y variabilidad interanual, con su validación, límites y borrador de post.

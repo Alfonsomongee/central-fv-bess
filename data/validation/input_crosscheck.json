@@ -1,0 +1,44 @@
+{
+  "generated_utc": "2026-12-17T18:46:44+00:00",
+  "input_weather": "data/weather/open_meteo_merida_year_2025-12_2026-11.csv",
+  "period_local": [
+    "2025-12-01",
+    "2026-11-30"
+  ],
+  "site": {
+    "latitude_deg": 38.92,
+    "longitude_deg": -6.34
+  },
+  "sources": {
+    "cams": "CAMS solar radiation time-series, DOI 10.24381/5cab0912 (CC BY)",
+    "aemet": "AEMET OpenData, valores climatologicos diarios (© AEMET)",
+    "entsoe": "ENTSO-E Transparency Platform, 17.1.G Imbalance prices (CC BY 4.0)"
+  },
+  "imbalance_prices_es": {
+    "control_area": "10YES-REE------0",
+    "rows": 69935,
+    "resolutions_min": [
+      15
+    ],
+    "by_category": {
+      "A04": {
+        "n": 34946,
+        "mean": 66.78,
+        "p05": -10.0,
+        "p95": 200.31,
+        "share_negative": 0.2346
+      },
+      "A05": {
+        "n": 34989,
+        "mean": 101.65,
+        "p05": -3.98,
+        "p95": 227.38,
+        "share_negative": 0.0917
+      }
+    }
+  },
+  "skipped": {
+    "cams": "HTTP 403 Forbidden: licencias del conjunto pendientes de aceptar en la cuenta de Copernicus ADS",
+    "aemet": "MissingKeyError: credencial de AEMET no definida en el archivo local de entorno (si figura en GitHub Secrets)"
+  }
+}

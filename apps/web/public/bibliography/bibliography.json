@@ -8,7 +8,7 @@
   "illustrative": 80,
   "illustrative_explained": 80,
   "references": 48,
-  "references_verified": 41
+  "references_verified": 42
  },
  "references": [
   {
@@ -441,7 +441,7 @@
    "id": "entsoe-tp",
    "group": "datos",
    "status": "ok",
-   "verified": false,
+   "verified": true,
    "url": "https://transparency.entsoe.eu/",
    "archive_url": null,
    "es": [
