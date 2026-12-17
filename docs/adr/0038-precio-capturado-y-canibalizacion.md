@@ -25,7 +25,7 @@ La exploración de Línea A (`scripts/research/explore_line_a.py`, `2026-12-16`)
      - ratios de captura (`pv_capture_ratio_pct`, `hybrid_capture_ratio_pct`), descuento de canibalización (`€/MWh` y `%`) y ganancia de captura por la batería (`capture_gain_eur_mwh`).
    - Todas las cifras se calculan a partir de las mismas series reales de `omie_year_*.csv` (`omie-marginal`), `open_meteo_merida_year_*.csv` (`open-meteo`, `hersbach2020`), `simulate_pv` y el despacho MILP de 48 h + `BessModel` (`scipy-1.16`, `huangfu2018`).
 2. **Contrato de datos y validación:**
-   - Esquema validado en Pydantic v2 en el motor; el comando `python -m vega capture --out-dir <tmp>` escribe `capture_prices.json` en un directorio temporal (sin tocar `apps/web/public/` hasta aprobar el diseño visual en `PRODUCT.md`).
+   - Esquema validado en Pydantic v2 en el motor; el comando `python -m vega capture --out-dir <tmp>` escribe `capture_prices.json`; desde la aceptación (PR #118) se publica en `apps/web/public/runs/` y se lee en «El año».
 3. **Licencias y trazabilidad:**
    - Cero fuentes nuevas (usa `omie-marginal` y `open-meteo` / `hersbach2020`, ya cubiertas en `docs/DATA_LICENSES.md`).
    - Registro en `data/bibliography/references.yaml` y docstrings `References:` conformes a `scripts/check_citations.py`.
