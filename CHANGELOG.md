@@ -13,6 +13,12 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   amplía sus metadatos y `.zenodo.json` describe el depósito para cuando el repositorio se enlace
   con Zenodo.
 
+### Previsión D−1 que no se pierde al editar el registro
+- `live-runs` descartaba la previsión archivada de un día si `registry_hash` había cambiado, aunque el
+  cambio no tocara el modelo FV (así se perdió la de 2026-12-15 tras la ADR 0033). Las instantáneas
+  guardan ahora `pv_model_hash`, que solo cubre los parámetros `pv.`, `site.` y `layout.`, y se comparan
+  por él. Las instantáneas antiguas siguen comparándose por `registry_hash`.
+
 ### «¿Por qué esta batería y no otra?» y coste de ciclado frente a desgaste (ADR 0039)
 - `vega sensitivity` escribe `runs/bess_sensitivity.json` junto a `year.json`: 16 combinaciones de
   potencia y horas de batería, cada una un año completo simulado, más la batería de la planta con

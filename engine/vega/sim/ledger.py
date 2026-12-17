@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 from collections.abc import Sequence
@@ -13,6 +14,7 @@ from typing import Any
 import pandas as pd
 import requests
 
+from vega.registry.check import Registry
 from vega.sim.launch_day import LaunchDayOutput
 
 LEDGER_SCHEMA_VERSION = 1
@@ -44,6 +46,23 @@ LEDGER_COLUMNS: tuple[str, ...] = (
 )
 
 _PRIORITY: dict[str, int] = {"today": 1, "observed": 2}
+
+#: Registry prefixes that shape the PV forecast (``simulate_pv``: plant, site and field layout).
+PV_MODEL_PREFIXES: tuple[str, ...] = ("pv.", "site.", "layout.")
+
+
+def pv_model_hash(reg: Registry) -> str:
+    """Hash of the values and units of the parameters the PV forecast depends on.
+
+    ``registry_hash`` hashes the registry files, so editing a source, a note or an unrelated
+    parameter changes it. A D-1 forecast stays valid as long as this narrower hash is unchanged.
+    """
+    items = sorted(
+        (key, str(param.value), param.unit)
+        for key, param in reg.parameters.items()
+        if key.startswith(PV_MODEL_PREFIXES)
+    )
+    return hashlib.sha256(json.dumps(items).encode("utf-8")).hexdigest()
 
 
 def build_ledger_row(
@@ -96,7 +115,9 @@ def build_ledger_row(
     }
 
 
-def save_forecast_snapshot(output: LaunchDayOutput, history_dir: Path) -> Path:
+def save_forecast_snapshot(
+    output: LaunchDayOutput, history_dir: Path, *, pv_model_hash: str | None = None
+) -> Path:
     """Persist D-1 predicted ``p_pv_ac_available_mw`` for ``scheduled`` runs (ADR 0025)."""
     forecasts_dir = history_dir / "forecasts"
     forecasts_dir.mkdir(parents=True, exist_ok=True)
@@ -105,6 +126,7 @@ def save_forecast_snapshot(output: LaunchDayOutput, history_dir: Path) -> Path:
     payload = {
         "date_local": output.date_iso,
         "registry_hash": output.manifest["registry_hash"],
+        **({"pv_model_hash": pv_model_hash} if pv_model_hash is not None else {}),
         "timestamps_utc": [idx.strftime("%Y-%m-%dT%H:%M:%SZ") for idx in ts.index],
         "p_pv_ac_available_mw": [round(float(v), 4) for v in ts["p_pv_ac_available_mw"]],
     }
@@ -113,15 +135,27 @@ def save_forecast_snapshot(output: LaunchDayOutput, history_dir: Path) -> Path:
 
 
 def load_forecast_snapshot(
-    day_iso: str, history_dir: Path, *, registry_hash: str | None = None
+    day_iso: str,
+    history_dir: Path,
+    *,
+    registry_hash: str | None = None,
+    pv_model_hash: str | None = None,
 ) -> pd.Series | None:
-    """Load an archived D-1 PV forecast series if present and matching ``registry_hash``."""
+    """Load an archived D-1 PV forecast series if it was made with the same PV model.
+
+    Snapshots that carry ``pv_model_hash`` are compared on it only, so a registry edit that does
+    not touch the PV model keeps the forecast. Older snapshots fall back to ``registry_hash``.
+    """
     path = history_dir / "forecasts" / f"{day_iso}.json"
     if not path.is_file():
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        if registry_hash is not None and payload.get("registry_hash") != registry_hash:
+        saved_pv_hash = payload.get("pv_model_hash")
+        if saved_pv_hash is not None and pv_model_hash is not None:
+            if saved_pv_hash != pv_model_hash:
+                return None
+        elif registry_hash is not None and payload.get("registry_hash") != registry_hash:
             return None
         idx = pd.to_datetime(payload["timestamps_utc"], utc=True)
         return pd.Series(payload["p_pv_ac_available_mw"], index=idx, dtype=float)
