@@ -1,6 +1,9 @@
-import { lazy, Suspense } from "react";
-import { Redirect, Route, Switch } from "wouter";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Route, Switch, useLocation } from "wouter";
+import { ErrorBoundary } from "./errors/ErrorBoundary";
+import { useMessages } from "./i18n";
 import { PlantView } from "./PlantView";
+import { TopBar } from "./TopBar";
 
 const ControlRoomView = lazy(() =>
   import("./control-room/ControlRoomView").then((m) => ({ default: m.ControlRoomView })),
@@ -12,74 +15,109 @@ const HowItWorksView = lazy(() =>
   import("./how-it-works/HowItWorksView").then((m) => ({ default: m.HowItWorksView })),
 );
 
+const NotFoundView = lazy(() => import("./errors/NotFoundView").then((m) => ({ default: m.NotFoundView })));
+
+function RouteLoading() {
+  const t = useMessages();
+  return (
+    <div className="hiw-page">
+      <TopBar />
+      <main className="hiw-main">
+        <p className="view-loading" role="status">
+          {t.viewLoadingRoute}
+        </p>
+      </main>
+    </div>
+  );
+}
+
+function LazyView({ resetKey, children }: { readonly resetKey: string; readonly children: ReactNode }) {
+  return (
+    <ErrorBoundary scope="view" resetKey={resetKey}>
+      <Suspense fallback={<RouteLoading />}>{children}</Suspense>
+    </ErrorBoundary>
+  );
+}
+
 /** Routes of PRODUCT §4: 4 areas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) + aliases and `/en/...`. */
 export function App() {
+  const [location] = useLocation();
   return (
     <Switch>
       <Route path="/">
-        <PlantView intro />
+        <ErrorBoundary scope="view" resetKey={location}>
+          <PlantView intro />
+        </ErrorBoundary>
       </Route>
       <Route path="/en">
-        <PlantView intro />
+        <ErrorBoundary scope="view" resetKey={location}>
+          <PlantView intro />
+        </ErrorBoundary>
       </Route>
       <Route path="/planta">
-        <PlantView />
+        <ErrorBoundary scope="view" resetKey={location}>
+          <PlantView />
+        </ErrorBoundary>
       </Route>
       <Route path="/en/planta">
-        <PlantView />
+        <ErrorBoundary scope="view" resetKey={location}>
+          <PlantView />
+        </ErrorBoundary>
       </Route>
       <Route path="/operacion">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <ControlRoomView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/en/operacion">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <ControlRoomView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/sala-de-control">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <ControlRoomView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/en/sala-de-control">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <ControlRoomView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/como-esta-hecho">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <HowItWorksView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/en/como-esta-hecho">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <HowItWorksView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/historico">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <YearView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/en/historico">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <YearView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/un-ano">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <YearView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route path="/en/un-ano">
-        <Suspense fallback={null}>
+        <LazyView resetKey={location}>
           <YearView />
-        </Suspense>
+        </LazyView>
       </Route>
       <Route>
-        <Redirect to="/" />
+        <LazyView resetKey={location}>
+          <NotFoundView />
+        </LazyView>
       </Route>
     </Switch>
   );

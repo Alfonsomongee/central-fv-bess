@@ -6,6 +6,7 @@
  * fallback — it reads the static `history/daily-ledger.json` written by `.github/workflows/daily-run.yml`.
  */
 import { csvCredits, LEDGER_SOURCES, PLANT_NOTICE, YEAR_SOURCES } from "./attribution";
+import { fetchJson } from "./http";
 import { LIVE_RUNS_BASE_URL } from "./live";
 
 export interface DailyLedgerRow {
@@ -183,39 +184,41 @@ export async function loadDailyLedger(
   if (supabaseUrl !== "" && supabaseAnonKey !== "") {
     try {
       const endpoint = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/daily_ledger?select=*&order=date_local.asc`;
-      const res = await fetch(endpoint, {
+      const raw = await fetchJson(endpoint, {
         cache: "no-cache",
         headers: {
           apikey: supabaseAnonKey,
           Authorization: `Bearer ${supabaseAnonKey}`,
         },
-        ...(signal ? { signal } : {}),
+        signal,
+        timeoutMs: 5_000,
+        retries: 0,
+        dedupe: false,
+        label: "supabase ledger",
       });
-      if (res.ok) {
-        const rows = parseLedgerRows(await res.json());
-        const updatedUtc = rows.reduce<string | null>(
-          (latest, r) => (latest === null || r.updated_utc > latest ? r.updated_utc : latest),
-          null,
-        );
-        return { source: rows.length > 0 ? "supabase" : "empty", updatedUtc, rows };
-      }
+      const rows = parseLedgerRows(raw);
+      const updatedUtc = rows.reduce<string | null>(
+        (latest, r) => (latest === null || r.updated_utc > latest ? r.updated_utc : latest),
+        null,
+      );
+      return { source: rows.length > 0 ? "supabase" : "empty", updatedUtc, rows };
     } catch {
       if (signal?.aborted) return { source: "empty", updatedUtc: null, rows: [] };
     }
   }
 
   try {
-    const res = await fetch(`${baseUrl}history/daily-ledger.json`, {
+    const json = await fetchJson(`${baseUrl}history/daily-ledger.json`, {
       cache: "no-cache",
-      ...(signal ? { signal } : {}),
+      signal,
+      timeoutMs: 6_000,
+      retries: 1,
+      label: "daily-ledger.json",
     });
-    if (res.ok) {
-      const json = (await res.json()) as unknown;
-      if (isRecord(json)) {
-        const rows = parseLedgerRows(json.rows);
-        const updatedUtc = asStr(json.updated_utc);
-        return { source: rows.length > 0 ? "live-runs" : "empty", updatedUtc, rows };
-      }
+    if (isRecord(json)) {
+      const rows = parseLedgerRows(json.rows);
+      const updatedUtc = asStr(json.updated_utc);
+      return { source: rows.length > 0 ? "live-runs" : "empty", updatedUtc, rows };
     }
   } catch {
     // Missing history file returns empty cleanly without failing the page.

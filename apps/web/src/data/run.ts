@@ -4,6 +4,7 @@
  */
 import { decompress as decompressZstd } from "fzstd";
 import { parquetReadObjects, type AsyncBuffer, type Compressors } from "hyparquet";
+import { fetchArrayBuffer, fetchJson } from "./http";
 
 /** Run published for the launch (docs/DAY_SELECTION.md). */
 export const PUBLISHED_RUN_DATE = "2026-05-26";
@@ -411,15 +412,9 @@ export async function readRunParquet(file: AsyncBuffer): Promise<Record<string, 
 
 /** Fetches and parses a published run from `apps/web/public/runs/`. */
 export async function loadRun(date: string, baseUrl = `${import.meta.env.BASE_URL}runs/`): Promise<RunData> {
-  const [manifestRes, parquetRes] = await Promise.all([
-    fetch(`${baseUrl}${date}.manifest.json`),
-    fetch(`${baseUrl}${date}.parquet`),
-  ]);
-  if (!manifestRes.ok) throw new Error(`manifest ${date}: HTTP ${String(manifestRes.status)}`);
-  if (!parquetRes.ok) throw new Error(`parquet ${date}: HTTP ${String(parquetRes.status)}`);
   const [manifestJson, buffer] = await Promise.all([
-    manifestRes.json() as Promise<unknown>,
-    parquetRes.arrayBuffer(),
+    fetchJson(`${baseUrl}${date}.manifest.json`, { label: `manifest ${date}` }),
+    fetchArrayBuffer(`${baseUrl}${date}.parquet`, { label: `parquet ${date}` }),
   ]);
   return parseRun(manifestJson, await readRunParquet(buffer));
 }

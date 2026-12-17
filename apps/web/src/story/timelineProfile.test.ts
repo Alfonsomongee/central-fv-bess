@@ -140,3 +140,36 @@ describe("axis labels and the needle's hour (T14)", () => {
     expect(ticksClearOfNeedle(ticks, 97, 36, 0.08)).toHaveLength(5);
   });
 });
+
+describe("DST transition timelines (92 and 100 quarters)", () => {
+  function dstLocalTimes(startIsoUtc: string, count: number): string[] {
+    const start = Date.parse(startIsoUtc);
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "Europe/Madrid",
+    });
+    return Array.from({ length: count }, (_, i) => fmt.format(new Date(start + i * 900_000)));
+  }
+
+  it("produces unique hour ticks and bounded geometry for 92-quarter and 100-quarter runs", () => {
+    for (const [startIso, count] of [
+      ["2026-03-28T23:00:00Z", 92],
+      ["2026-10-24T22:00:00Z", 100],
+    ] as const) {
+      const lt = dstLocalTimes(startIso, count);
+      const ticks = hourTicks(lt, 2);
+      const labels = ticks.map((t) => t.label);
+      expect(new Set(labels).size).toBe(labels.length);
+      expect(labels.at(-1)).toBe("24");
+      expect(fractionOf(count - 1, count)).toBe(1);
+
+      const values = Array.from({ length: count }, (_, i) => Math.sin((i / count) * Math.PI) * 50);
+      const scale = powerLaneScale(values, values, 40);
+      expect(areaPath(values, 60, 20)).not.toContain("NaN");
+      expect(stepLinePath(values, -10, 60, 20)).not.toContain("NaN");
+      expect(bandPath(values, scale, "up")).not.toContain("NaN");
+    }
+  });
+});

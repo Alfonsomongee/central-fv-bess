@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 import { parseEventManifest } from "../data/event";
 import { parseRegistry } from "../data/registry";
 import { parseManifest } from "../data/run";
-import { ADRS, buildRegistryRows, countRegistry, filterRegistryRows, PLANT_SUMMARY_KEYS } from "./howItWorks";
+import {
+  ADRS,
+  buildRegistryRows,
+  countRegistry,
+  filterRegistryRows,
+  MAX_REGISTRY_QUERY_LEN,
+  PLANT_SUMMARY_KEYS,
+  sanitizeRegistryQuery,
+} from "./howItWorks";
 
 const registry = parseRegistry(
   JSON.parse(await readFile(new URL("../../public/registry/registry.json", import.meta.url), "utf8")) as unknown,
@@ -59,5 +67,12 @@ describe("how-it-works data layer", () => {
       expect(a.title.es.length).toBeGreaterThan(10);
       expect(a.title.en.length).toBeGreaterThan(10);
     }
+  });
+
+  it("sanitizes registry search queries by removing control characters and capping length", () => {
+    expect(sanitizeRegistryQuery(null)).toBe("");
+    expect(sanitizeRegistryQuery("poi\u0000\u001f_mw\u007f")).toBe("poi_mw");
+    const long = "a".repeat(MAX_REGISTRY_QUERY_LEN + 40);
+    expect(sanitizeRegistryQuery(long)).toHaveLength(MAX_REGISTRY_QUERY_LEN);
   });
 });

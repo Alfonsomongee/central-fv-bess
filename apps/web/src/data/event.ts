@@ -5,6 +5,7 @@
 import { decompress as decompressZstd } from "fzstd";
 import { parquetReadObjects, type AsyncBuffer, type Compressors } from "hyparquet";
 import { create } from "zustand";
+import { fetchArrayBuffer, fetchJson } from "./http";
 
 export const PUBLISHED_EVENT_ID = "event-gfm-vs-gfl";
 /** Same contingency on the weak grid of the registry, `grid.scr_weak_ratio` (ADR 0019). */
@@ -134,10 +135,10 @@ export function parseEvent(manifestRaw: unknown, rows: readonly Record<string, u
 
 export async function fetchEvent(eventId: string = PUBLISHED_EVENT_ID): Promise<EventData> {
   const base = `${import.meta.env.BASE_URL}runs/${eventId}`;
-  const [mfRes, pqRes] = await Promise.all([fetch(`${base}.manifest.json`), fetch(`${base}.parquet`)]);
-  if (!mfRes.ok) throw new Error(`${eventId}.manifest.json: HTTP ${String(mfRes.status)}`);
-  if (!pqRes.ok) throw new Error(`${eventId}.parquet: HTTP ${String(pqRes.status)}`);
-  const [mfRaw, pqBuf] = await Promise.all([mfRes.json() as Promise<unknown>, pqRes.arrayBuffer()]);
+  const [mfRaw, pqBuf] = await Promise.all([
+    fetchJson(`${base}.manifest.json`, { label: `${eventId}.manifest.json` }),
+    fetchArrayBuffer(`${base}.parquet`, { label: `${eventId}.parquet` }),
+  ]);
   const rows = await readEventParquet(pqBuf);
   return parseEvent(mfRaw, rows);
 }

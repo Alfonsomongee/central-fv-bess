@@ -6,6 +6,8 @@ import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
 import { useYearStore } from "./data/yearStore";
+import { ErrorBoundary } from "./errors/ErrorBoundary";
+import { StatusNotice } from "./errors/StatusNotice";
 import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
 import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
@@ -269,39 +271,52 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           quality === "video" ? (
             <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
           ) : (
-            <Suspense fallback={null}>
-              <PlantScene
-                layout={layout}
-                registry={registry}
-                run={run}
-                quality={quality}
-                camera={{
-                  insets: tourFraming ? insets : NO_INSETS,
-                  subject: tourFraming && subjectKey !== null ? subjectOf(subjectKey) : null,
-                  pose:
-                    !intro && cutawayBlock
-                      ? cutawayCameraPose(cutawayBlock)
-                      : (!intro && framedEquipment !== null && framedEquipment === selected?.id
-                          ? equipmentCameraPose(selection)
-                          : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
-                  entry: intro ? 0 : chapterEntry,
-                  fly: !intro && entryAnimated,
-                  autoRotate: intro && !prefersReducedMotion(),
-                }}
-                selection={intro ? [] : selection}
-                isEventChapter={!intro && chapter === EVENT_CHAPTER}
-                cutawayBlockId={intro ? null : cutawayBlockId}
-                onPick={(id) => {
-                  if (!intro) {
-                    setDirectoryOpen(false);
-                    setEquipment(id);
-                  }
-                }}
-                readyKey={quality}
-                onFrameReady={handleFrameReady}
-                onContextLost={forceVideo}
-              />
-            </Suspense>
+            <ErrorBoundary
+              scope="scene"
+              resetKey={quality}
+              fallback={() => (
+                <>
+                  <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
+                  <p className="scene__fallback-note" role="status" data-testid="scene-render-fallback">
+                    {t.sceneRenderFallback}
+                  </p>
+                </>
+              )}
+            >
+              <Suspense fallback={null}>
+                <PlantScene
+                  layout={layout}
+                  registry={registry}
+                  run={run}
+                  quality={quality}
+                  camera={{
+                    insets: tourFraming ? insets : NO_INSETS,
+                    subject: tourFraming && subjectKey !== null ? subjectOf(subjectKey) : null,
+                    pose:
+                      !intro && cutawayBlock
+                        ? cutawayCameraPose(cutawayBlock)
+                        : (!intro && framedEquipment !== null && framedEquipment === selected?.id
+                            ? equipmentCameraPose(selection)
+                            : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
+                    entry: intro ? 0 : chapterEntry,
+                    fly: !intro && entryAnimated,
+                    autoRotate: intro && !prefersReducedMotion(),
+                  }}
+                  selection={intro ? [] : selection}
+                  isEventChapter={!intro && chapter === EVENT_CHAPTER}
+                  cutawayBlockId={intro ? null : cutawayBlockId}
+                  onPick={(id) => {
+                    if (!intro) {
+                      setDirectoryOpen(false);
+                      setEquipment(id);
+                    }
+                  }}
+                  readyKey={quality}
+                  onFrameReady={handleFrameReady}
+                  onContextLost={forceVideo}
+                />
+              </Suspense>
+            </ErrorBoundary>
           )
         )}
       </div>
@@ -411,14 +426,16 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           ) : (
             chapter === EVENT_CHAPTER &&
             validEvent && (
-              <Suspense fallback={null}>
-                <EventChartPanel
-                  event={validEvent}
-                  scrNormal={registryNumber(registry, "grid.scr_normal_ratio")}
-                  scrWeak={registryNumber(registry, "grid.scr_weak_ratio")}
-                  hiddenMobile={eventMobileTab !== "charts"}
-                />
-              </Suspense>
+              <ErrorBoundary scope="view" resetKey={chapter}>
+                <Suspense fallback={null}>
+                  <EventChartPanel
+                    event={validEvent}
+                    scrNormal={registryNumber(registry, "grid.scr_normal_ratio")}
+                    scrWeak={registryNumber(registry, "grid.scr_weak_ratio")}
+                    hiddenMobile={eventMobileTab !== "charts"}
+                  />
+                </Suspense>
+              </ErrorBoundary>
             )
           )}
           <div className={tourPhone ? "hud hud--tour" : "hud"} ref={hudRef}>
@@ -435,14 +452,25 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         </>
       )}
       {failed && (
-        <p className="run-error" role="alert">
-          {t.runLoadError}
-        </p>
+        <StatusNotice
+          message={registryMismatch ? t.registryMismatchError : t.runLoadError}
+          onRetry={() => {
+            if (registryMismatch) window.location.reload();
+            else {
+              if (runStatus === "error") void loadRun(PUBLISHED_RUN_DATE);
+              if (sceneStatus === "error") void loadScene();
+            }
+          }}
+        />
       )}
       {!failed && eventFailed && (
-        <p className="run-error" role="alert">
-          {t.eventLoadError}
-        </p>
+        <StatusNotice
+          message={eventMismatch ? t.registryMismatchError : t.eventLoadError}
+          onRetry={() => {
+            if (eventMismatch) window.location.reload();
+            else void loadEvent();
+          }}
+        />
       )}
     </>
   );

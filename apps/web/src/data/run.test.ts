@@ -13,6 +13,7 @@ import {
   type RunData,
 } from "./run";
 import { clampStep, runKey, useRunStore, valueAt } from "./store";
+import { queryTimeFromStep, stepFromQueryTime } from "../story/urlState";
 
 const runsDir = new URL("../../public/runs/", import.meta.url);
 const parquetPath = fileURLToPath(new URL(`${PUBLISHED_RUN_DATE}.parquet`, runsDir));
@@ -117,5 +118,39 @@ describe("run store", () => {
     await useRunStore.getState().load(PUBLISHED_RUN_DATE);
     expect(fetchSpy).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("DST transition runs (92 and 100 quarters)", () => {
+  function makeDstRows(startIsoUtc: string, count: number): Record<string, unknown>[] {
+    const start = Date.parse(startIsoUtc);
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "Europe/Madrid",
+    });
+    return Array.from({ length: count }, (_, i) => {
+      const base = rows[i % rows.length] ?? rows[0] ?? {};
+      const utc = new Date(start + i * 15 * 60_000);
+      return { ...base, timestamp_utc: utc, local_time: fmt.format(utc) };
+    });
+  }
+
+  it("parses and indexes 92-quarter spring DST and 100-quarter autumn DST runs", () => {
+    const springRows = makeDstRows("2026-03-28T23:00:00Z", 92);
+    const spring = parseRun({ ...manifestJson, date: "2026-03-29", steps: 92 }, springRows);
+    expect(spring.steps).toBe(92);
+    expect(stepFromLocalTime(spring, "02:00")).toBe(-1);
+    expect(stepFromLocalTime(spring, "03:00")).toBe(8);
+    expect(clampStep(120, spring.steps)).toBe(91);
+    expect(queryTimeFromStep(spring, stepFromQueryTime(spring, "23:45"))).toBe("23:45");
+
+    const autumnRows = makeDstRows("2026-10-24T22:00:00Z", 100);
+    const autumn = parseRun({ ...manifestJson, date: "2026-10-25", steps: 100 }, autumnRows);
+    expect(autumn.steps).toBe(100);
+    expect(stepFromLocalTime(autumn, "02:00")).toBe(8);
+    expect(clampStep(120, autumn.steps)).toBe(99);
+    expect(queryTimeFromStep(autumn, 99)).toBe("23:45");
   });
 });

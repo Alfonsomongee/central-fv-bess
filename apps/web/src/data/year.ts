@@ -2,6 +2,7 @@
  * One real year of the plant at energy level, written by `vega annual` (ADR 0020).
  * The page reads every figure from this file; nothing is computed from domain constants here.
  */
+import { fetchJson } from "./http";
 
 export const YEAR_COLUMNS = [
   "pv_ac_available_mwh",
@@ -161,9 +162,12 @@ export function parseYear(json: unknown): YearData {
 }
 
 export async function loadYear(signal?: AbortSignal): Promise<YearData> {
-  const res = await fetch(`${import.meta.env.BASE_URL}runs/year.json`, signal ? { signal } : {});
-  if (!res.ok) throw new Error(`year.json: HTTP ${String(res.status)}`);
-  return parseYear(await res.json());
+  return parseYear(
+    await fetchJson(`${import.meta.env.BASE_URL}runs/year.json`, {
+      signal,
+      label: "year.json",
+    }),
+  );
 }
 
 /** Sum of each calendar month of a daily column: `[YYYY-MM, total]` in date order. */

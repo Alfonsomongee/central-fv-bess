@@ -2,6 +2,7 @@
  * Field layout written by `vega layout export` (ADR 0010). Coordinates in metres with x east,
  * z north and the POI at the origin; the scene converts them with `toScene` (scene/frame.ts).
  */
+import { fetchJson } from "./http";
 
 /** [x_min, z_min, x_max, z_max] in metres. */
 export type Rect = readonly [number, number, number, number];
@@ -122,7 +123,5 @@ export function trackerCentres(b: PVBlock): Point[] {
 }
 
 export async function loadLayout(url = `${import.meta.env.BASE_URL}layout/layout.json`): Promise<FieldLayout> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`layout: HTTP ${String(res.status)}`);
-  return parseLayout(await res.json());
+  return parseLayout(await fetchJson(url, { label: "layout" }));
 }

@@ -334,6 +334,19 @@ export function countRegistry(rows: readonly RegistryRow[]): RegistryCounts {
   return { total: rows.length, verified, normative, market, design, illustrative, illustrativeInRun };
 }
 
+export const MAX_REGISTRY_QUERY_LEN = 120;
+
+/** Strips control characters and caps registry search query length. */
+export function sanitizeRegistryQuery(raw: string | null): string {
+  if (raw === null) return "";
+  let clean = "";
+  for (const ch of raw) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0x20 && code !== 0x7f) clean += ch;
+  }
+  return clean.slice(0, MAX_REGISTRY_QUERY_LEN);
+}
+
 export function filterRegistryRows(
   rows: readonly RegistryRow[],
   kind: KindFilter,

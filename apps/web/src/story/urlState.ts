@@ -21,10 +21,13 @@ export interface StoryQuery {
   readonly legacy?: boolean;
   /** The old overview (`cap=0`) now lives at the intro. */
   readonly toIntro?: boolean;
+  /** Unrecognized or out-of-range parameters were present and should be cleaned from the address bar. */
+  readonly dirty?: boolean;
 }
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const EQUIPMENT_ID = /^[A-Z0-9][A-Z0-9_-]{0,31}$/;
+const ALLOWED_KEYS = new Set(["paso", "anexo", "t", "eq", "cf", "cap", "quality", "render"]);
 
 /** Old chapter of `?cap=` → chapter of the tour now. The old event is the annex. */
 const LEGACY_CAP: Readonly<Record<number, number>> = {
@@ -38,8 +41,29 @@ const LEGACY_CAP: Readonly<Record<number, number>> = {
 /** The comparator only existed at the old midday (`cap=3`). */
 const LEGACY_COMPARATOR_CAP = 3;
 
+function isValidParamValue(key: string, val: string): boolean {
+  if (key === "paso") return val === "cierre" || /^[1-4]$/.test(val);
+  if (key === "anexo") return val === "red";
+  if (key === "t") return HHMM.test(val);
+  if (key === "eq") return EQUIPMENT_ID.test(val);
+  if (key === "cf") return val === "1";
+  if (key === "cap") return /^\d+$/.test(val) && (val === "0" || LEGACY_CAP[Number(val)] !== undefined);
+  if (key === "quality") return val === "high" || val === "low" || val === "video";
+  if (key === "render") return val === "clean";
+  return false;
+}
+
 export function parseStoryQuery(search: string): StoryQuery {
   const q = new URLSearchParams(search);
+  let dirty = false;
+  for (const [k, v] of q.entries()) {
+    if (!ALLOWED_KEYS.has(k) || !isValidParamValue(k, v)) {
+      dirty = true;
+      break;
+    }
+  }
+  if (q.get("anexo") === "red" && q.get("paso") !== null) dirty = true;
+
   const eqRaw = q.get("eq");
   const eq = eqRaw !== null && EQUIPMENT_ID.test(eqRaw) ? eqRaw : null;
   const cf = q.get("cf") === "1";
@@ -51,20 +75,39 @@ export function parseStoryQuery(search: string): StoryQuery {
   else if (paso !== null && /^[1-4]$/.test(paso)) chapter = Number(paso);
   if (chapter !== null) {
     const t = q.get("t");
-    return { chapter, t: t !== null && HHMM.test(t) ? t : null, eq, ...(cf ? { cf: true } : {}) };
+    return {
+      chapter,
+      t: t !== null && HHMM.test(t) ? t : null,
+      eq,
+      ...(cf ? { cf: true } : {}),
+      ...(dirty ? { dirty: true } : {}),
+    };
   }
 
   const capRaw = q.get("cap");
   const cap = capRaw !== null && /^\d+$/.test(capRaw) ? Number(capRaw) : null;
-  if (cap === 0) return { chapter: null, t: null, eq, toIntro: true, legacy: true };
+  if (cap === 0) return { chapter: null, t: null, eq, toIntro: true, legacy: true, ...(dirty ? { dirty: true } : {}) };
   const mapped = cap !== null ? LEGACY_CAP[cap] : undefined;
   if (mapped !== undefined) {
     // Each step has its own time, so the old `t` goes; the comparator stays only where it was.
-    return { chapter: mapped, t: null, eq, ...(cf && cap === LEGACY_COMPARATOR_CAP ? { cf: true } : {}), legacy: true };
+    return {
+      chapter: mapped,
+      t: null,
+      eq,
+      ...(cf && cap === LEGACY_COMPARATOR_CAP ? { cf: true } : {}),
+      legacy: true,
+      ...(dirty ? { dirty: true } : {}),
+    };
   }
 
   const t = q.get("t");
-  return { chapter: null, t: t !== null && HHMM.test(t) ? t : null, eq, ...(cf ? { cf: true } : {}) };
+  return {
+    chapter: null,
+    t: t !== null && HHMM.test(t) ? t : null,
+    eq,
+    ...(cf ? { cf: true } : {}),
+    ...(dirty ? { dirty: true } : {}),
+  };
 }
 
 /** Query string without the leading "?", keys in a fixed order; empty fields are left out. */

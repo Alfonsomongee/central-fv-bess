@@ -484,7 +484,11 @@ export function TrendCharts({
       ) : null}
       </div>
       {/* When the demand cannot be read it is one line, not a block (T17). */}
-      {gridState === "error" && !grid && <p className="cr-trends__note">{t.trendGridUnavailable}</p>}
+      {gridState === "error" && !grid && (
+        <p className="cr-trends__note" role="status" data-testid="cr-redata-note">
+          {t.trendGridUnavailable}
+        </p>
+      )}
       {children}
     </section>
   );

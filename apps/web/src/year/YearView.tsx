@@ -19,8 +19,10 @@ import {
 import { loadCapture, type CaptureData } from "../data/capture";
 import { useSceneData } from "../data/sceneData";
 import { cellAt, loadSensitivity, type SensitivityData } from "../data/sensitivity";
-import { loadYear, monthlyTotals, type YearColumn, type YearData, type YearDegradationPoint } from "../data/year";
+import { monthlyTotals, type YearColumn, type YearDegradationPoint } from "../data/year";
+import { useYearStore } from "../data/yearStore";
 import { REPO_URL } from "../equipment/sheet";
+import { StatusNotice } from "../errors/StatusNotice";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
 import { CursorPlot, type XRange } from "./CursorPlot";
@@ -421,7 +423,18 @@ export function YearView() {
     if (explicit !== null) {
       userPickedTabRef.current = true;
       setActiveTab(explicit);
-    } else if (path === "/un-ano" || path === "/en/un-ano") {
+      if (typeof window !== "undefined") {
+        const expected = `?tab=${explicit}`;
+        if (window.location.search !== expected) {
+          window.history.replaceState(null, "", `${window.location.pathname}${expected}${window.location.hash}`);
+        }
+      }
+      return;
+    }
+    if (typeof window !== "undefined" && window.location.search !== "") {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+    }
+    if (path === "/un-ano" || path === "/en/un-ano") {
       setActiveTab("anual");
     }
   }, [search, path]);
@@ -440,34 +453,40 @@ export function YearView() {
   const registry = useSceneData((s) => s.registry);
   const sceneStatus = useSceneData((s) => s.status);
   const loadScene = useSceneData((s) => s.load);
-  const [year, setYear] = useState<YearData | null>(null);
+  const year = useYearStore((s) => s.year);
+  const yearStatus = useYearStore((s) => s.status);
+  const loadYearStore = useYearStore((s) => s.load);
   const [ledger, setLedger] = useState<LedgerLoadResult>({ source: "empty", updatedUtc: null, rows: [] });
-  const [failed, setFailed] = useState(false);
   const [sizing, setSizing] = useState<SensitivityData | null>(null);
+  const [sizingFailed, setSizingFailed] = useState(false);
   const [capture, setCapture] = useState<CaptureData | null>(null);
+  const [captureFailed, setCaptureFailed] = useState(false);
 
   useEffect(() => {
     void loadScene();
+    void loadYearStore();
     const ctrl = new AbortController();
-    loadYear(ctrl.signal)
-      .then(setYear)
-      .catch((err: unknown) => {
-        if (!ctrl.signal.aborted) {
-          console.error(err);
-          setFailed(true);
-        }
-      });
     // Optional section: without its artifact the rest of the year still shows.
     loadSensitivity(ctrl.signal)
-      .then(setSizing)
-      .catch((err: unknown) => {
-        if (!ctrl.signal.aborted) console.error(err);
+      .then((d) => {
+        if (!ctrl.signal.aborted) {
+          setSizing(d);
+          setSizingFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setSizingFailed(true);
       });
     // The captured-price section is optional: if its artifact is missing the rest of the year still shows.
     loadCapture(ctrl.signal)
-      .then(setCapture)
-      .catch((err: unknown) => {
-        if (!ctrl.signal.aborted) console.error(err);
+      .then((d) => {
+        if (!ctrl.signal.aborted) {
+          setCapture(d);
+          setCaptureFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setCaptureFailed(true);
       });
     void loadDailyLedger(ctrl.signal).then((res) => {
       if (!ctrl.signal.aborted) setLedger(res);
@@ -475,10 +494,10 @@ export function YearView() {
     return () => {
       ctrl.abort();
     };
-  }, [loadScene]);
+  }, [loadScene, loadYearStore]);
 
   const mismatch = Boolean(year && registry && year.registryHash !== registry.registryHash);
-  const error = failed || mismatch || sceneStatus === "error";
+  const error = yearStatus === "error" || mismatch || sceneStatus === "error";
   const ready = !error && year !== null && registry !== null;
 
   const xs = useMemo(() => (year ? dayX(year.dates) : []), [year]);
@@ -554,9 +573,24 @@ export function YearView() {
     <div className="hiw-page" data-year-status={ready ? "ready" : error ? "error" : "loading"}>
       <TopBar />
       {error && (
-        <p className="run-error" role="alert">
-          {t.yearLoadError}
-        </p>
+        <StatusNotice
+          inline
+          message={mismatch ? t.registryMismatchError : t.yearLoadError}
+          onRetry={() => {
+            if (mismatch) window.location.reload();
+            else {
+              void loadScene();
+              void loadYearStore();
+            }
+          }}
+        />
+      )}
+      {!ready && !error && (
+        <main className="hiw-main">
+          <p className="view-loading" role="status">
+            {t.viewLoadingYear}
+          </p>
+        </main>
       )}
       {ready && k && charts && (
         <main className="hiw-main">
@@ -832,6 +866,16 @@ export function YearView() {
                 </details>
               </section>
 
+              {!cap && captureFailed && (
+                <section className="hiw-section" aria-labelledby="year-capture-unavailable">
+                  <h2 id="year-capture-unavailable" className="hiw-h2">
+                    {t.captureTitle}
+                  </h2>
+                  <p className="cr-degraded-note" role="status" data-testid="year-optional-error">
+                    {t.yearOptionalUnavailable}
+                  </p>
+                </section>
+              )}
               {cap && (
                 <section className="hiw-section" aria-labelledby="year-capture" data-capture-section>
                   <h2 id="year-capture" className="hiw-h2">
@@ -982,6 +1026,16 @@ export function YearView() {
             />
           </section>
 
+          {!size && sizingFailed && (
+            <section className="hiw-section" aria-labelledby="year-sizing-unavailable">
+              <h2 id="year-sizing-unavailable" className="hiw-h2">
+                {t.sizingTitle}
+              </h2>
+              <p className="cr-degraded-note" role="status" data-testid="year-optional-error">
+                {t.yearOptionalUnavailable}
+              </p>
+            </section>
+          )}
           {size && sizeRef && (
             <section className="hiw-section" aria-labelledby="year-sizing" data-sizing-section>
               <h2 id="year-sizing" className="hiw-h2">

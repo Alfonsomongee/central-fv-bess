@@ -3,6 +3,7 @@
  * (ADR 0038). Every figure is read from `runs/capture_prices.json`; nothing is computed here from
  * domain constants.
  */
+import { fetchJson } from "./http";
 
 export const CAPTURE_FIELDS = [
   "quarters",
@@ -101,7 +102,10 @@ export function parseCapture(json: unknown): CaptureData {
 }
 
 export async function loadCapture(signal?: AbortSignal): Promise<CaptureData> {
-  const res = await fetch(`${import.meta.env.BASE_URL}runs/capture_prices.json`, signal ? { signal } : {});
-  if (!res.ok) throw new Error(`capture_prices.json: HTTP ${String(res.status)}`);
-  return parseCapture(await res.json());
+  return parseCapture(
+    await fetchJson(`${import.meta.env.BASE_URL}runs/capture_prices.json`, {
+      signal,
+      label: "capture_prices.json",
+    }),
+  );
 }

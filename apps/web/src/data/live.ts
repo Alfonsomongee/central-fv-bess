@@ -5,6 +5,8 @@
  * The web reads them at run time; when the index is missing, malformed or computed with another
  * registry, those days are simply not offered and the published extreme day stays.
  */
+import type { Locale } from "@vega/units";
+import { fetchJson } from "./http";
 import { PUBLISHED_RUN_DATE, type RunData } from "./run";
 
 /** Where the daily workflow publishes. Overridable for local tests (`VITE_LIVE_RUNS_URL`). */
@@ -89,10 +91,15 @@ export function runLocation(
   return { id: entry.file, baseUrl };
 }
 
-export async function loadLiveIndex(baseUrl = LIVE_RUNS_BASE_URL): Promise<LiveIndex> {
-  const res = await fetch(`${baseUrl}index.json`, { cache: "no-cache" });
-  if (!res.ok) throw new Error(`live index: HTTP ${String(res.status)}`);
-  return parseLiveIndex(await res.json());
+export async function loadLiveIndex(baseUrl = LIVE_RUNS_BASE_URL, signal?: AbortSignal): Promise<LiveIndex> {
+  const json = await fetchJson(`${baseUrl}index.json`, {
+    cache: "no-cache",
+    signal,
+    timeoutMs: 6_000,
+    retries: 1,
+    label: "live index",
+  });
+  return parseLiveIndex(json);
 }
 
 /** `?day=observed|today|scheduled` of `/operacion`; anything else is the extreme day. */
@@ -101,9 +108,10 @@ export function parseDaySource(search: string): DaySource {
   return isRealDayKind(d) ? d : "extreme";
 }
 
-/** Whether the query string explicitly requests a specific `?day=` value. */
+/** Whether the query string explicitly requests a valid `?day=` value. */
 export function hasExplicitDayParam(search: string): boolean {
-  return new URLSearchParams(search).get("day") !== null;
+  const d = new URLSearchParams(search).get("day");
+  return d === "extreme" || isRealDayKind(d);
 }
 
 /** Preferred real day for `/operacion` when the URL has no explicit `?day=` (ADR 0026). */
@@ -141,4 +149,16 @@ export function observedUntil(run: RunData): Date | null {
   if (raw === undefined) return null;
   const d = new Date(raw);
   return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Formats a UTC ISO timestamp or Date as `HH:MM` in `timeZone`, or `null` when invalid. */
+export function formatLocalTime(isoOrDate: string | Date, timeZone: string, locale: Locale): string | null {
+  const d = typeof isoOrDate === "string" ? new Date(isoOrDate) : isoOrDate;
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(d);
 }

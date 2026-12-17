@@ -1,4 +1,5 @@
 /** Registry published by `vega registry export` (apps/web/public/registry/registry.json). */
+import { fetchJson } from "./http";
 
 export interface RegistryParameter {
   readonly value: number | string | boolean;
@@ -40,7 +41,5 @@ export function registryNumber(reg: Registry, key: string): number {
 }
 
 export async function loadRegistry(url = `${import.meta.env.BASE_URL}registry/registry.json`): Promise<Registry> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`registry: HTTP ${String(res.status)}`);
-  return parseRegistry(await res.json());
+  return parseRegistry(await fetchJson(url, { label: "registry" }));
 }

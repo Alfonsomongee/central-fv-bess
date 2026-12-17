@@ -4,6 +4,7 @@
  * (`vega trace export`). Both are read lazily, only when a source panel or the bibliography opens.
  */
 import { create } from "zustand";
+import { fetchJson } from "./http";
 
 export type ReferenceParts = readonly [before: string, italic: string, after: string];
 
@@ -115,29 +116,28 @@ type Status = "idle" | "loading" | "ready" | "error";
 
 interface SourcesState {
   status: Status;
+  error: string | null;
   bibliography: Bibliography | null;
   trace: Trace | null;
   load: () => Promise<void>;
 }
 
-async function fetchJson(path: string): Promise<unknown> {
-  const res = await fetch(`${import.meta.env.BASE_URL}${path}`);
-  if (!res.ok) throw new Error(`${path}: HTTP ${String(res.status)}`);
-  return res.json();
-}
-
 export const useSources = create<SourcesState>()((set, get) => ({
   status: "idle",
+  error: null,
   bibliography: null,
   trace: null,
   load: async () => {
     if (get().status === "loading" || get().status === "ready") return;
-    set({ status: "loading" });
+    set({ status: "loading", error: null });
     try {
-      const [bib, trace] = await Promise.all([fetchJson("bibliography/bibliography.json"), fetchJson("runs/trace.json")]);
-      set({ status: "ready", bibliography: parseBibliography(bib), trace: parseTrace(trace) });
-    } catch {
-      set({ status: "error" });
+      const [bib, trace] = await Promise.all([
+        fetchJson(`${import.meta.env.BASE_URL}bibliography/bibliography.json`, { label: "bibliography/bibliography.json" }),
+        fetchJson(`${import.meta.env.BASE_URL}runs/trace.json`, { label: "runs/trace.json" }),
+      ]);
+      set({ status: "ready", bibliography: parseBibliography(bib), trace: parseTrace(trace), error: null });
+    } catch (e) {
+      set({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }
   },
 }));
