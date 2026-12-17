@@ -234,12 +234,21 @@ def _check_live_runs(
     days_dir = live_dir / "history" / "days"
     fc_dir = live_dir / "history" / "forecasts"
     parquet_stats = []
+    # Days of the current month live in history/days; complete months are compacted into
+    # history/months/YYYY-MM.parquet (ADR 0037) and split back by Madrid local date here.
+    day_frames: list[tuple[str, Any]] = []
+    months_dir = live_dir / "history" / "months"
+    for p in sorted(months_dir.glob("*.parquet")) if months_dir.is_dir() else []:
+        month_df = pq.read_table(p).to_pandas()
+        local = month_df.index.tz_convert("Europe/Madrid").date
+        for day, part in month_df.groupby(local):
+            day_frames.append((day.isoformat(), part))
     for p in sorted(days_dir.glob("*.parquet")):
-        tbl = pq.read_table(p)
-        pdf = tbl.to_pandas()
+        day_frames.append((p.stem, pq.read_table(p).to_pandas()))
+    for day_iso, pdf in sorted(day_frames, key=lambda item: item[0]):
         parquet_stats.append(
             {
-                "date": p.stem,
+                "date": day_iso,
                 "rows": len(pdf),
                 "cols": len(pdf.columns),
                 "nan_cells": int(pdf.isna().sum().sum()),
