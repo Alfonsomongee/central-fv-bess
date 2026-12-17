@@ -110,8 +110,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 0: 0-3 hecha) | `docs/prompts/04-auditoria-prelanzamiento.md` |
-| Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | rama `chore/canonical-domain` (`apps/web/src/siteConfig.ts`, `CITATION.cff`) |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 0 cerrada/documentada) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
+| Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
+| Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada; CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | rama `data/input-crosscheck` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -193,6 +195,19 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+### 2026-12-17 — Antigravity — Encargo 4 · Fase 0 (0-1 Contraste real ADR 0040 y 0-2 Zenodo)
+- **0-3 fusionado:** PR #132 (`chore/canonical-domain`) en verde en los 7 jobs de CI y fusionado en `main` (`3039807`).
+- **0-2 (Zenodo, sin tag ni release):**
+  - `gh api repos/Alfonsomongee/central-fv-bess/hooks` → `[]` (integración OAuth de Zenodo pendiente del autor).
+  - Validados `.zenodo.json` (`Apache-2.0`, `creators`, `keywords`, atribución C3S) y `CITATION.cff` (`1.2.0`, `url: https://web-ekwi.vercel.app`).
+  - `vega dataset export` probado en scratch: 17 ficheros, `SHA256SUMS` verificado y 0 ficheros de REData/ESIOS/ERNI.
+  - Queda pendiente del autor activar el interruptor OAuth en Zenodo y confirmar expresamente el tag `v1.2`.
+- **0-1 (ADR 0040, `data/validation/input_crosscheck.json`):**
+  - **ENTSO-E 17.1.G** (`10YES-REE------0`, `2025-12-01` a `2026-11-30`): descarga real completada (`69.935` filas a `15 min`; `A04`: `n=34.946`, media `66,78 €/MWh`, `p05 −10,0`, `p95 200,31`, `23,46 %` negativos; `A05`: `n=34.989`, media `101,65 €/MWh`, `p05 −3,98`, `p95 227,38`, `9,17 %` negativos). `entsoe-tp` pasa a `verified: true`.
+  - **CAMS (`cams-radiation`)**: `HTTP 403 Forbidden` (`required licences not accepted`: el autor debe aceptar las licencias de `cams-solar-radiation-timeseries` en su cuenta de Copernicus ADS). Sigue en `verified: false`.
+  - **AEMET (`aemet-opendata`)**: `MissingKeyError` (`AEMET_API_KEY` ausente en el `.env` local, aunque consta en `gh secret list`). Sigue en `verified: false`.
+  - Regenerada `apps/web/public/bibliography/bibliography.json`, verificadas las citas con `scripts/check_citations.py` y comprobado `0` coincidencias de secretos en `input_crosscheck.json`.
+
 ### 2026-12-17 — Antigravity — Encargo 4 · Fase 0 (0-3 Dominio canónico)
 - Decisión del dominio canónico (delegada por el autor): `https://web-ekwi.vercel.app`.
   - CLI `vercel` no instalado en esta máquina (`Get-Command vercel` vacío).

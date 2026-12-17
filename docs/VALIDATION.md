@@ -181,6 +181,9 @@ las cifras publicadas por Red Eléctrica.
   la suma de líneas y transformadores (`±0,001 MW`); referencia de pérdidas a `Q_POI = 0`.
 - Liquidación de un mes construido a mano. Todo parámetro lleva fuente, y los normativos, `verified`.
 
+### 2.11 Contraste de entradas externas (ADR 0040)
+`data/validation/input_crosscheck.json` (`2025-12-01` a `2026-11-30`, Mérida `38,92° N, 6,34° O`): ENTSO-E 17.1.G (`10YES-REE------0`) descargado con `69.935` filas a `15 min` (categoría `A04`: `34.946` filas, media `66,78 €/MWh`, `23,46 %` negativos; `A05`: `34.989` filas, media `101,65 €/MWh`, `9,17 %` negativos). CAMS (`HTTP 403`: licencias pendientes de aceptar en ADS) y AEMET (`AEMET_API_KEY` ausente en el `.env` local) quedan pendientes de primera descarga real.
+
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
 quien escribió el modelo) revisa: fuentes del registro tocadas, tests de validación y textos de la UI. Sus
