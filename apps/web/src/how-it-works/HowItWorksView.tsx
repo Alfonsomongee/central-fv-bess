@@ -22,6 +22,7 @@ import {
   type PvgisInterannual,
 } from "../data/validation";
 import { REPO_URL } from "../equipment/sheet";
+import { StatusNotice } from "../errors/StatusNotice";
 import { ReferenceText } from "../story/SourcePanel";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { TopBar } from "../TopBar";
@@ -33,6 +34,7 @@ import {
   countRegistry,
   filterRegistryRows,
   PLANT_SUMMARY_KEYS,
+  sanitizeRegistryQuery,
   type KindFilter,
   type ParameterKind,
 } from "./howItWorks";
@@ -58,7 +60,20 @@ export function HowItWorksView() {
   const [interannual, setInterannual] = useState<PvgisInterannual | null>(null);
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   // `?q=` comes from the «Fuente» panel of a chapter: open the registry already filtered.
-  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
+  const [query, setQuery] = useState(() =>
+    sanitizeRegistryQuery(new URLSearchParams(window.location.search).get("q")),
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || window.location.search === "") return;
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("q");
+    const sanitized = sanitizeRegistryQuery(raw);
+    const expectedSearch = sanitized !== "" ? `?q=${encodeURIComponent(sanitized)}` : "";
+    if (window.location.search !== expectedSearch) {
+      window.history.replaceState(null, "", `${window.location.pathname}${expectedSearch}${window.location.hash}`);
+    }
+  }, []);
   const [bibQuery, setBibQuery] = useState("");
   const sourcesStatus = useSources((s) => s.status);
   const bibliography = useSources((s) => s.bibliography);
@@ -163,9 +178,25 @@ export function HowItWorksView() {
     <div className="hiw-page" data-hiw-status={ready ? "ready" : failed ? "error" : "loading"}>
       <TopBar />
       {failed && (
-        <p className="run-error" role="alert">
-          {t.runLoadError}
-        </p>
+        <StatusNotice
+          inline
+          message={hashMismatch ? t.registryMismatchError : t.runLoadError}
+          onRetry={() => {
+            if (hashMismatch) window.location.reload();
+            else {
+              if (runStatus === "error") void loadRun(PUBLISHED_RUN_DATE);
+              if (sceneStatus === "error") void loadScene();
+              if (eventStatus === "error") void loadEvent();
+            }
+          }}
+        />
+      )}
+      {!ready && !failed && (
+        <main className="hiw-main">
+          <p className="view-loading" role="status">
+            {t.viewLoadingHowItWorks}
+          </p>
+        </main>
       )}
       {ready && (
         <main className="hiw-main">

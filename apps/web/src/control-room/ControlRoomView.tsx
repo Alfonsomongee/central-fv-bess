@@ -9,9 +9,11 @@ import { formatNumber, formatQuantity } from "@vega/units";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import {
+  formatLocalTime,
   hasExplicitDayParam,
   loadLiveIndex,
   nowPosition,
+  observedUntil,
   parseDaySource,
   pickPreferredRealDay,
   runLocation,
@@ -26,6 +28,7 @@ import { PUBLISHED_RUN_DATE, type RunData } from "../data/run";
 import { useSceneData } from "../data/sceneData";
 import { useRunStore, valueAt } from "../data/store";
 import { useTopologyStore } from "../data/topology";
+import { StatusNotice } from "../errors/StatusNotice";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
 import { useStoryStore } from "../story/storyStore";
 import { Timeline } from "../story/Timeline";
@@ -150,14 +153,13 @@ export function ControlRoomView() {
 
   const chapter = useStoryStore((s) => s.chapter);
 
-  // Day shown (ADR 0014, 0026): if URL specifies `?day=`, honor it; otherwise prefer real days
-  // (`today` -> `observed` -> `scheduled`) once the live index loads, falling back to extreme.
-  const [explicitDay] = useState(() =>
-    typeof window !== "undefined" && hasExplicitDayParam(window.location.search),
-  );
-  const autoPickedRef = useRef(false);
-  const [day, setDay] = useState<DaySource>(() =>
-    typeof window === "undefined" ? "extreme" : parseDaySource(window.location.search),
+  // Day shown (ADR 0014, 0026): if URL specifies `?day=`, honor it; otherwise wait for live index +
+  // hashes before triggering `loadRun`, then prefer real days (`today` -> `observed` -> `scheduled`)
+  // and notify explicitly if live-runs cannot be reached.
+  const [userDay, setUserDay] = useState<DaySource | null>(() =>
+    typeof window !== "undefined" && hasExplicitDayParam(window.location.search)
+      ? parseDaySource(window.location.search)
+      : null,
   );
   const [liveIndex, setLiveIndex] = useState<LiveIndex | null>(null);
   const [liveState, setLiveState] = useState<"loading" | "ready" | "error">("loading");
@@ -165,40 +167,38 @@ export function ControlRoomView() {
   useEffect(() => {
     void loadScene();
     void loadTopology();
-    let alive = true;
-    loadLiveIndex().then(
+    const ctrl = new AbortController();
+    loadLiveIndex(undefined, ctrl.signal).then(
       (idx) => {
-        if (!alive) return;
+        if (ctrl.signal.aborted) return;
         setLiveIndex(idx);
         setLiveState("ready");
       },
       () => {
-        if (alive) setLiveState("error");
+        if (!ctrl.signal.aborted) setLiveState("error");
       },
     );
     return () => {
-      alive = false;
+      ctrl.abort();
     };
   }, [loadScene, loadTopology]);
 
   const registryHash = registry?.registryHash ?? null;
   const topologyHash = topology?.topologyHash ?? null;
-  useEffect(() => {
-    if (explicitDay || autoPickedRef.current || liveState !== "ready") return;
-    if (registryHash === null || topologyHash === null) return;
-    autoPickedRef.current = true;
-    const preferred = pickPreferredRealDay(liveIndex, registryHash, topologyHash);
-    if (preferred !== null) setDay(preferred);
-  }, [explicitDay, liveState, liveIndex, registryHash, topologyHash]);
-
   const usable = (kind: RealDayKind) => usableRealDay(liveIndex, kind, registryHash, topologyHash);
-  const entry = day === "extreme" ? null : usable(day);
-  // Decide once the live index and hashes resolve (Wait when `!explicitDay` so auto-pick runs first).
-  const autoPending = !explicitDay && liveState === "loading";
+  const liveReadyWithHashes = liveState === "ready" && registryHash !== null && topologyHash !== null;
   const decided =
-    !autoPending &&
-    (day === "extreme" || liveState === "error" || (liveState === "ready" && registryHash !== null && topologyHash !== null));
-  const shownDay: DaySource = day !== "extreme" && entry !== null ? day : "extreme";
+    userDay !== null
+      ? userDay === "extreme" || liveState === "error" || liveReadyWithHashes
+      : liveState === "error" || liveReadyWithHashes;
+  const requestedDay: DaySource =
+    userDay !== null
+      ? userDay
+      : liveReadyWithHashes
+        ? (pickPreferredRealDay(liveIndex, registryHash, topologyHash) ?? "extreme")
+        : "extreme";
+  const entry = requestedDay === "extreme" ? null : usable(requestedDay);
+  const shownDay: DaySource = requestedDay !== "extreme" && entry !== null ? requestedDay : "extreme";
   const location = runLocation(shownDay, entry);
 
   useEffect(() => {
@@ -247,7 +247,20 @@ export function ControlRoomView() {
         : shownDay === "scheduled"
           ? t.crDayNoteScheduled
           : t.crDayNoteExtreme;
-  const fellBack = day !== "extreme" && decided && shownDay === "extreme";
+  const liveErrorFallback = liveState === "error" && shownDay === "extreme" && userDay !== "extreme";
+  const fellBack = (requestedDay !== "extreme" && decided && shownDay === "extreme") || liveErrorFallback;
+  const isStaleToday = Boolean(ready && shownDay === "today" && nowPosition(run, new Date()) === null);
+  const publishedHm =
+    ready && liveIndex ? formatLocalTime(liveIndex.generatedUtc, run.manifest.timezone_display, locale) : null;
+  const observedDate = ready ? observedUntil(run) : null;
+  const observedHm =
+    ready && observedDate ? formatLocalTime(observedDate, run.manifest.timezone_display, locale) : null;
+  const liveTimeSuffix =
+    shownDay === "today" && observedHm && publishedHm
+      ? t.crLiveObservedAndPublished.replace("{observed}", observedHm).replace("{published}", publishedHm)
+      : shownDay !== "extreme" && publishedHm
+        ? t.crLivePublishedAt.replace("{published}", publishedHm)
+        : null;
 
   function formatRunDate(isoDate: string): string {
     const parts = isoDate.split("-");
@@ -285,9 +298,20 @@ export function ControlRoomView() {
     <div className="cr-page" data-cr-status={ready ? "ready" : failed ? "error" : "loading"}>
       <TopBar />
       {failed && (
-        <p className="run-error" role="alert">
-          {t.runLoadError}
-        </p>
+        <StatusNotice
+          inline
+          message={hashMismatch ? t.registryMismatchError : t.runLoadError}
+          onRetry={() => {
+            window.location.reload();
+          }}
+        />
+      )}
+      {!ready && !failed && (
+        <main className="cr-main">
+          <p className="view-loading" role="status">
+            {t.viewLoadingControlRoom}
+          </p>
+        </main>
       )}
       {ready && summary && (
         <>
@@ -312,7 +336,7 @@ export function ControlRoomView() {
                       aria-pressed={active}
                       disabled={unavailable}
                       onClick={() => {
-                        setDay(source);
+                        setUserDay(source);
                       }}
                     >
                       <span className="cr-day-tab__name">{dayShortName(source)}</span>
@@ -331,6 +355,11 @@ export function ControlRoomView() {
           </div>
 
           <main className="cr-main">
+            {(liveErrorFallback || isStaleToday) && (
+              <p className="cr-degraded-note" role="status" data-testid="cr-live-degraded">
+                {liveErrorFallback ? t.crDayLiveError : t.crTodayStaleNote.replace("{date}", formatRunDate(run.manifest.date))}
+              </p>
+            )}
             {run.manifest.ems && (
               <section className="cr-band cr-band--single cr-band--ems">
                 <EmsPanel ems={run.manifest.ems} />
@@ -431,7 +460,14 @@ export function ControlRoomView() {
 
           <footer className="cr-footer">
             <p className="cr-footer__text" data-testid="cr-day-note">
-              {fellBack ? t.crDayFallback : dayNote} · {t.crModelNote}
+              {liveErrorFallback
+                ? t.crDayLiveError
+                : fellBack
+                  ? t.crDayFallback
+                  : `${dayNote}${liveTimeSuffix ? ` · ${liveTimeSuffix}` : ""}${
+                      isStaleToday ? ` · ${t.crTodayStaleNote.replace("{date}", formatRunDate(run.manifest.date))}` : ""
+                    }`}{" "}
+              · {t.crModelNote}
             </p>
           </footer>
         </>

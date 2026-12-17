@@ -97,4 +97,20 @@ describe("REData peninsular demand", () => {
     expect(enText).toContain("13/12/2026");
     expect(enText).toContain("00:30");
   });
+
+  it("aligns 5-minute samples across 92-quarter and 100-quarter DST runs", () => {
+    const springStart = "2026-03-28T23:00:00Z";
+    const springUtc = Array.from({ length: 92 }, (_, i) => new Date(Date.parse(springStart) + i * 900_000));
+    const springSamples = parseDemandSamples({ included: [{ type: "Real", attributes: { values: five(springStart, 92 * 3, () => 25_000) } }] }).realMw;
+    const alignedSpring = alignToRun(springSamples, springUtc);
+    expect(alignedSpring).toHaveLength(92);
+    expect(alignedSpring.every((v) => v === 25_000)).toBe(true);
+
+    const autumnStart = "2026-10-24T22:00:00Z";
+    const autumnUtc = Array.from({ length: 100 }, (_, i) => new Date(Date.parse(autumnStart) + i * 900_000));
+    const autumnSamples = parseDemandSamples({ included: [{ type: "Real", attributes: { values: five(autumnStart, 100 * 3, () => 26_000) } }] }).realMw;
+    const alignedAutumn = alignToRun(autumnSamples, autumnUtc);
+    expect(alignedAutumn).toHaveLength(100);
+    expect(alignedAutumn.every((v) => v === 26_000)).toBe(true);
+  });
 });

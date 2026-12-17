@@ -110,11 +110,12 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 1 completa; Fase 2 Bloque A siguiente) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque A en verificación CI/PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
 | Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
 | Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
-| Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | `docs/audit/PRELANZAMIENTO.md`, `apps/web/e2e/audit.spec.ts` |
+| Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | PR #134 (`dc10ba0`) |
+| Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | en PR; tests locales y presupuesto en verde | rama `fix/block-a-resilience` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -196,6 +197,21 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-17 — Antigravity — Encargo 4 · Fase 2 Bloque A (Robustez y errores)
+
+- **PR #134 (Fase 1) fusionado** en `main` (`dc10ba0`). Rama de trabajo: `fix/block-a-resilience`.
+- **Hallazgos cerrados (`A-01`–`A-08`):**
+  - `A-01` / `A-06`: [`ErrorBoundary`](../apps/web/src/errors/ErrorBoundary.tsx) en raíz, vistas perezosas y escena 3D (con `VideoFallback` y aviso de planta ficticia) + [`StatusNotice`](../apps/web/src/errors/StatusNotice.tsx) con acciones «Volver a cargar» / «Ir al inicio» y estados explícitos de carga en las vistas.
+  - `A-02`: [`NotFoundView`](../apps/web/src/errors/NotFoundView.tsx) (`noindex`, enlaces a las 4 áreas y aviso ficticio), [`public/404.html`](../apps/web/public/404.html) estático sin scripts inline y reescrituras explícitas + `trailingSlash: false` en [`apps/web/vercel.json`](../apps/web/vercel.json).
+  - `A-03` / `A-05`: [`ControlRoomView.tsx`](../apps/web/src/control-room/ControlRoomView.tsx) y [`live.ts`](../apps/web/src/data/live.ts) eliminan la doble descarga `.parquet` al iniciar sin `?day=`, muestran aviso explícito si falla `live-runs` o si `today` está desfasado y muestran horas de observación/publicación; [`TrendCharts.tsx`](../apps/web/src/control-room/TrendCharts.tsx) explicita que se muestran las curvas propias ante caída de REData.
+  - `A-04`: capa común [`apps/web/src/data/http.ts`](../apps/web/src/data/http.ts) (`AbortController` timeout, backoff en red/5xx, sin reintento en 4xx/timeout/abort, deduplicación por URL) conectada en los 15 archivos `src/data/*.ts`, y `error` expuesto en `yearStore.ts`, `sources.ts` y `boeProjects.ts`.
+  - `A-07` / `A-08`: validación/limpieza de URL en `urlState.ts`, `useStoryUrl.ts` (preservando `quality`/`render`), `YearView.tsx` y `HowItWorksView.tsx` (`sanitizeRegistryQuery`); eliminados los 3 `console.error` de `YearView.tsx`; deduplicación de `hourTicks` y pruebas DST de `92` y `100` cuartos.
+- **Pruebas y presupuesto en local:**
+  - `typecheck`, `lint`, `check-no-domain-literals.mjs` (`171` ficheros), `check_citations.py` (`63` ficheros), `51` archivos Vitest (`286/286` en `apps/web`, incluyendo `http.test.ts`, `ErrorBoundary.test.tsx` y DST `92`/`100`, más `ui-tokens` 16, `units` 7, `assets-src` 33) en verde.
+  - `vite build` limpio y `check:budget`: `466,8 / 475 kB` inicial, `531,5 / 540 kB` total, `88,0 / 120 kB` `.woff2`.
+  - Playwright [`e2e/resilience.spec.ts`](../apps/web/e2e/resilience.spec.ts) (14 casos) + `e2e/prelaunch.spec.ts` (20 casos): **34/34 passed** (`2.3 m`), integrado en `.github/workflows/ci.yml`.
+- **Siguiente:** abrir PR en GitHub, verificar HTTP 404 en Vercel Preview (`curl -sI`), confirmar CI en verde, fusionar a `main` y pasar a planificar el Bloque B.
 
 ### 2026-12-17 — Antigravity — Encargo 4 · Fase 1 (Auditoría pre-lanzamiento sin código de producto)
 

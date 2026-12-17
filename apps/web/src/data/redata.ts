@@ -14,6 +14,7 @@
  * inside it, and `null` when one is missing (the part of today that has not happened yet).
  */
 import type { Locale } from "@vega/units";
+import { fetchJson } from "./http";
 import type { RunData } from "./run";
 
 export const REDATA_DEMAND_URL = "https://apidatos.ree.es/es/datos/demanda/demanda-tiempo-real";
@@ -108,9 +109,14 @@ export function parseGridDemand(json: unknown, run: RunData, retrievedAt: Date):
 }
 
 export async function loadGridDemand(run: RunData, signal?: AbortSignal): Promise<GridDemand> {
-  const res = await fetch(demandUrl(run.manifest.date), { cache: "no-cache", ...(signal ? { signal } : {}) });
-  if (!res.ok) throw new Error(`redata: HTTP ${String(res.status)}`);
-  return parseGridDemand(await res.json(), run, new Date());
+  const json = await fetchJson(demandUrl(run.manifest.date), {
+    cache: "no-cache",
+    signal,
+    timeoutMs: 6_000,
+    retries: 1,
+    label: "redata",
+  });
+  return parseGridDemand(json, run, new Date());
 }
 
 /** Share of the peninsular demand the plant's POI output would cover, in %, or `null`. */

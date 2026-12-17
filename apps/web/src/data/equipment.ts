@@ -3,6 +3,7 @@
  * (schema: packages/schema/equipment.schema.json). Names and roles only: every figure on the
  * equipment sheet comes from the registry keys in `specRefs`.
  */
+import { fetchJson } from "./http";
 
 export interface Equipment {
   readonly id: string;
@@ -61,7 +62,5 @@ export function parseEquipment(json: unknown): EquipmentCatalogue {
 }
 
 export async function loadEquipment(url = `${import.meta.env.BASE_URL}equipment/equipment.json`): Promise<EquipmentCatalogue> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`equipment: HTTP ${String(res.status)}`);
-  return parseEquipment(await res.json());
+  return parseEquipment(await fetchJson(url, { label: "equipment" }));
 }

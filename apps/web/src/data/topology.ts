@@ -3,6 +3,7 @@
  * (ARCHITECTURE §4.2). Single source of truth shared between pandapower and the control room SLD.
  */
 import { create } from "zustand";
+import { fetchJson } from "./http";
 
 export interface LocalizedText {
   readonly es: string;
@@ -263,9 +264,7 @@ export function parseTopology(json: unknown): PlantTopology {
 }
 
 export async function loadTopology(url = `${import.meta.env.BASE_URL}topology/topology.json`): Promise<PlantTopology> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`topology: HTTP ${String(res.status)}`);
-  return parseTopology(await res.json());
+  return parseTopology(await fetchJson(url, { label: "topology" }));
 }
 
 type Status = "idle" | "loading" | "ready" | "error";

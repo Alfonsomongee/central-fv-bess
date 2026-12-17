@@ -4,6 +4,7 @@
  * step with the registry, so the methodology page never shows a hand-copied number.
  */
 import { UNITS, type Unit } from "@vega/units";
+import { fetchJson } from "./http";
 
 export type BenchmarkKey = "poa_irradiance" | "yield_without_thermal" | "yield_full";
 
@@ -71,9 +72,7 @@ export function parsePvgisBenchmark(json: unknown): PvgisBenchmark {
 export async function loadPvgisBenchmark(
   url = `${import.meta.env.BASE_URL}validation/pvgis.json`,
 ): Promise<PvgisBenchmark> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`validation: HTTP ${String(res.status)}`);
-  return parsePvgisBenchmark(await res.json());
+  return parsePvgisBenchmark(await fetchJson(url, { label: "validation" }));
 }
 
 /**
@@ -142,7 +141,5 @@ export async function loadPvgisInterannual(
   url = `${import.meta.env.BASE_URL}validation/pvgis_interannual.json`,
   signal?: AbortSignal,
 ): Promise<PvgisInterannual> {
-  const res = await fetch(url, signal ? { signal } : {});
-  if (!res.ok) throw new Error(`pvgis_interannual: HTTP ${String(res.status)}`);
-  return parsePvgisInterannual(await res.json());
+  return parsePvgisInterannual(await fetchJson(url, { signal, label: "pvgis_interannual" }));
 }

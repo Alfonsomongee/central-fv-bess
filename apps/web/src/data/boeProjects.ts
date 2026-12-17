@@ -4,6 +4,7 @@
  * the file; `candidates` says how many notices were read in total.
  */
 import { create } from "zustand";
+import { fetchJson } from "./http";
 import { registryNumber, type Registry } from "./registry";
 
 export interface PagedFigure {
@@ -110,22 +111,25 @@ type Status = "idle" | "loading" | "ready" | "error";
 
 interface BoeProjectsState {
   status: Status;
+  error: string | null;
   data: BoeProjects | null;
   load: () => Promise<void>;
 }
 
 export const useBoeProjects = create<BoeProjectsState>()((set, get) => ({
   status: "idle",
+  error: null,
   data: null,
   load: async () => {
     if (get().status === "loading" || get().status === "ready") return;
-    set({ status: "loading" });
+    set({ status: "loading", error: null });
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}references/boe_projects.json`);
-      if (!res.ok) throw new Error(`boe_projects.json: HTTP ${String(res.status)}`);
-      set({ status: "ready", data: parseBoeProjects(await res.json()) });
-    } catch {
-      set({ status: "error" });
+      const json = await fetchJson(`${import.meta.env.BASE_URL}references/boe_projects.json`, {
+        label: "boe_projects.json",
+      });
+      set({ status: "ready", data: parseBoeProjects(json), error: null });
+    } catch (e) {
+      set({ status: "error", error: e instanceof Error ? e.message : String(e) });
     }
   },
 }));

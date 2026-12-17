@@ -211,7 +211,7 @@ describe("URL state", () => {
     expect(parseStoryQuery("?anexo=red")).toEqual({ ...blank, chapter: EVENT_CHAPTER });
     expect(parseStoryQuery("?eq=AUX_01")).toEqual({ ...blank, eq: "AUX_01" });
     expect(parseStoryQuery("?paso=2&cf=1")).toEqual({ ...blank, chapter: 2, cf: true });
-    expect(parseStoryQuery("?paso=2&cf=yes")).toEqual({ ...blank, chapter: 2 });
+    expect(parseStoryQuery("?paso=2&cf=yes")).toEqual({ ...blank, chapter: 2, dirty: true });
     expect(serializeStoryQuery({ chapter: 4, t: "23:45", eq: null, cf: true })).toBe("paso=4&t=23:45&cf=1");
   });
 
@@ -257,10 +257,13 @@ describe("URL state", () => {
     expect(run.manifest.registry_hash).toBe(registry.registryHash);
   });
 
-  it("ignores malformed or out-of-range fields instead of failing", () => {
-    expect(parseStoryQuery("?paso=9&t=25:00&eq=<script>")).toEqual(blank);
-    expect(parseStoryQuery("?paso=0&anexo=tren&t=7:5")).toEqual(blank);
-    expect(parseStoryQuery("?cap=9&cap=-1")).toEqual(blank);
+  it("ignores malformed or out-of-range fields and flags them as dirty to clean the address bar", () => {
+    expect(parseStoryQuery("?paso=9&t=25:00&eq=<script>")).toEqual({ ...blank, dirty: true });
+    expect(parseStoryQuery("?paso=0&anexo=tren&t=7:5")).toEqual({ ...blank, dirty: true });
+    expect(parseStoryQuery("?cap=9&cap=-1")).toEqual({ ...blank, dirty: true });
+    expect(parseStoryQuery("?paso=2&cf=2")).toEqual({ ...blank, chapter: 2, dirty: true });
+    expect(parseStoryQuery("?paso=2&extra=1")).toEqual({ ...blank, chapter: 2, dirty: true });
+    expect(parseStoryQuery("?paso=2&quality=video")).toEqual({ ...blank, chapter: 2 });
     expect(parseStoryQuery("")).toEqual(blank);
   });
 

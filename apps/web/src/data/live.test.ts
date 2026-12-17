@@ -95,9 +95,18 @@ describe("live index (ADR 0014)", () => {
     expect(pickPreferredRealDay(parseLiveIndex(INDEX), "r1", "t1")).toBe("observed");
     expect(pickPreferredRealDay(idx, "wrong", "t1")).toBeNull();
     expect(hasExplicitDayParam("?day=extreme")).toBe(true);
+    expect(hasExplicitDayParam("?day=today")).toBe(true);
+    expect(hasExplicitDayParam("?day=invalido")).toBe(false);
     expect(hasExplicitDayParam("?t=14:00")).toBe(false);
   });
 });
+
+/** Synthetic run of `steps` 15-minute quarters from `startIsoUtc`. */
+function dstRun(startIsoUtc: string, steps: number): RunData {
+  const start = Date.parse(startIsoUtc);
+  const timeUtc = Array.from({ length: steps }, (_, i) => new Date(start + i * 15 * 60_000));
+  return { steps, timeUtc, manifest: {} } as unknown as RunData;
+}
 
 /** A 96-step run of local 2026-12-10 (Madrid, UTC+1): 23:00 UTC on the 9th to 23:00 on the 10th. */
 function dayRun(observedUntilUtc?: string): RunData {
@@ -129,5 +138,15 @@ describe("today's run at the real time (ADR 0015)", () => {
     expect(observedUntil(dayRun("2026-12-10T15:00:00Z"))?.toISOString()).toBe("2026-12-10T15:00:00.000Z");
     expect(observedUntil(dayRun())).toBeNull();
     expect(observedUntil(dayRun("not a date"))).toBeNull();
+  });
+
+  it("handles 92-quarter spring DST and 100-quarter autumn DST days without out-of-range positions", () => {
+    const spring = dstRun("2026-03-28T23:00:00Z", 92);
+    expect(nowPosition(spring, new Date("2026-03-29T21:45:00Z"))).toBe(91);
+    expect(nowPosition(spring, new Date("2026-03-29T22:00:00Z"))).toBeNull();
+
+    const autumn = dstRun("2026-10-24T22:00:00Z", 100);
+    expect(nowPosition(autumn, new Date("2026-10-25T22:45:00Z"))).toBe(99);
+    expect(nowPosition(autumn, new Date("2026-10-25T23:00:00Z"))).toBeNull();
   });
 });

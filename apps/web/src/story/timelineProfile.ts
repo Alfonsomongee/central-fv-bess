@@ -113,11 +113,16 @@ export function nonPositiveIntervals(values: ArrayLike<number>): Interval[] {
  */
 export function hourTicks(localTime: readonly string[], everyHours: number): { index: number; label: string }[] {
   const ticks: { index: number; label: string }[] = [];
+  const seen = new Set<string>();
   localTime.forEach((hhmm, index) => {
     const m = /^(\d{2}):(\d{2})$/.exec(hhmm);
     if (!m) return;
-    const hour = Number(m[1]);
-    if (m[2] === "00" && hour % everyHours === 0) ticks.push({ index, label: m[1] ?? "" });
+    const hourStr = m[1] ?? "";
+    const hour = Number(hourStr);
+    if (m[2] === "00" && hour % everyHours === 0 && !seen.has(hourStr)) {
+      seen.add(hourStr);
+      ticks.push({ index, label: hourStr });
+    }
   });
   const last = localTime.length - 1;
   if (last > 0 && ticks[ticks.length - 1]?.index !== last) {

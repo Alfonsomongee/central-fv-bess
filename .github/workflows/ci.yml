@@ -55,6 +55,8 @@ jobs:
         run: pnpm --filter @vega/web exec playwright install-deps chromium
       - name: Visual regression and control budget
         run: pnpm test:visual
+      - name: Resilience E2E
+        run: pnpm --filter @vega/web test:resilience
       - name: Upload visual diffs on failure
         if: failure()
         uses: actions/upload-artifact@v4

@@ -2,6 +2,7 @@
  * Battery size sensitivity, power x duration, written by `vega sensitivity` (ADR 0039). Every cell
  * is a full simulated year with the same PV, grid access and prices; nothing is computed here.
  */
+import { fetchJson } from "./http";
 
 export interface SensitivityCell {
   readonly pBessMw: number;
@@ -114,7 +115,10 @@ export function cellAt(data: SensitivityData, pMw: number, dH: number): Sensitiv
 }
 
 export async function loadSensitivity(signal?: AbortSignal): Promise<SensitivityData> {
-  const res = await fetch(`${import.meta.env.BASE_URL}runs/bess_sensitivity.json`, signal ? { signal } : {});
-  if (!res.ok) throw new Error(`bess_sensitivity.json: HTTP ${String(res.status)}`);
-  return parseSensitivity(await res.json());
+  return parseSensitivity(
+    await fetchJson(`${import.meta.env.BASE_URL}runs/bess_sensitivity.json`, {
+      signal,
+      label: "bess_sensitivity.json",
+    }),
+  );
 }
