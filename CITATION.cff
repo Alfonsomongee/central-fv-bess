@@ -1,10 +1,21 @@
 cff-version: 1.2.0
-message: "Si usas este trabajo, cítalo así."
+message: "Si usas este trabajo, cítalo así. / If you use this work, please cite it as below."
 title: "Planta Híbrida Vega del Guadiana — gemelo digital FV + BESS grid-forming"
+abstract: >-
+  Gemelo digital público de una planta ficticia FV + BESS grid-forming en Mérida (Badajoz):
+  física, mercado y meteorología reales; la planta no existe. Incluye el motor de simulación,
+  la web y un paquete de datos con los resultados publicados (vega dataset export).
 type: software
 authors:
   - family-names: "Monge"
     given-names: "Alfonso"
 repository-code: "https://github.com/Alfonsomongee/central-fv-bess"
+license: Apache-2.0
+keywords:
+  - photovoltaics
+  - battery energy storage
+  - grid-forming
+  - digital twin
+  - electricity market
 date-released: 2026-12-07
 version: 0.0.0
