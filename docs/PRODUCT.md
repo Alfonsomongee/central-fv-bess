@@ -23,7 +23,7 @@ cualquier cifra.
 ## 3. Principios de experiencia (no negociables)
 1. **Una idea por pantalla.** Cada paso cuenta una cosa, con un número protagonista.
 2. **Presupuesto de controles: 5 en la vista principal**, nunca más: reproducir/línea de tiempo,
-   desplazarse entre capítulos (las marcas con nombre de la gráfica; ADR 0041, propuesta), selector de vista
+   desplazarse entre capítulos (las marcas con nombre de la gráfica; ADR 0041), selector de vista
    (`El día | Hoy | El año`), idioma, "Cómo está hecho". Todo lo demás aparece **solo cuando hace
    falta** (al seleccionar un equipo, al entrar en un paso) y desaparece al salir. El único control
    contextual de paso es el comparador «Con batería / Sin batería» del paso 2 (§5). Los enlaces de
@@ -93,7 +93,7 @@ se conserva en `cap=3` (ADR 0032).
   guarda y hacia abajo cuando entrega; sol disponible en contorno punteado). Las marcas con nombre
   llevan a su paso; la aguja lleva la hora. Arrastrar mueve el sol, los seguidores, el flujo y los
   valores. Reproducir recorre las 24 h en 2 min. Cada carril tiene un resumen para lector de pantalla.
-- **Capítulos** (ADR 0041, propuesta): cada uno es una sección de una pantalla y se pasa de uno a
+- **Capítulos** (ADR 0041): cada uno es una sección de una pantalla y se pasa de uno a
   otro desplazándose, con las marcas de la gráfica o con ← → y Av Pág / Re Pág. La escena queda fija;
   al cambiar de capítulo, cámara y tiempo se animan (≤ 1,5 s). Sin «Anterior / Siguiente» ni
   «Paso n de 4».
@@ -172,7 +172,7 @@ Estilo ISA-101: gris, el color solo para lo anormal.
 - Si no lo aguanta o WebGL falla: **vídeo del día** renderizado desde la propia app, con los mismos
   pasos y textos encima. Nunca pantalla en blanco ni aviso de "usa un ordenador".
 - Recorrido: escena arriba (≈ 45 % del alto), gráfica de un carril y, abajo, el texto con las
-  lecturas en una línea; se cambia de capítulo desplazándose en vertical (ADR 0041, propuesta).
+  lecturas en una línea; se cambia de capítulo desplazándose en vertical (ADR 0041).
   Áreas táctiles ≥ 44 px.
 - Ficha como hoja inferior; controles a la altura del pulgar.
 

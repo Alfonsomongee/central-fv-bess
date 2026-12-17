@@ -1,6 +1,8 @@
 # ADR 0041 — Relato en scroll: un capítulo por pantalla
 
-- Estado: **propuesta** (2026-12-17). No se toca código hasta que el autor la apruebe.
+- Estado: **aceptada** (2026-12-17, aprobada por el autor). Condiciones: primero escritorio; en móvil
+  se revisa antes de cerrar y, si la escena fija no funciona, se queda la navegación actual; se
+  implementa después de fusionar el trabajo en curso.
 - Fecha: 2026-12-17
 - Toma de: ADR 0027 (PR #71), punto 6, **sin** su tono claro ni la escena de arcilla. El autor eligió
   el tono A, colores reales apagados (`DESIGN.md` §6, PR #125). PR #71 queda como está.
