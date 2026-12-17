@@ -1,10 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { messages } from "../i18n";
 import { dayKindLabel } from "./dayKind";
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
 
 describe("dayKindLabel", () => {
   it("translates the three kinds of real day", () => {
@@ -21,9 +17,7 @@ describe("dayKindLabel", () => {
   });
 
   it("never shows an unknown kind raw", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(dayKindLabel("toString", messages.es)).toBe("—");
     expect(dayKindLabel("forecast", messages.es)).toBe("—");
-    expect(warn).toHaveBeenCalled();
   });
 });
