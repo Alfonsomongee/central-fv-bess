@@ -116,7 +116,7 @@ async function runAttempt<T>(
   if (callerSignal?.aborted) throw abortError();
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const ctrl = new AbortController();
-  let timedOut = false;
+  const timeoutState = { fired: false };
 
   const onCallerAbort = () => {
     ctrl.abort();
@@ -124,7 +124,7 @@ async function runAttempt<T>(
   callerSignal?.addEventListener("abort", onCallerAbort, { once: true });
 
   const timeoutId = setTimeout(() => {
-    timedOut = true;
+    timeoutState.fired = true;
     ctrl.abort();
   }, timeoutMs);
 
@@ -137,14 +137,14 @@ async function runAttempt<T>(
     try {
       res = await fetch(url, init);
     } catch (err) {
-      if (timedOut) throw new TimeoutError(timeoutMs, url, options?.label);
+      if (timeoutState.fired) throw new TimeoutError(timeoutMs, url, options?.label);
       if (isAbortError(err)) throw err;
       throw new RetryableNetworkError(err);
     }
     if (!res.ok) throw new HttpError(res.status, url, options?.label);
     return await parse(res);
   } catch (err) {
-    if (timedOut && !(err instanceof TimeoutError)) {
+    if (timeoutState.fired && !(err instanceof TimeoutError)) {
       throw new TimeoutError(timeoutMs, url, options?.label);
     }
     throw err;

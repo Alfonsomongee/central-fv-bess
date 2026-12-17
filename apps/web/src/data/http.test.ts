@@ -64,7 +64,8 @@ describe("resilient HTTP layer", () => {
     let resolveJson: (value: Response) => void = () => {};
     let resolveBuf: (value: Response) => void = () => {};
     const fetchMock = vi.fn<typeof fetch>((url) => {
-      if (String(url).includes("buf")) {
+      const urlStr = typeof url === "string" ? url : url instanceof URL ? url.href : url.url;
+      if (urlStr.includes("buf")) {
         return new Promise<Response>((r) => {
           resolveBuf = r;
         });

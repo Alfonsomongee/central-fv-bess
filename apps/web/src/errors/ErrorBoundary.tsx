@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 import { localeFromPath, messages } from "../i18n";
 
 export type ErrorBoundaryScope = "root" | "view" | "scene";
@@ -23,10 +23,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { error };
-  }
-
-  override componentDidCatch(_error: Error, _info: ErrorInfo): void {
-    // Failure is surfaced directly by the fallback UI without writing noisy stack traces to console.
   }
 
   override componentDidUpdate(prevProps: ErrorBoundaryProps): void {

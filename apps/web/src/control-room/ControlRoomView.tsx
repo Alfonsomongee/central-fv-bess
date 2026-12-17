@@ -249,12 +249,12 @@ export function ControlRoomView() {
           : t.crDayNoteExtreme;
   const liveErrorFallback = liveState === "error" && shownDay === "extreme" && userDay !== "extreme";
   const fellBack = (requestedDay !== "extreme" && decided && shownDay === "extreme") || liveErrorFallback;
-  const isStaleToday = Boolean(ready && run && shownDay === "today" && nowPosition(run, new Date()) === null);
+  const isStaleToday = Boolean(ready && shownDay === "today" && nowPosition(run, new Date()) === null);
   const publishedHm =
-    ready && run && liveIndex ? formatLocalTime(liveIndex.generatedUtc, run.manifest.timezone_display, locale) : null;
-  const observedDate = ready && run ? observedUntil(run) : null;
+    ready && liveIndex ? formatLocalTime(liveIndex.generatedUtc, run.manifest.timezone_display, locale) : null;
+  const observedDate = ready ? observedUntil(run) : null;
   const observedHm =
-    ready && run && observedDate ? formatLocalTime(observedDate, run.manifest.timezone_display, locale) : null;
+    ready && observedDate ? formatLocalTime(observedDate, run.manifest.timezone_display, locale) : null;
   const liveTimeSuffix =
     shownDay === "today" && observedHm && publishedHm
       ? t.crLiveObservedAndPublished.replace("{observed}", observedHm).replace("{published}", publishedHm)
