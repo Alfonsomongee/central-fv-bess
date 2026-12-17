@@ -560,6 +560,43 @@ omie-marginal:
   verified_against: docs/DATA_LICENSES.md y data/market/SOURCE.md
   notes: Ficheros descargados con su fecha en data/market/SOURCE.md.
 
+aemet-opendata:
+  type: dataset
+  group: datos
+  authors: [Agencia Estatal de Meteorología (AEMET)]
+  title: AEMET OpenData, valores climatológicos diarios e inventario de estaciones
+  url: https://opendata.aemet.es/centrodedescargas/inicio
+  accessed: 2026-12-17
+  license: Uso y reproducción autorizados citando a AEMET (http://www.aemet.es/es/nota_legal)
+  status: ok
+  verified: true
+  verified_against: Especificación OpenAPI https://opendata.aemet.es/AEMET_OpenData_specification.json y docs/DATA_LICENSES.md
+
+cams-radiation:
+  type: dataset
+  group: datos
+  authors: [Copernicus Atmosphere Monitoring Service (CAMS)]
+  title: CAMS solar radiation time-series
+  doi: 10.24381/5cab0912
+  url: https://doi.org/10.24381/5cab0912
+  accessed: 2026-12-17
+  license: CC BY (página del conjunto en el Atmosphere Data Store)
+  status: ok
+  verified: true
+  verified_against: Página del conjunto y formulario de descarga del ADS
+
+entsoe-tp:
+  type: dataset
+  group: datos
+  authors: [ENTSO-E]
+  title: ENTSO-E Transparency Platform, 17.1.G Imbalance prices
+  url: https://transparency.entsoe.eu/
+  accessed: 2026-12-17
+  license: CC BY 4.0 (ítem #27 de la lista de datos reutilizables de 2023-10-18)
+  status: ok
+  verified: true
+  verified_against: Colección Postman oficial del API REST (https://documenter.getpostman.com/view/7009892/2s93JtP3F6) y docs/DATA_LICENSES.md
+
 open-meteo:
   type: dataset
   group: datos
