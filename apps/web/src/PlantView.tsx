@@ -21,8 +21,9 @@ import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
 import { EventStartLine } from "./story/EventStartLine";
-import { BALANCE_CHAPTER, chapterSpec, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId, type SubjectKey } from "./story/story";
+import { BALANCE_CHAPTER, chapterSpec, EVENT_CHAPTER, nextChapterId, previousChapterId, type SubjectKey } from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
+import { isReelChapter, StoryReel } from "./story/StoryReel";
 import { StoryValues } from "./story/StoryValues";
 import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
 import { Timeline } from "./story/Timeline";
@@ -91,7 +92,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, [intro, chapter, loadEvent]);
 
   useEffect(() => {
-    if (!intro && chapter === CLOSE_CHAPTER) void loadYear();
+    // The closing is a section of the scrolling column (ADR 0041): read the year once the balance is in view.
+    if (!intro && chapter >= BALANCE_CHAPTER) void loadYear();
   }, [intro, chapter, loadYear]);
 
   // The old overview (`/planta?cap=0`) is now the intro (ADR 0032).
@@ -162,8 +164,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     return point ? { point, text: t[SUBJECT_KEYS[key]] } : null;
   };
 
-  // Esc closes what is open (PRODUCT §3.4); ← → move between chapters (PRODUCT §5), except
-  // while a control that uses them has focus.
+  // Esc closes what is open (PRODUCT §3.4); ← → and Re Pág / Av Pág move between chapters (PRODUCT §5,
+  // ADR 0041), except while a control that uses them has focus. Inside the column the page keys scroll it.
   useEffect(() => {
     if (intro || !run) return;
     const onKey = (e: KeyboardEvent) => {
@@ -183,8 +185,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       }
       if (isTyping(e.target)) return;
       const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (e.key === "ArrowRight") goToChapter(run, nextChapterId(c));
-      else if (e.key === "ArrowLeft") goToChapter(run, previousChapterId(c));
+      const inColumn = e.target instanceof HTMLElement && e.target.closest(".story-reel") !== null;
+      if (e.key === "ArrowRight" || (e.key === "PageDown" && !inColumn)) goToChapter(run, nextChapterId(c));
+      else if (e.key === "ArrowLeft" || (e.key === "PageUp" && !inColumn)) goToChapter(run, previousChapterId(c));
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -204,15 +207,15 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   if (ready && (intro || urlReady)) sceneMountedRef.current = true;
   const showScene = Boolean(ready && (intro || urlReady || sceneMountedRef.current));
 
-  // Vertical swipe on mobile moves between chapters (PRODUCT §5 & §9) without interfering with
-  // sheets, directory scrolling or timeline drags.
+  // On a phone the tour's chapters scroll (ADR 0041); a horizontal swipe on the annex's text still goes
+  // back to the closing, without interfering with sheets, the directory or timeline drags.
   useEffect(() => {
     if (intro || !run || sidePanelOpen) return;
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       const target = e.target as HTMLElement | null;
       // Horizontal swipes on the text change the step; on the scene they belong to the orbit.
-      if (!target?.closest(".story")) return;
+      if (!target?.closest(".story--event")) return;
       const touch = e.touches[0];
       if (touch) touchOrigin.current = { x: touch.clientX, y: touch.clientY };
     };
@@ -331,28 +334,42 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               </button>
             </div>
           )}
-          <StoryPanel
-            chapter={chapter}
-            run={run}
-            registry={registry}
-            event={validEvent}
-            year={year}
-            yearStatus={yearStatus}
-            dimmed={sidePanelOpen}
-            hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
-            directoryCount={catalogue ? catalogue.byId.size : null}
-            // The balance and the closing are about the whole day: an instant's readings add nothing there.
-            readings={
-              tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} step={step} compact /> : null
-            }
-            onOpenDirectory={() => {
-              setDirectoryOpen(true);
-            }}
-            onCloseSidePanel={() => {
-              setDirectoryOpen(false);
-              setEquipment(null);
-            }}
-          />
+          {isReelChapter(chapter) && !sidePanelOpen ? (
+            <StoryReel
+              run={run}
+              registry={registry}
+              event={validEvent}
+              year={year}
+              yearStatus={yearStatus}
+              directoryCount={catalogue ? catalogue.byId.size : null}
+              onOpenDirectory={() => {
+                setDirectoryOpen(true);
+              }}
+            />
+          ) : (
+            <StoryPanel
+              chapter={chapter}
+              run={run}
+              registry={registry}
+              event={validEvent}
+              year={year}
+              yearStatus={yearStatus}
+              dimmed={sidePanelOpen}
+              hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
+              directoryCount={catalogue ? catalogue.byId.size : null}
+              // The balance and the closing are about the whole day: an instant's readings add nothing there.
+              readings={
+                tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} step={step} compact /> : null
+              }
+              onOpenDirectory={() => {
+                setDirectoryOpen(true);
+              }}
+              onCloseSidePanel={() => {
+                setDirectoryOpen(false);
+                setEquipment(null);
+              }}
+            />
+          )}
           {directoryOpen && catalogue ? (
             <EquipmentDirectory
               catalogue={catalogue}
@@ -411,6 +428,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               !tourPhone && <StoryValues run={run} registry={registry} step={step} />
             )}
             <Timeline run={run} step={step} chapter={chapter} />
+            {/* Phone (ADR 0041): the readings sit under the chart, outside the scrolling column, so
+                the sections below them never jump when a chapter changes. */}
+            {tourPhone && <StoryValues run={run} registry={registry} step={step} compact />}
           </div>
         </>
       )}

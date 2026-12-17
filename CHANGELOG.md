@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### El recorrido se lee bajando (ADR 0041)
+- Cada capítulo del día ocupa una pantalla de la columna del relato. Al bajar, la sección que cruza
+  la mitad pasa a ser el capítulo activo y la cámara y la hora se animan una vez, como antes.
+- Desaparecen «Anterior / Siguiente» y «Paso n de 4»: la vista principal tiene cuatro controles
+  persistentes. Las marcas de la gráfica, las flechas y Av Pág / Re Pág siguen llevando a cada paso.
+- En móvil, la escena queda fija arriba y las lecturas pasan bajo la gráfica.
+
 ### Contraste independiente de la meteorología de entrada (ADR 0040)
 - Clientes de AEMET OpenData (valores diarios de la estación más cercana), CAMS solar radiation
   time-series (irradiancia por satélite) y ENTSO-E (precios de desbalance de España, 17.1.G).

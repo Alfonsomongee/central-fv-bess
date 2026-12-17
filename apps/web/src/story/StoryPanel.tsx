@@ -20,8 +20,6 @@ import {
   formatResolved,
   hasCounterfactual,
   LAST_CHAPTER,
-  nextChapterId,
-  previousChapterId,
   resolveValue,
   type ResolvedValue,
 } from "./story";
@@ -48,9 +46,9 @@ const SOURCE_ANCHORS: Readonly<Partial<Record<number, "hiw-day" | "hiw-validatio
 };
 
 /**
- * Guided step slab (PRODUCT §5, §6): progress, prose, the midday comparator, the balance bars,
- * headline reading, the closing's way out, source links and integrated Previous / Next
- * progression (`data-control="chapters"`).
+ * One chapter of the tour (PRODUCT §5, §6): prose, the midday comparator, the balance bars, headline
+ * reading, the closing's way out and source links. As a `section` it is one screen of the scrolling
+ * column (ADR 0041); as a `panel` it stands alone (the annex, or the breadcrumb while a sheet is open).
  */
 export function StoryPanel({
   chapter,
@@ -65,6 +63,8 @@ export function StoryPanel({
   onOpenDirectory,
   onCloseSidePanel,
   readings = null,
+  variant = "panel",
+  active = true,
 }: {
   chapter: number;
   run: RunData;
@@ -82,6 +82,10 @@ export function StoryPanel({
   onCloseSidePanel?: () => void;
   /** Phone layout: the readings line sits at the top of the text, under the chart. */
   readings?: ReactNode;
+  /** `section`: one screen of the scrolling column (ADR 0041). */
+  variant?: "panel" | "section";
+  /** Whether this section is the chapter in force (scene, time and URL follow it). */
+  active?: boolean;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -127,7 +131,6 @@ export function StoryPanel({
     : fillChapterText(cf ? (text.bodyCounterfactual ?? text.body) : text.body, chapter, run, registry, event, year, locale);
   const headline = yearPending ? null : chapterHeadline(chapter, run, registry, event, cf, year);
   const headlineLabel = cf ? (text.headlineLabelCounterfactual ?? text.headlineLabel) : text.headlineLabel;
-  const nextText = chapter < LAST_CHAPTER ? texts[nextChapterId(chapter)] : undefined;
   const balanceRows =
     chapter === BALANCE_CHAPTER && spec.values.revenue && spec.values.cfRevenue
       ? [
@@ -144,9 +147,11 @@ export function StoryPanel({
     setActiveTerm((prev) => (prev?.id === term.id ? null : term));
   };
 
+  const section = variant === "section";
   const progressPct = Math.min(100, Math.max(0, (chapter / LAST_CHAPTER) * 100));
   const cls = [
-    "story",
+    section ? "story-section" : "story",
+    active ? "story--active" : "",
     !spec.isEvent ? "story--tour" : "",
     dimmed ? "story--dimmed" : "",
     spec.isEvent && !dimmed ? "story--event" : "",
@@ -159,12 +164,33 @@ export function StoryPanel({
   const hasSources = Object.keys(spec.values).length > 0;
   const sourcesId = `story-sources-${String(chapter)}`;
   const hasLinks = hasSources || anchor !== undefined || chapter === CLOSE_CHAPTER || spec.isEvent;
+  const titleId = `story-title-${String(chapter)}`;
+  // A section's kicker is the moment it looks at; the balance is about the whole day.
+  const kicker =
+    chapter === CLOSE_CHAPTER
+      ? t.storyCloseKicker
+      : spec.isEvent
+        ? t.storyAnnexKicker
+        : chapter < BALANCE_CHAPTER
+          ? (run.localTime[chapterStep(run, chapter)] ?? null)
+          : null;
+  // From the comparator of a section not yet in force: enter its chapter first, then switch.
+  const compare = (on: boolean) => {
+    if (!active) goToChapter(run, chapter);
+    setCounterfactual(on);
+  };
 
   return (
-    <section className={cls} aria-live="polite">
-      <div className="story__progress" aria-hidden="true">
-        <div className="story__progress-fill" style={{ width: `${progressPct.toFixed(1)}%` }} />
-      </div>
+    <section
+      className={cls}
+      data-chapter-id={chapter}
+      {...(section ? { "aria-labelledby": titleId } : { "aria-live": "polite" as const })}
+    >
+      {!section && (
+        <div className="story__progress" aria-hidden="true">
+          <div className="story__progress-fill" style={{ width: `${progressPct.toFixed(1)}%` }} />
+        </div>
+      )}
 
       {readings !== null && !dimmed && <div className="story__readings">{readings}</div>}
 
@@ -178,24 +204,23 @@ export function StoryPanel({
               onClick={onCloseSidePanel}
             >
               <span aria-hidden="true">←</span>
-              {chapter <= BALANCE_CHAPTER && <span className="story__number">{chapter}</span>}
               <span>{text.title}</span>
             </button>
           </h1>
         ) : (
           <>
-            <p className="story__step">
-              {chapter <= BALANCE_CHAPTER ? (
-                <>
-                  <span>{t.storyStepPrefix}</span>
-                  <span className="story__number">{chapter}</span>
-                  <span>{t.storyStepTotal.replace("{total}", String(BALANCE_CHAPTER))}</span>
-                </>
-              ) : (
-                <span>{chapter === CLOSE_CHAPTER ? t.storyCloseKicker : t.storyAnnexKicker}</span>
-              )}
-            </p>
-            <h1 className="story__title">{text.title}</h1>
+            {kicker !== null && (
+              <p className="story__step">
+                <span className={chapter < BALANCE_CHAPTER ? "story__time" : undefined}>{kicker}</span>
+              </p>
+            )}
+            {section ? (
+              <h2 id={titleId} className="story__title" tabIndex={-1}>
+                {text.title}
+              </h2>
+            ) : (
+              <h1 className="story__title">{text.title}</h1>
+            )}
           </>
         )}
 
@@ -233,7 +258,7 @@ export function StoryPanel({
                 className="story__compare-btn"
                 aria-pressed={!cf}
                 onClick={() => {
-                  setCounterfactual(false);
+                  compare(false);
                 }}
               >
                 {t.compareWithBess}
@@ -243,7 +268,7 @@ export function StoryPanel({
                 className="story__compare-btn"
                 aria-pressed={cf}
                 onClick={() => {
-                  setCounterfactual(true);
+                  compare(true);
                 }}
               >
                 {t.compareWithoutBess}
@@ -354,33 +379,6 @@ export function StoryPanel({
         {!dimmed && hasSources && sourcesOpen && <SourcePanel spec={spec} registry={registry} id={sourcesId} />}
       </div>
 
-      {!dimmed && chapter >= DEFAULT_CHAPTER && (
-        <nav className="story__nav" data-control="chapters" aria-label={t.chapterMarks}>
-          <button
-            type="button"
-            className="story__nav-btn story__nav-btn--prev"
-            aria-label={t.previousChapter}
-            disabled={chapter <= DEFAULT_CHAPTER}
-            onClick={() => {
-              goToChapter(run, previousChapterId(chapter));
-            }}
-          >
-            <span aria-hidden="true">←</span> {t.storyPrevShort}
-          </button>
-          <button
-            type="button"
-            className="story__nav-btn story__nav-btn--next"
-            aria-label={t.nextChapter}
-            disabled={chapter >= LAST_CHAPTER}
-            onClick={() => {
-              goToChapter(run, nextChapterId(chapter));
-            }}
-          >
-            {nextText ? `${t.storyNextPrefix}: ${nextText.title}` : t.storyNextPrefix}
-            <span aria-hidden="true">→</span>
-          </button>
-        </nav>
-      )}
     </section>
   );
 }
