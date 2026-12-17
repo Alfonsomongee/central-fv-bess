@@ -40,6 +40,7 @@ from vega.sim.launch_day import LaunchDayOutput, simulate_day, write_launch_day_
 from vega.sim.ledger import (
     build_ledger_row,
     load_forecast_snapshot,
+    pv_model_hash,
     save_forecast_snapshot,
     update_daily_ledger,
     upsert_ledger_supabase,
@@ -251,6 +252,7 @@ def run_real_days(
                 target_day(kind, today).isoformat(),
                 history_dir,
                 registry_hash=reg.registry_hash,
+                pv_model_hash=pv_model_hash(reg),
             )
         try:
             out = run_real_day(
@@ -281,7 +283,7 @@ def run_real_days(
         write_real_day(out, kind, out_dir)
         if history_dir is not None:
             if kind == "scheduled":
-                save_forecast_snapshot(out, history_dir)
+                save_forecast_snapshot(out, history_dir, pv_model_hash=pv_model_hash(reg))
             elif kind in ("observed", "today"):
                 ledger_rows.append(build_ledger_row(out, day_kind=kind, updated_utc=retrieved))
                 if kind == "observed":

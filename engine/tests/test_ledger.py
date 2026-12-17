@@ -20,6 +20,7 @@ from vega.sim.ledger import (
     LEDGER_COLUMNS,
     build_ledger_row,
     load_forecast_snapshot,
+    pv_model_hash,
     save_forecast_snapshot,
     update_daily_ledger,
     upsert_ledger_supabase,
@@ -188,3 +189,71 @@ def test_ledger_row_compares_every_revenue_on_the_ems_boundary() -> None:
     fallback = build_ledger_row(output, day_kind="observed")
     assert fallback["pv_only_revenue_eur"] == 12000.0
     assert fallback["revenue_rules_eur"] == 12000.0
+
+
+def _write_snapshot(history_dir: Path, day: str, **hashes: str) -> None:
+    fc_dir = history_dir / "forecasts"
+    fc_dir.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "date_local": day,
+        **hashes,
+        "timestamps_utc": ["2026-12-15T07:00:00Z", "2026-12-15T07:15:00Z"],
+        "p_pv_ac_available_mw": [1.0, 2.0],
+    }
+    (fc_dir / f"{day}.json").write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_forecast_snapshot_survives_a_registry_edit_outside_the_pv_model(tmp_path: Path) -> None:
+    """Regression: 2026-12-15 lost its D-1 forecast when ADR 0033 only edited registry files."""
+    reg = load_registry()
+    pv_hash = pv_model_hash(reg)
+    day = "2026-12-15"
+
+    # Same PV model, different registry files: the forecast is kept.
+    _write_snapshot(tmp_path, day, registry_hash="old-files", pv_model_hash=pv_hash)
+    kept = load_forecast_snapshot(
+        day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
+    )
+    assert kept is not None and list(kept) == [1.0, 2.0]
+
+    # Different PV model: discarded even if the files hash happened to match.
+    _write_snapshot(tmp_path, day, registry_hash=reg.registry_hash, pv_model_hash="other-model")
+    assert (
+        load_forecast_snapshot(
+            day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
+        )
+        is None
+    )
+
+    # Snapshots written before this fix have no PV hash: they still compare registry_hash.
+    _write_snapshot(tmp_path, day, registry_hash="old-files")
+    assert (
+        load_forecast_snapshot(
+            day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
+        )
+        is None
+    )
+    _write_snapshot(tmp_path, day, registry_hash=reg.registry_hash)
+    assert (
+        load_forecast_snapshot(
+            day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
+        )
+        is not None
+    )
+
+
+def test_pv_model_hash_ignores_parameters_outside_the_pv_model() -> None:
+    reg = load_registry()
+    base = pv_model_hash(reg)
+    non_pv = next(k for k in reg.parameters if not k.startswith(("pv.", "site.", "layout.")))
+    pv_key = next(
+        k
+        for k in reg.parameters
+        if k.startswith("pv.") and isinstance(reg.parameters[k].value, float)
+    )
+    reg.parameters[non_pv] = reg.parameters[non_pv].model_copy(update={"source": "edited"})
+    assert pv_model_hash(reg) == base
+    reg.parameters[pv_key] = reg.parameters[pv_key].model_copy(
+        update={"value": float(reg.parameters[pv_key].value) + 1.0}  # literal-ok: test perturbation
+    )
+    assert pv_model_hash(reg) != base
