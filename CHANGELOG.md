@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+### El recorrido se lee bajando (ADR 0041)
+- Cada capítulo del día ocupa una pantalla de la columna del relato. Al bajar, la sección que cruza
+  la mitad pasa a ser el capítulo activo y la cámara y la hora se animan una vez, como antes.
+- Desaparecen «Anterior / Siguiente» y «Paso n de 4»: la vista principal tiene cuatro controles
+  persistentes. Las marcas de la gráfica, las flechas y Av Pág / Re Pág siguen llevando a cada paso.
+- En móvil, la escena queda fija arriba y las lecturas pasan bajo la gráfica.
+
 ### Escena con colores reales apagados (tono A)
 - Materiales de la escena con menos saturación, tierra seca más clara y módulos que reflejan el
   cielo. La columna del recorrido en escritorio pasa de bloque opaco a velo, y la cifra principal

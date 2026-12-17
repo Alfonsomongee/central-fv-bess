@@ -134,7 +134,6 @@ body {
 }
 
 .topbar__name:focus-visible,
-.story__nav-btn:focus-visible,
 .story__breadcrumb-btn:focus-visible,
 .story__hint-link:focus-visible,
 .story__source:focus-visible,
@@ -572,7 +571,7 @@ body {
   transition: width var(--motion-base) var(--easing);
 }
 
-/* Inner scrollable region so .story__nav (Previous / Next) never scrolls out of reach. */
+/* Inner scrollable region of a standalone panel (the annex, the breadcrumb). */
 .story__scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -806,62 +805,6 @@ body {
 }
 
 /* Pinned chapter progression (`data-control="chapters"`) always reachable at slab bottom. */
-.story__nav {
-  flex: 0 0 auto;
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-2) var(--story-pad-x);
-  background: var(--color-surface);
-}
-
-.story__nav-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 12px;
-  font: inherit;
-  font-size: var(--fs-xs);
-  border: 0;
-  cursor: pointer;
-  transition: color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing), opacity var(--motion-base) var(--easing);
-}
-
-.story__nav-btn--prev {
-  padding-left: 0;
-  color: var(--color-text-secondary);
-  background: transparent;
-}
-
-.story__nav-btn--prev:hover:not(:disabled),
-.story__nav-btn--prev:focus-visible:not(:disabled) {
-  color: var(--color-text);
-}
-
-.story__nav-btn--next {
-  color: var(--color-bg);
-  font-weight: 500;
-  background: var(--color-text);
-}
-
-.story__nav-btn--next:hover:not(:disabled),
-.story__nav-btn--next:focus-visible:not(:disabled) {
-  opacity: 0.88;
-}
-
-.story__nav-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.story__nav-btn--next:disabled {
-  color: var(--color-text-secondary);
-  font-weight: 400;
-  background: var(--color-bg);
-  opacity: 0.5;
-}
 
 /* Dimmed breadcrumb when equipment sheet or directory is open (clickable to return). */
 .story--dimmed {
@@ -883,7 +826,6 @@ body {
 .story--dimmed .story__hint,
 .story--dimmed .story__links,
 .story--dimmed .story__rms-note,
-.story--dimmed .story__nav,
 .story--dimmed .glossary-def {
   display: none;
 }
@@ -919,10 +861,6 @@ body {
 
 .story--event .story__scroll {
   padding: var(--space-2) var(--story-pad-x);
-}
-
-.story--event .story__nav {
-  padding: var(--space-1) var(--story-pad-x);
 }
 
 .story--event .story__title {
@@ -3985,7 +3923,6 @@ b {
   }
 
   /* Touch targets of at least 44 px in the tour. */
-  .story--tour .story__nav-btn,
   .story--tour .story__compare button,
   .story--tour .story__cta {
     min-height: 44px;
@@ -4064,10 +4001,6 @@ b {
 
   .story__headline-value {
     font-size: var(--fs-xl);
-  }
-
-  .story__nav {
-    padding: var(--space-1) var(--story-pad-x);
   }
 
   .story--dimmed {
@@ -4354,4 +4287,64 @@ b {
 
 .hiw-bib__cited {
   color: var(--color-text-secondary);
+}
+
+/* ============================================================================
+   Tour as a scrolling column, one chapter per screen (ADR 0041)
+   ============================================================================
+   The column keeps the place, size and veil of `.story` (it carries that class); inside it each
+   chapter is a section as tall as the column. Snapping is `proximity`, never `mandatory`, so a slow
+   reader or a zoomed page is never pulled away from the text. */
+.story.story-reel {
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+}
+
+.story-reel__slot {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  scroll-snap-align: start;
+}
+
+.story-section {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  opacity: 0.6;
+  transition: opacity var(--motion-base) var(--easing);
+}
+
+/* The chapter in force is the one the scene, the time and the address follow. */
+.story-section.story--active {
+  opacity: 1;
+}
+
+.story-section .story__scroll {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+.story-section .story__title:focus {
+  outline: none;
+}
+
+.story-section .story__title:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.story__time {
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-section {
+    transition: none;
+  }
 }

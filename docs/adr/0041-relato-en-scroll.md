@@ -75,3 +75,21 @@ encontrar el control y a leer «Paso 2 de 4» para saber cuánto queda.
    pasan a desplazar.
 2. Retirar «Anterior / Siguiente» y «Paso n de 4». Ajustar la e2e y regenerar las capturas.
 3. Móvil: escena arriba y secciones debajo. Medir el rendimiento en los dos primeros segundos.
+
+## Implementación (2026-12-17)
+
+- **Dónde se desplaza.** El scroll vive en la columna del relato (escritorio) o bajo la gráfica
+  (móvil). Cada sección mide lo mismo que esa columna. Sobre la escena, la rueda sigue acercando la
+  cámara hacia el cursor (commit 7d6a8ea). Si toda la página se desplazara, la rueda haría dos
+  cosas distintas según dónde estuviera el cursor.
+- **El capítulo activo** es la sección que cruza la mitad de la columna (`IntersectionObserver`,
+  `StoryReel.tsx`). Las secciones inactivas se atenúan. Las teclas, las marcas de la gráfica y los
+  botones del cierre siguen llamando a `goToChapter`; la columna baja entonces hasta su sección: con
+  animación si es la contigua y sin ella si es un salto, en la primera colocación o con movimiento
+  reducido.
+- **Móvil.** Se revisó a 375 × 812 (condición del autor): la escena sigue fija arriba y el scroll
+  cambia de capítulo, así que el móvil se queda con el scroll. Las tres lecturas pasan a la barra
+  inferior, bajo la gráfica, para que no se desplacen con el texto. El deslizamiento horizontal
+  queda solo en el anexo.
+- **Controles persistentes:** cuatro (cambio de vista, «Cómo está hecho», idioma y gráfica).
+

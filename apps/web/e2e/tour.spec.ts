@@ -11,7 +11,14 @@ test.beforeEach(async ({ page }) => {
   await stubLiveRuns(page);
 });
 
-const next = (page: import("@playwright/test").Page) => page.locator('[data-control="chapters"] button').nth(1);
+/** Scrolls the tour's column to the next chapter's section, as a reader does (ADR 0041). */
+const scrollNext = async (page: import("@playwright/test").Page, back = false): Promise<void> => {
+  await page.locator(".story-reel").evaluate((el, up) => {
+    const slot = el.querySelector(".story--active")?.closest(".story-reel__slot");
+    const target = (up ? slot?.previousElementSibling : slot?.nextElementSibling) as HTMLElement | null | undefined;
+    if (target) el.scrollTo({ top: target.offsetTop });
+  }, back);
+};
 
 test("the intro walks through four steps and ends in the closing about the year", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -24,21 +31,23 @@ test("the intro walks through four steps and ends in the closing about the year"
     [3, "Noche"],
     [4, "El día"],
   ] as const) {
-    await expect(page.locator(".story__number").first()).toHaveText(String(n));
-    await expect(page.locator(".story__step")).toContainText("de 4");
-    await expect(page.locator(".story__title")).toContainText(title);
-    await expect(page.locator(".story__headline")).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`paso=${String(n)}`));
-    await next(page).click();
+    // Each section opens with the moment it looks at; the balance is about the whole day.
+    if (n < 4) await expect(page.locator(".story--active .story__time")).toHaveText(/^\d\d:\d\d$/);
+    await expect(page.locator(".story--active .story__title")).toContainText(title);
+    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`paso=${String(n)}`));
+    await scrollNext(page);
   }
 
   await expect(page).toHaveURL(/paso=cierre/);
-  await expect(page.locator(".story__step")).toHaveText("Cierre");
-  await expect(page.locator(".story__headline")).toBeVisible();
-  await expect(page.locator(".story__points li")).toHaveCount(3);
-  await expect(page.locator(".story__cta")).toHaveAttribute("href", "/historico?tab=anual");
-  // The closing is the end of the walk: there is no next step.
-  await expect(next(page)).toBeDisabled();
+  await expect(page.locator(".story--active .story__step")).toHaveText("Cierre");
+  await expect(page.locator(".story--active .story__headline")).toBeVisible();
+  await expect(page.locator(".story--active .story__points li")).toHaveCount(3);
+  await expect(page.locator(".story--active .story__cta")).toHaveAttribute("href", "/historico?tab=anual");
+  // The closing is the end of the walk: the last section of the column, with no buttons to step on.
+  await expect(page.locator(".story-reel__slot").last()).toHaveAttribute("data-chapter", "5");
+  await expect(page.locator(".story--active .story__nav")).toHaveCount(0);
 });
 
 test("old ?cap= links land on the step that now tells the same thing", async ({ page }) => {
@@ -52,7 +61,7 @@ test("old ?cap= links land on the step that now tells the same thing", async ({ 
   ];
   for (const [from, to] of table) {
     await page.goto(from, { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story__title")).toBeVisible();
+    await expect(page.locator(".story--active .story__title")).toBeVisible();
     await expect(page, from).toHaveURL(to);
     await expect(page, from).not.toHaveURL(/cap=/);
   }
@@ -61,17 +70,17 @@ test("old ?cap= links land on the step that now tells the same thing", async ({ 
   await expect(page).not.toHaveURL(/planta/);
 });
 
-test("the main view keeps five persistent controls at a step", async ({ page }) => {
+test("the main view keeps four persistent controls at a step (ADR 0041 drops Previous / Next)", async ({ page }) => {
   await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".story__headline")).toBeVisible();
-  expect(await page.locator("[data-control]:visible").count()).toBe(5);
+  await expect(page.locator(".story--active .story__headline")).toBeVisible();
+  expect(await page.locator("[data-control]:visible").count()).toBe(4);
 });
 
 test("the readings are four, in plain words: at 14:00 the battery stores, with no minus sign or acronym (T13)", async ({
   page,
 }) => {
   await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".story__headline")).toBeVisible();
+  await expect(page.locator(".story--active .story__headline")).toBeVisible();
   const items = page.locator(".values__item:visible");
   await expect(items).toHaveCount(4);
   await expect(items.locator(".values__label")).toHaveText(["Sol", "Batería", "Red", "Precio"]);
@@ -87,16 +96,16 @@ test("the readings are four, in plain words: at 14:00 the battery stores, with n
 test("a figure that is the headline is not repeated in the paragraph", async ({ page }) => {
   for (const paso of ["1", "2", "3", "4", "cierre"]) {
     await page.goto(`/planta?paso=${paso}`, { waitUntil: "domcontentloaded" });
-    const headline = page.locator(".story__headline-value");
+    const headline = page.locator(".story--active .story__headline-value");
     await expect(headline).toBeVisible();
     const big = (await headline.innerText()).trim();
-    expect(await page.locator(".story__body").innerText(), `paso ${paso}`).not.toContain(big);
+    expect(await page.locator(".story--active .story__body").innerText(), `paso ${paso}`).not.toContain(big);
   }
 });
 
 test("the balance draws two bars and a text alternative", async ({ page }) => {
   await page.goto("/planta?paso=4", { waitUntil: "domcontentloaded" });
-  const balance = page.locator(".balance");
+  const balance = page.locator(".story--active .balance");
   await expect(balance).toBeVisible();
   await expect(balance).toHaveAttribute("role", "img");
   await expect(balance.locator(".balance__row")).toHaveCount(2);
@@ -109,7 +118,7 @@ test("the annex is reached from the closing and goes back to it", async ({ page 
   await page.goto("/planta?paso=cierre", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Un evento de red (anexo)" }).click();
   await expect(page).toHaveURL(/anexo=red/);
-  await expect(page.locator(".story__step")).toHaveText("Anexo");
+  await expect(page.locator(".story--active .story__step")).toHaveText("Anexo");
   await page.locator(".timeline__event-mark").click();
   await expect(page).toHaveURL(/paso=cierre/);
 });
@@ -157,7 +166,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story__headline")).toBeVisible();
+    await expect(page.locator(".story--active .story__headline")).toBeVisible();
 
     const bar = await page.locator(".timeline").boundingBox();
     expect(bar?.height ?? 0, "height of the time bar").toBeLessThanOrEqual(120);
@@ -199,15 +208,14 @@ for (const viewport of [
   { width: 1440, height: 900, column: 400 },
   { width: 1280, height: 720, column: 360 },
 ]) {
-  test(`the text column is fixed: ${String(viewport.column)} px wide, Next at the same height in every step, one subject label at ${String(viewport.width)}x${String(viewport.height)} (T15)`, async ({
+  test(`the text column is fixed: ${String(viewport.column)} px wide, one chapter per screen, one subject label at ${String(viewport.width)}x${String(viewport.height)} (T15, ADR 0041)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    const nextY: number[] = [];
     const labels: (string | null)[] = [];
     for (const paso of ["1", "2", "3", "4"]) {
       await page.goto(`/planta?paso=${paso}`, { waitUntil: "domcontentloaded" });
-      await expect(page.locator(".story__headline")).toBeVisible();
+      await expect(page.locator(".story--active .story__headline")).toBeVisible();
       const panel = await page.locator(".story").boundingBox();
       const topbar = await page.locator(".topbar").boundingBox();
       const hud = await page.locator(".hud").boundingBox();
@@ -215,11 +223,12 @@ for (const viewport of [
       // From the edge of the top bar to the edge of the bottom bar.
       expect(Math.abs((panel?.y ?? 0) - ((topbar?.y ?? 0) + (topbar?.height ?? 0)))).toBeLessThanOrEqual(1);
       expect(Math.abs((panel?.y ?? 0) + (panel?.height ?? 0) - (hud?.y ?? 0))).toBeLessThanOrEqual(1);
-      const next = await page.locator(".story__nav-btn--next").boundingBox();
-      nextY.push(next?.y ?? -1);
-      // The text fits without scrolling inside the column, and takes at most 70 % of its height.
-      const fit = await page.locator(".story__scroll").evaluate((el) => ({ content: el.scrollHeight, box: el.clientHeight }));
-      expect(fit.content, `paso ${paso} text height`).toBeLessThanOrEqual(fit.box);
+      // Each chapter is one screen of the column: its section fits in it and is as tall as it.
+      const fit = await page.locator(".story-reel").evaluate((el) => {
+        const slot = el.querySelector(".story--active")?.closest<HTMLElement>(".story-reel__slot");
+        return { section: slot?.offsetHeight ?? 0, box: el.clientHeight };
+      });
+      expect(Math.abs(fit.section - fit.box), `paso ${paso} section height`).toBeLessThanOrEqual(1);
       const label = page.getByTestId("subject-label");
       if (SUBJECTS[paso] === null) {
         await expect(label).toHaveCount(0);
@@ -230,7 +239,6 @@ for (const viewport of [
         labels.push(await label.textContent());
       }
     }
-    expect(Math.max(...nextY) - Math.min(...nextY)).toBeLessThanOrEqual(1);
     expect(labels).toEqual(["Seguidores", "Batería", "Subestación · salida a la red", null]);
   });
 }
@@ -269,21 +277,17 @@ test("the annex is reached from the closing, from Hoy and from Cómo está hecho
 test.describe("the tour on a phone (T21)", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("scene on top, chart, readings and text below, Next in the lower 120 px, nothing wider than the screen", async ({ page }) => {
+  test("scene on top, chart, readings and the scrolling text below, nothing wider than the screen", async ({ page }) => {
     await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story__headline")).toBeVisible();
+    await expect(page.locator(".story--active .story__headline")).toBeVisible();
 
     const scene = await page.locator(".scene").boundingBox();
     expect((scene?.height ?? 0) / 844).toBeGreaterThanOrEqual(0.4);
 
-    const next = await page.locator(".story__nav-btn--next").boundingBox();
-    expect(844 - ((next?.y ?? 0) + (next?.height ?? 0)), "space under Next").toBeLessThanOrEqual(120);
-    expect(next?.y ?? 0, "Next is in the lower 120 px").toBeGreaterThanOrEqual(844 - 120);
-
-    // Order from the top: bar, scene, chart, readings, text, buttons.
+    // Order from the top: bar, scene, chart, readings, then the column that scrolls (ADR 0041).
     const chart = await page.locator(".ruler__track--lanes").boundingBox();
-    const readings = await page.locator(".story__readings").boundingBox();
-    const title = await page.locator(".story__title").boundingBox();
+    const readings = await page.locator(".hud .values--compact").boundingBox();
+    const title = await page.locator(".story--active .story__title").boundingBox();
     expect(chart?.y ?? 0).toBeGreaterThanOrEqual((scene?.y ?? 0) + (scene?.height ?? 0) - 1);
     expect(readings?.y ?? 0).toBeGreaterThanOrEqual((chart?.y ?? 0) + (chart?.height ?? 0));
     expect(title?.y ?? 0).toBeGreaterThanOrEqual((readings?.y ?? 0) + (readings?.height ?? 0) - 1);
@@ -300,29 +304,23 @@ test.describe("the tour on a phone (T21)", () => {
     expect(overflow).toBeLessThanOrEqual(0);
 
     // Buttons the thumb presses are at least 44 px tall.
-    for (const selector of [".story__nav-btn--next", ".story__nav-btn--prev", ".timeline__play", ".ruler__mark", ".story__compare button"]) {
+    for (const selector of [".timeline__play", ".ruler__mark", ".story--active .story__compare button"]) {
       for (const box of await page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
         expect(box, selector).toBeGreaterThanOrEqual(43.5);
       }
     }
   });
 
-  test("a horizontal swipe on the text changes the step", async ({ page }) => {
+  test("scrolling the text changes the step, and the scene stays where it is (ADR 0041)", async ({ page }) => {
     await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story__headline")).toBeVisible();
-    const cdp = await page.context().newCDPSession(page);
-    const swipe = async (fromX: number, toX: number): Promise<void> => {
-      const y = 700;
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: fromX, y }] });
-      for (let i = 1; i <= 6; i++) {
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: fromX + ((toX - fromX) * i) / 6, y }] });
-      }
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    };
-    await swipe(320, 60);
-    await expect(page.locator(".story__number")).toHaveText("2");
-    await swipe(60, 320);
-    await expect(page.locator(".story__number")).toHaveText("1");
+    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    const sceneBefore = await page.locator(".scene").boundingBox();
+    await scrollNext(page);
+    await expect(page).toHaveURL(/paso=2/);
+    await expect(page.locator(".story--active .story__title")).toContainText("Mediodía");
+    expect(await page.locator(".scene").boundingBox()).toEqual(sceneBefore);
+    await scrollNext(page, true);
+    await expect(page).toHaveURL(/paso=1/);
   });
 });
 

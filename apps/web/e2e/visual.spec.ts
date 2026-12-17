@@ -74,7 +74,7 @@ async function openAndWaitReady(page: Page, url: string, waitForSelector: string
 
 test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () => {
   test("has <= 5 persistent control groups, <= 5 values, disclaimer, and zero errors", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story__headline");
+    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story--active .story__headline");
 
     // Fictional-plant disclaimer is always visible (CLAUDE.md rule 5, PRODUCT §5).
     await expect(page.locator(".topbar__disclaimer")).toBeVisible();
@@ -85,7 +85,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const controlNames = await controls.evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
     expect(controlNames.length).toBeGreaterThanOrEqual(1);
     expect(controlNames.length).toBeLessThanOrEqual(5);
-    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "chapters", "timeline"]);
+    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "timeline"]);
 
     // Every visible persistent interactive element on /planta belongs to a counted data-control group
     // (inline prose glossary terms per PRODUCT §5 and sr-only skip links per DESIGN §8 are not toolbar controls).
@@ -98,10 +98,10 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
           // Brand wordmark returns to `/` (PRODUCT §3.4); not a separate toolbar control.
           if (el.classList.contains("topbar__name")) return false;
           // Contextual comparator of chapters 3 and 5 (PRODUCT §3.2, §5): not a persistent control.
-          if (el.closest(".story__compare")) return false;
+          if (el.closest(".story--active .story__compare")) return false;
           // Step references and the «sources of these figures» disclosure are lookup, not story
           // controls (PRODUCT §2.2 amendment proposed in ADR 0033 §4).
-          if (el.closest(".story__links")) return false;
+          if (el.closest(".story--active .story__links")) return false;
           const style = window.getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           return style.visibility !== "hidden" && style.display !== "none" && rect.width > 1 && rect.height > 1;
@@ -117,22 +117,22 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     expect(valuesCount).toBeLessThanOrEqual(5);
 
     // Counterfactual comparator (PRODUCT §5): «Sin batería» swaps text and values, and the URL keeps it.
-    await page.locator(".story__compare-btn").nth(1).click();
-    await expect(page.locator(".story__body")).toContainText("contrafactual");
+    await page.locator(".story--active .story__compare-btn").nth(1).click();
+    await expect(page.locator(".story--active .story__body")).toContainText("contrafactual");
     await expect(page.locator(".values")).toContainText("Parada");
     await expect(page).toHaveURL(/cf=1/);
-    await page.locator(".story__compare-btn").nth(0).click();
+    await page.locator(".story--active .story__compare-btn").nth(0).click();
     await expect(page.locator(".values")).not.toContainText("contrafactual");
 
-    // Chapter navigation works cleanly without errors.
-    await page.locator('[data-control="chapters"] button').nth(1).click();
-    await expect(page.locator(".story__number")).toHaveText("3");
+    // Chapter navigation works cleanly without errors: the arrow keys still step (ADR 0041).
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(/paso=3/);
 
     // Named marks on the ruler (Mañana, Mediodía, Noche) are clickable and lead to their step (PRE_LAUNCH_AUDIT 1.1).
     const marks = page.locator(".ruler__mark");
     await expect(marks).toHaveCount(3);
     await marks.nth(1).click();
-    await expect(page.locator(".story__number")).toHaveText("2");
+    await expect(page).toHaveURL(/paso=2/);
     await expect(marks.nth(1)).toHaveAttribute("aria-current", "step");
 
     assertZeroErrors(errors);
@@ -188,7 +188,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("reveals one-line inline glossary definition on tap and supports keyboard equipment directory (PRODUCT §5, DESIGN §8)", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story__headline");
+    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story--active .story__headline");
 
     // Inline technical term in chapter 3 prose reveals a one-line definition on click and closes on Escape.
     const firstTerm = page.locator(".story .glossary-term").first();
@@ -228,7 +228,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("serves English route /en/planta with matching budgets and zero errors", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/en/planta?paso=2", ".story__headline");
+    const errors = await openAndWaitReady(page, "/en/planta?paso=2", ".story--active .story__headline");
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".topbar__disclaimer")).toContainText("fictional");
@@ -381,12 +381,12 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   test("renders the annex RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and the grid-strength selector", async ({ page }) => {
     const errors = await openAndWaitReady(page, "/planta?anexo=red", ".event-panel");
 
-    await expect(page.locator(".story__step")).toContainText("Anexo");
-    await expect(page.locator(".story__title")).toContainText("El evento");
-    await expect(page.locator(".story__rms-note")).toContainText("RMS");
-    await expect(page.locator(".story__rms-note")).toContainText("EMT");
+    await expect(page.locator(".story--active .story__step")).toContainText("Anexo");
+    await expect(page.locator(".story--active .story__title")).toContainText("El evento");
+    await expect(page.locator(".story--active .story__rms-note")).toContainText("RMS");
+    await expect(page.locator(".story--active .story__rms-note")).toContainText("EMT");
     // Sources of the chapter's figures in <= 2 clicks (PRODUCT §1, PRE_LAUNCH_AUDIT 1.3).
-    await expect(page.locator("a.story__source")).toHaveAttribute("href", "/como-esta-hecho#hiw-validation");
+    await expect(page.locator(".story--active a.story__source")).toHaveAttribute("href", "/como-esta-hecho#hiw-validation");
     await expect(page.locator(".event-panel__scope")).toContainText("REGF2");
     await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
     await expect(page.locator(".event-plot canvas")).toHaveCount(2);
@@ -402,7 +402,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const controlNames = await page
       .locator("[data-control]:visible")
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
-    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "chapters", "timeline"]);
+    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "timeline"]);
     const playBtn = page.locator(".timeline__play");
     await playBtn.click();
     await expect(playBtn).toHaveAttribute("aria-pressed", "true");
@@ -430,16 +430,16 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(scene).toBeVisible();
     await expect(page.locator(".scene__video")).toBeVisible();
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
-    await expect(page.locator(".story__number")).toHaveText("2");
-    await expect(page.locator(".story__title")).toContainText("Mediodía");
+    await expect(page).toHaveURL(/paso=2/);
+    await expect(page.locator(".story--active .story__title")).toContainText("Mediodía");
 
     // No horizontal overflow at 390px mobile width.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
 
     // Chapters and equipment sheet still work identically on top of the video fallback.
-    await page.locator('[data-control="chapters"] button').nth(1).click();
-    await expect(page.locator(".story__number")).toHaveText("3");
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(/paso=3/);
 
     // Verify all 4 compartmentalized routes stay free of horizontal overflow on 390x844 mobile.
     for (const check of [
@@ -491,11 +491,11 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
 const VIEWS = [
   { name: "intro", url: "/", waitFor: ".intro__enter" },
-  { name: "paso-1", url: "/planta?paso=1", waitFor: ".story__headline" },
-  { name: "paso-2", url: "/planta?paso=2", waitFor: ".story__headline" },
-  { name: "paso-3", url: "/planta?paso=3", waitFor: ".story__headline" },
-  { name: "paso-4", url: "/planta?paso=4", waitFor: ".story__headline" },
-  { name: "cierre", url: "/planta?paso=cierre", waitFor: ".story__headline" },
+  { name: "paso-1", url: "/planta?paso=1", waitFor: ".story--active .story__headline" },
+  { name: "paso-2", url: "/planta?paso=2", waitFor: ".story--active .story__headline" },
+  { name: "paso-3", url: "/planta?paso=3", waitFor: ".story--active .story__headline" },
+  { name: "paso-4", url: "/planta?paso=4", waitFor: ".story--active .story__headline" },
+  { name: "cierre", url: "/planta?paso=cierre", waitFor: ".story--active .story__headline" },
   { name: "anexo-red", url: "/planta?anexo=red", waitFor: ".event-panel" },
   { name: "paso-2-eq-pv-b03", url: "/planta?paso=2&eq=PV-B03", waitFor: ".sheet" },
 ] as const;
@@ -511,7 +511,7 @@ test.describe("4-area separation (ADR 0026)", () => {
 
     await page.locator(".intro__enter").click();
     await page.waitForURL("**/planta?paso=1**");
-    await expect(page.locator(".story__headline")).toBeVisible();
+    await expect(page.locator(".story--active .story__headline")).toBeVisible();
     assertZeroErrors(errors);
   });
 });
@@ -538,7 +538,7 @@ test.describe("idle rendering (frameloop=\"demand\", PRE_LAUNCH_AUDIT 1.2)", () 
   test.use({ reducedMotion: "no-preference" });
 
   test("issues no WebGL draw calls at rest with the power-flow layer on", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story__headline");
+    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story--active .story__headline");
     // Let the chapter camera flight and any pending invalidations settle.
     await page.waitForTimeout(2500);
     const drawCalls = await page.evaluate(
