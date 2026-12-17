@@ -309,7 +309,8 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".year-hero__figure ~ .year-hero__basis")).toContainText(/previsión perfecta/);
     await expect(page.locator(".year-bars svg rect:not(.year-bars__hit)")).toHaveCount(24);
     await expect(page.locator("details.year-how")).not.toHaveAttribute("open", "");
-    await expect(page.locator(".year-kpis--3 .year-kpi")).toHaveCount(3);
+    // The capture section (ADR 0038) reuses the class: count only the "more" block's KPIs.
+    await expect(page.locator(".year-kpis--3").first().locator(".year-kpi")).toHaveCount(3);
     await expect(page.locator("main")).not.toContainText(/\bneto\b/i);
 
     await page.locator('.history-tab[data-history-tab="degradacion"]').click();
