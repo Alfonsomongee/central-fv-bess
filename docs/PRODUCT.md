@@ -23,7 +23,7 @@ cualquier cifra.
 ## 3. Principios de experiencia (no negociables)
 1. **Una idea por pantalla.** Cada paso cuenta una cosa, con un número protagonista.
 2. **Presupuesto de controles: 5 en la vista principal**, nunca más: reproducir/línea de tiempo,
-   paso anterior/siguiente (incluidas las marcas con nombre de la gráfica), selector de vista
+   desplazarse entre capítulos (las marcas con nombre de la gráfica; ADR 0041), selector de vista
    (`El día | Hoy | El año`), idioma, "Cómo está hecho". Todo lo demás aparece **solo cuando hace
    falta** (al seleccionar un equipo, al entrar en un paso) y desaparece al salir. El único control
    contextual de paso es el comparador «Con batería / Sin batería» del paso 2 (§5). Los enlaces de
@@ -72,11 +72,11 @@ se conserva en `cap=3` (ADR 0032).
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ Vega del Guadiana · planta ficticia      El día | Hoy | El año   ES/EN   │  ← barra fina
 │ ┌──────────────┐                                                         │
-│ │ 2 de 4       │                                                         │
-│ │ Mediodía     │              [ escena 3D, un solo flujo                 │
+│ │ 14:00        │                                                         │
+│ │ Mediodía     │              [ escena 3D fija, un solo flujo            │
 │ │ texto        │                de energía y una etiqueta                │
 │ │ 96 MW        │                sobre el objeto del que se habla ]       │
-│ │ ◀ Anterior ▶ │                                                         │
+│ │      ↓       │   (cada capítulo ocupa una pantalla; se baja con scroll)│
 │ └──────────────┘                                                         │
 │  Sol entrega …   Batería guarda …   Red entrega …   Precio …             │  ← 4 valores
 │  Precio, €/MWh    ▁▂▃▂▁▁▁▁▁▂▅▇▆                                          │
@@ -93,8 +93,10 @@ se conserva en `cap=3` (ADR 0032).
   guarda y hacia abajo cuando entrega; sol disponible en contorno punteado). Las marcas con nombre
   llevan a su paso; la aguja lleva la hora. Arrastrar mueve el sol, los seguidores, el flujo y los
   valores. Reproducir recorre las 24 h en 2 min. Cada carril tiene un resumen para lector de pantalla.
-- **Pasos**: ◀ ▶ o teclas ← → (en móvil, deslizar). Al entrar, cámara y tiempo se animan (≤ 1,5 s).
-  El panel tiene altura fija y la navegación no cambia de sitio entre pasos.
+- **Capítulos** (ADR 0041): cada uno es una sección de una pantalla y se pasa de uno a
+  otro desplazándose, con las marcas de la gráfica o con ← → y Av Pág / Re Pág. La escena queda fija;
+  al cambiar de capítulo, cámara y tiempo se animan (≤ 1,5 s). Sin «Anterior / Siguiente» ni
+  «Paso n de 4».
 - **Selección de equipo**: tocar un equipo lo resalta y abre una **ficha** a la derecha (en móvil,
   hoja inferior): nombre, qué hace en una frase, 3–5 datos con unidad y fuente, su valor ahora mismo
   y una mini-tendencia del día. Esc o tocar fuera la cierra.
@@ -170,7 +172,8 @@ Estilo ISA-101: gris, el color solo para lo anormal.
 - Si no lo aguanta o WebGL falla: **vídeo del día** renderizado desde la propia app, con los mismos
   pasos y textos encima. Nunca pantalla en blanco ni aviso de "usa un ordenador".
 - Recorrido: escena arriba (≈ 45 % del alto), gráfica de un carril y, abajo, el texto con las
-  lecturas en una línea y la navegación; se cambia de paso deslizando. Áreas táctiles ≥ 44 px.
+  lecturas en una línea; se cambia de capítulo desplazándose en vertical (ADR 0041).
+  Áreas táctiles ≥ 44 px.
 - Ficha como hoja inferior; controles a la altura del pulgar.
 
 ## 10. Lanzamiento

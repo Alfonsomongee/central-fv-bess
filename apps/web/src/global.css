@@ -4170,9 +4170,11 @@ b {
     display: none;
   }
 
+  /* T17 budget: four plots at 84 px keep today's page within 2200 px on a 390 px phone. */
   .cr-trend__plot {
-    height: 104px;
-    min-height: 104px;
+    flex: none;
+    height: 84px;
+    min-height: 84px;
   }
 
   .cr-panel__subtitle,

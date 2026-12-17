@@ -1,6 +1,6 @@
 # ADR 0037 — Almacenamiento del histórico creciente (`live-runs` compactado)
 
-- Estado: **propuesta**
+- Estado: **aceptada** (2026-12-16, el autor pidió implementar las mejoras). La compactación la hace `vega run real-days` (`engine/vega/sim/history.py`) al final de cada ejecución, no un paso aparte del workflow
 - Fecha: 2026-12-16
 - Relacionadas: ADR 0014 y ADR 0015 (`live-runs`), ADR 0016 (REData sin redistribución), ADR 0025 (histórico y Supabase opcional), ADR 0028 (licencias), `docs/research/EXPLORACION_DATOS.md` §5.
 
