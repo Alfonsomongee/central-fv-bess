@@ -4,14 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
-<<<<<<< HEAD
 ### Contraste independiente de la meteorología de entrada (ADR 0040)
 - Clientes de AEMET OpenData (valores diarios de la estación más cercana), CAMS solar radiation
   time-series (irradiancia por satélite) y ENTSO-E (precios de desbalance de España, 17.1.G).
 - `scripts/research/validate_weather_inputs.py` compara la GHI y la temperatura del año de
   entrada con esas fuentes y guarda solo las métricas en `data/validation/input_crosscheck.json`.
 - Extra opcional `validation` con `cdsapi`. Claves en el entorno, nunca en logs.
-=======
+
 ### Correcciones de la revisión independiente del hito de datos
 - El P90 de PVGIS se rotula «P90 interanual»: solo variabilidad entre años, sin incertidumbre de
   modelo. La columna «Por MWh instalado» pasa a «por MWh instalado y año».
@@ -25,7 +24,6 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   cielo. La columna del recorrido en escritorio pasa de bloque opaco a velo, y la cifra principal
   ya no va en una caja. Elegido por el autor tras comparar en el visor real colores reales apagados
   y el tono claro de arcilla de la ADR 0027. Sin cambios de modelo ni de datos.
->>>>>>> fix/review-followups
 
 ### Paquete de datos citable (propuesta A7)
 - `vega dataset export --out-dir <dir>` copia los 17 ficheros publicados que se pueden redistribuir
