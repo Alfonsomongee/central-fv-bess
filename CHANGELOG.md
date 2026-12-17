@@ -12,6 +12,12 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
   (VALIDATION §2.7, ≤ 0,05 €).
 - ADR 0038 y 0039 alineadas con lo publicado; el CV de PVGIS dice que usa ddof=0.
 
+### Escena con colores reales apagados (tono A)
+- Materiales de la escena con menos saturación, tierra seca más clara y módulos que reflejan el
+  cielo. La columna del recorrido en escritorio pasa de bloque opaco a velo, y la cifra principal
+  ya no va en una caja. Elegido por el autor tras comparar en el visor real colores reales apagados
+  y el tono claro de arcilla de la ADR 0027. Sin cambios de modelo ni de datos.
+
 ### Paquete de datos citable (propuesta A7)
 - `vega dataset export --out-dir <dir>` copia los 17 ficheros publicados que se pueden redistribuir
   (runs, eventos RMS, OMIE y Open-Meteo) y escribe `datapackage.json` (Frictionless), con la licencia

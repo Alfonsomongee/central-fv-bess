@@ -514,6 +514,14 @@ body {
     width: min(var(--story-w), 38vw);
     height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
     max-height: none;
+    /* Tone A (DESIGN §6): a veil instead of an opaque block, so the plant stays in view; it never
+       drops below the opacity that keeps the column's text legible over the brightest ground. */
+    background: linear-gradient(
+      90deg,
+      rgba(21, 25, 28, 0.9) 0%,
+      rgba(21, 25, 28, 0.82) 70%,
+      rgba(21, 25, 28, 0.6) 100%
+    );
   }
 }
 
@@ -630,7 +638,6 @@ body {
   gap: 4px;
   margin: var(--space-2) calc(-1 * var(--story-pad-x)) 0;
   padding: var(--space-2) var(--story-pad-x);
-  background: var(--color-bg);
 }
 
 .story__headline-value {

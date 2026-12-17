@@ -142,36 +142,38 @@ export type VoltageLevel = keyof typeof voltageLevel;
 export const sceneMaterial = {
   /** Solar glass with anti-reflective coating over dark cells. */
   moduleGlass: "#232E3B",
+  /** Tint over the procedural cell texture: light, so the glass shows the sky it reflects (tone A). */
+  moduleGlassTint: "#E4E8EE",
   /** Anodised aluminium PV module frame. */
-  moduleFrame: "#9EA5AC",
+  moduleFrame: "#B6B9BC",
   /** Hot-dip galvanised steel (torque tube, piles, lattice towers, gantries). */
-  galvanisedSteel: "#A6ACB0",
+  galvanisedSteel: "#BDC0C2",
   /** Painted container shell and MV enclosures. */
-  containerShell: "#D7D5CE",
+  containerShell: "#ECEBE9",
   /** Dry grassland soil of the Vega del Guadiana in late spring. */
-  ground: "#877B62",
+  ground: "#9F8A64",
   /** Gravel pads (substation, BESS yard) and compacted internal roads: warm Extremadura granite. */
-  gravel: "#91897A",
+  gravel: "#AB997C",
   /** Precast concrete plinths, blast walls and GIS building facade. */
-  concrete: "#A8A59E",
+  concrete: "#B9B7B4",
   /** Industrial painted steel for power transformer tank and cooling radiators. */
-  transformerTank: "#687078",
+  transformerTank: "#797D82",
   /** Brown glazed HV/MV porcelain bushings and insulator strings. */
-  porcelain: "#7E5643",
+  porcelain: "#7E665A",
   /** Dark painted steel for HVAC louvers, cabinets, switchgear and conductors. */
-  darkMetal: "#3A4046",
+  darkMetal: "#44484B",
   /** Internal copper busbars inside the BESS cutaway PCS bay. */
-  copper: "#9E6E4B",
+  copper: "#9B7F6A",
   /** Liquid-cooling manifold piping inside the BESS cutaway. */
-  coolant: "#5B8FA8",
+  coolant: "#7E98A4",
   /** Internal LFP battery rack cabinets in the BESS cutaway. */
-  rackBody: "#454C54",
+  rackBody: "#51555A",
   /** Holm oak canopy of the surrounding dehesa: dusty olive integrated with dry soil. */
-  oakCanopy: "#6D705B",
+  oakCanopy: "#76786B",
   /** Holm oak bark. */
-  oakTrunk: "#665C4E",
+  oakTrunk: "#6C665D",
   /** Muted distant Extremadura hill silhouette along the horizon. */
-  horizonHill: "#6A6D68",
+  horizonHill: "#777976",
 } as const;
 
 /**
@@ -199,9 +201,9 @@ export const sceneSky = {
  */
 export const sceneSoil = {
   base: sceneMaterial.ground,
-  dark: "#7A7058",
-  light: "#93866A",
-  olive: "#76705A",
+  dark: "#907D5A",
+  light: "#AD966C",
+  olive: "#8B7D5C",
 } as const;
 
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */
