@@ -110,10 +110,9 @@ test("measures desktop FPS during x600 playback and chapter camera flights", asy
   await page.waitForTimeout(500);
 
   const flights: FlightSummary[] = [];
-  const nextButton = page.locator('[data-control="chapters"] button').nth(1);
   for (let from = 1; from <= 4; from += 1) {
     const sampling = sampleFrames(page, 1400);
-    await nextButton.click();
+    await page.keyboard.press("ArrowRight");
     const summary = await sampling;
     flights.push({ transition: `${String(from)}->${String(from + 1)}`, ...summary });
     await page.waitForTimeout(200);

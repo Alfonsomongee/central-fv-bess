@@ -4,6 +4,8 @@
   mejores decisiones si alguna de ellas dependen de mí»); las toma Claude Code y quedan al final.
   Desbloquea las tareas T11–T21 del backlog del relanzamiento.
 - Fecha: 2026-12-14
+- Enmendada por: ADR 0041 (2026-12-17). La navegación entre pasos pasa a ser un scroll con un
+  capítulo por pantalla; desaparecen «Anterior / Siguiente», «Paso n de 4» y el panel de altura fija (T15).
 - Sustituye en parte: ADR 0026 (nombres de las pestañas), PRODUCT §5 y §6 (capítulos)
 
 ## Contexto

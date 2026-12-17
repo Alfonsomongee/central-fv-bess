@@ -8,6 +8,49 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - `docs/devlog/2026-12-17-mejoras-exploracion-datos.md`: dimensionado de la batería, precio
   capturado y variabilidad interanual, con su validación, límites y borrador de post.
 
+### El recorrido se lee bajando (ADR 0041)
+- Cada capítulo del día ocupa una pantalla de la columna del relato. Al bajar, la sección que cruza
+  la mitad pasa a ser el capítulo activo y la cámara y la hora se animan una vez, como antes.
+- Desaparecen «Anterior / Siguiente» y «Paso n de 4»: la vista principal tiene cuatro controles
+  persistentes. Las marcas de la gráfica, las flechas y Av Pág / Re Pág siguen llevando a cada paso.
+- En móvil, la escena queda fija arriba y las lecturas pasan bajo la gráfica.
+
+### Contraste independiente de la meteorología de entrada (ADR 0040)
+- Clientes de AEMET OpenData (valores diarios de la estación más cercana), CAMS solar radiation
+  time-series (irradiancia por satélite) y ENTSO-E (precios de desbalance de España, 17.1.G).
+- `scripts/research/validate_weather_inputs.py` compara la GHI y la temperatura del año de
+  entrada con esas fuentes y guarda solo las métricas en `data/validation/input_crosscheck.json`.
+- Extra opcional `validation` con `cdsapi`. Claves en el entorno, nunca en logs.
+
+### Correcciones de la revisión independiente del hito de datos
+- El P90 de PVGIS se rotula «P90 interanual»: solo variabilidad entre años, sin incertidumbre de
+  modelo. La columna «Por MWh instalado» pasa a «por MWh instalado y año».
+- «Cuánto cobra cada MWh»: la batería guarda energía barata, solar o de la red.
+- Nueva prueba de coherencia: precio capturado y matriz de batería frente a `year.json`
+  (VALIDATION §2.7, ≤ 0,05 €).
+- ADR 0038 y 0039 alineadas con lo publicado; el CV de PVGIS dice que usa ddof=0.
+
+### Escena con colores reales apagados (tono A)
+- Materiales de la escena con menos saturación, tierra seca más clara y módulos que reflejan el
+  cielo. La columna del recorrido en escritorio pasa de bloque opaco a velo, y la cifra principal
+  ya no va en una caja. Elegido por el autor tras comparar en el visor real colores reales apagados
+  y el tono claro de arcilla de la ADR 0027. Sin cambios de modelo ni de datos.
+
+### Paquete de datos citable (propuesta A7)
+- `vega dataset export --out-dir <dir>` copia los 17 ficheros publicados que se pueden redistribuir
+  (runs, eventos RMS, OMIE y Open-Meteo) y escribe `datapackage.json` (Frictionless), con la licencia
+  y la atribución de cada fichero, y `SHA256SUMS`. Una lista explícita de ficheros permitidos deja
+  fuera REData y lo derivado de ESIOS ERNI, incluido `year_erni.json`.
+- La acción `dataset-release` adjunta el paquete en zip a cada release publicada. `CITATION.cff`
+  amplía sus metadatos y `.zenodo.json` describe el depósito para cuando el repositorio se enlace
+  con Zenodo.
+
+### Histórico de `live-runs` compactado por meses (ADR 0037)
+- Al cerrarse un mes en hora peninsular, `vega run real-days` junta sus Parquets diarios observados
+  en `history/months/YYYY-MM.parquet` (zstd) y borra los ficheros diarios. Un día que se vuelve a
+  simular después se funde con el fichero del mes y sustituye sus filas. El ledger y las previsiones
+  D−1 no cambian, y la web no lee estos ficheros.
+
 ### ¿Fue un año normal? PVGIS 2005–2023 (propuesta B3)
 - Nuevo comando `vega validation interannual` que lee la serie horaria `seriescalc` de PVGIS 5.3
   (2005–2023) y escribe `validation/pvgis_interannual.json`. El artefacto da la producción

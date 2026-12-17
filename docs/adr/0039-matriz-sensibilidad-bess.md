@@ -17,7 +17,7 @@ La ejecución real en `scripts/research/explore_line_a.py` (`2026-12-16`) demost
    - Reportar para cada celda: ingreso total y añadido respecto a «solo FV» (`€` y `€/MW·año`, `€/MWh·año`), energía descargada (`GWh`), ciclos equivalentes anuales (`EFC`), recorte FV evitado (`GWh`), exportación neta (`GWh`), consumos auxiliares (`GWh`) y, opcionalmente mediante flag CLI `--with-degradation`, proyección de SoH a 10 años con BLAST-Lite.
 2. **Contorno y cautelas obligatorias:**
    - La matriz se precalcula en CLI (`python -m vega sensitivity --out-dir <tmp>`), **nunca** en tiempo real en el navegador ni dentro del cron horario `daily-run.yml`.
-   - El esquema declara explícitamente que la potencia FV (`162 MWp`), el límite POI (`120 MW`) y la estrategia MILP D−1 se mantienen fijos, y que las cifras miden **ingreso bruto añadido sin descontar CAPEX ni costes fijos de O&M** (no es un VAN ni un análisis de retorno hasta cruzarlo en el futuro con referencias de costes como NLR ATB 2025).
+   - El esquema declara explícitamente que la potencia FV (`162 MWp`), el límite POI (`120 MW`) y el despacho (MILP de 48 h deslizante con previsión perfecta, el mismo de `year.json`) se mantienen fijos, y que las cifras miden **ingreso bruto añadido sin descontar CAPEX ni costes fijos de O&M** (no es un VAN ni un análisis de retorno hasta cruzarlo en el futuro con referencias de costes como NLR ATB 2025).
 3. **Licencias y trazabilidad:**
    - Cero fuentes nuevas en el prototipo base (mismas series OMIE y Open-Meteo ERA5 ya auditadas en `docs/DATA_LICENSES.md`).
 

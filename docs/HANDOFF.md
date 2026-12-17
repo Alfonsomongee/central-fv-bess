@@ -199,9 +199,17 @@ tareas. Nunca push directo a `main` ni `--force`.
   - «Aprobado» para la ADR 0041, con dos condiciones: primero escritorio y revisar el móvil antes de cerrar;
   - redactar el prompt del encargo 4.
 - Fusionados, en este orden: #112, #113, #114, #117, #118, #115, #116, #123, #119, #120, #127, #124,
-  #122 y después #125, #121, #126, #128 y #129. En todos, el único job rojo hasta #125 fue `visual`,
-  que fallaba igual en `main` por capturas antiguas; se anotó en cada PR. #125 trae las capturas
-  regeneradas en Linux, y #129 las vuelve a regenerar sin los botones del recorrido.
+  #122, #121, #125, #128, #126 y #129.
+  - Hasta #125, el único job rojo fue `visual`, que fallaba igual en `main` por capturas antiguas; se
+    anotó en cada PR.
+  - #125 trae las capturas regeneradas en Linux, y #129 las vuelve a regenerar sin los botones del
+    recorrido.
+  - Desde #125, `main` está en verde en los 7 jobs. #128, #126 y #129 se fusionaron con los 7 jobs en
+    verde.
+  - Para no repetir conflictos del CHANGELOG, se encadenaron: #126 contenía #128, y #129 contenía #126.
+- Incidencia: un script de resolución automática dejó marcas de conflicto en el CHANGELOG de la rama
+  de #126 (commit `5f1ee45`). Se corrigió en `7cc43a1` antes de fusionar. Tras resolver un conflicto,
+  hay que comprobar `grep '^<<<<<<<'` antes de subir.
 - Incidencia: al fusionar #115 después de #118, `main` se quedó sin `import tempfile` en
   `engine/vega/cli.py` unas horas; lo arregló #123. Lección: volver a traer `main` y esperar la CI
   antes de fusionar un PR que toque los mismos ficheros que uno recién fusionado.
@@ -237,7 +245,9 @@ tareas. Nunca push directo a `main` ni `--force`.
   5. Añadir a `.env.example` los nombres de las claves, sin valores: el agente no puede tocar `.env*`.
   6. Decidir si se etiqueta `v1.2` (no se crea sin su confirmación).
   7. Confirmar el dominio canónico (`og:url` apunta a `web-ekwi.vercel.app`) antes del encargo 4.
-- Siguiente: el encargo 4 (`docs/prompts/04-auditoria-prelanzamiento.md`).
+- Siguiente: el encargo 4 (`docs/prompts/04-auditoria-prelanzamiento.md`). Hallazgo ya visto para su
+  bloque E: a 1280 × 720 la sección del cierre es más alta que la columna y «Ver el año completo»
+  solo aparece al seguir bajando (captura `cierre-hud.png`).
 - Sin tocar: PR #71, `docs/ux-brief/`, `tmp-design-audit/`, `.claude/launch.json`.
 
 ### 2026-12-16 — Antigravity — Exploración de datos, APIs y prototipos de motor (Fases 1–3)
