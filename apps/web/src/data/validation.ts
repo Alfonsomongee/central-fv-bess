@@ -75,3 +75,74 @@ export async function loadPvgisBenchmark(
   if (!res.ok) throw new Error(`validation: HTTP ${String(res.status)}`);
   return parsePvgisBenchmark(await res.json());
 }
+
+/**
+ * Interannual variability from PVGIS 5.3 `seriescalc` 2005-2023, written by
+ * `vega validation interannual` (B3). P90 is the yield exceeded in nine years out of ten.
+ */
+export interface InterannualYear {
+  readonly year: number;
+  readonly ghiKwhPerM2: number;
+  readonly yieldKwhPerKwp: number;
+}
+
+export interface PvgisInterannual {
+  readonly registryHash: string;
+  readonly years: readonly InterannualYear[];
+  readonly yieldP50: number;
+  readonly yieldP90: number;
+  readonly yieldP10: number;
+  readonly yieldCvPct: number;
+  readonly horizonLossPct: number;
+  readonly ghiMin: number;
+  readonly ghiMax: number;
+  readonly referenceGhi: number;
+  readonly referenceYearsBelow: number;
+  readonly referenceStart: string;
+  readonly referenceEnd: string;
+}
+
+function rec(v: unknown, where: string): Record<string, unknown> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ValidationFormatError(`${where} must be an object`);
+  return v as Record<string, unknown>;
+}
+
+export function parsePvgisInterannual(json: unknown): PvgisInterannual {
+  const d = rec(json, "interannual");
+  const mf = rec(d.manifest, "manifest");
+  const s = rec(d.stats, "stats");
+  const ref = rec(d.reference_year, "reference_year");
+  if (!Array.isArray(d.years) || d.years.length === 0) throw new ValidationFormatError("years missing");
+  const years = d.years.map((raw: unknown, i) => {
+    const y = rec(raw, `years[${String(i)}]`);
+    return {
+      year: num(y.year, `years[${String(i)}].year`),
+      ghiKwhPerM2: num(y.ghi_kwh_per_m2, `years[${String(i)}].ghi_kwh_per_m2`),
+      yieldKwhPerKwp: num(y.yield_kwh_per_kwp, `years[${String(i)}].yield_kwh_per_kwp`),
+    };
+  });
+  return {
+    registryHash: str(mf.registry_hash, "registry_hash"),
+    years,
+    yieldP50: num(s.yield_p50_kwh_per_kwp, "yield_p50"),
+    yieldP90: num(s.yield_p90_kwh_per_kwp, "yield_p90"),
+    yieldP10: num(s.yield_p10_kwh_per_kwp, "yield_p10"),
+    yieldCvPct: num(s.yield_cv_pct, "yield_cv_pct"),
+    horizonLossPct: num(s.horizon_loss_pct, "horizon_loss_pct"),
+    ghiMin: num(s.ghi_min_kwh_per_m2, "ghi_min"),
+    ghiMax: num(s.ghi_max_kwh_per_m2, "ghi_max"),
+    referenceGhi: num(ref.ghi_kwh_per_m2, "reference_year.ghi_kwh_per_m2"),
+    referenceYearsBelow: num(ref.pvgis_years_below, "reference_year.pvgis_years_below"),
+    referenceStart: str(ref.period_start_local, "reference_year.period_start_local"),
+    referenceEnd: str(ref.period_end_local, "reference_year.period_end_local"),
+  };
+}
+
+export async function loadPvgisInterannual(
+  url = `${import.meta.env.BASE_URL}validation/pvgis_interannual.json`,
+  signal?: AbortSignal,
+): Promise<PvgisInterannual> {
+  const res = await fetch(url, signal ? { signal } : {});
+  if (!res.ok) throw new Error(`pvgis_interannual: HTTP ${String(res.status)}`);
+  return parsePvgisInterannual(await res.json());
+}

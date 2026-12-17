@@ -18,6 +18,18 @@ La Comisión Europea no respalda este proyecto ni es responsable del uso de esta
   reescala el resultado a la cadena exacta.
 - Se guardan sin modificar. El motor los lee con `vega.data.pvgis`.
 
+## Serie 2005–2023 (`seriescalc`, propuesta B3)
+| Fichero | Contenido |
+|---|---|
+| `pvgis_seriescalc_merida_annual.csv` | Una fila por año: horas, irradiación horizontal (kWh/m²) y producción específica de un seguidor N-S aislado con y sin horizonte (kWh/kWp) |
+| `pvgis_seriescalc_requests.json` | Las tres peticiones `v5_3/seriescalc` (URL completa), fecha de descarga y SHA-256 de cada respuesta |
+
+- Se regenera con `uv run --directory engine python -m vega validation interannual --prepare`
+  (descarga unos 45 MB y guarda solo el resumen anual). Sin `--prepare`, el comando rehace
+  `apps/web/public/validation/pvgis_interannual.json` a partir del CSV.
+- `loss` = cadena de pérdidas del registro, igual que en el benchmark TMY. `trackingtype=1` es el
+  seguidor horizontal N-S. El horizonte es el calculado por PVGIS a partir del modelo digital del terreno.
+
 ## Condiciones de uso
 - PVGIS: uso libre con atribución visible donde se muestren los resultados y sin sugerir respaldo
   de la Comisión Europea. Página «Usage conditions & data protection», apartado 1 (verificado el
