@@ -46,8 +46,9 @@ export function localeFromPath(path: string): Locale {
 
 /** Path of the same page in the other language (PRODUCT §4: `/en/...` mirrors every route). */
 export function otherLocalePath(path: string, locale: Locale): string {
-  if (locale === "en") return path.replace(/^\/en(?=\/|$)/, "") || "/";
-  return path === "/" ? "/en" : `/en${path}`;
+  const clean = path.replace(/^\/+/, "/");
+  if (locale === "en") return clean.replace(/^\/en(?=\/|$)/, "").replace(/^\/+/, "/") || "/";
+  return clean === "/" ? "/en" : `/en${clean}`;
 }
 
 /** Pure resolver of per-route and per-locale `<title>`, description, `canonical`, `hreflang` and Open Graph metadata. */

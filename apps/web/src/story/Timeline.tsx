@@ -4,6 +4,7 @@ import { EVENT_PLAYBACK_SPEED, useEventStore, type EventData } from "../data/eve
 import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead, useRunStore } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
+import { usePhone } from "../layout/usePhone";
 import { playbackMinutes } from "./playback";
 import { plainReadings } from "./StoryValues";
 import { BALANCE_CHAPTER, CHAPTERS, chapterStep, chapterTexts, EVENT_CHAPTER, previousChapterId } from "./story";
@@ -30,10 +31,18 @@ const PROFILE_H = 100;
 const LANE_VB = 100;
 /** Fraction of the axis around the needle that keeps no hour label of its own (the needle prints its hour). */
 const NEEDLE_LABEL_GAP = 0.07;
+const NEEDLE_LABEL_GAP_MOBILE = 0.14;
+const NEEDLE_EDGE_THRESHOLD = 0.06;
 const TICK_EVERY_HOURS = 6;
 const EVENT_TICK_PARTS = 4;
 
 const pct = (f: number): string => `${String(f * 100)}%`;
+
+function needleEdge(fraction: number): "start" | "end" | undefined {
+  if (fraction < NEEDLE_EDGE_THRESHOLD) return "start";
+  if (fraction > 1 - NEEDLE_EDGE_THRESHOLD) return "end";
+  return undefined;
+}
 
 /** Day profile: PV available and generated, the <= 0 price band and the stepped OMIE price. */
 const DayProfile = memo(function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
@@ -242,6 +251,8 @@ export function Timeline({
   const activeStep = step ?? storeStep;
   const t = useMessages();
   const locale = useLocale();
+  const phone = usePhone();
+  const needleGap = phone ? NEEDLE_LABEL_GAP_MOBILE : NEEDLE_LABEL_GAP;
   const patternId = `ruler-neg-${useId().replace(/[^\w-]/g, "")}`;
   const playing = useStoryStore((s) => s.playing);
   const { goToChapter, scrubTo, play, pause } = useStoryStore.getState();
@@ -271,7 +282,12 @@ export function Timeline({
     if (isEvent) return;
     const place = () => {
       const el = needleRef.current;
-      if (el) el.style.left = pct(fractionOf(getPlayhead(), run.steps));
+      if (!el) return;
+      const f = fractionOf(getPlayhead(), run.steps);
+      el.style.left = pct(f);
+      const edge = needleEdge(f);
+      if (edge) el.dataset.edge = edge;
+      else delete el.dataset.edge;
     };
     place();
     return subscribePlayhead(place);
@@ -310,6 +326,10 @@ export function Timeline({
   const eventNeedleLabel = formatQuantity(eventSec, "s", { digits: 2, locale });
   const isPlaying = isEvent ? eventPlaying : playing;
   const speed = formatNumber(EVENT_PLAYBACK_SPEED, { digits: 1, locale });
+
+  const dayFraction = fractionOf(activeStep, run.steps);
+  const eventFraction = fractionOf(eventCursor, eventLast + 1);
+  const initialEdge = needleEdge(isEvent ? eventFraction : dayFraction);
 
   return (
     <div className={isEvent ? "timeline timeline--event" : "timeline"}>
@@ -430,7 +450,8 @@ export function Timeline({
             <div
               ref={isEvent ? undefined : needleRef}
               className={dragging ? "ruler__needle ruler__needle--dragging" : "ruler__needle"}
-              style={isEvent ? { left: pct(fractionOf(eventCursor, eventLast + 1)) } : undefined}
+              data-edge={initialEdge}
+              style={isEvent ? { left: pct(eventFraction) } : undefined}
               aria-hidden="true"
             >
               <span className="ruler__needle-label">{isEvent ? eventNeedleLabel : dayNeedleLabel}</span>
@@ -439,7 +460,7 @@ export function Timeline({
 
           <div className="ruler__footer" aria-hidden="true">
             <div className="ruler__ticks">
-              {(isEvent ? eventTicks : lanes ? ticksClearOfNeedle(ticks, run.steps, activeStep, NEEDLE_LABEL_GAP) : ticks).map((tick) => (
+              {(isEvent ? eventTicks : lanes ? ticksClearOfNeedle(ticks, run.steps, activeStep, needleGap) : ticks).map((tick) => (
                 <span
                   key={tick.index}
                   className="ruler__tick"
