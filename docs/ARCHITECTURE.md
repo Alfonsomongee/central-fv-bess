@@ -313,6 +313,21 @@ no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta q
 - Motor live y Supabase: proyecto `vega-dev` y `vega-prod`; migraciones solo vía `supabase/migrations`.
 - Secretos (clave e·sios, Supabase service key) en variables de entorno del proveedor.
 
+### 8.1 Cabeceras de seguridad y caché (`apps/web/vercel.json`)
+Las rutas conocidas de la SPA se reescriben explícitamente a `/index.html` y `trailingSlash` queda en `false`, de modo que cualquier ruta inexistente sirve el archivo estático `404.html` con código HTTP 404 real.
+
+| Cabecera | Valor / Regla | Motivo |
+|---|---|---|
+| `Content-Security-Policy` (`/(.*)`) | `default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; worker-src 'self' blob:; connect-src 'self' blob: https://raw.githubusercontent.com https://apidatos.ree.es https://*.supabase.co` | Bloquea scripts de terceros, `'unsafe-inline'` y `'unsafe-eval'` en JS y el encuadre externo. `'wasm-unsafe-eval'` habilita exclusivamente `WebAssembly.instantiate()` para `meshopt_decoder` (`useGLTF` / `@react-three/drei`) sin permitir `eval()` de JS. `'unsafe-inline'` solo se permite en estilos por el estilo crítico inline inicial (`criticalStyle.ts`), `404.html` y posicionamiento React/uPlot. `blob:` y `data:` en `img-src`/`worker-src`/`connect-src` cubren texturas/buffers de `three` (`GLTFLoader`), workers y exportación CSV/JSON (`URL.createObjectURL`). Los orígenes externos permitidos son únicamente `live-runs`, REData (ADR 0016) y Supabase (ADR 0025). |
+| `X-Content-Type-Options` (`/(.*)`) | `nosniff` | Impide MIME sniffing en navegadores. |
+| `Referrer-Policy` (`/(.*)`) | `strict-origin-when-cross-origin` | En enlaces externos solo envía el origen HTTPS sin query ni ruta. |
+| `Permissions-Policy` (`/(.*)`) | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()` | Deshabilita sensores y APIs de dispositivo que la aplicación no utiliza. |
+| `X-Frame-Options` (`/(.*)`) | `DENY` | Defensa en profundidad frente a clickjacking junto a `frame-ancestors 'none'`. |
+| `Cache-Control` (`/assets/(.*)\.(js\|css\|woff2)`) | `public, max-age=31536000, immutable` | Solo los paquetes con hash de Vite y la tipografía local autoalojada se cachean de forma inmutable. |
+| `Cache-Control` (`/assets/(.*)\.glb`) | `public, max-age=3600, must-revalidate` | Los modelos 3D no llevan hash en el nombre de archivo; se revalidan tras 1 hora. |
+| `Cache-Control` (`/runs/*`, `/registry/*`, `/bibliography/*`, `/topology/*`, `/layout/*`, `/equipment/*`, `/validation/*`, `/references/*`) | `public, max-age=0, must-revalidate` | Los datos simulados y catálogos JSON/Parquet se revalidan siempre para evitar mezclas de versión. |
+| `Cache-Control` (`/media/*`) | `public, max-age=86400, must-revalidate` | Póster y vídeo de respaldo de WebGL; revalidación diaria. |
+
 ## 9. Stack y versiones
 | Capa | Tecnología |
 |---|---|

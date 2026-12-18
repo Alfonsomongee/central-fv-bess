@@ -696,14 +696,6 @@ body {
   font-stretch: var(--stretch-label);
 }
 
-.story__number {
-  color: var(--color-text);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
 .story__title {
   margin: 0 0 var(--space-2);
   font-size: var(--fs-lg);
@@ -2294,12 +2286,6 @@ body {
   background: var(--color-text);
 }
 
-.cr-strip__model {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  line-height: 1.35;
-}
-
 /* ---- Today's page in reading order (T17): question, EMS comparison, day, curves, instant, events ---- */
 .cr-band--ems .cr-panel {
   height: auto;
@@ -2755,10 +2741,6 @@ body {
   grid-column: 1 / -1;
 }
 
-.cr-trend--empty {
-  justify-content: flex-start;
-}
-
 .cr-trend__header {
   padding: 8px var(--space-2) 8px;
 }
@@ -2883,13 +2865,6 @@ body {
 .cr-ems__table th,
 .cr-ems__table td {
   white-space: nowrap;
-}
-
-.cr-ems__rev-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
 }
 
 .cr-ems__bar-track {
@@ -4199,8 +4174,7 @@ b {
     padding-right: var(--space-2);
   }
 
-  .cr-strip__subtitle,
-  .cr-strip__status .cr-strip__model {
+  .cr-strip__subtitle {
     display: none;
   }
 

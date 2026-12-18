@@ -1,7 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubTodayRun } from "./liveRuns";
+import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
+
+interface CspViolationRecord {
+  directive: string;
+  blocked: string;
+  source: string;
+}
+
+function readVercelCsp(): string {
+  const raw = JSON.parse(readFileSync(path.join(import.meta.dirname, "..", "vercel.json"), "utf8")) as {
+    headers?: { source: string; headers: { key: string; value: string }[] }[];
+  };
+  const global = raw.headers?.find((r) => r.source === "/(.*)");
+  const csp = global?.headers.find((h) => h.key === "Content-Security-Policy")?.value;
+  if (!csp) throw new Error("Content-Security-Policy missing in vercel.json");
+  return csp;
+}
 
 test.use({ reducedMotion: "reduce" });
 
@@ -331,4 +347,65 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     }
     expect(errors).toEqual([]);
   });
+
+  for (const headerName of ["Content-Security-Policy-Report-Only", "Content-Security-Policy"] as const) {
+    test(`${headerName} from vercel.json triggers zero violations across routes and WebGL`, async ({ page }) => {
+      const csp = readVercelCsp();
+      const errors = trackConsoleErrors(page);
+
+      await page.addInitScript(() => {
+        const w = window as unknown as { __cspViolations?: CspViolationRecord[] };
+        w.__cspViolations = [];
+        document.addEventListener("securitypolicyviolation", (e) => {
+          w.__cspViolations?.push({
+            directive: e.violatedDirective,
+            blocked: e.blockedURI,
+            source: e.sourceFile,
+          });
+        });
+      });
+
+      await page.route("**/*", async (route) => {
+        const url = route.request().url();
+        if (!url.startsWith("http://127.0.0.1") && !url.startsWith("http://localhost")) {
+          return route.continue();
+        }
+        const response = await route.fetch();
+        const ct = response.headers()["content-type"] ?? "";
+        if (ct.includes("text/html")) {
+          return route.fulfill({
+            response,
+            headers: { ...response.headers(), [headerName]: csp },
+          });
+        }
+        return route.fulfill({ response });
+      });
+
+      await stubTodayRun(page, "2026-05-26T14:30:00Z", "2026-05-26T14:00:00Z");
+      await stubRedata(page);
+
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120_000 });
+
+      await page.goto("/planta?paso=2&quality=low", { waitUntil: "domcontentloaded" });
+      await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120_000 });
+
+      await page.goto("/planta?anexo=red&quality=low", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".event-panel")).toBeVisible();
+
+      await page.goto("/operacion?day=today", { waitUntil: "domcontentloaded" });
+      await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+
+      for (const r of ["/historico", "/como-esta-hecho", "/no-existe", "/404.html"]) {
+        await page.goto(r, { waitUntil: "domcontentloaded" });
+        await expect(page.locator("main")).toBeVisible();
+      }
+
+      const violations = await page.evaluate(
+        () => (window as unknown as { __cspViolations?: CspViolationRecord[] }).__cspViolations ?? [],
+      );
+      expect(violations).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
 });

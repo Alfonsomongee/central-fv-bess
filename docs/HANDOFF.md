@@ -110,12 +110,13 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque A en verificación CI/PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque B en verificación) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
 | Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
 | Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
 | Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | PR #134 (`dc10ba0`) |
-| Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | en PR; tests locales y presupuesto en verde | rama `fix/block-a-resilience` |
+| Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | hecho | PR #135 (`472d0de`); HTTP 404 verificado en `web-ekwi.vercel.app/no-existe` |
+| Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | en PR; pruebas locales y CSP en curso | rama `chore/block-b-security-cleanup` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -197,6 +198,13 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque B (Seguridad y limpieza de producción)
+
+- **Bloque A (PR #135) fusionado** en `main` (`472d0de`), CI 7/7 en verde y verificación `curl -sI` en producción (`https://web-ekwi.vercel.app`): `/no-existe` devuelve `HTTP/1.1 404 Not Found` (`404.html`), `/planta` y `/` devuelven `200 OK` (las Vercel Previews mostraron `302 -> vercel.com/sso-api` por SSO activo en previews).
+- **Cabeceras de seguridad y caché (`A-09`):** añadidas en [`apps/web/vercel.json`](../apps/web/vercel.json) y documentadas en [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) §8.1 (`Content-Security-Policy` con `script-src 'self' 'wasm-unsafe-eval'` por `meshopt_decoder` en `useGLTF`, sin `'unsafe-inline'` ni `'unsafe-eval'` en JS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Frame-Options: DENY`; caché `immutable` solo para `/assets/*.js|css|woff2`, revalidación en `.glb`, `/media/*` y datos JSON/Parquet). Probado en `Report-Only` y modo estricto con Playwright (`0` violaciones `securitypolicyviolation` y `0` `pageerror`).
+- **Barrido de secretos:** `git grep` sobre el árbol, historial reciente y `apps/web/dist/assets/*.js` limpio (`0` credenciales o tokens expuestos; `ledger.ts:191` solo usa `VITE_SUPABASE_ANON_KEY` pública).
+- **Limpieza verificada (`A-10`):** eliminado `useLiveToday.ts` (0 usos), eliminado el último `console.warn` de producción en [`dayKind.ts`](../apps/web/src/year/dayKind.ts) (`0` `console.*` en `apps/web/src` no test), eliminadas 11 claves i18n huérfanas de `es.json`/`en.json` y 4 clases CSS huérfanas de `global.css` (`.story__number`, `.cr-strip__model`, `.cr-trend--empty`, `.cr-ems__rev-cell`). Se conserva `observedUntil` (`live.ts`) por estar en uso en [`ControlRoomView.tsx`](../apps/web/src/control-room/ControlRoomView.tsx).
 
 ### 2026-12-17 — Antigravity — Encargo 4 · Fase 2 Bloque A (Robustez y errores)
 
