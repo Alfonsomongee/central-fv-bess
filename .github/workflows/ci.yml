@@ -64,6 +64,8 @@ jobs:
         run: pnpm --filter @vega/web test:seo
       - name: Performance E2E
         run: pnpm --filter @vega/web test:perf
+      - name: UI and responsive E2E
+        run: pnpm --filter @vega/web test:ui
       - name: Upload visual diffs on failure
         if: failure()
         uses: actions/upload-artifact@v4

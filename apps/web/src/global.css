@@ -16,6 +16,10 @@
   /* One quiet rule, kept only where ISA-101 asks for lines instead of boxes (ADR 0034) */
   --hairline: rgba(236, 238, 240, 0.12);
 
+  /* Half and 1.5x steps derived strictly from --space-1 */
+  --space-half: calc(var(--space-1) / 2);
+  --space-1-5: calc(var(--space-1) * 1.5);
+
   /* Shared responsive layout metrics */
   --event-tabs-h: 36px;
 }
@@ -70,7 +74,7 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 32px;
-  padding: 4px 8px;
+  padding: var(--space-half) var(--space-1);
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--fs-xs);
@@ -114,6 +118,18 @@ body {
   font-weight: 500;
   background: var(--color-raised);
   box-shadow: inset 0 -2px 0 var(--color-text);
+}
+
+.topbar__tab:active:not(:disabled),
+.story__compare-btn:active:not(:disabled),
+.event-mode-btn:active:not(:disabled),
+.cr-day-tab:active:not(:disabled),
+.cr-prio-filter__btn:active:not(:disabled),
+.hiw-pill:active:not(:disabled),
+.history-tab:active:not(:disabled),
+.event-mobile-tabs__btn:active:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 .topbar__tab:disabled,
@@ -164,6 +180,51 @@ body {
 .hiw-link:focus-visible {
   outline: 1px solid var(--color-text);
   outline-offset: 2px;
+}
+
+/* Uniform pressed states across every non-segmented interactive trigger (DESIGN §4.1). */
+.ruler__mark:active,
+.timeline__button:active:not(:disabled),
+.directory__item:active,
+.year-btn:active:not(:disabled),
+.hiw-back-link:active,
+.run-error__btn:active,
+.cr-events__more:active {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.sheet__close:active,
+.sheet__cutaway-btn:active,
+.story__cta:active {
+  color: var(--color-text);
+  background: var(--color-surface);
+  opacity: 0.84;
+}
+
+.intro__enter:active {
+  opacity: 0.78;
+}
+
+.topbar__name:active,
+.topbar__meta:active,
+.topbar__lang:active,
+.intro__how:active,
+.story__breadcrumb-btn:active,
+.story__hint-link:active,
+.story__source:active,
+.story__next-area:active,
+.sheet__source:active,
+.sheet__dir-btn:active,
+.glossary-term:active,
+.glossary-def__close:active,
+.cr-events__jump:active,
+.sld__list-link:active,
+.hiw-toc__link:active,
+.hiw-link:active,
+.sources__link:active {
+  color: var(--color-text);
+  opacity: 0.78;
 }
 
 /* Contained scrolling + subtle dark scrollbars on all internally scrollable surfaces. */
@@ -240,7 +301,7 @@ body {
   display: inline-block;
   width: 1px;
   height: 12px;
-  margin: 0 8px;
+  margin: 0 var(--space-1);
   background: var(--color-line);
 }
 
@@ -260,7 +321,7 @@ body {
 
 .topbar__tab {
   height: 100%;
-  padding: 0 16px;
+  padding: 0 var(--space-2);
 }
 
 .topbar__meta {
@@ -349,7 +410,7 @@ body {
 .run-error__text {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-md);
   line-height: 1.45;
 }
 
@@ -380,7 +441,7 @@ body {
 }
 
 .run-error__btn:focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: 1px solid var(--color-text);
   outline-offset: 2px;
 }
 
@@ -411,10 +472,11 @@ body {
 }
 
 .view-loading {
+  min-height: 55vh;
   margin: 0;
   padding: var(--space-4) var(--space-3);
   color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
 }
 
 .cr-degraded-note {
@@ -481,7 +543,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 16px;
+  gap: var(--space-1) var(--space-2);
   margin: 0 0 var(--space-2);
   font-size: var(--fs-xs);
   font-stretch: var(--stretch-label);
@@ -557,9 +619,9 @@ body {
 .intro__enter {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1);
   min-height: 44px;
-  padding: 0 24px;
+  padding: 0 var(--space-3);
   color: var(--color-bg);
   font-size: var(--fs-xs);
   font-weight: 500;
@@ -592,7 +654,7 @@ body {
 .intro__meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-half);
   max-width: var(--measure-story-mobile);
   margin: var(--space-3) 0 0;
   color: var(--color-text-secondary);
@@ -653,13 +715,57 @@ body {
   }
 }
 
-/* On short screens the longest step (the balance) gives up some air so it fits without scrolling. */
+/* On short screens the longest sections (the balance and the closing) compact spacing so every
+   chapter fits within the column without clipping CTA or bottom links (A-17). */
 @media (min-width: 768px) and (max-height: 800px) {
   .story:not(.story--event) .story__scroll {
-    padding-top: var(--space-2);
+    padding: var(--space-1) var(--story-pad-x);
+  }
+
+  .story:not(.story--event) .story__step {
+    margin-bottom: 0;
+  }
+
+  .story:not(.story--event) .story__title {
+    margin-bottom: var(--space-1);
+    line-height: 1.2;
+  }
+
+  .story:not(.story--event) .story__body {
+    line-height: 1.38;
   }
 
   .story:not(.story--event) .story__headline {
+    gap: 0;
+    margin-top: var(--space-1);
+    padding: var(--space-half) var(--story-pad-x);
+  }
+
+  .story:not(.story--event) .story__headline-value {
+    line-height: 1.1;
+  }
+
+  .story:not(.story--event) .story__compare-wrap,
+  .story:not(.story--event) .story__hint,
+  .story:not(.story--event) .balance {
+    margin-top: var(--space-1);
+  }
+
+  .story:not(.story--event) .story__points {
+    gap: var(--space-half);
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+  }
+
+  .story:not(.story--event) .story__cta {
+    margin-top: var(--space-1);
+    padding: var(--space-half) var(--space-2);
+    font-size: var(--fs-xs);
+  }
+
+  .story:not(.story--event) .story__links {
+    gap: var(--space-half) var(--space-2);
     margin-top: var(--space-1);
   }
 }
@@ -671,7 +777,7 @@ body {
   left: 0;
   display: inline-block;
   pointer-events: none;
-  padding: 4px 8px;
+  padding: var(--space-half) var(--space-1);
   color: var(--color-text);
   font-size: var(--fs-xs);
   font-stretch: var(--stretch-label);
@@ -706,8 +812,8 @@ body {
 .story__step {
   display: flex;
   align-items: baseline;
-  gap: 4px;
-  margin: 0 0 4px;
+  gap: var(--space-half);
+  margin: 0 0 var(--space-half);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-stretch: var(--stretch-label);
@@ -734,7 +840,7 @@ body {
 
 .story__compare-heading {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-half);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-stretch: var(--stretch-label);
@@ -749,7 +855,7 @@ body {
 .story__headline {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-half);
   margin: var(--space-2) calc(-1 * var(--story-pad-x)) 0;
   padding: var(--space-2) var(--story-pad-x);
 }
@@ -862,7 +968,7 @@ body {
 .balance__row {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 4px var(--space-1);
+  gap: var(--space-half) var(--space-1);
   align-items: baseline;
 }
 
@@ -954,7 +1060,7 @@ body {
   display: inline-flex;
   align-items: baseline;
   gap: var(--space-1);
-  padding: 4px 0;
+  padding: var(--space-half) 0;
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--fs-xs);
@@ -999,7 +1105,7 @@ body {
 
 .story__rms-note {
   margin: var(--space-1) 0 0;
-  padding: 4px var(--space-1);
+  padding: var(--space-half) var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: 1.38;
@@ -1052,7 +1158,7 @@ body {
 
 .values__item {
   display: flex;
-  gap: 8px;
+  gap: var(--space-1);
   align-items: baseline;
   min-width: 0;
 }
@@ -1076,7 +1182,7 @@ body {
 }
 
 .values__context {
-  margin-left: 8px;
+  margin-left: var(--space-1);
   color: var(--color-text-secondary);
   font-family: var(--font-sans);
   font-stretch: var(--stretch-text);
@@ -1089,7 +1195,7 @@ body {
   display: inline-block;
   width: 40px;
   height: 4px;
-  margin-left: 4px;
+  margin-left: var(--space-half);
   vertical-align: middle;
   background: var(--color-line);
 }
@@ -1130,10 +1236,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-1);
   min-width: var(--space-4);
   height: 36px;
-  padding: 0 12px;
+  padding: 0 var(--space-1-5);
   color: var(--color-text);
   font: inherit;
   font-size: var(--fs-xs);
@@ -1199,7 +1305,7 @@ body {
   grid-row: 2;
   display: grid;
   grid-template-rows: var(--lane-h) var(--lane-h);
-  row-gap: 4px;
+  row-gap: var(--space-half);
 }
 
 .ruler__label {
@@ -1216,7 +1322,7 @@ body {
   grid-row: 2;
   display: grid;
   grid-template-rows: var(--lane-h) var(--lane-h);
-  row-gap: 4px;
+  row-gap: var(--space-half);
   border-bottom: 0;
 }
 
@@ -1268,7 +1374,7 @@ body {
   position: relative;
   min-width: 24px;
   height: 22px;
-  padding: 0 8px;
+  padding: 0 var(--space-1);
   color: var(--color-text-secondary);
   font: inherit;
   font-family: inherit;
@@ -1442,7 +1548,7 @@ body {
   position: absolute;
   bottom: calc(100% + 2px);
   left: 50%;
-  padding: 0 4px;
+  padding: 0 var(--space-half);
   color: var(--color-text);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
@@ -1470,8 +1576,8 @@ body {
 .ruler__footer {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 4px;
+  gap: var(--space-half);
+  margin-top: var(--space-half);
 }
 
 .ruler__ticks {
@@ -1504,7 +1610,7 @@ body {
 
 .ruler__legend {
   display: inline-flex;
-  gap: 12px;
+  gap: var(--space-1-5);
   align-items: center;
   align-self: flex-end;
   color: var(--color-text-secondary);
@@ -1516,7 +1622,7 @@ body {
 
 .ruler__legend-item {
   display: inline-flex;
-  gap: 4px;
+  gap: var(--space-half);
   align-items: center;
 }
 
@@ -1617,7 +1723,7 @@ body {
 
 .sheet__ids,
 .directory__count {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
   font-variant-numeric: tabular-nums;
@@ -1664,7 +1770,7 @@ body {
 }
 
 .sheet__now-value {
-  margin: 4px 0 var(--space-1);
+  margin: var(--space-half) 0 var(--space-1);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
   font-size: var(--fs-lg);
@@ -1697,7 +1803,7 @@ body {
 .sheet__trend-meta {
   display: flex;
   justify-content: space-between;
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
@@ -1706,7 +1812,7 @@ body {
 }
 
 .sheet__note {
-  margin: 4px 0 4px;
+  margin: var(--space-half) 0 var(--space-half);
 }
 
 .sheet__facts {
@@ -1719,7 +1825,7 @@ body {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: baseline;
-  padding: 8px 0;
+  padding: var(--space-1) 0;
 }
 
 .sheet__fact:last-child {
@@ -1785,7 +1891,7 @@ body {
 
 .sheet__cutaway-btn {
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 var(--space-1-5);
   color: var(--color-text);
   font: inherit;
   font-size: var(--fs-xs);
@@ -1807,7 +1913,7 @@ body {
 }
 
 .sheet__dir-btn {
-  padding: 4px 0;
+  padding: var(--space-half) 0;
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--fs-xs);
@@ -1847,7 +1953,7 @@ body {
 .skip-directory:focus-visible {
   width: auto;
   height: auto;
-  padding: 8px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   overflow: visible;
   clip-path: none;
 }
@@ -1859,7 +1965,7 @@ body {
 .directory__search {
   width: 100%;
   box-sizing: border-box;
-  padding: 8px var(--space-1);
+  padding: var(--space-1) var(--space-1);
   color: var(--color-text);
   font: inherit;
   font-size: var(--fs-xs);
@@ -1877,10 +1983,12 @@ body {
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
-  padding-right: 4px;
+  padding-right: var(--space-half);
 }
 
 .directory__empty {
+  min-height: 120px;
+  padding: var(--space-2) 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
 }
@@ -1894,7 +2002,7 @@ body {
 }
 
 .directory__group-title {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-half);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-weight: 500;
@@ -1911,7 +2019,7 @@ body {
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 8px var(--space-1);
+  padding: var(--space-1) var(--space-1);
   color: var(--color-text);
   font: inherit;
   text-align: left;
@@ -1973,7 +2081,7 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   margin: var(--space-1) 0 0;
-  padding: 8px var(--space-1);
+  padding: var(--space-1) var(--space-1);
   color: var(--color-text);
   font-size: var(--fs-xs);
   line-height: 1.45;
@@ -1987,7 +2095,7 @@ body {
 
 .glossary-def__close {
   flex: 0 0 auto;
-  padding: 0 4px;
+  padding: 0 var(--space-half);
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--fs-xs);
@@ -2014,10 +2122,10 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-1);
   width: min(392px, 34vw);
   overflow: hidden auto;
-  padding: 12px var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
   background: var(--color-surface);
 }
 
@@ -2028,7 +2136,7 @@ body {
 }
 
 .event-panel__scope {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-family: var(--font-data);
   font-stretch: var(--stretch-label);
@@ -2036,7 +2144,7 @@ body {
 }
 
 .event-panel__note {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: 1.35;
@@ -2045,7 +2153,7 @@ body {
 .event-panel__controls {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-1);
 }
 
 .event-panel__control-row {
@@ -2068,9 +2176,9 @@ body {
 }
 
 .event-mode-btn {
-  gap: 4px;
+  gap: var(--space-half);
   min-height: 30px;
-  padding: 4px 8px;
+  padding: var(--space-half) var(--space-1);
 }
 
 /* The annex is a reading: the plant stays behind, dimmed, and the charts take the attention (T16). */
@@ -2084,7 +2192,7 @@ body {
 }
 
 .event-engineers {
-  padding: 8px 0;
+  padding: var(--space-1) 0;
   font-size: var(--fs-xs);
 }
 
@@ -2100,7 +2208,7 @@ body {
 
 .event-kpis--engineers {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 8px;
+  margin-top: var(--space-1);
   padding: 0;
   border: 0;
 }
@@ -2114,9 +2222,9 @@ body {
 .event-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px var(--space-2);
+  gap: var(--space-1) var(--space-2);
   margin: 0;
-  padding: 8px 0;
+  padding: var(--space-1) 0;
 }
 
 .event-kpi dt {
@@ -2126,7 +2234,7 @@ body {
 }
 
 .event-kpi dd {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
   font-size: var(--fs-xs);
@@ -2147,10 +2255,10 @@ body {
 .event-plot__head {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px var(--space-1);
+  gap: var(--space-half) var(--space-1);
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-half);
 }
 
 .event-plot__title {
@@ -2229,7 +2337,7 @@ body {
 }
 
 .cr-strip__subtitle {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: 1.4;
@@ -2246,7 +2354,7 @@ body {
   align-items: flex-start;
   gap: 0;
   min-height: 38px;
-  padding: 4px 12px;
+  padding: var(--space-half) var(--space-1-5);
 }
 
 .cr-day-tab__name {
@@ -2265,7 +2373,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: var(--space-half);
   max-width: 48ch;
   text-align: right;
 }
@@ -2274,7 +2382,7 @@ body {
 .cr-status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1);
   font-family: var(--font-data);
   font-stretch: var(--stretch-label);
   font-size: var(--fs-xs);
@@ -2311,7 +2419,7 @@ body {
 .cr-ems__hero {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-half);
   padding: var(--space-2) var(--space-2) var(--space-1);
 }
 
@@ -2334,7 +2442,7 @@ body {
 .cr-ems__bars {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-1);
   margin: 0;
   padding: var(--space-1) var(--space-2) var(--space-2);
   list-style: none;
@@ -2373,7 +2481,7 @@ body {
 .cr-ems__more summary {
   cursor: pointer;
   color: var(--color-text-secondary);
-  padding: 8px 0;
+  padding: var(--space-1) 0;
 }
 
 .cr-events__scroll--collapsed {
@@ -2383,7 +2491,7 @@ body {
 .cr-events__more {
   align-self: flex-start;
   margin: var(--space-1) var(--space-2) var(--space-2);
-  padding: 8px 12px;
+  padding: var(--space-1) var(--space-1-5);
   min-height: 36px;
   font: inherit;
   font-size: var(--fs-xs);
@@ -2402,7 +2510,7 @@ body {
 
 /* The timeline lives under the curves it drives, as part of their block; it no longer floats over the page. */
 .cr-curves__timeline {
-  padding: 8px var(--space-2) var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-1);
   border-top: 1px solid var(--hairline);
 }
 
@@ -2433,11 +2541,11 @@ body {
 /* The day as a whole, above the readings of the instant: in the evening those are all zero. */
 /* Same inset as the readings below, so both rows share their left edge. */
 .cr-today {
-  padding: 0 12px;
+  padding: 0 var(--space-1-5);
 }
 
 .cr-today__title {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-half);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-weight: 500;
@@ -2457,7 +2565,7 @@ body {
 }
 
 .cr-today__values dd {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
   font-size: var(--fs-md);
@@ -2476,9 +2584,9 @@ body {
 .cr-kpi-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-half);
   min-width: 0;
-  padding: 8px 12px;
+  padding: var(--space-1) var(--space-1-5);
   border-right: 1px solid var(--hairline);
 }
 
@@ -2570,7 +2678,7 @@ body {
   gap: var(--space-1) var(--space-2);
   align-items: center;
   justify-content: space-between;
-  padding: 8px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -2582,7 +2690,7 @@ body {
 }
 
 .cr-panel__subtitle {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: 1.35;
@@ -2598,7 +2706,7 @@ body {
 
 .cr-panel__footnote {
   margin: 0;
-  padding: 8px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   border-top: 1px solid var(--hairline);
@@ -2617,7 +2725,7 @@ body {
 
 .sld__legend-item {
   display: inline-flex;
-  gap: 8px;
+  gap: var(--space-1);
   align-items: center;
 }
 
@@ -2726,7 +2834,7 @@ body {
 }
 
 .cr-trends-panel__head {
-  padding: 8px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -2759,13 +2867,13 @@ body {
 }
 
 .cr-trend__header {
-  padding: 8px var(--space-2) 8px;
+  padding: var(--space-1) var(--space-2) var(--space-1);
 }
 
 .cr-trend__top {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px var(--space-1);
+  gap: var(--space-half) var(--space-1);
   align-items: baseline;
   justify-content: space-between;
 }
@@ -2789,15 +2897,15 @@ body {
 .cr-trend__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 4px;
+  gap: var(--space-half) var(--space-1);
+  margin-top: var(--space-half);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
 }
 
 .cr-trend__legend-item {
   display: inline-flex;
-  gap: 4px;
+  gap: var(--space-half);
   align-items: center;
   white-space: nowrap;
 }
@@ -2825,7 +2933,7 @@ body {
 .cr-trend__plot {
   flex: 1;
   min-height: 152px;
-  padding: 4px 0 4px;
+  padding: var(--space-half) 0 var(--space-half);
   background: var(--color-surface);
 }
 
@@ -2836,7 +2944,7 @@ body {
 
 .cr-trend__footnote {
   margin: 0;
-  padding: 4px var(--space-2);
+  padding: var(--space-half) var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: 1.35;
@@ -2858,7 +2966,7 @@ body {
 }
 
 .cr-prio-filter__btn {
-  gap: 4px;
+  gap: var(--space-half);
   min-height: 30px;
   font-family: var(--font-data);
   font-stretch: var(--stretch-label);
@@ -2900,7 +3008,7 @@ body {
 
 .cr-ems__note {
   margin: auto 0 0;
-  padding: 8px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   border-top: 1px solid var(--hairline);
@@ -2926,7 +3034,7 @@ body {
 
 .cr-events__table th,
 .cr-events__table td {
-  padding: 8px var(--space-1);
+  padding: var(--space-1) var(--space-1);
   text-align: left;
   border-bottom: 1px solid var(--hairline);
   vertical-align: baseline;
@@ -2993,7 +3101,7 @@ body {
 .cr-prio {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-half);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
   font-weight: 500;
@@ -3108,7 +3216,7 @@ b {
 .hiw-toc {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px var(--space-2);
+  gap: var(--space-1) var(--space-2);
   margin-top: var(--space-2);
   padding-top: var(--space-2);
 }
@@ -3118,7 +3226,7 @@ b {
   font-size: var(--fs-xs);
   font-stretch: var(--stretch-label);
   text-decoration: none;
-  padding: 4px 0;
+  padding: var(--space-half) 0;
   border-bottom: 1px solid transparent;
   transition: color var(--motion-base) var(--easing), border-color var(--motion-base) var(--easing);
 }
@@ -3145,7 +3253,7 @@ b {
 }
 
 .hiw-meta__item dd {
-  margin: 4px 0 0;
+  margin: var(--space-half) 0 0;
   font-size: var(--fs-xs);
 }
 
@@ -3185,7 +3293,7 @@ b {
 }
 
 .hiw-list__item {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-1);
 }
 
 /* BOE projects next to the plant (ADR 0036): two strip plots, neutrals only; shape tells the plant apart. */
@@ -3273,6 +3381,7 @@ b {
 }
 
 .hiw-table-wrap--scroll {
+  min-height: 180px;
   max-height: 420px;
   overflow-y: auto;
 }
@@ -3354,7 +3463,7 @@ b {
   flex: 1 1 220px;
   min-width: 0;
   max-width: 300px;
-  padding: 8px var(--space-1);
+  padding: var(--space-1) var(--space-1);
   color: var(--color-text);
   font: inherit;
   font-size: var(--fs-xs);
@@ -3399,14 +3508,14 @@ b {
 .history-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-half);
   margin-top: var(--space-3);
   background: var(--color-bg);
 }
 
 .history-tab {
   min-height: 40px;
-  padding: 8px 16px;
+  padding: var(--space-1) var(--space-2);
   font-size: var(--fs-xs);
 }
 
@@ -3452,7 +3561,7 @@ b {
 .year-hero {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-half);
 }
 
 .year-hero__figure {
@@ -3501,7 +3610,7 @@ b {
   display: inline-block;
   width: 10px;
   height: 10px;
-  margin-right: 8px;
+  margin-right: var(--space-1);
   background: var(--color-text);
 }
 
@@ -3523,9 +3632,9 @@ b {
 .year-kpi {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-half);
   min-width: 0;
-  padding: 12px 16px;
+  padding: var(--space-1-5) var(--space-2);
   background: var(--color-raised);
 }
 
@@ -3539,7 +3648,7 @@ b {
 .year-kpi dd {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-half);
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-data);
@@ -3561,7 +3670,7 @@ b {
 }
 
 .year-chart {
-  margin: 24px 0 8px;
+  margin: var(--space-3) 0 var(--space-1);
 }
 
 .year-chart__title {
@@ -3576,8 +3685,8 @@ b {
 .year-chart__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 4px 0 8px;
+  gap: var(--space-half) var(--space-2);
+  margin: var(--space-half) 0 var(--space-1);
   padding: 0;
   list-style: none;
   font-size: var(--fs-xs);
@@ -3587,7 +3696,7 @@ b {
 .year-chart__swatch {
   display: inline-block;
   width: 16px;
-  margin-right: 8px;
+  margin-right: var(--space-1);
   vertical-align: middle;
   border-top: 2px solid;
 }
@@ -3614,7 +3723,7 @@ b {
 /* One line, always present, so reading a point never shifts the page. */
 .year-chart__readout {
   min-height: 1.5em;
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-half);
   color: var(--color-text);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
@@ -3662,7 +3771,7 @@ b {
 
 .year-btn {
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 var(--space-1-5);
   color: var(--color-text);
   font-family: var(--font-data);
   font-stretch: var(--stretch-label);
@@ -3690,6 +3799,11 @@ b {
   font-size: var(--fs-xs);
 }
 
+.history-panel__empty {
+  min-height: 120px;
+  padding: var(--space-2) 0;
+}
+
 /* ============================================================================
    11. Consolidated Responsive Breakpoints (single ordered cascade — no overrides)
    ============================================================================ */
@@ -3697,7 +3811,7 @@ b {
 /* --- Medium desktop (1025px–1250px): keep 5-column KPI strip crisp without clipping --- */
 @media (max-width: 1250px) and (min-width: 1025px) {
   .cr-kpi-card {
-    padding: 8px 8px;
+    padding: var(--space-1) var(--space-1);
   }
 
   .cr-kpi-card__value {
@@ -3770,7 +3884,7 @@ b {
   .values {
     flex-wrap: wrap;
     justify-content: flex-start;
-    gap: 4px var(--space-2);
+    gap: var(--space-half) var(--space-2);
   }
 
   .values__item + .values__item {
@@ -3787,7 +3901,7 @@ b {
   }
 
   .topbar__disclaimer::before {
-    margin: 0 8px;
+    margin: 0 var(--space-1);
   }
 
   .topbar__actions {
@@ -3795,12 +3909,12 @@ b {
   }
 
   .topbar__tab {
-    padding: 0 8px;
+    padding: 0 var(--space-1);
   }
 
   .topbar__meta,
   .topbar__lang {
-    padding: 0 4px;
+    padding: 0 var(--space-half);
   }
 
   /* Chapter 6 on <= 900px: single contextual bar toggles between Overview and RMS charts. */
@@ -3855,6 +3969,10 @@ b {
 
 /* --- Mobile ergonomics (<= 767px, 390x844 target, PRODUCT §9) --- */
 @media (max-width: 767px) {
+  :root {
+    --event-tabs-h: 44px;
+  }
+
   /*
    * One row of 40 px (T19): name, «planta ficticia» and the views side by side. In the tour only the name,
    * the notice and the language stay: the views are reached from the cover and the closing.
@@ -3890,7 +4008,7 @@ b {
   }
 
   .topbar__disclaimer::before {
-    margin: 0 8px;
+    margin: 0 var(--space-1);
   }
 
   .topbar__actions {
@@ -3898,7 +4016,7 @@ b {
     align-self: stretch;
     margin-left: auto;
     justify-content: flex-end;
-    gap: 4px;
+    gap: var(--space-half);
   }
 
   .topbar--tour .topbar__switch {
@@ -3911,12 +4029,12 @@ b {
 
   .topbar__tab {
     height: 100%;
-    padding: 0 8px;
+    padding: 0 var(--space-1);
   }
 
   .topbar__lang {
     height: 100%;
-    padding: 0 8px;
+    padding: 0 var(--space-1);
   }
 
   /*
@@ -4134,9 +4252,9 @@ b {
   }
 
   .values {
-    gap: 4px var(--space-2);
-    margin-bottom: 8px;
-    padding-bottom: 8px;
+    gap: var(--space-half) var(--space-2);
+    margin-bottom: var(--space-1);
+    padding-bottom: var(--space-1);
   }
 
   .values__value {
@@ -4149,7 +4267,7 @@ b {
 
   .timeline__group--grow {
     flex-wrap: wrap;
-    row-gap: 8px;
+    row-gap: var(--space-1);
     column-gap: var(--space-1);
   }
 
@@ -4158,10 +4276,24 @@ b {
     order: -1;
   }
 
+  /* Wrap event caption cleanly instead of truncating with ellipsis at 390px (A-19). */
+  .ruler__marks:has(.ruler__event-caption) {
+    height: auto;
+  }
+
+  .ruler__event-caption {
+    position: static;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.3;
+    padding-bottom: 2px;
+  }
+
   .timeline__button {
-    min-width: 38px;
-    height: 36px;
-    padding: 0 8px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 var(--space-1);
   }
 
   /* Generous touch target on mobile chapter markers (32px wide x 36px tall). */
@@ -4177,11 +4309,29 @@ b {
     margin-left: auto;
   }
 
-  /* Comfortable touch targets on segmented control pills */
+  /* Minimum 44px mobile touch targets outside the top bar (A-20, PRODUCT §9). */
+  .event-mode-btn,
+  .cr-prio-filter__btn,
+  .cr-day-tab,
+  .history-tab,
+  .year-btn,
+  .hiw-pill,
+  .hiw-back-link,
+  .cr-events__more,
+  .run-error__btn,
+  .sheet__cutaway-btn,
+  .directory__item {
+    min-height: 44px;
+  }
+
   .event-mode-btn,
   .cr-prio-filter__btn {
-    min-height: 36px;
-    padding: 8px 12px;
+    padding: var(--space-1) var(--space-1-5);
+  }
+
+  .sheet__close {
+    min-width: 44px;
+    height: 44px;
   }
 
   /* Control room on a phone (T17): shorter curves, the instant's cards in two columns, the diagram as a list. */
@@ -4222,7 +4372,7 @@ b {
 
   .cr-ems__bar-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    row-gap: 4px;
+    row-gap: var(--space-half);
   }
 
   .cr-ems__bar-row .cr-ems__bar-track {
@@ -4304,7 +4454,7 @@ b {
 
   .history-tab {
     flex: 1 1 auto;
-    padding: 8px 8px;
+    padding: var(--space-1) var(--space-1);
     font-size: var(--fs-xs);
     text-align: center;
   }
@@ -4322,7 +4472,7 @@ b {
   .event-panel__control-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: var(--space-half);
   }
 }
 
