@@ -114,6 +114,16 @@ rótulo y el sentido (guarda o entrega) lo da el lado del cero.
   información principal (PRODUCT §4).
 - La escena 3D y el HMI conviven: el 3D no tapa datos; el panel no tapa la escena más del 35 %.
 
+### 4.1 Estados interactivos
+Cada botón, pestaña y enlace usa cinco estados uniformes construidos únicamente con los cinco neutros de `@vega/ui-tokens` (sin bordes ni colores añadidos):
+- **Reposo:** superficie base (`bg` o `surface`) con texto primario o secundario (`textPrimary` / `textSecondary`).
+- **Hover (`:hover:not(:disabled)`):** sube un escalón de luminancia (`raised`) en botones/pestañas o pasa a `textPrimary` en enlaces de texto.
+- **Foco de teclado (`:focus-visible`):** perfil de `1 px solid var(--color-text)` (`-1 px` interior en selectores y botones de bisel; `2 px` exterior en enlaces e ítems en línea).
+- **Pulsado (`:active:not(:disabled)`):** baja a `bg` (o `surface` con opacidad `0,84` en botones sobre `bg`; opacidad `0,78` en CTA y enlaces) para devolver respuesta táctil inmediata.
+- **Deshabilitado (`:disabled`):** opacidad reducida (`0,36`–`0,40`) y `cursor: not-allowed`, sin efecto en hover ni pulsado.
+
+En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo mantiene un área táctil mínima de `44 px` de altura, con la única excepción documentada de la barra superior compacta de una fila (`40 px`, T19).
+
 ## 5. Movimiento
 - UI: 120–200 ms, ease-out, solo para cambios de estado o de vista.
 - Cámara: trayectorias suaves (Bezier/Catmull-Rom), velocidad angular limitada, sin rebote ni

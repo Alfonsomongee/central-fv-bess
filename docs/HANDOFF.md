@@ -110,7 +110,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque D en PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque E en PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
 | Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
 | Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
@@ -118,7 +118,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | hecho | PR #135 (`472d0de`); HTTP 404 verificado en `web-ekwi.vercel.app/no-existe` |
 | Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | hecho | PR #136 (`24915ca`); cabeceras y caché verificadas en producción |
 | Fase 2 · Bloque C (SEO y compartición: `A-11`, `A-12`, `A-13`) | hecho | PR #137 (`1a4a250`); `robots.txt`, `sitemap.xml` y `apple-touch-icon.png` verificados en producción |
-| Fase 2 · Bloque D (Rendimiento: `A-14`, `A-15`, `A-16`) | en PR; benchmarks GPU, móvil 4G, presupuesto y E2E en verde | rama `feat/block-d-performance` |
+| Fase 2 · Bloque D (Rendimiento: `A-14`, `A-15`, `A-16`) | hecho | PR #138 (`3eb909d`); preload de fuente y lazy 3D verificados en producción |
+| Fase 2 · Bloque E (Interfaz y responsive: `A-17`, `A-19`–`A-22`) | en PR (`A-18` pasa al Bloque F por separación estética/comportamiento) | rama `style/block-e-ui-responsive` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -200,6 +201,19 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque E (Acabado de interfaz y responsive)
+
+- **Bloque D (PR #138) fusionado** en `main` (`3eb909d`), CI 7/7 en verde (capturas Linux intactas en `visual`) y verificada en producción (`https://web-ekwi.vercel.app/`, `Vercel: success`: preload `.woff2` y sin `three-*.js` inicial).
+- **Hallazgos cerrados (`A-17`, `A-19`, `A-20`, `A-21`, `A-22`) en [`apps/web/src/global.css`](../apps/web/src/global.css) y [`docs/DESIGN.md`](DESIGN.md) §4.1:**
+  - `A-17` (`1280×720`): compactado el espaciado vertical en `@media (min-width: 768px) and (max-height: 800px)` con `--space-half` / `--space-1` para que las 5 secciones del relato (especialmente el cierre en ES y EN, antes `605/606 px > 495 px`) quepan completas dentro de `.story-reel` sin recortar «Ver el año completo» ni los enlaces inferiores.
+  - `A-19` (`390×844`): en el anexo de red móvil, `.ruler__event-caption` pasa a `white-space: normal` y `height: auto` para envolver el texto completo sin truncar con puntos suspensivos.
+  - `A-20` (`390×844`): elevada a `min-height: 44px` toda zona táctil móvil fuera de la barra superior (`--event-tabs-h: 44px`, `.event-mode-btn`, `.cr-prio-filter__btn`, `.cr-day-tab`, `.history-tab`, `.year-btn`, `.hiw-pill`, `.hiw-back-link`, `.cr-events__more`, `.run-error__btn`, `.sheet__cutaway-btn`, `.directory__item`, `.timeline__button`, `.sheet__close`), respetando la barra T19 de `40 px` y el tope T17 de `<= 2200 px` en `/operacion`.
+  - `A-21`: añadidos estados `:active:not(:disabled)` coherentes sobre los 8 grupos interactivos usando exclusivamente los neutros de `@vega/ui-tokens` y documentada la gramática de 5 estados en `DESIGN.md` §4.1.
+  - `A-22` y reservas de hueco: añadidos `--space-half` (`calc(var(--space-1)/2)`) y `--space-1-5`, corregidas 3 variables CSS indefinidas de Bloque A (`--fs-sm` y `--color-focus`), sustituidos 138 literales `px` en propiedades de espaciado por tokens `--space-*`, y reservadas alturas mínimas en `.view-loading`, `.directory__empty`, `.history-panel__empty` y `.hiw-table-wrap--scroll`.
+  - **Separación de PR:** `A-18` (conservar `#hash` y `day=extreme` al cambiar idioma en `TopBar.tsx` / `ControlRoomView.tsx`) se traslada al **Bloque F** para no mezclar cambios de comportamiento con estética.
+- **Verificación y presupuesto:** `typecheck`, `eslint .`, `check-no-domain-literals.mjs` (`178` ficheros), `check_citations.py` (`63` ficheros), Vitest (`302` `apps/web`, `33` `assets-src`, `16` `ui-tokens`, `7` `units`), `vite build` limpio, `check:budget` (`171,4 / 475 kB` entrada, `527,1 / 540 kB` total, `88,0 / 120 kB` `.woff2`) y Playwright **68/68** (`e2e/ui-responsive.spec.ts` 8/8 incluyendo 14×4 sin desbordamiento horizontal + `prelaunch.spec.ts` 20/20 + `perf.spec.ts` 20/20 + `resilience.spec.ts` 16/16 + `seo.spec.ts` 4/4).
+- **Siguiente:** abrir PR en GitHub, regenerar las capturas de referencia en Linux con `update-visual-snapshots.yml`, revisar los PNG regenerados (`design-critic`), subir las capturas en commit aparte, fusionar con CI 7/7 en verde y pasar a planificar el **Bloque F (Accesibilidad, `A-18`, contraste y textos)**.
 
 ### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque D (Rendimiento)
 
