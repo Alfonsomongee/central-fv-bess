@@ -21,7 +21,7 @@ import {
   type Texture,
 } from "three";
 import type { FieldLayout } from "../data/layout";
-import type { RunData } from "../data/run";
+import { stepFromLocalTime, type RunData } from "../data/run";
 import { getPlayhead, sampleAzimuthDeg, sampleSignal } from "../data/store";
 import { fogDensity, horizonColor, type Rgb } from "./atmosphere";
 import { sunDirection, toScene } from "./frame";
@@ -153,6 +153,21 @@ function hasTarget(c: unknown): c is OrbitControlsLike {
   return typeof c === "object" && c !== null && "target" in c && c.target instanceof Vector3;
 }
 
+/**
+ * Shadow intensity and auto-update cadence by solar elevation. Keeping `castShadow = true`
+ * permanently on the directional light and modulating `shadow.intensity` prevents Three.js from
+ * mutating `NUM_DIR_LIGHT_SHADOWS` and recompiling all PBR shaders at twilight/night boundaries.
+ */
+export function directionalShadowState(elDeg: number): { readonly intensity: number; readonly autoUpdate: boolean } {
+  if (elDeg > 0) return { intensity: 1, autoUpdate: true };
+  if (elDeg > -12) {
+    const t = (elDeg + 12) / 12;
+    const on = t > 0.35;
+    return { intensity: on ? 1 : 0, autoUpdate: on };
+  }
+  return { intensity: 0, autoUpdate: false };
+}
+
 export function SkyAndLighting({
   run,
   layout,
@@ -199,6 +214,8 @@ export function SkyAndLighting({
   const lastEnvBucketRef = useRef<"night" | "twilight" | "day" | null>(null);
   const lastPosRef = useRef<number>(Number.NaN);
   const lastTargetSnapRef = useRef<string>("");
+  const runRef = useRef(run);
+  runRef.current = run;
 
   const [subX, subZ] = toScene(
     (layout.substation[0] + layout.substation[2]) / 2,
@@ -214,6 +231,22 @@ export function SkyAndLighting({
     const pmrem = new PMREMGenerator(gl);
     pmrem.compileEquirectangularShader();
     pmremRef.current = pmrem;
+    if (quality === "high") {
+      // Prewarm night IBL on desktop so stepping into twilight/night never stalls mid-flight.
+      const nightEnv = buildSkyEnvironment(pmrem, -18, 0, quality);
+      if (nightEnv) envCacheRef.current.night = nightEnv;
+      const currentRun = runRef.current;
+      const initEl = sampleSignal(currentRun, "solar_elevation_deg", getPlayhead());
+      // Only prewarm twilight when not starting in twilight (intro sunrise / step 3 keep live solar azimuth).
+      if (initEl <= -8 || initEl >= 14) {
+        const eveningHhmm = currentRun.manifest.chapters["4_evening_discharge_local"];
+        const eveningIdx = eveningHhmm ? stepFromLocalTime(currentRun, eveningHhmm) : -1;
+        const sampleIdx = eveningIdx >= 0 ? eveningIdx : Math.max(0, currentRun.steps - 1);
+        const eveningAz = sampleAzimuthDeg(currentRun, sampleIdx);
+        const twilightEnv = buildSkyEnvironment(pmrem, 4, eveningAz, quality);
+        if (twilightEnv) envCacheRef.current.twilight = twilightEnv;
+      }
+    }
     return () => {
       for (const tex of Object.values(envCacheRef.current)) tex.dispose();
       envCacheRef.current = {};
@@ -223,7 +256,7 @@ export function SkyAndLighting({
       scene.environment = null;
       scene.fog = null;
     };
-  }, [gl, scene]);
+  }, [gl, scene, quality]);
 
   const updateEnvironment = (elDeg: number, azDeg: number) => {
     const pmrem = pmremRef.current;
@@ -236,7 +269,7 @@ export function SkyAndLighting({
     let tex = envCacheRef.current[bucket];
     if (!tex) {
       const sampleEl = bucket === "night" ? -18 : bucket === "twilight" ? 4 : 38;
-      tex = buildSkyEnvironment(pmrem, sampleEl, azDeg) ?? undefined;
+      tex = buildSkyEnvironment(pmrem, sampleEl, azDeg, quality) ?? undefined;
       if (tex) envCacheRef.current[bucket] = tex;
     }
     if (!tex) return;
@@ -298,6 +331,11 @@ export function SkyAndLighting({
         lastTargetSnapRef.current = snapKey;
       }
 
+      const sh = directionalShadowState(el);
+      dir.shadow.intensity = sh.intensity;
+      // Allocate the shadow map once on cold night loads, then skip shadow renders at night.
+      dir.shadow.autoUpdate = sh.autoUpdate || dir.shadow.map === null;
+
       if (el > 0) {
         const sunElev = Math.max(0, SCRATCH_DIR.dot(UP));
         const warmth = Math.max(0, 1 - el / 22);
@@ -307,7 +345,6 @@ export function SkyAndLighting({
         hemi.intensity = (0.38 + 0.34 * sunElev) * (1 + 0.55 * cover);
         dir.color.copy(SCRATCH_SUN);
         dir.intensity = (1.55 + 1.65 * sunElev) * sunFactor;
-        dir.castShadow = true;
         // Clamp minimum shadow light elevation to 7° so grazing sunrise shadows stay crisp without z-fighting
         const shadowEl = Math.max(el, 7);
         const [sx, sy, sz] = sunDirection(az, shadowEl);
@@ -320,7 +357,6 @@ export function SkyAndLighting({
         hemi.intensity = 0.48 + 0.22 * t;
         dir.color.copy(LIGHT_WARM);
         dir.intensity = 0.55 * t;
-        dir.castShadow = t > 0.35;
         dir.position.set(snapX + sx * 900, sy * 900, snapZ + sz * 900);
       } else {
         const [mx, my, mz] = sunDirection(215, 34);
@@ -328,7 +364,6 @@ export function SkyAndLighting({
         hemi.intensity = 0.72;
         dir.color.copy(LIGHT_NIGHT);
         dir.intensity = 0.52;
-        dir.castShadow = false;
         dir.position.set(snapX + mx * 900, my * 900, snapZ + mz * 900);
       }
     }
@@ -344,7 +379,7 @@ export function SkyAndLighting({
   useLayoutEffect(() => {
     applyAt(getPlayhead(), true);
     invalidate();
-  }, [run, layout, width, invalidate]);
+  }, [run, layout, width, quality, invalidate]);
 
   useFrame(() => {
     const pos = getPlayhead();

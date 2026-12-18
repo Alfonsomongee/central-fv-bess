@@ -1,8 +1,8 @@
 import { formatNumber, formatQuantity } from "@vega/units";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import { EVENT_PLAYBACK_SPEED, useEventStore, type EventData } from "../data/event";
 import type { RunData } from "../data/run";
-import { getPlayhead, subscribePlayhead } from "../data/store";
+import { getPlayhead, subscribePlayhead, useRunStore } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
 import { playbackMinutes } from "./playback";
 import { plainReadings } from "./StoryValues";
@@ -36,7 +36,7 @@ const EVENT_TICK_PARTS = 4;
 const pct = (f: number): string => `${String(f * 100)}%`;
 
 /** Day profile: PV available and generated, the <= 0 price band and the stepped OMIE price. */
-function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
+const DayProfile = memo(function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
   const geometry = useMemo(() => {
     const avail = run.numeric.p_pv_ac_available_mw;
     const pv = run.numeric.p_pv_mw;
@@ -85,7 +85,7 @@ function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
       </svg>
     </>
   );
-}
+});
 
 /**
  * The tour's chart, in two lanes (ADR 0032, DESIGN §2.4): the price, with its zero and the hours at
@@ -93,7 +93,7 @@ function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
  * the grid (grey) and the battery in the accent colour: up when it stores, down when it delivers.
  * Each lane is one image for a screen reader, with a summary generated from the run.
  */
-function DayLanes({ run, patternId }: { run: RunData; patternId: string }) {
+const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patternId: string }) {
   const t = useMessages();
   const locale = useLocale();
   const geometry = useMemo(() => {
@@ -196,7 +196,7 @@ function DayLanes({ run, patternId }: { run: RunData; patternId: string }) {
       </div>
     </>
   );
-}
+});
 
 /** Event profile (Chapter 6): system frequency with grid-forming and grid-following BESS. */
 function EventProfile({ event }: { event: EventData }) {
@@ -234,10 +234,12 @@ export function Timeline({
   showChapters = true,
 }: {
   run: RunData;
-  step: number;
+  step?: number;
   chapter: number;
   showChapters?: boolean;
 }) {
+  const storeStep = useRunStore((s) => s.step);
+  const activeStep = step ?? storeStep;
   const t = useMessages();
   const locale = useLocale();
   const patternId = `ruler-neg-${useId().replace(/[^\w-]/g, "")}`;
@@ -273,7 +275,7 @@ export function Timeline({
     };
     place();
     return subscribePlayhead(place);
-  }, [isEvent, run.steps, step]);
+  }, [isEvent, run.steps, activeStep]);
 
   const eventLast = event ? event.steps - 1 : 0;
   const eventSec = event?.numeric.t_s[eventCursor] ?? 0;
@@ -286,15 +288,15 @@ export function Timeline({
     });
   }, [event, locale]);
 
-  const dayNeedleLabel = run.localTime[step] ?? "";
+  const dayNeedleLabel = run.localTime[activeStep] ?? "";
   const battery = plainReadings(
     {
       pPvMw: 0,
       pAvailableMw: 0,
-      pBessMw: run.numeric.p_bess_mw[step] ?? 0,
+      pBessMw: run.numeric.p_bess_mw[activeStep] ?? 0,
       socPct: 0,
       pPoiMw: 0,
-      priceEurPerMwh: run.numeric.price_es_eur_per_mwh[step] ?? 0,
+      priceEurPerMwh: run.numeric.price_es_eur_per_mwh[activeStep] ?? 0,
       counterfactual: false,
     },
     t,
@@ -408,7 +410,7 @@ export function Timeline({
                 min={0}
                 max={last}
                 step={1}
-                value={step}
+                value={activeStep}
                 aria-label={t.timeline}
                 aria-valuetext={lanes ? dayValueText : dayNeedleLabel}
                 onPointerDown={() => {
@@ -437,7 +439,7 @@ export function Timeline({
 
           <div className="ruler__footer" aria-hidden="true">
             <div className="ruler__ticks">
-              {(isEvent ? eventTicks : lanes ? ticksClearOfNeedle(ticks, run.steps, step, NEEDLE_LABEL_GAP) : ticks).map((tick) => (
+              {(isEvent ? eventTicks : lanes ? ticksClearOfNeedle(ticks, run.steps, activeStep, NEEDLE_LABEL_GAP) : ticks).map((tick) => (
                 <span
                   key={tick.index}
                   className="ruler__tick"

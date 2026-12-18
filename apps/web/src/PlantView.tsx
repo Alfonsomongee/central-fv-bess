@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useEventStore } from "./data/event";
+import type { Rect } from "./data/layout";
 import { registryNumber } from "./data/registry";
 import { PUBLISHED_RUN_DATE } from "./data/run";
 import { useSceneData } from "./data/sceneData";
@@ -8,22 +9,27 @@ import { useRunStore } from "./data/store";
 import { useYearStore } from "./data/yearStore";
 import { ErrorBoundary } from "./errors/ErrorBoundary";
 import { StatusNotice } from "./errors/StatusNotice";
-import { EquipmentDirectory } from "./equipment/EquipmentDirectory";
-import { EquipmentSheet } from "./equipment/EquipmentSheet";
 import { equipmentRects } from "./equipment/sheet";
 import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
 import { usePhone } from "./layout/usePhone";
-import { cameraPose, cutawayCameraPose, equipmentCameraPose, subjectAnchor, type Vec3 } from "./scene/cameras";
+import { cameraPose, cutawayCameraPose, equipmentCameraPose, subjectAnchor } from "./scene/cameras";
 import { cutawayLabelsSourced } from "./scene/cutawayLabels";
 import { useFreeAreaInsets } from "./scene/useFreeAreaInsets";
 import { NO_INSETS } from "./scene/viewOffset";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
-import { PlantScene } from "./scene/PlantScene";
 import { VideoFallback } from "./scene/VideoFallback";
 import { IntroOverlay } from "./story/IntroOverlay";
 import { EventStartLine } from "./story/EventStartLine";
-import { BALANCE_CHAPTER, chapterSpec, EVENT_CHAPTER, nextChapterId, previousChapterId, type SubjectKey } from "./story/story";
+import {
+  BALANCE_CHAPTER,
+  chapterSpec,
+  CLOSE_CHAPTER,
+  EVENT_CHAPTER,
+  nextChapterId,
+  previousChapterId,
+  type SubjectKey,
+} from "./story/story";
 import { StoryPanel } from "./story/StoryPanel";
 import { isReelChapter, StoryReel } from "./story/StoryReel";
 import { StoryValues } from "./story/StoryValues";
@@ -35,6 +41,7 @@ import { TopBar } from "./TopBar";
 
 /** Horizontal travel (px) that counts as a swipe between steps. */
 const SWIPE_MIN_PX = 56;
+const EMPTY_SELECTION: readonly Rect[] = [];
 
 const SUBJECT_KEYS = {
   trackers: "subjectTrackers",
@@ -42,6 +49,14 @@ const SUBJECT_KEYS = {
   substation: "subjectSubstation",
 } as const satisfies Record<SubjectKey, "subjectTrackers" | "subjectBattery" | "subjectSubstation">;
 
+const loadPlantSceneModule = () => import("./scene/PlantScene");
+const PlantScene = lazy(() => loadPlantSceneModule().then((m) => ({ default: m.PlantScene })));
+const EquipmentDirectory = lazy(() =>
+  import("./equipment/EquipmentDirectory").then((m) => ({ default: m.EquipmentDirectory })),
+);
+const EquipmentSheet = lazy(() =>
+  import("./equipment/EquipmentSheet").then((m) => ({ default: m.EquipmentSheet })),
+);
 const EventChartPanel = lazy(() =>
   import("./story/EventChartPanel").then((m) => ({ default: m.EventChartPanel })),
 );
@@ -56,7 +71,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   useDocumentLocale();
   const runStatus = useRunStore((s) => s.status);
   const run = useRunStore((s) => s.run);
-  const step = useRunStore((s) => s.step);
   const loadRun = useRunStore((s) => s.load);
   const sceneStatus = useSceneData((s) => s.status);
   const layout = useSceneData((s) => s.layout);
@@ -94,8 +108,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, [intro, chapter, loadEvent]);
 
   useEffect(() => {
-    // The closing is a section of the scrolling column (ADR 0041): read the year once the balance is in view.
-    if (!intro && chapter >= BALANCE_CHAPTER) void loadYear();
+    // The closing is a section of the scrolling column (ADR 0041): read the year once the balance is in view,
+    // never when jumping directly to the grid annex.
+    if (!intro && chapter >= BALANCE_CHAPTER && chapter <= CLOSE_CHAPTER) void loadYear();
   }, [intro, chapter, loadYear]);
 
   // The old overview (`/planta?cap=0`) is now the intro (ADR 0032).
@@ -109,6 +124,14 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
   const [frameReady, setFrameReady] = useState(false);
   const { quality, forceVideo } = useSceneQuality(frameReady);
+  // Start downloading the 3D bundle and parallel glTF scene assets with run/layout/registry on WebGL devices.
+  useEffect(() => {
+    if (quality === "video") return;
+    const includePiles = quality === "high";
+    void loadPlantSceneModule().then((m) => {
+      m.preloadSceneAssets(includePiles);
+    });
+  }, [quality]);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("charts");
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -160,11 +183,65 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     !(framedEquipment !== null && framedEquipment === selected?.id);
   const insets = useFreeAreaInsets(tourFraming && run !== null, chapter);
   const subjectKey = chapterSpec(enteredChapter).subject ?? null;
-  const subjectOf = (key: SubjectKey): { point: Vec3; text: string } | null => {
+  const autoRotate = intro && !prefersReducedMotion();
+  const cameraConfig = useMemo(() => {
     if (!layout) return null;
-    const point = subjectAnchor(chapterSpec(enteredChapter).camera, layout);
-    return point ? { point, text: t[SUBJECT_KEYS[key]] } : null;
-  };
+    const subj =
+      tourFraming && subjectKey !== null
+        ? (() => {
+            const point = subjectAnchor(chapterSpec(enteredChapter).camera, layout);
+            return point ? { point, text: t[SUBJECT_KEYS[subjectKey]] } : null;
+          })()
+        : null;
+    const pose =
+      (!intro && cutawayBlock
+        ? cutawayCameraPose(cutawayBlock)
+        : !intro && framedEquipment !== null && framedEquipment === selected?.id
+          ? equipmentCameraPose(selection)
+          : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout);
+    return {
+      insets: tourFraming ? insets : NO_INSETS,
+      subject: subj,
+      pose,
+      entry: intro ? 0 : chapterEntry,
+      fly: !intro && entryAnimated,
+      autoRotate,
+    };
+  }, [
+    layout,
+    tourFraming,
+    subjectKey,
+    enteredChapter,
+    t,
+    intro,
+    cutawayBlock,
+    framedEquipment,
+    selected?.id,
+    selection,
+    insets,
+    chapterEntry,
+    entryAnimated,
+    autoRotate,
+  ]);
+
+  const handlePick = useCallback(
+    (id: string | null) => {
+      if (!intro) {
+        setDirectoryOpen(false);
+        setEquipment(id);
+      }
+    },
+    [intro, setEquipment],
+  );
+
+  const handleOpenDirectory = useCallback(() => {
+    setDirectoryOpen(true);
+  }, []);
+
+  const handleCloseSidePanel = useCallback(() => {
+    setDirectoryOpen(false);
+    setEquipment(null);
+  }, [setEquipment]);
 
   // Esc closes what is open (PRODUCT §3.4); ← → and Re Pág / Av Pág move between chapters (PRODUCT §5,
   // ADR 0041), except while a control that uses them has focus. Inside the column the page keys scroll it.
@@ -273,54 +350,39 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         >
           {showScene && ready && (
             quality === "video" ? (
-              <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
+              <VideoFallback run={run} onFrameReady={handleFrameReady} />
             ) : (
-              <ErrorBoundary
-                scope="scene"
-                resetKey={quality}
-                fallback={() => (
-                  <>
-                    <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
-                    <p className="scene__fallback-note" role="status" data-testid="scene-render-fallback">
-                      {t.sceneRenderFallback}
-                    </p>
-                  </>
-                )}
-              >
-                <Suspense fallback={null}>
-                  <PlantScene
-                    layout={layout}
-                    registry={registry}
-                    run={run}
-                    quality={quality}
-                    camera={{
-                      insets: tourFraming ? insets : NO_INSETS,
-                      subject: tourFraming && subjectKey !== null ? subjectOf(subjectKey) : null,
-                      pose:
-                        !intro && cutawayBlock
-                          ? cutawayCameraPose(cutawayBlock)
-                          : (!intro && framedEquipment !== null && framedEquipment === selected?.id
-                              ? equipmentCameraPose(selection)
-                              : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
-                      entry: intro ? 0 : chapterEntry,
-                      fly: !intro && entryAnimated,
-                      autoRotate: intro && !prefersReducedMotion(),
-                    }}
-                    selection={intro ? [] : selection}
-                    isEventChapter={!intro && chapter === EVENT_CHAPTER}
-                    cutawayBlockId={intro ? null : cutawayBlockId}
-                    onPick={(id) => {
-                      if (!intro) {
-                        setDirectoryOpen(false);
-                        setEquipment(id);
-                      }
-                    }}
-                    readyKey={quality}
-                    onFrameReady={handleFrameReady}
-                    onContextLost={forceVideo}
-                  />
-                </Suspense>
-              </ErrorBoundary>
+              cameraConfig && (
+                <ErrorBoundary
+                  scope="scene"
+                  resetKey={quality}
+                  fallback={() => (
+                    <>
+                      <VideoFallback run={run} onFrameReady={handleFrameReady} />
+                      <p className="scene__fallback-note" role="status" data-testid="scene-render-fallback">
+                        {t.sceneRenderFallback}
+                      </p>
+                    </>
+                  )}
+                >
+                  <Suspense fallback={null}>
+                    <PlantScene
+                      layout={layout}
+                      registry={registry}
+                      run={run}
+                      quality={quality}
+                      camera={cameraConfig}
+                      selection={intro ? EMPTY_SELECTION : selection}
+                      isEventChapter={!intro && chapter === EVENT_CHAPTER}
+                      cutawayBlockId={intro ? null : cutawayBlockId}
+                      onPick={handlePick}
+                      readyKey={quality}
+                      onFrameReady={handleFrameReady}
+                      onContextLost={forceVideo}
+                    />
+                  </Suspense>
+                </ErrorBoundary>
+              )
             )
           )}
         </div>
@@ -361,9 +423,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 year={year}
                 yearStatus={yearStatus}
                 directoryCount={catalogue ? catalogue.byId.size : null}
-                onOpenDirectory={() => {
-                  setDirectoryOpen(true);
-                }}
+                onOpenDirectory={handleOpenDirectory}
               />
             ) : (
               <StoryPanel
@@ -378,55 +438,47 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 directoryCount={catalogue ? catalogue.byId.size : null}
                 // The balance and the closing are about the whole day: an instant's readings add nothing there.
                 readings={
-                  tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} step={step} compact /> : null
+                  tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} compact /> : null
                 }
-                onOpenDirectory={() => {
-                  setDirectoryOpen(true);
-                }}
-                onCloseSidePanel={() => {
-                  setDirectoryOpen(false);
-                  setEquipment(null);
-                }}
+                onOpenDirectory={handleOpenDirectory}
+                onCloseSidePanel={handleCloseSidePanel}
               />
             )}
             {directoryOpen && catalogue ? (
-              <EquipmentDirectory
-                catalogue={catalogue}
-                selectedId={selectedId}
-                onSelect={(id) => {
-                  setDirectoryOpen(false);
-                  focusEquipment(id);
-                }}
-                onClose={() => {
-                  setDirectoryOpen(false);
-                }}
-              />
+              <Suspense fallback={null}>
+                <EquipmentDirectory
+                  catalogue={catalogue}
+                  selectedId={selectedId}
+                  onSelect={(id) => {
+                    setDirectoryOpen(false);
+                    focusEquipment(id);
+                  }}
+                  onClose={() => {
+                    setDirectoryOpen(false);
+                  }}
+                />
+              </Suspense>
             ) : selected ? (
-              <EquipmentSheet
-                equipment={selected}
-                registry={registry}
-                run={run}
-                step={step}
-                onClose={() => {
-                  setEquipment(null);
-                }}
-                cutawayAvailable={interiorOffered}
-                cutawayOpen={cutawayBlockId === selected.id}
-                onToggleCutaway={
-                  interiorOffered
-                    ? () => {
-                        setCutawayBlockId(cutawayBlockId === selected.id ? null : selected.id);
-                      }
-                    : undefined
-                }
-                onOpenDirectory={
-                  catalogue
-                    ? () => {
-                        setDirectoryOpen(true);
-                      }
-                    : undefined
-                }
-              />
+              <Suspense fallback={null}>
+                <EquipmentSheet
+                  equipment={selected}
+                  registry={registry}
+                  run={run}
+                  onClose={() => {
+                    setEquipment(null);
+                  }}
+                  cutawayAvailable={interiorOffered}
+                  cutawayOpen={cutawayBlockId === selected.id}
+                  onToggleCutaway={
+                    interiorOffered
+                      ? () => {
+                          setCutawayBlockId(cutawayBlockId === selected.id ? null : selected.id);
+                        }
+                      : undefined
+                  }
+                  onOpenDirectory={catalogue ? handleOpenDirectory : undefined}
+                />
+              </Suspense>
             ) : (
               chapter === EVENT_CHAPTER &&
               validEvent && (
@@ -446,12 +498,12 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               {chapter === EVENT_CHAPTER ? (
                 <EventStartLine event={validEvent} />
               ) : (
-                !tourPhone && <StoryValues run={run} registry={registry} step={step} />
+                !tourPhone && <StoryValues run={run} registry={registry} />
               )}
-              <Timeline run={run} step={step} chapter={chapter} />
+              <Timeline run={run} chapter={chapter} />
               {/* Phone (ADR 0041): the readings sit under the chart, outside the scrolling column, so
                   the sections below them never jump when a chapter changes. */}
-              {tourPhone && <StoryValues run={run} registry={registry} step={step} compact />}
+              {tourPhone && <StoryValues run={run} registry={registry} compact />}
             </div>
           </>
         )}

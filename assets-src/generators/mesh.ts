@@ -159,7 +159,7 @@ export class MeshBatch {
    * Adds a capped cylinder or conical frustum between `p0` (radius `r0`) and `p1` (radius `r1`).
    * Used for transformer conservators, porcelain bushings, tubular busbars and lattice struts.
    */
-  addCylinder(p0: Vec3, p1: Vec3, r0: number, r1 = r0, segments = 10): this {
+  addCylinder(p0: Vec3, p1: Vec3, r0: number, r1 = r0, segments = 10, capped = true): this {
     const axis = sub(p1, p0);
     const len = Math.hypot(axis[0], axis[1], axis[2]);
     if (len < 1e-6 || (r0 < 1e-6 && r1 < 1e-6)) return this;
@@ -203,7 +203,7 @@ export class MeshBatch {
     }
 
     // Top cap (+uAxis)
-    if (r1 > 1e-5) {
+    if (capped && r1 > 1e-5) {
       const cIdx = this.positions.length / 3;
       this.positions.push(p1[0], p1[1], p1[2]);
       this.normals.push(uAxis[0], uAxis[1], uAxis[2]);
@@ -221,7 +221,7 @@ export class MeshBatch {
     }
 
     // Bottom cap (-uAxis)
-    if (r0 > 1e-5) {
+    if (capped && r0 > 1e-5) {
       const cIdx = this.positions.length / 3;
       this.positions.push(p0[0], p0[1], p0[2]);
       this.normals.push(-uAxis[0], -uAxis[1], -uAxis[2]);
@@ -287,10 +287,10 @@ export class MeshBatch {
       const bj = b[(i + 1) % 4];
       const tj = t[(i + 1) % 4];
       if (!bi || !ti || !bj || !tj) continue;
-      this.addCylinder(bi, ti, legR, legR, 6);
-      this.addCylinder(ti, tj, braceR, braceR, 4);
-      this.addCylinder(bi, tj, braceR, braceR, 4);
-      this.addCylinder(bj, ti, braceR, braceR, 4);
+      this.addCylinder(bi, ti, legR, legR, 6, false);
+      this.addCylinder(ti, tj, braceR, braceR, 4, false);
+      this.addCylinder(bi, tj, braceR, braceR, 4, false);
+      this.addCylinder(bj, ti, braceR, braceR, 4, false);
     }
     return this;
   }
@@ -317,10 +317,12 @@ export class MeshBatch {
       .setType("VEC2")
       .setArray(new Float32Array(this.uvs))
       .setBuffer(buffer);
+    const indexArray =
+      this.positions.length / 3 < 65535 ? new Uint16Array(this.indices) : new Uint32Array(this.indices);
     const index = doc
       .createAccessor()
       .setType("SCALAR")
-      .setArray(new Uint32Array(this.indices))
+      .setArray(indexArray)
       .setBuffer(buffer);
     return doc
       .createPrimitive()

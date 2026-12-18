@@ -133,6 +133,15 @@ export function parseEvent(manifestRaw: unknown, rows: readonly Record<string, u
   return { manifest, steps, numeric };
 }
 
+/** Fetches and parses only `<eventId>.manifest.json` (avoids downloading `.parquet` outside Chapter 6). */
+export async function loadEventManifest(
+  eventId: string = PUBLISHED_EVENT_ID,
+  signal?: AbortSignal,
+): Promise<EventManifest> {
+  const base = `${import.meta.env.BASE_URL}runs/${eventId}`;
+  return parseEventManifest(await fetchJson(`${base}.manifest.json`, { label: `${eventId}.manifest.json`, signal }));
+}
+
 export async function fetchEvent(eventId: string = PUBLISHED_EVENT_ID): Promise<EventData> {
   const base = `${import.meta.env.BASE_URL}runs/${eventId}`;
   const [mfRaw, pqBuf] = await Promise.all([

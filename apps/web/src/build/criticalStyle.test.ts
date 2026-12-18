@@ -1,7 +1,7 @@
 import { color } from "@vega/ui-tokens";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SITE_URL } from "../siteConfig";
-import { criticalHeadTags } from "./criticalStyle";
+import { criticalHeadTags, fontPreloadTags } from "./criticalStyle";
 
 describe("critical head tags", () => {
   it("paints the dark background and injects canonical and social URLs from the site config", () => {
@@ -62,6 +62,35 @@ describe("critical head tags", () => {
     expect(tags).toContainEqual({
       tag: "link",
       attrs: { rel: "alternate", hreflang: "en", href: "https://example.test/en" },
+      injectTo: "head",
+    });
+  });
+
+  it("emits font preload tags with anonymous crossorigin so @font-face reuses them", () => {
+    const preload = fontPreloadTags(["assets/archivo-latin-wdth-normal-abc123.woff2"]);
+    expect(preload).toEqual([
+      {
+        tag: "link",
+        attrs: {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/assets/archivo-latin-wdth-normal-abc123.woff2",
+          crossorigin: "",
+        },
+        injectTo: "head",
+      },
+    ]);
+    const tags = criticalHeadTags(DEFAULT_SITE_URL, ["assets/archivo-test.woff2"]);
+    expect(tags[0]).toEqual({
+      tag: "link",
+      attrs: {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/assets/archivo-test.woff2",
+        crossorigin: "",
+      },
       injectTo: "head",
     });
   });

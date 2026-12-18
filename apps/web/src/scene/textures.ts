@@ -35,12 +35,19 @@ function makeCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D]
   return ctx ? [canvas, ctx] : null;
 }
 
-function configureRepeat(tex: CanvasTexture, repeatX: number, repeatY: number, isColor: boolean, maxAniso: number): CanvasTexture {
+function configureRepeat(
+  tex: CanvasTexture,
+  repeatX: number,
+  repeatY: number,
+  isColor: boolean,
+  maxAniso: number,
+  anisoCap: number,
+): CanvasTexture {
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
   tex.minFilter = LinearMipmapLinearFilter;
-  tex.anisotropy = Math.min(8, maxAniso);
+  tex.anisotropy = Math.min(anisoCap, maxAniso);
   if (isColor) tex.colorSpace = SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
@@ -60,13 +67,22 @@ export interface GroundTextureSet {
  * Generates deterministic Extremadura dry-grassland soil, compacted gravel, and monocrystalline
  * TOPCon solar-cell grid textures sized for the scene's metric UVs.
  */
-export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
-  const soilPair = makeCanvas(512);
-  const soilBumpPair = makeCanvas(512);
-  const gravelPair = makeCanvas(512);
-  const gravelBumpPair = makeCanvas(512);
-  const padAlphaPair = makeCanvas(256);
-  const cellPair = makeCanvas(512);
+export function createSceneTextures(maxAniso: number, quality: "high" | "low" = "high"): GroundTextureSet | null {
+  const high = quality === "high";
+  const size = high ? 512 : 256;
+  const scale = size / 512;
+  const padSize = high ? 256 : 128;
+  const tuftCount = high ? 220 : 80;
+  const soilGrainCount = high ? 4500 : 1125;
+  const gravelGrainCount = high ? 6500 : 1625;
+  const anisoCap = high ? 8 : 2;
+
+  const soilPair = makeCanvas(size);
+  const soilBumpPair = makeCanvas(size);
+  const gravelPair = makeCanvas(size);
+  const gravelBumpPair = makeCanvas(size);
+  const padAlphaPair = makeCanvas(padSize);
+  const cellPair = makeCanvas(size);
   if (!soilPair || !soilBumpPair || !gravelPair || !gravelBumpPair || !padAlphaPair || !cellPair) return null;
 
   // 1. Extremadura dry spring grassland / ochre soil. Only fine and mid-scale grain lives in the
@@ -77,27 +93,31 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
     const [, bCtx] = soilBumpPair;
     const rand = mulberry32(20260526);
     ctx.fillStyle = sceneSoil.base;
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillRect(0, 0, size, size);
     bCtx.fillStyle = "#808080";
-    bCtx.fillRect(0, 0, 512, 512);
+    bCtx.fillRect(0, 0, size, size);
 
-    // Small, low-contrast tufts and bare spots (wrapped across tile seams)
+    // Small, low-contrast tufts and bare spots (wrapped across tile seams; off-canvas wraps skipped)
     const tones = [sceneSoil.dark, sceneSoil.light, sceneSoil.olive];
-    for (let i = 0; i < 220; i++) {
-      const x = rand() * 512;
-      const y = rand() * 512;
-      const r = 4 + rand() * 16;
+    for (let i = 0; i < tuftCount; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const r = (4 + rand() * 16) * scale;
       const tone = tones[Math.floor(rand() * tones.length)] ?? sceneSoil.base;
       const alpha = 0.06 + rand() * 0.08;
-      for (const ox of [-512, 0, 512]) {
-        for (const oy of [-512, 0, 512]) {
-          const g = ctx.createRadialGradient(x + ox, y + oy, r * 0.1, x + ox, y + oy, r);
+      for (const ox of [-size, 0, size]) {
+        const cx = x + ox;
+        if (cx + r < 0 || cx - r > size) continue;
+        for (const oy of [-size, 0, size]) {
+          const cy = y + oy;
+          if (cy + r < 0 || cy - r > size) continue;
+          const g = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
           g.addColorStop(0, tone);
           g.addColorStop(1, "rgba(135,123,98,0)");
           ctx.globalAlpha = alpha;
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -105,10 +125,10 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
     ctx.globalAlpha = 1;
 
     // Fine pebble & dry-grass micro-grain
-    for (let i = 0; i < 4500; i++) {
-      const x = rand() * 512;
-      const y = rand() * 512;
-      const s = 1 + rand() * 2.5;
+    for (let i = 0; i < soilGrainCount; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const s = (1 + rand() * 2.5) * scale;
       const v = Math.floor(95 + rand() * 65);
       ctx.fillStyle = `rgba(${String(v + 24)},${String(v + 16)},${String(v - 6)},0.22)`;
       ctx.fillRect(x, y, s, s);
@@ -124,15 +144,15 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
     const [, bCtx] = gravelBumpPair;
     const rand = mulberry32(30220150);
     ctx.fillStyle = "#8F8778";
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillRect(0, 0, size, size);
     bCtx.fillStyle = "#808080";
-    bCtx.fillRect(0, 0, 512, 512);
+    bCtx.fillRect(0, 0, size, size);
 
-    for (let i = 0; i < 6500; i++) {
-      const x = rand() * 512;
-      const y = rand() * 512;
-      const w = 1.5 + rand() * 3.5;
-      const h = 1.2 + rand() * 3.0;
+    for (let i = 0; i < gravelGrainCount; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const w = (1.5 + rand() * 3.5) * scale;
+      const h = (1.2 + rand() * 3.0) * scale;
       const lum = Math.floor(114 + rand() * 54);
       ctx.fillStyle = `rgb(${String(lum + 7)},${String(lum + 2)},${String(lum - 7)})`;
       ctx.fillRect(x, y, w, h);
@@ -146,14 +166,13 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
   {
     const [, ctx] = padAlphaPair;
     const rand = mulberry32(990142);
-    const size = 256;
-    const img = ctx.createImageData(size, size);
+    const img = ctx.createImageData(padSize, padSize);
     const edge = 0.055;
-    for (let y = 0; y < size; y++) {
-      const v = y / (size - 1);
+    for (let y = 0; y < padSize; y++) {
+      const v = y / (padSize - 1);
       const dy = Math.min(v, 1 - v);
-      for (let x = 0; x < size; x++) {
-        const u = x / (size - 1);
+      for (let x = 0; x < padSize; x++) {
+        const u = x / (padSize - 1);
         const dx = Math.min(u, 1 - u);
         const d = Math.min(dx, dy);
         let a = 1;
@@ -164,7 +183,7 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
           a = s * s * (3 - 2 * s);
         }
         const val = Math.round(a * 255);
-        const o = (y * size + x) * 4;
+        const o = (y * padSize + x) * 4;
         img.data[o] = val;
         img.data[o + 1] = val;
         img.data[o + 2] = val;
@@ -180,61 +199,66 @@ export function createSceneTextures(maxAniso: number): GroundTextureSet | null {
   {
     const [, ctx] = cellPair;
     ctx.fillStyle = "#1B2636";
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillRect(0, 0, size, size);
 
     const cols = 6;
     const rows = 12;
-    const cw = 512 / cols;
-    const ch = 512 / rows;
+    const cw = size / cols;
+    const ch = size / rows;
+    const inset = 2 * scale;
+    const busbarW = Math.max(1, scale);
 
     const rand = mulberry32(660245);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const delta = Math.floor((rand() - 0.5) * 10);
         ctx.fillStyle = `rgb(${String(26 + delta)},${String(39 + delta)},${String(58 + delta)})`;
-        ctx.fillRect(c * cw + 2, r * ch + 2, cw - 4, ch - 4);
+        ctx.fillRect(c * cw + inset, r * ch + inset, cw - inset * 2, ch - inset * 2);
         ctx.fillStyle = "rgba(182,196,214,0.16)";
         for (let b = 1; b <= 3; b++) {
           const bx = c * cw + (b * cw) / 4;
-          ctx.fillRect(bx, r * ch + 2, 1, ch - 4);
+          ctx.fillRect(bx, r * ch + inset, busbarW, ch - inset * 2);
         }
       }
     }
     ctx.strokeStyle = "rgba(176,188,200,0.34)";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = Math.max(1, 2 * scale);
     for (let c = 0; c <= cols; c++) {
       ctx.beginPath();
       ctx.moveTo(c * cw, 0);
-      ctx.lineTo(c * cw, 512);
+      ctx.lineTo(c * cw, size);
       ctx.stroke();
     }
     for (let r = 0; r <= rows; r++) {
       ctx.beginPath();
       ctx.moveTo(0, r * ch);
-      ctx.lineTo(512, r * ch);
+      ctx.lineTo(size, r * ch);
       ctx.stroke();
     }
     // Crisp aluminium module frame perimeter + dark gap seam along V (tracker length axis)
+    const frameH = 10 * scale;
+    const frameW = 8 * scale;
+    const gapH = 3 * scale;
     ctx.fillStyle = "#9EA5AC";
-    ctx.fillRect(0, 0, 512, 10);
-    ctx.fillRect(0, 502, 512, 10);
-    ctx.fillRect(0, 0, 8, 512);
-    ctx.fillRect(504, 0, 8, 512);
+    ctx.fillRect(0, 0, size, frameH);
+    ctx.fillRect(0, size - frameH, size, frameH);
+    ctx.fillRect(0, 0, frameW, size);
+    ctx.fillRect(size - frameW, 0, frameW, size);
     ctx.fillStyle = "#10141A";
-    ctx.fillRect(0, 0, 512, 3);
-    ctx.fillRect(0, 509, 512, 3);
+    ctx.fillRect(0, 0, size, gapH);
+    ctx.fillRect(0, size - gapH, size, gapH);
   }
 
-  const soilMap = configureRepeat(new CanvasTexture(soilPair[0]), 90, 90, true, maxAniso);
-  const soilBump = configureRepeat(new CanvasTexture(soilBumpPair[0]), 90, 90, false, maxAniso);
-  const gravelMap = configureRepeat(new CanvasTexture(gravelPair[0]), 18, 18, true, maxAniso);
-  const gravelBump = configureRepeat(new CanvasTexture(gravelBumpPair[0]), 18, 18, false, maxAniso);
+  const soilMap = configureRepeat(new CanvasTexture(soilPair[0]), 90, 90, true, maxAniso, anisoCap);
+  const soilBump = configureRepeat(new CanvasTexture(soilBumpPair[0]), 90, 90, false, maxAniso, anisoCap);
+  const gravelMap = configureRepeat(new CanvasTexture(gravelPair[0]), 18, 18, true, maxAniso, anisoCap);
+  const gravelBump = configureRepeat(new CanvasTexture(gravelBumpPair[0]), 18, 18, false, maxAniso, anisoCap);
   const padAlphaMap = new CanvasTexture(padAlphaPair[0]);
   padAlphaMap.wrapS = ClampToEdgeWrapping;
   padAlphaMap.wrapT = ClampToEdgeWrapping;
   padAlphaMap.needsUpdate = true;
   // Metric UVs: u spans module_length_m (~2.38 m), v spans module_width_m (~1.30 m).
-  const solarCellMap = configureRepeat(new CanvasTexture(cellPair[0]), 1 / 2.38, 1 / 1.3, true, maxAniso);
+  const solarCellMap = configureRepeat(new CanvasTexture(cellPair[0]), 1 / 2.38, 1 / 1.3, true, maxAniso, anisoCap);
 
   return {
     soilMap,
@@ -262,10 +286,11 @@ export function buildSkyEnvironment(
   pmrem: PMREMGenerator,
   elDeg: number,
   azDeg: number,
+  quality: "high" | "low" = "high",
 ): Texture | null {
   if (typeof document === "undefined") return null;
-  const w = 256;
-  const h = 128;
+  const w = quality === "high" ? 256 : 128;
+  const h = quality === "high" ? 128 : 64;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -309,7 +334,7 @@ export function buildSkyEnvironment(
     const v = 0.5 - Math.max(-5, elDeg) / 180;
     const sx = u * w;
     const sy = v * h;
-    const r = elDeg < 10 ? 34 : 22;
+    const r = (elDeg < 10 ? 34 : 22) * (w / 256);
     const sg = ctx.createRadialGradient(sx, sy, 1, sx, sy, r);
     sg.addColorStop(0, elDeg < 12 ? "rgba(255,222,168,0.95)" : "rgba(255,250,240,0.9)");
     sg.addColorStop(0.35, elDeg < 12 ? "rgba(245,176,108,0.45)" : "rgba(235,242,250,0.3)");

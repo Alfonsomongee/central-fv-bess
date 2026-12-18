@@ -143,9 +143,9 @@ export function ControlRoomView() {
   const step = useRunStore((s) => s.step);
   const loadRun = useRunStore((s) => s.load);
 
-  const sceneStatus = useSceneData((s) => s.status);
+  const sceneStatus = useSceneData((s) => s.registryStatus);
   const registry = useSceneData((s) => s.registry);
-  const loadScene = useSceneData((s) => s.load);
+  const loadRegistryOnly = useSceneData((s) => s.loadRegistryOnly);
 
   const topoStatus = useTopologyStore((s) => s.status);
   const topology = useTopologyStore((s) => s.topology);
@@ -165,7 +165,7 @@ export function ControlRoomView() {
   const [liveState, setLiveState] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
-    void loadScene();
+    void loadRegistryOnly();
     void loadTopology();
     const ctrl = new AbortController();
     loadLiveIndex(undefined, ctrl.signal).then(
@@ -181,7 +181,7 @@ export function ControlRoomView() {
     return () => {
       ctrl.abort();
     };
-  }, [loadScene, loadTopology]);
+  }, [loadRegistryOnly, loadTopology]);
 
   const registryHash = registry?.registryHash ?? null;
   const topologyHash = topology?.topologyHash ?? null;

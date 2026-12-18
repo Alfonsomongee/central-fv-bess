@@ -451,8 +451,8 @@ export function YearView() {
   };
 
   const registry = useSceneData((s) => s.registry);
-  const sceneStatus = useSceneData((s) => s.status);
-  const loadScene = useSceneData((s) => s.load);
+  const sceneStatus = useSceneData((s) => s.registryStatus);
+  const loadRegistryOnly = useSceneData((s) => s.loadRegistryOnly);
   const year = useYearStore((s) => s.year);
   const yearStatus = useYearStore((s) => s.status);
   const loadYearStore = useYearStore((s) => s.load);
@@ -463,7 +463,7 @@ export function YearView() {
   const [captureFailed, setCaptureFailed] = useState(false);
 
   useEffect(() => {
-    void loadScene();
+    void loadRegistryOnly();
     void loadYearStore();
     const ctrl = new AbortController();
     // Optional section: without its artifact the rest of the year still shows.
@@ -494,7 +494,7 @@ export function YearView() {
     return () => {
       ctrl.abort();
     };
-  }, [loadScene, loadYearStore]);
+  }, [loadRegistryOnly, loadYearStore]);
 
   const mismatch = Boolean(year && registry && year.registryHash !== registry.registryHash);
   const error = yearStatus === "error" || mismatch || sceneStatus === "error";
@@ -579,7 +579,7 @@ export function YearView() {
           onRetry={() => {
             if (mismatch) window.location.reload();
             else {
-              void loadScene();
+              void loadRegistryOnly();
               void loadYearStore();
             }
           }}

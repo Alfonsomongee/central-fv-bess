@@ -377,7 +377,6 @@ export function EnergyFlows({
   const invalidate = useThree((st) => st.invalidate);
   const event = useEventStore((s) => s.event);
   const eventMode = useEventStore((s) => s.mode);
-  const eventCursorIdx = useEventStore((s) => s.cursorIdx);
   const eventPlaying = useEventStore((s) => s.playing);
   const storyPlaying = useStoryStore((s) => s.playing);
   const enteredChapter = useStoryStore((s) => s.enteredChapter);
@@ -461,10 +460,21 @@ export function EnergyFlows({
   }, [tourMode, pvMat, bessMat, linkMat, hvMat, invalidate]);
 
   // Trigger a frame whenever the layer toggles, the comparator side changes or the Chapter 6 event
-  // cursor/mode changes.
+  // mode changes; cursor scrub/playback invalidates via direct store subscription without React re-renders.
   useEffect(() => {
     invalidate();
-  }, [visible, counterfactual, isEventChapter, eventMode, eventCursorIdx, eventPlaying, enteredChapter, invalidate]);
+  }, [visible, counterfactual, isEventChapter, eventMode, eventPlaying, enteredChapter, invalidate]);
+
+  useEffect(() => {
+    if (!isEventChapter) return undefined;
+    let prevIdx = useEventStore.getState().cursorIdx;
+    return useEventStore.subscribe((st) => {
+      if (st.cursorIdx !== prevIdx) {
+        prevIdx = st.cursorIdx;
+        invalidate();
+      }
+    });
+  }, [isEventChapter, invalidate]);
 
   // Distance (m) the packets of each class have travelled; the sign follows the power.
   const offsetRef = useRef({ pv: 0, bess: 0, link: 0, hv: 0 });
@@ -489,7 +499,7 @@ export function EnergyFlows({
     let gfmSurgeFrac = 0;
 
     if (isEventChapter && event) {
-      const idx = Math.min(Math.max(0, eventCursorIdx), event.steps - 1);
+      const idx = Math.min(Math.max(0, useEventStore.getState().cursorIdx), event.steps - 1);
       const tSec = event.numeric.t_s[idx] ?? 0;
       const tripSec = event.manifest.contingency_time_s;
       const bessSig = eventMode === "gfm" ? event.numeric.p_bess_gfm_mw : event.numeric.p_bess_gfl_mw;

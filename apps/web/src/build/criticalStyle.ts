@@ -7,9 +7,32 @@ import type { HtmlTagDescriptor } from "vite";
 import { color } from "../../../../packages/ui-tokens/src/index";
 import { DEFAULT_SITE_URL, normalizeSiteUrl } from "../siteConfig";
 
-export function criticalHeadTags(siteUrl: string = DEFAULT_SITE_URL): HtmlTagDescriptor[] {
+export function fontPreloadTags(fontPaths: readonly string[]): HtmlTagDescriptor[] {
+  return [...fontPaths]
+    .sort()
+    .map((assetPath) => {
+      const normalized = assetPath.replace(/^\/+/, "");
+      return {
+        tag: "link",
+        attrs: {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: `/${normalized}`,
+          crossorigin: "",
+        },
+        injectTo: "head",
+      };
+    });
+}
+
+export function criticalHeadTags(
+  siteUrl: string = DEFAULT_SITE_URL,
+  fontPaths: readonly string[] = [],
+): HtmlTagDescriptor[] {
   const base = normalizeSiteUrl(siteUrl);
   return [
+    ...fontPreloadTags(fontPaths),
     { tag: "meta", attrs: { name: "color-scheme", content: "dark" }, injectTo: "head" },
     { tag: "meta", attrs: { name: "theme-color", content: color.bg }, injectTo: "head" },
     { tag: "meta", attrs: { property: "og:url", content: `${base}/` }, injectTo: "head" },

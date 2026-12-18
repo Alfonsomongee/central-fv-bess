@@ -13,6 +13,7 @@
     "test:visual": "playwright test e2e/visual.spec.ts e2e/prelaunch.spec.ts",
     "test:resilience": "playwright test e2e/resilience.spec.ts",
     "test:seo": "playwright test e2e/seo.spec.ts",
+    "test:perf": "playwright test e2e/perf.spec.ts",
     "test:fps": "playwright test e2e/fps.spec.ts --headed",
     "check:budget": "node scripts/check-budget.mjs"
   },

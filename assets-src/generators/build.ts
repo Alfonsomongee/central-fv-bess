@@ -526,22 +526,22 @@ const substationAis: AssetDef = {
         steel.addCylinder([cx, h - 0.3, gz], [cx, h, gz], 0.05, 0.02, 6);
       }
 
-      // Horizontal lattice cross-beams spanning the full width between columns
+      // Continuous horizontal chords + diagonal truss web spanning the full width between columns
       const segs = 12;
       const span = w - 2 * colHW;
       const bw = 0.55;
+      for (const sy of [beamY0, beamY1]) {
+        for (const sz of [gz - bw, gz + bw]) {
+          steel.addCylinder([-span / 2, sy, sz], [span / 2, sy, sz], 0.06, 0.06, 6);
+        }
+      }
       for (let s = 0; s < segs; s++) {
         const xA = -span / 2 + (s * span) / segs;
         const xB = -span / 2 + ((s + 1) * span) / segs;
-        for (const sy of [beamY0, beamY1]) {
-          for (const sz of [gz - bw, gz + bw]) {
-            steel.addCylinder([xA, sy, sz], [xB, sy, sz], 0.06, 0.06, 6);
-          }
-        }
-        // Diagonal truss web on both front and back faces
-        steel.addCylinder([xA, beamY0, gz - bw], [xB, beamY1, gz - bw], 0.04, 0.04, 4);
-        steel.addCylinder([xA, beamY1, gz + bw], [xB, beamY0, gz + bw], 0.04, 0.04, 4);
-        steel.addCylinder([xA, beamY0, gz - bw], [xA, beamY1, gz + bw], 0.035, 0.035, 4);
+        // Diagonal truss web on both front and back faces (ends buried inside chords: uncapped)
+        steel.addCylinder([xA, beamY0, gz - bw], [xB, beamY1, gz - bw], 0.04, 0.04, 4, false);
+        steel.addCylinder([xA, beamY1, gz + bw], [xB, beamY0, gz + bw], 0.04, 0.04, 4, false);
+        steel.addCylinder([xA, beamY0, gz - bw], [xA, beamY1, gz + bw], 0.035, 0.035, 4, false);
       }
     }
 
