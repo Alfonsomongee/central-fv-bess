@@ -339,15 +339,18 @@ tareas. Nunca push directo a `main` ni `--force`.
 - Pruebas que fallan solo en esta máquina: «dragging the scene» (`tour.spec.ts`) también falla en
   `main` en local (WebGL lento); en el CI de Linux pasa.
 - Pendiente del autor:
-  1. Ejecutar con las claves `engine\.venv\Scripts\python.exe scripts/research/validate_weather_inputs.py`.
-     Si todo cuadra, pasar `aemet-opendata`, `cams-radiation` y `entsoe-tp` a `verified: true`.
-  2. Activar GitHub ↔ Zenodo y publicar una *release* para obtener el DOI.
-  3. Responder a Open-Meteo (uso no comercial) antes de B4.
-  4. GitHub Secrets: `SUPABASE_SERVICE_ROLE_KEY`, `AEMET_API_KEY`, `CAMS_ADS_KEY` (+ `CAMS_ADS_URL`)
-     y `ENTSOE_API_KEY`. En Vercel, solo `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-  5. Añadir a `.env.example` los nombres de las claves, sin valores: el agente no puede tocar `.env*`.
-  6. Decidir si se etiqueta `v1.2` (no se crea sin su confirmación).
-  7. Confirmar el dominio canónico (`og:url` apunta a `web-ekwi.vercel.app`) antes del encargo 4.
+  - Ya hecho por el autor: puso las claves en `.env` y en GitHub Secrets. `gh secret list` no muestra
+    todavía `ENTSOE_API_KEY`. `CAMS_ADS_URL` no hace falta: es la dirección de la API, con valor por
+    defecto en el código.
+  - Delegado al agente (Fase 0 del encargo 4):
+    - la primera descarga real de AEMET, CAMS y ENTSO-E y el `verified` de esas fuentes;
+    - el DOI de Zenodo: el autor solo activa el interruptor OAuth y dice «sí» al tag;
+    - la elección del dominio canónico.
+  - Sigue siendo del autor:
+    - responder a Open-Meteo (uso no comercial) antes de B4;
+    - poner `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Vercel;
+    - añadir los nombres de las claves a `.env.example`;
+    - confirmar cada tag.
 - Siguiente: el encargo 4 (`docs/prompts/04-auditoria-prelanzamiento.md`). Hallazgo ya visto para su
   bloque E: a 1280 × 720 la sección del cierre es más alta que la columna y «Ver el año completo»
   solo aparece al seguir bajando (captura `cierre-hud.png`).

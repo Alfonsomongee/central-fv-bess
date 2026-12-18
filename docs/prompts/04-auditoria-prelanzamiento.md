@@ -98,11 +98,102 @@ Nada de servidores propios, funciones serverless de pago, analítica de terceros
 
 ### 0.5 Presupuesto de tiempo
 
+- Fase 0: media sesión (más la espera de la *release* y de Zenodo, que no bloquea).
 - Fase 1: una sesión.
 - Fase 2: una sesión por bloque. Los fallos críticos van antes que el pulido.
 - Fase 3: media sesión.
 
 Si te pasas, para, escribe en `docs/HANDOFF.md` dónde estás y sigue por orden.
+
+---
+
+## Fase 0 · Pendientes que eran del autor (hazlos primero)
+
+El autor delega en ti tres tareas que estaban a su cargo. Las claves ya están en `.env` y en GitHub Secrets. Cada tarea termina en su propio PR y en una línea de `docs/HANDOFF.md` con la evidencia.
+
+**Regla de secretos para toda la fase:**
+- No leas, abras, copies ni imprimas `.env` ni ningún `.env*`. Los scripts cargan las claves por sí mismos.
+- No pegues en un PR, log o commit nada que contenga una clave, una URL con un token o la cabecera de una petición autenticada.
+- Para ver qué secretos hay en GitHub usa `gh secret list`, que solo da los nombres.
+  - A 2026-12-17 no aparecía `ENTSOE_API_KEY`. `CAMS_ADS_URL` no es un secreto: es la dirección de la API, opcional, con valor por defecto en `cams_radiation.py`.
+  - Si siguen faltando, anótalo en «Preguntas para el autor». Para esta fase no hacen falta, porque se ejecuta en local.
+
+### 0-1 · Primera descarga real de las fuentes de contraste (ADR 0040)
+
+1. Desde la raíz, ejecuta `engine\.venv\Scripts\python.exe scripts/research/validate_weather_inputs.py`.
+   - Las descargas brutas se quedan en `data/cache/validation/`, que git ignora.
+   - Las métricas se escriben en `data/validation/input_crosscheck.json`.
+   - Si una fuente falla, repite solo esa: `--skip` admite `cams`, `aemet` y `entsoe`.
+   - Pega el error sin la URL completa y sigue con las demás.
+2. Revisa el JSON antes de darlo por bueno:
+   - el periodo coincide con el año de referencia de `year.json`;
+   - el sitio coincide con `data/registry/` y no hay `NaN` ni recuentos a cero;
+   - el sesgo y el RMSE de la GHI frente a CAMS y de la temperatura frente a AEMET son plausibles para ERA5. No hay umbrales de aceptación en la ADR 0040: no los inventes. Si un sesgo te parece anómalo, documenta la cifra y la hipótesis; no lo «corrijas» en el modelo.
+3. Comprueba con `git diff --stat` que solo cambia `data/validation/input_crosscheck.json` y que no entra nada de `data/cache/`. Para estar seguro de que el JSON no contiene ninguna clave, busca en él los nombres de las variables y los patrones `key=`, `token` y `securityToken`.
+4. Cambia `verified: false` a `verified: true` en `aemet-opendata`, `cams-radiation` y `entsoe-tp` de `data/bibliography/references.yaml`, solo si su descarga funcionó.
+   - Pon en `verified_against` la fecha de la descarga y lo que se comprobó. No uses dos puntos dentro del texto: rompen el YAML.
+   - Las fuentes que fallen se quedan en `false`, con el motivo.
+5. Regenera la bibliografía (`-m vega bibliography export`) y pasa `scripts/check_citations.py`.
+6. Resume las métricas en una línea de `docs/VALIDATION.md` y en `docs/MODEL_CARD.md`, y añade el cambio a `CHANGELOG.md`.
+7. Esto no cambia el modelo físico. Si los resultados invitan a cambiarlo, para y pregunta (`CLAUDE.md` §«Forma de trabajar», punto 2).
+
+**Aceptación:**
+- existe `data/validation/input_crosscheck.json` con las tres secciones, o con las que funcionaron y el motivo de las demás;
+- `check_citations.py` y la CI están en verde;
+- no hay ninguna clave en el diff, comprobado con la búsqueda del paso 3.
+
+### 0-2 · DOI en Zenodo para el paquete de datos (A7)
+
+Ya existen `.zenodo.json`, `CITATION.cff` y `.github/workflows/dataset-release.yml`, que adjunta el zip a cada *release* publicada.
+
+1. **Comprueba si la integración está activa.** Con `gh api repos/Alfonsomongee/central-fv-bess/hooks` debe aparecer un webhook hacia `zenodo.org`. A 2026-12-17 no había ninguno.
+2. **Si no está activa**, la activación es un permiso OAuth entre la cuenta de GitHub del autor y Zenodo.
+   - No puedes concederlo tú: ni iniciar sesión por él, ni pulsar «Authorize».
+   - Pide al autor, en un mensaje de una línea, que entre en `https://zenodo.org/account/settings/github/` con su cuenta de GitHub y active el interruptor de `central-fv-bess`.
+   - Mientras tanto sigue con 0-3. Vuelve a comprobar el webhook cuando el autor diga que está hecho.
+3. **Antes de la *release***:
+   - valida `.zenodo.json` (JSON válido, licencia `Apache-2.0`, autor, palabras clave, notas con la atribución C3S);
+   - valida `CITATION.cff`, con `cffconvert --validate` si se puede instalar a nivel de usuario o, si no, revisándolo a mano contra el esquema 1.2.0;
+   - ejecuta `vega dataset export --out-dir <scratch>` y comprueba que `SHA256SUMS` cuadra y que no entra nada de REData ni de ESIOS.
+4. **La *release* crea un tag, y los tags necesitan la confirmación expresa del autor.**
+   - Pregúntale una sola vez, con el nombre del tag y el commit, por ejemplo: «¿Publico la release `v1.2` sobre `main` en `<sha>`?».
+   - Sin un «sí» en el chat no la publiques. Si te dice que no, deja todo preparado y anótalo.
+5. **Con el «sí»**:
+   - publica con `gh release create v1.2 --target main --title … --notes-file …`. Las notas salen de `CHANGELOG.md` y llevan el aviso de planta ficticia y la nota de licencias;
+   - espera a que `dataset-release` adjunte el zip y comprueba el *asset* con `gh release view`;
+   - comprueba que Zenodo archivó la *release* y anota el DOI. Puede tardar minutos; el DOI aparece en la página de la integración y en la API pública de Zenodo.
+6. **Con el DOI**, en un PR:
+   - añade el DOI a `CITATION.cff` (`doi:` o `identifiers`) y el *badge* al `README.md`;
+   - añade la entrada a `data/bibliography/references.yaml` si se cita desde la web;
+   - pasa `CHANGELOG.md` de «Sin publicar» a `## [1.2]`, con la fecha.
+   - Usa el DOI del concepto, que vale para todas las versiones, y menciona también el de la versión.
+
+**Aceptación:**
+- la *release* tiene el zip adjunto y un DOI que resuelve en `https://doi.org/…`;
+- `CITATION.cff` es válido;
+- o bien queda documentado qué paso espera al autor: el OAuth o el «sí» al tag.
+
+### 0-3 · Dominio canónico
+
+El autor delega la decisión. Tómala con esta regla y anótala en `docs/HANDOFF.md`.
+
+1. Si el proyecto de Vercel tiene un dominio propio asignado a producción, ese es el canónico. Consúltalo en el panel o el CLI de Vercel si tienes acceso de lectura.
+2. Si no lo tiene, el canónico es el que figura como `homepage` del repositorio (`gh api repos/Alfonsomongee/central-fv-bess -q .homepage`). A 2026-12-17 es `https://web-ekwi.vercel.app`.
+3. Comprueba que ese dominio sirve la v1 y no la v0:
+   - `curl -s <dominio> | grep '<title>'` debe dar el título de la v1;
+   - `https://central-fv-bess.vercel.app` es la v0, material de referencia: nunca puede ser el canónico.
+4. No compres, añadas ni cambies dominios en Vercel o en un registrador: eso es del autor.
+5. Fija el dominio en **un solo sitio**, por ejemplo una constante en la configuración de Vite o `VITE_SITE_URL` con valor por defecto en el código. Todo lo demás debe salir de ahí:
+   - `og:url`, `og:image` y `twitter:image` de `index.html`;
+   - `<link rel="canonical">` por ruta;
+   - `robots.txt` y `sitemap.xml` (bloque C);
+   - `url` de `CITATION.cff`.
+
+   No es una cifra de dominio, así que no choca con la regla de literales. Aun así, comprueba que `check-no-domain-literals.mjs` sigue pasando.
+
+**Aceptación:**
+- `grep -rn "vercel.app" apps/web/src apps/web/index.html apps/web/public` solo da la definición única;
+- la decisión, con su evidencia (las salidas de `curl` y de `gh api`), está en `docs/HANDOFF.md`.
 
 ---
 
@@ -236,7 +327,7 @@ Para cada caso, mira si la petición tiene **tiempo de espera** (hoy ningún `fe
 
 Estado de partida comprobado en `main`:
 
-- `apps/web/index.html` tiene `description`, Open Graph y Twitter Cards. `og:url` y `og:image` apuntan a `https://web-ekwi.vercel.app/`; **confirma con el autor cuál es el dominio canónico**.
+- `apps/web/index.html` tiene `description`, Open Graph y Twitter Cards. `og:url` y `og:image` apuntan a `https://web-ekwi.vercel.app/`; usa el dominio canónico fijado en la tarea 0-3.
 - `document.title` es el mismo en todas las rutas de un idioma (`useDocumentLocale`, `src/i18n/index.ts`).
 - No existen `public/robots.txt` ni `public/sitemap.xml`.
 - Una ruta desconocida redirige a `/` con `<Redirect>`, sin 404 (`src/App.tsx`), y `vercel.json` reescribe todo a `index.html`.
@@ -312,7 +403,7 @@ Al final de `docs/audit/PRELANZAMIENTO.md`:
 
 - el **recuento por severidad y área**;
 - la lista de **bloques de corrección** de la fase 2 en orden;
-- **Preguntas para el autor**: solo las que cambian una decisión (dominio canónico, CSP que bloquee algo usado, una dependencia que exigiría ADR).
+- **Preguntas para el autor**: solo las que cambian una decisión (CSP que bloquee algo usado, una dependencia que exigiría ADR, lo que la Fase 0 dejó esperando).
 
 ---
 
@@ -366,7 +457,7 @@ Nunca mezcles en un PR cambios de comportamiento con cambios de estética.
 ### Bloque C · SEO y compartición
 
 1. **Título, descripción, `canonical`, `hreflang` y `og:*` por ruta e idioma**, con textos en `es.json` / `en.json`. Se fijan con un hook que amplía `useDocumentLocale`, sin dependencias.
-2. **`public/robots.txt` y `public/sitemap.xml`** con el dominio que confirme el autor. Mientras no lo confirme, toma el de `og:url` y anótalo en «Preguntas para el autor». Un script `scripts/gen-sitemap.mjs` genera el sitemap desde la lista de rutas de `App.tsx`, para que no se desincronice; añádelo a `pnpm build`.
+2. **`public/robots.txt` y `public/sitemap.xml`** con el dominio canónico de la tarea 0-3. Un script `scripts/gen-sitemap.mjs` genera el sitemap desde la lista de rutas de `App.tsx`, para que no se desincronice; añádelo a `pnpm build`.
 3. **HTML semántico:**
    - un `<h1>` por vista: en `/planta` es la pregunta del recorrido, visible u oculto con la clase `sr-only` que ya exista;
    - `<main>` en todas las vistas;
@@ -455,6 +546,10 @@ Antes de declarar nada terminado, ejecuta y pega la salida en el PR de cierre:
 
 **Hecho =**
 
+- [ ] Fase 0 cerrada o con su espera documentada:
+  - `input_crosscheck.json` publicado y fuentes de contraste con `verified` coherente;
+  - *release* con zip y DOI, o la espera del autor anotada;
+  - dominio canónico único.
 - [ ] Todos los hallazgos S1 y S2 están cerrados, o en «Preguntas para el autor» con motivo.
 - [ ] `pnpm check`, `check:budget` y el CI en verde (con `visual` en verde: capturas regeneradas).
 - [ ] Cero literales de dominio nuevos, cero dependencias nuevas sin ADR y cero secretos.
@@ -472,7 +567,8 @@ Antes de declarar nada terminado, ejecuta y pega la salida en el PR de cierre:
    - qué se hizo;
    - qué quedó sin verificar y por qué;
    - los PR abiertos y fusionados;
-   - las preguntas pendientes para el autor (dominio canónico, CSP, tag `v1.x`);
+   - el resultado de la Fase 0: métricas de contraste, DOI y dominio canónico;
+   - las preguntas pendientes para el autor (CSP y lo que espere un OAuth o un «sí»);
    - el orden recomendado para seguir.
 
 No escribas «corregido» sobre nada que no hayas reproducido antes y comprobado después. Si un hallazgo no se puede reproducir, dilo con la fecha, la ruta y el tamaño en que lo intentaste.
