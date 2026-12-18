@@ -153,6 +153,25 @@ En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo mantiene un áre
 - Cada escenario: qué pasa, qué hace cada sistema, qué dice la norma, qué límites tiene el modelo.
 - Glosario heredado de la v0 (71 términos) revisado término a término.
 
+### 7.1 Glosario de términos de la interfaz (ES / EN)
+
+| Español (`es`) | Inglés (`en`) | Ámbito y regla de uso |
+|---|---|---|
+| batería | battery | Término único en portada, recorrido (`/planta`), lecturas (`StoryValues`) y prosa divulgativa; nunca «BESS» en la vista principal |
+| BESS | BESS | Solo en vistas técnicas (`/operacion`, `/historico`, fichas de equipo y tablas del registro) |
+| planta ficticia | fictional plant | Aviso permanente obligatorio en todas las rutas, incluida `404` y errores |
+| ilustrativo | illustrative | Cifras o parámetros sin fuente primaria verificada (subrayado punteado en la interfaz y nota expresa en el anexo) |
+| contrafactual | counterfactual | Escenario sin batería calculado con el mismo sol, red parada y recorte a precio ≤ 0; se declara siempre junto al dato o en el comparador |
+| recorte | curtailment | Energía solar disponible en AC no entregada ni almacenada por límite de red o precio ≤ 0; en la ficha de paso y en `/operacion` |
+| precio capturado | captured price | Media ponderada de ingreso por MWh neto entregado en el POI (`Captured price` en EN, ADR 0038) |
+| punto de conexión (POI) | point of interconnection (POI) / grid connection | En el recorrido se dice «red»; «POI» solo en `/operacion`, `/historico`, fichas y el anexo |
+| despacho | dispatch | Asignación cuarto-horaria o horaria de potencia del BESS frente a precios y red |
+| estado de carga (SoC) | state of charge (SoC) | En % de la energía útil o total según la vista; acompañado de su rango de operación |
+| estado de salud (SoH) | state of health (SoH) | En %, proyección a 10 años en `/historico` (NREL BLAST-Lite) |
+| grid-forming | grid-forming | Mismo término técnico inglés en ES y EN en el anexo RMS y en `/operacion` |
+| grid-following | grid-following | Mismo término técnico inglés en ES y EN en el anexo RMS |
+| flujos AC cuasiestáticos · sin EMT | quasi-static AC flow · no EMT | Límite de modelo visible en `/operacion` y `/como-esta-hecho`; el anexo usa dinámica fasorial RMS sin EMT |
+
 ## 8. Accesibilidad
 - Navegación completa por teclado en HMI (foco visible, orden lógico); la escena 3D tiene
   alternativa: directorio de equipos navegable con la misma ficha técnica.

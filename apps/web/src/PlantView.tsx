@@ -224,19 +224,31 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     autoRotate,
   ]);
 
+  const sidePanelOpenerRef = useRef<HTMLElement | null>(null);
+  const sidePanelOpenRef = useRef(false);
+  const prevSidePanelOpenRef = useRef(false);
+
+  const captureSidePanelOpener = useCallback(() => {
+    if (sidePanelOpenRef.current) return;
+    const active = document.activeElement;
+    sidePanelOpenerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }, []);
+
   const handlePick = useCallback(
     (id: string | null) => {
       if (!intro) {
+        if (id !== null) captureSidePanelOpener();
         setDirectoryOpen(false);
         setEquipment(id);
       }
     },
-    [intro, setEquipment],
+    [captureSidePanelOpener, intro, setEquipment],
   );
 
   const handleOpenDirectory = useCallback(() => {
+    captureSidePanelOpener();
     setDirectoryOpen(true);
-  }, []);
+  }, [captureSidePanelOpener]);
 
   const handleCloseSidePanel = useCallback(() => {
     setDirectoryOpen(false);
@@ -281,6 +293,22 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const failed = runStatus === "error" || sceneStatus === "error" || registryMismatch;
   const ready = !registryMismatch && run && layout && registry;
   const sidePanelOpen = selected !== null || directoryOpen;
+  sidePanelOpenRef.current = sidePanelOpen;
+  useEffect(() => {
+    const wasOpen = prevSidePanelOpenRef.current;
+    prevSidePanelOpenRef.current = sidePanelOpen;
+    if (!wasOpen || sidePanelOpen) return;
+    const opener = sidePanelOpenerRef.current;
+    sidePanelOpenerRef.current = null;
+    const active = document.activeElement;
+    const lost = active === null || active === document.body;
+    if (!lost) return;
+    if (opener?.isConnected && !opener.closest("[inert]")) {
+      opener.focus({ preventScroll: true });
+    } else {
+      document.querySelector<HTMLElement>(".story--active .story__title")?.focus({ preventScroll: true });
+    }
+  }, [sidePanelOpen]);
   // Once the 3D scene has mounted on `/` (intro), keep it mounted across the single-render
   // handoff to `/planta` before `urlReady` flips true so the WebGL context is never torn down.
   if (ready && (intro || urlReady)) sceneMountedRef.current = true;
@@ -415,7 +443,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 </button>
               </div>
             )}
-            {isReelChapter(chapter) && !sidePanelOpen ? (
+            {isReelChapter(chapter) && (
               <StoryReel
                 run={run}
                 registry={registry}
@@ -424,8 +452,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 yearStatus={yearStatus}
                 directoryCount={catalogue ? catalogue.byId.size : null}
                 onOpenDirectory={handleOpenDirectory}
+                hidden={sidePanelOpen}
               />
-            ) : (
+            )}
+            {(!isReelChapter(chapter) || sidePanelOpen) && (
               <StoryPanel
                 chapter={chapter}
                 run={run}

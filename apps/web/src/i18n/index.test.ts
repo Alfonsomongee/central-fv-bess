@@ -83,4 +83,30 @@ describe("i18n", () => {
     expect(missingEn.title).toBe(messages.en.metaNotFoundTitle);
     expect(missingEn.ogLocale).toBe("en_GB");
   });
+
+  it("keeps no unexpected identical strings between ES and EN (A-26)", () => {
+    const allowedIdentical = [
+      "crReactivePoi",
+      "crVoltagePoi",
+      "degColSoh",
+      "eventGflLabel",
+      "eventGfmLabel",
+      "hiwBoeBasisNominal",
+      "hiwC3sAttribution",
+      "hiwC3sDisclaimer",
+      "hiwPvgisAttribution",
+      "no",
+      "plantName",
+      "plantNameShort",
+      "speedFactor",
+      "trendBessSoc",
+      "trendPoiActual",
+      "valueBess",
+    ];
+    const identical = (Object.keys(messages.es) as Array<keyof typeof messages.es>)
+      .filter((k) => messages.es[k] === messages.en[k])
+      .sort();
+    expect(identical).toEqual(allowedIdentical);
+    expect(messages.en.hiwColVerified).toBe("Verified");
+  });
 });

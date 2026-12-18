@@ -4550,6 +4550,21 @@ b {
   scroll-snap-type: y proximity;
 }
 
+.story-reel--hidden {
+  position: fixed;
+  top: var(--topbar-live-h, var(--topbar-h));
+  left: 0;
+  z-index: -1;
+  display: block;
+  box-sizing: border-box;
+  width: min(var(--story-w), 38vw);
+  height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .story-reel__slot {
   display: flex;
   flex-direction: column;
@@ -4561,7 +4576,8 @@ b {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
-  opacity: 0.6;
+  /* Keeps attenuated inactive sections at >= 4.5:1 WCAG AA contrast on surfaces and the veil (A-24). */
+  opacity: 0.78;
   transition: opacity var(--motion-base) var(--easing);
 }
 

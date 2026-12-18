@@ -46,6 +46,9 @@ const URL_WRITE_DELAY_MS = 250;
 const TAB_ORDER: readonly DaySource[] = ["observed", "today", "scheduled", "extreme"];
 /** REE publishes the real demand every 5 minutes; today's chart re-reads it this often. */
 const GRID_REFRESH_MS = 5 * 60 * 1000;
+const CONTROL_ROOM_PATHS = new Set(["/operacion", "/en/operacion", "/sala-de-control", "/en/sala-de-control"]);
+/** Preserves a user-chosen day (including `"extreme"`, which stays out of `?day=`) across ES↔EN toggles. */
+let persistedDay: DaySource | null = null;
 
 type GridState = { readonly status: "off" | "loading" | "error"; readonly demand: null } | { readonly status: "ready"; readonly demand: GridDemand };
 
@@ -156,10 +159,25 @@ export function ControlRoomView() {
   // Day shown (ADR 0014, 0026): if URL specifies `?day=`, honor it; otherwise wait for live index +
   // hashes before triggering `loadRun`, then prefer real days (`today` -> `observed` -> `scheduled`)
   // and notify explicitly if live-runs cannot be reached.
-  const [userDay, setUserDay] = useState<DaySource | null>(() =>
-    typeof window !== "undefined" && hasExplicitDayParam(window.location.search)
-      ? parseDaySource(window.location.search)
-      : null,
+  const [userDay, setUserDay] = useState<DaySource | null>(() => {
+    if (typeof window !== "undefined" && hasExplicitDayParam(window.location.search)) {
+      const explicit = parseDaySource(window.location.search);
+      persistedDay = explicit;
+      return explicit;
+    }
+    return persistedDay;
+  });
+  const selectDay = (source: DaySource) => {
+    persistedDay = source;
+    setUserDay(source);
+  };
+  useEffect(
+    () => () => {
+      if (typeof window !== "undefined" && !CONTROL_ROOM_PATHS.has(window.location.pathname)) {
+        persistedDay = null;
+      }
+    },
+    [],
   );
   const [liveIndex, setLiveIndex] = useState<LiveIndex | null>(null);
   const [liveState, setLiveState] = useState<"loading" | "ready" | "error">("loading");
@@ -336,7 +354,7 @@ export function ControlRoomView() {
                       aria-pressed={active}
                       disabled={unavailable}
                       onClick={() => {
-                        setUserDay(source);
+                        selectDay(source);
                       }}
                     >
                       <span className="cr-day-tab__name">{dayShortName(source)}</span>
