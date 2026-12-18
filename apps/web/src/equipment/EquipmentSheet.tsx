@@ -5,7 +5,7 @@ import { formatNumber, formatQuantity } from "@vega/units";
 import type { Equipment } from "../data/equipment";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
-import { valueAt } from "../data/store";
+import { useRunStore, valueAt } from "../data/store";
 import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
 import { sheetFacts, sheetSignal, sparklineAreaPath, sparklinePointAt, sparklinePoints, sparklineZero } from "./sheet";
@@ -43,13 +43,15 @@ export function EquipmentSheet({
   equipment: Equipment;
   registry: Registry;
   run: RunData;
-  step: number;
+  step?: number;
   onClose: () => void;
   onOpenDirectory?: (() => void) | undefined;
   cutawayAvailable?: boolean;
   cutawayOpen?: boolean;
   onToggleCutaway?: (() => void) | undefined;
 }) {
+  const storeStep = useRunStore((s) => s.step);
+  const activeStep = step ?? storeStep;
   const rootRef = useRef<HTMLElement>(null);
   // Non-modal side panel: focus moves into it on open and back to the opener on close (DESIGN §8).
   useDialogFocus(rootRef);
@@ -66,7 +68,7 @@ export function EquipmentSheet({
   const series = signal ? run.numeric[signal.signal] : null;
   const zero = series ? sparklineZero(series, TREND_H) : null;
   const bounds = series && series.length > 0 ? seriesBounds(series) : null;
-  const cursorPt = series ? sparklinePointAt(series, step, TREND_W, TREND_H) : null;
+  const cursorPt = series ? sparklinePointAt(series, activeStep, TREND_W, TREND_H) : null;
   const cursorX = cursorPt?.x ?? 0;
   const dotLeftPct = (cursorX / TREND_W) * 100;
   const dotTopPct = cursorPt ? ((cursorPt.y + TREND_PAD) / (TREND_H + TREND_PAD * 2)) * 100 : 50;
@@ -107,8 +109,8 @@ export function EquipmentSheet({
           {signal.scope === "plant" && <p className="sheet__note">{t.sheetScopePlant}</p>}
           {signal.labelKey === "signalBess" && <p className="sheet__note">{t.sheetSignBess}</p>}
           <p className="sheet__now-value">
-            {formatQuantity(valueAt(run, signal.signal, step), signal.unit, { digits: signal.digits, locale })}
-            <span className="sheet__now-time"> · {run.localTime[step]}</span>
+            {formatQuantity(valueAt(run, signal.signal, activeStep), signal.unit, { digits: signal.digits, locale })}
+            <span className="sheet__now-time"> · {run.localTime[activeStep]}</span>
           </p>
           <div className="sheet__trend-wrap">
             <svg

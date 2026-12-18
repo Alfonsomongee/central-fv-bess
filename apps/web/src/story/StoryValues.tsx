@@ -1,7 +1,7 @@
 import { formatQuantity, type Locale } from "@vega/units";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
-import { valueAt } from "../data/store";
+import { useRunStore, valueAt } from "../data/store";
 import { useLocale, useMessages, type Messages } from "../i18n";
 import { counterfactualActive, useStoryStore } from "./storyStore";
 
@@ -119,10 +119,12 @@ export function StoryValues({
 }: {
   run: RunData;
   registry: Registry;
-  step: number;
+  step?: number;
   /** Phone layout: three readings on one line (the price is read on the chart's needle). */
   compact?: boolean;
 }) {
+  const storeStep = useRunStore((s) => s.step);
+  const activeStep = step ?? storeStep;
   const t = useMessages();
   const locale = useLocale();
   const cf = useStoryStore(counterfactualActive);
@@ -130,12 +132,12 @@ export function StoryValues({
   const socMax = registryNumber(registry, "bess.soc_max_pct");
   const readings = plainReadings(
     {
-      pPvMw: valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", step),
-      pAvailableMw: valueAt(run, "p_pv_ac_available_mw", step),
-      pBessMw: valueAt(run, "p_bess_mw", step),
-      socPct: valueAt(run, "soc_pct", step),
-      pPoiMw: valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", step),
-      priceEurPerMwh: valueAt(run, "price_es_eur_per_mwh", step),
+      pPvMw: valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", activeStep),
+      pAvailableMw: valueAt(run, "p_pv_ac_available_mw", activeStep),
+      pBessMw: valueAt(run, "p_bess_mw", activeStep),
+      socPct: valueAt(run, "soc_pct", activeStep),
+      pPoiMw: valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", activeStep),
+      priceEurPerMwh: valueAt(run, "price_es_eur_per_mwh", activeStep),
       counterfactual: cf,
     },
     t,

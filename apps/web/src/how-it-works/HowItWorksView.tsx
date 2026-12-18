@@ -6,11 +6,11 @@
  * every value is read from `registry.json` or the published run manifest.
  */
 import { formatNumber, formatQuantity, THIN_NBSP } from "@vega/units";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useBoeProjects } from "../data/boeProjects";
-import { useEventStore } from "../data/event";
-import { PUBLISHED_RUN_DATE } from "../data/run";
+import { loadEventManifest, PUBLISHED_EVENT_ID, useEventStore, type EventManifest } from "../data/event";
+import { loadRunManifest, PUBLISHED_RUN_DATE, type RunManifest } from "../data/run";
 import { useSceneData } from "../data/sceneData";
 import { filterReferences, useSources } from "../data/sources";
 import { useRunStore } from "../data/store";
@@ -44,17 +44,53 @@ export function HowItWorksView() {
   const locale = useLocale();
   useDocumentLocale();
 
-  const runStatus = useRunStore((s) => s.status);
-  const run = useRunStore((s) => s.run);
-  const loadRun = useRunStore((s) => s.load);
+  const [runManifest, setRunManifest] = useState<RunManifest | null>(() => {
+    const existing = useRunStore.getState().run;
+    return existing?.manifest.date === PUBLISHED_RUN_DATE ? existing.manifest : null;
+  });
+  const [runStatus, setRunStatus] = useState<"idle" | "loading" | "ready" | "error">(() =>
+    useRunStore.getState().run?.manifest.date === PUBLISHED_RUN_DATE ? "ready" : "idle",
+  );
 
-  const sceneStatus = useSceneData((s) => s.status);
+  const sceneStatus = useSceneData((s) => s.registryStatus);
   const registry = useSceneData((s) => s.registry);
-  const loadScene = useSceneData((s) => s.load);
+  const loadRegistryOnly = useSceneData((s) => s.loadRegistryOnly);
 
-  const eventStatus = useEventStore((s) => s.status);
-  const event = useEventStore((s) => s.event);
-  const loadEvent = useEventStore((s) => s.load);
+  const [eventManifest, setEventManifest] = useState<EventManifest | null>(() => {
+    const existing = useEventStore.getState().event;
+    return existing?.manifest.event_id === PUBLISHED_EVENT_ID ? existing.manifest : null;
+  });
+  const [eventStatus, setEventStatus] = useState<"idle" | "loading" | "ready" | "error">(() =>
+    useEventStore.getState().event?.manifest.event_id === PUBLISHED_EVENT_ID ? "ready" : "idle",
+  );
+
+  const fetchRunManifest = useCallback((signal?: AbortSignal) => {
+    setRunStatus("loading");
+    void loadRunManifest(PUBLISHED_RUN_DATE, undefined, signal).then(
+      (mf) => {
+        if (signal?.aborted) return;
+        setRunManifest(mf);
+        setRunStatus("ready");
+      },
+      () => {
+        if (!signal?.aborted) setRunStatus("error");
+      },
+    );
+  }, []);
+
+  const fetchEventManifest = useCallback((signal?: AbortSignal) => {
+    setEventStatus("loading");
+    void loadEventManifest(PUBLISHED_EVENT_ID, signal).then(
+      (mf) => {
+        if (signal?.aborted) return;
+        setEventManifest(mf);
+        setEventStatus("ready");
+      },
+      () => {
+        if (!signal?.aborted) setEventStatus("error");
+      },
+    );
+  }, []);
 
   const [benchmark, setBenchmark] = useState<PvgisBenchmark | null>(null);
   const [interannual, setInterannual] = useState<PvgisInterannual | null>(null);
@@ -82,12 +118,16 @@ export function HowItWorksView() {
   const loadBoeProjects = useBoeProjects((s) => s.load);
 
   useEffect(() => {
-    void loadRun(PUBLISHED_RUN_DATE);
-    void loadScene();
-    void loadEvent();
+    const ctrl = new AbortController();
+    if (!runManifest) fetchRunManifest(ctrl.signal);
+    void loadRegistryOnly();
+    if (!eventManifest) fetchEventManifest(ctrl.signal);
     void loadSources();
     void loadBoeProjects();
-  }, [loadRun, loadScene, loadEvent, loadSources, loadBoeProjects]);
+    return () => {
+      ctrl.abort();
+    };
+  }, [runManifest, eventManifest, fetchRunManifest, fetchEventManifest, loadRegistryOnly, loadSources, loadBoeProjects]);
 
   useEffect(() => {
     let alive = true;
@@ -112,11 +152,11 @@ export function HowItWorksView() {
 
   const hashMismatch = Boolean(
     registry &&
-      ((run && run.manifest.registry_hash !== registry.registryHash) ||
-        (event && event.manifest.registry_hash !== registry.registryHash)),
+      ((runManifest && runManifest.registry_hash !== registry.registryHash) ||
+        (eventManifest && eventManifest.registry_hash !== registry.registryHash)),
   );
   const failed = runStatus === "error" || sceneStatus === "error" || eventStatus === "error" || hashMismatch;
-  const ready = !hashMismatch && run && registry;
+  const ready = !hashMismatch && runManifest && registry;
 
   // Deep links from the chapters (`#hiw-day`, `#hiw-validation`): scroll once the content exists.
   useEffect(() => {
@@ -139,8 +179,8 @@ export function HowItWorksView() {
 
   const words = useMemo(() => ({ yes: t.yes, no: t.no }), [t.yes, t.no]);
   const allRows = useMemo(
-    () => (ready ? buildRegistryRows(registry, run.manifest, locale, words, event?.manifest ?? null) : []),
-    [ready, registry, run, event, locale, words],
+    () => (ready ? buildRegistryRows(registry, runManifest, locale, words, eventManifest ?? null) : []),
+    [ready, registry, runManifest, eventManifest, locale, words],
   );
   const counts = useMemo(() => countRegistry(allRows), [allRows]);
   const rowByKey = useMemo(() => new Map(allRows.map((r) => [r.key, r])), [allRows]);
@@ -184,9 +224,9 @@ export function HowItWorksView() {
           onRetry={() => {
             if (hashMismatch) window.location.reload();
             else {
-              if (runStatus === "error") void loadRun(PUBLISHED_RUN_DATE);
-              if (sceneStatus === "error") void loadScene();
-              if (eventStatus === "error") void loadEvent();
+              if (runStatus === "error") fetchRunManifest();
+              if (sceneStatus === "error") void loadRegistryOnly();
+              if (eventStatus === "error") fetchEventManifest();
             }
           }}
         />
@@ -241,19 +281,19 @@ export function HowItWorksView() {
             <dl className="hiw-meta">
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaRun}</dt>
-                <dd className="hiw-mono">{run.manifest.run_id}</dd>
+                <dd className="hiw-mono">{runManifest.run_id}</dd>
               </div>
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaEngine}</dt>
-                <dd className="hiw-mono">{run.manifest.engine_version}</dd>
+                <dd className="hiw-mono">{runManifest.engine_version}</dd>
               </div>
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaRegistry}</dt>
-                <dd className="hiw-mono">{run.manifest.registry_hash.slice(0, 12)}</dd>
+                <dd className="hiw-mono">{runManifest.registry_hash.slice(0, 12)}</dd>
               </div>
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaTopology}</dt>
-                <dd className="hiw-mono">{run.manifest.topology_hash.slice(0, 12)}</dd>
+                <dd className="hiw-mono">{runManifest.topology_hash.slice(0, 12)}</dd>
               </div>
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaParams}</dt>
@@ -264,7 +304,7 @@ export function HowItWorksView() {
               <div className="hiw-meta__item">
                 <dt>{t.hiwMetaDynamics}</dt>
                 <dd className="hiw-mono">
-                  {event ? `ANDES ${event.manifest.andes_version} · ${event.manifest.gfm_model}` : "ANDES · RMS"}
+                  {eventManifest ? `ANDES ${eventManifest.andes_version} · ${eventManifest.gfm_model}` : "ANDES · RMS"}
                 </dd>
               </div>
             </dl>
@@ -324,7 +364,7 @@ export function HowItWorksView() {
           {/* 2. Published day, results & declared biases */}
           <section className="hiw-section" aria-labelledby="hiw-day">
             <h2 id="hiw-day" className="hiw-h2">
-              {t.hiwDayHeading} ({run.manifest.date})
+              {t.hiwDayHeading} ({runManifest.date})
             </h2>
             <p className="hiw-p">{t.hiwDayIntro}</p>
             <div className="hiw-table-wrap">
@@ -339,37 +379,37 @@ export function HowItWorksView() {
                 <tbody>
                   <tr>
                     <td>{t.hiwKpiExport}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.poi_net_export_mwh, "MWh", 1)}</td>
+                    <td className="hiw-mono">{q(runManifest.kpis.poi_net_export_mwh, "MWh", 1)}</td>
                     <td>{t.hiwKpiExportNote}</td>
                   </tr>
                   <tr>
                     <td>{t.hiwKpiBessShifted}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.bess_discharged_mwh, "MWh", 1)}</td>
+                    <td className="hiw-mono">{q(runManifest.kpis.bess_discharged_mwh, "MWh", 1)}</td>
                     <td>
-                      {t.hiwKpiCycles}: {formatNumber(run.manifest.kpis.bess_equivalent_cycles ?? 0, { digits: 2, locale })}
+                      {t.hiwKpiCycles}: {formatNumber(runManifest.kpis.bess_equivalent_cycles ?? 0, { digits: 2, locale })}
                     </td>
                   </tr>
                   <tr>
                     <td>{t.hiwKpiSpread}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.bess_captured_spread_eur_per_mwh, "€/MWh", 2)}</td>
+                    <td className="hiw-mono">{q(runManifest.kpis.bess_captured_spread_eur_per_mwh, "€/MWh", 2)}</td>
                     <td>
-                      {q(run.manifest.kpis.bess_avg_charge_price_eur_per_mwh, "€/MWh", 2)} →{" "}
-                      {q(run.manifest.kpis.bess_avg_discharge_price_eur_per_mwh, "€/MWh", 2)}
+                      {q(runManifest.kpis.bess_avg_charge_price_eur_per_mwh, "€/MWh", 2)} →{" "}
+                      {q(runManifest.kpis.bess_avg_discharge_price_eur_per_mwh, "€/MWh", 2)}
                     </td>
                   </tr>
                   <tr>
                     <td>{t.hiwKpiHybridRev}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.hybrid_revenue_eur, "€", 0)}</td>
+                    <td className="hiw-mono">{q(runManifest.kpis.hybrid_revenue_eur, "€", 0)}</td>
                     <td>{t.hiwKpiUpperBoundNote}</td>
                   </tr>
                   <tr>
                     <td>{t.hiwKpiPvOnlyRev}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.pv_only_revenue_eur, "€", 0)}</td>
+                    <td className="hiw-mono">{q(runManifest.kpis.pv_only_revenue_eur, "€", 0)}</td>
                     <td>{t.hiwKpiCounterfactualNote}</td>
                   </tr>
                   <tr>
                     <td>{t.hiwKpiAvoidedCurt}</td>
-                    <td className="hiw-mono">{q(run.manifest.kpis.curtailment_avoided_by_bess_mwh, "MWh", 1)}</td>
+                    <td className="hiw-mono">{q(runManifest.kpis.curtailment_avoided_by_bess_mwh, "MWh", 1)}</td>
                     <td>{t.hiwKpiCounterfactualNote}</td>
                   </tr>
                 </tbody>
@@ -443,12 +483,12 @@ export function HowItWorksView() {
               </Link>
             </p>
 
-            {run.manifest.validation_checks && (
+            {runManifest.validation_checks && (
               <dl className="hiw-checks">
                 <div className="hiw-meta__item">
                   <dt>{t.hiwCheckBalance}</dt>
                   <dd className="hiw-mono">
-                    {`${run.manifest.validation_checks.max_power_balance_error_pu
+                    {`${runManifest.validation_checks.max_power_balance_error_pu
                       .toExponential(2)
                       .replace(".", locale === "es" ? "," : ".")
                       .replace("-", "−")}${THIN_NBSP}pu`}
@@ -456,19 +496,19 @@ export function HowItWorksView() {
                 </div>
                 <div className="hiw-meta__item">
                   <dt>{t.hiwCheckMaxPoi}</dt>
-                  <dd className="hiw-mono">{q(run.manifest.validation_checks.max_p_poi_mw, "MW", 2)}</dd>
+                  <dd className="hiw-mono">{q(runManifest.validation_checks.max_p_poi_mw, "MW", 2)}</dd>
                 </div>
                 <div className="hiw-meta__item">
                   <dt>{t.hiwCheckSocRange}</dt>
                   <dd className="hiw-mono">
-                    {q(run.manifest.validation_checks.min_soc_pct, "%", 1)} –{" "}
-                    {q(run.manifest.validation_checks.max_soc_pct, "%", 1)}
+                    {q(runManifest.validation_checks.min_soc_pct, "%", 1)} –{" "}
+                    {q(runManifest.validation_checks.max_soc_pct, "%", 1)}
                   </dd>
                 </div>
                 <div className="hiw-meta__item">
                   <dt>{t.hiwCheckConverged}</dt>
                   <dd className="hiw-mono">
-                    {run.manifest.validation_checks.all_power_flows_converged ? t.yes : t.no} ({run.manifest.steps}/{run.manifest.steps})
+                    {runManifest.validation_checks.all_power_flows_converged ? t.yes : t.no} ({runManifest.steps}/{runManifest.steps})
                   </dd>
                 </div>
               </dl>
@@ -780,11 +820,11 @@ export function HowItWorksView() {
               ))}
             </ul>
 
-            {run.manifest.sources && (
+            {runManifest.sources && (
               <>
                 <h3 className="hiw-h3">{t.hiwDataSourcesHeading}</h3>
                 <ul className="hiw-list">
-                  {Object.entries(run.manifest.sources).map(([key, src]) => (
+                  {Object.entries(runManifest.sources).map(([key, src]) => (
                     <li key={key} className="hiw-list__item">
                       <strong>{src.provider}</strong> — {src.license} (
                       <a className="hiw-link hiw-mono" href={`${REPO_URL}/blob/main/${src.file}`} target="_blank" rel="noreferrer">
@@ -795,7 +835,7 @@ export function HowItWorksView() {
                   ))}
                 </ul>
                 <p className="hiw-attribution">
-                  {t.hiwC3sAttribution} {run.manifest.date.slice(0, 4)}. {t.hiwC3sDisclaimer}
+                  {t.hiwC3sAttribution} {runManifest.date.slice(0, 4)}. {t.hiwC3sDisclaimer}
                 </p>
               </>
             )}

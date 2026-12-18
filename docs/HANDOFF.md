@@ -110,14 +110,15 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque C en PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque D en PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
 | Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
 | Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
 | Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | PR #134 (`dc10ba0`) |
 | Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | hecho | PR #135 (`472d0de`); HTTP 404 verificado en `web-ekwi.vercel.app/no-existe` |
 | Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | hecho | PR #136 (`24915ca`); cabeceras y caché verificadas en producción |
-| Fase 2 · Bloque C (SEO y compartición: `A-11`, `A-12`, `A-13`) | en PR; pruebas unitarias, presupuesto y E2E en verde | rama `feat/block-c-seo` |
+| Fase 2 · Bloque C (SEO y compartición: `A-11`, `A-12`, `A-13`) | hecho | PR #137 (`1a4a250`); `robots.txt`, `sitemap.xml` y `apple-touch-icon.png` verificados en producción |
+| Fase 2 · Bloque D (Rendimiento: `A-14`, `A-15`, `A-16`) | en PR; benchmarks GPU, móvil 4G, presupuesto y E2E en verde | rama `feat/block-d-performance` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -199,6 +200,32 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque D (Rendimiento)
+
+- **Bloque C (PR #137) fusionado** en `main` (`1a4a250`), CI 7/7 en verde y `/robots.txt`, `/sitemap.xml` (10 `<url>`) y `/apple-touch-icon.png` verificados en producción (`https://web-ekwi.vercel.app`).
+- **Hallazgos cerrados (`A-14`, `A-15`, `A-16`):**
+  - `A-14` (red): añadidos `loadRegistryOnly()` en [`sceneData.ts`](../apps/web/src/data/sceneData.ts) (evita `layout.json` y `equipment.json` en `/operacion`, `/historico` y `/como-esta-hecho`), `loadRunManifest()` / `loadEventManifest()` en [`run.ts`](../apps/web/src/data/run.ts) y [`event.ts`](../apps/web/src/data/event.ts) (evita `.parquet` en `/como-esta-hecho`), guarda `BALANCE_CHAPTER..CLOSE_CHAPTER` sobre `loadYear()` en [`PlantView.tsx`](../apps/web/src/PlantView.tsx) (evita `year.json` en `/planta?anexo=red`), y extracción de `TrackerPiles` en [`PlantScene.tsx`](../apps/web/src/scene/PlantScene.tsx) para omitir `tracker-pile.glb` en móvil (`quality="low"`).
+  - `A-15` (paquete, fuentes, re-renders y arranque 3D): sustituido `drei/useGLTF` por `useLoader(GLTFLoader, ...)` en [`SiteAndEquipment.tsx`](../apps/web/src/scene/SiteAndEquipment.tsx); carga perezosa con prefetch de `PlantScene`, `EquipmentDirectory` y `EquipmentSheet` en `PlantView.tsx`; precarga `<link rel="preload" as="font" type="font/woff2">` de `archivo-*.woff2` en [`criticalStyle.ts`](../apps/web/src/build/criticalStyle.ts); suscripciones estrechas a `step` (`StoryValues`, `Timeline`, `EquipmentSheet`, `VideoFallback`), `useEventStore.subscribe` en [`EnergyFlows.tsx`](../apps/web/src/scene/EnergyFlows.tsx) y `React.memo` en `StoryReel`/`PlantScene`. En [`SkyDome.tsx`](../apps/web/src/scene/SkyDome.tsx), `directionalShadowState()` mantiene `castShadow=true` y modula `shadow.intensity`/`shadow.autoUpdate` sin recompilar shaders PBR al cruzar al crepúsculo/noche, precalienta IBL en `high` y `FrameReadySignal` llama `gl.compile(scene, camera)` en escritorio; `preloadSceneAssets()` dispara los 9 GLB en paralelo al cargar `PlantScene` y [`textures.ts`](../apps/web/src/scene/textures.ts) descarta vueltas fuera de lienzo (paridad exacta en `high`) y reduce resolución/muestras en `low`.
+  - `A-16` (activos `.glb`): [`assets-src/generators/mesh.ts`](../assets-src/generators/mesh.ts) y [`build.ts`](../assets-src/generators/build.ts) añaden `capped=false` en diagonales/celosías, índices `Uint16` cuando `< 65535` vértices y fusión de cordones del pórtico AIS (`-88` cilindros); regenerados los 11 `.glb` en `apps/web/public/assets/`.
+- **Comparativa antes → después (local `vite preview` + Playwright):**
+
+| Métrica | Antes (pre-D / `1a4a250`) | Después (Bloque D) | Objetivo |
+|---|---|---|---|
+| `check:budget` entrada JS+CSS (gzip) | `468,0 kB` (`462,9 kB` Fase 1) | **`171,0 kB`** (`-297,0 kB`) | `≤ 475 kB` |
+| `check:budget` todas las rutas (gzip) | `532,7 kB` | **`526,7 kB`** (`13,3 kB` margen) | `≤ 540 kB` |
+| Fuentes `.woff2` | `88,0 kB` (sin preload) | **`88,0 kB`** + `preload` en `<head>` | `≤ 120 kB` |
+| `substation-ais.glb` / total 11 `.glb` | `849 452 B` / `1 397 592 B` | **`437 164 B` (`−48,5 %`) / `892 860 B` (`−36,1 %`)** | — |
+| FPS escritorio `playbackX600` (Intel D3D11) | `58,0 fps` | **`60,0 fps`** (`p95 16,9 ms`, `0` caídos) | `≥ 55 fps` (60 fps) |
+| FPS escritorio `cameraFlights` (Intel D3D11) | `51,1 fps` (`3→4` `466,7 ms`) | **`59,1 fps`** (`3→4` **`60,0 fps`**, `max 17,2 ms`) | `≥ 55 fps` (60 fps) |
+| WebGL en reposo (`frameloop="demand"`, 3 s) | — | **`0` draw / `0` clear** | `0` |
+| CLS / LCP escritorio (16 rutas) | — | **`CLS ≤ 0,1` y `LCP ≤ 2,5 s`** en 16/16 | `≤ 0,1` / `≤ 2,5 s` |
+| Móvil `390×844` 4× CPU + Fast 4G (GPU real) | `/` `14 419 ms`, `/planta` `11 295 ms` | **`/` `3 271 ms`, `/planta` `2 826 ms`** (`9` GLB en `11–14 ms`) | `< 6 000 ms` (`PRODUCT §12`) |
+| Móvil `390×844` 4× CPU + Slow 4G (GPU real) | `/` `19 928 ms`, `/planta` `16 140 ms` | **`/` `8 692 ms`, `/planta` `9 081 ms`** | — |
+
+  *(Nota móvil SwiftShader sin GPU con 4× CPU: `10 380 ms` `/planta`, `30 045 ms` `/` por rasterización por software.)*
+- **Verificación:** `typecheck`, `eslint .`, `check-no-domain-literals.mjs` (`177` ficheros), `check_citations.py` (`63` ficheros), Vitest (`302/302` `apps/web` en 56 ficheros incluyendo `SkyDome.test.ts`, `SiteAndEquipment.test.ts` y `sceneData.test.ts`, `33` `assets-src`, `16` `ui-tokens`, `7` `units`), `vite build` sin avisos de tamaño, `check:budget` y Playwright **60/60** (`e2e/perf.spec.ts` 20/20 integrado en `.github/workflows/ci.yml`, `prelaunch.spec.ts` 20/20, `resilience.spec.ts` 16/16, `seo.spec.ts` 4/4) más `e2e/fps.spec.ts --headed` en verde.
+- **Siguiente:** abrir PR en GitHub, comprobar CI 7/7 en verde (capturas Linux en `visual` sin regresiones), fusionar a `main`, verificar `https://web-ekwi.vercel.app/`, y pasar a planificar el **Bloque E (Acabado de interfaz y responsive: `A-17`–`A-22`)**.
 
 ### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque C (SEO y compartición)
 

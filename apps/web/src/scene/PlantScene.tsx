@@ -7,7 +7,7 @@
 import { Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { color, sceneMaterial } from "@vega/ui-tokens";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   ACESFilmicToneMapping,
   Euler,
@@ -33,11 +33,15 @@ import { applyFreeArea, type FreeAreaInsets } from "./viewOffset";
 import { toScene, trackerRotationZ } from "./frame";
 import { BessCutaway } from "./BessCutaway";
 import { EnergyFlows } from "./EnergyFlows";
-import { PlantInfrastructure, useAssetParts } from "./SiteAndEquipment";
+import { PlantInfrastructure, preloadSceneAssets, useAssetParts } from "./SiteAndEquipment";
 import { SkyAndLighting } from "./SkyDome";
 import { createSceneTextures, type GroundTextureSet } from "./textures";
 
+export { preloadSceneAssets };
+
 const CLICK_MAX_DRAG_PX = 4;
+const MOUSE_BUTTONS = { LEFT: MOUSE.PAN, MIDDLE: MOUSE.ROTATE, RIGHT: MOUSE.ROTATE };
+const TOUCHES = { ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE };
 
 type Pick = (equipmentId: string | null) => void;
 
@@ -45,6 +49,57 @@ function matrixAt(xEast: number, y: number, zNorth: number, rotZ = 0): Matrix4 {
   const [x, z] = toScene(xEast, zNorth);
   const q = new Quaternion().setFromEuler(new Euler(0, 0, rotZ));
   return new Matrix4().compose(new Vector3(x, y, z), q, new Vector3(1, 1, 1));
+}
+
+interface TrackerCentre {
+  readonly c: readonly [number, number];
+  readonly sx: number;
+  readonly sz: number;
+  readonly len: number;
+}
+
+function TrackerPiles({ centres, pileSpacing }: { centres: readonly TrackerCentre[]; pileSpacing: number }) {
+  const pileParts = useAssetParts("tracker-pile");
+  const invalidate = useThree((st) => st.invalidate);
+  const pileRefs = useRef<(InstancedMesh | null)[]>([]);
+
+  const piles = useMemo(() => {
+    const out: Matrix4[] = [];
+    for (const { c, len } of centres) {
+      const n = Math.max(2, Math.round(len / pileSpacing) + 1);
+      for (let k = 0; k < n; k++) out.push(matrixAt(c[0], 0, c[1] - len / 2 + (k * len) / (n - 1)));
+    }
+    return out;
+  }, [centres, pileSpacing]);
+
+  useLayoutEffect(() => {
+    if (piles.length === 0) return;
+    for (const mesh of pileRefs.current) {
+      if (!mesh) continue;
+      piles.forEach((m, i) => {
+        mesh.setMatrixAt(i, m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+    invalidate();
+  }, [piles, invalidate]);
+
+  if (piles.length === 0) return null;
+  return (
+    <>
+      {pileParts.map((p, i) => (
+        <instancedMesh
+          key={`pile-${String(i)}`}
+          ref={(el) => {
+            pileRefs.current[i] = el;
+          }}
+          args={[p.geometry, p.material, piles.length]}
+          frustumCulled={false}
+        />
+      ))}
+    </>
+  );
 }
 
 function Field({
@@ -63,7 +118,6 @@ function Field({
   onPick: Pick;
 }) {
   const trackerParts = useAssetParts("tracker-1p");
-  const pileParts = useAssetParts("tracker-pile");
   const axisHeight = registryNumber(registry, "pv.tracker_axis_height_m");
   const pileSpacing = registryNumber(registry, "asset.pile_spacing_m");
   const dom = useThree((st) => st.gl.domElement);
@@ -99,7 +153,7 @@ function Field({
     };
   }, [styledTrackerParts, trackerParts]);
 
-  const centres = useMemo(
+  const centres = useMemo<TrackerCentre[]>(
     () =>
       layout.pvBlocks.flatMap((b) =>
         trackerCentres(b).map((c) => {
@@ -110,7 +164,6 @@ function Field({
     [layout],
   );
   const trackerRefs = useRef<(InstancedMesh | null)[]>([]);
-  const pileRefs = useRef<(InstancedMesh | null)[]>([]);
   const lastAngleRef = useRef<number>(Number.NaN);
 
   const initTrackerMatrices = (angleDeg: number) => {
@@ -178,29 +231,6 @@ function Field({
     }
   });
 
-  const piles = useMemo(() => {
-    if (!showPiles) return [];
-    const out: Matrix4[] = [];
-    for (const { c, len } of centres) {
-      const n = Math.max(2, Math.round(len / pileSpacing) + 1);
-      for (let k = 0; k < n; k++) out.push(matrixAt(c[0], 0, c[1] - len / 2 + (k * len) / (n - 1)));
-    }
-    return out;
-  }, [centres, pileSpacing, showPiles]);
-
-  useLayoutEffect(() => {
-    if (!showPiles || piles.length === 0) return;
-    for (const mesh of pileRefs.current) {
-      if (!mesh) continue;
-      piles.forEach((m, i) => {
-        mesh.setMatrixAt(i, m);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-    }
-    invalidate();
-  }, [piles, showPiles, invalidate]);
-
   const blockIds = useMemo(() => layout.pvBlocks.map((b) => b.id), [layout]);
   const counts = useMemo(() => layout.pvBlocks.map((b) => b.rows * b.columns), [layout]);
 
@@ -229,18 +259,7 @@ function Field({
           }}
         />
       ))}
-      {showPiles &&
-        piles.length > 0 &&
-        pileParts.map((p, i) => (
-          <instancedMesh
-            key={`pile-${String(i)}`}
-            ref={(el) => {
-              pileRefs.current[i] = el;
-            }}
-            args={[p.geometry, p.material, piles.length]}
-            frustumCulled={false}
-          />
-        ))}
+      {showPiles && <TrackerPiles centres={centres} pileSpacing={pileSpacing} />}
     </>
   );
 }
@@ -368,7 +387,7 @@ function SceneContent({
   const gl = useThree((st) => st.gl);
   const width = Math.abs(layout.fence[2] - layout.fence[0]);
 
-  const textures = useMemo(() => createSceneTextures(gl.capabilities.getMaxAnisotropy()), [gl]);
+  const textures = useMemo(() => createSceneTextures(gl.capabilities.getMaxAnisotropy(), quality), [gl, quality]);
   useEffect(() => () => textures?.dispose(), [textures]);
 
   const cutawayBlock = useMemo(
@@ -398,7 +417,7 @@ function SceneContent({
           isEventChapter={isEventChapter}
           cutawayBlockId={cutawayBlockId}
         />
-        {onFrameReady && <FrameReadySignal readyKey={readyKey} onReady={onFrameReady} />}
+        {onFrameReady && <FrameReadySignal readyKey={readyKey} precompile={quality === "high"} onReady={onFrameReady} />}
       </Suspense>
       {cutawayBlock && (
         <Suspense fallback={null}>
@@ -602,10 +621,22 @@ function SubjectLabel({ point, text }: { point: Vec3; text: string }) {
 
 const READY_FRAMES = 2;
 
-function FrameReadySignal({ readyKey, onReady }: { readyKey: string; onReady: () => void }) {
+function FrameReadySignal({
+  readyKey,
+  precompile,
+  onReady,
+}: {
+  readyKey: string;
+  precompile: boolean;
+  onReady: () => void;
+}) {
+  const gl = useThree((st) => st.gl);
+  const scene = useThree((st) => st.scene);
+  const camera = useThree((st) => st.camera);
   const invalidate = useThree((st) => st.invalidate);
   const frames = useRef(0);
   const fired = useRef(false);
+  const compiledRef = useRef(false);
   useEffect(() => {
     frames.current = 0;
     fired.current = false;
@@ -613,6 +644,11 @@ function FrameReadySignal({ readyKey, onReady }: { readyKey: string; onReady: ()
   }, [readyKey, invalidate]);
   useFrame(() => {
     if (fired.current) return;
+    // Compile off-screen glTF shaders before signalling frame-ready on desktop so chapter 1→2 flights never hitch.
+    if (precompile && !compiledRef.current) {
+      gl.compile(scene, camera);
+      compiledRef.current = true;
+    }
     frames.current += 1;
     if (frames.current < READY_FRAMES) {
       invalidate();
@@ -637,7 +673,7 @@ export interface SceneCamera {
   readonly subject: { readonly point: Vec3; readonly text: string } | null;
 }
 
-export function PlantScene({
+export const PlantScene = memo(function PlantScene({
   layout,
   registry,
   run,
@@ -664,6 +700,7 @@ export function PlantScene({
   onFrameReady?: () => void;
   onContextLost?: () => void;
 }) {
+  preloadSceneAssets(quality === "high");
   const width = Math.abs(layout.fence[2] - layout.fence[0]);
   const cancelFlight = useRef<() => void>(() => undefined);
   const initialTarget = useRef<[number, number, number]>([...camera.pose.target]).current;
@@ -672,6 +709,19 @@ export function PlantScene({
   onContextLostRef.current = onContextLost;
   const unmountedRef = useRef(false);
   const detachContextLostRef = useRef<(() => void) | null>(null);
+  const handleControlsChange = useCallback(
+    (e?: { target?: unknown }) => {
+      const controls = e?.target as { target?: Vector3 } | undefined;
+      if (!controls?.target) return;
+      const t = controls.target;
+      const [x, y, z] = clampPanTarget([t.x, t.y, t.z], limits);
+      if (x !== t.x || y !== t.y || z !== t.z) t.set(x, y, z);
+    },
+    [limits],
+  );
+  const handleControlsStart = useCallback(() => {
+    cancelFlight.current();
+  }, []);
 
   useEffect(() => {
     unmountedRef.current = false;
@@ -724,22 +774,14 @@ export function PlantScene({
         zoomToCursor
         panSpeed={1.4}
         keyPanSpeed={14}
-        mouseButtons={{ LEFT: MOUSE.PAN, MIDDLE: MOUSE.ROTATE, RIGHT: MOUSE.ROTATE }}
-        touches={{ ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE }}
-        onChange={(e) => {
-          const controls = e?.target as { target?: Vector3 } | undefined;
-          if (!controls?.target) return;
-          const t = controls.target;
-          const [x, y, z] = clampPanTarget([t.x, t.y, t.z], limits);
-          if (x !== t.x || y !== t.y || z !== t.z) t.set(x, y, z);
-        }}
+        mouseButtons={MOUSE_BUTTONS}
+        touches={TOUCHES}
+        onChange={handleControlsChange}
         minDistance={6}
         maxDistance={width * 2.8}
         autoRotate={camera.autoRotate}
         autoRotateSpeed={0.28}
-        onStart={() => {
-          cancelFlight.current();
-        }}
+        onStart={handleControlsStart}
       />
       <EarthGestures limits={limits} cancel={cancelFlight} />
       <FreeAreaOffset insets={camera.insets} />
@@ -747,4 +789,4 @@ export function PlantScene({
       <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} autoRotate={camera.autoRotate} cancel={cancelFlight} />
     </Canvas>
   );
-}
+});

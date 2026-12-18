@@ -9,7 +9,15 @@ export default defineConfig({
     react(),
     {
       name: "vega-critical-style",
-      transformIndexHtml: () => criticalHeadTags(normalizeSiteUrl(process.env.VITE_SITE_URL)),
+      transformIndexHtml: {
+        order: "post",
+        handler(_html, ctx) {
+          const fonts = ctx.bundle
+            ? Object.keys(ctx.bundle).filter((name) => /^assets\/archivo-.*\.woff2$/.test(name))
+            : [];
+          return criticalHeadTags(normalizeSiteUrl(process.env.VITE_SITE_URL), fonts);
+        },
+      },
     },
   ],
   server: { port: 5173, strictPort: true },

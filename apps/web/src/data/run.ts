@@ -410,6 +410,19 @@ export async function readRunParquet(file: AsyncBuffer): Promise<Record<string, 
   return (await parquetReadObjects({ file, compressors })) as Record<string, unknown>[];
 }
 
+/** Fetches and parses only `<date>.manifest.json` (skips downloading `.parquet` when only KPIs/metadata are needed). */
+export async function loadRunManifest(
+  date: string,
+  baseUrl = `${import.meta.env.BASE_URL}runs/`,
+  signal?: AbortSignal,
+): Promise<RunManifest> {
+  const manifestJson = await fetchJson(`${baseUrl}${date}.manifest.json`, {
+    label: `manifest ${date}`,
+    signal,
+  });
+  return parseManifest(manifestJson);
+}
+
 /** Fetches and parses a published run from `apps/web/public/runs/`. */
 export async function loadRun(date: string, baseUrl = `${import.meta.env.BASE_URL}runs/`): Promise<RunData> {
   const [manifestJson, buffer] = await Promise.all([

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
@@ -27,7 +27,7 @@ export function isReelChapter(id: number): boolean {
  * did, so scrolling never drives the scene frame by frame. Keys, the ruler marks and the closing's
  * buttons still call `goToChapter`; the column then scrolls to that section.
  */
-export function StoryReel({
+export const StoryReel = memo(function StoryReel({
   run,
   registry,
   event,
@@ -128,4 +128,4 @@ export function StoryReel({
       ))}
     </div>
   );
-}
+});

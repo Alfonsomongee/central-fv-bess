@@ -4,10 +4,10 @@
  * GIS, MET-STATION), 220 kV evacuation towers with sagging catenary conductors, 20 PV MV stations
  * and 16 BESS MV skids (ADR 0010 & ADR 0012).
  */
-import { useGLTF } from "@react-three/drei";
-import { useThree, type ThreeEvent } from "@react-three/fiber";
+import { useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { sceneMaterial } from "@vega/ui-tokens";
 import { useLayoutEffect, useMemo, useRef } from "react";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import {
   BoxGeometry,
   BufferGeometry,
@@ -52,6 +52,32 @@ const BESS_PAD_MARGIN_M = 4;
 const CLICK_MAX_DRAG_PX = 4;
 const antiTilingKey = () => ANTI_TILING_CACHE_KEY;
 
+/** Core plant glTF assets ordered largest-first so the critical-path substation begins immediately. */
+export const BASE_SCENE_ASSETS = [
+  "substation-ais",
+  "ohl-tower-220kv",
+  "tr-30-220",
+  "bess-container",
+  "substation-gis",
+  "mv-station",
+  "bess-skid",
+  "meteo-station",
+  "tracker-1p",
+] as const;
+
+const preloadedAssetUrls = new Set<string>();
+
+/** Preloads all scene glTF files in a single parallel wave instead of waiting on Suspense cascades. */
+export function preloadSceneAssets(includePiles: boolean): void {
+  const names: readonly string[] = includePiles ? [...BASE_SCENE_ASSETS, "tracker-pile"] : BASE_SCENE_ASSETS;
+  for (const name of names) {
+    const url = `${ASSET_URL}${name}.glb`;
+    if (preloadedAssetUrls.has(url)) continue;
+    preloadedAssetUrls.add(url);
+    useLoader.preload(GLTFLoader, url);
+  }
+}
+
 type Pick = (equipmentId: string | null) => void;
 
 interface Part {
@@ -60,7 +86,7 @@ interface Part {
 }
 
 export function useAssetParts(name: string): Part[] {
-  const gltf = useGLTF(`${ASSET_URL}${name}.glb`, false);
+  const gltf = useLoader(GLTFLoader, `${ASSET_URL}${name}.glb`);
   return useMemo(() => {
     const parts: Part[] = [];
     gltf.scene.traverse((o) => {

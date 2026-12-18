@@ -62,6 +62,8 @@ jobs:
         run: pnpm --filter @vega/web test:resilience
       - name: SEO and semantic HTML E2E
         run: pnpm --filter @vega/web test:seo
+      - name: Performance E2E
+        run: pnpm --filter @vega/web test:perf
       - name: Upload visual diffs on failure
         if: failure()
         uses: actions/upload-artifact@v4

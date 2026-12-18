@@ -4,6 +4,7 @@ import { asyncBufferFromFile } from "hyparquet";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   FLAG_SIGNALS,
+  loadRunManifest,
   NUMERIC_SIGNALS,
   parseRun,
   PUBLISHED_RUN_DATE,
@@ -152,5 +153,27 @@ describe("DST transition runs (92 and 100 quarters)", () => {
     expect(stepFromLocalTime(autumn, "02:00")).toBe(8);
     expect(clampStep(120, autumn.steps)).toBe(99);
     expect(queryTimeFromStep(autumn, 99)).toBe("23:45");
+  });
+
+  it("loadRunManifest fetches only the manifest JSON without downloading Parquet", async () => {
+    const requested: string[] = [];
+    const fetchMock = vi.fn((input: unknown) => {
+      requested.push(typeof input === "string" ? input : input instanceof Request ? input.url : "");
+      return Promise.resolve(
+        new Response(JSON.stringify(manifestJson), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const mf = await loadRunManifest(PUBLISHED_RUN_DATE, "/runs-manifest-test/");
+      expect(mf.run_id).toBe(manifestJson.run_id);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(requested).toEqual([`/runs-manifest-test/${PUBLISHED_RUN_DATE}.manifest.json`]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
