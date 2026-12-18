@@ -586,14 +586,14 @@ export function YearView() {
         />
       )}
       {!ready && !error && (
-        <main className="hiw-main">
+        <main className="hiw-main" aria-label={t.navHistory}>
           <p className="view-loading" role="status">
             {t.viewLoadingYear}
           </p>
         </main>
       )}
       {ready && k && charts && (
-        <main className="hiw-main">
+        <main className="hiw-main" aria-label={t.navHistory}>
           <header className="hiw-hero hiw-hero--tabs">
             <h1 className="hiw-title">{t.yearQuestion}</h1>
             <p className="hiw-lead">

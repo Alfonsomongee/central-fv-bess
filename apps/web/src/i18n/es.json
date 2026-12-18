@@ -2,7 +2,6 @@
   "plantName": "Vega del Guadiana",
   "fictionalPlant": "planta ficticia",
   "sceneLabel": "Escena 3D de la planta",
-  "documentTitle": "Vega del Guadiana · planta ficticia",
   "runLoadError": "No se han podido cargar los datos del día.",
   "eventLoadError": "No se han podido cargar los datos del evento dinámico.",
   "play": "Reproducir",
@@ -548,5 +547,19 @@
   "crTodayStaleNote": "El último run diario corresponde al {date} (hoy aún no se ha publicado).",
   "notFoundTitle": "Página no encontrada",
   "notFoundBody": "Esta dirección no corresponde a ninguna vista de la planta ficticia Vega del Guadiana.",
-  "notFoundNavLabel": "Áreas de la aplicación"
+  "notFoundNavLabel": "Áreas de la aplicación",
+  "metaHomeTitle": "Vega del Guadiana · planta solar y batería ficticia",
+  "metaHomeDescription": "¿Qué gana una planta solar por tener una batería? Gemelo digital abierto en Mérida con meteorología, red, normativa y precios OMIE reales. Planta ficticia.",
+  "metaPlantTitle": "El día de la planta · Vega del Guadiana (planta ficticia)",
+  "metaPlantDescription": "Recorrido por un día con precios negativos en Mérida: seguidores solares, recorte evitado, descarga en la punta y balance frente a solo fotovoltaica.",
+  "metaOperationTitle": "Hoy en sala de control · Vega del Guadiana (planta ficticia)",
+  "metaOperationDescription": "Ejecución diaria de la planta ficticia, esquema unifilar, contraste con demanda peninsular REData y estrategias de operación EMS.",
+  "metaHistoryTitle": "El año y dimensionado · Vega del Guadiana (planta ficticia)",
+  "metaHistoryDescription": "Simulación anual, precio capturado, matriz de dimensionado de la batería, registro diario y degradación LFP a diez años.",
+  "metaHowItWorksTitle": "Cómo está hecho · Vega del Guadiana (planta ficticia)",
+  "metaHowItWorksDescription": "Registro auditable de parámetros, bibliografía con fuentes primarias, validación del motor físico y licencias de datos abiertos.",
+  "metaNotFoundTitle": "Página no encontrada · Vega del Guadiana (planta ficticia)",
+  "metaNotFoundDescription": "La ruta solicitada no existe en el gemelo digital de la planta ficticia Vega del Guadiana.",
+  "plantMainLabel": "Recorrido y escena de la planta",
+  "hiwBackNavLabel": "Volver a las áreas de la planta"
 }

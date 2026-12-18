@@ -16,6 +16,9 @@ export function criticalHeadTags(siteUrl: string = DEFAULT_SITE_URL): HtmlTagDes
     { tag: "meta", attrs: { property: "og:image", content: `${base}/og.png` }, injectTo: "head" },
     { tag: "meta", attrs: { name: "twitter:image", content: `${base}/og.png` }, injectTo: "head" },
     { tag: "link", attrs: { rel: "canonical", href: `${base}/` }, injectTo: "head" },
+    { tag: "link", attrs: { rel: "alternate", hreflang: "es", href: `${base}/` }, injectTo: "head" },
+    { tag: "link", attrs: { rel: "alternate", hreflang: "en", href: `${base}/en` }, injectTo: "head" },
+    { tag: "link", attrs: { rel: "alternate", hreflang: "x-default", href: `${base}/` }, injectTo: "head" },
     { tag: "style", children: `html,body{background:${color.bg};margin:0}`, injectTo: "head" },
   ];
 }

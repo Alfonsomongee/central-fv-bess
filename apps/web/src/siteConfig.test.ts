@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { canonicalPath, canonicalUrl, DEFAULT_SITE_URL, normalizeSiteUrl } from "./siteConfig";
+import {
+  CANONICAL_BASE_PATHS,
+  CANONICAL_PATHS,
+  canonicalPath,
+  canonicalUrl,
+  DEFAULT_SITE_URL,
+  isCanonicalPath,
+  normalizeSiteUrl,
+} from "./siteConfig";
 
 describe("siteConfig", () => {
   it("normalizes trailing slashes and falls back to the default URL when blank", () => {
@@ -21,5 +29,15 @@ describe("siteConfig", () => {
     expect(canonicalUrl("/", "https://example.test/")).toBe("https://example.test/");
     expect(canonicalUrl("/en/planta", "https://example.test/")).toBe("https://example.test/en/planta");
     expect(canonicalUrl("/sala-de-control")).toBe(`${DEFAULT_SITE_URL}/operacion`);
+  });
+
+  it("knows the exact 10 canonical ES+EN routes and rejects unknown paths", () => {
+    expect(CANONICAL_PATHS).toHaveLength(CANONICAL_BASE_PATHS.length * 2);
+    for (const path of CANONICAL_PATHS) {
+      expect(isCanonicalPath(path)).toBe(true);
+    }
+    expect(isCanonicalPath("/sala-de-control")).toBe(true);
+    expect(isCanonicalPath("/no-existe")).toBe(false);
+    expect(isCanonicalPath("/en/no-existe")).toBe(false);
   });
 });

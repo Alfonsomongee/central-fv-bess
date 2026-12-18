@@ -256,222 +256,227 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           {t.dirSkipLink} ({catalogue.byId.size})
         </button>
       )}
-      <div
-        className={
-          intro ? "scene" : chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene scene--tour"
-        }
-        role="img"
-        aria-label={t.sceneLabel}
-        data-run-status={runStatus}
-        data-scene-status={sceneStatus}
-        data-scene-quality={quality}
-        data-frame-ready={frameReady ? "true" : "false"}
-      >
-        {showScene && ready && (
-          quality === "video" ? (
-            <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
-          ) : (
-            <ErrorBoundary
-              scope="scene"
-              resetKey={quality}
-              fallback={() => (
-                <>
-                  <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
-                  <p className="scene__fallback-note" role="status" data-testid="scene-render-fallback">
-                    {t.sceneRenderFallback}
-                  </p>
-                </>
-              )}
-            >
-              <Suspense fallback={null}>
-                <PlantScene
-                  layout={layout}
-                  registry={registry}
-                  run={run}
-                  quality={quality}
-                  camera={{
-                    insets: tourFraming ? insets : NO_INSETS,
-                    subject: tourFraming && subjectKey !== null ? subjectOf(subjectKey) : null,
-                    pose:
-                      !intro && cutawayBlock
-                        ? cutawayCameraPose(cutawayBlock)
-                        : (!intro && framedEquipment !== null && framedEquipment === selected?.id
-                            ? equipmentCameraPose(selection)
-                            : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
-                    entry: intro ? 0 : chapterEntry,
-                    fly: !intro && entryAnimated,
-                    autoRotate: intro && !prefersReducedMotion(),
-                  }}
-                  selection={intro ? [] : selection}
-                  isEventChapter={!intro && chapter === EVENT_CHAPTER}
-                  cutawayBlockId={intro ? null : cutawayBlockId}
-                  onPick={(id) => {
-                    if (!intro) {
-                      setDirectoryOpen(false);
-                      setEquipment(id);
-                    }
-                  }}
-                  readyKey={quality}
-                  onFrameReady={handleFrameReady}
-                  onContextLost={forceVideo}
-                />
-              </Suspense>
-            </ErrorBoundary>
-          )
+      <main className="plant-main" aria-label={intro ? t.introTitle : t.plantMainLabel}>
+        {!cleanRender && !(ready && runMatches && intro) && (
+          <h1 className="sr-only">{t.introTitle}</h1>
         )}
-      </div>
-      {!cleanRender && ready && runMatches && intro && (
-        <IntroOverlay run={run} registry={registry} />
-      )}
-      {!cleanRender && ready && runMatches && !intro && urlReady && (
-        <>
-          {chapter === EVENT_CHAPTER && validEvent && !sidePanelOpen && (
-            <div className="event-mobile-tabs" role="group" aria-label={t.eventPanelTitle}>
-              <button
-                type="button"
-                className="event-mobile-tabs__btn"
-                aria-pressed={eventMobileTab === "story"}
-                onClick={() => {
-                  setEventMobileTab("story");
-                }}
+        <div
+          className={
+            intro ? "scene" : chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene scene--tour"
+          }
+          role="img"
+          aria-label={t.sceneLabel}
+          data-run-status={runStatus}
+          data-scene-status={sceneStatus}
+          data-scene-quality={quality}
+          data-frame-ready={frameReady ? "true" : "false"}
+        >
+          {showScene && ready && (
+            quality === "video" ? (
+              <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
+            ) : (
+              <ErrorBoundary
+                scope="scene"
+                resetKey={quality}
+                fallback={() => (
+                  <>
+                    <VideoFallback run={run} step={step} onFrameReady={handleFrameReady} />
+                    <p className="scene__fallback-note" role="status" data-testid="scene-render-fallback">
+                      {t.sceneRenderFallback}
+                    </p>
+                  </>
+                )}
               >
-                {t.eventMobileTabStory}
-              </button>
-              <button
-                type="button"
-                className="event-mobile-tabs__btn"
-                aria-pressed={eventMobileTab === "charts"}
-                onClick={() => {
-                  setEventMobileTab("charts");
-                }}
-              >
-                {t.eventMobileTabCharts}
-              </button>
-            </div>
-          )}
-          {isReelChapter(chapter) && !sidePanelOpen ? (
-            <StoryReel
-              run={run}
-              registry={registry}
-              event={validEvent}
-              year={year}
-              yearStatus={yearStatus}
-              directoryCount={catalogue ? catalogue.byId.size : null}
-              onOpenDirectory={() => {
-                setDirectoryOpen(true);
-              }}
-            />
-          ) : (
-            <StoryPanel
-              chapter={chapter}
-              run={run}
-              registry={registry}
-              event={validEvent}
-              year={year}
-              yearStatus={yearStatus}
-              dimmed={sidePanelOpen}
-              hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
-              directoryCount={catalogue ? catalogue.byId.size : null}
-              // The balance and the closing are about the whole day: an instant's readings add nothing there.
-              readings={
-                tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} step={step} compact /> : null
-              }
-              onOpenDirectory={() => {
-                setDirectoryOpen(true);
-              }}
-              onCloseSidePanel={() => {
-                setDirectoryOpen(false);
-                setEquipment(null);
-              }}
-            />
-          )}
-          {directoryOpen && catalogue ? (
-            <EquipmentDirectory
-              catalogue={catalogue}
-              selectedId={selectedId}
-              onSelect={(id) => {
-                setDirectoryOpen(false);
-                focusEquipment(id);
-              }}
-              onClose={() => {
-                setDirectoryOpen(false);
-              }}
-            />
-          ) : selected ? (
-            <EquipmentSheet
-              equipment={selected}
-              registry={registry}
-              run={run}
-              step={step}
-              onClose={() => {
-                setEquipment(null);
-              }}
-              cutawayAvailable={interiorOffered}
-              cutawayOpen={cutawayBlockId === selected.id}
-              onToggleCutaway={
-                interiorOffered
-                  ? () => {
-                      setCutawayBlockId(cutawayBlockId === selected.id ? null : selected.id);
-                    }
-                  : undefined
-              }
-              onOpenDirectory={
-                catalogue
-                  ? () => {
-                      setDirectoryOpen(true);
-                    }
-                  : undefined
-              }
-            />
-          ) : (
-            chapter === EVENT_CHAPTER &&
-            validEvent && (
-              <ErrorBoundary scope="view" resetKey={chapter}>
                 <Suspense fallback={null}>
-                  <EventChartPanel
-                    event={validEvent}
-                    scrNormal={registryNumber(registry, "grid.scr_normal_ratio")}
-                    scrWeak={registryNumber(registry, "grid.scr_weak_ratio")}
-                    hiddenMobile={eventMobileTab !== "charts"}
+                  <PlantScene
+                    layout={layout}
+                    registry={registry}
+                    run={run}
+                    quality={quality}
+                    camera={{
+                      insets: tourFraming ? insets : NO_INSETS,
+                      subject: tourFraming && subjectKey !== null ? subjectOf(subjectKey) : null,
+                      pose:
+                        !intro && cutawayBlock
+                          ? cutawayCameraPose(cutawayBlock)
+                          : (!intro && framedEquipment !== null && framedEquipment === selected?.id
+                              ? equipmentCameraPose(selection)
+                              : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout),
+                      entry: intro ? 0 : chapterEntry,
+                      fly: !intro && entryAnimated,
+                      autoRotate: intro && !prefersReducedMotion(),
+                    }}
+                    selection={intro ? [] : selection}
+                    isEventChapter={!intro && chapter === EVENT_CHAPTER}
+                    cutawayBlockId={intro ? null : cutawayBlockId}
+                    onPick={(id) => {
+                      if (!intro) {
+                        setDirectoryOpen(false);
+                        setEquipment(id);
+                      }
+                    }}
+                    readyKey={quality}
+                    onFrameReady={handleFrameReady}
+                    onContextLost={forceVideo}
                   />
                 </Suspense>
               </ErrorBoundary>
             )
           )}
-          <div className={tourPhone ? "hud hud--tour" : "hud"} ref={hudRef}>
-            {chapter === EVENT_CHAPTER ? (
-              <EventStartLine event={validEvent} />
-            ) : (
-              !tourPhone && <StoryValues run={run} registry={registry} step={step} />
+        </div>
+        {!cleanRender && ready && runMatches && intro && (
+          <IntroOverlay run={run} registry={registry} />
+        )}
+        {!cleanRender && ready && runMatches && !intro && urlReady && (
+          <>
+            {chapter === EVENT_CHAPTER && validEvent && !sidePanelOpen && (
+              <div className="event-mobile-tabs" role="group" aria-label={t.eventPanelTitle}>
+                <button
+                  type="button"
+                  className="event-mobile-tabs__btn"
+                  aria-pressed={eventMobileTab === "story"}
+                  onClick={() => {
+                    setEventMobileTab("story");
+                  }}
+                >
+                  {t.eventMobileTabStory}
+                </button>
+                <button
+                  type="button"
+                  className="event-mobile-tabs__btn"
+                  aria-pressed={eventMobileTab === "charts"}
+                  onClick={() => {
+                    setEventMobileTab("charts");
+                  }}
+                >
+                  {t.eventMobileTabCharts}
+                </button>
+              </div>
             )}
-            <Timeline run={run} step={step} chapter={chapter} />
-            {/* Phone (ADR 0041): the readings sit under the chart, outside the scrolling column, so
-                the sections below them never jump when a chapter changes. */}
-            {tourPhone && <StoryValues run={run} registry={registry} step={step} compact />}
-          </div>
-        </>
-      )}
-      {failed && (
-        <StatusNotice
-          message={registryMismatch ? t.registryMismatchError : t.runLoadError}
-          onRetry={() => {
-            if (registryMismatch) window.location.reload();
-            else {
-              if (runStatus === "error") void loadRun(PUBLISHED_RUN_DATE);
-              if (sceneStatus === "error") void loadScene();
-            }
-          }}
-        />
-      )}
-      {!failed && eventFailed && (
-        <StatusNotice
-          message={eventMismatch ? t.registryMismatchError : t.eventLoadError}
-          onRetry={() => {
-            if (eventMismatch) window.location.reload();
-            else void loadEvent();
-          }}
-        />
-      )}
+            {isReelChapter(chapter) && !sidePanelOpen ? (
+              <StoryReel
+                run={run}
+                registry={registry}
+                event={validEvent}
+                year={year}
+                yearStatus={yearStatus}
+                directoryCount={catalogue ? catalogue.byId.size : null}
+                onOpenDirectory={() => {
+                  setDirectoryOpen(true);
+                }}
+              />
+            ) : (
+              <StoryPanel
+                chapter={chapter}
+                run={run}
+                registry={registry}
+                event={validEvent}
+                year={year}
+                yearStatus={yearStatus}
+                dimmed={sidePanelOpen}
+                hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
+                directoryCount={catalogue ? catalogue.byId.size : null}
+                // The balance and the closing are about the whole day: an instant's readings add nothing there.
+                readings={
+                  tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} step={step} compact /> : null
+                }
+                onOpenDirectory={() => {
+                  setDirectoryOpen(true);
+                }}
+                onCloseSidePanel={() => {
+                  setDirectoryOpen(false);
+                  setEquipment(null);
+                }}
+              />
+            )}
+            {directoryOpen && catalogue ? (
+              <EquipmentDirectory
+                catalogue={catalogue}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  setDirectoryOpen(false);
+                  focusEquipment(id);
+                }}
+                onClose={() => {
+                  setDirectoryOpen(false);
+                }}
+              />
+            ) : selected ? (
+              <EquipmentSheet
+                equipment={selected}
+                registry={registry}
+                run={run}
+                step={step}
+                onClose={() => {
+                  setEquipment(null);
+                }}
+                cutawayAvailable={interiorOffered}
+                cutawayOpen={cutawayBlockId === selected.id}
+                onToggleCutaway={
+                  interiorOffered
+                    ? () => {
+                        setCutawayBlockId(cutawayBlockId === selected.id ? null : selected.id);
+                      }
+                    : undefined
+                }
+                onOpenDirectory={
+                  catalogue
+                    ? () => {
+                        setDirectoryOpen(true);
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              chapter === EVENT_CHAPTER &&
+              validEvent && (
+                <ErrorBoundary scope="view" resetKey={chapter}>
+                  <Suspense fallback={null}>
+                    <EventChartPanel
+                      event={validEvent}
+                      scrNormal={registryNumber(registry, "grid.scr_normal_ratio")}
+                      scrWeak={registryNumber(registry, "grid.scr_weak_ratio")}
+                      hiddenMobile={eventMobileTab !== "charts"}
+                    />
+                  </Suspense>
+                </ErrorBoundary>
+              )
+            )}
+            <div className={tourPhone ? "hud hud--tour" : "hud"} ref={hudRef}>
+              {chapter === EVENT_CHAPTER ? (
+                <EventStartLine event={validEvent} />
+              ) : (
+                !tourPhone && <StoryValues run={run} registry={registry} step={step} />
+              )}
+              <Timeline run={run} step={step} chapter={chapter} />
+              {/* Phone (ADR 0041): the readings sit under the chart, outside the scrolling column, so
+                  the sections below them never jump when a chapter changes. */}
+              {tourPhone && <StoryValues run={run} registry={registry} step={step} compact />}
+            </div>
+          </>
+        )}
+        {failed && (
+          <StatusNotice
+            message={registryMismatch ? t.registryMismatchError : t.runLoadError}
+            onRetry={() => {
+              if (registryMismatch) window.location.reload();
+              else {
+                if (runStatus === "error") void loadRun(PUBLISHED_RUN_DATE);
+                if (sceneStatus === "error") void loadScene();
+              }
+            }}
+          />
+        )}
+        {!failed && eventFailed && (
+          <StatusNotice
+            message={eventMismatch ? t.registryMismatchError : t.eventLoadError}
+            onRetry={() => {
+              if (eventMismatch) window.location.reload();
+              else void loadEvent();
+            }}
+          />
+        )}
+      </main>
     </>
   );
 }

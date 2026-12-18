@@ -307,7 +307,7 @@ export function ControlRoomView() {
         />
       )}
       {!ready && !failed && (
-        <main className="cr-main">
+        <main className="cr-main" aria-label={t.crHeading}>
           <p className="view-loading" role="status">
             {t.viewLoadingControlRoom}
           </p>
@@ -354,7 +354,7 @@ export function ControlRoomView() {
 
           </div>
 
-          <main className="cr-main">
+          <main className="cr-main" aria-label={t.crHeading}>
             {(liveErrorFallback || isStaleToday) && (
               <p className="cr-degraded-note" role="status" data-testid="cr-live-degraded">
                 {liveErrorFallback ? t.crDayLiveError : t.crTodayStaleNote.replace("{date}", formatRunDate(run.manifest.date))}

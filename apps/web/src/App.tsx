@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Route, Switch, useLocation } from "wouter";
 import { ErrorBoundary } from "./errors/ErrorBoundary";
-import { useMessages } from "./i18n";
+import { useDocumentLocale, useMessages } from "./i18n";
 import { PlantView } from "./PlantView";
 import { TopBar } from "./TopBar";
 
@@ -19,10 +19,11 @@ const NotFoundView = lazy(() => import("./errors/NotFoundView").then((m) => ({ d
 
 function RouteLoading() {
   const t = useMessages();
+  useDocumentLocale();
   return (
     <div className="hiw-page">
       <TopBar />
-      <main className="hiw-main">
+      <main className="hiw-main" aria-label={t.viewLoadingRoute}>
         <p className="view-loading" role="status">
           {t.viewLoadingRoute}
         </p>

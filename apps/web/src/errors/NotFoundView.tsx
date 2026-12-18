@@ -37,7 +37,7 @@ export function NotFoundView() {
   return (
     <div className="hiw-page error-page" data-not-found="true">
       <TopBar />
-      <main className="hiw-main error-main">
+      <main className="hiw-main error-main" aria-label={t.notFoundTitle}>
         <p className="error-code">404</p>
         <h1 className="hiw-title">{t.notFoundTitle}</h1>
         <p className="hiw-lead">{t.notFoundBody}</p>

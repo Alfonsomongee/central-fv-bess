@@ -25,6 +25,9 @@ jobs:
       # Solo cuando exista la web (semana 2).
       - if: hashFiles('apps/web/package.json') != ''
         run: pnpm build
+      # El sitemap y robots.txt generados en el build deben estar sincronizados con App.tsx y siteConfig.ts.
+      - if: hashFiles('apps/web/package.json') != ''
+        run: git diff --exit-code -- apps/web/public/sitemap.xml apps/web/public/robots.txt
       # Presupuesto determinista: tamaño de bundle/assets, draw calls por vista, gltf-validator.
       - if: hashFiles('apps/web/package.json') != ''
         run: pnpm check:budget
@@ -57,6 +60,8 @@ jobs:
         run: pnpm test:visual
       - name: Resilience E2E
         run: pnpm --filter @vega/web test:resilience
+      - name: SEO and semantic HTML E2E
+        run: pnpm --filter @vega/web test:seo
       - name: Upload visual diffs on failure
         if: failure()
         uses: actions/upload-artifact@v4
