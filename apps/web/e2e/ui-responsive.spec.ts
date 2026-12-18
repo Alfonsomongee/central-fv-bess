@@ -146,7 +146,8 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
       );
 
     await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".event-panel, .event-mobile-tabs")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(".event-panel")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(".event-mobile-tabs")).toBeVisible();
     for (const sel of [".event-mobile-tabs__btn", ".event-mode-btn", ".timeline__play", ".timeline__event-mark"]) {
       const heights = await minHeightOf(sel);
       expect(heights.length, `${sel} visible on annex`).toBeGreaterThan(0);

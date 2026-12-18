@@ -214,7 +214,7 @@ function TrendPlot({
           ))}
         </div>
       </header>
-      <div className="cr-trend__plot" ref={hostRef} />
+      <div className="cr-trend__plot" ref={hostRef} role="img" aria-label={`${title}: ${readout}`} />
       {footnote !== undefined && <p className="cr-trend__footnote">{footnote}</p>}
     </article>
   );

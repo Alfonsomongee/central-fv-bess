@@ -20,6 +20,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm check:contrast
       # Los tipos TS generados deben coincidir con packages/schema/registry.schema.json.
       - run: pnpm --filter @vega/schema schema:gen && git diff --exit-code -- packages/schema/generated
       # Solo cuando exista la web (semana 2).
@@ -66,6 +67,8 @@ jobs:
         run: pnpm --filter @vega/web test:perf
       - name: UI and responsive E2E
         run: pnpm --filter @vega/web test:ui
+      - name: Accessibility and keyboard E2E
+        run: pnpm --filter @vega/web test:a11y
       - name: Upload visual diffs on failure
         if: failure()
         uses: actions/upload-artifact@v4

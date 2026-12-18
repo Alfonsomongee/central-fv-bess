@@ -200,6 +200,8 @@ function EventMiniPlot({
 
   const gfmVal = gfmArr[cursorIdx] ?? 0;
   const gflVal = gflArr[cursorIdx] ?? 0;
+  const gfmText = formatQuantity(gfmVal, unit, { digits, locale });
+  const gflText = formatQuantity(gflVal, unit, { digits, locale });
 
   return (
     <div className="event-plot">
@@ -207,14 +209,19 @@ function EventMiniPlot({
         <span className="event-plot__title">{title}</span>
         <span className="event-plot__vals">
           <span className="event-plot__gfm" title={illustrativeTitle}>
-            GFM {formatQuantity(gfmVal, unit, { digits, locale })}
+            GFM {gfmText}
           </span>{" "}
           <span className="event-plot__gfl" title={illustrativeTitle}>
-            / GFL {formatQuantity(gflVal, unit, { digits, locale })}
+            / GFL {gflText}
           </span>
         </span>
       </div>
-      <div className="event-plot__canvas" ref={hostRef} />
+      <div
+        className="event-plot__canvas"
+        ref={hostRef}
+        role="img"
+        aria-label={`${title}: ${gfmLabel} ${gfmText}, ${gflLabel} ${gflText}`}
+      />
     </div>
   );
 }

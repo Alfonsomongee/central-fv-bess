@@ -35,6 +35,7 @@ export const StoryReel = memo(function StoryReel({
   yearStatus,
   directoryCount,
   onOpenDirectory,
+  hidden = false,
 }: {
   run: RunData;
   registry: Registry;
@@ -43,10 +44,14 @@ export const StoryReel = memo(function StoryReel({
   yearStatus: "idle" | "loading" | "ready" | "error";
   directoryCount: number | null;
   onOpenDirectory: () => void;
+  /** Hides the reel without unmounting it while a side panel is open so focus triggers stay connected. */
+  hidden?: boolean;
 }) {
   const t = useMessages();
   const chapter = useStoryStore((s) => s.chapter);
   const reelRef = useRef<HTMLDivElement>(null);
+  const hiddenRef = useRef(hidden);
+  hiddenRef.current = hidden;
   /** Chapter of the section now at the middle of the column, as the observer last saw it. */
   const atMiddle = useRef<number | null>(null);
   /** Chapter a programmatic scroll is heading to: sections crossed on the way do not count. */
@@ -57,14 +62,22 @@ export const StoryReel = memo(function StoryReel({
   useEffect(() => {
     const root = reelRef.current;
     if (!root) return undefined;
+    const cancelSettle = () => {
+      heading.current = null;
+      if (settleTimer.current !== null) {
+        clearTimeout(settleTimer.current);
+        settleTimer.current = null;
+      }
+    };
     const observer = new IntersectionObserver(
       (entries) => {
+        if (hiddenRef.current) return;
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const id = Number((entry.target as HTMLElement).dataset.chapter);
           atMiddle.current = id;
           if (heading.current !== null) {
-            if (id === heading.current) heading.current = null;
+            if (id === heading.current) cancelSettle();
             continue;
           }
           const store = useStoryStore.getState();
@@ -75,15 +88,19 @@ export const StoryReel = memo(function StoryReel({
       { root, rootMargin: "-50% 0px -50% 0px", threshold: 0 },
     );
     for (const el of root.querySelectorAll<HTMLElement>("[data-chapter]")) observer.observe(el);
+    root.addEventListener("wheel", cancelSettle, { passive: true });
+    root.addEventListener("touchstart", cancelSettle, { passive: true });
     return () => {
       observer.disconnect();
+      root.removeEventListener("wheel", cancelSettle);
+      root.removeEventListener("touchstart", cancelSettle);
     };
   }, [run]);
 
   // The chapter, wherever it was chosen from, brings its section into view.
   useEffect(() => {
     const root = reelRef.current;
-    if (!root || !isReelChapter(chapter) || atMiddle.current === chapter) return;
+    if (!root || hidden || !isReelChapter(chapter) || atMiddle.current === chapter) return;
     const section = root.querySelector<HTMLElement>(`[data-chapter="${String(chapter)}"]`);
     if (!section) return;
     const from = atMiddle.current;
@@ -99,7 +116,7 @@ export const StoryReel = memo(function StoryReel({
     if (document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("ruler__mark")) {
       section.querySelector<HTMLElement>(".story__title")?.focus({ preventScroll: true });
     }
-  }, [chapter]);
+  }, [chapter, hidden]);
 
   useEffect(
     () => () => {
@@ -109,12 +126,19 @@ export const StoryReel = memo(function StoryReel({
   );
 
   return (
-    <div className="story story--tour story-reel" ref={reelRef} aria-label={t.chapterMarks} role="region">
+    <div
+      className={hidden ? "story-reel story-reel--hidden" : "story story--tour story-reel"}
+      ref={reelRef}
+      aria-label={t.chapterMarks}
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
+      role="region"
+    >
       {REEL_CHAPTERS.map((id) => (
         <div key={id} className="story-reel__slot" data-chapter={id}>
           <StoryPanel
             variant="section"
-            active={id === chapter}
+            active={!hidden && id === chapter}
             chapter={id}
             run={run}
             registry={registry}

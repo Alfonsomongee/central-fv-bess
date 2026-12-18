@@ -1,7 +1,23 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useRunStore } from "./data/store";
 import { otherLocalePath, useLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
+
+function useLocationHash(path: string, search: string): string {
+  const [hash, setHash] = useState(() => (typeof window === "undefined" ? "" : window.location.hash));
+  useEffect(() => {
+    const sync = () => {
+      setHash(window.location.hash);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+    };
+  }, [path, search]);
+  return hash;
+}
 
 /** Thin top bar (PRODUCT §5). The fictional-plant disclaimer is never hidden. */
 export function TopBar() {
@@ -9,6 +25,7 @@ export function TopBar() {
   const locale = useLocale();
   const [path] = useLocation();
   const search = useSearch();
+  const hash = useLocationHash(path, search);
   const run = useRunStore((s) => s.run);
   const step = useRunStore((s) => s.step);
 
@@ -35,7 +52,7 @@ export function TopBar() {
 
   // Publish real rendered height so every fixed overlay and scrolling route stacks cleanly below it.
   const barRef = useLiveHeightVar("--topbar-live-h");
-  const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}`;
+  const langHref = `${otherLocalePath(path, locale)}${search ? `?${search}` : ""}${hash}`;
 
   return (
     <header className={isTour ? "topbar topbar--tour" : "topbar"} ref={barRef}>

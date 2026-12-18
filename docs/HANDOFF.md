@@ -110,7 +110,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque E en PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 bloques A–F cerrados; listo para Fase 3) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
 | Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
 | Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
@@ -119,7 +119,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | hecho | PR #136 (`24915ca`); cabeceras y caché verificadas en producción |
 | Fase 2 · Bloque C (SEO y compartición: `A-11`, `A-12`, `A-13`) | hecho | PR #137 (`1a4a250`); `robots.txt`, `sitemap.xml` y `apple-touch-icon.png` verificados en producción |
 | Fase 2 · Bloque D (Rendimiento: `A-14`, `A-15`, `A-16`) | hecho | PR #138 (`3eb909d`); preload de fuente y lazy 3D verificados en producción |
-| Fase 2 · Bloque E (Interfaz y responsive: `A-17`, `A-19`–`A-22`) | en PR (`A-18` pasa al Bloque F por separación estética/comportamiento) | rama `style/block-e-ui-responsive` |
+| Fase 2 · Bloque E (Interfaz y responsive: `A-17`, `A-19`–`A-22`) | hecho | PR #139 (`cad6606`); capturas Linux regeneradas y verificadas en producción |
+| Fase 2 · Bloque F (Accesibilidad y textos: `A-18`, `A-23`–`A-26`) | en PR | rama `fix/block-f-a11y-i18n` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -201,6 +202,26 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque F (Accesibilidad, contraste, continuidad de idioma y textos)
+
+- **Bloque E (PR #139) fusionado** en `main` (`cad6606`), CI 7/7 en verde con 14 capturas Linux regeneradas y producción verificada (`https://web-ekwi.vercel.app/`).
+- **Hallazgos cerrados (`A-18`, `A-23`, `A-24`, `A-25`, `A-26`):**
+  - `A-18`: [`TopBar.tsx`](../apps/web/src/TopBar.tsx) conserva `window.location.hash` mediante `useLocationHash` al alternar ES↔EN; [`ControlRoomView.tsx`](../apps/web/src/control-room/ControlRoomView.tsx) conserva el día seleccionado (`day=extreme`) en `persistedDay` entre `/operacion` y `/en/operacion` (limpiándolo al salir de sala de control) sin romper el contrato URL `?t=14:00` de `visual.spec.ts`.
+  - `A-23`: [`PlantView.tsx`](../apps/web/src/PlantView.tsx), [`StoryReel.tsx`](../apps/web/src/story/StoryReel.tsx) y [`global.css`](../apps/web/src/global.css) (`.story-reel--hidden` con `opacity: 0`, `inert`, `aria-hidden="true"` y sin `visibility: hidden` para no disparar transición heredada bajo `prefers-reduced-motion: reduce`) mantienen `<StoryReel>` montado al abrir el directorio o ficha técnica y devuelven el foco exacto al botón disparador (o al título del capítulo activo en enlaces `?eq=`) al pulsar `Escape`.
+  - `A-24`: subido `.story-section` inactivo en [`global.css`](../apps/web/src/global.css) de `opacity: 0.6` a `opacity: 0.78`; creado [`scripts/check-contrast.mjs`](../scripts/check-contrast.mjs) (fallaba `52/57` con `0.6` y pasa **`57/57`** pares WCAG AA con `0.78`, incluido sobre el velo más claro `4,68:1`) e integrado en `pnpm check` y en el job `web` de [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). El borde derecho del Tono A (`rgba(21,25,28,0.6)`) se mantiene intacto como decisión vigente (`DESIGN.md §6`, pregunta #5 para el autor).
+  - `A-25`: [`StoryReel.tsx`](../apps/web/src/story/StoryReel.tsx) cancela el bloqueo de `SCROLL_SETTLE_MS` (`1500 ms`) en cuanto recibe `wheel` o `touchstart` del usuario.
+  - **Lector de pantalla en gráficas:** añadidas etiquetas `role="img"` + `aria-label` con lectura actual a los contenedores uPlot de [`TrendCharts.tsx`](../apps/web/src/control-room/TrendCharts.tsx) y [`EventChartPanel.tsx`](../apps/web/src/story/EventChartPanel.tsx) (sin `aria-live` para no saturar durante la reproducción).
+  - `A-26`: traducido `hiwColVerified` a `"Verified"` en [`en.json`](../apps/web/src/i18n/en.json); añadida guarda de claves idénticas ES/EN en [`src/i18n/index.test.ts`](../apps/web/src/i18n/index.test.ts) (fallaba con `"Verif."` antes del arreglo y pasa `9/9` después); detallados 6 mensajes de error y estados vacíos (`runLoadError`, `eventLoadError`, `yearLoadError`, `sourcesError`, `dirEmpty`, `ledgerEmptyNote`) en `es.json`/`en.json` sin alterar los capítulos (`chapters.*.json`); añadido glosario ES/EN en [`docs/DESIGN.md`](DESIGN.md) §7.1.
+  - **Corrección auxiliar en `e2e/ui-responsive.spec.ts`:** espera directa a `.event-panel` tras cargar `/planta?anexo=red` para evitar carrera de `<Suspense>` con `.event-mobile-tabs`.
+- **Pruebas y presupuesto:**
+  - `check-contrast.mjs`: **57/57** pares WCAG AA.
+  - `check-no-domain-literals.mjs`: 0 literales (`179` ficheros); `eslint .` limpio; `typecheck` limpio.
+  - Vitest: `16/16` (`ui-tokens`), `7/7` (`units`), `303/303` (`apps/web`, 56 ficheros).
+  - Python: `check_citations.py` (`63` ficheros, 0 problemas); `pytest` en `engine` (`345 passed, 2 xfailed` en sandbox + `31 passed, 1 xfailed` al ejecutar `test_dip_validation.py` y `test_dynamics_validation.py` con caché `.andes` accesible).
+  - `vite build` limpio + `sitemap.xml`/`robots.txt` sin diff; `check:budget`: **`171,9 / 475 kB`** entrada, **`527,7 / 540 kB`** todas las rutas, **`88,0 / 120 kB`** `.woff2`.
+  - Playwright sobre `vite preview`: nuevo [`e2e/a11y-keyboard.spec.ts`](../apps/web/e2e/a11y-keyboard.spec.ts) (**9/9** flujos solo con teclado e interrupción `wheel`, integrado en `ci.yml` como `test:a11y`); `perf.spec.ts` **20/20**; `prelaunch.spec.ts` **20/20**; `resilience.spec.ts` **16/16**; `seo.spec.ts` **4/4**; `ui-responsive.spec.ts` **8/8**; `tour.spec.ts` **17/17** funcionales y `visual.spec.ts` **13/13** funcionales en verde (diferencia esperada de `0,04` solo en rasterización tipográfica Windows vs snapshots Linux de `control-room-1400` y `how-it-works`).
+- **Siguiente:** abrir PR en GitHub, verificar CI 7/7 en verde (incluyendo `visual` en Linux sin cambios en capturas de referencia), fusionar a `main` y ejecutar la **Fase 3 · Verificación final obligatoria** (`PRELANZAMIENTO.md` antes/después, verificación completa en `https://web-ekwi.vercel.app/` y revisión independiente).
 
 ### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque E (Acabado de interfaz y responsive)
 
