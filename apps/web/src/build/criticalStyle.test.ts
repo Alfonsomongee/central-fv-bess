@@ -25,6 +25,21 @@ describe("critical head tags", () => {
       injectTo: "head",
     });
     expect(tags).toContainEqual({
+      tag: "link",
+      attrs: { rel: "alternate", hreflang: "es", href: `${DEFAULT_SITE_URL}/` },
+      injectTo: "head",
+    });
+    expect(tags).toContainEqual({
+      tag: "link",
+      attrs: { rel: "alternate", hreflang: "en", href: `${DEFAULT_SITE_URL}/en` },
+      injectTo: "head",
+    });
+    expect(tags).toContainEqual({
+      tag: "link",
+      attrs: { rel: "alternate", hreflang: "x-default", href: `${DEFAULT_SITE_URL}/` },
+      injectTo: "head",
+    });
+    expect(tags).toContainEqual({
       tag: "style",
       children: `html,body{background:${color.bg};margin:0}`,
       injectTo: "head",
@@ -42,6 +57,11 @@ describe("critical head tags", () => {
     expect(tags).toContainEqual({
       tag: "link",
       attrs: { rel: "canonical", href: "https://example.test/" },
+      injectTo: "head",
+    });
+    expect(tags).toContainEqual({
+      tag: "link",
+      attrs: { rel: "alternate", hreflang: "en", href: "https://example.test/en" },
       injectTo: "head",
     });
   });

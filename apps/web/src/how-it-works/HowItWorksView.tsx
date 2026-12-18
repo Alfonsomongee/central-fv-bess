@@ -192,14 +192,14 @@ export function HowItWorksView() {
         />
       )}
       {!ready && !failed && (
-        <main className="hiw-main">
+        <main className="hiw-main" aria-label={t.hiwTitle}>
           <p className="view-loading" role="status">
             {t.viewLoadingHowItWorks}
           </p>
         </main>
       )}
       {ready && (
-        <main className="hiw-main">
+        <main className="hiw-main" aria-label={t.hiwTitle}>
           <header className="hiw-hero">
             <h1 className="hiw-title">{t.hiwTitle}</h1>
             <p className="hiw-lead">{t.hiwLead}</p>
@@ -827,7 +827,7 @@ export function HowItWorksView() {
               </li>
             </ul>
 
-            <nav className="hiw-back-nav" aria-label={t.navViewSwitch}>
+            <nav className="hiw-back-nav" aria-label={t.hiwBackNavLabel}>
               <Link className="hiw-back-link" href={plantHref}>
                 ← {t.navScene}
               </Link>

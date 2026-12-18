@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { localeFromPath, messages, otherLocalePath } from "./index";
+import { CANONICAL_PATHS } from "../siteConfig";
+import { localeFromPath, messages, otherLocalePath, routeMeta } from "./index";
 
 describe("i18n", () => {
   it("has the same keys in ES and EN (texts are added in both at once)", () => {
@@ -47,5 +48,39 @@ describe("i18n", () => {
     expect(otherLocalePath("/en/planta", "en")).toBe("/planta");
     expect(otherLocalePath("/", "es")).toBe("/en");
     expect(otherLocalePath("/en", "en")).toBe("/");
+  });
+
+  it("provides unique route titles, non-empty descriptions and bidirectional hreflangs", () => {
+    const titles = new Set<string>();
+    for (const path of CANONICAL_PATHS) {
+      const meta = routeMeta(path, "https://example.test");
+      expect(meta.isKnown).toBe(true);
+      expect(meta.title.trim()).not.toBe("");
+      expect(meta.description.trim()).not.toBe("");
+      titles.add(meta.title);
+      expect(meta.canonicalUrl).not.toBeNull();
+      expect(meta.alternates).not.toBeNull();
+      expect(meta.ogLocale).toBe(meta.locale === "en" ? "en_GB" : "es_ES");
+      expect(meta.ogLocaleAlternate).toBe(meta.locale === "en" ? "es_ES" : "en_GB");
+    }
+    expect(titles.size).toBe(CANONICAL_PATHS.length);
+
+    const aliasMeta = routeMeta("/sala-de-control", "https://example.test");
+    const canonMeta = routeMeta("/operacion", "https://example.test");
+    expect(aliasMeta).toEqual(canonMeta);
+    expect(aliasMeta.alternates).toEqual({
+      es: "https://example.test/operacion",
+      en: "https://example.test/en/operacion",
+      "x-default": "https://example.test/operacion",
+    });
+
+    const missingEs = routeMeta("/no-existe", "https://example.test");
+    const missingEn = routeMeta("/en/nope", "https://example.test");
+    expect(missingEs.isKnown).toBe(false);
+    expect(missingEs.canonicalUrl).toBeNull();
+    expect(missingEs.alternates).toBeNull();
+    expect(missingEs.title).toBe(messages.es.metaNotFoundTitle);
+    expect(missingEn.title).toBe(messages.en.metaNotFoundTitle);
+    expect(missingEn.ogLocale).toBe("en_GB");
   });
 });

@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-17, Antigravity.
+Última actualización: 2026-12-18, Antigravity.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -110,13 +110,14 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque B en verificación) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 · Bloque C en PR) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
 | Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
 | Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
 | Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | PR #134 (`dc10ba0`) |
 | Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | hecho | PR #135 (`472d0de`); HTTP 404 verificado en `web-ekwi.vercel.app/no-existe` |
-| Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | en PR; pruebas locales y CSP en curso | rama `chore/block-b-security-cleanup` |
+| Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | hecho | PR #136 (`24915ca`); cabeceras y caché verificadas en producción |
+| Fase 2 · Bloque C (SEO y compartición: `A-11`, `A-12`, `A-13`) | en PR; pruebas unitarias, presupuesto y E2E en verde | rama `feat/block-c-seo` |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -198,6 +199,16 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque C (SEO y compartición)
+
+- **Bloque B (PR #136) fusionado** en `main` (`24915ca`), CI 7/7 en verde y cabeceras de seguridad + caché verificadas en producción (`https://web-ekwi.vercel.app`).
+- **Hallazgos cerrados (`A-11`, `A-12`, `A-13`):**
+  - `A-11`: [`PlantView.tsx`](../apps/web/src/PlantView.tsx) envuelve la vista principal en `<main className="plant-main">` con nombre accesible y mantiene exactamente un `<h1>` (`.sr-only` fuera de la portada, también durante la pestaña móvil RMS), pasando los títulos de [`StoryPanel.tsx`](../apps/web/src/story/StoryPanel.tsx) a `<h2>` sin alterar el diseño. Añadidos `aria-label` únicos en los `<main>` y `<nav>` de [`ControlRoomView.tsx`](../apps/web/src/control-room/ControlRoomView.tsx), [`YearView.tsx`](../apps/web/src/year/YearView.tsx), [`HowItWorksView.tsx`](../apps/web/src/how-it-works/HowItWorksView.tsx), [`NotFoundView.tsx`](../apps/web/src/errors/NotFoundView.tsx) y [`App.tsx`](../apps/web/src/App.tsx).
+  - `A-12`: ampliado `useDocumentLocale()` y exportado `routeMeta()` en [`apps/web/src/i18n/index.ts`](../apps/web/src/i18n/index.ts) para fijar títulos únicos por ruta e idioma (`es.json` / `en.json`), `meta[name="description"]`, `<link rel="canonical">`, enlaces bidireccionales `<link rel="alternate" hreflang="es|en|x-default">`, `og:title`, `og:description`, `og:locale` (`es_ES` / `en_GB`), `og:locale:alternate` y `twitter:*` (eliminando `canonical` y `hreflang` en 404). [`criticalStyle.ts`](../apps/web/src/build/criticalStyle.ts) y `RouteLoading` en [`App.tsx`](../apps/web/src/App.tsx) completan la entrega inicial.
+  - `A-13`: añadido [`scripts/gen-sitemap.mjs`](../scripts/gen-sitemap.mjs) en el script `build` de `@vega/web` para generar de forma determinista [`public/sitemap.xml`](../apps/web/public/sitemap.xml) (10 URLs canónicas sin alias ni parámetros) y [`public/robots.txt`](../apps/web/public/robots.txt) desde [`App.tsx`](../apps/web/src/App.tsx) y [`siteConfig.ts`](../apps/web/src/siteConfig.ts). Añadido [`public/apple-touch-icon.png`](../apps/web/public/apple-touch-icon.png) (`180×180`, 689 bytes, colores de `@vega/ui-tokens`) en `index.html` y `404.html` junto con `theme-color`.
+- **Verificación local y presupuesto:** `typecheck`, `eslint .`, `check-no-domain-literals.mjs` (173 ficheros), `check_citations.py` (63 ficheros), XML check (10 `<url>`), Vitest (295/295 en `apps/web`, 16 `ui-tokens`, 7 `units`, 33 `assets-src`), `check:budget` (`468,0 / 475 kB` inicial gzip, `532,7 / 540 kB` total, `88,0 / 120 kB` `.woff2`) y [`e2e/seo.spec.ts`](../apps/web/e2e/seo.spec.ts) (4/4) en verde, integrado en `.github/workflows/ci.yml`.
+- **Siguiente:** abrir PR en GitHub, esperar CI 7/7 en verde, fusionar a `main`, verificar `/robots.txt`, `/sitemap.xml` y `/apple-touch-icon.png` en `https://web-ekwi.vercel.app`, y pasar a planificar el **Bloque D (Rendimiento)**.
 
 ### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque B (Seguridad y limpieza de producción)
 

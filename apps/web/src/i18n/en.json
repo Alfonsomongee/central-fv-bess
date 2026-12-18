@@ -2,7 +2,6 @@
   "plantName": "Vega del Guadiana",
   "fictionalPlant": "fictional plant",
   "sceneLabel": "3D scene of the plant",
-  "documentTitle": "Vega del Guadiana · fictional plant",
   "runLoadError": "The data for the day could not be loaded.",
   "eventLoadError": "The dynamic event data could not be loaded.",
   "play": "Play",
@@ -548,5 +547,19 @@
   "crTodayStaleNote": "The latest daily run is from {date} (today has not been published yet).",
   "notFoundTitle": "Page not found",
   "notFoundBody": "This address does not match any view of the fictional Vega del Guadiana plant.",
-  "notFoundNavLabel": "Application areas"
+  "notFoundNavLabel": "Application areas",
+  "metaHomeTitle": "Vega del Guadiana · fictional solar and battery plant",
+  "metaHomeDescription": "What does a solar plant gain from having a battery? Open digital twin in Mérida with real weather, grid, regulation and OMIE prices. Fictional plant.",
+  "metaPlantTitle": "A day at the plant · Vega del Guadiana (fictional plant)",
+  "metaPlantDescription": "Walkthrough of a negative-price day in Mérida: solar trackers, avoided curtailment, evening discharge and daily balance against solar-only.",
+  "metaOperationTitle": "Today in the control room · Vega del Guadiana (fictional plant)",
+  "metaOperationDescription": "Daily run of the fictional plant, single-line diagram, comparison with REData peninsular demand and EMS dispatch strategies.",
+  "metaHistoryTitle": "The year and sizing · Vega del Guadiana (fictional plant)",
+  "metaHistoryDescription": "Full-year simulation, captured price, battery sizing matrix, daily ledger and ten-year LFP degradation.",
+  "metaHowItWorksTitle": "How it works · Vega del Guadiana (fictional plant)",
+  "metaHowItWorksDescription": "Auditable parameter registry, primary-source bibliography, physics engine validation and open data licences.",
+  "metaNotFoundTitle": "Page not found · Vega del Guadiana (fictional plant)",
+  "metaNotFoundDescription": "The requested route does not exist on the Vega del Guadiana fictional plant digital twin.",
+  "plantMainLabel": "Plant tour and scene",
+  "hiwBackNavLabel": "Back to plant areas"
 }

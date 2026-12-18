@@ -196,7 +196,7 @@ export function StoryPanel({
 
       <div className="story__scroll">
         {dimmed ? (
-          <h1 className="story__title">
+          <h2 className="story__title">
             <button
               type="button"
               className="story__breadcrumb-btn"
@@ -206,7 +206,7 @@ export function StoryPanel({
               <span aria-hidden="true">←</span>
               <span>{text.title}</span>
             </button>
-          </h1>
+          </h2>
         ) : (
           <>
             {kicker !== null && (
@@ -219,7 +219,7 @@ export function StoryPanel({
                 {text.title}
               </h2>
             ) : (
-              <h1 className="story__title">{text.title}</h1>
+              <h2 className="story__title">{text.title}</h2>
             )}
           </>
         )}

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://web-ekwi.vercel.app/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/en</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/planta</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/planta" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/planta" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/planta" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/en/planta</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/planta" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/planta" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/planta" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/operacion</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/operacion" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/operacion" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/operacion" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/en/operacion</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/operacion" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/operacion" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/operacion" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/como-esta-hecho</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/como-esta-hecho" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/como-esta-hecho" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/como-esta-hecho" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/en/como-esta-hecho</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/como-esta-hecho" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/como-esta-hecho" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/como-esta-hecho" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/historico</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/historico" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/historico" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/historico" />
+  </url>
+  <url>
+    <loc>https://web-ekwi.vercel.app/en/historico</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://web-ekwi.vercel.app/historico" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://web-ekwi.vercel.app/en/historico" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://web-ekwi.vercel.app/historico" />
+  </url>
+</urlset>
