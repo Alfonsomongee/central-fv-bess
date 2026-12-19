@@ -181,7 +181,7 @@ Tamaños evaluados: `1440×900`, `1280×720`, `768×1024`, `390×844` sobre las 
 | Petición `404` real y cabeceras en `/no-existe` | HTTP `200` + redirect `/` sin cabeceras de seguridad | **`HTTP/1.1 404 Not Found`** (`public/404.html`, `noindex`, enlaces `46 px` en móvil) + CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` |
 | Contraste WCAG AA (`check-contrast.mjs`) | `.story-section` inactiva `< 4,5:1` | **`57 / 57`** pares en verde (`.story-section` inactiva a `opacity: 0.78`; Tono A en pregunta #5) |
 | Foco devuelto tras `Escape` en ficha/directorio | `BODY` (perdido) | **Devuelve al disparador exacto** o `.story__title` activo (`a11y-keyboard.spec.ts` `9/9`) |
-| Regla móvil y zonas táctiles en `390×844` | 9 selectores `< 44 px`; `Mediodía` invadía 3D; `23:45` y `12`/`14:00` colisionaban | **`>= 44 px` en todos los controles fuera de topbar** (incluida `404.html`), `Mediodía` dentro de `.hud--tour`, `23:45` acotado (`data-edge="end"`) y sin colisión `12`/`14:00` (`ui-responsive.spec.ts` `9/9`) |
+| Regla móvil y zonas táctiles en `390×844` | 9 selectores `< 44 px`; `Mediodía` invadía 3D; `23:45` y `12`/`14:00` colisionaban | **`>= 44 px` en todos los controles fuera de topbar** (incluida `404.html`), `Mediodía` dentro de `.hud--tour`, `23:45` acotado (`data-edge="end"`) y sin colisión `12`/`14:00` (`ui-responsive.spec.ts` `11/11`) |
 
 ---
 

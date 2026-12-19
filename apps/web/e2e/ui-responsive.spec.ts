@@ -52,16 +52,15 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     });
   }
 
-  test("closing chapter fits inside the story reel without clipping CTA or bottom links at 1280×720, 1440×900 and 768×1024 in ES & EN (A-17)", async ({
-    page,
-  }) => {
-    await stubLiveRuns(page);
-
-    for (const vp of [
-      { width: 1280, height: 720 },
-      { width: 1440, height: 900 },
-      { width: 768, height: 1024 },
-    ]) {
+  for (const vp of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+  ]) {
+    test(`closing chapter fits inside the story reel without clipping CTA or bottom links at ${String(vp.width)}×${String(vp.height)} in ES & EN (A-17)`, async ({
+      page,
+    }) => {
+      await stubLiveRuns(page);
       await page.setViewportSize(vp);
       for (const url of ["/planta?paso=cierre", "/en/planta?paso=cierre"]) {
         await page.goto(url, { waitUntil: "domcontentloaded" });
@@ -103,8 +102,8 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
           metrics.reelBottom + 1,
         );
       }
-    }
-  });
+    });
+  }
 
   test("grid annex event caption wraps cleanly without ellipsis truncation on 390×844 mobile in ES & EN (A-19)", async ({
     page,
