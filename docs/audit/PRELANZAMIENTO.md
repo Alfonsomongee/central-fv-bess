@@ -169,13 +169,43 @@ Tamaños evaluados: `1440×900`, `1280×720`, `768×1024`, `390×844` sobre las 
 
 ---
 
-## Comparativa antes / después (Fase 3)
+## Comparativa antes / después (Fase 3 · `main` `d7ac008`)
 
-| Métrica | Antes (Fase 1 · `71b991c`) | Después (Fase 3) |
+| Métrica | Antes (Fase 1 · `71b991c`) | Después (Fase 3 · `d7ac008`) |
 |---|---|---|
-| Errores de consola en 14 rutas | `0` base; `console.error` en 404/esquema de `/historico` | *Pendiente Fase 3* |
-| Desbordamiento horizontal (60 casos) | `0 / 60` (`1280×720` cierre corta verticalmente `605 > 495`) | *Pendiente Fase 3* |
-| Presupuesto gzip inicial / total / fuentes | `462,9 / 526,1 / 88,0 kB` | *Pendiente Fase 3* |
-| Peticiones `404` real en `/no-existe` | HTTP `200` + redirect `/` | *Pendiente Fase 3* |
-| Foco devuelto tras `Escape` en ficha/directorio | `BODY` (perdido) | *Pendiente Fase 3* |
-| Zonas táctiles `< 44 px` en `390×844` | 9 selectores fuera del tour | *Pendiente Fase 3* |
+| Errores de consola / página / red (`15×4`) | `0` base; `console.error` en 404/esquema de `/historico` | **`0 / 60`** (`consoleErrors = 0`, `pageErrors = 0`, `requestFailed = 0`, `httpErrors = 0`) |
+| Desbordamiento horizontal (`15×4`) | `0 / 60` (`1280×720` cierre cortaba `605 > 495`) | **`0 / 60`**; cierre `1280×720` **`495 / 495`** y `768×1024` **`799 / 799`** (`ctaVisibleInsideReel: true`) |
+| Máximo CLS en la matriz `15×4` | `> 0` sin acotar | **`0,018`** (`<= 0,1` en `60/60`; `0,0` en `/`, `/planta`, `/en`, `/en/planta`) |
+| Semántica HTML y aviso ficticio (`15×4`) | `h1=0` en `/planta`, `main=0` en `/` y `/planta`, `hreflang=0` | **`h1 = 1` (`60/60`), `main = 1` (`60/60`), aviso ficticio `60/60`**, `hreflang` bidireccional + `sitemap.xml` (`10` URL) |
+| Presupuesto gzip inicial / total / fuentes | `462,9 / 526,1 / 88,0 kB` | **`172,1 / 475 kB`** inicial, **`527,9 / 540 kB`** todas las rutas, **`88,0 / 120 kB`** `.woff2` precargada en `<head>` (`substation-ais.glb` `−48,5 %`, 11 GLB `−36,1 %`) |
+| Petición `404` real y cabeceras en `/no-existe` | HTTP `200` + redirect `/` sin cabeceras de seguridad | **`HTTP/1.1 404 Not Found`** (`public/404.html`, `noindex`, enlaces `46 px` en móvil) + CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` |
+| Contraste WCAG AA (`check-contrast.mjs`) | `.story-section` inactiva `< 4,5:1` | **`57 / 57`** pares en verde (`.story-section` inactiva a `opacity: 0.78`; Tono A en pregunta #5) |
+| Foco devuelto tras `Escape` en ficha/directorio | `BODY` (perdido) | **Devuelve al disparador exacto** o `.story__title` activo (`a11y-keyboard.spec.ts` `9/9`) |
+| Regla móvil y zonas táctiles en `390×844` | 9 selectores `< 44 px`; `Mediodía` invadía 3D; `23:45` y `12`/`14:00` colisionaban | **`>= 44 px` en todos los controles fuera de topbar** (incluida `404.html`), `Mediodía` dentro de `.hud--tour`, `23:45` acotado (`data-edge="end"`) y sin colisión `12`/`14:00` (`ui-responsive.spec.ts` `9/9`) |
+
+---
+
+## Estado de cierre por hallazgo y verificaciones finales (Fase 3)
+
+- **Bloque A (PR `#135`, `472d0de`):** cierra `A-01`, `A-02`, `A-03`, `A-04`, `A-06`, `A-08` (`ErrorBoundary`, `404.html` + `NotFoundView`, `http.ts` con timeout/backoff/dedup, estados degradados explícitos en `/operacion` y REData, pruebas DST `92`/`100`, `e2e/resilience.spec.ts`).
+- **Bloque B (PR `#136`, `24915ca`):** cierra `A-07`, `A-09`, `A-10` (CSP + cabeceras de seguridad + caché en `apps/web/vercel.json`, `docs/ARCHITECTURE.md` §8.1, normalización estricta de URL, barrido limpio de secretos, limpieza de código muerto/CSS/i18n).
+- **Bloque C (PR `#137`, `1a4a250`):** cierra `A-11`, `A-12`, `A-13` (metadatos SEO por ruta/idioma, `canonical`/`hreflang`/`og:*`, `gen-sitemap.mjs`, `robots.txt`, `sitemap.xml`, `apple-touch-icon.png`, `<main>` y único `<h1>` por vista, `e2e/seo.spec.ts`).
+- **Bloque D (PR `#138`, `3eb909d`):** cierra `A-05`, `A-14`, `A-15`, `A-16` (`loadRegistryOnly`, manifiestos sin `.parquet`, `year.json` solo en balance/cierre, carga perezosa + precarga `.woff2`, selectores estrechos, `SkyDome` sin recompilar sombra al anochecer `60 fps`, optimización GLB `−36,1 %`, `e2e/perf.spec.ts`, móvil 4× CPU + Fast 4G `< 6 s`: `/` `3,27 s`, `/planta` `2,83 s`).
+- **Bloque E (PR `#139`, `cad6606`):** cierra `A-17`, `A-19`, `A-20`, `A-21`, `A-22` (cierre `1280×720` completo, envoltura móvil en anexo, mínimos táctiles `44 px`, estados `:active`, 138 tokens de espaciado, reserva de huecos, `e2e/ui-responsive.spec.ts`, capturas Linux regeneradas).
+- **Bloque F (PR `#140`, `5515eef`):** cierra `A-18`, `A-23`, `A-24`, `A-25`, `A-26` (continuidad de `#hash` y `day=` entre ES↔EN, restauración de foco tras `Escape`, `check-contrast.mjs` `57/57`, cancelación inmediata de bloqueo por `wheel`, ARIA en uPlot, glosario ES/EN en `DESIGN.md` §7.1, `Verified` en EN, `e2e/a11y-keyboard.spec.ts`).
+- **Correcciones de revisión Fase 3 (PR `#141`, `d7ac008`):**
+  - `independent-reviewer` (sin contexto del autor, `71b991c..main`): **`0` S1, `0` S2**; corrigió los `2` S3 menores (`otherLocalePath` frente a barras iniciales repetidas en `i18n/index.ts` y foco `.skip-directory` en `PlantView.tsx`).
+  - `design-critic` (sobre capturas de producción `5515eef`):
+    - el supuesto `S1` de franja negra sobre la escena 3D en escritorio y portada quedó **descartado en producción** mediante comprobación directa con Chromium Windows `headless: false` sobre `https://web-ekwi.vercel.app/` (`/` y `/planta?paso=2` rinden sin franja alguna, igual que los snapshots Linux de CI; la franja es exclusiva del compositor software `chromium-headless-shell` en Windows);
+    - los `2` `S2` reales en móvil (`Mediodía` sobresaliendo sobre el 3D en `.hud--tour .ruler__marks` y recorte/colisión de `23:45` y `12`/`14:00` en la regla móvil) y el `S3` de botones `< 44 px` en móvil de `public/404.html` quedaron **corregidos y verificados en vivo** en `https://web-ekwi.vercel.app/` con snapshots Linux (`cierre-*` y `paso-4-*`) regenerados y `7/7` checks CI en verde;
+    - observaciones menores `S3`/`S4` anotadas para futura iteración sin bloquear ni reabrir ADRs vigentes: altura total de `.hud` frente al límite de `120 px` para la barra `.timeline` (`tour.spec.ts`), ausencia de escala Y en las barras SVG mensuales de `/historico`, uso de `·` y siglas `PV` heredadas en prosa EN, etiqueta `24 h en 2,4 min` coherente con `PLAYBACK_SPEED = 600`, y separador `‖` / frecuencia a 2 decimales en el anexo móvil.
+
+### Evidencia de producción (`https://web-ekwi.vercel.app/`, commit `d7ac008`)
+
+- `curl -sI /` → `HTTP/1.1 200 OK` (CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`).
+- `curl -sI /planta` → `HTTP/1.1 200 OK`.
+- `curl -sI /no-existe` → `HTTP/1.1 404 Not Found` (`public/404.html`, regla `@media (max-width: 768px) { nav a { min-height: 44px; } }` verificada en vivo con altura `46 px`).
+- `curl -sI /robots.txt` → `HTTP/1.1 200 OK` (`Sitemap: https://web-ekwi.vercel.app/sitemap.xml`).
+- `curl -sI /sitemap.xml` → `HTTP/1.1 200 OK` (`application/xml`, `10` URL canónicas ES/EN).
+- `curl -sI /og.png` → `HTTP/1.1 200 OK` (`image/png`, `497 151 B`, dimensiones PNG reales `1200×627`).
+- Capturas en vivo (`desktop-03-planta-cierre` con `headless: false`, `mobile-02-planta-paso2`, `mobile-03-planta-cierre`, `mobile-08-404`): cero franja negra, cero recortes ni desbordamientos y aviso de planta ficticia visible en todas.
