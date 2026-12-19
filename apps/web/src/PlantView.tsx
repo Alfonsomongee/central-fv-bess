@@ -354,9 +354,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         <button
           type="button"
           className="skip-directory"
-          onClick={() => {
-            setDirectoryOpen(true);
-          }}
+          onClick={handleOpenDirectory}
         >
           {t.dirSkipLink} ({catalogue.byId.size})
         </button>

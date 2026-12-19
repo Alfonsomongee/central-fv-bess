@@ -48,6 +48,8 @@ describe("i18n", () => {
     expect(otherLocalePath("/en/planta", "en")).toBe("/planta");
     expect(otherLocalePath("/", "es")).toBe("/en");
     expect(otherLocalePath("/en", "en")).toBe("/");
+    expect(otherLocalePath("/en//evil.com", "en")).toBe("/evil.com");
+    expect(otherLocalePath("//evil.com", "es")).toBe("/en/evil.com");
   });
 
   it("provides unique route titles, non-empty descriptions and bidirectional hreflangs", () => {

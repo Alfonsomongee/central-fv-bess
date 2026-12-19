@@ -1560,6 +1560,16 @@ body {
   visibility: hidden;
 }
 
+.ruler__needle[data-edge="start"] .ruler__needle-label {
+  left: 0;
+  transform: none;
+}
+
+.ruler__needle[data-edge="end"] .ruler__needle-label {
+  left: 100%;
+  transform: translateX(-100%);
+}
+
 /* In the two-lane chart the needle always says the hour, below the plot over the axis. */
 .ruler--lanes .ruler__needle-label {
   top: calc(100% + 1px);
@@ -4050,7 +4060,7 @@ b {
 
   .hud.hud--tour {
     inset: calc(var(--topbar-live-h, 40px) + 42dvh) 0 auto 0;
-    padding: var(--space-1) var(--space-2);
+    padding: 0 var(--space-2) var(--space-1);
     border-top: 0;
   }
 
@@ -4144,8 +4154,21 @@ b {
     min-height: 44px;
   }
 
+  .hud--tour .ruler__marks {
+    height: 44px;
+  }
+
   .hud--tour .ruler__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-height: 44px;
+    height: 44px;
+    line-height: 1;
+  }
+
+  .hud--tour .ruler__mark::after {
+    inset: 0 -4px;
   }
 
   /* Intro on mobile: top-down directional veil leaving 3D field open in lower half. */

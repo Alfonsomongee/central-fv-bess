@@ -226,4 +226,85 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
 
     expect(matched).toEqual(requiredTargets);
   });
+
+  test("mobile tour ruler marks stay inside HUD below 3D scene and needle labels never clip or collide with ticks at 390×844 (Phase 3 design-critic)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubLiveRuns(page);
+
+    await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".story--active .story__headline")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.ruler__mark[aria-current="step"]')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const paso2Geometry = await page.evaluate(() => {
+      const scene = document.querySelector(".scene")?.getBoundingClientRect();
+      const hud = document.querySelector(".hud")?.getBoundingClientRect();
+      const marks = [...document.querySelectorAll(".ruler__mark")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: el.textContent.trim(), top: r.top, bottom: r.bottom, height: r.height };
+      });
+      const needle = document.querySelector(".ruler__needle-label")?.getBoundingClientRect();
+      const ticks = [...document.querySelectorAll(".ruler__tick")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: el.textContent.trim(), left: r.left, right: r.right };
+      });
+      return {
+        sceneBottom: scene?.bottom ?? 0,
+        hudTop: hud?.top ?? 0,
+        marks,
+        needle: needle
+          ? { text: document.querySelector(".ruler__needle-label")?.textContent.trim() ?? "", left: needle.left, right: needle.right }
+          : null,
+        ticks,
+      };
+    });
+
+    expect(paso2Geometry.marks.length).toBeGreaterThan(0);
+    for (const mark of paso2Geometry.marks) {
+      expect(mark.height, `${mark.text} height`).toBeGreaterThanOrEqual(43.5);
+      expect(mark.top, `${mark.text} top >= hud top`).toBeGreaterThanOrEqual(paso2Geometry.hudTop - 0.5);
+      expect(mark.top, `${mark.text} top >= scene bottom`).toBeGreaterThanOrEqual(paso2Geometry.sceneBottom - 0.5);
+    }
+    expect(paso2Geometry.needle).not.toBeNull();
+    if (paso2Geometry.needle) {
+      for (const tick of paso2Geometry.ticks) {
+        const gap = Math.max(tick.left - paso2Geometry.needle.right, paso2Geometry.needle.left - tick.right);
+        expect(gap, `gap between needle (${paso2Geometry.needle.text}) and tick (${tick.text}) on paso=2`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    for (const url of ["/planta?paso=1", "/planta?paso=3", "/planta?paso=cierre"]) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".story--active .story__title")).toBeVisible({ timeout: 30_000 });
+      await page.evaluate(() => document.fonts.ready);
+
+      const geom = await page.evaluate(() => {
+        const hud = document.querySelector(".hud")?.getBoundingClientRect();
+        const needleEl = document.querySelector(".ruler__needle-label");
+        const needle = needleEl?.getBoundingClientRect();
+        const ticks = [...document.querySelectorAll(".ruler__tick")].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { text: el.textContent.trim(), left: r.left, right: r.right };
+        });
+        return {
+          hudRight: hud?.right ?? 390,
+          needle: needle ? { text: needleEl?.textContent.trim() ?? "", left: needle.left, right: needle.right } : null,
+          ticks,
+        };
+      });
+
+      expect(geom.needle, `needle on ${url}`).not.toBeNull();
+      if (geom.needle) {
+        expect(geom.needle.left, `needle left >= 0 on ${url}`).toBeGreaterThanOrEqual(0);
+        expect(geom.needle.right, `needle right <= 382 on ${url}`).toBeLessThanOrEqual(390 - 8);
+        expect(geom.needle.right, `needle right <= hudRight - 8 on ${url}`).toBeLessThanOrEqual(geom.hudRight - 8);
+        for (const tick of geom.ticks) {
+          const gap = Math.max(tick.left - geom.needle.right, geom.needle.left - tick.right);
+          expect(gap, `gap between needle (${geom.needle.text}) and tick (${tick.text}) on ${url}`).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
+  });
 });
