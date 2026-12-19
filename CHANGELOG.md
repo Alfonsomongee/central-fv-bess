@@ -5,7 +5,7 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
 ### Auditoría y pulido pre-lanzamiento (Encargo 4)
-- **Fase 0:** dominio canónico único `https://web-ekwi.vercel.app` (`src/siteConfig.ts`, PR #132); descarga real de contraste ENTSO-E 17.1.G (`69.935` filas, PR #133), quedando CAMS (`403` ADS) y AEMET (sin clave local) documentados en `verified: false`; paquete de datos Zenodo validado (`CITATION.cff`, `.zenodo.json`, `vega dataset export`) a la espera de webhook OAuth y confirmación de tag `v1.2` por el autor.
+- **Fase 0:** dominio canónico único `https://web-ekwi.vercel.app` (`src/siteConfig.ts`, PR #132); descarga real de contraste completa ADR 0040 (`ENTSO-E 17.1.G`, `AEMET OpenData` y `CAMS ADS`, PR #133 y #143); paquete de datos Zenodo validado (`CITATION.cff`, `.zenodo.json`, `vega dataset export`) con webhook activo a la espera de confirmación de tag `v1.2` por el autor.
 - **Bloques A–F (PRs #135–#140) y revisión final (PR #141):**
   - Robustez: `ErrorBoundary` en raíz/rutas/escena, `404.html` estática con `HTTP 404` real en Vercel y `NotFoundView`, capa `http.ts` con timeout/backoff/deduplicación, avisos degradados explícitos en «Hoy» y REData, normalización de parámetros URL y pruebas DST `92`/`100`.
   - Seguridad y caché: cabeceras CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` y políticas `Cache-Control` en `apps/web/vercel.json`, documentadas en `docs/ARCHITECTURE.md` §8.1; limpieza de código muerto, `console.*` y claves i18n sin uso.
@@ -16,11 +16,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - Sin cambios de modelo físico ni de esquema de datos; sin etiquetas git creadas.
 
 ### Primera descarga real de contraste de entradas (ADR 0040)
-- `data/validation/input_crosscheck.json`: descargados los precios de desbalance de España en
-  ENTSO-E 17.1.G (`2025-12-01` a `2026-11-30`, `69.935` filas a `15 min`), y marcada `entsoe-tp` como
-  `verified: true` en `data/bibliography/references.yaml`.
-- CAMS (`HTTP 403`: licencias del conjunto pendientes en ADS) y AEMET (`AEMET_API_KEY` ausente en
-  el `.env` local) permanecen en `verified: false` con su motivo.
+- `data/validation/input_crosscheck.json` completo con las tres fuentes independientes (`2025-12-01` a `2026-11-30`):
+  - **CAMS solar radiation time-series** (`4.733` horas con sol, sesgo `−10,616 W/m²`, RMSE `70,356 W/m²`, `r = 0,9745`, integral anual `1.814,8` frente a `1.865,1 kWh/m²`, ratio `0,9731`), `cams-radiation` marcada como `verified: true` (`2026-12-19`);
+  - **AEMET OpenData** (estación `4410X` `MÉRIDA`, `364` días, sesgo `+0,081 °C`, RMSE `1,194 °C`, `r = 0,9911`, sin campos ausentes en `metadatos`), `aemet-opendata` marcada como `verified: true` (`2026-12-19`);
+  - **ENTSO-E 17.1.G** (`69.935` filas a `15 min`, categorías `A04` y `A05`), `entsoe-tp` marcada como `verified: true` (`2026-12-17`).
 
 ### Devlog del hito «mejoras de la exploración de datos»
 - `docs/devlog/2026-12-17-mejoras-exploracion-datos.md`: dimensionado de la batería, precio

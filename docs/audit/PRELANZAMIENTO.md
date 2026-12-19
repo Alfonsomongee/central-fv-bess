@@ -158,14 +158,14 @@ Tamaños evaluados: `1440×900`, `1280×720`, `768×1024`, `390×844` sobre las 
 5. **Bloque E · Interfaz y responsive:** `A-17`, `A-18`, `A-19`, `A-20`, `A-21`, `A-22` (+ regeneración Linux de snapshots).
 6. **Bloque F · Accesibilidad y textos:** `A-23`, `A-24`, `A-25`, `A-26` (+ `scripts/check-contrast.mjs`, glosario ES/EN y pruebas de teclado E2E).
 
-### Preguntas para el autor (requieren decisión o desbloqueo)
+### Preguntas para el autor (estado a `2026-12-19`)
 
-1. **Zenodo OAuth (Fase 0 · 0-2):** el repositorio sigue sin webhook de `zenodo.org` (`hooks: []`). Necesita activar `Alfonsomongee/central-fv-bess` en `https://zenodo.org/account/settings/github/`.
-2. **Confirmación de release/tag `v1.2` (Fase 0 · 0-2):** ¿confirmas crear la release `v1.2` sobre `main` tras activar Zenodo?
-3. **CAMS ADS (Fase 0 · 0-1):** la descarga devolvió HTTP 403 por licencia no aceptada en el portal ADS con la cuenta actual. ¿La aceptas o prefieres mantener `cams-radiation` como `verified: false` hasta entonces?
-4. **AEMET local y GitHub Secret `ENTSOE_API_KEY` (Fase 0 · 0-1):** `AEMET_API_KEY` no estaba definida en `.env` local (se registró el motivo) y `ENTSOE_API_KEY` no figuraba en `gh secret list` a 2026-12-17. ¿Se mantienen fuera de CI hasta añadirlos?
-5. **Velo Tono A vs contraste AA (`A-24`, `DESIGN.md §6`):** el degradado derecho `rgba(21,25,28,0.6)` de `global.css:522` baja `textSecondary` a `3,53:1` sobre horizonte diurno (`#C2CDD7`) y `2,92:1` sobre `#ECEBE9`. ¿Autorizas reforzar el velo en el borde derecho (o dar fondo legible a la tarjeta de texto sobre escena) sin romper la intención visual del Tono A?
-6. **CSP y orígenes externos (`A-09`):** además de `'self'`, Supabase (`VITE_SUPABASE_URL`), `raw.githubusercontent.com` (`live-runs`) y `apidatos.ree.es` (REData), ¿hay algún dominio propio o futuro previsto que deba permitirse en `connect-src` / `img-src`?
+1. **Zenodo OAuth (Fase 0 · 0-2) — Resuelta (`2026-12-19`):** webhook de `zenodo.org` activo (`id: 727133100`, evento `release`).
+2. **Confirmación de release/tag `v1.2` (Fase 0 · 0-2) — Pendiente:** ¿confirmas publicar la *release* `v1.2` sobre `main` ahora que el webhook de Zenodo está activo?
+3. **CAMS ADS (Fase 0 · 0-1) — Resuelta (`2026-12-19`):** licencias aceptadas por el autor en Copernicus ADS y descarga real completada (`4.733` horas con sol, sesgo `−10,616 W/m²`, RMSE `70,356 W/m²`, `r = 0,9745`, ratio anual `0,9731`, `1.814,8` vs `1.865,1 kWh/m²`, `cams-radiation: verified: true`).
+4. **AEMET local y GitHub Secret `ENTSOE_API_KEY` (Fase 0 · 0-1) — Resuelta (`2026-12-19`):** descarga real de AEMET completada en local (`4410X` `MÉRIDA`, `364` días, sesgo `+0,081 °C`, RMSE `1,194 °C`, `r = 0,9911`, `aemet-opendata: verified: true`) y `ENTSOE_API_KEY` confirmado en GitHub Secrets (`gh secret list`, junto a `AEMET_API_KEY` y `CAMS_ADS_KEY`).
+5. **Velo Tono A vs contraste AA (`A-24`, `DESIGN.md §6`) — Resuelta (`2026-12-19`):** decisión del autor mantener el velo actual sin cambios.
+6. **CSP y dominios externos (`A-09`) — Resuelta (`2026-12-19`):** decisión del autor dejar `https://web-ekwi.vercel.app` y la CSP actual por ahora.
 
 ---
 
