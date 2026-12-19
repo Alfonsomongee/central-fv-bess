@@ -112,8 +112,8 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
 | Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 bloques A–F cerrados; listo para Fase 3) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
-| Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; espera OAuth Zenodo (`hooks: []`) y «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
-| Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E verificada (`69 935` filas); CAMS (403 licencias ADS) y AEMET (ausente en `.env` local) pendientes | PR #133 (`71b991c`) |
+| Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; webhook Zenodo activo (`id: 727133100`), espera «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
+| Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | parcial: ENTSO-E (`69 935` filas) y AEMET (`4410X` `MÉRIDA`, `364` d, sesgo `+0,081 °C`, RMSE `1,194 °C`) verificadas; solo CAMS (`403` licencias ADS) pendiente | PR #133 (`71b991c`), PR #143 |
 | Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | PR #134 (`dc10ba0`) |
 | Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | hecho | PR #135 (`472d0de`); HTTP 404 verificado en `web-ekwi.vercel.app/no-existe` |
 | Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | hecho | PR #136 (`24915ca`); cabeceras y caché verificadas en producción |
@@ -204,6 +204,15 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-19 — Antigravity — Contraste real AEMET (ADR 0040) y decisiones del autor (#1, #4, #5, #6)
+
+- **AEMET (`data/validation/input_crosscheck.json`, PR #143):** ejecutado `validate_weather_inputs.py --skip cams` tras añadir el autor `AEMET_API_KEY` en `.env` local. Descargada estación `4410X` `MÉRIDA` (`228 m`, `2025-12-01` a `2026-11-30`): **`364`** días, temperatura media de referencia **`18,789 °C`**, sesgo **`+0,081 °C`**, RMSE **`1,194 °C`**, `r = 0,9911`, `fields_missing_from_metadatos: []`. Marcada `aemet-opendata` como `verified: true` en `data/bibliography/references.yaml`, regenerado `bibliography.json` y actualizados `VALIDATION.md`, `MODEL_CARD.md` y `CHANGELOG.md`.
+- **Verificaciones de cuenta:**
+  - Webhook Zenodo (#1): confirmado activo (`id: 727133100`, evento `release`).
+  - GitHub Secrets (#4): confirmados `AEMET_API_KEY`, `CAMS_ADS_KEY`, `ENTSOE_API_KEY`, `ESIOS_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`.
+- **Decisiones del autor registradas en `docs/audit/PRELANZAMIENTO.md`:** #5 mantener el velo Tono A actual (`DESIGN.md §6`); #6 dejar el dominio `https://web-ekwi.vercel.app` y la CSP actual por ahora.
+- **Pendiente del autor:** #2 confirmación expresa para publicar *release*/tag `v1.2`; #3 aceptar licencias de `cams-solar-radiation-timeseries` en Copernicus ADS.
 
 ### 2026-12-19 — Antigravity — Encargo 4 · Fase 3 (Verificación final, correcciones de revisión y cierre)
 

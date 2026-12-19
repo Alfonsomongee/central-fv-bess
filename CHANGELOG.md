@@ -16,11 +16,14 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 - Sin cambios de modelo físico ni de esquema de datos; sin etiquetas git creadas.
 
 ### Primera descarga real de contraste de entradas (ADR 0040)
-- `data/validation/input_crosscheck.json`: descargados los precios de desbalance de España en
-  ENTSO-E 17.1.G (`2025-12-01` a `2026-11-30`, `69.935` filas a `15 min`), y marcada `entsoe-tp` como
-  `verified: true` en `data/bibliography/references.yaml`.
-- CAMS (`HTTP 403`: licencias del conjunto pendientes en ADS) y AEMET (`AEMET_API_KEY` ausente en
-  el `.env` local) permanecen en `verified: false` con su motivo.
+- `data/validation/input_crosscheck.json`:
+  - descargados los precios de desbalance de España en ENTSO-E 17.1.G (`2025-12-01` a `2026-11-30`,
+    `69.935` filas a `15 min`), `entsoe-tp` marcada como `verified: true`;
+  - descargada la temperatura media diaria de AEMET OpenData (estación `4410X` `MÉRIDA`, `364` días,
+    sesgo `+0,081 °C`, RMSE `1,194 °C`, `r = 0,9911`, sin campos ausentes en `metadatos`),
+    `aemet-opendata` marcada como `verified: true` (`2026-12-19`).
+- CAMS (`HTTP 403`: licencias del conjunto pendientes de aceptar en ADS) permanece en `verified: false`
+  con su motivo.
 
 ### Devlog del hito «mejoras de la exploración de datos»
 - `docs/devlog/2026-12-17-mejoras-exploracion-datos.md`: dimensionado de la batería, precio
