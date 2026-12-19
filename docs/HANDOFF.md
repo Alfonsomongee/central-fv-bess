@@ -100,7 +100,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | A3 Precio capturado en «El año» (ADR 0038 aceptada) | hecho | PR #118 |
 | Bug de `live-runs`: previsión D−1 perdida al cambiar el registro | hecho | PR #119 |
 | B3 Año interanual PVGIS 2005–2023 en `/como-esta-hecho` | hecho | PR #120 |
-| A7 Conjunto de datos citable (`vega dataset export`, Zenodo) | hecho; falta que el autor active Zenodo | PR #121 |
+| A7 Conjunto de datos citable (`vega dataset export`, Zenodo) | hecho | PR #121, release `v1.2`, DOI [`10.5281/zenodo.25417452`](https://doi.org/10.5281/zenodo.25417452) |
 | ADR 0037 compactación mensual de `live-runs` (aceptada) | hecho | PR #122 |
 | A1 + A6 Matriz de batería y coste de ciclado en «El año» (ADR 0039 aceptada) | hecho | PR #123 (`656a930`) |
 | B4 Open-Meteo Ensemble | no empezado: espera la respuesta sobre uso no comercial de Open-Meteo | — |
@@ -110,10 +110,10 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | e2e: selectores ambiguos y gráficas de «Hoy» en móvil (T17) | hecho | PR #124 |
 | Tono A de la escena (colores reales apagados, velo) y capturas Linux regeneradas | hecho | PR #125 |
 | ADR 0041 relato en scroll, un capítulo por pantalla | hecho (aprobada por el autor) | PR #127 (ADR), #129 (código) |
-| Encargo 4: auditoría pre-lanzamiento | en curso (Fase 2 bloques A–F cerrados; listo para Fase 3) | `docs/prompts/04-auditoria-prelanzamiento.md` |
+| Encargo 4: auditoría pre-lanzamiento | hecho (Fase 0–3 completas, release `v1.2` y DOI publicados) | `docs/prompts/04-auditoria-prelanzamiento.md` |
 | Fase 0 · 0-3 Dominio canónico único (`https://web-ekwi.vercel.app`) | hecho | PR #132 (`3039807`) |
-| Fase 0 · 0-2 Preparación Zenodo (`.zenodo.json`, `CITATION.cff`, `vega dataset export`) | preparado; webhook Zenodo activo (`id: 727133100`), espera «sí» del autor al tag `v1.2` | PR #132 (`CITATION.cff`) |
-| Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | hecho (3/3 fuentes verificadas: ENTSO-E, AEMET y CAMS) | PR #133 (`71b991c`), PR #143 |
+| Fase 0 · 0-2 Release `v1.2` y DOI en Zenodo (`CITATION.cff`, `.zenodo.json`, `vega dataset export`) | hecho (release `v1.2` + `vega-dataset-v1.2.zip` + DOI concepto `10.5281/zenodo.25417452` / versión `10.5281/zenodo.25417453`) | PR #132, PR #144 |
+| Fase 0 · 0-1 Contraste real ADR 0040 (`input_crosscheck.json`) | hecho (3/3 fuentes verificadas: ENTSO-E, AEMET y CAMS) | PR #133 (`71b991c`), PR #143 (`3e68873`) |
 | Fase 1 · Auditoría pre-lanzamiento (26 hallazgos: 3 S1, 12 S2, 10 S3, 1 S4) | hecho | PR #134 (`dc10ba0`) |
 | Fase 2 · Bloque A (Robustez y errores: `A-01`–`A-08`) | hecho | PR #135 (`472d0de`); HTTP 404 verificado en `web-ekwi.vercel.app/no-existe` |
 | Fase 2 · Bloque B (Seguridad y limpieza: `A-09`, `A-10`) | hecho | PR #136 (`24915ca`); cabeceras y caché verificadas en producción |
@@ -121,12 +121,12 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Fase 2 · Bloque D (Rendimiento: `A-14`, `A-15`, `A-16`) | hecho | PR #138 (`3eb909d`); preload de fuente y lazy 3D verificados en producción |
 | Fase 2 · Bloque E (Interfaz y responsive: `A-17`, `A-19`–`A-22`) | hecho | PR #139 (`cad6606`); capturas Linux regeneradas y verificadas en producción |
 | Bloque F — Accesibilidad, `A-18`, contraste WCAG AA y textos | hecho | PR #140 (`5515eef`) |
-| Fase 3 · Verificación final y correcciones de revisión independiente | hecho | PR #141 (`d7ac008`) y PR #142 |
-| Encargo 4: auditoría pre-lanzamiento (`04-auditoria-prelanzamiento.md`) | hecho; pendientes decisiones del autor | [`docs/audit/PRELANZAMIENTO.md`](audit/PRELANZAMIENTO.md) |
+| Fase 3 · Verificación final y correcciones de revisión independiente | hecho | PR #141 (`d7ac008`) y PR #142 (`423c966`) |
+| Encargo 4: auditoría pre-lanzamiento (`04-auditoria-prelanzamiento.md`) | hecho (`6/6` preguntas del autor resueltas; release `v1.2` publicada) | [`docs/audit/PRELANZAMIENTO.md`](audit/PRELANZAMIENTO.md) |
 
 Siguiente paso:
-1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
-2. **Claves externas restantes**: `SUPABASE_URL` ya guardado en GitHub Secrets; falta añadir `SUPABASE_SERVICE_ROLE_KEY` en GitHub Secrets y `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel + Redeploy.
+1. **Release `v1.2` publicada y archivada en Zenodo** (`10.5281/zenodo.25417452` / `10.5281/zenodo.25417453`). Futuros tags siguen exigiendo confirmación expresa del autor.
+2. **Claves externas restantes**: `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` ya guardados en GitHub Secrets; confirmar `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel + Redeploy si se activa el ledger en la web.
 
 Revisión independiente del 2026-12-12 (estado tras PR #65 y v1.2):
 - **Cerrada en PR B (`feat/web-v1.2-ux`):** el pie REData incluye ahora fecha y hora completas en `Europe/Madrid` (ADR 0016). Queda pendiente únicamente una nueva pasada formal de `independent-reviewer` sobre v1.2 cuando el autor lo solicite antes de crear tag.
@@ -204,6 +204,16 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-19 — Antigravity — Release `v1.2`, paquete de datos y DOI de Zenodo (Fase 0 · 0-2)
+
+- **Release publicada:** tras la confirmación expresa del autor (`«si»`), se publicó [`v1.2`](https://github.com/Alfonsomongee/central-fv-bess/releases/tag/v1.2) sobre `main` en `3e68873be8d2e58bb96dceeffb31118e6df10c5c`.
+- **Paquete de datos adjunto:** `dataset-release.yml` (run `50487304552`, `20 s`, verde) subió `vega-dataset-v1.2.zip` (`853 904 B`, `sha256:a4d2c1ccf609a7c354ddedd1f08db2e5df15eb4880414ea6ccf03b8eddbfc66d`, `datapackage.json` + `SHA256SUMS`, sin REData ni ESIOS ERNI).
+- **Archivo en Zenodo y DOIs verificados:**
+  - Registro `25417453` (`Alfonsomongee/central-fv-bess-v1.2.zip`, `12 527 232 B`, licencia `apache2.0`).
+  - **DOI de concepto:** [`10.5281/zenodo.25417452`](https://doi.org/10.5281/zenodo.25417452) (`HTTP 302` → `200 OK`).
+  - **DOI de versión `v1.2`:** [`10.5281/zenodo.25417453`](https://doi.org/10.5281/zenodo.25417453) (`HTTP 302` → `200 OK`).
+- **Metadatos actualizados (PR #144):** `CITATION.cff` (`version: "1.2"`, `date-released: 2026-12-19`, `doi` e `identifiers`), *badge* DOI en `README.md`, sección `## [1.2] - 2026-12-19` en `CHANGELOG.md`, pregunta **#2** cerrada en `docs/audit/PRELANZAMIENTO.md` (`6/6` resueltas) y este relevo en `docs/HANDOFF.md`. Sin cambios de modelo físico ni de esquema.
 
 ### 2026-12-19 — Antigravity — Contraste real completo AEMET + CAMS (ADR 0040) y decisiones del autor (#1, #3, #4, #5, #6)
 

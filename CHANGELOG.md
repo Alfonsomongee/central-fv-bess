@@ -4,8 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+
+## [1.2] - 2026-12-19
+- **Release pública y archivo citable en Zenodo:** etiqueta `v1.2` publicada en [`3e68873`](https://github.com/Alfonsomongee/central-fv-bess/releases/tag/v1.2) con el paquete `vega-dataset-v1.2.zip` (`853.904 B`, `datapackage.json` y `SHA256SUMS`, `sha256:a4d2c1ccf609a7c354ddedd1f08db2e5df15eb4880414ea6ccf03b8eddbfc66d`) adjunto por `dataset-release.yml`. DOI de concepto: [`10.5281/zenodo.25417452`](https://doi.org/10.5281/zenodo.25417452); DOI de la versión `v1.2`: [`10.5281/zenodo.25417453`](https://doi.org/10.5281/zenodo.25417453) (`Alfonsomongee/central-fv-bess-v1.2.zip`, `12.527.232 B`).
+
 ### Auditoría y pulido pre-lanzamiento (Encargo 4)
-- **Fase 0:** dominio canónico único `https://web-ekwi.vercel.app` (`src/siteConfig.ts`, PR #132); descarga real de contraste completa ADR 0040 (`ENTSO-E 17.1.G`, `AEMET OpenData` y `CAMS ADS`, PR #133 y #143); paquete de datos Zenodo validado (`CITATION.cff`, `.zenodo.json`, `vega dataset export`) con webhook activo a la espera de confirmación de tag `v1.2` por el autor.
+- **Fase 0:** dominio canónico único `https://web-ekwi.vercel.app` (`src/siteConfig.ts`, PR #132); descarga real de contraste completa ADR 0040 (`ENTSO-E 17.1.G`, `AEMET OpenData` y `CAMS ADS`, PR #133 y #143); paquete de datos Zenodo publicado con la release `v1.2` (`CITATION.cff`, `.zenodo.json`, `vega-dataset-v1.2.zip`, DOI de concepto `10.5281/zenodo.25417452`).
 - **Bloques A–F (PRs #135–#140) y revisión final (PR #141):**
   - Robustez: `ErrorBoundary` en raíz/rutas/escena, `404.html` estática con `HTTP 404` real en Vercel y `NotFoundView`, capa `http.ts` con timeout/backoff/deduplicación, avisos degradados explícitos en «Hoy» y REData, normalización de parámetros URL y pruebas DST `92`/`100`.
   - Seguridad y caché: cabeceras CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` y políticas `Cache-Control` en `apps/web/vercel.json`, documentadas en `docs/ARCHITECTURE.md` §8.1; limpieza de código muerto, `console.*` y claves i18n sin uso.
