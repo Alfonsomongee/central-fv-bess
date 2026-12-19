@@ -123,7 +123,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Bloque F — Accesibilidad, `A-18`, contraste WCAG AA y textos | hecho | PR #140 (`5515eef`) |
 | Fase 3 · Verificación final y correcciones de revisión independiente | hecho | PR #141 (`d7ac008`) y PR #142 (`423c966`) |
 | Encargo 4: auditoría pre-lanzamiento (`04-auditoria-prelanzamiento.md`) | hecho (`6/6` preguntas del autor resueltas; release `v1.2` publicada) | [`docs/audit/PRELANZAMIENTO.md`](audit/PRELANZAMIENTO.md) |
-| Campaña LinkedIn (Fases 1–2: inventario, respaldo, cronología, guion, locución ES/EN y planos) | hecho (espera `media/campaign/vo_es.*` y opcionalmente `vo_en.*` del autor para Fases 3–5) | Rama `feat/campaign-launch` (`docs/campaign/`) |
+| Campaña LinkedIn (Fases 1–5: inventario, guion, producción de vídeos 4:5/16:9/15 s, carrusel PDF, 7 posts con 14 capturas reales, docs y entrega) | hecho (rama `feat/campaign-launch` con PR abierto sin fusionar; vídeos finales en `dist/campaign/` ignorados por git) | Rama `feat/campaign-launch` (`docs/campaign/`, `scripts/campaign/`, `dist/campaign/`) |
 
 Siguiente paso:
 1. **Release `v1.2` publicada y archivada en Zenodo** (`10.5281/zenodo.25417452` / `10.5281/zenodo.25417453`). Futuros tags siguen exigiendo confirmación expresa del autor.
@@ -205,6 +205,12 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-19 — Antigravity — Campaña de lanzamiento LinkedIn: Fases 3, 4 y 5 completas
+- **Vídeo y audio:** incorporada `media/campaign/vo_es.mp3` (`65,07 s`), instalado `Gyan.FFmpeg 9.1` a nivel de usuario y creado el pipeline reproducible `pnpm campaign:render` (`scripts/campaign/`: `export-series.py`, `align-vo.py`, `audio-mix.py`, `easing.mjs`, `plates.mjs`, `render-campaign.mjs`). Alineación determinista `scipy-acoustic-vad-dp-forced-aligner` (`67,07 s` totales; respaldo `P5–P10 = 35,47 s = 52,9 %`; aviso de planta ficticia `13,07 s`). Mezcla EBU R128 sin música externa: principal **`−14,11 LUFS` / `−1,49 dBTP`**, corte 15 s **`−14,23 LUFS` / `−1,50 dBTP`**.
+- **Exportaciones en `dist/campaign/` (gitignored, todas `H.264 High`, `yuv420p tv`, `30 fps`, `AAC 48 kHz`, `+faststart`, `< 11 MB`):** `vega_lanzamiento_4x5.mp4` (`8,13 MB`), `vega_lanzamiento_4x5_en.mp4` (`7,96 MB`), `vega_lanzamiento_16x9.mp4` (`10,46 MB`), `vega_lanzamiento_16x9_en.mp4` (`10,46 MB`), `vega_15s_4x5.mp4` (`2,98 MB`), `portada_4x5.png`, `portada_16x9.png` y 4 `.srt` ES/EN. QA visual sobre los 25 fotogramas + 7 parches (`P2/P3` ejes, `P5` 4:5 margen sobre subtítulos y limpieza residual, `P8` `0,3 pu` / `DISEÑO`, `yuv420p tv`): cero defectos.
+- **Hilo de construcción (`pnpm campaign:hilo`):** `docs/campaign/HILO.md` (Opción c: carrusel PDF de 10 págs. + 7 posts `≤ 1.300` car.) y `docs/campaign/hilo/` con `carrusel_vega_construccion.pdf` (`984,5 kB`), `7` fichas editoriales `1080×1350` y **`14` capturas reales `1440×900`** de la web (2 por post, incluyendo unifilar ISA-101, `SourcePanel`, `BOE-A-2020-8965`, PVGIS y anexo RMS).
+- **Entrega y PR:** escritos `POST_LANZAMIENTO.md`, `PRODUCCION.md`, `LICENCIAS_MEDIA.md`, `ENTREGA.md` y actualizadas `DECISIONES.md` (`D14–D17`). Verificado `check-no-domain-literals.mjs` (`0` hits). Rama `feat/campaign-launch` subida con PR abierto sin fusionar (nada publicado en LinkedIn).
 
 ### 2026-12-19 — Antigravity — Campaña de lanzamiento LinkedIn: Fases 1 y 2 completas
 

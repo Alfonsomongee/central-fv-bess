@@ -1,0 +1,44 @@
+{
+  "target_integrated_lufs": -14.0,
+  "target_true_peak_max_dbtp": -1.0,
+  "music": "none (zero external audio)",
+  "transitions": "deterministic numpy damped sine (-26 dBFS, 0.16 s) + precision pulse (-29/-30 dBFS, 0.035 s)",
+  "main": {
+    "duration_s": 67.071,
+    "sample_rate_hz": 48000,
+    "integrated_lufs": -14.11,
+    "true_peak_dbtp": -1.49,
+    "lra_lu": 2.7,
+    "pass2_json": {
+      "input_i": "-14.11",
+      "input_tp": "-1.49",
+      "input_lra": "2.70",
+      "input_thresh": "-24.75",
+      "output_i": "-14.13",
+      "output_tp": "-1.50",
+      "output_lra": "2.70",
+      "output_thresh": "-24.75",
+      "normalization_type": "dynamic",
+      "target_offset": "0.13"
+    }
+  },
+  "cut15": {
+    "duration_s": 15.0,
+    "sample_rate_hz": 48000,
+    "integrated_lufs": -14.23,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 4.6,
+    "pass2_json": {
+      "input_i": "-14.23",
+      "input_tp": "-1.50",
+      "input_lra": "4.60",
+      "input_thresh": "-24.98",
+      "output_i": "-14.21",
+      "output_tp": "-1.50",
+      "output_lra": "2.70",
+      "output_thresh": "-24.92",
+      "normalization_type": "dynamic",
+      "target_offset": "0.21"
+    }
+  }
+}
