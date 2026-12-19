@@ -123,6 +123,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Bloque F — Accesibilidad, `A-18`, contraste WCAG AA y textos | hecho | PR #140 (`5515eef`) |
 | Fase 3 · Verificación final y correcciones de revisión independiente | hecho | PR #141 (`d7ac008`) y PR #142 (`423c966`) |
 | Encargo 4: auditoría pre-lanzamiento (`04-auditoria-prelanzamiento.md`) | hecho (`6/6` preguntas del autor resueltas; release `v1.2` publicada) | [`docs/audit/PRELANZAMIENTO.md`](audit/PRELANZAMIENTO.md) |
+| Campaña LinkedIn (Fases 1–2: inventario, respaldo, cronología, guion, locución y planos) | hecho (espera `media/campaign/vo_es.*` del autor para Fases 3–5) | Rama `feat/campaign-launch` (`docs/campaign/`) |
 
 Siguiente paso:
 1. **Release `v1.2` publicada y archivada en Zenodo** (`10.5281/zenodo.25417452` / `10.5281/zenodo.25417453`). Futuros tags siguen exigiendo confirmación expresa del autor.
@@ -204,6 +205,15 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-19 — Antigravity — Campaña de lanzamiento LinkedIn: Fases 1 y 2 completas
+
+- **Qué se hizo (rama `feat/campaign-launch`, sin push a `main`):**
+  - **Fase 1 (material verificado):** creados [`docs/campaign/PRODUCTO.md`](campaign/PRODUCTO.md), [`docs/campaign/RESPALDO.md`](campaign/RESPALDO.md), [`docs/campaign/CRONOLOGIA.md`](campaign/CRONOLOGIA.md), [`docs/campaign/FUENTES_CIFRAS.md`](campaign/FUENTES_CIFRAS.md) y [`docs/campaign/DECISIONES.md`](campaign/DECISIONES.md) con cifras medidas directamente en el repositorio (`259` parámetros, `56/56` normativos y mercado verificados, `48` referencias, `20` cifras en `trace.json`, `79.843` líneas fuente) y en GitHub (`144` PRs / `142` fusionados, `40` ADRs en `main`, `25` ejecuciones `daily-run.yml` con `88,0 %` de éxito y `242,7 s` de media, `834` pruebas en verde en el CI `50509891758` + `2` `xfail` estrictos).
+  - **Fase 2 (guion, locución y planos):** creados [`docs/campaign/GUION.md`](campaign/GUION.md) (11 planos, ~`72 s`, `> 51 %` de respaldo real, más corte reutilizable de `15 s`), [`docs/campaign/LOCUCION_ELEVENLABS.md`](campaign/LOCUCION_ELEVENLABS.md) (`160` palabras, `6` pausas SSML verificadas en ElevenLabs para Multilingual v2) y [`docs/campaign/PLANOS.md`](campaign/PLANOS.md) (encuadres nativos `4:5` y `16:9` a `2×`, todos los planos de respaldo con fuentes reales del repositorio).
+  - Creada la carpeta `media/campaign/` para recibir la locución del autor.
+- **Verificación:** `node scripts/check-no-domain-literals.mjs` limpio (`0` literales en `179` ficheros).
+- **Siguiente paso:** en cuanto el autor deposite `media/campaign/vo_es.*`, ejecutar Fases 3, 4 y 5 completas (pipeline reproducible `pnpm campaign:render`, alineación de audio por palabra, renders `4:5` + `16:9` + `15 s` + portadas + subtítulos ES/EN, mezcla `−14 LUFS`, hilo de construcción + carrusel PDF + imágenes, post principal, `ENTREGA.md` y PR abierto sin fusionar).
 
 ### 2026-12-19 — Antigravity — Release `v1.2`, paquete de datos y DOI de Zenodo (Fase 0 · 0-2)
 
