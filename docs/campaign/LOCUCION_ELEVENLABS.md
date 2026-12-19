@@ -82,3 +82,35 @@ Vega del Guadiana: planta ficticia, código abierto.
 
 - **Ruta exacta:** `media/campaign/vo_es.wav` (preferido: WAV PCM `48 kHz`), o bien `media/campaign/vo_es.mp3` (`≥ 192 kbps`), o bien `media/campaign/vo_es.mp4` (del que se extraerá la pista de audio sin recodificar pérdidas).
 - Al recibir el archivo en `media/campaign/vo_es.*`, la Fase 5 extraerá marcas temporales por palabra y sincronizará cada plano, cifra y subtítulo al milisegundo.
+
+## 7. Versión en inglés (solicitada por el autor)
+
+Copia el bloque íntegro en ElevenLabs (mismo modelo **Eleven Multilingual v2**, `161` palabras habladas ≈ `65,7 s` a `2,45` pal/s + `3,4 s` de pausas + `1,5 s` de margen = **`70,6 s`**, respaldo `≥ 51 %`):
+
+```text
+This plant in Mérida does not exist.
+Its data, its market, and its physics do.
+<break time="0.6s" />
+At midday, solar peaks and the price drops below zero.
+The battery stores ninety-six megawatts.
+At night, it delivers to the grid.
+<break time="0.5s" />
+On that extreme day, with perfect foresight, gross revenue reaches fifty-six thousand six hundred fifty-three euros.
+Without a battery, eleven thousand nine hundred eighteen.
+<break time="0.7s" />
+Five public sources feed the model: Omie, Open Meteo, Red Eléctrica, P-V-G-I-S, and Spain's Official State Gazette.
+<break time="0.5s" />
+A workflow scheduled every hour recalculates yesterday, today, and tomorrow.
+The physics runs on open libraries, forty-eight references, and R-M-S phasor dynamics.
+Two hundred fifty-nine classified parameters link every regulation to its official article.
+Two clicks trace any figure to its exact code and primary source.
+<break time="0.4s" />
+Eight hundred thirty-four automated tests verify every change, with real benchmarks and visible limits.
+<break time="0.7s" />
+Every figure leads to its source.
+Vega del Guadiana: fictional plant, open source.
+```
+
+- **Pronunciación EN:** `Mérida` (*MEH-ree-dah*), `Omie` (*OH-mye* / *OH-mee-eh*, evitando deletreo), `Red Eléctrica` (*red eh-LEK-tree-kah*), `P-V-G-I-S` (deletreado letra a letra), `R-M-S` (deletreado letra a letra), `Vega del Guadiana` (*VEH-gah del gwah-DYAH-nah*).
+- **Voz y ajustes:** inglés neutro (británico o internacional sobrio), timbre medio-grave, sereno y técnico, ritmo pausado, dicción limpia y sin entonación comercial. Modelo **Eleven Multilingual v2**, Estabilidad `65 %`, Similitud `75 %`, Exageración de estilo `0 %`, Speaker Boost activado, velocidad `1,0`.
+- **Ruta exacta:** `media/campaign/vo_en.wav` (preferido: WAV PCM `48 kHz`), `media/campaign/vo_en.mp3` (`≥ 192 kbps`) o `media/campaign/vo_en.mp4`.
