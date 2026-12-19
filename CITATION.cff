@@ -18,5 +18,13 @@ keywords:
   - grid-forming
   - digital twin
   - electricity market
-date-released: 2026-12-07
-version: 0.0.0
+date-released: 2026-12-19
+version: "1.2"
+doi: "10.5281/zenodo.25417452"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25417452"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25417453"
+    description: "Version v1.2 DOI"

@@ -3,6 +3,7 @@
 [![CI](https://github.com/Alfonsomongee/central-fv-bess/actions/workflows/ci.yml/badge.svg)](https://github.com/Alfonsomongee/central-fv-bess/actions/workflows/ci.yml)
 [![Código: Apache-2.0](https://img.shields.io/badge/c%C3%B3digo-Apache--2.0-informational)](LICENSE)
 [![Datos y docs: CC BY 4.0](https://img.shields.io/badge/datos%20y%20docs-CC%20BY%204.0-informational)](https://creativecommons.org/licenses/by/4.0/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25417452.svg)](https://doi.org/10.5281/zenodo.25417452)
 
 Gemelo digital de una planta **ficticia** de 162 MWp fotovoltaica y 96 MW / 384 MWh de baterías
 grid-forming, conectada a 220 kV con 120 MW de acceso, en el término de Mérida (Badajoz).
