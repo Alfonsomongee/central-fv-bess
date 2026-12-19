@@ -162,7 +162,7 @@ Tamaños evaluados: `1440×900`, `1280×720`, `768×1024`, `390×844` sobre las 
 
 1. **Zenodo OAuth (Fase 0 · 0-2) — Resuelta (`2026-12-19`):** webhook de `zenodo.org` activo (`id: 727133100`, evento `release`).
 2. **Confirmación de release/tag `v1.2` (Fase 0 · 0-2) — Pendiente:** ¿confirmas publicar la *release* `v1.2` sobre `main` ahora que el webhook de Zenodo está activo?
-3. **CAMS ADS (Fase 0 · 0-1) — Pendiente:** la descarga devolvió HTTP 403 por licencia no aceptada en el portal ADS con la cuenta actual. ¿La aceptas en `ads.atmosphere.copernicus.eu/datasets/cams-solar-radiation-timeseries` o mantenemos `cams-radiation` como `verified: false`?
+3. **CAMS ADS (Fase 0 · 0-1) — Resuelta (`2026-12-19`):** licencias aceptadas por el autor en Copernicus ADS y descarga real completada (`4.733` horas con sol, sesgo `−10,616 W/m²`, RMSE `70,356 W/m²`, `r = 0,9745`, ratio anual `0,9731`, `1.814,8` vs `1.865,1 kWh/m²`, `cams-radiation: verified: true`).
 4. **AEMET local y GitHub Secret `ENTSOE_API_KEY` (Fase 0 · 0-1) — Resuelta (`2026-12-19`):** descarga real de AEMET completada en local (`4410X` `MÉRIDA`, `364` días, sesgo `+0,081 °C`, RMSE `1,194 °C`, `r = 0,9911`, `aemet-opendata: verified: true`) y `ENTSOE_API_KEY` confirmado en GitHub Secrets (`gh secret list`, junto a `AEMET_API_KEY` y `CAMS_ADS_KEY`).
 5. **Velo Tono A vs contraste AA (`A-24`, `DESIGN.md §6`) — Resuelta (`2026-12-19`):** decisión del autor mantener el velo actual sin cambios.
 6. **CSP y dominios externos (`A-09`) — Resuelta (`2026-12-19`):** decisión del autor dejar `https://web-ekwi.vercel.app` y la CSP actual por ahora.

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-19T11:43:58+00:00",
+  "generated_utc": "2026-12-19T11:52:23+00:00",
   "input_weather": "data/weather/open_meteo_merida_year_2025-12_2026-11.csv",
   "period_local": [
     "2025-12-01",
@@ -13,6 +13,17 @@
     "cams": "CAMS solar radiation time-series, DOI 10.24381/5cab0912 (CC BY)",
     "aemet": "AEMET OpenData, valores climatologicos diarios (© AEMET)",
     "entsoe": "ENTSO-E Transparency Platform, 17.1.G Imbalance prices (CC BY 4.0)"
+  },
+  "ghi_vs_cams": {
+    "n": 4733,
+    "bias": -10.616,
+    "rmse": 70.356,
+    "mean_reference": 394.061,
+    "r": 0.9745,
+    "unit": "W/m2 (hourly mean, hours with sun in either series)",
+    "annual_kwh_per_m2_ours": 1814.8,
+    "annual_kwh_per_m2_cams": 1865.1,
+    "annual_ratio_ours_over_cams": 0.9731
   },
   "temp_vs_aemet": {
     "n": 364,
@@ -52,8 +63,5 @@
         "share_negative": 0.0917
       }
     }
-  },
-  "skipped": {
-    "cams": "HTTP 403 Forbidden: licencias del conjunto pendientes de aceptar en la cuenta de Copernicus ADS"
   }
 }

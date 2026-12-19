@@ -183,9 +183,9 @@ las cifras publicadas por Red Eléctrica.
 
 ### 2.11 Contraste de entradas externas (ADR 0040)
 `data/validation/input_crosscheck.json` (`2025-12-01` a `2026-11-30`, Mérida `38,92° N, 6,34° O`):
+- **CAMS solar radiation time-series** (satélite, Copernicus ADS, media horaria en horas con sol): `4.733` horas comparadas, media de referencia `394,061 W/m²`, sesgo **`−10,616 W/m²`**, RMSE **`70,356 W/m²`**, `r = 0,9745`; integral anual `1.814,8 kWh/m²` (ERA5 vía Open-Meteo) frente a `1.865,1 kWh/m²` (CAMS), ratio **`0,9731`**.
 - **AEMET OpenData** (estación `4410X` `MÉRIDA`, `228 m`): `364` días comparados, temperatura media de referencia `18,789 °C`, sesgo **`+0,081 °C`**, RMSE **`1,194 °C`**, `r = 0,9911` y `fields_missing_from_metadatos: []`.
 - **ENTSO-E 17.1.G** (`10YES-REE------0`): `69.935` filas a `15 min` (categoría `A04`: `34.946` filas, media `66,78 €/MWh`, `23,46 %` negativos; `A05`: `34.989` filas, media `101,65 €/MWh`, `9,17 %` negativos).
-- **CAMS ADS**: pendiente de primera descarga real (`HTTP 403`: licencias del conjunto pendientes de aceptar en la cuenta de Copernicus ADS).
 
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de

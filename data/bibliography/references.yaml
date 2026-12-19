@@ -579,11 +579,11 @@ cams-radiation:
   title: CAMS solar radiation time-series
   doi: 10.24381/5cab0912
   url: https://doi.org/10.24381/5cab0912
-  accessed: 2026-12-17
+  accessed: 2026-12-19
   license: CC BY (página del conjunto en el Atmosphere Data Store)
   status: ok
-  verified: false
-  verified_against: Descarga real rechazada el 2026-12-17 con HTTP 403 por licencias pendientes de aceptar en Copernicus ADS (ADR 0040); formulario ADS y docs/DATA_LICENSES.md revisados
+  verified: true
+  verified_against: Descarga real el 2026-12-19 con validate_weather_inputs.py para 2025-12-01 a 2026-11-30 en Merida (4733 horas con sol, sesgo -10.616 W/m2, RMSE 70.356 W/m2, r 0.9745, ratio anual 0.9731, data/validation/input_crosscheck.json)
 
 entsoe-tp:
   type: dataset
