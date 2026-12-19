@@ -39,16 +39,16 @@ Código y ADRs: https://github.com/Alfonsomongee/central-fv-bess
 
 ### Índice del carrusel PDF (10 páginas, `1080×1350`)
 
-1. **Portada:** De un HTML suelto a un gemelo digital auditable (`13 días · 142 PRs · 40 ADRs · 834 pruebas en verde` · Planta ficticia. Datos y cálculos reales.)
-2. **01 · La auditoría de la v0:** los 4 fallos medidos en `LEGACY_AUDIT.md` → `ADR 0001` empezar de cero + regla `0` literales en `179` ficheros.
-3. **02 · Primera fuente real: OMIE + Open-Meteo:** día `2026-05-26` (`25` cuartos `≤ 0 €/MWh`, `−0,39` a `167,20 €/MWh`), `#1` de `47` candidatos entre `93` días, Thévenin + Q/V (`PR #14–#15`, `ADR 0007`).
-4. **03 · Cuatro librerías abiertas y 48 referencias:** `pvlib 0.16.1`, `pandapower 3.5.6`, `HiGHS (MILP)`, `ANDES 2.0.0 (RMS, sin EMT)`, `NREL BLAST-Lite` + curva real `49,53` vs `49,42 Hz`.
-5. **04 · Del día congelado al cron horario:** `daily-run.yml` (`25` corridas, `88 %` éxito), `REData` `5 min`, año `365` días (`26,08 M€` vs `13,24 M€`) y fallos reales (`PR #57`, `PR #119`, `tempfile`).
-6. **05 · 259 parámetros y fronteras legales:** `56/56` normativos y mercado verificados (`BOE-A-2020-8965`), `123` diseño, `80` ilustrativos; bug del ledger (`PR #72`: `+700 €` → `−4.986 €`); `ANDES` GPLv3 (`ADR 0028`), Energy-Charts descartado, ERNI retenido (`ADR 0029`).
-7. **06 · Cada cifra hasta su línea de código:** `56.653 €` → `SourcePanel` → `trace.json (d93323f)` → `launch_day.py:415` → `OMIE marginalpdbc`; bordes `1.779 → 10` (`ADR 0034`); interior 3D oculto (`PR #93`).
-8. **07 · Verificación continua y cuello de botella:** `372` motor + `359` Vitest + `103` Playwright; `AEMET r = 0,991`, `CAMS r = 0,975`, `ENTSO-E 69.935` filas (`ADR 0040`); `39/40` fallos CI en `visual` Linux vs Windows.
-9. **08 · Dos límites abiertos a la vista:** `xfail #1` PVGIS `+3,57 % > 3 %` (sin Huld TOPCon); `xfail #2` GFM en hueco sin limitador en `REGF2` (`ADR 0030`); `4` parámetros térmicos ilustrativos (`OPEN_QUESTIONS.md`).
-10. **09 · Autor frente a agentes de IA:** reparto de decisiones reales, descarte de `PR #71` (`ADR 0027`), release `v1.2`, `web-ekwi.vercel.app`, repositorio y `DOI 10.5281/zenodo.25417452`.
+1. **Portada:** De un prototipo HTML a un simulador híbrido auditable (`5 fuentes públicas · 259 parámetros · 2 límites abiertos` · Vega del Guadiana · Planta ficticia · Datos y cálculos reales.)
+2. **01 · Auditoría de la v0:** los 4 fallos medidos en `LEGACY_AUDIT.md` → `ADR 0001` arquitectura desde cero (`0` literales en `179` ficheros) y nota `ADR 0006` (`scipy.optimize.milp` y `mypy`).
+3. **02 · Datos reales de mercado y meteorología:** día de referencia `26/05/2026` (OMIE + Open-Meteo: `#1 / 47`, `25 / 96` cuartos `≤ 0 €/MWh`, `−0,39` a `167,20 €/MWh`, `984 W/m²`), revisión física `PR #14–#15` (`ADR 0007`) y resultado `56.653 €` vs `11.918 €`.
+4. **03 · Motor físico y optimización:** `pvlib 0.16.1`, `pandapower 3.5.6`, `HiGHS (SciPy 1.16)`, `ANDES 2.0.0 (RMS)`, `NREL BLAST-Lite` (`SoH 89,48 %`), `48` referencias IEEE y curva real `REGF2` `49,53 Hz` (`+26,7 MW`) vs `REGCP1` `49,42 Hz`.
+5. **04 · Operación automática:** `daily-run.yml` (`25` ejecuciones, `88 %` éxito), serie de `365 d` (`26,08` vs `13,24 M€`), `REData` `5 min` y 3 incidencias en producción (`PR #57`, `PR #119`, `NameError: tempfile`).
+6. **05 · Registro de parámetros y licencias:** `259` parámetros (`34` normativos, `22` mercado, `123` diseño, `80` ilustrativos; `56/56` verificados, `BOE-A-2020-8965`), error de contorno del ledger (`PR #72`), frontera GPLv3 (`ADR 0028`) y exclusiones (Energy-Charts; ERNI: `2/12` con cifra, `2` no publicados, `8` pendientes; `0` contrastados con PDF, `ADR 0029`).
+7. **06 · Trazabilidad de cifras:** `56.653 €` → `SourcePanel` → `trace.json (d93323f)` → `launch_day.py:415` → `OMIE marginalpdbc` (`L58`, `L90`); `1.779 → 10` bordes en `/como-esta-hecho` (`ADR 0034`); `check_citations.py` (`PR #101`); interior 3D oculto (`PR #93`).
+8. **07 · Verificación y contraste externo:** `834` pruebas (`372` Python + `359` Vitest + `103` Playwright CI, `57/57` WCAG AA), `AEMET` (`r = 0,991`), `CAMS` (`r = 0,975`), `PVGIS 5.3 POA` (`+0,48 %`), `ENTSO-E` (`69.935` registros) y `39/40` fallos CI en snapshots visuales.
+9. **08 · Límites del modelo:** `xfail #1` PVGIS (`+3,57 % > 3,0 %`, sin coeficientes Huld TOPCon); `xfail #2` GFM en hueco (`REGF2`, `ADR 0030`); `4` parámetros térmicos RC ilustrativos, `8` meses ERNI `pending` y PDF sin contrastar (`2` con cifra, `2` no publicados) y atribución EUMETSAT/Copernicus.
+10. **09 · Flujo de trabajo y reproducibilidad:** gobernanza (`AGENTS.md`, `docs/HANDOFF.md`, `PR #6`, `PR #117`), decisiones retenidas (`ADR 0002`, `ADR 0028`, `PR #71`/`ADR 0027` descartado frente a `PR #125`/`ADR 0041`) y release `v1.2` (`web-ekwi.vercel.app`, `DOI 10.5281/zenodo.25417452`).
 
 ---
 

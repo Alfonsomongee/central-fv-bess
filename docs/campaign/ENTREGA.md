@@ -29,7 +29,7 @@
 
 ### C. Imágenes y carrusel del hilo (`docs/campaign/hilo/` — `21` PNGs + `1` PDF)
 
-- **Carrusel PDF (10 páginas, `1080×1350`):** `docs/campaign/hilo/carrusel_vega_construccion.pdf` (`984,5 kB`).
+- **Carrusel PDF (10 páginas, `1080×1350`):** `docs/campaign/hilo/carrusel_vega_construccion.pdf` (`903,7 kB`).
 - **7 fichas editoriales (`1080×1350`):** `01-auditoria-v0.png`, `02-primera-fuente-omie.png`, `03-reloj-horario-365d.png`, `04-registro-boe-licencias.png`, `05-traza-dos-clics.png`, `06-validacion-834-pruebas.png`, `07-agentes-y-relevo.png`.
 - **14 capturas reales del proyecto (`1440×900`, 2 por post, sin secretos ni datos personales):**
   - Post 1: `01-captura-portada.png`, `01-captura-diseno.png`
@@ -43,7 +43,7 @@
 ### D. Audio fuente y scripts reproducibles
 
 - `media/campaign/vo_es.mp3` (`1,01 MB`, locución ES entregada por el autor).
-- `scripts/campaign/`: `export-series.py`, `align-vo.py`, `audio-mix.py`, `easing.mjs`, `plates.mjs`, `render-campaign.mjs`, `render-hilo.mjs`.
+- `scripts/campaign/`: `export-series.py`, `align-vo.py`, `audio-mix.py`, `easing.mjs`, `plates.mjs`, `carousel.mjs`, `fonts/` (`Inter` y `JetBrains Mono`, SIL OFL 1.1), `render-campaign.mjs`, `render-hilo.mjs` (`--only-pdf` regenera solo el carrusel).
 
 ## 2. Cómo regenerar todo desde cero
 

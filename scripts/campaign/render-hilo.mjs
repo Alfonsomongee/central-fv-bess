@@ -14,12 +14,14 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TOKENS, baseStyles, fmtEs } from "./plates.mjs";
+import { CAROUSEL_H, CAROUSEL_W, buildCarouselHtml } from "./carousel.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const WEB_DIR = path.join(REPO_ROOT, "apps", "web");
 const DIST_WEB = path.join(WEB_DIR, "dist");
 const DATA_DIR = path.join(REPO_ROOT, "docs", "campaign", "data");
 const OUT_DIR = path.join(REPO_ROOT, "docs", "campaign", "hilo");
+const FONTS_DIR = path.join(REPO_ROOT, "scripts", "campaign", "fonts");
 const W = 1080;
 const H = 1350;
 
@@ -55,7 +57,9 @@ function startStaticServer(rootDir) {
     const server = http.createServer(async (req, res) => {
       try {
         const reqPath = decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/");
-        let filePath = path.join(rootDir, reqPath === "/" ? "index.html" : reqPath);
+        let filePath = reqPath.startsWith("/__campaign_fonts/")
+          ? path.join(FONTS_DIR, reqPath.slice("/__campaign_fonts/".length))
+          : path.join(rootDir, reqPath === "/" ? "index.html" : reqPath);
         let ok = false;
         try { ok = (await stat(filePath)).isFile(); } catch { ok = false; }
         if (!ok) filePath = path.join(rootDir, "index.html");
@@ -439,8 +443,13 @@ async function main() {
   const series = JSON.parse(await readFile(path.join(DATA_DIR, "campaign_series.json"), "utf8"));
   const dailyRuns = JSON.parse(await readFile(path.join(DATA_DIR, "daily_runs.json"), "utf8"));
 
+  const onlyPdf = process.argv.includes("--only-pdf");
   const { server, baseUrl } = await startStaticServer(DIST_WEB);
   const absFont = `${baseUrl}${fontUrl}`;
+  const carouselFonts = {
+    interUrl: `${baseUrl}/__campaign_fonts/inter-latin-wght-normal.woff2`,
+    monoUrl: `${baseUrl}/__campaign_fonts/jetbrains-mono-latin-wght-normal.woff2`,
+  };
   const browser = await chromium.launch({
     headless: true,
     args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"],
@@ -458,17 +467,19 @@ async function main() {
     await bgCtx.close();
     const coverDataUrl = `data:image/jpeg;base64,${coverBuf.toString("base64")}`;
 
-    const { slides, postImages } = buildSlides(absFont, coverDataUrl, series, dailyRuns);
+    const { postImages } = buildSlides(absFont, coverDataUrl, series, dailyRuns);
 
-    // 1. Render 7 standalone PNGs (1080×1350)
+    // 1. Render 7 standalone PNGs (1080×1350) unless --only-pdf
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     const page = await ctx.newPage();
-    for (const [filename, html] of postImages) {
-      await page.setContent(html, { waitUntil: "networkidle" });
-      await page.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
-      const outPath = path.join(OUT_DIR, filename);
-      await page.screenshot({ path: outPath, type: "png" });
-      console.log(`OK  ${path.relative(REPO_ROOT, outPath)}`);
+    if (!onlyPdf) {
+      for (const [filename, html] of postImages) {
+        await page.setContent(html, { waitUntil: "networkidle" });
+        await page.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
+        const outPath = path.join(OUT_DIR, filename);
+        await page.screenshot({ path: outPath, type: "png" });
+        console.log(`OK  ${path.relative(REPO_ROOT, outPath)}`);
+      }
     }
 
     // 2. Capture 14 real, unretouched project screenshots (2 per post, 1440×900, zero secrets)
@@ -490,73 +501,63 @@ async function main() {
     ];
 
     const onlyCapture = process.argv.find((a) => a.startsWith("--only-capture="))?.slice(15) ?? null;
-    const capCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
-    const capPage = await capCtx.newPage();
-    for (const c of captures) {
-      if (onlyCapture && c.file !== onlyCapture) continue;
-      await capPage.goto(`${baseUrl}${c.url}`, { waitUntil: "domcontentloaded" });
-      await capPage.waitForSelector(c.wait, { timeout: 60000 });
-      if (c.extraWait) {
-        await capPage.waitForSelector(c.extraWait, { timeout: 30000 }).catch(() => {});
+    if (!onlyPdf) {
+      const capCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+      const capPage = await capCtx.newPage();
+      for (const c of captures) {
+        if (onlyCapture && c.file !== onlyCapture) continue;
+        await capPage.goto(`${baseUrl}${c.url}`, { waitUntil: "domcontentloaded" });
+        await capPage.waitForSelector(c.wait, { timeout: 60000 });
+        if (c.extraWait) {
+          await capPage.waitForSelector(c.extraWait, { timeout: 30000 }).catch(() => {});
+        }
+        if (c.clickSourceBtn) {
+          await capPage.evaluate(() => {
+            const scope = document.querySelector('[data-chapter-id="4"]') ?? document.querySelector(".story--active") ?? document;
+            const btn = scope.querySelector(".story__source--button[aria-expanded]");
+            if (btn instanceof HTMLElement) btn.click();
+          });
+          await capPage.waitForSelector(".sources", { timeout: 20000 });
+          await capPage.evaluate(() => {
+            const src = document.querySelector(".sources");
+            if (src) src.scrollIntoView({ block: "center" });
+          });
+        }
+        if (c.scrollId) {
+          await capPage.evaluate((id) => {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ block: "start" });
+            window.scrollBy(0, -80);
+          }, c.scrollId);
+        }
+        if (c.scrollSel) {
+          await capPage.evaluate((sel) => {
+            const el = document.querySelector(sel);
+            if (el) el.scrollIntoView({ block: "center" });
+          }, c.scrollSel);
+        }
+        await capPage.evaluate(async (ms) => {
+          await document.fonts.ready;
+          await new Promise((r) => setTimeout(r, ms));
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }, c.extraMs ?? 300);
+        const capOut = path.join(OUT_DIR, c.file);
+        await capPage.screenshot({ path: capOut, type: "png" });
+        console.log(`OK  ${path.relative(REPO_ROOT, capOut)} (1440x900)`);
       }
-      if (c.clickSourceBtn) {
-        await capPage.evaluate(() => {
-          const scope = document.querySelector('[data-chapter-id="4"]') ?? document.querySelector(".story--active") ?? document;
-          const btn = scope.querySelector(".story__source--button[aria-expanded]");
-          if (btn instanceof HTMLElement) btn.click();
-        });
-        await capPage.waitForSelector(".sources", { timeout: 20000 });
-        await capPage.evaluate(() => {
-          const src = document.querySelector(".sources");
-          if (src) src.scrollIntoView({ block: "center" });
-        });
-      }
-      if (c.scrollId) {
-        await capPage.evaluate((id) => {
-          const el = document.getElementById(id);
-          if (el) el.scrollIntoView({ block: "start" });
-          window.scrollBy(0, -80);
-        }, c.scrollId);
-      }
-      if (c.scrollSel) {
-        await capPage.evaluate((sel) => {
-          const el = document.querySelector(sel);
-          if (el) el.scrollIntoView({ block: "center" });
-        }, c.scrollSel);
-      }
-      await capPage.evaluate(async (ms) => {
-        await document.fonts.ready;
-        await new Promise((r) => setTimeout(r, ms));
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      }, c.extraMs ?? 300);
-      const capOut = path.join(OUT_DIR, c.file);
-      await capPage.screenshot({ path: capOut, type: "png" });
-      console.log(`OK  ${path.relative(REPO_ROOT, capOut)} (1440x900)`);
+      await capCtx.close();
     }
-    await capCtx.close();
 
-    // 3. Build unified 10-page HTML document for PDF carousel
-    const mergedBody = slides
-      .map((s) => {
-        const m = s.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-        return `<section class="page">${m ? m[1] : s}</section>`;
-      })
-      .join("\n");
-    const pdfHtml = `<!doctype html><html lang="es"><head><meta charset="utf-8" /><style>
-      ${baseStyles(absFont, W, H)}
-      @page { size: ${W}px ${H}px; margin: 0; }
-      html, body { width: ${W}px; height: auto; overflow: visible; background: ${TOKENS.bg}; }
-      .page { width: ${W}px; height: ${H}px; page-break-after: always; break-after: page; overflow: hidden; }
-      .page:last-child { page-break-after: auto; break-after: auto; }
-    </style></head><body>${mergedBody}</body></html>`;
+    // 3. Build redesigned 10-page minimalist PDF carousel (scripts/campaign/carousel.mjs)
+    const pdfHtml = buildCarouselHtml({ fonts: carouselFonts, coverDataUrl, series, dailyRuns });
 
     await page.setContent(pdfHtml, { waitUntil: "networkidle" });
     await page.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
     const pdfPath = path.join(OUT_DIR, "carrusel_vega_construccion.pdf");
     await page.pdf({
       path: pdfPath,
-      width: `${W}px`,
-      height: `${H}px`,
+      width: `${CAROUSEL_W}px`,
+      height: `${CAROUSEL_H}px`,
       printBackground: true,
       margin: { top: "0", right: "0", bottom: "0", left: "0" },
     });
