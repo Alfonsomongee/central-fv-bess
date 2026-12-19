@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-18, Antigravity.
+Última actualización: 2026-12-19, Antigravity.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -120,7 +120,9 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Fase 2 · Bloque C (SEO y compartición: `A-11`, `A-12`, `A-13`) | hecho | PR #137 (`1a4a250`); `robots.txt`, `sitemap.xml` y `apple-touch-icon.png` verificados en producción |
 | Fase 2 · Bloque D (Rendimiento: `A-14`, `A-15`, `A-16`) | hecho | PR #138 (`3eb909d`); preload de fuente y lazy 3D verificados en producción |
 | Fase 2 · Bloque E (Interfaz y responsive: `A-17`, `A-19`–`A-22`) | hecho | PR #139 (`cad6606`); capturas Linux regeneradas y verificadas en producción |
-| Fase 2 · Bloque F (Accesibilidad y textos: `A-18`, `A-23`–`A-26`) | en PR | rama `fix/block-f-a11y-i18n` |
+| Bloque F — Accesibilidad, `A-18`, contraste WCAG AA y textos | hecho | PR #140 (`5515eef`) |
+| Fase 3 · Verificación final y correcciones de revisión independiente | hecho | PR #141 (`d7ac008`) y PR #142 |
+| Encargo 4: auditoría pre-lanzamiento (`04-auditoria-prelanzamiento.md`) | hecho; pendientes decisiones del autor | [`docs/audit/PRELANZAMIENTO.md`](audit/PRELANZAMIENTO.md) |
 
 Siguiente paso:
 1. **Tags (`v1.1` / `v1.2`)**: **NO se crean sin confirmación expresa del autor.** Antes de etiquetar, confirmar si el autor requiere pasada de `independent-reviewer` y `/devlog`.
@@ -202,6 +204,36 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-19 — Antigravity — Encargo 4 · Fase 3 (Verificación final, correcciones de revisión y cierre)
+
+- **Qué se hizo:**
+  - Fusionado el **Bloque F (PR #140, `5515eef`)** y ejecutada la **Fase 3 completa** sobre `main`, incluida revisión de código independiente (`0` S1, `0` S2, `2` S3 menores) y revisión visual `design-critic` sobre capturas reales de `https://web-ekwi.vercel.app/`.
+  - **PR `#141` (`d7ac008`, CI 7/7 en verde)** corrigió los bloqueantes reales detectados en la revisión visual y los 2 `S3` de código:
+    - En `/planta` móvil (`390×844`): `.hud--tour .ruler__marks { height: 44px }` y centrado de `.ruler__mark` para que `Mañana`/`Mediodía`/`Noche` midan `>= 44 px` sin sobresalir sobre la escena 3D; `NEEDLE_LABEL_GAP_MOBILE = 0.14` (`Timeline.tsx`) evitando `1214:00`; anclaje `data-edge="start|end"` en `.ruler__needle` para que `23:45` no desborde en móvil ni escritorio (4 capturas Linux `cierre-*` y `paso-4-*` regeneradas mediante `update-visual-snapshots.yml`).
+    - `otherLocalePath()` (`i18n/index.ts`) normaliza barras iniciales repetidas; `.skip-directory` (`PlantView.tsx`) usa `handleOpenDirectory`; `apps/web/public/404.html` adopta escala tipográfica coherente y `min-height: 44px` en móvil (`46 px` medidos en vivo).
+  - **Verificación medida final sobre `main` (`d7ac008`) y producción (`https://web-ekwi.vercel.app/`):**
+    - Estático, motor y presupuesto: `check-contrast.mjs` **`57/57`**; `check-no-domain-literals.mjs` **`0`** (`179` ficheros); Vitest `ui-tokens` `16/16`, `units` `7/7`, `assets-src` `33/33`, `apps/web` **`303/303`** (`56` ficheros); `tsc`, `eslint .` y `vite build` limpios (`0` avisos); `check:budget` **`172,1 / 475 kB`** inicial gzip, **`527,9 / 540 kB`** todas las rutas, **`88,0 / 120 kB`** `.woff2`; Python `check_citations` (`63` ficheros), `ruff`, `mypy` (`69`), `vega registry/topology/assets check` y `pytest` en CI (`engine` / `engine-windows`) en verde.
+    - Matriz `15×4` (`audit.spec.ts` sobre `d7ac008`): **`60/60`** en verde (`0` errores de consola/página/red, `0/60` desbordamiento horizontal, máximo CLS **`0,018`** `<= 0,1`, `h1 = 1` y `main = 1` en `60/60`, aviso de planta ficticia en `60/60`, cierre `1280×720` `495/495` y `768×1024` `799/799`).
+    - E2E funcionales/resiliencia/SEO/rendimiento/teclado/visual: en CI `visual` (Linux) del PR `#141` pasaron los 7 bloques; en local pasaron `a11y-keyboard` (`9/9`), `seo` (`4/4`), `ui-responsive` (`11/11` tras dividir A-17 por tamaño de pantalla), `resilience` (`16/16`), `perf` (`20/20`), `prelaunch` (`20/20`) y `tour` (`17/17`, excluyendo `dragging the scene` en SwiftShader Windows según protocolo de Fase 3).
+    - Producción (`https://web-ekwi.vercel.app/`): `/` (`200`), `/planta` (`200`), `/no-existe` (**`404`**), `/robots.txt` (`200`), `/sitemap.xml` (`200`, `10` URL), `og.png` (`200`, `497 151 B`, `1200×627`), cabeceras CSP/`nosniff`/`Referrer-Policy`/`Permissions-Policy`/`X-Frame-Options: DENY`, y capturas en vivo móvil (`390×844`) y escritorio (`headless: false` `1440×900`) sin franja negra ni recortes.
+- **Qué quedó sin verificar y por qué:**
+  - Pasada formal con el agente nativo `independent-reviewer` de Claude Code (en esta sesión ejecutada con subagente `research` independiente sin contexto del autor según §4 «Equivalencias»).
+  - Descarga CAMS ADS (`HTTP 403`: aceptación de licencias del conjunto pendiente en portal ADS) y descarga local de AEMET (`AEMET_API_KEY` ausente en el `.env` local; `ENTSOE_API_KEY` también ausente en GitHub Secrets).
+  - Enlace OAuth con Zenodo (`hooks: []`) y publicación de release/tag `v1.2` (requiere confirmación expresa del autor).
+  - Inspección externa en los validadores en línea de LinkedIn Post Inspector, X Card Validator y WhatsApp (se verificó `og.png` `1200×627` y etiquetas `og:*`/`twitter:*` directamente en HTML servido y curl).
+- **PRs del Encargo 4:**
+  - Fusionados en `main`: `#132` (0-3), `#133` (0-1), `#134` (Fase 1), `#135` (Bloque A), `#136` (Bloque B), `#137` (Bloque C), `#138` (Bloque D), `#139` (Bloque E), `#140` (Bloque F), `#141` (correcciones revisión Fase 3), `#142` (cierre documental Fase 3).
+  - Abierto sin tocar: `#71` (`design/maqueta-fase-0`).
+- **Resultado de la Fase 0:**
+  - `0-3`: dominio canónico único **`https://web-ekwi.vercel.app`** (`apps/web/src/siteConfig.ts`, `gen-sitemap.mjs`, `CITATION.cff`), sirviendo la v1.
+  - `0-1`: `data/validation/input_crosscheck.json` publicado con ENTSO-E 17.1.G verificada (`69 935` filas, `2025-12-01`–`2026-11-30`, `entsoe-tp` `verified: true`); CAMS (`403` ADS) y AEMET (`AEMET_API_KEY` ausente) permanecen `verified: false` con su motivo.
+  - `0-2`: `.zenodo.json`, `CITATION.cff` y `vega dataset export` validados y listos; bloqueado únicamente en OAuth de Zenodo y «sí» del autor al tag `v1.2`.
+- **Preguntas pendientes para el autor:** las 6 recogidas en [`docs/audit/PRELANZAMIENTO.md`](audit/PRELANZAMIENTO.md) (1. Zenodo OAuth en `zenodo.org/account/settings/github/`; 2. confirmación de release/tag `v1.2`; 3. aceptación de licencias CAMS ADS; 4. `AEMET_API_KEY` local y secreto `ENTSOE_API_KEY` en GitHub; 5. contraste de borde derecho del velo Tono A en `DESIGN.md §6`; 6. dominios futuros en CSP si añade dominio propio).
+- **Orden recomendado para seguir:**
+  1. Responder a las 6 preguntas pendientes (especialmente activar el webhook de Zenodo y confirmar la release `v1.2` para obtener e incorporar el DOI en `CITATION.cff` y `README.md`).
+  2. Ejecutar, si el autor desea confirmación adicional antes del tag `v1.2`, una pasada de `/devlog` y `independent-reviewer` desde Claude Code.
+  3. Mantener el seguimiento de `daily-run.yml`, Supabase y REData tras publicar el enlace.
 
 ### 2026-12-18 — Antigravity — Encargo 4 · Fase 2 Bloque F (Accesibilidad, contraste, continuidad de idioma y textos)
 
