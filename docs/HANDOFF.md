@@ -206,6 +206,14 @@ tareas. Nunca push directo a `main` ni `--force`.
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
 
+### 2026-12-20 — Antigravity — PR #146 fusionado en `main` (bugs de producción) y guion/locución v2
+- **Correcciones en producción (PR #146, fusionado en `main` en `805bd7a`):**
+  - Conciliada la fila `2026-12-13` en Supabase (`public.daily_ledger`) a `observed` (`109.914,3 €`, `updated_utc = 2026-12-14T17:42:33Z`), verificando con `SELECT` que `2026-12-12..19` figuran en `observed` y únicamente `2026-12-20` en `today`.
+  - Blindaje en web (`dayKind.ts` / `dayKind.test.ts` / `es.json` / `en.json` / `YearView.tsx`: filas pasadas aún en `today` se rotulan como `parcial (sin cerrar)` / `partial (unclosed)`) y autorreparación en motor (`load_daily_ledger_rows` en `ledger.py` + `real_day.py` sincronizando el histórico completo hacia Supabase).
+  - `TopBar.tsx` + `TopBar.test.tsx`: mantiene `topbar--tour` en `/` y `/en`, pero deja de marcar activo `El día` / `The day` en portada (`isPlant` en vez de `isTour`).
+  - Verificación local completa en verde (`typecheck`, `eslint`, `vitest`, `check:contrast` `57/57`, `build`, `check:budget`, `check-no-domain-literals.mjs` `0/180`, `ruff check`, `ruff format --check` `109` ficheros, `mypy vega` `69` ficheros, `check_citations.py` `63` ficheros, `pytest test_ledger.py test_real_day.py` `25` passed). Por indicación expresa del autor se omitió subir los snapshots Linux regenerados (`update-visual-snapshots.yml` `50608380395`) para agilizar la fusión; si algún futuro PR toca `visual`, `intro-hud.png` deberá actualizarse en Linux.
+- **Vídeo promocional v2 (`feat/campaign-launch`, sin renderizar todavía):** actualizados [`docs/campaign/GUION.md`](campaign/GUION.md), [`docs/campaign/PLANOS.md`](campaign/PLANOS.md), [`docs/campaign/LOCUCION_ELEVENLABS.md`](campaign/LOCUCION_ELEVENLABS.md) y [`docs/campaign/DECISIONES.md`](campaign/DECISIONES.md) (`D18`) con la escaleta aprobada de 8 bloques (`~62,0 s`, respaldo `B4–B7` `51,1 %`, capturas reales en movimiento con zoom dirigido `1,25×–1,6×` en `4:5`, cursor + pausas `~0,5 s`, hidratación obligatoria, única lámina `B7` y cierre `B8` con estética del carrusel v1.2, «simulador híbrido auditable», coma decimal española). Pendiente de revisión del texto ES por el autor antes de generar el nuevo audio en ElevenLabs.
+
 ### 2026-12-20 — Antigravity — Rediseño editorial del carrusel PDF (`1080×1350`, 10 págs.) y conciliación ERNI
 - **Qué se hizo (rama `feat/campaign-launch`, PR #145 sin fusionar):**
   - Creado [`scripts/campaign/carousel.mjs`](../scripts/campaign/carousel.mjs) con estética minimalista Tono A oscuro (`#0A0A0C` / `#141417`, bordes `1 px rgba(255,255,255,0.08)`, único acento BESS `#88C888`, puntos sobrios `#FF9F0A`/`#FF453A` para `xfail` e incidencias, sin brillos ni cajas recargadas ni reclamos sociales).

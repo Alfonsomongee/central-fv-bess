@@ -1,32 +1,35 @@
-# Locución para ElevenLabs — Vega del Guadiana (ES)
+# Locución para ElevenLabs — Vega del Guadiana v2 (ES)
 
-> Licencia: CC BY 4.0 · Idioma de locución: **español único** (la versión inglesa se resuelve con subtítulos EN) · Ritmo de cálculo: **`2,3` palabras/segundo** (`160` palabras ≈ `69,6 s`; `309` sílabas a `5,1` sílabas/s ≈ `60,6 s`) + `3,4 s` de pausas + `1,5 s` de margen visual = **`65–74 s`** (objetivo `72 s`, dentro de `60–75 s`).
+> Licencia: CC BY 4.0 · Fecha: `2026-12-20` · Idioma de locución: **español único** (la versión inglesa se resuelve con subtítulos EN; §7 incluye un borrador EN opcional).
+>
+> **Resumen de duración (calibrado sobre el ritmo real del primer `vo_es.mp3`, `~5,1` sílabas/s):** `171` palabras · `295` sílabas habladas · `6` pausas SSML (`2,8 s`) · **`~60,4 s` de audio / `~62,0 s` de vídeo final** (`0,4 s` entrada + `1,3 s` reposo final; objetivo `60–65 s`, máximo `67 s`).
+> **Respaldo (`B4–B7`):** **`31,7 s / 62,0 s = 51,1 %`** (`≥ 50 %`). **Aviso de planta ficticia (`B1 + B8`):** **`10,2 s`** (`≥ 3 s`).
 
-## 1. Texto exacto para pegar en ElevenLabs
+## 1. Texto exacto para pegar en ElevenLabs (ES)
 
-Copia el bloque íntegro tal cual (una frase por línea, cifras escritas como se pronuncian, siglas resueltas y pausas SSML verificadas):
+Copia el bloque íntegro tal cual (una frase por línea, cifras escritas como se pronuncian, siglas resueltas y `6` pausas SSML compatibles con **Eleven Multilingual v2**):
 
 ```text
-Esta planta en Mérida no existe.
-Sus datos, su mercado y su física, sí.
-<break time="0.6s" />
-Al mediodía sobra sol y el precio baja de cero.
-La batería guarda noventa y seis megavatios.
-De noche, los entrega a la red.
+Vega del Guadiana, simulador híbrido auditable.
+Planta ficticia; datos y cálculos reales.
 <break time="0.5s" />
-En ese día extremo, con previsión perfecta, ingresa cincuenta y seis mil seiscientos cincuenta y tres euros brutos.
-Sin batería, once mil novecientos dieciocho.
-<break time="0.7s" />
-Detrás entran cinco fuentes públicas: Omie, Open Meteo, Red Eléctrica, pe uve gis y el Boletín Oficial del Estado.
-<break time="0.5s" />
-Un flujo programado cada hora recalcula ayer, hoy y mañana.
-La física usa librerías abiertas con cuarenta y ocho referencias y dinámica fasorial, erre eme ese.
-Doscientos cincuenta y nueve parámetros clasificados; cada norma enlaza a su artículo oficial.
-Dos clics llevan de cualquier cifra al código y a su fuente primaria.
+Al mediodía, a precio negativo, sin batería se recortan ciento veinte megavatios; con ella, guarda noventa y seis.
 <break time="0.4s" />
-Ochocientas treinta y cuatro pruebas validan cada cambio, con contrastes reales y límites visibles.
-<break time="0.7s" />
-Cada cifra lleva a su fuente.
+De noche, a ciento sesenta y siete con veinte, los entrega a la red.
+<break time="0.5s" />
+En un año real, con previsión perfecta, suma doce con ochenta y cuatro millones brutos.
+El precio capturado pasa de sesenta con ochenta y cuatro a ciento cuatro con veintiuno.
+<break time="0.5s" />
+En sala de control, unifilar y curvas responden a cada evento.
+Suma la demanda de Red Eléctrica y compara reglas, predictivo y óptimo.
+Cada equipo abre su ficha sobre la escena.
+El anexo fasorial, erre eme ese, compara formador y seguidor en red fuerte y débil.
+Cada cifra lleva a su código y fuente.
+Doscientos cincuenta y nueve parámetros enlazan al Boletín Oficial del Estado y al contraste de pe uve gis.
+<break time="0.4s" />
+Un flujo horario actualiza los datos.
+Ochocientas treinta y cuatro pruebas validan cada cambio, con dos límites abiertos.
+<break time="0.5s" />
 Vega del Guadiana: planta ficticia, código abierto.
 ```
 
@@ -35,82 +38,75 @@ Vega del Guadiana: planta ficticia, código abierto.
 - **Documentación oficial consultada (HTTP 200 el `2026-12-19`):**
   - `https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices`
   - `https://elevenlabs.io/docs/overview/capabilities/text-to-speech`
-- **Regla crítica de compatibilidad:** según la documentación de ElevenLabs, las etiquetas SSML `<break time="x.xs" />` (pausas precisas de hasta `3 s`) son compatibles con **Eleven Multilingual v2** (y Flash v2 / v2.5), mientras que **Eleven v3 y Eleven v4 no soportan `<break>` SSML**. Además, ElevenLabs advierte de que usar demasiadas etiquetas `<break>` en una misma generación puede causar aceleración o artefactos; por eso se han limitado a **6 pausas limpias** (`0,4 s` a `0,7 s`) únicamente entre cambios de bloque.
+- **Compatibilidad:** las etiquetas SSML `<break time="x.xs" />` funcionan en **Eleven Multilingual v2** (y Flash v2 / v2.5); **Eleven v3 y Eleven v4 no soportan `<break>` SSML**. Limitarlas a **6 pausas breves** (`0,4–0,5 s`) entre cambios de bloque evita aceleraciones o artefactos.
 
 ## 3. Dirección de voz y ajustes recomendados
 
-- **Modelo:** **Eleven Multilingual v2** (imprescindible para que interprete `<break time="x.xs" />`).
-- **Tipo de voz en la biblioteca (sin nombrar una voz concreta ni imitar a nadie):** voz masculina o femenina de castellano de España, timbre medio-grave, sereno, técnico y documental, ritmo pausado, dicción limpia y neutra, sin inflexión comercial ni teatralidad de anuncio.
-- **Ajustes recomendados (basados en la documentación de ElevenLabs para locución constante y neutra):**
-  - **Estabilidad (*Stability*):** `65 %` (rango recomendado `55–70 %`; evita subidas emocionales aleatorias sin sonar robótica).
-  - **Similitud (*Similarity*):** `75 %` (valor de referencia de ElevenLabs; mantiene el timbre fiel sin artefactos digitales).
-  - **Exageración de estilo (*Style Exaggeration*):** `0 %` (recomendación expresa de ElevenLabs para máxima estabilidad y tono sobrio).
-  - **Speaker Boost:** activado.
-  - **Velocidad (*Speed*):** `1,0` (si la voz elegida resultara rápida en la prueba, bajar a `0,95`).
+- **Modelo:** **Eleven Multilingual v2** (imprescindible para `<break time="x.xs" />`).
+- **Tipo de voz:** castellano de España, timbre medio-grave, sereno, informativo y técnico, ritmo pausado, dicción limpia y neutra, sin inflexión publicitaria.
+- **Ajustes:**
+  - **Estabilidad (*Stability*):** `65 %`
+  - **Similitud (*Similarity*):** `75 %`
+  - **Exageración de estilo (*Style Exaggeration*):** `0 %`
+  - **Speaker Boost:** activado
+  - **Velocidad (*Speed*):** `1,0` (bajar a `0,95` si la voz elegida acelera)
 
-## 4. Guía de pronunciación y siglas resueltas
+## 4. Guía de pronunciación y cifras resueltas
 
-| Término escrito en pantalla | Forma escrita en el texto TTS | Pronunciación esperada |
+| Término en pantalla | Forma escrita en TTS | Notas |
 |---|---|---|
-| `96 MW` | `noventa y seis megavatios` | Lectura completa en español, sin abreviatura. |
-| `56.653 €` | `cincuenta y seis mil seiscientos cincuenta y tres euros` | Lectura exacta de la cifra mostrada en portada y paso 4. |
-| `11.918 €` | `once mil novecientos dieciocho` | Lectura exacta de la cifra contrafactual solo FV. |
-| `OMIE` | `Omie` | Pronunciado como palabra llana/esdrújula habitual en el sector español (*«Ómie»*), evitando el deletreo *o-eme-i-e*. |
-| `Open-Meteo` | `Open Meteo` | Sin guion para evitar corte brusco. |
-| `PVGIS` | `pe uve gis` | Deletreo español estándar de *PV* + *gis*, evitando que TTS intente leer la consonante seguida. |
-| `BOE` | `Boletín Oficial del Estado` | Nombre completo. |
-| `RMS` | `dinámica fasorial, erre eme ese` | Coma breve previa para claridad fonética; la pantalla añade `(sin EMT)`. |
-| `259`, `48`, `834` | `doscientos cincuenta y nueve`, `cuarenta y ocho`, `ochocientas treinta y cuatro` | Números cardinales concordados en género y número. |
+| `120 MW` / `96 MW` | `ciento veinte megavatios` / `noventa y seis` | Sin abreviaturas. |
+| `167,20 €/MWh` | `ciento sesenta y siete con veinte` | Coma decimal española leída «con». |
+| `+12,84 M€` | `doce con ochenta y cuatro millones brutos` | Condiciones de previsión perfecta indicadas en voz y pantalla. |
+| `60,84` → `104,21 €/MWh` | `sesenta con ochenta y cuatro a ciento cuatro con veintiuno` | Precio capturado anual solo FV frente a híbrida neta. |
+| `RMS` | `erre eme ese` | Acompañado de «anexo fasorial»; la pantalla añade «sin EMT». |
+| `BOE` | `Boletín Oficial del Estado` | Denominación completa. |
+| `PVGIS` | `pe uve gis` | Deletreo español estándar. |
+| `259`, `834` | `doscientos cincuenta y nueve`, `ochocientas treinta y cuatro` | Concordados en género y número. |
 
-## 5. Desglose de tiempos objetivo por bloque
+## 5. Tiempos estimados por bloque (B1–B8)
 
-| Bloque | Palabras | Duración a `2,3` pal/s | Sílabas | Duración a `5,1` síl/s | Pausa `<break>` | Ventana objetivo en el vídeo |
-|---|---:|---:|---:|---:|---:|---|
-| 1 · Gancho | 14 | `6,1 s` | 24 | `4,7 s` | `0,6 s` | `00:00.4–00:07.1` (`6,7 s`, + `0,4 s` entrada) |
-| 2 · Problema y mecanismo | 24 | `10,4 s` | 39 | `7,6 s` | `0,5 s` | `00:07.1–00:18.0` (`10,9 s`) |
-| 3 · Resultado | 24 | `10,4 s` | 47 | `9,2 s` | `0,7 s` | `00:18.0–00:29.2` (`11,2 s`) |
-| 4.1 · Fuentes | 19 | `8,3 s` | 37 | `7,3 s` | `0,5 s` | `00:29.2–00:37.9` (`8,7 s`) |
-| 4.2 · Reloj automático | 10 | `4,3 s` | 21 | `4,1 s` | `0,0 s` | `00:37.9–00:42.3` (`4,4 s`) |
-| 4.3 · Modelos abiertos | 16 | `7,0 s` | 35 | `6,9 s` | `0,0 s` | `00:42.3–00:49.2` (`6,9 s`) |
-| 4.4 · Registro y BOE | 13 | `5,7 s` | 30 | `5,9 s` | `0,0 s` | `00:49.2–00:54.9` (`5,7 s`) |
-| 4.5 · Traza en dos clics | 13 | `5,7 s` | 20 | `3,9 s` | `0,4 s` | `00:54.9–01:01.0` (`6,1 s`) |
-| 4.6 · Validación y pruebas | 14 | `6,1 s` | 29 | `5,7 s` | `0,7 s` | `01:01.0–01:07.8` (`6,8 s`) |
-| 5 · Cierre | 13 | `5,7 s` | 27 | `5,3 s` | `0,0 s` | `01:07.8–01:14.5` (`6,7 s`, incl. `1,1 s` reposo final) |
-| **Total** | **160** | **`69,6 s`** | **309** | **`60,6 s`** | **`3,4 s`** | **`65,5–74,5 s`** (Bloque 4 respaldo: **`51,8–54,6 %`**) |
+| Bloque | Vista real / contenido | Palabras | Sílabas | Pausa SSML | Ventana estimada | Duración |
+|---|---|---:|---:|---:|---|---:|
+| **B1** · Portada | `/` (flujos 220 kV + aviso) | 12 | 25 | `0,5 s` | `00:00.0–00:05.9` | `5,9 s` *(incl. `0,4 s` entrada)* |
+| **B2** · Cambio físico | `/planta?paso=2 → 3` (`14:00` → `22:00`) | 32 | 51 | `0,4 + 0,5 s` | `00:05.9–00:16.6` | `10,7 s` *(`6,5 s` día + `4,2 s` noche)* |
+| **B3** · Impacto económico | `/historico` (día extremo, `365` d y precio capturado) | 30 | 48 | `0,5 s` | `00:16.6–00:26.0` | `9,4 s` |
+| **B4** · **[Respaldo 1]** Sala de control | `/operacion` (unifilar ISA-101, `19:30`, REData, EMS) | 23 | 39 | `0,0 s` | `00:26.0–00:33.8` | `7,8 s` |
+| **B5** · **[Respaldo 2]** Equipo y RMS | `/planta?eq=TR-30-220` → `?anexo=red` (`SCR 4,5 → 1,6`) | 23 | 40 | `0,0 s` | `00:33.8–00:41.8` | `8,0 s` |
+| **B6** · **[Respaldo 3]** Trazabilidad | `Fuentes de estas cifras` → `/como-esta-hecho` (`BOE` + `PVGIS`) | 26 | 41 | `0,4 s` | `00:41.8–00:50.2` | `8,4 s` |
+| **B7** · **[Respaldo 4]** Automatización y CI | Única lámina gráfica (`daily-run.yml`, `834` pruebas, `2` `xfail`) | 18 | 36 | `0,5 s` | `00:50.2–00:57.7` | `7,5 s` |
+| **B8** · Cierre | Cierre sobrio (`Simulador híbrido auditable`, URL, DOI) | 7 | 15 | `0,0 s` | `00:57.7–01:02.0` | `4,3 s` *(incl. `1,3 s` reposo)* |
+| **Total** | **8 bloques (`B4–B7` = `31,7 s`, `51,1 %` respaldo)** | **171** | **295** | **`2,8 s`** | **`00:00.0–01:02.0`** | **`~62,0 s`** |
 
-## 6. Entrega del archivo de audio por el autor
+## 6. Entrega del audio
 
-- **Ruta exacta:** `media/campaign/vo_es.wav` (preferido: WAV PCM `48 kHz`), o bien `media/campaign/vo_es.mp3` (`≥ 192 kbps`), o bien `media/campaign/vo_es.mp4` (del que se extraerá la pista de audio sin recodificar pérdidas).
-- Al recibir el archivo en `media/campaign/vo_es.*`, la Fase 5 extraerá marcas temporales por palabra y sincronizará cada plano, cifra y subtítulo al milisegundo.
+- **Ruta:** `media/campaign/vo_es.wav` (preferido: PCM `48 kHz`), `media/campaign/vo_es.mp3` (`≥ 192 kbps`) o el audio de un MP4 en `media/campaign/vo_es.mp4`.
+- Una vez revisado este texto y depositado el audio, se alineará al milisegundo y se montará el vídeo v2 con capturas reales en movimiento.
 
-## 7. Versión en inglés (solicitada por el autor)
+## 7. Borrador opcional en inglés (v2)
 
-Copia el bloque íntegro en ElevenLabs (mismo modelo **Eleven Multilingual v2**, `161` palabras habladas ≈ `65,7 s` a `2,45` pal/s + `3,4 s` de pausas + `1,5 s` de margen = **`70,6 s`**, respaldo `≥ 51 %`):
+Mismos ajustes en **Eleven Multilingual v2** (`65 % / 75 % / 0 %`, Speaker Boost, velocidad `1,0`; ruta `media/campaign/vo_en.*`):
 
 ```text
-This plant in Mérida does not exist.
-Its data, its market, and its physics do.
-<break time="0.6s" />
-At midday, solar peaks and the price drops below zero.
-The battery stores ninety-six megawatts.
-At night, it delivers to the grid.
+Vega del Guadiana, an auditable hybrid simulator.
+Fictional plant; real data and calculations.
 <break time="0.5s" />
-On that extreme day, with perfect foresight, gross revenue reaches fifty-six thousand six hundred fifty-three euros.
-Without a battery, eleven thousand nine hundred eighteen.
-<break time="0.7s" />
-Five public sources feed the model: Omie, Open Meteo, Red Eléctrica, P-V-G-I-S, and Spain's Official State Gazette.
-<break time="0.5s" />
-A workflow scheduled every hour recalculates yesterday, today, and tomorrow.
-The physics runs on open libraries, forty-eight references, and R-M-S phasor dynamics.
-Two hundred fifty-nine classified parameters link every regulation to its official article.
-Two clicks trace any figure to its exact code and primary source.
+At midday, with negative prices, without storage one hundred twenty megawatts are curtailed; with it, ninety-six are stored.
 <break time="0.4s" />
-Eight hundred thirty-four automated tests verify every change, with real benchmarks and visible limits.
-<break time="0.7s" />
-Every figure leads to its source.
+At night, at one hundred sixty-seven point two zero, they are delivered to the grid.
+<break time="0.5s" />
+Over a real year, with perfect foresight, gross revenue adds twelve point eight four million euros.
+The captured price rises from sixty point eight four to one hundred four point two one.
+<break time="0.5s" />
+In the control room, single-line diagram and curves respond to every event.
+It adds Red Eléctrica demand and compares fixed rules, predictive control, and optimum dispatch.
+Each asset opens its datasheet over the scene.
+The phasor annex, R-M-S, compares grid-forming and grid-following in strong and weak grids.
+Every figure leads to its code and source.
+Two hundred fifty-nine parameters link to Spain's Official State Gazette and the P-V-G-I-S check.
+<break time="0.4s" />
+An hourly workflow refreshes the data.
+Eight hundred thirty-four tests validate every change, with two open limits.
+<break time="0.5s" />
 Vega del Guadiana: fictional plant, open source.
 ```
-
-- **Pronunciación EN:** `Mérida` (*MEH-ree-dah*), `Omie` (*OH-mye* / *OH-mee-eh*, evitando deletreo), `Red Eléctrica` (*red eh-LEK-tree-kah*), `P-V-G-I-S` (deletreado letra a letra), `R-M-S` (deletreado letra a letra), `Vega del Guadiana` (*VEH-gah del gwah-DYAH-nah*).
-- **Voz y ajustes:** inglés neutro (británico o internacional sobrio), timbre medio-grave, sereno y técnico, ritmo pausado, dicción limpia y sin entonación comercial. Modelo **Eleven Multilingual v2**, Estabilidad `65 %`, Similitud `75 %`, Exageración de estilo `0 %`, Speaker Boost activado, velocidad `1,0`.
-- **Ruta exacta:** `media/campaign/vo_en.wav` (preferido: WAV PCM `48 kHz`), `media/campaign/vo_en.mp3` (`≥ 192 kbps`) o `media/campaign/vo_en.mp4`.
