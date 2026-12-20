@@ -727,20 +727,28 @@ export function YearView() {
                         </tr>
                       </thead>
                       <tbody>
-                        {[...ledger.rows].reverse().slice(0, 30).map((r) => (
-                          <tr key={r.date_local}>
-                            <th scope="row" className="hiw-mono">
-                              {r.date_local}
-                            </th>
-                            <td>{dayKindLabel(r.day_kind, t)}</td>
-                            <td className="hiw-mono num-col">{q(r.pv_observed_mwh, "MWh", 1)}</td>
-                            <td className="hiw-mono num-col">{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
-                            <td className="hiw-mono num-col">{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
-                            <td className="hiw-mono num-col">{q(r.revenue_rules_eur, "€", 0)}</td>
-                            <td className="hiw-mono num-col">{r.revenue_mpc_eur === null ? "—" : q(r.revenue_mpc_eur, "€", 0)}</td>
-                            <td className="hiw-mono num-col">{q(r.revenue_perfect_eur, "€", 0)}</td>
-                          </tr>
-                        ))}
+                        {(() => {
+                          const latestLedgerDate = ledger.rows[ledger.rows.length - 1]?.date_local;
+                          return [...ledger.rows].reverse().slice(0, 30).map((r) => (
+                            <tr key={r.date_local}>
+                              <th scope="row" className="hiw-mono">
+                                {r.date_local}
+                              </th>
+                              <td>
+                                {dayKindLabel(r.day_kind, t, {
+                                  dateLocal: r.date_local,
+                                  latestDate: latestLedgerDate,
+                                })}
+                              </td>
+                              <td className="hiw-mono num-col">{q(r.pv_observed_mwh, "MWh", 1)}</td>
+                              <td className="hiw-mono num-col">{q(r.price_mean_eur_per_mwh, "€/MWh", 1)}</td>
+                              <td className="hiw-mono num-col">{formatNumber(r.bess_equivalent_cycles, { digits: 2, locale })}</td>
+                              <td className="hiw-mono num-col">{q(r.revenue_rules_eur, "€", 0)}</td>
+                              <td className="hiw-mono num-col">{r.revenue_mpc_eur === null ? "—" : q(r.revenue_mpc_eur, "€", 0)}</td>
+                              <td className="hiw-mono num-col">{q(r.revenue_perfect_eur, "€", 0)}</td>
+                            </tr>
+                          ));
+                        })()}
                       </tbody>
                     </table>
                   </div>

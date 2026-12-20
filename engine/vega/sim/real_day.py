@@ -40,6 +40,7 @@ from vega.sim.history import compact_months
 from vega.sim.launch_day import LaunchDayOutput, simulate_day, write_launch_day_artifacts
 from vega.sim.ledger import (
     build_ledger_row,
+    load_daily_ledger_rows,
     load_forecast_snapshot,
     pv_model_hash,
     save_forecast_snapshot,
@@ -307,7 +308,10 @@ def run_real_days(
     if history_dir is not None:
         compact_months(history_dir, today)
     if sync_supabase and ledger_rows:
-        upsert_ledger_supabase(ledger_rows)
+        rows_to_sync = (
+            load_daily_ledger_rows(history_dir) if history_dir is not None else list(ledger_rows)
+        )
+        upsert_ledger_supabase(rows_to_sync or ledger_rows)
 
     index = {
         "schema_version": INDEX_SCHEMA_VERSION,

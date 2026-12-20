@@ -4,6 +4,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+- **Corrección de estado activo en portada y conciliación del ledger diario:**
+  - En `TopBar.tsx`, el enlace «El día» / «The day» deja de marcarse activo (`topbar__tab--active` / `aria-current="page"`) en `/` y `/en` manteniendo la barra transparente de portada (`topbar--tour`).
+  - Conciliada la fila `2026-12-13` en Supabase (`public.daily_ledger`) a `observed` (`109.914,3 €`, `updated_utc = 2026-12-14T17:42:33Z`), blindada la interfaz en `dayKindLabel` (filas pasadas aún en `today` se muestran como «parcial (sin cerrar)» / «partial (unclosed)») y ampliada la sincronización `sync_supabase` de `real_day.py` para enviar el histórico completo de `daily-ledger.json` y autorreparar fallos puntuales de upsert.
 
 ## [1.2] - 2026-12-19
 - **Release pública y archivo citable en Zenodo:** etiqueta `v1.2` publicada en [`3e68873`](https://github.com/Alfonsomongee/central-fv-bess/releases/tag/v1.2) con el paquete `vega-dataset-v1.2.zip` (`853.904 B`, `datapackage.json` y `SHA256SUMS`, `sha256:a4d2c1ccf609a7c354ddedd1f08db2e5df15eb4880414ea6ccf03b8eddbfc66d`) adjunto por `dataset-release.yml`. DOI de concepto: [`10.5281/zenodo.25417452`](https://doi.org/10.5281/zenodo.25417452); DOI de la versión `v1.2`: [`10.5281/zenodo.25417453`](https://doi.org/10.5281/zenodo.25417453) (`Alfonsomongee/central-fv-bess-v1.2.zip`, `12.527.232 B`).

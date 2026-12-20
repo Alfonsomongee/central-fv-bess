@@ -68,9 +68,9 @@ export function TopBar() {
       <div className="topbar__actions">
         <nav className="topbar__switch" data-control="view-switch" aria-label={t.navViewSwitch}>
           <Link
-            className={isTour ? "topbar__tab topbar__tab--active" : "topbar__tab"}
+            className={isPlant ? "topbar__tab topbar__tab--active" : "topbar__tab"}
             href={sceneHref}
-            aria-current={isTour ? "page" : undefined}
+            aria-current={isPlant ? "page" : undefined}
           >
             {t.navScene}
           </Link>
