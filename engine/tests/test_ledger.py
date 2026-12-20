@@ -257,3 +257,45 @@ def test_pv_model_hash_ignores_parameters_outside_the_pv_model() -> None:
         update={"value": float(reg.parameters[pv_key].value) + 1.0}  # literal-ok: test perturbation
     )
     assert pv_model_hash(reg) != base
+
+
+def test_supabase_sync_reconciles_existing_observed_rows(tmp_path: Path, monkeypatch: Any) -> None:
+    """Syncing full cumulative history self-heals stale 'today' rows after a missed upsert."""
+    monkeypatch.setattr("vega.sim.real_day.simulate_day", _fast_simulate_day_stub)
+    history_dir = tmp_path / "history"
+    history_dir.mkdir(parents=True, exist_ok=True)
+    seed_row = build_ledger_row(
+        _fast_simulate_day_stub(
+            date_iso="2026-12-08",
+            prices_df=_fake_prices(date(2026, 12, 9)),
+            sources={},
+        ),
+        day_kind="observed",
+    )
+    (history_dir / "daily-ledger.json").write_text(
+        json.dumps({"schema_version": 1, "rows": [seed_row]}),
+        encoding="utf-8",
+    )
+
+    captured: list[dict[str, Any]] = []
+
+    def _capture_upsert(rows: list[dict[str, Any]]) -> bool:
+        captured.extend(rows)
+        return True
+
+    monkeypatch.setattr("vega.sim.real_day.upsert_ledger_supabase", _capture_upsert)
+    run_real_days(
+        out_dir=tmp_path / "out",
+        cache_dir=tmp_path / "cache",
+        history_dir=history_dir,
+        now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
+        fetch=_fake_fetch,
+        prices_for=_fake_prices,
+        sync_supabase=True,
+    )
+
+    assert [(r["date_local"], r["day_kind"]) for r in captured] == [
+        ("2026-12-08", "observed"),
+        ("2026-12-09", "observed"),
+        ("2026-12-10", "today"),
+    ]

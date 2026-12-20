@@ -163,6 +163,23 @@ def load_forecast_snapshot(
         return None
 
 
+def load_daily_ledger_rows(history_dir: Path) -> list[dict[str, Any]]:
+    """Read cumulative ledger rows sorted by ``date_local`` (empty list if missing or invalid)."""
+    json_path = history_dir / "daily-ledger.json"
+    if not json_path.is_file():
+        return []
+    try:
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+        raw_rows = data.get("rows", [])
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return []
+    rows = [
+        row for row in raw_rows if isinstance(row, dict) and isinstance(row.get("date_local"), str)
+    ]
+    rows.sort(key=lambda r: str(r["date_local"]))
+    return rows
+
+
 def update_daily_ledger(
     history_dir: Path,
     new_rows: Sequence[dict[str, Any]],
@@ -174,15 +191,9 @@ def update_daily_ledger(
     json_path = history_dir / "daily-ledger.json"
     csv_path = history_dir / "daily-ledger.csv"
 
-    existing: dict[str, dict[str, Any]] = {}
-    if json_path.is_file():
-        try:
-            old = json.loads(json_path.read_text(encoding="utf-8"))
-            for row in old.get("rows", []):
-                if isinstance(row, dict) and isinstance(row.get("date_local"), str):
-                    existing[row["date_local"]] = row
-        except (ValueError, TypeError, json.JSONDecodeError):
-            existing = {}
+    existing: dict[str, dict[str, Any]] = {
+        str(row["date_local"]): row for row in load_daily_ledger_rows(history_dir)
+    }
 
     for row in new_rows:
         date_key = str(row["date_local"])
