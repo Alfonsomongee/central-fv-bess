@@ -73,6 +73,7 @@
   "dayKindToday": "hoy, en curso",
   "dayKindObserved": "observado",
   "dayKindScheduled": "programado",
+  "dayKindPartial": "parcial (sin cerrar)",
   "crDayTabObserved": "Ayer",
   "crDayTabScheduled": "Mañana",
   "crDayTabExtreme": "El día del recorrido",

@@ -73,6 +73,7 @@
   "dayKindToday": "today, in progress",
   "dayKindObserved": "observed",
   "dayKindScheduled": "scheduled",
+  "dayKindPartial": "partial (unclosed)",
   "crDayTabObserved": "Yesterday",
   "crDayTabScheduled": "Tomorrow",
   "crDayTabExtreme": "The tour's day",
