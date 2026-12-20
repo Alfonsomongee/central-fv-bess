@@ -38,152 +38,144 @@ AUDIO_PATH = REPO_ROOT / "media" / "campaign" / "vo_es.mp3"
 OUT_JSON = REPO_ROOT / "docs" / "campaign" / "data" / "vo_es_alignment.json"
 DIST_DIR = REPO_ROOT / "dist" / "campaign"
 
-LEAD_IN_S = 0.40
-TAIL_HOLD_S = 1.60
+LEAD_IN_S = 0.30
+TAIL_HOLD_S = 1.30
 MIN_BACKING_FRAC = 0.50
 
-# Exact 18 spoken sentences (matching `docs/campaign/LOCUCION_ELEVENLABS.md` lines 10-30),
-# paired with their shot ID and ES/EN subtitle cues (verified <= 2 lines, <= 42 chars/line).
+# Exact 17 spoken sentences (matching `docs/campaign/LOCUCION_ELEVENLABS.md` v2),
+# paired with their block ID (B1..B8) and ES/EN subtitle cues (<= 2 lines, <= 42 chars/line).
 SCRIPT_SENTENCES = [
     {
         "id": 1,
-        "shot": "P1",
-        "text": "Esta planta en Mérida no existe.",
+        "shot": "B1",
+        "text": "Vega del Guadiana, simulador híbrido auditable.",
         "break_after": False,
-        "es": "Esta planta en Mérida no existe.",
-        "en": "This plant in Mérida does not exist.",
+        "es": "Vega del Guadiana,\nsimulador híbrido auditable.",
+        "en": "Vega del Guadiana,\nauditable hybrid simulator.",
     },
     {
         "id": 2,
-        "shot": "P1",
-        "text": "Sus datos, su mercado y su física, sí.",
+        "shot": "B1",
+        "text": "Planta ficticia; datos y cálculos reales.",
         "break_after": True,
-        "es": "Sus datos, su mercado y su física, sí.",
-        "en": "Its data, market, and physics do.",
+        "es": "Planta ficticia;\ndatos y cálculos reales.",
+        "en": "Fictional plant;\nreal data and calculations.",
     },
     {
         "id": 3,
-        "shot": "P2",
-        "text": "Al mediodía sobra sol y el precio baja de cero.",
+        "shot": "B2",
+        "text": "Al mediodía, a precio negativo, sin batería se recortan ciento veinte megavatios;",
         "break_after": False,
-        "es": "Al mediodía sobra sol\ny el precio baja de cero.",
-        "en": "At midday, solar peaks\nand the price drops below zero.",
+        "es": "A precio negativo, sin batería\nse recortan 120 MW.",
+        "en": "At negative prices, without storage\n120 MW are curtailed.",
     },
     {
         "id": 4,
-        "shot": "P2",
-        "text": "La batería guarda noventa y seis megavatios.",
-        "break_after": False,
-        "es": "La batería guarda 96 MW.",
-        "en": "The battery stores 96 MW.",
+        "shot": "B2",
+        "text": "con ella, guarda noventa y seis.",
+        "break_after": True,
+        "es": "Con ella, guarda 96 MW.",
+        "en": "With it, 96 MW are stored.",
     },
     {
         "id": 5,
-        "shot": "P3",
-        "text": "De noche, los entrega a la red.",
+        "shot": "B2",
+        "text": "De noche, a ciento sesenta y siete con veinte, los entrega a la red.",
         "break_after": True,
-        "es": "De noche, los entrega a la red.",
-        "en": "At night, it delivers to the grid.",
+        "es": "De noche, a 167,20 €/MWh,\nlos entrega a la red.",
+        "en": "At night, at €167.20/MWh,\nthey are delivered to the grid.",
     },
     {
         "id": 6,
-        "shot": "P4",
-        "text": "En ese día extremo, con previsión perfecta, ingresa cincuenta y seis mil seiscientos cincuenta y tres euros brutos.",
+        "shot": "B3",
+        "text": "En un año real, con previsión perfecta, suma doce con ochenta y cuatro millones brutos.",
         "break_after": False,
-        "es": "En ese día extremo (previsión perfecta):\ningresa 56.653 € brutos.",
-        "en": "On that extreme day, perfect foresight:\n€56,653 gross day-ahead revenue.",
+        "es": "En un año real (previsión perfecta):\n+12,84 M€ brutos.",
+        "en": "Over a real year (perfect foresight):\n+€12.84M gross revenue.",
     },
     {
         "id": 7,
-        "shot": "P4",
-        "text": "Sin batería, once mil novecientos dieciocho.",
+        "shot": "B3",
+        "text": "El precio capturado pasa de sesenta con ochenta y cuatro a ciento cuatro con veintiuno.",
         "break_after": True,
-        "es": "Sin batería, 11.918 €.",
-        "en": "Without a battery, €11,918.",
+        "es": "Precio capturado:\nde 60,84 a 104,21 €/MWh.",
+        "en": "Captured price:\n€60.84 to €104.21/MWh.",
     },
     {
         "id": 8,
-        "shot": "P5",
-        "text": "Detrás entran cinco fuentes públicas: Omie, Open Meteo, Red Eléctrica,",
+        "shot": "B4",
+        "text": "En sala de control, unifilar y curvas responden a cada evento.",
         "break_after": False,
-        "es": "Detrás entran 5 fuentes públicas:\nOMIE, Open-Meteo, Red Eléctrica,",
-        "en": "Five real public sources feed it:\nOMIE, Open-Meteo, Red Eléctrica,",
+        "es": "En sala de control, unifilar y curvas\nresponden a cada evento.",
+        "en": "In the control room, diagram and curves\nrespond to every event.",
     },
     {
         "id": 9,
-        "shot": "P5",
-        "text": "pe uve gis y el Boletín Oficial del Estado.",
-        "break_after": True,
-        "es": "PVGIS y el Boletín Oficial del Estado.",
-        "en": "PVGIS, and Spain's Official Gazette.",
+        "shot": "B4",
+        "text": "Suma la demanda de Red Eléctrica y compara reglas, predictivo y óptimo.",
+        "break_after": False,
+        "es": "Suma la demanda de Red Eléctrica\ny compara reglas, MPC y óptimo.",
+        "en": "Adds Red Eléctrica demand and compares\nrules, MPC, and optimum.",
     },
     {
         "id": 10,
-        "shot": "P6",
-        "text": "Un flujo programado cada hora recalcula ayer, hoy y mañana.",
+        "shot": "B5",
+        "text": "Cada equipo abre su ficha sobre la escena.",
         "break_after": False,
-        "es": "Un flujo programado cada hora\nrecalcula ayer, hoy y mañana.",
-        "en": "An hourly scheduled workflow\nrecalculates yesterday, today, tomorrow.",
+        "es": "Cada equipo abre su ficha\nsobre la escena 3D.",
+        "en": "Each asset opens its datasheet\nover the 3D scene.",
     },
     {
         "id": 11,
-        "shot": "P7",
-        "text": "La física usa librerías abiertas con cuarenta y ocho referencias",
+        "shot": "B5",
+        "text": "El anexo fasorial, erre eme ese, compara formador y seguidor en red fuerte y débil.",
         "break_after": False,
-        "es": "La física usa librerías abiertas\ncon 48 referencias",
-        "en": "The physics runs on open libraries\nwith 48 IEEE references",
+        "es": "El anexo RMS (sin EMT) compara\nGFM y GFL en red fuerte y débil.",
+        "en": "The RMS annex (no EMT) compares\nGFM and GFL in strong and weak grids.",
     },
     {
         "id": 12,
-        "shot": "P7",
-        "text": "y dinámica fasorial, erre eme ese.",
+        "shot": "B6",
+        "text": "Cada cifra lleva a su código y fuente.",
         "break_after": False,
-        "es": "y dinámica fasorial, RMS (sin EMT).",
-        "en": "and RMS phasor dynamics (no EMT).",
+        "es": "Cada cifra lleva a su código\ny a su fuente primaria.",
+        "en": "Every figure leads to its code\nand primary source.",
     },
     {
         "id": 13,
-        "shot": "P8",
-        "text": "Doscientos cincuenta y nueve parámetros clasificados; cada norma enlaza a su artículo oficial.",
-        "break_after": False,
-        "es": "259 parámetros clasificados;\ncada norma enlaza a su artículo oficial.",
-        "en": "259 classified parameters;\neach rule links to its official article.",
+        "shot": "B6",
+        "text": "Doscientos cincuenta y nueve parámetros enlazan al Boletín Oficial del Estado y al contraste de pe uve gis.",
+        "break_after": True,
+        "es": "259 parámetros enlazan al BOE\ny al contraste frente a PVGIS.",
+        "en": "259 parameters link to the BOE\nand the PVGIS benchmark.",
     },
     {
         "id": 14,
-        "shot": "P9",
-        "text": "Dos clics llevan de cualquier cifra al código y a su fuente primaria.",
-        "break_after": True,
-        "es": "Dos clics llevan de cualquier cifra\nal código y a su fuente primaria.",
-        "en": "Two clicks trace any figure\nto its code and primary source.",
+        "shot": "B7",
+        "text": "Un flujo horario actualiza los datos.",
+        "break_after": False,
+        "es": "Un flujo horario actualiza los datos.",
+        "en": "An hourly workflow refreshes the data.",
     },
     {
         "id": 15,
-        "shot": "P10",
+        "shot": "B7",
         "text": "Ochocientas treinta y cuatro pruebas validan cada cambio,",
         "break_after": False,
         "es": "834 pruebas validan cada cambio,",
-        "en": "834 automated tests verify each change,",
+        "en": "834 tests validate every change,",
     },
     {
         "id": 16,
-        "shot": "P10",
-        "text": "con contrastes reales y límites visibles.",
+        "shot": "B7",
+        "text": "con dos límites abiertos.",
         "break_after": True,
-        "es": "con contrastes reales y límites visibles.",
-        "en": "with real benchmarks and visible limits.",
+        "es": "con 2 límites abiertos (xfail).",
+        "en": "with 2 open limits (xfail).",
     },
     {
         "id": 17,
-        "shot": "P11",
-        "text": "Cada cifra lleva a su fuente.",
-        "break_after": False,
-        "es": "Cada cifra lleva a su fuente.",
-        "en": "Every figure leads to its source.",
-    },
-    {
-        "id": 18,
-        "shot": "P11",
+        "shot": "B8",
         "text": "Vega del Guadiana: planta ficticia, código abierto.",
         "break_after": False,
         "es": "Vega del Guadiana:\nplanta ficticia, código abierto.",
@@ -191,8 +183,8 @@ SCRIPT_SENTENCES = [
     },
 ]
 
-SHOT_ORDER = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11"]
-BACKING_SHOTS = {"P5", "P6", "P7", "P8", "P9", "P10"}
+SHOT_ORDER = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"]
+BACKING_SHOTS = {"B4", "B5", "B6", "B7"}
 
 
 def find_ffmpeg() -> str:
@@ -571,75 +563,95 @@ def main() -> None:
 
     # Key figure onset checks (must appear >= 0.12 s BEFORE spoken word)
     figure_keywords = [
-        ("96 MW", "noventa"),
-        ("56.653 €", "cincuenta"),
-        ("11.918 €", "once"),
-        ("5 fuentes", "cinco"),
-        ("48 referencias", "cuarenta"),
-        ("259 parámetros", "Doscientos"),
-        ("834 pruebas", "Ochocientas"),
+        ("120 MW", "B2", "ciento"),
+        ("96 MW", "B2", "noventa"),
+        ("167,20 €/MWh", "B2", "sesenta"),
+        ("+12,84 M€", "B3", "doce"),
+        ("60,84 €/MWh", "B3", "sesenta"),
+        ("259 parámetros", "B6", "Doscientos"),
+        ("834 pruebas", "B7", "Ochocientas"),
     ]
     figure_cues = {}
     shot_map = {sh["id"]: sh for sh in shots_out}
-    for label, kw in figure_keywords:
-        match = next((w for w in all_words if w["word"].lower().startswith(kw.lower())), None)
+    for label, target_shot, kw in figure_keywords:
+        match = next(
+            (
+                w
+                for s in sentences_out
+                if s["shot"] == target_shot
+                for w in s["words"]
+                if w["word"].lower().startswith(kw.lower())
+            ),
+            None,
+        )
         if match:
-            sent_match = next(s for s in sentences_out if any(w["start"] == match["start"] for w in s["words"]))
-            sh = shot_map[sent_match["shot"]]
+            sh = shot_map[target_shot]
             # Entry cue is 0.15 s before spoken onset (clamped inside shot)
             entry_s = round(max(sh["start"], match["start"] - 0.15), 3)
             figure_cues[label] = {
-                "shot": sent_match["shot"],
+                "shot": target_shot,
                 "word": match["word"],
                 "word_start_s": match["start"],
                 "entry_s": entry_s,
                 "lead_s": round(match["start"] - entry_s, 3),
             }
 
-    # 15 s cut splice definitions (exact raw VO slices with comfortable breathing pads)
-    s1_raw_start = max(0.0, sentences_out[0]["raw_start"] - 0.12)
+    # 15 s cut splice definitions (exact raw VO slices from v2 audio)
+    # 15-1: B1 (sentences 1-2)
+    # 15-2 [BACKING]: B6 sentence 12 ("Cada cifra lleva a su código y fuente.")
+    # 15-3: B8 sentence 17 ("Vega del Guadiana: planta ficticia, código abierto.")
+    s1_raw_start = max(0.0, sentences_out[0]["raw_start"] - 0.10)
     s2_raw_end = min(raw_duration_s, sentences_out[1]["raw_end"] + 0.18)
-    s14_raw_start = max(0.0, sentences_out[13]["raw_start"] - 0.10)
-    s14_raw_end = min(raw_duration_s, sentences_out[13]["raw_end"] + 0.18)
-    s18_raw_start = max(0.0, sentences_out[17]["raw_start"] - 0.10)
-    s18_raw_end = min(raw_duration_s, sentences_out[17]["raw_end"] + 0.25)
+    s12_raw_start = max(0.0, sentences_out[11]["raw_start"] - 0.10)
+    s12_raw_end = min(raw_duration_s, sentences_out[11]["raw_end"] + 0.22)
+    s13_raw_end = min(raw_duration_s, sentences_out[12]["raw_end"] + 0.18)
+    s17_raw_start = max(0.0, sentences_out[16]["raw_start"] - 0.10)
+    s17_raw_end = min(raw_duration_s, sentences_out[16]["raw_end"] + 0.25)
 
-    # Assemble 15s timeline starting with 0.25 s lead-in and ending with hold to ~15.0 s
+    # Include sentence 13 in 15-2 only if total stays comfortably around 15-16 s
+    t_gap = 0.22
     seg1_dur = round(s2_raw_end - s1_raw_start, 3)
-    seg2_dur = round(s14_raw_end - s14_raw_start, 3)
-    seg3_dur = round(s18_raw_end - s18_raw_start, 3)
-    t_gap = 0.25
-    cut15_total = round(max(15.0, 0.25 + seg1_dur + t_gap + seg2_dur + t_gap + seg3_dur + 1.0), 3)
-    # Trim trailing hold slightly if needed to stay right around 15.0 s
-    cut15_hold = round(cut15_total - (0.25 + seg1_dur + t_gap + seg2_dur + t_gap + seg3_dur), 3)
+    seg3_dur = round(s17_raw_end - s17_raw_start, 3)
+    if (0.20 + seg1_dur + t_gap + (s13_raw_end - s12_raw_start) + t_gap + seg3_dur + 0.8) <= 18.0:
+        b6_end = s13_raw_end
+        b6_es = "Cada cifra lleva a su código y fuente.\n259 parámetros enlazan al BOE y PVGIS."
+        b6_en = "Every figure leads to code and source.\n259 parameters link to BOE and PVGIS."
+    else:
+        b6_end = s12_raw_end
+        b6_es = "Cada cifra lleva a su código\ny a su fuente primaria."
+        b6_en = "Every figure leads to its code\nand primary source."
+    seg2_dur = round(b6_end - s12_raw_start, 3)
+
+    cut15_total = round(max(15.0, 0.20 + seg1_dur + t_gap + seg2_dur + t_gap + seg3_dur + 0.90), 3)
+    cut15_hold = round(cut15_total - (0.20 + seg1_dur + t_gap + seg2_dur + t_gap + seg3_dur), 3)
 
     cut15_segs = [
         {
             "id": "15-1",
-            "label": "Hook 3D + Balance",
+            "label": "Portada 3D + aviso",
             "raw_start": round(s1_raw_start, 3),
             "raw_end": round(s2_raw_end, 3),
             "out_start": 0.0,
-            "out_end": round(0.25 + seg1_dur + t_gap / 2, 3),
-            "es": "Esta planta en Mérida no existe.\nSus datos, su mercado y su física, sí.",
-            "en": "This plant in Mérida does not exist.\nIts data, market, and physics do.",
+            "out_end": round(0.20 + seg1_dur + t_gap / 2, 3),
+            "es": "Vega del Guadiana, simulador auditable.\nPlanta ficticia; datos y cálculos reales.",
+            "en": "Vega del Guadiana, auditable simulator.\nFictional plant; real data and math.",
         },
         {
             "id": "15-2",
-            "label": "Traza 2 clics (RESPALDO)",
-            "raw_start": round(s14_raw_start, 3),
-            "raw_end": round(s14_raw_end, 3),
-            "out_start": round(0.25 + seg1_dur + t_gap / 2, 3),
-            "out_end": round(0.25 + seg1_dur + t_gap + seg2_dur + t_gap / 2, 3),
-            "es": "Dos clics llevan de cualquier cifra\nal código y a su fuente primaria.",
-            "en": "Two clicks trace any figure\nto its code and primary source.",
+            "label": "Trazabilidad real (RESPALDO)",
+            "raw_start": round(s12_raw_start, 3),
+            "raw_end": round(b6_end, 3),
+            "out_start": round(0.20 + seg1_dur + t_gap / 2, 3),
+            "out_end": round(0.20 + seg1_dur + t_gap + seg2_dur + t_gap / 2, 3),
+            "es": b6_es,
+            "en": b6_en,
         },
         {
             "id": "15-3",
             "label": "Cierre + aviso",
-            "raw_start": round(s18_raw_start, 3),
-            "raw_end": round(s18_raw_end, 3),
-            "out_start": round(0.25 + seg1_dur + t_gap + seg2_dur + t_gap / 2, 3),
+            "raw_start": round(s17_raw_start, 3),
+            "raw_end": round(s17_raw_end, 3),
+            "out_start": round(0.20 + seg1_dur + t_gap + seg2_dur + t_gap / 2, 3),
             "out_end": cut15_total,
             "es": "Vega del Guadiana:\nplanta ficticia, código abierto.",
             "en": "Vega del Guadiana:\nfictional plant, open source.",
@@ -649,21 +661,21 @@ def main() -> None:
     cut15_cues = [
         {
             "id": 1,
-            "start": 0.20,
-            "end": round(0.25 + seg1_dur + 0.05, 3),
+            "start": 0.15,
+            "end": round(0.20 + seg1_dur + 0.05, 3),
             "es": cut15_segs[0]["es"],
             "en": cut15_segs[0]["en"],
         },
         {
             "id": 2,
-            "start": round(0.25 + seg1_dur + t_gap - 0.05, 3),
-            "end": round(0.25 + seg1_dur + t_gap + seg2_dur + 0.08, 3),
+            "start": round(0.20 + seg1_dur + t_gap - 0.05, 3),
+            "end": round(0.20 + seg1_dur + t_gap + seg2_dur + 0.08, 3),
             "es": cut15_segs[1]["es"],
             "en": cut15_segs[1]["en"],
         },
         {
             "id": 3,
-            "start": round(0.25 + seg1_dur + t_gap + seg2_dur + t_gap - 0.05, 3),
+            "start": round(0.20 + seg1_dur + t_gap + seg2_dur + t_gap - 0.05, 3),
             "end": round(cut15_total - 0.25, 3),
             "es": cut15_segs[2]["es"],
             "en": cut15_segs[2]["en"],
@@ -681,8 +693,8 @@ def main() -> None:
         "backing_pct": backing_pct,
         "backing_ok": backing_pct >= MIN_BACKING_FRAC * 100.0,
         "disclaimer_duration_s": round(
-            next(sh["duration"] for sh in shots_out if sh["id"] == "P1")
-            + next(sh["duration"] for sh in shots_out if sh["id"] == "P11"),
+            next(sh["duration"] for sh in shots_out if sh["id"] == "B1")
+            + next(sh["duration"] for sh in shots_out if sh["id"] == "B8"),
             3,
         ),
         "shots": shots_out,
@@ -729,7 +741,7 @@ def main() -> None:
             ax.text(fc["word_start_s"], -0.82, lbl, color="#ECEEF0", ha="center", va="bottom", fontsize=6.5, rotation=35)
         ax.set_xlim(0, total_duration_s)
         ax.set_ylim(-1.0, 1.0)
-        ax.set_title(f"VO Alignment ({method}) — total {total_duration_s:.2f}s | backing P5–P10: {backing_s:.2f}s ({backing_pct:.1f}%)", color="#ECEEF0", fontsize=11)
+        ax.set_title(f"VO v2 Alignment ({method}) — total {total_duration_s:.2f}s | backing B4–B7: {backing_s:.2f}s ({backing_pct:.1f}%)", color="#ECEEF0", fontsize=11)
         ax.tick_params(colors="#BCC3CA")
         for spine in ax.spines.values():
             spine.set_color("#2A3036")

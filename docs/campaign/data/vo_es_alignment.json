@@ -1,1125 +1,1146 @@
 {
   "method": "scipy-acoustic-vad-dp-forced-aligner",
   "source_audio": "media/campaign/vo_es.mp3",
-  "raw_duration_s": 65.071,
-  "lead_in_s": 0.4,
-  "tail_hold_s": 1.6,
-  "total_duration_s": 67.071,
-  "backing_duration_s": 35.465,
-  "backing_pct": 52.9,
-  "backing_ok": true,
-  "disclaimer_duration_s": 13.066,
+  "raw_duration_s": 64.914,
+  "lead_in_s": 0.3,
+  "tail_hold_s": 1.3,
+  "total_duration_s": 66.514,
+  "backing_duration_s": 32.38,
+  "backing_pct": 48.7,
+  "backing_ok": false,
+  "disclaimer_duration_s": 11.899,
   "shots": [
     {
-      "id": "P1",
+      "id": "B1",
       "start": 0.0,
-      "end": 5.635,
-      "duration": 5.635,
+      "end": 6.855,
+      "duration": 6.855,
       "is_backing": false
     },
     {
-      "id": "P2",
-      "start": 5.635,
-      "end": 11.99,
-      "duration": 6.355,
+      "id": "B2",
+      "start": 6.855,
+      "end": 18.67,
+      "duration": 11.815,
       "is_backing": false
     },
     {
-      "id": "P3",
-      "start": 11.99,
-      "end": 14.205,
-      "duration": 2.215,
+      "id": "B3",
+      "start": 18.67,
+      "end": 29.09,
+      "duration": 10.42,
       "is_backing": false
     },
     {
-      "id": "P4",
-      "start": 14.205,
-      "end": 24.175,
-      "duration": 9.97,
-      "is_backing": false
-    },
-    {
-      "id": "P5",
-      "start": 24.175,
-      "end": 32.58,
-      "duration": 8.405,
+      "id": "B4",
+      "start": 29.09,
+      "end": 37.75,
+      "duration": 8.66,
       "is_backing": true
     },
     {
-      "id": "P6",
-      "start": 32.58,
-      "end": 37.18,
-      "duration": 4.6,
+      "id": "B5",
+      "start": 37.75,
+      "end": 45.515,
+      "duration": 7.765,
       "is_backing": true
     },
     {
-      "id": "P7",
-      "start": 37.18,
-      "end": 43.54,
-      "duration": 6.36,
+      "id": "B6",
+      "start": 45.515,
+      "end": 54.105,
+      "duration": 8.59,
       "is_backing": true
     },
     {
-      "id": "P8",
-      "start": 43.54,
-      "end": 49.19,
-      "duration": 5.65,
+      "id": "B7",
+      "start": 54.105,
+      "end": 61.47,
+      "duration": 7.365,
       "is_backing": true
     },
     {
-      "id": "P9",
-      "start": 49.19,
-      "end": 53.62,
-      "duration": 4.43,
-      "is_backing": true
-    },
-    {
-      "id": "P10",
-      "start": 53.62,
-      "end": 59.64,
-      "duration": 6.02,
-      "is_backing": true
-    },
-    {
-      "id": "P11",
-      "start": 59.64,
-      "end": 67.071,
-      "duration": 7.431,
+      "id": "B8",
+      "start": 61.47,
+      "end": 66.514,
+      "duration": 5.044,
       "is_backing": false
     }
   ],
   "sentences": [
     {
       "id": 1,
-      "shot": "P1",
-      "text": "Esta planta en Mérida no existe.",
-      "start": 0.46,
-      "end": 2.4,
-      "raw_start": 0.06,
-      "raw_end": 2.0,
-      "es": "Esta planta en Mérida no existe.",
-      "en": "This plant in Mérida does not exist.",
+      "shot": "B1",
+      "text": "Vega del Guadiana, simulador híbrido auditable.",
+      "start": 0.35,
+      "end": 3.36,
+      "raw_start": 0.05,
+      "raw_end": 3.06,
+      "es": "Vega del Guadiana,\nsimulador híbrido auditable.",
+      "en": "Vega del Guadiana,\nauditable hybrid simulator.",
       "words": [
         {
-          "word": "Esta",
-          "start": 0.46,
-          "end": 0.783
+          "word": "Vega",
+          "start": 0.35,
+          "end": 0.704
         },
         {
-          "word": "planta",
-          "start": 0.783,
-          "end": 1.107
+          "word": "del",
+          "start": 0.704,
+          "end": 0.881
         },
         {
-          "word": "en",
-          "start": 1.107,
-          "end": 1.268
+          "word": "Guadiana,",
+          "start": 0.881,
+          "end": 1.412
         },
         {
-          "word": "Mérida",
-          "start": 1.268,
-          "end": 1.753
+          "word": "simulador",
+          "start": 1.412,
+          "end": 2.121
         },
         {
-          "word": "no",
-          "start": 1.753,
-          "end": 1.915
+          "word": "híbrido",
+          "start": 2.121,
+          "end": 2.652
         },
         {
-          "word": "existe.",
-          "start": 1.915,
-          "end": 2.4
+          "word": "auditable.",
+          "start": 2.652,
+          "end": 3.36
         }
       ]
     },
     {
       "id": 2,
-      "shot": "P1",
-      "text": "Sus datos, su mercado y su física, sí.",
-      "start": 2.8,
-      "end": 5.25,
-      "raw_start": 2.4,
-      "raw_end": 4.85,
-      "es": "Sus datos, su mercado y su física, sí.",
-      "en": "Its data, market, and physics do.",
+      "shot": "B1",
+      "text": "Planta ficticia; datos y cálculos reales.",
+      "start": 3.87,
+      "end": 6.53,
+      "raw_start": 3.57,
+      "raw_end": 6.23,
+      "es": "Planta ficticia;\ndatos y cálculos reales.",
+      "en": "Fictional plant;\nreal data and calculations.",
       "words": [
         {
-          "word": "Sus",
-          "start": 2.8,
-          "end": 2.988
+          "word": "Planta",
+          "start": 3.87,
+          "end": 4.279
         },
         {
-          "word": "datos,",
-          "start": 2.988,
-          "end": 3.365
+          "word": "ficticia;",
+          "start": 4.279,
+          "end": 4.893
         },
         {
-          "word": "su",
-          "start": 3.365,
-          "end": 3.554
-        },
-        {
-          "word": "mercado",
-          "start": 3.554,
-          "end": 4.119
+          "word": "datos",
+          "start": 4.893,
+          "end": 5.302
         },
         {
           "word": "y",
-          "start": 4.119,
-          "end": 4.308
+          "start": 5.302,
+          "end": 5.507
         },
         {
-          "word": "su",
-          "start": 4.308,
-          "end": 4.496
+          "word": "cálculos",
+          "start": 5.507,
+          "end": 6.121
         },
         {
-          "word": "física,",
-          "start": 4.496,
-          "end": 5.062
-        },
-        {
-          "word": "sí.",
-          "start": 5.062,
-          "end": 5.25
+          "word": "reales.",
+          "start": 6.121,
+          "end": 6.53
         }
       ]
     },
     {
       "id": 3,
-      "shot": "P2",
-      "text": "Al mediodía sobra sol y el precio baja de cero.",
-      "start": 6.02,
-      "end": 8.87,
-      "raw_start": 5.62,
-      "raw_end": 8.47,
-      "es": "Al mediodía sobra sol\ny el precio baja de cero.",
-      "en": "At midday, solar peaks\nand the price drops below zero.",
+      "shot": "B2",
+      "text": "Al mediodía, a precio negativo, sin batería se recortan ciento veinte megavatios;",
+      "start": 7.18,
+      "end": 11.87,
+      "raw_start": 6.88,
+      "raw_end": 11.57,
+      "es": "A precio negativo, sin batería\nse recortan 120 MW.",
+      "en": "At negative prices, without storage\n120 MW are curtailed.",
       "words": [
         {
           "word": "Al",
-          "start": 6.02,
-          "end": 6.198
+          "start": 7.18,
+          "end": 7.354
         },
         {
-          "word": "mediodía",
-          "start": 6.198,
-          "end": 6.733
+          "word": "mediodía,",
+          "start": 7.354,
+          "end": 7.875
         },
         {
-          "word": "sobra",
-          "start": 6.733,
-          "end": 7.089
-        },
-        {
-          "word": "sol",
-          "start": 7.089,
-          "end": 7.267
-        },
-        {
-          "word": "y",
-          "start": 7.267,
-          "end": 7.445
-        },
-        {
-          "word": "el",
-          "start": 7.445,
-          "end": 7.623
+          "word": "a",
+          "start": 7.875,
+          "end": 8.049
         },
         {
           "word": "precio",
-          "start": 7.623,
-          "end": 7.979
+          "start": 8.049,
+          "end": 8.396
         },
         {
-          "word": "baja",
-          "start": 7.979,
-          "end": 8.336
+          "word": "negativo,",
+          "start": 8.396,
+          "end": 9.091
         },
         {
-          "word": "de",
-          "start": 8.336,
-          "end": 8.514
+          "word": "sin",
+          "start": 9.091,
+          "end": 9.264
         },
         {
-          "word": "cero.",
-          "start": 8.514,
-          "end": 8.87
+          "word": "batería",
+          "start": 9.264,
+          "end": 9.786
+        },
+        {
+          "word": "se",
+          "start": 9.786,
+          "end": 9.959
+        },
+        {
+          "word": "recortan",
+          "start": 9.959,
+          "end": 10.48
+        },
+        {
+          "word": "ciento",
+          "start": 10.48,
+          "end": 10.828
+        },
+        {
+          "word": "veinte",
+          "start": 10.828,
+          "end": 11.175
+        },
+        {
+          "word": "megavatios;",
+          "start": 11.175,
+          "end": 11.87
         }
       ]
     },
     {
       "id": 4,
-      "shot": "P2",
-      "text": "La batería guarda noventa y seis megavatios.",
-      "start": 9.4,
-      "end": 11.78,
-      "raw_start": 9.0,
-      "raw_end": 11.38,
-      "es": "La batería guarda 96 MW.",
-      "en": "The battery stores 96 MW.",
+      "shot": "B2",
+      "text": "con ella, guarda noventa y seis.",
+      "start": 12.21,
+      "end": 14.14,
+      "raw_start": 11.91,
+      "raw_end": 13.84,
+      "es": "Con ella, guarda 96 MW.",
+      "en": "With it, 96 MW are stored.",
       "words": [
         {
-          "word": "La",
-          "start": 9.4,
-          "end": 9.559
+          "word": "con",
+          "start": 12.21,
+          "end": 12.403
         },
         {
-          "word": "batería",
-          "start": 9.559,
-          "end": 10.035
+          "word": "ella,",
+          "start": 12.403,
+          "end": 12.789
         },
         {
           "word": "guarda",
-          "start": 10.035,
-          "end": 10.352
+          "start": 12.789,
+          "end": 13.175
         },
         {
           "word": "noventa",
-          "start": 10.352,
-          "end": 10.828
+          "start": 13.175,
+          "end": 13.754
         },
         {
           "word": "y",
-          "start": 10.828,
-          "end": 10.987
+          "start": 13.754,
+          "end": 13.947
         },
         {
-          "word": "seis",
-          "start": 10.987,
-          "end": 11.145
-        },
-        {
-          "word": "megavatios.",
-          "start": 11.145,
-          "end": 11.78
+          "word": "seis.",
+          "start": 13.947,
+          "end": 14.14
         }
       ]
     },
     {
       "id": 5,
-      "shot": "P3",
-      "text": "De noche, los entrega a la red.",
-      "start": 12.2,
-      "end": 13.84,
-      "raw_start": 11.8,
-      "raw_end": 13.44,
-      "es": "De noche, los entrega a la red.",
-      "en": "At night, it delivers to the grid.",
+      "shot": "B2",
+      "text": "De noche, a ciento sesenta y siete con veinte, los entrega a la red.",
+      "start": 14.59,
+      "end": 18.35,
+      "raw_start": 14.29,
+      "raw_end": 18.05,
+      "es": "De noche, a 167,20 €/MWh,\nlos entrega a la red.",
+      "en": "At night, at €167.20/MWh,\nthey are delivered to the grid.",
       "words": [
         {
           "word": "De",
-          "start": 12.2,
-          "end": 12.364
+          "start": 14.59,
+          "end": 14.761
         },
         {
           "word": "noche,",
-          "start": 12.364,
-          "end": 12.692
-        },
-        {
-          "word": "los",
-          "start": 12.692,
-          "end": 12.856
-        },
-        {
-          "word": "entrega",
-          "start": 12.856,
-          "end": 13.348
+          "start": 14.761,
+          "end": 15.103
         },
         {
           "word": "a",
-          "start": 13.348,
-          "end": 13.512
+          "start": 15.103,
+          "end": 15.274
+        },
+        {
+          "word": "ciento",
+          "start": 15.274,
+          "end": 15.615
+        },
+        {
+          "word": "sesenta",
+          "start": 15.615,
+          "end": 16.128
+        },
+        {
+          "word": "y",
+          "start": 16.128,
+          "end": 16.299
+        },
+        {
+          "word": "siete",
+          "start": 16.299,
+          "end": 16.641
+        },
+        {
+          "word": "con",
+          "start": 16.641,
+          "end": 16.812
+        },
+        {
+          "word": "veinte,",
+          "start": 16.812,
+          "end": 17.154
+        },
+        {
+          "word": "los",
+          "start": 17.154,
+          "end": 17.325
+        },
+        {
+          "word": "entrega",
+          "start": 17.325,
+          "end": 17.837
+        },
+        {
+          "word": "a",
+          "start": 17.837,
+          "end": 18.008
         },
         {
           "word": "la",
-          "start": 13.512,
-          "end": 13.676
+          "start": 18.008,
+          "end": 18.179
         },
         {
           "word": "red.",
-          "start": 13.676,
-          "end": 13.84
+          "start": 18.179,
+          "end": 18.35
         }
       ]
     },
     {
       "id": 6,
-      "shot": "P4",
-      "text": "En ese día extremo, con previsión perfecta, ingresa cincuenta y seis mil seiscientos cincuenta y tres euros brutos.",
-      "start": 14.57,
-      "end": 20.85,
-      "raw_start": 14.17,
-      "raw_end": 20.45,
-      "es": "En ese día extremo (previsión perfecta):\ningresa 56.653 € brutos.",
-      "en": "On that extreme day, perfect foresight:\n€56,653 gross day-ahead revenue.",
+      "shot": "B3",
+      "text": "En un año real, con previsión perfecta, suma doce con ochenta y cuatro millones brutos.",
+      "start": 18.99,
+      "end": 23.78,
+      "raw_start": 18.69,
+      "raw_end": 23.48,
+      "es": "En un año real (previsión perfecta):\n+12,84 M€ brutos.",
+      "en": "Over a real year (perfect foresight):\n+€12.84M gross revenue.",
       "words": [
         {
           "word": "En",
-          "start": 14.57,
-          "end": 14.749
+          "start": 18.99,
+          "end": 19.161
         },
         {
-          "word": "ese",
-          "start": 14.749,
-          "end": 15.108
+          "word": "un",
+          "start": 19.161,
+          "end": 19.332
         },
         {
-          "word": "día",
-          "start": 15.108,
-          "end": 15.288
+          "word": "año",
+          "start": 19.332,
+          "end": 19.674
         },
         {
-          "word": "extremo,",
-          "start": 15.288,
-          "end": 15.826
+          "word": "real,",
+          "start": 19.674,
+          "end": 19.845
         },
         {
           "word": "con",
-          "start": 15.826,
-          "end": 16.005
+          "start": 19.845,
+          "end": 20.016
         },
         {
           "word": "previsión",
-          "start": 16.005,
-          "end": 16.544
+          "start": 20.016,
+          "end": 20.53
         },
         {
           "word": "perfecta,",
-          "start": 16.544,
-          "end": 17.082
+          "start": 20.53,
+          "end": 21.043
         },
         {
-          "word": "ingresa",
-          "start": 17.082,
-          "end": 17.62
+          "word": "suma",
+          "start": 21.043,
+          "end": 21.385
         },
         {
-          "word": "cincuenta",
-          "start": 17.62,
-          "end": 18.159
+          "word": "doce",
+          "start": 21.385,
+          "end": 21.727
         },
         {
-          "word": "y",
-          "start": 18.159,
-          "end": 18.338
+          "word": "con",
+          "start": 21.727,
+          "end": 21.898
         },
         {
-          "word": "seis",
-          "start": 18.338,
-          "end": 18.517
-        },
-        {
-          "word": "mil",
-          "start": 18.517,
-          "end": 18.697
-        },
-        {
-          "word": "seiscientos",
-          "start": 18.697,
-          "end": 19.235
-        },
-        {
-          "word": "cincuenta",
-          "start": 19.235,
-          "end": 19.773
+          "word": "ochenta",
+          "start": 21.898,
+          "end": 22.411
         },
         {
           "word": "y",
-          "start": 19.773,
-          "end": 19.953
+          "start": 22.411,
+          "end": 22.582
         },
         {
-          "word": "tres",
-          "start": 19.953,
-          "end": 20.132
+          "word": "cuatro",
+          "start": 22.582,
+          "end": 22.925
         },
         {
-          "word": "euros",
-          "start": 20.132,
-          "end": 20.491
+          "word": "millones",
+          "start": 22.925,
+          "end": 23.438
         },
         {
           "word": "brutos.",
-          "start": 20.491,
-          "end": 20.85
+          "start": 23.438,
+          "end": 23.78
         }
       ]
     },
     {
       "id": 7,
-      "shot": "P4",
-      "text": "Sin batería, once mil novecientos dieciocho.",
-      "start": 21.27,
-      "end": 23.84,
-      "raw_start": 20.87,
-      "raw_end": 23.44,
-      "es": "Sin batería, 11.918 €.",
-      "en": "Without a battery, €11,918.",
+      "shot": "B3",
+      "text": "El precio capturado pasa de sesenta con ochenta y cuatro a ciento cuatro con veintiuno.",
+      "start": 24.21,
+      "end": 28.79,
+      "raw_start": 23.91,
+      "raw_end": 28.49,
+      "es": "Precio capturado:\nde 60,84 a 104,21 €/MWh.",
+      "en": "Captured price:\n€60.84 to €104.21/MWh.",
       "words": [
         {
-          "word": "Sin",
-          "start": 21.27,
-          "end": 21.454
+          "word": "El",
+          "start": 24.21,
+          "end": 24.368
         },
         {
-          "word": "batería,",
-          "start": 21.454,
-          "end": 22.004
+          "word": "precio",
+          "start": 24.368,
+          "end": 24.684
         },
         {
-          "word": "once",
-          "start": 22.004,
-          "end": 22.371
+          "word": "capturado",
+          "start": 24.684,
+          "end": 25.316
         },
         {
-          "word": "mil",
-          "start": 22.371,
-          "end": 22.555
+          "word": "pasa",
+          "start": 25.316,
+          "end": 25.631
         },
         {
-          "word": "novecientos",
-          "start": 22.555,
-          "end": 23.289
+          "word": "de",
+          "start": 25.631,
+          "end": 25.789
         },
         {
-          "word": "dieciocho.",
-          "start": 23.289,
-          "end": 23.84
+          "word": "sesenta",
+          "start": 25.789,
+          "end": 26.263
+        },
+        {
+          "word": "con",
+          "start": 26.263,
+          "end": 26.421
+        },
+        {
+          "word": "ochenta",
+          "start": 26.421,
+          "end": 26.895
+        },
+        {
+          "word": "y",
+          "start": 26.895,
+          "end": 27.053
+        },
+        {
+          "word": "cuatro",
+          "start": 27.053,
+          "end": 27.369
+        },
+        {
+          "word": "a",
+          "start": 27.369,
+          "end": 27.527
+        },
+        {
+          "word": "ciento",
+          "start": 27.527,
+          "end": 27.842
+        },
+        {
+          "word": "cuatro",
+          "start": 27.842,
+          "end": 28.158
+        },
+        {
+          "word": "con",
+          "start": 28.158,
+          "end": 28.316
+        },
+        {
+          "word": "veintiuno.",
+          "start": 28.316,
+          "end": 28.79
         }
       ]
     },
     {
       "id": 8,
-      "shot": "P5",
-      "text": "Detrás entran cinco fuentes públicas: Omie, Open Meteo, Red Eléctrica,",
-      "start": 24.51,
-      "end": 29.6,
-      "raw_start": 24.11,
-      "raw_end": 29.2,
-      "es": "Detrás entran 5 fuentes públicas:\nOMIE, Open-Meteo, Red Eléctrica,",
-      "en": "Five real public sources feed it:\nOMIE, Open-Meteo, Red Eléctrica,",
+      "shot": "B4",
+      "text": "En sala de control, unifilar y curvas responden a cada evento.",
+      "start": 29.39,
+      "end": 33.03,
+      "raw_start": 29.09,
+      "raw_end": 32.73,
+      "es": "En sala de control, unifilar y curvas\nresponden a cada evento.",
+      "en": "In the control room, diagram and curves\nrespond to every event.",
       "words": [
         {
-          "word": "Detrás",
-          "start": 24.51,
-          "end": 24.973
+          "word": "En",
+          "start": 29.39,
+          "end": 29.555
         },
         {
-          "word": "entran",
-          "start": 24.973,
-          "end": 25.435
+          "word": "sala",
+          "start": 29.555,
+          "end": 29.886
         },
         {
-          "word": "cinco",
-          "start": 25.435,
-          "end": 25.898
+          "word": "de",
+          "start": 29.886,
+          "end": 30.052
         },
         {
-          "word": "fuentes",
-          "start": 25.898,
-          "end": 26.361
+          "word": "control,",
+          "start": 30.052,
+          "end": 30.383
         },
         {
-          "word": "públicas:",
-          "start": 26.361,
-          "end": 27.055
+          "word": "unifilar",
+          "start": 30.383,
+          "end": 31.045
         },
         {
-          "word": "Omie,",
-          "start": 27.055,
-          "end": 27.518
+          "word": "y",
+          "start": 31.045,
+          "end": 31.21
         },
         {
-          "word": "Open",
-          "start": 27.518,
-          "end": 27.98
+          "word": "curvas",
+          "start": 31.21,
+          "end": 31.541
         },
         {
-          "word": "Meteo,",
-          "start": 27.98,
-          "end": 28.443
+          "word": "responden",
+          "start": 31.541,
+          "end": 32.037
         },
         {
-          "word": "Red",
-          "start": 28.443,
-          "end": 28.675
+          "word": "a",
+          "start": 32.037,
+          "end": 32.203
         },
         {
-          "word": "Eléctrica,",
-          "start": 28.675,
-          "end": 29.6
+          "word": "cada",
+          "start": 32.203,
+          "end": 32.534
+        },
+        {
+          "word": "evento.",
+          "start": 32.534,
+          "end": 33.03
         }
       ]
     },
     {
       "id": 9,
-      "shot": "P5",
-      "text": "pe uve gis y el Boletín Oficial del Estado.",
-      "start": 29.89,
-      "end": 32.23,
-      "raw_start": 29.49,
-      "raw_end": 31.83,
-      "es": "PVGIS y el Boletín Oficial del Estado.",
-      "en": "PVGIS, and Spain's Official Gazette.",
+      "shot": "B4",
+      "text": "Suma la demanda de Red Eléctrica y compara reglas, predictivo y óptimo.",
+      "start": 33.45,
+      "end": 37.5,
+      "raw_start": 33.15,
+      "raw_end": 37.2,
+      "es": "Suma la demanda de Red Eléctrica\ny compara reglas, MPC y óptimo.",
+      "en": "Adds Red Eléctrica demand and compares\nrules, MPC, and optimum.",
       "words": [
         {
-          "word": "pe",
-          "start": 29.89,
-          "end": 30.036
+          "word": "Suma",
+          "start": 33.45,
+          "end": 33.762
         },
         {
-          "word": "uve",
-          "start": 30.036,
-          "end": 30.329
+          "word": "la",
+          "start": 33.762,
+          "end": 33.917
         },
         {
-          "word": "gis",
-          "start": 30.329,
-          "end": 30.475
+          "word": "demanda",
+          "start": 33.917,
+          "end": 34.385
+        },
+        {
+          "word": "de",
+          "start": 34.385,
+          "end": 34.54
+        },
+        {
+          "word": "Red",
+          "start": 34.54,
+          "end": 34.696
+        },
+        {
+          "word": "Eléctrica",
+          "start": 34.696,
+          "end": 35.319
         },
         {
           "word": "y",
-          "start": 30.475,
-          "end": 30.621
+          "start": 35.319,
+          "end": 35.475
         },
         {
-          "word": "el",
-          "start": 30.621,
-          "end": 30.768
+          "word": "compara",
+          "start": 35.475,
+          "end": 35.942
         },
         {
-          "word": "Boletín",
-          "start": 30.768,
-          "end": 31.206
+          "word": "reglas,",
+          "start": 35.942,
+          "end": 36.254
         },
         {
-          "word": "Oficial",
-          "start": 31.206,
-          "end": 31.645
+          "word": "predictivo",
+          "start": 36.254,
+          "end": 36.877
         },
         {
-          "word": "del",
-          "start": 31.645,
-          "end": 31.791
+          "word": "y",
+          "start": 36.877,
+          "end": 37.033
         },
         {
-          "word": "Estado.",
-          "start": 31.791,
-          "end": 32.23
+          "word": "óptimo.",
+          "start": 37.033,
+          "end": 37.5
         }
       ]
     },
     {
       "id": 10,
-      "shot": "P6",
-      "text": "Un flujo programado cada hora recalcula ayer, hoy y mañana.",
-      "start": 32.93,
-      "end": 36.88,
-      "raw_start": 32.53,
-      "raw_end": 36.48,
-      "es": "Un flujo programado cada hora\nrecalcula ayer, hoy y mañana.",
-      "en": "An hourly scheduled workflow\nrecalculates yesterday, today, tomorrow.",
+      "shot": "B5",
+      "text": "Cada equipo abre su ficha sobre la escena.",
+      "start": 38.0,
+      "end": 39.91,
+      "raw_start": 37.7,
+      "raw_end": 39.61,
+      "es": "Cada equipo abre su ficha\nsobre la escena 3D.",
+      "en": "Each asset opens its datasheet\nover the 3D scene.",
       "words": [
         {
-          "word": "Un",
-          "start": 32.93,
-          "end": 33.11
+          "word": "Cada",
+          "start": 38.0,
+          "end": 38.239
         },
         {
-          "word": "flujo",
-          "start": 33.11,
-          "end": 33.469
+          "word": "equipo",
+          "start": 38.239,
+          "end": 38.597
         },
         {
-          "word": "programado",
-          "start": 33.469,
-          "end": 34.187
+          "word": "abre",
+          "start": 38.597,
+          "end": 38.836
         },
         {
-          "word": "cada",
-          "start": 34.187,
-          "end": 34.546
+          "word": "su",
+          "start": 38.836,
+          "end": 38.955
         },
         {
-          "word": "hora",
-          "start": 34.546,
-          "end": 34.905
+          "word": "ficha",
+          "start": 38.955,
+          "end": 39.194
         },
         {
-          "word": "recalcula",
-          "start": 34.905,
-          "end": 35.623
+          "word": "sobre",
+          "start": 39.194,
+          "end": 39.433
         },
         {
-          "word": "ayer,",
-          "start": 35.623,
-          "end": 35.982
+          "word": "la",
+          "start": 39.433,
+          "end": 39.552
         },
         {
-          "word": "hoy",
-          "start": 35.982,
-          "end": 36.162
-        },
-        {
-          "word": "y",
-          "start": 36.162,
-          "end": 36.341
-        },
-        {
-          "word": "mañana.",
-          "start": 36.341,
-          "end": 36.88
+          "word": "escena.",
+          "start": 39.552,
+          "end": 39.91
         }
       ]
     },
     {
       "id": 11,
-      "shot": "P7",
-      "text": "La física usa librerías abiertas con cuarenta y ocho referencias",
-      "start": 37.48,
-      "end": 40.75,
-      "raw_start": 37.08,
-      "raw_end": 40.35,
-      "es": "La física usa librerías abiertas\ncon 48 referencias",
-      "en": "The physics runs on open libraries\nwith 48 IEEE references",
+      "shot": "B5",
+      "text": "El anexo fasorial, erre eme ese, compara formador y seguidor en red fuerte y débil.",
+      "start": 40.38,
+      "end": 45.29,
+      "raw_start": 40.08,
+      "raw_end": 44.99,
+      "es": "El anexo RMS (sin EMT) compara\nGFM y GFL en red fuerte y débil.",
+      "en": "The RMS annex (no EMT) compares\nGFM and GFL in strong and weak grids.",
       "words": [
         {
-          "word": "La",
-          "start": 37.48,
-          "end": 37.622
+          "word": "El",
+          "start": 40.38,
+          "end": 40.544
         },
         {
-          "word": "física",
-          "start": 37.622,
-          "end": 38.049
+          "word": "anexo",
+          "start": 40.544,
+          "end": 41.035
         },
         {
-          "word": "usa",
-          "start": 38.049,
-          "end": 38.333
+          "word": "fasorial,",
+          "start": 41.035,
+          "end": 41.526
         },
         {
-          "word": "librerías",
-          "start": 38.333,
-          "end": 38.76
+          "word": "erre",
+          "start": 41.526,
+          "end": 41.853
         },
         {
-          "word": "abiertas",
-          "start": 38.76,
-          "end": 39.186
+          "word": "eme",
+          "start": 41.853,
+          "end": 42.18
         },
         {
-          "word": "con",
-          "start": 39.186,
-          "end": 39.328
+          "word": "ese,",
+          "start": 42.18,
+          "end": 42.508
         },
         {
-          "word": "cuarenta",
-          "start": 39.328,
-          "end": 39.755
+          "word": "compara",
+          "start": 42.508,
+          "end": 42.999
+        },
+        {
+          "word": "formador",
+          "start": 42.999,
+          "end": 43.49
         },
         {
           "word": "y",
-          "start": 39.755,
-          "end": 39.897
+          "start": 43.49,
+          "end": 43.653
         },
         {
-          "word": "ocho",
-          "start": 39.897,
-          "end": 40.181
+          "word": "seguidor",
+          "start": 43.653,
+          "end": 44.144
         },
         {
-          "word": "referencias",
-          "start": 40.181,
-          "end": 40.75
+          "word": "en",
+          "start": 44.144,
+          "end": 44.308
+        },
+        {
+          "word": "red",
+          "start": 44.308,
+          "end": 44.472
+        },
+        {
+          "word": "fuerte",
+          "start": 44.472,
+          "end": 44.799
+        },
+        {
+          "word": "y",
+          "start": 44.799,
+          "end": 44.963
+        },
+        {
+          "word": "débil.",
+          "start": 44.963,
+          "end": 45.29
         }
       ]
     },
     {
       "id": 12,
-      "shot": "P7",
-      "text": "y dinámica fasorial, erre eme ese.",
-      "start": 41.0,
-      "end": 43.25,
-      "raw_start": 40.6,
-      "raw_end": 42.85,
-      "es": "y dinámica fasorial, RMS (sin EMT).",
-      "en": "and RMS phasor dynamics (no EMT).",
+      "shot": "B6",
+      "text": "Cada cifra lleva a su código y fuente.",
+      "start": 45.74,
+      "end": 47.62,
+      "raw_start": 45.44,
+      "raw_end": 47.32,
+      "es": "Cada cifra lleva a su código\ny a su fuente primaria.",
+      "en": "Every figure leads to its code\nand primary source.",
       "words": [
         {
+          "word": "Cada",
+          "start": 45.74,
+          "end": 46.009
+        },
+        {
+          "word": "cifra",
+          "start": 46.009,
+          "end": 46.277
+        },
+        {
+          "word": "lleva",
+          "start": 46.277,
+          "end": 46.546
+        },
+        {
+          "word": "a",
+          "start": 46.546,
+          "end": 46.68
+        },
+        {
+          "word": "su",
+          "start": 46.68,
+          "end": 46.814
+        },
+        {
+          "word": "código",
+          "start": 46.814,
+          "end": 47.217
+        },
+        {
           "word": "y",
-          "start": 41.0,
-          "end": 41.161
+          "start": 47.217,
+          "end": 47.351
         },
         {
-          "word": "dinámica",
-          "start": 41.161,
-          "end": 41.804
-        },
-        {
-          "word": "fasorial,",
-          "start": 41.804,
-          "end": 42.286
-        },
-        {
-          "word": "erre",
-          "start": 42.286,
-          "end": 42.607
-        },
-        {
-          "word": "eme",
-          "start": 42.607,
-          "end": 42.929
-        },
-        {
-          "word": "ese.",
-          "start": 42.929,
-          "end": 43.25
+          "word": "fuente.",
+          "start": 47.351,
+          "end": 47.62
         }
       ]
     },
     {
       "id": 13,
-      "shot": "P8",
-      "text": "Doscientos cincuenta y nueve parámetros clasificados; cada norma enlaza a su artículo oficial.",
-      "start": 43.83,
-      "end": 48.93,
-      "raw_start": 43.43,
-      "raw_end": 48.53,
-      "es": "259 parámetros clasificados;\ncada norma enlaza a su artículo oficial.",
-      "en": "259 classified parameters;\neach rule links to its official article.",
+      "shot": "B6",
+      "text": "Doscientos cincuenta y nueve parámetros enlazan al Boletín Oficial del Estado y al contraste de pe uve gis.",
+      "start": 48.05,
+      "end": 53.89,
+      "raw_start": 47.75,
+      "raw_end": 53.59,
+      "es": "259 parámetros enlazan al BOE\ny al contraste frente a PVGIS.",
+      "en": "259 parameters link to the BOE\nand the PVGIS benchmark.",
       "words": [
         {
           "word": "Doscientos",
-          "start": 43.83,
-          "end": 44.28
+          "start": 48.05,
+          "end": 48.524
         },
         {
           "word": "cincuenta",
-          "start": 44.28,
-          "end": 44.73
+          "start": 48.524,
+          "end": 48.997
         },
         {
           "word": "y",
-          "start": 44.73,
-          "end": 44.88
+          "start": 48.997,
+          "end": 49.155
         },
         {
           "word": "nueve",
-          "start": 44.88,
-          "end": 45.18
+          "start": 49.155,
+          "end": 49.471
         },
         {
           "word": "parámetros",
-          "start": 45.18,
-          "end": 45.78
+          "start": 49.471,
+          "end": 50.102
         },
         {
-          "word": "clasificados;",
-          "start": 45.78,
-          "end": 46.53
+          "word": "enlazan",
+          "start": 50.102,
+          "end": 50.575
         },
         {
-          "word": "cada",
-          "start": 46.53,
-          "end": 46.83
+          "word": "al",
+          "start": 50.575,
+          "end": 50.733
         },
         {
-          "word": "norma",
-          "start": 46.83,
-          "end": 47.13
+          "word": "Boletín",
+          "start": 50.733,
+          "end": 51.207
         },
         {
-          "word": "enlaza",
-          "start": 47.13,
-          "end": 47.58
+          "word": "Oficial",
+          "start": 51.207,
+          "end": 51.68
         },
         {
-          "word": "a",
-          "start": 47.58,
-          "end": 47.73
+          "word": "del",
+          "start": 51.68,
+          "end": 51.838
         },
         {
-          "word": "su",
-          "start": 47.73,
-          "end": 47.88
+          "word": "Estado",
+          "start": 51.838,
+          "end": 52.312
         },
         {
-          "word": "artículo",
-          "start": 47.88,
-          "end": 48.48
+          "word": "y",
+          "start": 52.312,
+          "end": 52.469
         },
         {
-          "word": "oficial.",
-          "start": 48.48,
-          "end": 48.93
+          "word": "al",
+          "start": 52.469,
+          "end": 52.627
+        },
+        {
+          "word": "contraste",
+          "start": 52.627,
+          "end": 53.101
+        },
+        {
+          "word": "de",
+          "start": 53.101,
+          "end": 53.259
+        },
+        {
+          "word": "pe",
+          "start": 53.259,
+          "end": 53.416
+        },
+        {
+          "word": "uve",
+          "start": 53.416,
+          "end": 53.732
+        },
+        {
+          "word": "gis.",
+          "start": 53.732,
+          "end": 53.89
         }
       ]
     },
     {
       "id": 14,
-      "shot": "P9",
-      "text": "Dos clics llevan de cualquier cifra al código y a su fuente primaria.",
-      "start": 49.45,
-      "end": 53.31,
-      "raw_start": 49.05,
-      "raw_end": 52.91,
-      "es": "Dos clics llevan de cualquier cifra\nal código y a su fuente primaria.",
-      "en": "Two clicks trace any figure\nto its code and primary source.",
+      "shot": "B7",
+      "text": "Un flujo horario actualiza los datos.",
+      "start": 54.32,
+      "end": 56.22,
+      "raw_start": 54.02,
+      "raw_end": 55.92,
+      "es": "Un flujo horario actualiza los datos.",
+      "en": "An hourly workflow refreshes the data.",
       "words": [
         {
-          "word": "Dos",
-          "start": 49.45,
-          "end": 49.634
+          "word": "Un",
+          "start": 54.32,
+          "end": 54.466
         },
         {
-          "word": "clics",
-          "start": 49.634,
-          "end": 49.818
+          "word": "flujo",
+          "start": 54.466,
+          "end": 54.758
         },
         {
-          "word": "llevan",
-          "start": 49.818,
-          "end": 50.185
+          "word": "horario",
+          "start": 54.758,
+          "end": 55.197
         },
         {
-          "word": "de",
-          "start": 50.185,
-          "end": 50.369
+          "word": "actualiza",
+          "start": 55.197,
+          "end": 55.782
         },
         {
-          "word": "cualquier",
-          "start": 50.369,
-          "end": 50.737
+          "word": "los",
+          "start": 55.782,
+          "end": 55.928
         },
         {
-          "word": "cifra",
-          "start": 50.737,
-          "end": 51.104
-        },
-        {
-          "word": "al",
-          "start": 51.104,
-          "end": 51.288
-        },
-        {
-          "word": "código",
-          "start": 51.288,
-          "end": 51.84
-        },
-        {
-          "word": "y",
-          "start": 51.84,
-          "end": 52.023
-        },
-        {
-          "word": "a",
-          "start": 52.023,
-          "end": 52.207
-        },
-        {
-          "word": "su",
-          "start": 52.207,
-          "end": 52.391
-        },
-        {
-          "word": "fuente",
-          "start": 52.391,
-          "end": 52.759
-        },
-        {
-          "word": "primaria.",
-          "start": 52.759,
-          "end": 53.31
+          "word": "datos.",
+          "start": 55.928,
+          "end": 56.22
         }
       ]
     },
     {
       "id": 15,
-      "shot": "P10",
+      "shot": "B7",
       "text": "Ochocientas treinta y cuatro pruebas validan cada cambio,",
-      "start": 53.93,
-      "end": 56.78,
-      "raw_start": 53.53,
-      "raw_end": 56.38,
+      "start": 56.62,
+      "end": 59.55,
+      "raw_start": 56.32,
+      "raw_end": 59.25,
       "es": "834 pruebas validan cada cambio,",
-      "en": "834 automated tests verify each change,",
+      "en": "834 tests validate every change,",
       "words": [
         {
           "word": "Ochocientas",
-          "start": 53.93,
-          "end": 54.563
+          "start": 56.62,
+          "end": 57.271
         },
         {
           "word": "treinta",
-          "start": 54.563,
-          "end": 54.88
+          "start": 57.271,
+          "end": 57.597
         },
         {
           "word": "y",
-          "start": 54.88,
-          "end": 55.038
+          "start": 57.597,
+          "end": 57.759
         },
         {
           "word": "cuatro",
-          "start": 55.038,
-          "end": 55.355
+          "start": 57.759,
+          "end": 58.085
         },
         {
           "word": "pruebas",
-          "start": 55.355,
-          "end": 55.672
+          "start": 58.085,
+          "end": 58.411
         },
         {
           "word": "validan",
-          "start": 55.672,
-          "end": 56.147
+          "start": 58.411,
+          "end": 58.899
         },
         {
           "word": "cada",
-          "start": 56.147,
-          "end": 56.463
+          "start": 58.899,
+          "end": 59.224
         },
         {
           "word": "cambio,",
-          "start": 56.463,
-          "end": 56.78
+          "start": 59.224,
+          "end": 59.55
         }
       ]
     },
     {
       "id": 16,
-      "shot": "P10",
-      "text": "con contrastes reales y límites visibles.",
-      "start": 57.07,
-      "end": 59.37,
-      "raw_start": 56.67,
-      "raw_end": 58.97,
-      "es": "con contrastes reales y límites visibles.",
-      "en": "with real benchmarks and visible limits.",
+      "shot": "B7",
+      "text": "con dos límites abiertos.",
+      "start": 59.83,
+      "end": 61.24,
+      "raw_start": 59.53,
+      "raw_end": 60.94,
+      "es": "con 2 límites abiertos (xfail).",
+      "en": "with 2 open limits (xfail).",
       "words": [
         {
           "word": "con",
-          "start": 57.07,
-          "end": 57.247
+          "start": 59.83,
+          "end": 60.006
         },
         {
-          "word": "contrastes",
-          "start": 57.247,
-          "end": 57.778
-        },
-        {
-          "word": "reales",
-          "start": 57.778,
-          "end": 58.132
-        },
-        {
-          "word": "y",
-          "start": 58.132,
-          "end": 58.308
+          "word": "dos",
+          "start": 60.006,
+          "end": 60.183
         },
         {
           "word": "límites",
-          "start": 58.308,
-          "end": 58.839
+          "start": 60.183,
+          "end": 60.711
         },
         {
-          "word": "visibles.",
-          "start": 58.839,
-          "end": 59.37
+          "word": "abiertos.",
+          "start": 60.711,
+          "end": 61.24
         }
       ]
     },
     {
       "id": 17,
-      "shot": "P11",
-      "text": "Cada cifra lleva a su fuente.",
-      "start": 59.91,
-      "end": 61.51,
-      "raw_start": 59.51,
-      "raw_end": 61.11,
-      "es": "Cada cifra lleva a su fuente.",
-      "en": "Every figure leads to its source.",
-      "words": [
-        {
-          "word": "Cada",
-          "start": 59.91,
-          "end": 60.23
-        },
-        {
-          "word": "cifra",
-          "start": 60.23,
-          "end": 60.55
-        },
-        {
-          "word": "lleva",
-          "start": 60.55,
-          "end": 60.87
-        },
-        {
-          "word": "a",
-          "start": 60.87,
-          "end": 61.03
-        },
-        {
-          "word": "su",
-          "start": 61.03,
-          "end": 61.19
-        },
-        {
-          "word": "fuente.",
-          "start": 61.19,
-          "end": 61.51
-        }
-      ]
-    },
-    {
-      "id": 18,
-      "shot": "P11",
+      "shot": "B8",
       "text": "Vega del Guadiana: planta ficticia, código abierto.",
-      "start": 61.98,
-      "end": 65.36,
-      "raw_start": 61.58,
-      "raw_end": 64.96,
+      "start": 61.7,
+      "end": 65.05,
+      "raw_start": 61.4,
+      "raw_end": 64.75,
       "es": "Vega del Guadiana:\nplanta ficticia, código abierto.",
       "en": "Vega del Guadiana:\nfictional plant, open source.",
       "words": [
         {
           "word": "Vega",
-          "start": 61.98,
-          "end": 62.378
+          "start": 61.7,
+          "end": 62.094
         },
         {
           "word": "del",
-          "start": 62.378,
-          "end": 62.576
+          "start": 62.094,
+          "end": 62.291
         },
         {
           "word": "Guadiana:",
-          "start": 62.576,
-          "end": 63.173
+          "start": 62.291,
+          "end": 62.882
         },
         {
           "word": "planta",
-          "start": 63.173,
-          "end": 63.571
+          "start": 62.882,
+          "end": 63.276
         },
         {
           "word": "ficticia,",
-          "start": 63.571,
-          "end": 64.167
+          "start": 63.276,
+          "end": 63.868
         },
         {
           "word": "código",
-          "start": 64.167,
-          "end": 64.764
+          "start": 63.868,
+          "end": 64.459
         },
         {
           "word": "abierto.",
-          "start": 64.764,
-          "end": 65.36
+          "start": 64.459,
+          "end": 65.05
         }
       ]
     }
@@ -1127,231 +1148,223 @@
   "cues": [
     {
       "id": 1,
-      "shot": "P1",
-      "start": 0.38,
-      "end": 2.65,
-      "es": "Esta planta en Mérida no existe.",
-      "en": "This plant in Mérida does not exist."
+      "shot": "B1",
+      "start": 0.27,
+      "end": 3.61,
+      "es": "Vega del Guadiana,\nsimulador híbrido auditable.",
+      "en": "Vega del Guadiana,\nauditable hybrid simulator."
     },
     {
       "id": 2,
-      "shot": "P1",
-      "start": 2.72,
-      "end": 5.5,
-      "es": "Sus datos, su mercado y su física, sí.",
-      "en": "Its data, market, and physics do."
+      "shot": "B1",
+      "start": 3.79,
+      "end": 6.78,
+      "es": "Planta ficticia;\ndatos y cálculos reales.",
+      "en": "Fictional plant;\nreal data and calculations."
     },
     {
       "id": 3,
-      "shot": "P2",
-      "start": 5.94,
-      "end": 9.12,
-      "es": "Al mediodía sobra sol\ny el precio baja de cero.",
-      "en": "At midday, solar peaks\nand the price drops below zero."
+      "shot": "B2",
+      "start": 7.1,
+      "end": 12.12,
+      "es": "A precio negativo, sin batería\nse recortan 120 MW.",
+      "en": "At negative prices, without storage\n120 MW are curtailed."
     },
     {
       "id": 4,
-      "shot": "P2",
-      "start": 9.32,
-      "end": 12.03,
-      "es": "La batería guarda 96 MW.",
-      "en": "The battery stores 96 MW."
+      "shot": "B2",
+      "start": 12.13,
+      "end": 14.39,
+      "es": "Con ella, guarda 96 MW.",
+      "en": "With it, 96 MW are stored."
     },
     {
       "id": 5,
-      "shot": "P3",
-      "start": 12.12,
-      "end": 14.09,
-      "es": "De noche, los entrega a la red.",
-      "en": "At night, it delivers to the grid."
+      "shot": "B2",
+      "start": 14.51,
+      "end": 18.6,
+      "es": "De noche, a 167,20 €/MWh,\nlos entrega a la red.",
+      "en": "At night, at €167.20/MWh,\nthey are delivered to the grid."
     },
     {
       "id": 6,
-      "shot": "P4",
-      "start": 14.49,
-      "end": 21.1,
-      "es": "En ese día extremo (previsión perfecta):\ningresa 56.653 € brutos.",
-      "en": "On that extreme day, perfect foresight:\n€56,653 gross day-ahead revenue."
+      "shot": "B3",
+      "start": 18.91,
+      "end": 24.03,
+      "es": "En un año real (previsión perfecta):\n+12,84 M€ brutos.",
+      "en": "Over a real year (perfect foresight):\n+€12.84M gross revenue."
     },
     {
       "id": 7,
-      "shot": "P4",
-      "start": 21.19,
-      "end": 24.09,
-      "es": "Sin batería, 11.918 €.",
-      "en": "Without a battery, €11,918."
+      "shot": "B3",
+      "start": 24.13,
+      "end": 29.04,
+      "es": "Precio capturado:\nde 60,84 a 104,21 €/MWh.",
+      "en": "Captured price:\n€60.84 to €104.21/MWh."
     },
     {
       "id": 8,
-      "shot": "P5",
-      "start": 24.43,
-      "end": 29.83,
-      "es": "Detrás entran 5 fuentes públicas:\nOMIE, Open-Meteo, Red Eléctrica,",
-      "en": "Five real public sources feed it:\nOMIE, Open-Meteo, Red Eléctrica,"
+      "shot": "B4",
+      "start": 29.31,
+      "end": 33.28,
+      "es": "En sala de control, unifilar y curvas\nresponden a cada evento.",
+      "en": "In the control room, diagram and curves\nrespond to every event."
     },
     {
       "id": 9,
-      "shot": "P5",
-      "start": 29.81,
-      "end": 32.48,
-      "es": "PVGIS y el Boletín Oficial del Estado.",
-      "en": "PVGIS, and Spain's Official Gazette."
+      "shot": "B4",
+      "start": 33.37,
+      "end": 37.75,
+      "es": "Suma la demanda de Red Eléctrica\ny compara reglas, MPC y óptimo.",
+      "en": "Adds Red Eléctrica demand and compares\nrules, MPC, and optimum."
     },
     {
       "id": 10,
-      "shot": "P6",
-      "start": 32.85,
-      "end": 37.13,
-      "es": "Un flujo programado cada hora\nrecalcula ayer, hoy y mañana.",
-      "en": "An hourly scheduled workflow\nrecalculates yesterday, today, tomorrow."
+      "shot": "B5",
+      "start": 37.92,
+      "end": 40.16,
+      "es": "Cada equipo abre su ficha\nsobre la escena 3D.",
+      "en": "Each asset opens its datasheet\nover the 3D scene."
     },
     {
       "id": 11,
-      "shot": "P7",
-      "start": 37.4,
-      "end": 40.94,
-      "es": "La física usa librerías abiertas\ncon 48 referencias",
-      "en": "The physics runs on open libraries\nwith 48 IEEE references"
+      "shot": "B5",
+      "start": 40.3,
+      "end": 45.54,
+      "es": "El anexo RMS (sin EMT) compara\nGFM y GFL en red fuerte y débil.",
+      "en": "The RMS annex (no EMT) compares\nGFM and GFL in strong and weak grids."
     },
     {
       "id": 12,
-      "shot": "P7",
-      "start": 40.92,
-      "end": 43.5,
-      "es": "y dinámica fasorial, RMS (sin EMT).",
-      "en": "and RMS phasor dynamics (no EMT)."
+      "shot": "B6",
+      "start": 45.66,
+      "end": 47.87,
+      "es": "Cada cifra lleva a su código\ny a su fuente primaria.",
+      "en": "Every figure leads to its code\nand primary source."
     },
     {
       "id": 13,
-      "shot": "P8",
-      "start": 43.75,
-      "end": 49.18,
-      "es": "259 parámetros clasificados;\ncada norma enlaza a su artículo oficial.",
-      "en": "259 classified parameters;\neach rule links to its official article."
+      "shot": "B6",
+      "start": 47.97,
+      "end": 54.14,
+      "es": "259 parámetros enlazan al BOE\ny al contraste frente a PVGIS.",
+      "en": "259 parameters link to the BOE\nand the PVGIS benchmark."
     },
     {
       "id": 14,
-      "shot": "P9",
-      "start": 49.37,
-      "end": 53.56,
-      "es": "Dos clics llevan de cualquier cifra\nal código y a su fuente primaria.",
-      "en": "Two clicks trace any figure\nto its code and primary source."
+      "shot": "B7",
+      "start": 54.24,
+      "end": 56.47,
+      "es": "Un flujo horario actualiza los datos.",
+      "en": "An hourly workflow refreshes the data."
     },
     {
       "id": 15,
-      "shot": "P10",
-      "start": 53.85,
-      "end": 57.01,
+      "shot": "B7",
+      "start": 56.54,
+      "end": 59.77,
       "es": "834 pruebas validan cada cambio,",
-      "en": "834 automated tests verify each change,"
+      "en": "834 tests validate every change,"
     },
     {
       "id": 16,
-      "shot": "P10",
-      "start": 56.99,
-      "end": 59.62,
-      "es": "con contrastes reales y límites visibles.",
-      "en": "with real benchmarks and visible limits."
+      "shot": "B7",
+      "start": 59.75,
+      "end": 61.49,
+      "es": "con 2 límites abiertos (xfail).",
+      "en": "with 2 open limits (xfail)."
     },
     {
       "id": 17,
-      "shot": "P11",
-      "start": 59.83,
-      "end": 61.76,
-      "es": "Cada cifra lleva a su fuente.",
-      "en": "Every figure leads to its source."
-    },
-    {
-      "id": 18,
-      "shot": "P11",
-      "start": 61.9,
-      "end": 66.01,
+      "shot": "B8",
+      "start": 61.62,
+      "end": 65.7,
       "es": "Vega del Guadiana:\nplanta ficticia, código abierto.",
       "en": "Vega del Guadiana:\nfictional plant, open source."
     }
   ],
   "figure_cues": {
+    "120 MW": {
+      "shot": "B2",
+      "word": "ciento",
+      "word_start_s": 10.48,
+      "entry_s": 10.33,
+      "lead_s": 0.15
+    },
     "96 MW": {
-      "shot": "P2",
+      "shot": "B2",
       "word": "noventa",
-      "word_start_s": 10.352,
-      "entry_s": 10.202,
+      "word_start_s": 13.175,
+      "entry_s": 13.025,
       "lead_s": 0.15
     },
-    "56.653 €": {
-      "shot": "P4",
-      "word": "cincuenta",
-      "word_start_s": 17.62,
-      "entry_s": 17.47,
+    "167,20 €/MWh": {
+      "shot": "B2",
+      "word": "sesenta",
+      "word_start_s": 15.615,
+      "entry_s": 15.465,
       "lead_s": 0.15
     },
-    "11.918 €": {
-      "shot": "P4",
-      "word": "once",
-      "word_start_s": 22.004,
-      "entry_s": 21.854,
+    "+12,84 M€": {
+      "shot": "B3",
+      "word": "doce",
+      "word_start_s": 21.385,
+      "entry_s": 21.235,
       "lead_s": 0.15
     },
-    "5 fuentes": {
-      "shot": "P5",
-      "word": "cinco",
-      "word_start_s": 25.435,
-      "entry_s": 25.285,
-      "lead_s": 0.15
-    },
-    "48 referencias": {
-      "shot": "P7",
-      "word": "cuarenta",
-      "word_start_s": 39.328,
-      "entry_s": 39.178,
+    "60,84 €/MWh": {
+      "shot": "B3",
+      "word": "sesenta",
+      "word_start_s": 25.789,
+      "entry_s": 25.639,
       "lead_s": 0.15
     },
     "259 parámetros": {
-      "shot": "P8",
+      "shot": "B6",
       "word": "Doscientos",
-      "word_start_s": 43.83,
-      "entry_s": 43.68,
+      "word_start_s": 48.05,
+      "entry_s": 47.9,
       "lead_s": 0.15
     },
     "834 pruebas": {
-      "shot": "P10",
+      "shot": "B7",
       "word": "Ochocientas",
-      "word_start_s": 53.93,
-      "entry_s": 53.78,
+      "word_start_s": 56.62,
+      "entry_s": 56.47,
       "lead_s": 0.15
     }
   },
   "cut15": {
     "total_duration_s": 15.0,
-    "hold_s": 1.489,
-    "gap_s": 0.25,
+    "hold_s": 2.136,
+    "gap_s": 0.22,
     "segments": [
       {
         "id": "15-1",
-        "label": "Hook 3D + Balance",
+        "label": "Portada 3D + aviso",
         "raw_start": 0.0,
-        "raw_end": 5.03,
+        "raw_end": 6.41,
         "out_start": 0.0,
-        "out_end": 5.405,
-        "es": "Esta planta en Mérida no existe.\nSus datos, su mercado y su física, sí.",
-        "en": "This plant in Mérida does not exist.\nIts data, market, and physics do."
+        "out_end": 6.72,
+        "es": "Vega del Guadiana, simulador auditable.\nPlanta ficticia; datos y cálculos reales.",
+        "en": "Vega del Guadiana, auditable simulator.\nFictional plant; real data and math."
       },
       {
         "id": "15-2",
-        "label": "Traza 2 clics (RESPALDO)",
-        "raw_start": 48.95,
-        "raw_end": 53.09,
-        "out_start": 5.405,
-        "out_end": 9.795,
-        "es": "Dos clics llevan de cualquier cifra\nal código y a su fuente primaria.",
-        "en": "Two clicks trace any figure\nto its code and primary source."
+        "label": "Trazabilidad real (RESPALDO)",
+        "raw_start": 45.34,
+        "raw_end": 47.54,
+        "out_start": 6.72,
+        "out_end": 9.14,
+        "es": "Cada cifra lleva a su código\ny a su fuente primaria.",
+        "en": "Every figure leads to its code\nand primary source."
       },
       {
         "id": "15-3",
         "label": "Cierre + aviso",
-        "raw_start": 61.48,
-        "raw_end": 65.071,
-        "out_start": 9.795,
+        "raw_start": 61.3,
+        "raw_end": 64.914,
+        "out_start": 9.14,
         "out_end": 15.0,
         "es": "Vega del Guadiana:\nplanta ficticia, código abierto.",
         "en": "Vega del Guadiana:\nfictional plant, open source."
@@ -1360,21 +1373,21 @@
     "cues": [
       {
         "id": 1,
-        "start": 0.2,
-        "end": 5.33,
-        "es": "Esta planta en Mérida no existe.\nSus datos, su mercado y su física, sí.",
-        "en": "This plant in Mérida does not exist.\nIts data, market, and physics do."
+        "start": 0.15,
+        "end": 6.66,
+        "es": "Vega del Guadiana, simulador auditable.\nPlanta ficticia; datos y cálculos reales.",
+        "en": "Vega del Guadiana, auditable simulator.\nFictional plant; real data and math."
       },
       {
         "id": 2,
-        "start": 5.48,
-        "end": 9.75,
-        "es": "Dos clics llevan de cualquier cifra\nal código y a su fuente primaria.",
-        "en": "Two clicks trace any figure\nto its code and primary source."
+        "start": 6.78,
+        "end": 9.11,
+        "es": "Cada cifra lleva a su código\ny a su fuente primaria.",
+        "en": "Every figure leads to its code\nand primary source."
       },
       {
         "id": 3,
-        "start": 9.87,
+        "start": 9.2,
         "end": 14.75,
         "es": "Vega del Guadiana:\nplanta ficticia, código abierto.",
         "en": "Vega del Guadiana:\nfictional plant, open source."

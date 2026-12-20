@@ -151,13 +151,14 @@ def main() -> None:
     buf[lead_n:end_vo] = vo[: end_vo - lead_n]
 
     shot_map = {sh["id"]: sh for sh in align["shots"]}
-    for sid in ("P2", "P5", "P11"):
-        add_low_transition(buf, shot_map[sid]["start"], peak_db=-26.0, dur_s=0.16)
-    add_precision_pulse(buf, shot_map["P6"]["start"], peak_db=-29.0, dur_s=0.035)
-    # 3 subtle station advances inside P9
-    p9 = shot_map["P9"]
-    for frac in (0.04, 0.30, 0.56, 0.80):
-        add_precision_pulse(buf, p9["start"] + frac * p9["duration"], peak_db=-30.0, dur_s=0.030)
+    for sid in ("B2", "B4", "B7", "B8"):
+        add_low_transition(buf, shot_map[sid]["start"], peak_db=-27.0, dur_s=0.15)
+    # Discrete tactile click pulses synced to primary interactions in B2, B4, B5, B6
+    b2, b4, b5, b6 = shot_map["B2"], shot_map["B4"], shot_map["B5"], shot_map["B6"]
+    add_precision_pulse(buf, b2["start"] + 1.4, peak_db=-31.0, dur_s=0.028)
+    add_precision_pulse(buf, b4["start"] + 1.5, peak_db=-31.0, dur_s=0.028)
+    add_precision_pulse(buf, b5["start"] + 1.25, peak_db=-31.0, dur_s=0.028)
+    add_precision_pulse(buf, b6["start"] + 1.0, peak_db=-31.0, dur_s=0.028)
 
     raw_main = WORK_DIR / "pre_norm_main_48k.wav"
     master_main = WORK_DIR / "master_es_48k.wav"
@@ -169,7 +170,7 @@ def main() -> None:
     cut_n = int(round(cut15["total_duration_s"] * SR))
     buf15 = np.zeros((cut_n, 2), dtype=np.float32)
     fade_n = int(0.015 * SR)
-    cursor_s = 0.25
+    cursor_s = 0.20
     for idx, seg in enumerate(cut15["segments"]):
         i0 = int(round(seg["raw_start"] * SR))
         i1 = min(len(vo), int(round(seg["raw_end"] * SR)))

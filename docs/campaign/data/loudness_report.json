@@ -4,41 +4,41 @@
   "music": "none (zero external audio)",
   "transitions": "deterministic numpy damped sine (-26 dBFS, 0.16 s) + precision pulse (-29/-30 dBFS, 0.035 s)",
   "main": {
-    "duration_s": 67.071,
+    "duration_s": 66.514,
     "sample_rate_hz": 48000,
-    "integrated_lufs": -14.11,
-    "true_peak_dbtp": -1.49,
-    "lra_lu": 2.7,
+    "integrated_lufs": -14.15,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 2.3,
     "pass2_json": {
-      "input_i": "-14.11",
-      "input_tp": "-1.49",
-      "input_lra": "2.70",
+      "input_i": "-14.15",
+      "input_tp": "-1.50",
+      "input_lra": "2.30",
       "input_thresh": "-24.75",
-      "output_i": "-14.13",
+      "output_i": "-13.99",
       "output_tp": "-1.50",
-      "output_lra": "2.70",
-      "output_thresh": "-24.75",
+      "output_lra": "2.40",
+      "output_thresh": "-24.57",
       "normalization_type": "dynamic",
-      "target_offset": "0.13"
+      "target_offset": "-0.01"
     }
   },
   "cut15": {
     "duration_s": 15.0,
     "sample_rate_hz": 48000,
-    "integrated_lufs": -14.23,
+    "integrated_lufs": -14.25,
     "true_peak_dbtp": -1.5,
-    "lra_lu": 4.6,
+    "lra_lu": 8.9,
     "pass2_json": {
-      "input_i": "-14.23",
+      "input_i": "-14.25",
       "input_tp": "-1.50",
-      "input_lra": "4.60",
-      "input_thresh": "-24.98",
-      "output_i": "-14.21",
-      "output_tp": "-1.50",
-      "output_lra": "2.70",
-      "output_thresh": "-24.92",
+      "input_lra": "8.90",
+      "input_thresh": "-25.36",
+      "output_i": "-14.45",
+      "output_tp": "-1.51",
+      "output_lra": "5.40",
+      "output_thresh": "-25.53",
       "normalization_type": "dynamic",
-      "target_offset": "0.21"
+      "target_offset": "0.45"
     }
   }
 }

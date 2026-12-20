@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-19, Antigravity.
+Última actualización: 2026-12-20, Antigravity.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -205,6 +205,12 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-20 — Antigravity — Vídeo de lanzamiento v2.1 sin subtítulos quemados y QA visual completo (`feat/campaign-launch`, PR #145)
+- **Qué:** ensamblados los `3` MP4 limpios sin subtítulos quemados (`D19`, a petición explícita del autor) y las `2` portadas sobre capturas reales nativas de la web (`plates-v2.mjs`, `compose-v2.py`, `render-campaign.mjs`), enmarcadas en escenario Apple minimalista (`#0A0A0C`, esquinas redondeadas `4×` AA, borde `1 px`, cabecera propia sin solapes) con `xfade` `0,18 s`/`0,22 s` y `BT.709 tv`.
+- **Causa raíz `/operacion`:** `apps/web/.env.local` tenía `VITE_LIVE_RUNS_URL=/live-test/`, impidiendo cargar `live-runs` y `REData` en local. Se recompiló `apps/web/dist` con la URL de producción (`raw.githubusercontent.com/.../live-runs/`, sin tocar `.env.local`) y ambos formatos confirmaron `day=today ("Hoy20/12/2026") ems=true redata=true`.
+- **QA y correcciones:** `ffprobe` OK (`vega_lanzamiento_4x5.mp4`: `28,73 MB`, `66,47 s`; `vega_lanzamiento_16x9.mp4`: `32,99 MB`, `66,47 s`; `vega_15s_4x5.mp4`: `8,17 MB`, `14,97 s`; todos `h264/High`, `yuv420p tv bt709`, `30 fps`, `aac 48 kHz`, `faststart=True`). Audio: `−14,15 LUFS / −1,50 dBTP` (principal) y `−14,25 LUFS / −1,50 dBTP` (`15 s`). Revisados `33` fotogramas y `2` portadas; corregidos pines `.scene-label` en portadas, franja inferior móvil en `4x5 B2b` (`800×1000` + `height: 100%`), recorte izquierdo y barra móvil en `4x5 B5b` y overlay tenue en `B5a`. Actualizados `DECISIONES.md` (`D19`), `PRODUCCION.md` y `ENTREGA.md`.
+- **Estado Git:** todo en `feat/campaign-launch` (PR #145 abierto sin fusionar; `dist/campaign/` ignorado por git).
 
 ### 2026-12-20 — Antigravity — PR #146 fusionado en `main` (bugs de producción) y guion/locución v2
 - **Correcciones en producción (PR #146, fusionado en `main` en `805bd7a`):**

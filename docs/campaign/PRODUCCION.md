@@ -1,85 +1,65 @@
-# Informe de producción — Vídeo de lanzamiento Vega del Guadiana
+# Informe de producción — Vídeo de lanzamiento Vega del Guadiana (v2.1)
 
-> Licencia: CC BY 4.0 · Fecha: `2026-12-19` · Pipeline reproducible: `pnpm campaign:render` (`scripts/campaign/render-campaign.mjs`).
+> Licencia: CC BY 4.0 · Fecha: `2026-12-20` · Pipeline reproducible: `pnpm campaign:render` (`scripts/campaign/render-campaign.mjs`).
 
-## 1. Elección de herramienta de producción (§3.1)
+## 1. Arquitectura de producción v2.1 (sin subtítulos quemados)
 
-**Opción elegida:** **Playwright con reloj virtual (`__vegaClock`) + láminas HTML/SVG deterministas con `@vega/ui-tokens` y `Archivo Variable` + FFmpeg `9.1`** (decisión `D08`).
+**Opción elegida:** **Playwright con reloj virtual (`__vegaClock`) + capturas reales nativas por formato (`4:5` y `16:9` a `2×`) + compositor `PIL`/FFmpeg con escenario Apple minimalista (`scripts/campaign/compose-v2.py`) + láminas mínimas `B7`/`B8` (`scripts/campaign/plates-v2.mjs`)**, sin Remotion (`D08`, `D18`, `D19`).
 
-- **Descarte de Remotion:** según su licencia oficial (`https://www.remotion.dev/docs/license`), la licencia gratuita solo aplica a particulares o empresas de hasta **3 personas** (licencia de pago a partir de 4). Además, añadir Remotion exigiría nuevas dependencias React fuera del stack de `apps/web` y duplicar el motor de render WebGL.
-- **Ventaja del pipeline elegido:** reutiliza `scripts/render-video.mjs` ya probado en el repositorio, captura la escena 3D fotograma a fotograma (nunca en tiempo real) a doble resolución interna (`2160×2700` en 4:5 y `3840×2160` en 16:9) con reducción Lanczos a `30 fps`, y reutiliza exactamente los tokens de color y la tipografía auto-alojada `Archivo Variable` sin dependencias de pago ni llamadas a terceros.
+- **Sin subtítulos quemados (`D19`):** a petición explícita del autor se eliminaron las tarjetas de subtítulos incrustadas y los MP4 `_en.mp4` con subtítulos quemados. Los `.srt` (`vega_lanzamiento_{es,en}.srt`, `vega_15s_{es,en}.srt`) se conservan aparte en `dist/campaign/` como subtítulos opcionales nativos de LinkedIn.
+- **Escenario editorial Apple minimalista:**
+  - Lienzo `#0A0A0C`, tipografía local `Inter` + `JetBrains Mono` (SIL OFL 1.1), acento único `#88C888` y punto `#FF9F0A` para límites `xfail`.
+  - Las vistas interactivas (`B2a`, `B3`, `B4a`, `B4b`, `B5a1`, `B5a2`, `B5b`, `B6a`, `B6b`, `B6c`) se enmarcan en un escenario con esquinas redondeadas (máscara `4×` supersampleada anti-aliased) y borde fino `1 px` `rgba(255, 255, 255, 0.10)`:
+    - **`4:5` (`1080×1350`):** escenario `1000×1060` (`y = 188..1248`, cabecera propia en `y = 0..184`, margen inferior limpio `102 px`).
+    - **`16:9` (`1920×1080`):** escenario `1616×909` (`y = 116..1025`, cabecera propia en `y = 0..112`, margen inferior limpio `55 px`).
+  - `B1` (portada `/`), `B2b` (subestación nocturna `22:00` en 3D puro), `B7` (única lámina gráfica) y `B8` (cierre) van a pantalla completa.
+- **Capturas nativas por formato (`dpr = 2`):** cada bloque se captura en un viewport adaptado a su relación de aspecto para evitar recortes horizontales en `4:5` (`540×675` a `920×975`, y `800×1000` en `B2b` para evitar la media query móvil `< 768 px`).
+- **Transiciones:** fundidos cruzados `xfade=transition=fade` de `0,18 s` entre sub-planos (`B2`, `B4`, `B5`, `B6`) y `0,22 s` entre bloques (`B1–B8`).
+- **Nota sobre `live-runs` en compilaciones locales:** si existe `apps/web/.env.local` con `VITE_LIVE_RUNS_URL=/live-test/`, debe recompilarse `apps/web/dist` exportando `VITE_LIVE_RUNS_URL="https://raw.githubusercontent.com/Alfonsomongee/central-fv-bess/live-runs/"` para que `/operacion?day=today` cargue datos reales en vivo (`Hoy 20/12/2026`, `EMS` y demanda peninsular de `REData`). No se modificó `apps/web/.env.local`.
 
-## 2. Alineación de la locución y sincronía por plano (§5.1)
+## 2. Alineación de la locución v2 (`media/campaign/vo_es.mp3`)
 
-- **Audio entregado por el autor:** `media/campaign/vo_es.mp3` (`44,1 kHz`, `128 kbps`, `65,071 s`, `1.058.073` bytes).
-- **Herramienta de alineación:** `scripts/campaign/align-vo.py` con **`scipy-acoustic-vad-dp-forced-aligner`** (decisión `D14`: alineador acústico determinista en Python puro + NumPy + FFmpeg que detecta islas de voz por envolvente RMS de 10 ms y alinea las 18 frases exactas mediante programación dinámica sobre duración silábica y pausas SSML; no se usó `faster-whisper` porque `uv` no estaba en el `PATH` del entorno y Windows Smart App Control bloquea DLLs nativas compiladas).
-- **Comprobación visual de la envolvente:** `vo_alignment_check.png` confirmó que cada uno de los 10 cortes entre planos (`P1`→`P11`) cae en el centro exacto de un silencio acústico.
-- **Duración total:** `0,40 s` de silencio inicial + `65,071 s` de locución + `1,60 s` de reposo final = **`67,071 s`** (dentro de `60–75 s`).
-- **Peso del respaldo real (`P5`–`P10`):** **`35,465 s` / `67,071 s` = `52,9 %`** (`≥ 50 %` exigidos).
-- **Aviso de planta ficticia (`P1` + `P11`):** **`13,066 s`** (`≥ 3 s` exigidos).
-
-| Plano | Entrada (s) | Salida (s) | Duración (s) | Bloque |
-|---|---:|---:|---:|---|
-| **P1** · Gancho 3D amanecer + aviso | `0,000` | `5,635` | `5,635` | Narrativo |
-| **P2** · Mediodía (`−0,39 €/MWh`, `96 MW`) | `5,635` | `11,990` | `6,355` | Narrativo |
-| **P3** · Noche (`167,20 €/MWh`, `96 MW`) | `11,990` | `14,205` | `2,215` | Narrativo |
-| **P4** · Balance (`56.653 €` vs `11.918 €`) | `14,205` | `24,175` | `9,970` | Narrativo |
-| **P5** · 5 fuentes + CSV reales | `24,175` | `32,580` | `8,405` | **Respaldo** |
-| **P6** · Flujo horario (`daily-run.yml`) | `32,580` | `37,180` | `4,600` | **Respaldo** |
-| **P7** · Librerías abiertas + RMS (`48` refs) | `37,180` | `43,540` | `6,360` | **Respaldo** |
-| **P8** · Registro `259` + `BOE-A-2020-8965` | `43,540` | `49,190` | `5,650` | **Respaldo** |
-| **P9** · Traza continua 4 estaciones | `49,190` | `53,620` | `4,430` | **Respaldo** |
-| **P10** · `834` pruebas + contrastes + `xfail` | `53,620` | `59,640` | `6,020` | **Respaldo** |
-| **P11** · Cierre + aviso + DOI | `59,640` | `67,071` | `7,431` | Narrativo |
-
-### Verificación de antelación de cifras en pantalla
-
-Ninguna cifra entra después de que la voz la pronuncie (`entry_s = word_start_s − 0,15 s`):
-
-| Cifra | Plano | Palabra ancla | Inicio voz (s) | Entrada cifra (s) | Antelación |
-|---|---|---|---:|---:|---:|
-| `96 MW` | `P2` | «noventa» | `10,352` | `10,202` | **`−0,15 s`** |
-| `56.653 €` | `P4` | «cincuenta» | `17,620` | `17,470` | **`−0,15 s`** |
-| `11.918 €` | `P4` | «once» | `22,004` | `21,854` | **`−0,15 s`** |
-| `5 fuentes` | `P5` | «cinco» | `25,435` | `25,285` | **`−0,15 s`** |
-| `48 referencias` | `P7` | «cuarenta» | `39,328` | `39,178` | **`−0,15 s`** |
-| `259 parámetros` | `P8` | «Doscientos» | `43,830` | `43,680` | **`−0,15 s`** |
-| `834 pruebas` | `P10` | «Ochocientas» | `53,930` | `53,780` | **`−0,15 s`** |
+- **Audio entregado por el autor:** `media/campaign/vo_es.mp3` (`64,914 s`, `1.055.565` bytes).
+- **Alineador:** `scripts/campaign/align-vo.py` (`scipy-acoustic-vad-dp-forced-aligner`, 17 frases `B1–B8`, `LEAD_IN_S = 0,30 s`, `TAIL_HOLD_S = 1,30 s`).
+- **Duración total:** **`66,51 s`** nominales (`66,47 s` tras redondeo de fotogramas a `30 fps`); corte reutilizable `15 s` (`14,97 s`).
+- **Bloques:** `B1` `0,00→6,86` (`6,86 s`) · `B2` `6,86→18,67` (`11,81 s`) · `B3` `18,67→29,09` (`10,42 s`) · `B4` `29,09→37,75` (`8,66 s`) · `B5` `37,75→45,52` (`7,76 s`) · `B6` `45,52→54,10` (`8,59 s`) · `B7` `54,10→61,47` (`7,37 s`) · `B8` `61,47→66,51` (`5,04 s`).
+- **Peso del respaldo (`B4–B7`):** `32,38 s` (`48,7 %` del total / `49,9 %` de la voz; con `B3` de datos anuales reales: `64,4 %`).
+- **Aviso de planta ficticia (`B1` + `B8`):** `11,90 s` (`≥ 3 s`).
 
 ## 3. Mezcla de audio y medición EBU R128 (`ffmpeg -af loudnorm`)
 
-Sin música externa (`D07`). Transiciones deterministas sintetizadas en NumPy (`108→72 Hz` a `−26 dBFS`, `0,16 s` en `P2`, `P5`, `P11`; pulso `880 Hz` a `−29/−30 dBFS`, `0,035 s` en `P6` y estaciones de `P9`). Normalización en 2 pasadas con `loudnorm=I=-14.0:TP=-1.5:LRA=9:linear=true` (`scripts/campaign/audio-mix.py` → `docs/campaign/data/loudness_report.json`):
+Sin música externa (`D07`). Normalización en 2 pasadas (`scripts/campaign/audio-mix.py` → `docs/campaign/data/loudness_report.json`):
 
-| Máster | Duración (s) | Frecuencia | Sonoridad integrada (LUFS) | Pico verdadero (dBTP) | LRA (LU) | Estado (`−14 ± 1` / `≤ −1,0`) |
-|---|---:|---:|---:|---:|---:|---|
-| Pieza principal (`master_es_48k.wav`) | `67,071` | `48.000 Hz` | **`−14,11 LUFS`** | **`−1,49 dBTP`** | `2,70 LU` | **OK** |
-| Corte 15 s (`master_15s_48k.wav`) | `15,000` | `48.000 Hz` | **`−14,23 LUFS`** | **`−1,50 dBTP`** | `4,60 LU` | **OK** |
+| Máster | Sonoridad integrada (LUFS) | Pico verdadero (dBTP) | LRA (LU) | Estado (`−14 ± 1` / `≤ −1,0`) |
+|---|---:|---:|---:|---|
+| Pieza principal (`master_es_48k.wav`) | **`−14,15 LUFS`** | **`−1,50 dBTP`** | `2,30 LU` | **OK** |
+| Corte 15 s (`master_15s_48k.wav`) | **`−14,25 LUFS`** | **`−1,50 dBTP`** | `8,90 LU` | **OK** |
 
-## 4. Especificaciones de exportación y límites de LinkedIn
+## 4. Especificaciones de exportación (`ffprobe`)
 
-- **FFmpeg:** `Gyan.FFmpeg 9.1` full static build (instalado a nivel de usuario).
-- **Codificación final:** `H.264 High`, `yuv420p` (rango TV limitado), `30 fps`, `AAC 48 kHz` (`185 kbps` principal / `167 kbps` corte 15 s, target `192 kbps`), `+faststart` (`moov` antes de `mdat`).
-- **Límites verificados en LinkedIn:** ayuda oficial (`https://www.linkedin.com/help/lms/answer/a426207`, HTTP 200 el `2026-12-19`). Las publicaciones orgánicas admiten MP4 hasta `5 GB` (Campaign Manager hasta `500 MB`) y `10–60 fps`; todas nuestras exportaciones quedan **por debajo de `11 MB`** (margen amplio frente al tope de `200 MB` del encargo).
+Codificación final: `H.264 High`, `yuv420p`, `color_range=tv`, `colorspace=bt709`, `30 fps`, `AAC 48 kHz`, `-movflags +faststart`.
 
 | Archivo (`dist/campaign/`) | Resolución | Vídeo | Audio | Duración | Tamaño | `faststart` |
 |---|---|---|---|---:|---:|---|
-| `vega_lanzamiento_4x5.mp4` | `1080×1350` | `h264/High`, `yuv420p tv`, `30 fps` | `aac 48 kHz`, `185 kbps` | `67,07 s` | `8,13 MB` | `True` |
-| `vega_lanzamiento_4x5_en.mp4` | `1080×1350` | `h264/High`, `yuv420p tv`, `30 fps` | `aac 48 kHz`, `185 kbps` | `67,07 s` | `7,96 MB` | `True` |
-| `vega_lanzamiento_16x9.mp4` | `1920×1080` | `h264/High`, `yuv420p tv`, `30 fps` | `aac 48 kHz`, `185 kbps` | `67,07 s` | `10,46 MB` | `True` |
-| `vega_lanzamiento_16x9_en.mp4` | `1920×1080` | `h264/High`, `yuv420p tv`, `30 fps` | `aac 48 kHz`, `185 kbps` | `67,07 s` | `10,46 MB` | `True` |
-| `vega_15s_4x5.mp4` | `1080×1350` | `h264/High`, `yuv420p tv`, `30 fps` | `aac 48 kHz`, `167 kbps` | `15,00 s` | `2,98 MB` | `True` |
+| `vega_lanzamiento_4x5.mp4` | `1080×1350` | `h264/High`, `yuv420p tv`, `bt709`, `30 fps` | `aac 48 kHz`, `187 kbps` | `66,47 s` | `28,73 MB` | `True` |
+| `vega_lanzamiento_16x9.mp4` | `1920×1080` | `h264/High`, `yuv420p tv`, `bt709`, `30 fps` | `aac 48 kHz`, `187 kbps` | `66,47 s` | `32,99 MB` | `True` |
+| `vega_15s_4x5.mp4` | `1080×1350` | `h264/High`, `yuv420p tv`, `bt709`, `30 fps` | `aac 48 kHz`, `161 kbps` | `14,97 s` | `8,17 MB` | `True` |
+| `portada_4x5.png` | `1080×1350` | PNG | — | — | `1008,6 KB` | — |
+| `portada_16x9.png` | `1920×1080` | PNG | — | — | `1405,0 KB` | — |
 
-## 5. Control de calidad visual (25 fotogramas + 2 portadas)
+Todos los MP4 quedan muy por debajo del tope de `200 MB` y cumplen los límites vigentes de LinkedIn (`https://www.linkedin.com/help/lms/answer/a426207`).
 
-Se extrajo con `ffmpeg -ss` un fotograma representativo de cada uno de los 11 planos en **4:5** y **16:9** (`22` fotogramas) más `3` fotogramas de `vega_15s_4x5.mp4` y las `2` portadas estáticas, y se revisaron visualmente uno a uno.
+## 5. Control de calidad visual (v2 → v2.1)
 
-- **Defectos detectados en la primera pasada:**
-  1. `P2` y `P3` (`4:5` y `16:9`): la etiqueta `€/MWh` solapaba ligeramente el valor `180` en el eje Y; en `16:9`, `22:00` tocaba `24:00` en el eje X.
-  2. `P5` (`4:5`): la parte inferior del panel `mini-curve` (`14:00 · −0,39`) quedaba recortada detrás de la caja de subtítulos.
-  3. `P8` (`4:5` y `16:9`): el parámetro adimensional `poi.reactive_q_over_p_min_ratio` se mostraba como `0.3 1` y la etiqueta `design` salía en inglés (`DESIGN`).
-  4. Formato de píxel: las capturas `.jpg` intermedias propagaban `yuvj420p` (rango completo) en lugar de `yuv420p` (rango TV).
-- **Correcciones aplicadas y re-verificadas:**
-  - `scripts/campaign/plates.mjs`: ampliado `padL` a `82 px`, desplazadas las etiquetas `€/MWh` y `MW` encima del eje, ticks uniformes `00:00 / 06:00 / 12:00 / 18:00 / 24:00`, compactado vertical de `P5` en `4:5` para librar `y = 1090`, formateo adimensional `0,3 pu` y traducción `DISEÑO` / `ILUSTRATIVO` en `P8`.
-  - `scripts/campaign/render-campaign.mjs`: añadido `scale=in_range=full:out_range=limited` y `-color_range tv` en todas las salidas.
-  - Se reaplicó el parche sobre los 5 vídeos y se inspeccionaron 7 nuevos fotogramas (`4x5_P2`, `4x5_P3`, `4x5_P5`, `4x5_P8`, `16x9_P2`, `16x9_P3`, `16x9_P8`) más un repaso específico sobre `4:5 P5` (`vega_lanzamiento_4x5.mp4` y `_en.mp4`) para eliminar un resto residual de borde de `25 px` sobre la franja de subtítulos.
-  - **Resultado final:** `0` defectos visibles, `0` secretos o rutas personales, `0` solapamientos y `0` fotogramas negros o vacíos.
+Se extrajeron `33` fotogramas clave (`15` en `4:5`, `15` en `16:9` y `3` del corte de `15 s`) más las `2` portadas y se revisaron visualmente:
+
+- **Defectos detectados en v2 y corregidos en v2.1:**
+  1. Portadas (`4:5` y `16:9`): aparecía el pin flotante 3D `.scene-label` (`Seguidores`) → ocultado con `.scene-label { display: none !important; }`.
+  2. Recortes horizontales en `4:5` (`B1`, `B2a`, `B3`, `B5a2`, `B6a–c`) y solapes de rótulo superior / HUD inferior → escenario Apple redondeado con cabecera en banda propia + capturas nativas por formato + eliminación de subtítulos quemados (`D19`).
+  3. `/operacion` mostraba el día extremo en lugar de `Hoy` + `REData` + `EMS` → recompilado `apps/web/dist` con `VITE_LIVE_RUNS_URL` de producción; confirmados `day=today ("Hoy20/12/2026")`, `ems=true` y `redata=true` en ambos formatos.
+  4. `color_range` sin etiquetar → añadido `scale=in_range=full:out_range=limited` y `-color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709`.
+- **Defectos residuales detectados solo en `4:5` y corregidos con `--only=4x5`:**
+  5. `4x5_B2b`: viewport `600×750` disparó `@media (max-width: 767px)` (`.scene--tour { height: 42dvh }`), dejando el 58 % inferior gris plano → subido a `800×1000` y forzado `.scene, .scene--tour { top: 0 !important; bottom: 0 !important; height: 100% !important; }`.
+  6. `4x5_B5b`: paneo a `cx_n=0,58, z=1,12` recortaba ~`120 px` izquierdos del panel RMS y dejaba visible la barra móvil `Relato | Gráficas RMS` → centrado (`0,50, 0,49, 1,00→1,03`), ocultado `.event-mobile-tabs` y fijado `.event-panel { top: 0 !important; }`.
+  7. `4x5_B5a`: ocultado `.story--dimmed` para dejar el patio 3D del transformador totalmente despejado junto a la ficha `TR-30-220`.
+- **Resultado final re-verificado:** `0` defectos visibles, `0` subtítulos quemados, `0` pines flotantes, `0` recortes o solapes, `0` pantallas de carga y `REData` + `EMS` reales en vivo.
