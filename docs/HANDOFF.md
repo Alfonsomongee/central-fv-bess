@@ -206,6 +206,11 @@ tareas. Nunca push directo a `main` ni `--force`.
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
 
+### 2026-12-21 — Claude Code — Campaña v3, Fase 1 (investigación y plan) cerrada; esperando la locución
+- **Qué:** recorrida la web en producción (portada, los 4 pasos y el cierre, interruptor con/sin batería, fichas, «Fuentes de estas cifras», anexo RMS, «Hoy», «El año», «Cómo está hecho») y verificadas contra los artefactos publicados todas las cifras de la campaña. Plan cerrado en [`docs/campaign/v3/PLAN.md`](campaign/v3/PLAN.md) y locución en [`docs/campaign/v3/LOCUCION.md`](campaign/v3/LOCUCION.md) (437 palabras, ~2 min 30 s). Decisión `D20`.
+- **Hallazgos:** job `visual` rojo en `main` desde el PR #146 (instantánea `intro-hud.png`); job `web` rojo en el PR #145 por ESLint en `scripts/campaign/*.mjs`; el cierre del recorrido muestra «Cargando el año…» ~5 s; la escena tarda 6–10 s en aparecer por enlace profundo. «834 pruebas» ya no es exacto (CI `50609539154`: 373 motor + 2 `xfail`, 362 Vitest).
+- **Siguiente paso:** cuando el autor deje el audio en `media/campaign/v3/vo_es.*`, ejecutar la Fase 3 del plan (correcciones F1–F3, captura, montaje, PDF, posts y QA).
+
 ### 2026-12-20 — Antigravity — Vídeo de lanzamiento v2.1 sin subtítulos quemados y QA visual completo (`feat/campaign-launch`, PR #145)
 - **Qué:** ensamblados los `3` MP4 limpios sin subtítulos quemados (`D19`, a petición explícita del autor) y las `2` portadas sobre capturas reales nativas de la web (`plates-v2.mjs`, `compose-v2.py`, `render-campaign.mjs`), enmarcadas en escenario Apple minimalista (`#0A0A0C`, esquinas redondeadas `4×` AA, borde `1 px`, cabecera propia sin solapes) con `xfade` `0,18 s`/`0,22 s` y `BT.709 tv`.
 - **Causa raíz `/operacion`:** `apps/web/.env.local` tenía `VITE_LIVE_RUNS_URL=/live-test/`, impidiendo cargar `live-runs` y `REData` en local. Se recompiló `apps/web/dist` con la URL de producción (`raw.githubusercontent.com/.../live-runs/`, sin tocar `.env.local`) y ambos formatos confirmaron `day=today ("Hoy20/12/2026") ems=true redata=true`.
