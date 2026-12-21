@@ -206,6 +206,12 @@ tareas. Nunca push directo a `main` ni `--force`.
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
 
+### 2026-12-21 — Claude Code — Campaña v3, Fase 3: vídeo, PDF y serie de LinkedIn entregados (`feat/campaign-launch`, PR #145)
+- **Qué:** con la locución de ElevenLabs (`media/campaign/v3/vo_es.mp3`, 2 min 45 s) alineada palabra a palabra, captura de la web en producción con reloj virtual y montaje sin subtítulos en 4:5 y 16:9 (−14 LUFS). PDF de 12 páginas, 7 entregas de LinkedIn con 12 imágenes. Índice y QA en [`docs/campaign/v3/ENTREGA.md`](campaign/v3/ENTREGA.md); decisión `D21`.
+- **Revisión independiente:** cuatro bloqueos corregidos (de noche salen 270 MWh, no 324; la regla de selección solo estaba fijada antes de los datos en su forma general; el óptimo teórico conoce la irradiancia observada, no «los precios»; PDF y scripts sin versionar) y 16 matices de texto. La locución ya grabada se matiza con tres rótulos (normativos de la propuesta ET-GFM, PVGIS con seguidor aislado y año tipo, RMS y no EMT).
+- **Fusiones:** PR #148 (instantánea `intro-hud.png` del job `visual`, CI en verde) fusionado en `main` con `--merge` (f9167bf). En la rama: f044791 arregla ESLint en los scripts de campaña v2.
+- **Pendiente para el autor:** la etiqueta de la interfaz «Óptimo teórico (OMIE ex post)» (`apps/web/src/i18n/es.json`) induce a error por la misma razón que el texto del PDF; fusionar `feat/campaign-launch` antes del Post 1.
+
 ### 2026-12-21 — Claude Code — Campaña v3, Fase 1 (investigación y plan) cerrada; esperando la locución
 - **Qué:** recorrida la web en producción (portada, los 4 pasos y el cierre, interruptor con/sin batería, fichas, «Fuentes de estas cifras», anexo RMS, «Hoy», «El año», «Cómo está hecho») y verificadas contra los artefactos publicados todas las cifras de la campaña. Plan cerrado en [`docs/campaign/v3/PLAN.md`](campaign/v3/PLAN.md) y locución en [`docs/campaign/v3/LOCUCION.md`](campaign/v3/LOCUCION.md) (437 palabras, ~2 min 30 s). Decisión `D20`.
 - **Hallazgos:** job `visual` rojo en `main` desde el PR #146 (instantánea `intro-hud.png`); job `web` rojo en el PR #145 por ESLint en `scripts/campaign/*.mjs`; el cierre del recorrido muestra «Cargando el año…» ~5 s; la escena tarda 6–10 s en aparecer por enlace profundo. «834 pruebas» ya no es exacto (CI `50609539154`: 373 motor + 2 `xfail`, 362 Vitest).

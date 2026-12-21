@@ -60,3 +60,18 @@ Vega del Guadiana. Planta ficticia. Datos y cálculos reales.
 | doscientos cincuenta y nueve… ochenta | 259 parámetros, 80 ilustrativos | `registry.json` (C20) |
 | tres coma cincuenta y siete… tres por ciento | +3,57 % frente a PVGIS 5.3, tolerancia 3 % | `validation/pvgis.json` |
 | cuarenta y nueve coma cincuenta y tres / coma cuarenta y dos | 49,53 / 49,42 Hz (SCR 4,5) | `event-gfm-vs-gfl.manifest.json` (C16) |
+
+## Nota tras la grabación (2026-12-21)
+
+El audio de `media/campaign/v3/vo_es.mp3` se grabó con este texto. La revisión independiente
+señaló tres simplificaciones, que el vídeo matiza con un rótulo en pantalla en lugar de regrabar:
+
+- «Las normas españolas se comprueban en el Boletín Oficial del Estado»: 21 de los 34 valores
+  normativos vienen de la propuesta de Red Eléctrica para grid-forming, aún no vinculante.
+  Rótulo: «21 de 34 normativos: propuesta de REE, no vinculante».
+- «la producción anual queda un tres coma cincuenta y siete por ciento por encima»: es el
+  rendimiento de un seguidor aislado con el año tipo de PVGIS. Rótulo: «Seguidor aislado · año
+  tipo de PVGIS».
+- «Es una simulación fasorial»: rótulo «Simulación RMS, no EMT».
+
+Los posts y el PDF ya usan la redacción precisa.
