@@ -1,0 +1,2725 @@
+{
+  "generated_from": "repository_public_artifacts",
+  "launch_day": {
+    "date": "2026-05-26",
+    "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+    "kpis": {
+      "bess_added_revenue_eur": 44735.16,
+      "bess_added_revenue_pct": 375.35,
+      "bess_avg_charge_price_eur_per_mwh": -0.08,
+      "bess_avg_discharge_price_eur_per_mwh": 141.61,
+      "bess_captured_spread_eur_per_mwh": 141.69,
+      "bess_charged_mwh": 368.411,
+      "bess_cycle_cost_eur": 3242.02,
+      "bess_discharged_mwh": 324.202,
+      "bess_equivalent_cycles": 0.8443,
+      "curtailment_avoided_by_bess_mwh": 368.411,
+      "grid_losses_mwh": 20.033,
+      "hybrid_net_after_cycle_cost_eur": 53411.27,
+      "hybrid_revenue_eur": 56653.29,
+      "plant_aux_mwh": 11.527,
+      "poi_net_export_mwh": 792.593,
+      "price_max_eur_per_mwh": 167.2,
+      "price_min_eur_per_mwh": -0.39,
+      "pv_ac_generated_mwh": 868.363,
+      "pv_available_mwh": 1371.076,
+      "pv_clipped_inverter_mwh": 121.124,
+      "pv_curtailed_market_mwh": 381.589,
+      "pv_curtailed_ppc_mwh": 0.0,
+      "pv_only_curtailed_mwh": 750.0,
+      "pv_only_poi_net_export_mwh": 488.861,
+      "pv_only_revenue_eur": 11918.12
+    },
+    "rows": [
+      {
+        "local_time": "00:00",
+        "price_es_eur_per_mwh": 102.67,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "00:15",
+        "price_es_eur_per_mwh": 98.76,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "00:30",
+        "price_es_eur_per_mwh": 88.0,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "00:45",
+        "price_es_eur_per_mwh": 82.6,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "01:00",
+        "price_es_eur_per_mwh": 90.2,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "01:15",
+        "price_es_eur_per_mwh": 88.13,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "01:30",
+        "price_es_eur_per_mwh": 88.13,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "01:45",
+        "price_es_eur_per_mwh": 82.6,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "02:00",
+        "price_es_eur_per_mwh": 82.84,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "02:15",
+        "price_es_eur_per_mwh": 82.6,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "02:30",
+        "price_es_eur_per_mwh": 82.36,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "02:45",
+        "price_es_eur_per_mwh": 81.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "03:00",
+        "price_es_eur_per_mwh": 81.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "03:15",
+        "price_es_eur_per_mwh": 81.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "03:30",
+        "price_es_eur_per_mwh": 81.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "03:45",
+        "price_es_eur_per_mwh": 81.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "04:00",
+        "price_es_eur_per_mwh": 81.64,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "04:15",
+        "price_es_eur_per_mwh": 81.64,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "04:30",
+        "price_es_eur_per_mwh": 81.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "04:45",
+        "price_es_eur_per_mwh": 82.12,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "05:00",
+        "price_es_eur_per_mwh": 81.18,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "05:15",
+        "price_es_eur_per_mwh": 81.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "05:30",
+        "price_es_eur_per_mwh": 82.76,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "05:45",
+        "price_es_eur_per_mwh": 88.28,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "06:00",
+        "price_es_eur_per_mwh": 95.1,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "06:15",
+        "price_es_eur_per_mwh": 103.0,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "06:30",
+        "price_es_eur_per_mwh": 108.98,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "06:45",
+        "price_es_eur_per_mwh": 109.86,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 24.134,
+        "soc_pct": 18.325,
+        "p_poi_mw": 23.348,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "07:00",
+        "price_es_eur_per_mwh": 114.69,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 11.663,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.039
+      },
+      {
+        "local_time": "07:15",
+        "price_es_eur_per_mwh": 110.48,
+        "p_pv_ac_available_mw": 0.333,
+        "p_pv_mw": 0.333,
+        "p_bess_mw": 96.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 94.268,
+        "ghi_w_per_m2": 7.824
+      },
+      {
+        "local_time": "07:30",
+        "price_es_eur_per_mwh": 108.44,
+        "p_pv_ac_available_mw": 6.947,
+        "p_pv_mw": 6.947,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 6.338,
+        "ghi_w_per_m2": 39.809
+      },
+      {
+        "local_time": "07:45",
+        "price_es_eur_per_mwh": 88.73,
+        "p_pv_ac_available_mw": 22.642,
+        "p_pv_mw": 22.642,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 21.986,
+        "ghi_w_per_m2": 92.328
+      },
+      {
+        "local_time": "08:00",
+        "price_es_eur_per_mwh": 109.86,
+        "p_pv_ac_available_mw": 30.598,
+        "p_pv_mw": 30.598,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 29.898,
+        "ghi_w_per_m2": 110.877
+      },
+      {
+        "local_time": "08:15",
+        "price_es_eur_per_mwh": 88.43,
+        "p_pv_ac_available_mw": 48.019,
+        "p_pv_mw": 48.019,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 47.179,
+        "ghi_w_per_m2": 161.34
+      },
+      {
+        "local_time": "08:30",
+        "price_es_eur_per_mwh": 76.62,
+        "p_pv_ac_available_mw": 66.114,
+        "p_pv_mw": 66.114,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 65.064,
+        "ghi_w_per_m2": 214.545
+      },
+      {
+        "local_time": "08:45",
+        "price_es_eur_per_mwh": 36.5,
+        "p_pv_ac_available_mw": 84.097,
+        "p_pv_mw": 84.097,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 82.774,
+        "ghi_w_per_m2": 269.238
+      },
+      {
+        "local_time": "09:00",
+        "price_es_eur_per_mwh": 45.0,
+        "p_pv_ac_available_mw": 96.961,
+        "p_pv_mw": 96.961,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 95.402,
+        "ghi_w_per_m2": 306.126
+      },
+      {
+        "local_time": "09:15",
+        "price_es_eur_per_mwh": 24.39,
+        "p_pv_ac_available_mw": 104.718,
+        "p_pv_mw": 104.718,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 103.0,
+        "ghi_w_per_m2": 358.372
+      },
+      {
+        "local_time": "09:30",
+        "price_es_eur_per_mwh": 8.01,
+        "p_pv_ac_available_mw": 110.901,
+        "p_pv_mw": 110.901,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 109.049,
+        "ghi_w_per_m2": 410.216
+      },
+      {
+        "local_time": "09:45",
+        "price_es_eur_per_mwh": 2.5,
+        "p_pv_ac_available_mw": 116.003,
+        "p_pv_mw": 116.003,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 114.033,
+        "ghi_w_per_m2": 461.285
+      },
+      {
+        "local_time": "10:00",
+        "price_es_eur_per_mwh": 2.99,
+        "p_pv_ac_available_mw": 119.189,
+        "p_pv_mw": 119.189,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 117.143,
+        "ghi_w_per_m2": 502.992
+      },
+      {
+        "local_time": "10:15",
+        "price_es_eur_per_mwh": 0.84,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 120.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 117.934,
+        "ghi_w_per_m2": 550.788
+      },
+      {
+        "local_time": "10:30",
+        "price_es_eur_per_mwh": 0.05,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 120.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": 117.934,
+        "ghi_w_per_m2": 596.958
+      },
+      {
+        "local_time": "10:45",
+        "price_es_eur_per_mwh": 0.0,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 641.263
+      },
+      {
+        "local_time": "11:00",
+        "price_es_eur_per_mwh": 0.0,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 683.623
+      },
+      {
+        "local_time": "11:15",
+        "price_es_eur_per_mwh": 0.0,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 5.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 723.559
+      },
+      {
+        "local_time": "11:30",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 10.863,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 761.012
+      },
+      {
+        "local_time": "11:45",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 16.726,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 795.807
+      },
+      {
+        "local_time": "12:00",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 22.589,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 830.483
+      },
+      {
+        "local_time": "12:15",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 28.452,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 859.587
+      },
+      {
+        "local_time": "12:30",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 34.315,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 885.581
+      },
+      {
+        "local_time": "12:45",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 40.178,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 908.349
+      },
+      {
+        "local_time": "13:00",
+        "price_es_eur_per_mwh": -0.09,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 46.041,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 937.26
+      },
+      {
+        "local_time": "13:15",
+        "price_es_eur_per_mwh": -0.11,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 51.904,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 953.445
+      },
+      {
+        "local_time": "13:30",
+        "price_es_eur_per_mwh": -0.11,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 57.767,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 966.107
+      },
+      {
+        "local_time": "13:45",
+        "price_es_eur_per_mwh": -0.11,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 63.63,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 975.188
+      },
+      {
+        "local_time": "14:00",
+        "price_es_eur_per_mwh": -0.39,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 69.493,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 984.932
+      },
+      {
+        "local_time": "14:15",
+        "price_es_eur_per_mwh": -0.12,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 75.356,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 986.755
+      },
+      {
+        "local_time": "14:30",
+        "price_es_eur_per_mwh": -0.11,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 81.219,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 984.909
+      },
+      {
+        "local_time": "14:45",
+        "price_es_eur_per_mwh": -0.06,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 87.082,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 979.403
+      },
+      {
+        "local_time": "15:00",
+        "price_es_eur_per_mwh": -0.03,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 96.0,
+        "p_bess_mw": -96.0,
+        "soc_pct": 92.945,
+        "p_poi_mw": -2.596,
+        "ghi_w_per_m2": 967.561
+      },
+      {
+        "local_time": "15:15",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 33.643,
+        "p_bess_mw": -33.643,
+        "soc_pct": 95.0,
+        "p_poi_mw": -0.959,
+        "ghi_w_per_m2": 954.86
+      },
+      {
+        "local_time": "15:30",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 938.631
+      },
+      {
+        "local_time": "15:45",
+        "price_es_eur_per_mwh": -0.01,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 918.947
+      },
+      {
+        "local_time": "16:00",
+        "price_es_eur_per_mwh": 0.0,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 880.861
+      },
+      {
+        "local_time": "16:15",
+        "price_es_eur_per_mwh": 0.0,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 854.991
+      },
+      {
+        "local_time": "16:30",
+        "price_es_eur_per_mwh": 0.0,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 826.032
+      },
+      {
+        "local_time": "16:45",
+        "price_es_eur_per_mwh": 0.0,
+        "p_pv_ac_available_mw": 120.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 794.116
+      },
+      {
+        "local_time": "17:00",
+        "price_es_eur_per_mwh": 0.01,
+        "p_pv_ac_available_mw": 118.08,
+        "p_pv_mw": 118.08,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 116.061,
+        "ghi_w_per_m2": 711.824
+      },
+      {
+        "local_time": "17:15",
+        "price_es_eur_per_mwh": 0.51,
+        "p_pv_ac_available_mw": 115.922,
+        "p_pv_mw": 115.922,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 113.954,
+        "ghi_w_per_m2": 676.79
+      },
+      {
+        "local_time": "17:30",
+        "price_es_eur_per_mwh": 0.84,
+        "p_pv_ac_available_mw": 113.622,
+        "p_pv_mw": 113.622,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 111.708,
+        "ghi_w_per_m2": 639.438
+      },
+      {
+        "local_time": "17:45",
+        "price_es_eur_per_mwh": 2.0,
+        "p_pv_ac_available_mw": 111.149,
+        "p_pv_mw": 111.149,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 109.291,
+        "ghi_w_per_m2": 599.947
+      },
+      {
+        "local_time": "18:00",
+        "price_es_eur_per_mwh": 3.01,
+        "p_pv_ac_available_mw": 75.091,
+        "p_pv_mw": 75.091,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 73.912,
+        "ghi_w_per_m2": 454.944
+      },
+      {
+        "local_time": "18:15",
+        "price_es_eur_per_mwh": 8.01,
+        "p_pv_ac_available_mw": 72.326,
+        "p_pv_mw": 72.326,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 71.189,
+        "ghi_w_per_m2": 419.772
+      },
+      {
+        "local_time": "18:30",
+        "price_es_eur_per_mwh": 24.16,
+        "p_pv_ac_available_mw": 69.467,
+        "p_pv_mw": 69.467,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 68.371,
+        "ghi_w_per_m2": 383.364
+      },
+      {
+        "local_time": "18:45",
+        "price_es_eur_per_mwh": 30.0,
+        "p_pv_ac_available_mw": 66.411,
+        "p_pv_mw": 66.411,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 65.357,
+        "ghi_w_per_m2": 345.919
+      },
+      {
+        "local_time": "19:00",
+        "price_es_eur_per_mwh": 30.0,
+        "p_pv_ac_available_mw": 33.883,
+        "p_pv_mw": 33.883,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 33.161,
+        "ghi_w_per_m2": 240.764
+      },
+      {
+        "local_time": "19:15",
+        "price_es_eur_per_mwh": 50.0,
+        "p_pv_ac_available_mw": 31.594,
+        "p_pv_mw": 31.594,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 30.887,
+        "ghi_w_per_m2": 210.367
+      },
+      {
+        "local_time": "19:30",
+        "price_es_eur_per_mwh": 82.36,
+        "p_pv_ac_available_mw": 29.147,
+        "p_pv_mw": 29.147,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 28.455,
+        "ghi_w_per_m2": 179.735
+      },
+      {
+        "local_time": "19:45",
+        "price_es_eur_per_mwh": 95.7,
+        "p_pv_ac_available_mw": 26.545,
+        "p_pv_mw": 26.545,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 25.868,
+        "ghi_w_per_m2": 149.133
+      },
+      {
+        "local_time": "20:00",
+        "price_es_eur_per_mwh": 86.99,
+        "p_pv_ac_available_mw": 32.624,
+        "p_pv_mw": 32.624,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 31.91,
+        "ghi_w_per_m2": 167.705
+      },
+      {
+        "local_time": "20:15",
+        "price_es_eur_per_mwh": 109.86,
+        "p_pv_ac_available_mw": 24.78,
+        "p_pv_mw": 24.78,
+        "p_bess_mw": 0.0,
+        "soc_pct": 95.0,
+        "p_poi_mw": 24.113,
+        "ghi_w_per_m2": 126.211
+      },
+      {
+        "local_time": "20:30",
+        "price_es_eur_per_mwh": 128.48,
+        "p_pv_ac_available_mw": 16.908,
+        "p_pv_mw": 16.908,
+        "p_bess_mw": 24.672,
+        "soc_pct": 93.288,
+        "p_poi_mw": 40.737,
+        "ghi_w_per_m2": 86.85
+      },
+      {
+        "local_time": "20:45",
+        "price_es_eur_per_mwh": 147.6,
+        "p_pv_ac_available_mw": 9.504,
+        "p_pv_mw": 9.504,
+        "p_bess_mw": 96.0,
+        "soc_pct": 86.625,
+        "p_poi_mw": 103.384,
+        "ghi_w_per_m2": 51.235
+      },
+      {
+        "local_time": "21:00",
+        "price_es_eur_per_mwh": 137.56,
+        "p_pv_ac_available_mw": 5.744,
+        "p_pv_mw": 5.744,
+        "p_bess_mw": 96.0,
+        "soc_pct": 79.963,
+        "p_poi_mw": 99.648,
+        "ghi_w_per_m2": 46.609
+      },
+      {
+        "local_time": "21:15",
+        "price_es_eur_per_mwh": 154.04,
+        "p_pv_ac_available_mw": 0.49,
+        "p_pv_mw": 0.49,
+        "p_bess_mw": 96.0,
+        "soc_pct": 73.3,
+        "p_poi_mw": 94.424,
+        "ghi_w_per_m2": 9.333
+      },
+      {
+        "local_time": "21:30",
+        "price_es_eur_per_mwh": 162.5,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 66.638,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.058
+      },
+      {
+        "local_time": "21:45",
+        "price_es_eur_per_mwh": 150.73,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 59.975,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "22:00",
+        "price_es_eur_per_mwh": 167.2,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 53.313,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "22:15",
+        "price_es_eur_per_mwh": 150.73,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 46.65,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "22:30",
+        "price_es_eur_per_mwh": 147.6,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 39.988,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "22:45",
+        "price_es_eur_per_mwh": 134.43,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 33.325,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "23:00",
+        "price_es_eur_per_mwh": 141.88,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 26.663,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "23:15",
+        "price_es_eur_per_mwh": 132.9,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 96.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": 93.937,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "23:30",
+        "price_es_eur_per_mwh": 128.48,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      },
+      {
+        "local_time": "23:45",
+        "price_es_eur_per_mwh": 114.71,
+        "p_pv_ac_available_mw": 0.0,
+        "p_pv_mw": 0.0,
+        "p_bess_mw": 0.0,
+        "soc_pct": 20.0,
+        "p_poi_mw": -0.604,
+        "ghi_w_per_m2": 0.0
+      }
+    ]
+  },
+  "year": {
+    "period_start": "2025-12-01",
+    "period_end": "2026-11-30",
+    "kpis": {
+      "days": 365,
+      "pv_ac_available_gwh": 324.413,
+      "poi_export_gwh": 250.311,
+      "pv_curtailed_mwh": 55484.9,
+      "pv_only_curtailed_mwh": 106759.6,
+      "bess_discharged_gwh": 107.011,
+      "bess_equivalent_cycles": 309.6,
+      "bess_aux_gwh": 4.086,
+      "bess_temp_cell_max_c": 32.47,
+      "bess_thermal_alarm_quarters": 0,
+      "revenue_eur": 26084997.0,
+      "cycle_cost_eur": 1070109.0,
+      "ems_rules_revenue_eur": 21776788.0,
+      "ems_rules_added_revenue_eur": 8533883.0,
+      "pv_only_revenue_eur": 13242905.0,
+      "bess_added_revenue_eur": 12842092.0,
+      "days_pv_cannot_recharge": 62,
+      "days_with_negative_prices": 121,
+      "days_with_overnight_carryover": 259,
+      "bess_usable_energy_mwh": 345.6,
+      "soh_year_10_pct": 89.48,
+      "usable_energy_year_10_mwh": 309.23,
+      "cumulative_efc_year_10": 2780.2
+    },
+    "monthly": [],
+    "degradation_10y": [
+      {
+        "year": 0,
+        "soh_pct": 100.0,
+        "calendar_loss_pct": 0.0,
+        "cycling_loss_pct": 0.0,
+        "usable_energy_mwh": 345.6,
+        "cumulative_efc": 0.0,
+        "projected_shifted_mwh": 0.0,
+        "projected_added_revenue_eur": 0.0
+      },
+      {
+        "year": 1,
+        "soh_pct": 97.86,
+        "calendar_loss_pct": 1.05,
+        "cycling_loss_pct": 1.1,
+        "usable_energy_mwh": 338.19,
+        "cumulative_efc": 292.6,
+        "projected_shifted_mwh": 104715.7,
+        "projected_added_revenue_eur": 12566650.0
+      },
+      {
+        "year": 2,
+        "soh_pct": 96.56,
+        "calendar_loss_pct": 1.51,
+        "cycling_loss_pct": 1.93,
+        "usable_energy_mwh": 333.71,
+        "cumulative_efc": 580.7,
+        "projected_shifted_mwh": 103330.8,
+        "projected_added_revenue_eur": 12400452.0
+      },
+      {
+        "year": 3,
+        "soh_pct": 95.45,
+        "calendar_loss_pct": 1.86,
+        "cycling_loss_pct": 2.69,
+        "usable_energy_mwh": 329.88,
+        "cumulative_efc": 865.2,
+        "projected_shifted_mwh": 102142.9,
+        "projected_added_revenue_eur": 12257903.0
+      },
+      {
+        "year": 4,
+        "soh_pct": 94.45,
+        "calendar_loss_pct": 2.17,
+        "cycling_loss_pct": 3.39,
+        "usable_energy_mwh": 326.4,
+        "cumulative_efc": 1146.6,
+        "projected_shifted_mwh": 101067.1,
+        "projected_added_revenue_eur": 12128793.0
+      },
+      {
+        "year": 5,
+        "soh_pct": 93.51,
+        "calendar_loss_pct": 2.44,
+        "cycling_loss_pct": 4.05,
+        "usable_energy_mwh": 323.18,
+        "cumulative_efc": 1425.2,
+        "projected_shifted_mwh": 100067.9,
+        "projected_added_revenue_eur": 12008887.0
+      },
+      {
+        "year": 6,
+        "soh_pct": 92.63,
+        "calendar_loss_pct": 2.68,
+        "cycling_loss_pct": 4.69,
+        "usable_energy_mwh": 320.14,
+        "cumulative_efc": 1701.1,
+        "projected_shifted_mwh": 99126.4,
+        "projected_added_revenue_eur": 11895904.0
+      },
+      {
+        "year": 7,
+        "soh_pct": 91.8,
+        "calendar_loss_pct": 2.91,
+        "cycling_loss_pct": 5.3,
+        "usable_energy_mwh": 317.24,
+        "cumulative_efc": 1974.4,
+        "projected_shifted_mwh": 98230.9,
+        "projected_added_revenue_eur": 11788430.0
+      },
+      {
+        "year": 8,
+        "soh_pct": 90.99,
+        "calendar_loss_pct": 3.12,
+        "cycling_loss_pct": 5.89,
+        "usable_energy_mwh": 314.47,
+        "cumulative_efc": 2245.3,
+        "projected_shifted_mwh": 97373.3,
+        "projected_added_revenue_eur": 11685512.0
+      },
+      {
+        "year": 9,
+        "soh_pct": 90.22,
+        "calendar_loss_pct": 3.32,
+        "cycling_loss_pct": 6.46,
+        "usable_energy_mwh": 311.81,
+        "cumulative_efc": 2513.9,
+        "projected_shifted_mwh": 96548.0,
+        "projected_added_revenue_eur": 11586468.0
+      },
+      {
+        "year": 10,
+        "soh_pct": 89.48,
+        "calendar_loss_pct": 3.51,
+        "cycling_loss_pct": 7.01,
+        "usable_energy_mwh": 309.23,
+        "cumulative_efc": 2780.2,
+        "projected_shifted_mwh": 95750.7,
+        "projected_added_revenue_eur": 11490786.0
+      }
+    ]
+  },
+  "capture_prices": {
+    "period": "annual",
+    "quarters": 35040,
+    "quarters_le_zero": 4298,
+    "quarters_lt_zero": 2819,
+    "baseload_eur_per_mwh": 90.0,
+    "pv_ac_available_mwh": 324413.245,
+    "pv_deliverable_mwh": 324413.245,
+    "pv_poi_clipped_mwh": 0.0,
+    "pv_only_exported_mwh": 217653.667,
+    "hybrid_poi_net_mwh": 250311.256,
+    "pv_deliverable_captured_eur_per_mwh": 40.56,
+    "pv_only_exported_captured_eur_per_mwh": 60.84,
+    "hybrid_net_captured_eur_per_mwh": 104.21,
+    "pv_capture_ratio_pct": 45.07,
+    "pv_only_capture_ratio_pct": 67.6,
+    "hybrid_capture_ratio_pct": 115.79,
+    "cannibalization_discount_eur_per_mwh": 49.44,
+    "capture_gain_vs_pv_only_eur_per_mwh": 43.37,
+    "capture_gain_vs_pv_deliverable_eur_per_mwh": 63.65,
+    "pv_only_revenue_eur": 13242905.01,
+    "hybrid_revenue_eur": 26084996.71,
+    "bess_added_revenue_eur": 12842091.71
+  },
+  "event_rms": {
+    "kpis": {
+      "bess_initial_power_mw": 48.0,
+      "contingency_trip_mw": 120.0,
+      "f_nadir_gfl_hz": 49.4237,
+      "f_nadir_gfm_hz": 49.5344,
+      "f_nadir_improvement_mhz": 110.71,
+      "nominal_frequency_hz": 50.0,
+      "p_bess_gfl_delta_mw": 0.06,
+      "p_bess_gfl_peak_mw": 48.06,
+      "p_bess_gfm_delta_mw": 26.72,
+      "p_bess_gfm_peak_mw": 74.72,
+      "rocof_gfl_hz_per_s": -0.5561,
+      "rocof_gfm_hz_per_s": -0.4844,
+      "t_nadir_gfl_s": 2.9,
+      "t_nadir_gfm_s": 2.86,
+      "v_poi_gfl_min_pu": 0.9674,
+      "v_poi_gfm_min_pu": 0.9736
+    },
+    "model": "ANDES 2.0.0 RMS (phasor, no EMT)",
+    "rows": [
+      {
+        "t_s": 0.0,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.07,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.15,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.22,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.3,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.37,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.45,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.52,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.6,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.67,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.75,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.83,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.9,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 0.98,
+        "f_gfm_hz": 50.0,
+        "f_gfl_hz": 50.0,
+        "p_bess_gfm_mw": 48.0,
+        "p_bess_gfl_mw": 48.0
+      },
+      {
+        "t_s": 1.05,
+        "f_gfm_hz": 49.9703,
+        "f_gfl_hz": 49.969,
+        "p_bess_gfm_mw": 54.11,
+        "p_bess_gfl_mw": 48.04
+      },
+      {
+        "t_s": 1.13,
+        "f_gfm_hz": 49.9247,
+        "f_gfl_hz": 49.9204,
+        "p_bess_gfm_mw": 57.69,
+        "p_bess_gfl_mw": 48.03
+      },
+      {
+        "t_s": 1.2,
+        "f_gfm_hz": 49.8874,
+        "f_gfl_hz": 49.8792,
+        "p_bess_gfm_mw": 61.27,
+        "p_bess_gfl_mw": 47.98
+      },
+      {
+        "t_s": 1.28,
+        "f_gfm_hz": 49.8478,
+        "f_gfl_hz": 49.8338,
+        "p_bess_gfm_mw": 65.37,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 1.35,
+        "f_gfm_hz": 49.816,
+        "f_gfl_hz": 49.7958,
+        "p_bess_gfm_mw": 68.39,
+        "p_bess_gfl_mw": 47.94
+      },
+      {
+        "t_s": 1.43,
+        "f_gfm_hz": 49.7825,
+        "f_gfl_hz": 49.7546,
+        "p_bess_gfm_mw": 70.72,
+        "p_bess_gfl_mw": 47.93
+      },
+      {
+        "t_s": 1.5,
+        "f_gfm_hz": 49.7555,
+        "f_gfl_hz": 49.7204,
+        "p_bess_gfm_mw": 71.61,
+        "p_bess_gfl_mw": 47.92
+      },
+      {
+        "t_s": 1.58,
+        "f_gfm_hz": 49.7268,
+        "f_gfl_hz": 49.6837,
+        "p_bess_gfm_mw": 71.48,
+        "p_bess_gfl_mw": 47.91
+      },
+      {
+        "t_s": 1.66,
+        "f_gfm_hz": 49.7,
+        "f_gfl_hz": 49.6496,
+        "p_bess_gfm_mw": 70.57,
+        "p_bess_gfl_mw": 47.91
+      },
+      {
+        "t_s": 1.73,
+        "f_gfm_hz": 49.6779,
+        "f_gfl_hz": 49.6219,
+        "p_bess_gfm_mw": 69.66,
+        "p_bess_gfl_mw": 47.9
+      },
+      {
+        "t_s": 1.81,
+        "f_gfm_hz": 49.6545,
+        "f_gfl_hz": 49.5927,
+        "p_bess_gfm_mw": 69.01,
+        "p_bess_gfl_mw": 47.9
+      },
+      {
+        "t_s": 1.88,
+        "f_gfm_hz": 49.6356,
+        "f_gfl_hz": 49.5693,
+        "p_bess_gfm_mw": 69.05,
+        "p_bess_gfl_mw": 47.89
+      },
+      {
+        "t_s": 1.96,
+        "f_gfm_hz": 49.6162,
+        "f_gfl_hz": 49.5449,
+        "p_bess_gfm_mw": 69.85,
+        "p_bess_gfl_mw": 47.89
+      },
+      {
+        "t_s": 2.03,
+        "f_gfm_hz": 49.6013,
+        "f_gfl_hz": 49.5257,
+        "p_bess_gfm_mw": 71.01,
+        "p_bess_gfl_mw": 47.89
+      },
+      {
+        "t_s": 2.11,
+        "f_gfm_hz": 49.5867,
+        "f_gfl_hz": 49.506,
+        "p_bess_gfm_mw": 72.51,
+        "p_bess_gfl_mw": 47.89
+      },
+      {
+        "t_s": 2.18,
+        "f_gfm_hz": 49.5759,
+        "f_gfl_hz": 49.4907,
+        "p_bess_gfm_mw": 73.67,
+        "p_bess_gfl_mw": 47.89
+      },
+      {
+        "t_s": 2.26,
+        "f_gfm_hz": 49.5657,
+        "f_gfl_hz": 49.4754,
+        "p_bess_gfm_mw": 74.52,
+        "p_bess_gfl_mw": 47.89
+      },
+      {
+        "t_s": 2.33,
+        "f_gfm_hz": 49.5584,
+        "f_gfl_hz": 49.4639,
+        "p_bess_gfm_mw": 74.72,
+        "p_bess_gfl_mw": 47.9
+      },
+      {
+        "t_s": 2.41,
+        "f_gfm_hz": 49.5516,
+        "f_gfl_hz": 49.4527,
+        "p_bess_gfm_mw": 74.37,
+        "p_bess_gfl_mw": 47.9
+      },
+      {
+        "t_s": 2.49,
+        "f_gfm_hz": 49.5461,
+        "f_gfl_hz": 49.4435,
+        "p_bess_gfm_mw": 73.57,
+        "p_bess_gfl_mw": 47.9
+      },
+      {
+        "t_s": 2.56,
+        "f_gfm_hz": 49.5422,
+        "f_gfl_hz": 49.437,
+        "p_bess_gfm_mw": 72.74,
+        "p_bess_gfl_mw": 47.9
+      },
+      {
+        "t_s": 2.64,
+        "f_gfm_hz": 49.5387,
+        "f_gfl_hz": 49.4313,
+        "p_bess_gfm_mw": 71.91,
+        "p_bess_gfl_mw": 47.91
+      },
+      {
+        "t_s": 2.71,
+        "f_gfm_hz": 49.5364,
+        "f_gfl_hz": 49.4276,
+        "p_bess_gfm_mw": 71.44,
+        "p_bess_gfl_mw": 47.91
+      },
+      {
+        "t_s": 2.79,
+        "f_gfm_hz": 49.5349,
+        "f_gfl_hz": 49.425,
+        "p_bess_gfm_mw": 71.26,
+        "p_bess_gfl_mw": 47.91
+      },
+      {
+        "t_s": 2.86,
+        "f_gfm_hz": 49.5344,
+        "f_gfl_hz": 49.4239,
+        "p_bess_gfm_mw": 71.37,
+        "p_bess_gfl_mw": 47.92
+      },
+      {
+        "t_s": 2.9,
+        "f_gfm_hz": 49.5346,
+        "f_gfl_hz": 49.4237,
+        "p_bess_gfm_mw": 71.5,
+        "p_bess_gfl_mw": 47.92
+      },
+      {
+        "t_s": 2.94,
+        "f_gfm_hz": 49.535,
+        "f_gfl_hz": 49.4239,
+        "p_bess_gfm_mw": 71.65,
+        "p_bess_gfl_mw": 47.92
+      },
+      {
+        "t_s": 3.01,
+        "f_gfm_hz": 49.5363,
+        "f_gfl_hz": 49.4249,
+        "p_bess_gfm_mw": 71.9,
+        "p_bess_gfl_mw": 47.92
+      },
+      {
+        "t_s": 3.09,
+        "f_gfm_hz": 49.5388,
+        "f_gfl_hz": 49.4272,
+        "p_bess_gfm_mw": 72.01,
+        "p_bess_gfl_mw": 47.93
+      },
+      {
+        "t_s": 3.16,
+        "f_gfm_hz": 49.5416,
+        "f_gfl_hz": 49.4301,
+        "p_bess_gfm_mw": 71.89,
+        "p_bess_gfl_mw": 47.93
+      },
+      {
+        "t_s": 3.24,
+        "f_gfm_hz": 49.5454,
+        "f_gfl_hz": 49.4343,
+        "p_bess_gfm_mw": 71.49,
+        "p_bess_gfl_mw": 47.93
+      },
+      {
+        "t_s": 3.32,
+        "f_gfm_hz": 49.5497,
+        "f_gfl_hz": 49.4394,
+        "p_bess_gfm_mw": 70.86,
+        "p_bess_gfl_mw": 47.93
+      },
+      {
+        "t_s": 3.39,
+        "f_gfm_hz": 49.5536,
+        "f_gfl_hz": 49.4445,
+        "p_bess_gfm_mw": 70.23,
+        "p_bess_gfl_mw": 47.94
+      },
+      {
+        "t_s": 3.47,
+        "f_gfm_hz": 49.5584,
+        "f_gfl_hz": 49.4509,
+        "p_bess_gfm_mw": 69.54,
+        "p_bess_gfl_mw": 47.94
+      },
+      {
+        "t_s": 3.54,
+        "f_gfm_hz": 49.5627,
+        "f_gfl_hz": 49.457,
+        "p_bess_gfm_mw": 69.04,
+        "p_bess_gfl_mw": 47.94
+      },
+      {
+        "t_s": 3.62,
+        "f_gfm_hz": 49.5679,
+        "f_gfl_hz": 49.4646,
+        "p_bess_gfm_mw": 68.64,
+        "p_bess_gfl_mw": 47.94
+      },
+      {
+        "t_s": 3.69,
+        "f_gfm_hz": 49.5727,
+        "f_gfl_hz": 49.4715,
+        "p_bess_gfm_mw": 68.43,
+        "p_bess_gfl_mw": 47.95
+      },
+      {
+        "t_s": 3.77,
+        "f_gfm_hz": 49.5784,
+        "f_gfl_hz": 49.4798,
+        "p_bess_gfm_mw": 68.31,
+        "p_bess_gfl_mw": 47.95
+      },
+      {
+        "t_s": 3.84,
+        "f_gfm_hz": 49.5836,
+        "f_gfl_hz": 49.4874,
+        "p_bess_gfm_mw": 68.23,
+        "p_bess_gfl_mw": 47.95
+      },
+      {
+        "t_s": 3.92,
+        "f_gfm_hz": 49.5897,
+        "f_gfl_hz": 49.4963,
+        "p_bess_gfm_mw": 68.1,
+        "p_bess_gfl_mw": 47.95
+      },
+      {
+        "t_s": 4.0,
+        "f_gfm_hz": 49.596,
+        "f_gfl_hz": 49.5054,
+        "p_bess_gfm_mw": 67.87,
+        "p_bess_gfl_mw": 47.95
+      },
+      {
+        "t_s": 4.07,
+        "f_gfm_hz": 49.6015,
+        "f_gfl_hz": 49.5134,
+        "p_bess_gfm_mw": 67.57,
+        "p_bess_gfl_mw": 47.95
+      },
+      {
+        "t_s": 4.15,
+        "f_gfm_hz": 49.6078,
+        "f_gfl_hz": 49.5228,
+        "p_bess_gfm_mw": 67.14,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.22,
+        "f_gfm_hz": 49.6133,
+        "f_gfl_hz": 49.531,
+        "p_bess_gfm_mw": 66.71,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.3,
+        "f_gfm_hz": 49.6194,
+        "f_gfl_hz": 49.5404,
+        "p_bess_gfm_mw": 66.24,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.37,
+        "f_gfm_hz": 49.6247,
+        "f_gfl_hz": 49.5486,
+        "p_bess_gfm_mw": 65.86,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.45,
+        "f_gfm_hz": 49.6306,
+        "f_gfl_hz": 49.558,
+        "p_bess_gfm_mw": 65.52,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.52,
+        "f_gfm_hz": 49.6357,
+        "f_gfl_hz": 49.5661,
+        "p_bess_gfm_mw": 65.29,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.6,
+        "f_gfm_hz": 49.6415,
+        "f_gfl_hz": 49.5753,
+        "p_bess_gfm_mw": 65.1,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.67,
+        "f_gfm_hz": 49.6465,
+        "f_gfl_hz": 49.5832,
+        "p_bess_gfm_mw": 64.96,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.75,
+        "f_gfm_hz": 49.6521,
+        "f_gfl_hz": 49.5921,
+        "p_bess_gfm_mw": 64.79,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.83,
+        "f_gfm_hz": 49.6577,
+        "f_gfl_hz": 49.6008,
+        "p_bess_gfm_mw": 64.6,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.9,
+        "f_gfm_hz": 49.6624,
+        "f_gfl_hz": 49.6082,
+        "p_bess_gfm_mw": 64.39,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 4.98,
+        "f_gfm_hz": 49.6677,
+        "f_gfl_hz": 49.6165,
+        "p_bess_gfm_mw": 64.12,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 5.05,
+        "f_gfm_hz": 49.6722,
+        "f_gfl_hz": 49.6236,
+        "p_bess_gfm_mw": 63.86,
+        "p_bess_gfl_mw": 47.96
+      },
+      {
+        "t_s": 5.13,
+        "f_gfm_hz": 49.6771,
+        "f_gfl_hz": 49.6315,
+        "p_bess_gfm_mw": 63.56,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.2,
+        "f_gfm_hz": 49.6813,
+        "f_gfl_hz": 49.6383,
+        "p_bess_gfm_mw": 63.32,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.28,
+        "f_gfm_hz": 49.6859,
+        "f_gfl_hz": 49.6457,
+        "p_bess_gfm_mw": 63.08,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.35,
+        "f_gfm_hz": 49.6898,
+        "f_gfl_hz": 49.652,
+        "p_bess_gfm_mw": 62.91,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.43,
+        "f_gfm_hz": 49.6941,
+        "f_gfl_hz": 49.6589,
+        "p_bess_gfm_mw": 62.76,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.5,
+        "f_gfm_hz": 49.6978,
+        "f_gfl_hz": 49.6648,
+        "p_bess_gfm_mw": 62.64,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.58,
+        "f_gfm_hz": 49.7019,
+        "f_gfl_hz": 49.6712,
+        "p_bess_gfm_mw": 62.51,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.66,
+        "f_gfm_hz": 49.7058,
+        "f_gfl_hz": 49.6774,
+        "p_bess_gfm_mw": 62.37,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.73,
+        "f_gfm_hz": 49.7091,
+        "f_gfl_hz": 49.6826,
+        "p_bess_gfm_mw": 62.24,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.81,
+        "f_gfm_hz": 49.7128,
+        "f_gfl_hz": 49.6883,
+        "p_bess_gfm_mw": 62.08,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.88,
+        "f_gfm_hz": 49.7158,
+        "f_gfl_hz": 49.6931,
+        "p_bess_gfm_mw": 61.92,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 5.96,
+        "f_gfm_hz": 49.7192,
+        "f_gfl_hz": 49.6983,
+        "p_bess_gfm_mw": 61.75,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.03,
+        "f_gfm_hz": 49.722,
+        "f_gfl_hz": 49.7027,
+        "p_bess_gfm_mw": 61.6,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.11,
+        "f_gfm_hz": 49.7251,
+        "f_gfl_hz": 49.7074,
+        "p_bess_gfm_mw": 61.45,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.18,
+        "f_gfm_hz": 49.7277,
+        "f_gfl_hz": 49.7114,
+        "p_bess_gfm_mw": 61.34,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.26,
+        "f_gfm_hz": 49.7306,
+        "f_gfl_hz": 49.7157,
+        "p_bess_gfm_mw": 61.23,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.33,
+        "f_gfm_hz": 49.733,
+        "f_gfl_hz": 49.7192,
+        "p_bess_gfm_mw": 61.15,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.41,
+        "f_gfm_hz": 49.7356,
+        "f_gfl_hz": 49.7231,
+        "p_bess_gfm_mw": 61.06,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.49,
+        "f_gfm_hz": 49.7381,
+        "f_gfl_hz": 49.7268,
+        "p_bess_gfm_mw": 60.98,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.56,
+        "f_gfm_hz": 49.7402,
+        "f_gfl_hz": 49.7298,
+        "p_bess_gfm_mw": 60.9,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.64,
+        "f_gfm_hz": 49.7426,
+        "f_gfl_hz": 49.7331,
+        "p_bess_gfm_mw": 60.8,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.71,
+        "f_gfm_hz": 49.7445,
+        "f_gfl_hz": 49.7358,
+        "p_bess_gfm_mw": 60.71,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.79,
+        "f_gfm_hz": 49.7466,
+        "f_gfl_hz": 49.7387,
+        "p_bess_gfm_mw": 60.61,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.86,
+        "f_gfm_hz": 49.7484,
+        "f_gfl_hz": 49.7411,
+        "p_bess_gfm_mw": 60.52,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 6.94,
+        "f_gfm_hz": 49.7504,
+        "f_gfl_hz": 49.7437,
+        "p_bess_gfm_mw": 60.43,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.01,
+        "f_gfm_hz": 49.752,
+        "f_gfl_hz": 49.7458,
+        "p_bess_gfm_mw": 60.36,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.09,
+        "f_gfm_hz": 49.7538,
+        "f_gfl_hz": 49.7481,
+        "p_bess_gfm_mw": 60.29,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.16,
+        "f_gfm_hz": 49.7552,
+        "f_gfl_hz": 49.7499,
+        "p_bess_gfm_mw": 60.24,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.24,
+        "f_gfm_hz": 49.7569,
+        "f_gfl_hz": 49.7519,
+        "p_bess_gfm_mw": 60.18,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.32,
+        "f_gfm_hz": 49.7584,
+        "f_gfl_hz": 49.7538,
+        "p_bess_gfm_mw": 60.12,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.39,
+        "f_gfm_hz": 49.7598,
+        "f_gfl_hz": 49.7553,
+        "p_bess_gfm_mw": 60.07,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.47,
+        "f_gfm_hz": 49.7612,
+        "f_gfl_hz": 49.7569,
+        "p_bess_gfm_mw": 60.02,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.54,
+        "f_gfm_hz": 49.7624,
+        "f_gfl_hz": 49.7582,
+        "p_bess_gfm_mw": 59.96,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.62,
+        "f_gfm_hz": 49.7637,
+        "f_gfl_hz": 49.7596,
+        "p_bess_gfm_mw": 59.9,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.69,
+        "f_gfm_hz": 49.7648,
+        "f_gfl_hz": 49.7608,
+        "p_bess_gfm_mw": 59.85,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.77,
+        "f_gfm_hz": 49.766,
+        "f_gfl_hz": 49.762,
+        "p_bess_gfm_mw": 59.8,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.84,
+        "f_gfm_hz": 49.767,
+        "f_gfl_hz": 49.7629,
+        "p_bess_gfm_mw": 59.76,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 7.92,
+        "f_gfm_hz": 49.7681,
+        "f_gfl_hz": 49.764,
+        "p_bess_gfm_mw": 59.71,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.0,
+        "f_gfm_hz": 49.7691,
+        "f_gfl_hz": 49.7649,
+        "p_bess_gfm_mw": 59.67,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.07,
+        "f_gfm_hz": 49.77,
+        "f_gfl_hz": 49.7657,
+        "p_bess_gfm_mw": 59.64,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.15,
+        "f_gfm_hz": 49.771,
+        "f_gfl_hz": 49.7665,
+        "p_bess_gfm_mw": 59.6,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.22,
+        "f_gfm_hz": 49.7718,
+        "f_gfl_hz": 49.7671,
+        "p_bess_gfm_mw": 59.57,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.3,
+        "f_gfm_hz": 49.7726,
+        "f_gfl_hz": 49.7678,
+        "p_bess_gfm_mw": 59.54,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.37,
+        "f_gfm_hz": 49.7734,
+        "f_gfl_hz": 49.7683,
+        "p_bess_gfm_mw": 59.51,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.45,
+        "f_gfm_hz": 49.7742,
+        "f_gfl_hz": 49.7689,
+        "p_bess_gfm_mw": 59.47,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.52,
+        "f_gfm_hz": 49.7749,
+        "f_gfl_hz": 49.7693,
+        "p_bess_gfm_mw": 59.44,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.6,
+        "f_gfm_hz": 49.7756,
+        "f_gfl_hz": 49.7698,
+        "p_bess_gfm_mw": 59.41,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.67,
+        "f_gfm_hz": 49.7762,
+        "f_gfl_hz": 49.7702,
+        "p_bess_gfm_mw": 59.38,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.75,
+        "f_gfm_hz": 49.7769,
+        "f_gfl_hz": 49.7705,
+        "p_bess_gfm_mw": 59.35,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.83,
+        "f_gfm_hz": 49.7775,
+        "f_gfl_hz": 49.7709,
+        "p_bess_gfm_mw": 59.33,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.9,
+        "f_gfm_hz": 49.7781,
+        "f_gfl_hz": 49.7712,
+        "p_bess_gfm_mw": 59.3,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 8.98,
+        "f_gfm_hz": 49.7787,
+        "f_gfl_hz": 49.7714,
+        "p_bess_gfm_mw": 59.28,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.05,
+        "f_gfm_hz": 49.7792,
+        "f_gfl_hz": 49.7717,
+        "p_bess_gfm_mw": 59.26,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.13,
+        "f_gfm_hz": 49.7797,
+        "f_gfl_hz": 49.7719,
+        "p_bess_gfm_mw": 59.24,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.2,
+        "f_gfm_hz": 49.7802,
+        "f_gfl_hz": 49.772,
+        "p_bess_gfm_mw": 59.22,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.28,
+        "f_gfm_hz": 49.7807,
+        "f_gfl_hz": 49.7722,
+        "p_bess_gfm_mw": 59.2,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.35,
+        "f_gfm_hz": 49.7811,
+        "f_gfl_hz": 49.7723,
+        "p_bess_gfm_mw": 59.18,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.43,
+        "f_gfm_hz": 49.7816,
+        "f_gfl_hz": 49.7725,
+        "p_bess_gfm_mw": 59.16,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.5,
+        "f_gfm_hz": 49.782,
+        "f_gfl_hz": 49.7726,
+        "p_bess_gfm_mw": 59.14,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.58,
+        "f_gfm_hz": 49.7824,
+        "f_gfl_hz": 49.7727,
+        "p_bess_gfm_mw": 59.12,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.66,
+        "f_gfm_hz": 49.7828,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 59.11,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.73,
+        "f_gfm_hz": 49.7832,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 59.09,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.81,
+        "f_gfm_hz": 49.7835,
+        "f_gfl_hz": 49.7729,
+        "p_bess_gfm_mw": 59.08,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.88,
+        "f_gfm_hz": 49.7839,
+        "f_gfl_hz": 49.7729,
+        "p_bess_gfm_mw": 59.06,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 9.96,
+        "f_gfm_hz": 49.7842,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 59.05,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.03,
+        "f_gfm_hz": 49.7845,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 59.04,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.11,
+        "f_gfm_hz": 49.7848,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 59.02,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.18,
+        "f_gfm_hz": 49.7851,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 59.01,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.26,
+        "f_gfm_hz": 49.7854,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 59.0,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.33,
+        "f_gfm_hz": 49.7856,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.99,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.41,
+        "f_gfm_hz": 49.7859,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.98,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.49,
+        "f_gfm_hz": 49.7862,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.97,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.56,
+        "f_gfm_hz": 49.7864,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.96,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.64,
+        "f_gfm_hz": 49.7866,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.95,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.71,
+        "f_gfm_hz": 49.7868,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.94,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.79,
+        "f_gfm_hz": 49.7871,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.93,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.86,
+        "f_gfm_hz": 49.7872,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.92,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 10.94,
+        "f_gfm_hz": 49.7875,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.91,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.01,
+        "f_gfm_hz": 49.7876,
+        "f_gfl_hz": 49.773,
+        "p_bess_gfm_mw": 58.9,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.09,
+        "f_gfm_hz": 49.7878,
+        "f_gfl_hz": 49.7729,
+        "p_bess_gfm_mw": 58.9,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.16,
+        "f_gfm_hz": 49.788,
+        "f_gfl_hz": 49.7729,
+        "p_bess_gfm_mw": 58.89,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.24,
+        "f_gfm_hz": 49.7882,
+        "f_gfl_hz": 49.7729,
+        "p_bess_gfm_mw": 58.88,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.32,
+        "f_gfm_hz": 49.7883,
+        "f_gfl_hz": 49.7729,
+        "p_bess_gfm_mw": 58.87,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.39,
+        "f_gfm_hz": 49.7885,
+        "f_gfl_hz": 49.7729,
+        "p_bess_gfm_mw": 58.87,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.47,
+        "f_gfm_hz": 49.7886,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 58.86,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.54,
+        "f_gfm_hz": 49.7888,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 58.86,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.62,
+        "f_gfm_hz": 49.7889,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 58.85,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.69,
+        "f_gfm_hz": 49.789,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 58.85,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.77,
+        "f_gfm_hz": 49.7892,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 58.84,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.84,
+        "f_gfm_hz": 49.7893,
+        "f_gfl_hz": 49.7728,
+        "p_bess_gfm_mw": 58.83,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 11.92,
+        "f_gfm_hz": 49.7894,
+        "f_gfl_hz": 49.7727,
+        "p_bess_gfm_mw": 58.83,
+        "p_bess_gfl_mw": 47.97
+      },
+      {
+        "t_s": 12.0,
+        "f_gfm_hz": 49.7895,
+        "f_gfl_hz": 49.7727,
+        "p_bess_gfm_mw": 58.82,
+        "p_bess_gfl_mw": 47.97
+      }
+    ]
+  },
+  "trace": {
+    "commit": "d93323f242bef8975dd01c298fcc7e091fa0be3e",
+    "commit_short": "d93323f",
+    "repo": "https://github.com/Alfonsomongee/central-fv-bess",
+    "total_figures": 20,
+    "hybrid_revenue_eur": {
+      "run": "launch-day",
+      "code": [
+        {
+          "name": "simulate_day",
+          "path": "engine/vega/sim/launch_day.py",
+          "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/sim/launch_day.py#L90-L449"
+        },
+        {
+          "name": "optimize_arbitrage",
+          "path": "engine/vega/market/arbitrage.py",
+          "url": "https://github.com/Alfonsomongee/central-fv-bess/blob/d93323f242bef8975dd01c298fcc7e091fa0be3e/engine/vega/market/arbitrage.py#L101-L281"
+        }
+      ],
+      "parameter_prefixes": [
+        "market.",
+        "bess.",
+        "pv."
+      ],
+      "cites": [
+        "omie-marginal",
+        "open-meteo",
+        "hersbach2020",
+        "scipy-1.16",
+        "huangfu2018"
+      ]
+    }
+  },
+  "registry": {
+    "total": 259,
+    "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+    "counts_by_kind": {
+      "illustrative": 80,
+      "design": 123,
+      "market": 22,
+      "normative": 34
+    },
+    "verified_by_kind": {
+      "market": 22,
+      "normative": 34
+    },
+    "featured": [
+      {
+        "key": "poi.access_capacity_mw",
+        "value": 120.0,
+        "unit": "MW",
+        "kind": "design",
+        "verified": false,
+        "source": "ADR 0001, acceso en el POI",
+        "locator": null,
+        "source_url": null,
+        "decided_in": "ADR-0001"
+      },
+      {
+        "key": "poi.voltage_kv",
+        "value": 220.0,
+        "unit": "kV",
+        "kind": "design",
+        "verified": false,
+        "source": "ADR 0001, acceso en el POI",
+        "locator": null,
+        "source_url": null,
+        "decided_in": "ADR-0001"
+      },
+      {
+        "key": "poi.hybrid_limit_timer_s",
+        "value": 30.0,
+        "unit": "s",
+        "kind": "normative",
+        "verified": true,
+        "source": "RD 1064/2026 (BOE-A-2026-24926, vigor 01-01-2027); temporización del control coordinado de acceso en instalaciones híbridas",
+        "locator": "Anexo V y Anexo II, apartado 1.1.1 (BOE núm. 295 de 27-11-2026)",
+        "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-24926#av",
+        "decided_in": null
+      },
+      {
+        "key": "poi.reactive_q_over_p_min_ratio",
+        "value": 0.3,
+        "unit": "1",
+        "kind": "normative",
+        "verified": true,
+        "source": "Orden TED/749/2020 (BOE-A-2020-8965); capacidad mínima de potencia reactiva Q/Pmax en el POI para MPE tipo D",
+        "locator": "Anexo I, apartado 2.3.2.1, Figuras 10 y 11 (págs. 62426–62428)",
+        "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965#ai",
+        "decided_in": null
+      },
+      {
+        "key": "grid.nominal_frequency_hz",
+        "value": 50.0,
+        "unit": "Hz",
+        "kind": "normative",
+        "verified": true,
+        "source": "Orden TED/749/2020 (BOE-A-2020-8965); frecuencia nominal del sistema eléctrico peninsular",
+        "locator": "Anexo I, apartados 1.3 y 1.7 (págs. 62414 y 62416)",
+        "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2020-8965#ai",
+        "decided_in": null
+      },
+      {
+        "key": "bess.power_mw",
+        "value": 96.0,
+        "unit": "MW",
+        "kind": "design",
+        "verified": false,
+        "source": "ADR 0002, dimensionado del BESS",
+        "locator": null,
+        "source_url": null,
+        "decided_in": "ADR-0002"
+      },
+      {
+        "key": "bess.energy_mwh",
+        "value": 384.0,
+        "unit": "MWh",
+        "kind": "design",
+        "verified": false,
+        "source": "ADR 0002 y ADR 0005, energía nominal instalada (BOL) del BESS",
+        "locator": null,
+        "source_url": null,
+        "decided_in": "ADR-0002"
+      },
+      {
+        "key": "market.bess_cycle_cost_eur_per_mwh",
+        "value": 10.0,
+        "unit": "€/MWh",
+        "kind": "design",
+        "verified": false,
+        "source": "ADR 0022, coste marginal de degradación por ciclado en la función objetivo (estimación LFP 4 h a partir de Fraunhofer ISE 2024 y vida útil NREL BLAST-Lite)",
+        "locator": null,
+        "source_url": null,
+        "decided_in": "ADR-0022"
+      },
+      {
+        "key": "references.san_servan_bess_energy_mwh",
+        "value": 160.0,
+        "unit": "MWh",
+        "kind": "market",
+        "verified": true,
+        "source": "ALM HIB San Serván 2020, Mérida (Badajoz); anuncio de información pública en el BOE",
+        "locator": "BOE núm. 260 de 20-10-2026, pág. 55438, apartado g)",
+        "source_url": "https://www.boe.es/boe/dias/2026/10/20/pdfs/BOE-B-2026-34144.pdf",
+        "decided_in": null
+      },
+      {
+        "key": "bess.deg_lfp_p1_ratio",
+        "value": 83700.0,
+        "unit": "1",
+        "kind": "market",
+        "verified": true,
+        "source": "NREL BLAST-Lite Lfp_Gr_250AhPrismatic, parámetro p1 de tasa calendario",
+        "locator": "Lfp_Gr_250AhPrismatic._params_life, líneas 96–109 del commit fdd0c77",
+        "source_url": "https://github.com/NatLabRockies/BLAST-Lite/blob/fdd0c778de5714a45ad4b512cc5328bd426c0341/blast/models/lfp_gr_250AhPrismatic_2019.py#L96-L109",
+        "decided_in": "ADR-0023"
+      }
+    ]
+  },
+  "bibliography": {
+    "total": 48,
+    "by_status": {
+      "ok": 46,
+      "secondary": 1,
+      "missing": 1
+    }
+  },
+  "validation": {
+    "pvgis": {
+      "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+      "reference": "PVGIS 5.3",
+      "tolerance_pct": 3.0,
+      "rows": [
+        {
+          "key": "poa_irradiance",
+          "unit": "kWh/m²",
+          "engine": 2603.1,
+          "pvgis": 2590.8,
+          "diff_pct": 0.48,
+          "within_tolerance": true
+        },
+        {
+          "key": "yield_without_thermal",
+          "unit": "kWh/kWp",
+          "engine": 2388.1,
+          "pvgis": 2387.6,
+          "diff_pct": 0.02,
+          "within_tolerance": true
+        },
+        {
+          "key": "yield_full",
+          "unit": "kWh/kWp",
+          "engine": 2244.2,
+          "pvgis": 2166.7,
+          "diff_pct": 3.57,
+          "within_tolerance": false
+        }
+      ]
+    },
+    "crosscheck": {
+      "generated_utc": "2026-12-19T11:52:23+00:00",
+      "input_weather": "data/weather/open_meteo_merida_year_2025-12_2026-11.csv",
+      "period_local": [
+        "2025-12-01",
+        "2026-11-30"
+      ],
+      "site": {
+        "latitude_deg": 38.92,
+        "longitude_deg": -6.34
+      },
+      "sources": {
+        "cams": "CAMS solar radiation time-series, DOI 10.24381/5cab0912 (CC BY)",
+        "aemet": "AEMET OpenData, valores climatologicos diarios (© AEMET)",
+        "entsoe": "ENTSO-E Transparency Platform, 17.1.G Imbalance prices (CC BY 4.0)"
+      },
+      "ghi_vs_cams": {
+        "n": 4733,
+        "bias": -10.616,
+        "rmse": 70.356,
+        "mean_reference": 394.061,
+        "r": 0.9745,
+        "unit": "W/m2 (hourly mean, hours with sun in either series)",
+        "annual_kwh_per_m2_ours": 1814.8,
+        "annual_kwh_per_m2_cams": 1865.1,
+        "annual_ratio_ours_over_cams": 0.9731
+      },
+      "temp_vs_aemet": {
+        "n": 364,
+        "bias": 0.081,
+        "rmse": 1.194,
+        "mean_reference": 18.789,
+        "r": 0.9911,
+        "unit": "degC (daily mean)",
+        "station": {
+          "indicativo": "4410X",
+          "nombre": "MÉRIDA",
+          "latitud": "385457N",
+          "longitud": "062308W",
+          "altitud": "228"
+        },
+        "fields_missing_from_metadatos": []
+      },
+      "imbalance_prices_es": {
+        "control_area": "10YES-REE------0",
+        "rows": 69935,
+        "resolutions_min": [
+          15
+        ],
+        "by_category": {
+          "A04": {
+            "n": 34946,
+            "mean": 66.78,
+            "p05": -10.0,
+            "p95": 200.31,
+            "share_negative": 0.2346
+          },
+          "A05": {
+            "n": 34989,
+            "mean": 101.65,
+            "p05": -3.98,
+            "p95": 227.38,
+            "share_negative": 0.0917
+          }
+        }
+      }
+    },
+    "ci_run_id": "50509891758",
+    "ci_commit": "566c90a",
+    "tests": {
+      "total_passed": 834,
+      "python_passed": 372,
+      "python_xfailed": 2,
+      "vitest_passed": 359,
+      "playwright_ci_passed": 103,
+      "literals_hits": 0,
+      "literals_files": 179,
+      "wcag_passed": 57,
+      "wcag_total": 57,
+      "cited_engine_files": 63
+    }
+  },
+  "excerpts": {
+    "omie_csv": {
+      "path": "data/market/omie_2026-05-26.csv",
+      "header": [
+        {
+          "line": 1,
+          "text": "timestamp_utc,period_index,price_pt_eur_per_mwh,price_es_eur_per_mwh"
+        }
+      ],
+      "noon": [
+        {
+          "line": 57,
+          "text": "2026-05-26T11:45:00Z,56,-0.11,-0.11"
+        },
+        {
+          "line": 58,
+          "text": "2026-05-26T12:00:00Z,57,-0.01,-0.39"
+        }
+      ],
+      "night": [
+        {
+          "line": 89,
+          "text": "2026-05-26T19:45:00Z,88,150.73,150.73"
+        },
+        {
+          "line": 90,
+          "text": "2026-05-26T20:00:00Z,89,167.2,167.2"
+        }
+      ]
+    },
+    "weather_csv": {
+      "path": "data/weather/open_meteo_merida_2026-05-26.csv",
+      "header": [
+        {
+          "line": 1,
+          "text": "interval_start_utc,ghi_w_per_m2,dni_w_per_m2,dhi_w_per_m2,temp_air_c,wind_speed_m_per_s,elevation_m"
+        }
+      ],
+      "noon": [
+        {
+          "line": 15,
+          "text": "2026-05-26T11:00:00Z,958.0,904.8,115.0,34.6,2.8,218.0"
+        },
+        {
+          "line": 16,
+          "text": "2026-05-26T12:00:00Z,984.0,924.2,106.0,36.2,2.4,218.0"
+        },
+        {
+          "line": 17,
+          "text": "2026-05-26T13:00:00Z,945.0,914.1,105.0,37.1,2.25,218.0"
+        }
+      ]
+    },
+    "launch_day_py": {
+      "path": "engine/vega/sim/launch_day.py",
+      "lines": [
+        {
+          "line": 411,
+          "text": "            \"bess_captured_spread_eur_per_mwh\": round(avg_dis_price - avg_chg_price, 2),"
+        },
+        {
+          "line": 412,
+          "text": "            \"plant_aux_mwh\": round(float(df[\"p_aux_mw\"].sum() * dt_h), 3),"
+        },
+        {
+          "line": 413,
+          "text": "            \"grid_losses_mwh\": round(float(df[\"p_losses_mw\"].sum() * dt_h), 3),"
+        },
+        {
+          "line": 414,
+          "text": "            \"poi_net_export_mwh\": round(float(df[\"p_poi_mw\"].sum() * dt_h), 3),"
+        },
+        {
+          "line": 415,
+          "text": "            \"hybrid_revenue_eur\": round(rev_cum_eur, 2),"
+        },
+        {
+          "line": 416,
+          "text": "            \"bess_cycle_cost_eur\": round(e_dis_mwh * arb_cfg.cycle_cost_eur_per_mwh, 2),"
+        },
+        {
+          "line": 417,
+          "text": "            \"hybrid_net_after_cycle_cost_eur\": round("
+        },
+        {
+          "line": 418,
+          "text": "                rev_cum_eur - e_dis_mwh * arb_cfg.cycle_cost_eur_per_mwh, 2"
+        },
+        {
+          "line": 419,
+          "text": "            ),"
+        }
+      ]
+    },
+    "arbitrage_py": {
+      "path": "engine/vega/market/arbitrage.py",
+      "lines": [
+        {
+          "line": 101,
+          "text": "def optimize_arbitrage("
+        },
+        {
+          "line": 102,
+          "text": "    *,"
+        },
+        {
+          "line": 103,
+          "text": "    prices_eur_per_mwh: np.ndarray,"
+        },
+        {
+          "line": 104,
+          "text": "    pv_available_ac_mw: np.ndarray,"
+        },
+        {
+          "line": 105,
+          "text": "    cfg: ArbitrageConfig,"
+        },
+        {
+          "line": 106,
+          "text": "    export_limit_mw: np.ndarray | None = None,"
+        },
+        {
+          "line": 107,
+          "text": ") -> ArbitrageResult:"
+        },
+        {
+          "line": 108,
+          "text": "    \"\"\"Solve the day-ahead hybrid PV + BESS arbitrage MILP via ``scipy.optimize.milp``."
+        }
+      ]
+    }
+  }
+}

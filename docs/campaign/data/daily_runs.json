@@ -1,0 +1,67 @@
+{
+  "workflow": ".github/workflows/daily-run.yml",
+  "cron": "25 * * * *",
+  "total_runs": 25,
+  "success_runs": 22,
+  "failed_runs": 3,
+  "success_rate_pct": 88.0,
+  "mean_duration_s": 242.7,
+  "live_runs_dates": {
+    "observed": "2026-12-18",
+    "today": "2026-12-19",
+    "scheduled": "2026-12-20",
+    "ledger_days": 8,
+    "year_days": 365
+  },
+  "recent_green_runs": [
+    {
+      "id": 50518967169,
+      "created_at": "2026-12-19T17:43:28Z",
+      "duration_s": 149.0,
+      "event": "schedule",
+      "conclusion": "success"
+    },
+    {
+      "id": 50492647502,
+      "created_at": "2026-12-19T13:23:20Z",
+      "duration_s": 188.0,
+      "event": "schedule",
+      "conclusion": "success"
+    },
+    {
+      "id": 50454539582,
+      "created_at": "2026-12-19T06:29:05Z",
+      "duration_s": 150.0,
+      "event": "schedule",
+      "conclusion": "success"
+    },
+    {
+      "id": 50419886637,
+      "created_at": "2026-12-19T00:41:21Z",
+      "duration_s": 207.0,
+      "event": "schedule",
+      "conclusion": "success"
+    },
+    {
+      "id": 50383718855,
+      "created_at": "2026-12-18T20:38:48Z",
+      "duration_s": 253.0,
+      "event": "schedule",
+      "conclusion": "success"
+    },
+    {
+      "id": 50337101563,
+      "created_at": "2026-12-18T16:22:05Z",
+      "duration_s": 221.0,
+      "event": "schedule",
+      "conclusion": "success"
+    },
+    {
+      "id": 50270129882,
+      "created_at": "2026-12-18T09:50:56Z",
+      "duration_s": 241.0,
+      "event": "schedule",
+      "conclusion": "success"
+    }
+  ]
+}

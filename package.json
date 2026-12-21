@@ -21,7 +21,9 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:contrast && pnpm check:literals && pnpm check:citations && pnpm check:engine",
     "schema:gen": "pnpm --filter @vega/schema schema:gen && uv run --directory engine python ../scripts/generate-pydantic.py",
     "assets:build": "pnpm --filter @vega/assets-src build",
-    "render:video": "node scripts/render-video.mjs"
+    "render:video": "node scripts/render-video.mjs",
+    "campaign:render": "node scripts/campaign/render-campaign.mjs",
+    "campaign:hilo": "node scripts/campaign/render-hilo.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
