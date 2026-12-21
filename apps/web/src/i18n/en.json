@@ -308,7 +308,7 @@
   "emsStrategyPvOnly": "PV-only (counterfactual)",
   "emsStrategyRules": "Fixed rules (threshold)",
   "emsStrategyMpc": "Predictive D-1 (MPC)",
-  "emsStrategyOptimum": "Theoretical optimum (OMIE ex post)",
+  "emsStrategyOptimum": "Theoretical optimum (observed irradiance)",
   "emsIdleNote": "{strategies}: the gap to PV only is the battery's auxiliary consumption.",
   "emsScopeNote": "Energy-level OMIE day-ahead comparison only (no live actuation or ancillary services). It excludes the plant's grid losses, so it does not match the story figures.",
   "emsHeroLabelMpc": "compared with PV alone, with the predictive strategy (day-ahead forecast)",

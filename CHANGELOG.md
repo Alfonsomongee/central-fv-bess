@@ -4,6 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+- **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE del mercado diario ya publicados; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024, `engine/vega/market/ems.py`). Actualizado también `docs/PRODUCT.md`. Solo texto: sin cambios de modelo ni de esquema.
 - **Corrección de estado activo en portada y conciliación del ledger diario:**
   - En `TopBar.tsx`, el enlace «El día» / «The day» deja de marcarse activo (`topbar__tab--active` / `aria-current="page"`) en `/` y `/en` manteniendo la barra transparente de portada (`topbar--tour`).
   - Conciliada la fila `2026-12-13` en Supabase (`public.daily_ledger`) a `observed` (`109.914,3 €`, `updated_utc = 2026-12-14T17:42:33Z`), blindada la interfaz en `dayKindLabel` (filas pasadas aún en `today` se muestran como «parcial (sin cerrar)» / «partial (unclosed)») y ampliada la sincronización `sync_supabase` de `real_day.py` para enviar el histórico completo de `daily-ledger.json` y autorreparar fallos puntuales de upsert.

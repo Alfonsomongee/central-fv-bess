@@ -205,6 +205,12 @@ tareas. Nunca push directo a `main` ni `--force`.
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
 
+### 2026-12-21 — Claude Code (Opus 5.5) — Etiqueta del óptimo teórico del EMS
+
+- **Motivo:** la revisión independiente de la campaña v3 detectó que el texto del PDF «Óptimo teórico · con los precios ya publicados, a posteriori» era erróneo; venía de la etiqueta de la interfaz «Óptimo teórico (OMIE ex post)». Las cuatro estrategias del EMS sombra usan los mismos precios OMIE del mercado diario; el óptimo se distingue porque conoce la irradiancia observada (ADR 0024, `engine/vega/market/ems.py`). Los textos de campaña se corrigieron en `feat/campaign-launch`.
+- **Cambio (rama `fix/ems-optimum-label`):** `emsStrategyOptimum` en `apps/web/src/i18n/es.json` → «Óptimo teórico (irradiancia observada)» y en `en.json` → «Theoretical optimum (observed irradiance)». Misma redacción en `docs/PRODUCT.md` y entrada en `CHANGELOG.md`. No quedan más apariciones de «ex post» en `apps/web/src`; ningún test unitario ni e2e dependía del texto.
+- **Medición:** a 375 px la fila de barras del óptimo ocupa 2 líneas y 42 px de alto, igual que con la etiqueta anterior, sin desbordamiento; a 1280 px cabe en una línea (columna de 273 px). Sin cambios de modelo físico, esquema ni convenio de signos.
+
 ### 2026-12-19 — Antigravity — Release `v1.2`, paquete de datos y DOI de Zenodo (Fase 0 · 0-2)
 
 - **Release publicada:** tras la confirmación expresa del autor (`«si»`), se publicó [`v1.2`](https://github.com/Alfonsomongee/central-fv-bess/releases/tag/v1.2) sobre `main` en `3e68873be8d2e58bb96dceeffb31118e6df10c5c`.
