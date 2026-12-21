@@ -1,0 +1,2859 @@
+{
+ "audio": "media/campaign/v3/vo_es.mp3",
+ "duration_s": 165.06,
+ "speech_start_s": 0.06,
+ "speech_end_s": 164.91,
+ "threshold_db": -44.7,
+ "voiced_s_per_syllable": 0.1452,
+ "method": "rms-envelope pauses + DP sentence boundaries + syllable-weighted voiced-time words",
+ "sentences": [
+  {
+   "id": 0,
+   "para": 0,
+   "text": "Vega del Guadiana es un simulador híbrido auditable de una planta solar con batería, en el término de Mérida.",
+   "start": 0.06,
+   "end": 6.06,
+   "syllables": 40
+  },
+  {
+   "id": 1,
+   "para": 0,
+   "text": "La planta es ficticia.",
+   "start": 6.7,
+   "end": 8.02,
+   "syllables": 7
+  },
+  {
+   "id": 2,
+   "para": 0,
+   "text": "Los datos y los cálculos son reales.",
+   "start": 8.4,
+   "end": 10.45,
+   "syllables": 12
+  },
+  {
+   "id": 3,
+   "para": 1,
+   "text": "Tiene ciento sesenta y dos megavatios pico de fotovoltaica, una batería de noventa y seis megavatios y trescientos ochenta y cuatro megavatios hora, y un acceso a la red de ciento veinte megavatios en doscientos veinte kilovoltios.",
+   "start": 11.08,
+   "end": 24.37,
+   "syllables": 80
+  },
+  {
+   "id": 4,
+   "para": 2,
+   "text": "El veintiséis de mayo de dos mil veintiséis, a las dos de la tarde, el mercado diario paga menos treinta y nueve céntimos por megavatio hora.",
+   "start": 25.34,
+   "end": 32.84,
+   "syllables": 45
+  },
+  {
+   "id": 5,
+   "para": 2,
+   "text": "Sin batería, la planta tiene que recortar ciento veinte megavatios.",
+   "start": 33.49,
+   "end": 37.36,
+   "syllables": 22
+  },
+  {
+   "id": 6,
+   "para": 2,
+   "text": "Con batería, guarda noventa y seis.",
+   "start": 37.82,
+   "end": 39.88,
+   "syllables": 12
+  },
+  {
+   "id": 7,
+   "para": 3,
+   "text": "A las diez de la noche, el precio sube a ciento sesenta y siete euros con veinte, y la batería entrega a la red la energía que guardó.",
+   "start": 40.34,
+   "end": 47.98,
+   "syllables": 46
+  },
+  {
+   "id": 8,
+   "para": 4,
+   "text": "Ese día, la planta ingresa cincuenta y seis mil seiscientos cincuenta y tres euros con batería, y once mil novecientos dieciocho sin ella.",
+   "start": 48.61,
+   "end": 56.66,
+   "syllables": 45
+  },
+  {
+   "id": 9,
+   "para": 4,
+   "text": "Son ingresos brutos de un día extremo, calculados con previsión perfecta.",
+   "start": 57.26,
+   "end": 61.58,
+   "syllables": 24
+  },
+  {
+   "id": 10,
+   "para": 5,
+   "text": "Con el mismo cálculo, repetido día a día durante un año real, la batería añade doce coma ocho millones de euros brutos.",
+   "start": 62.24,
+   "end": 69.86,
+   "syllables": 46
+  },
+  {
+   "id": 11,
+   "para": 5,
+   "text": "Cada megavatio hora vendido se cobra, de media, a ciento cuatro euros con veintiuno, frente a sesenta euros con ochenta y cuatro sin batería.",
+   "start": 70.53,
+   "end": 78.78,
+   "syllables": 48
+  },
+  {
+   "id": 12,
+   "para": 6,
+   "text": "Cada día, un proceso automático recalcula ayer, hoy y mañana con la irradiancia observada por satélite, la previsión meteorológica y los precios publicados.",
+   "start": 79.77,
+   "end": 89.77,
+   "syllables": 58
+  },
+  {
+   "id": 13,
+   "para": 6,
+   "text": "La sala de control compara reglas fijas, control predictivo y el óptimo a posteriori, junto a la demanda peninsular que publica Red Eléctrica.",
+   "start": 90.41,
+   "end": 98.54,
+   "syllables": 49
+  },
+  {
+   "id": 14,
+   "para": 7,
+   "text": "Cada equipo de la escena abre su ficha, con sus parámetros y su fuente.",
+   "start": 99.24,
+   "end": 103.2,
+   "syllables": 25
+  },
+  {
+   "id": 15,
+   "para": 8,
+   "text": "El registro reúne doscientos cincuenta y nueve parámetros, cada uno con su tipo, su fuente y su estado de verificación.",
+   "start": 103.85,
+   "end": 110.87,
+   "syllables": 42
+  },
+  {
+   "id": 16,
+   "para": 8,
+   "text": "Las normas españolas se comprueban en el Boletín Oficial del Estado, y los ochenta valores ilustrativos se declaran como tales.",
+   "start": 111.53,
+   "end": 118.49,
+   "syllables": 44
+  },
+  {
+   "id": 17,
+   "para": 9,
+   "text": "Los modelos se contrastan con referencias externas.",
+   "start": 119.2,
+   "end": 121.99,
+   "syllables": 16
+  },
+  {
+   "id": 18,
+   "para": 9,
+   "text": "Frente al sistema de información fotovoltaica de la Comisión Europea, la producción anual queda un tres coma cincuenta y siete por ciento por encima.",
+   "start": 122.6,
+   "end": 130.57,
+   "syllables": 50
+  },
+  {
+   "id": 19,
+   "para": 9,
+   "text": "Supera la tolerancia del tres por ciento, y se publica como límite abierto.",
+   "start": 130.94,
+   "end": 135.34,
+   "syllables": 26
+  },
+  {
+   "id": 20,
+   "para": 10,
+   "text": "Un anexo simula la pérdida repentina de ciento veinte megavatios de generación en la red.",
+   "start": 136.32,
+   "end": 141.14,
+   "syllables": 32
+  },
+  {
+   "id": 21,
+   "para": 10,
+   "text": "Si la batería forma la red, la frecuencia baja hasta cuarenta y nueve coma cincuenta y tres hercios.",
+   "start": 141.8,
+   "end": 147.29,
+   "syllables": 33
+  },
+  {
+   "id": 22,
+   "para": 10,
+   "text": "Si solo la sigue, hasta cuarenta y nueve coma cuarenta y dos.",
+   "start": 147.76,
+   "end": 151.17,
+   "syllables": 21
+  },
+  {
+   "id": 23,
+   "para": 10,
+   "text": "Es una simulación fasorial, con un equivalente de red ilustrativo.",
+   "start": 151.79,
+   "end": 155.42,
+   "syllables": 24
+  },
+  {
+   "id": 24,
+   "para": 11,
+   "text": "El código, los datos y el método están publicados con licencia abierta.",
+   "start": 155.67,
+   "end": 159.87,
+   "syllables": 25
+  },
+  {
+   "id": 25,
+   "para": 12,
+   "text": "Vega del Guadiana.",
+   "start": 160.46,
+   "end": 161.54,
+   "syllables": 6
+  },
+  {
+   "id": 26,
+   "para": 12,
+   "text": "Planta ficticia.",
+   "start": 161.97,
+   "end": 162.92,
+   "syllables": 5
+  },
+  {
+   "id": 27,
+   "para": 12,
+   "text": "Datos y cálculos reales.",
+   "start": 163.27,
+   "end": 164.91,
+   "syllables": 9
+  }
+ ],
+ "words": [
+  {
+   "w": "Vega",
+   "start": 0.061,
+   "end": 0.329,
+   "sentence": 0
+  },
+  {
+   "w": "del",
+   "start": 0.33,
+   "end": 0.463,
+   "sentence": 0
+  },
+  {
+   "w": "Guadiana",
+   "start": 0.464,
+   "end": 0.867,
+   "sentence": 0
+  },
+  {
+   "w": "es",
+   "start": 0.868,
+   "end": 1.001,
+   "sentence": 0
+  },
+  {
+   "w": "un",
+   "start": 1.002,
+   "end": 1.266,
+   "sentence": 0
+  },
+  {
+   "w": "simulador",
+   "start": 1.267,
+   "end": 1.804,
+   "sentence": 0
+  },
+  {
+   "w": "híbrido",
+   "start": 1.805,
+   "end": 2.278,
+   "sentence": 0
+  },
+  {
+   "w": "auditable",
+   "start": 2.279,
+   "end": 2.835,
+   "sentence": 0
+  },
+  {
+   "w": "de",
+   "start": 2.836,
+   "end": 2.97,
+   "sentence": 0
+  },
+  {
+   "w": "una",
+   "start": 2.971,
+   "end": 3.239,
+   "sentence": 0
+  },
+  {
+   "w": "planta",
+   "start": 3.24,
+   "end": 3.548,
+   "sentence": 0
+  },
+  {
+   "w": "solar",
+   "start": 3.549,
+   "end": 3.847,
+   "sentence": 0
+  },
+  {
+   "w": "con",
+   "start": 3.848,
+   "end": 3.982,
+   "sentence": 0
+  },
+  {
+   "w": "batería,",
+   "start": 3.982,
+   "end": 4.57,
+   "sentence": 0
+  },
+  {
+   "w": "en",
+   "start": 4.571,
+   "end": 4.944,
+   "sentence": 0
+  },
+  {
+   "w": "el",
+   "start": 4.945,
+   "end": 5.078,
+   "sentence": 0
+  },
+  {
+   "w": "término",
+   "start": 5.079,
+   "end": 5.522,
+   "sentence": 0
+  },
+  {
+   "w": "de",
+   "start": 5.523,
+   "end": 5.656,
+   "sentence": 0
+  },
+  {
+   "w": "Mérida.",
+   "start": 5.657,
+   "end": 6.06,
+   "sentence": 0
+  },
+  {
+   "w": "La",
+   "start": 6.701,
+   "end": 6.896,
+   "sentence": 1
+  },
+  {
+   "w": "planta",
+   "start": 6.897,
+   "end": 7.287,
+   "sentence": 1
+  },
+  {
+   "w": "es",
+   "start": 7.288,
+   "end": 7.473,
+   "sentence": 1
+  },
+  {
+   "w": "ficticia.",
+   "start": 7.474,
+   "end": 8.02,
+   "sentence": 1
+  },
+  {
+   "w": "Los",
+   "start": 8.401,
+   "end": 8.557,
+   "sentence": 2
+  },
+  {
+   "w": "datos",
+   "start": 8.558,
+   "end": 8.89,
+   "sentence": 2
+  },
+  {
+   "w": "y",
+   "start": 8.891,
+   "end": 9.047,
+   "sentence": 2
+  },
+  {
+   "w": "los",
+   "start": 9.048,
+   "end": 9.233,
+   "sentence": 2
+  },
+  {
+   "w": "cálculos",
+   "start": 9.234,
+   "end": 9.823,
+   "sentence": 2
+  },
+  {
+   "w": "son",
+   "start": 9.824,
+   "end": 9.98,
+   "sentence": 2
+  },
+  {
+   "w": "reales.",
+   "start": 9.981,
+   "end": 10.45,
+   "sentence": 2
+  },
+  {
+   "w": "Tiene",
+   "start": 11.081,
+   "end": 11.36,
+   "sentence": 3
+  },
+  {
+   "w": "ciento",
+   "start": 11.361,
+   "end": 11.71,
+   "sentence": 3
+  },
+  {
+   "w": "sesenta",
+   "start": 11.712,
+   "end": 12.151,
+   "sentence": 3
+  },
+  {
+   "w": "y",
+   "start": 12.152,
+   "end": 12.291,
+   "sentence": 3
+  },
+  {
+   "w": "dos",
+   "start": 12.292,
+   "end": 12.431,
+   "sentence": 3
+  },
+  {
+   "w": "megavatios",
+   "start": 12.432,
+   "end": 13.032,
+   "sentence": 3
+  },
+  {
+   "w": "pico",
+   "start": 13.033,
+   "end": 13.402,
+   "sentence": 3
+  },
+  {
+   "w": "de",
+   "start": 13.403,
+   "end": 13.572,
+   "sentence": 3
+  },
+  {
+   "w": "fotovoltaica,",
+   "start": 13.573,
+   "end": 14.703,
+   "sentence": 3
+  },
+  {
+   "w": "una",
+   "start": 14.704,
+   "end": 14.983,
+   "sentence": 3
+  },
+  {
+   "w": "batería",
+   "start": 14.984,
+   "end": 15.563,
+   "sentence": 3
+  },
+  {
+   "w": "de",
+   "start": 15.564,
+   "end": 15.713,
+   "sentence": 3
+  },
+  {
+   "w": "noventa",
+   "start": 15.714,
+   "end": 16.134,
+   "sentence": 3
+  },
+  {
+   "w": "y",
+   "start": 16.135,
+   "end": 16.274,
+   "sentence": 3
+  },
+  {
+   "w": "seis",
+   "start": 16.275,
+   "end": 16.414,
+   "sentence": 3
+  },
+  {
+   "w": "megavatios",
+   "start": 16.415,
+   "end": 17.285,
+   "sentence": 3
+  },
+  {
+   "w": "y",
+   "start": 17.286,
+   "end": 17.475,
+   "sentence": 3
+  },
+  {
+   "w": "trescientos",
+   "start": 17.476,
+   "end": 17.925,
+   "sentence": 3
+  },
+  {
+   "w": "ochenta",
+   "start": 17.926,
+   "end": 18.396,
+   "sentence": 3
+  },
+  {
+   "w": "y",
+   "start": 18.397,
+   "end": 18.536,
+   "sentence": 3
+  },
+  {
+   "w": "cuatro",
+   "start": 18.537,
+   "end": 18.816,
+   "sentence": 3
+  },
+  {
+   "w": "megavatios",
+   "start": 18.817,
+   "end": 19.806,
+   "sentence": 3
+  },
+  {
+   "w": "hora,",
+   "start": 19.807,
+   "end": 20.127,
+   "sentence": 3
+  },
+  {
+   "w": "y",
+   "start": 20.128,
+   "end": 20.267,
+   "sentence": 3
+  },
+  {
+   "w": "un",
+   "start": 20.268,
+   "end": 20.407,
+   "sentence": 3
+  },
+  {
+   "w": "acceso",
+   "start": 20.408,
+   "end": 20.887,
+   "sentence": 3
+  },
+  {
+   "w": "a",
+   "start": 20.888,
+   "end": 21.027,
+   "sentence": 3
+  },
+  {
+   "w": "la",
+   "start": 21.028,
+   "end": 21.207,
+   "sentence": 3
+  },
+  {
+   "w": "red",
+   "start": 21.208,
+   "end": 21.378,
+   "sentence": 3
+  },
+  {
+   "w": "de",
+   "start": 21.379,
+   "end": 21.518,
+   "sentence": 3
+  },
+  {
+   "w": "ciento",
+   "start": 21.519,
+   "end": 21.828,
+   "sentence": 3
+  },
+  {
+   "w": "veinte",
+   "start": 21.829,
+   "end": 22.138,
+   "sentence": 3
+  },
+  {
+   "w": "megavatios",
+   "start": 22.139,
+   "end": 22.809,
+   "sentence": 3
+  },
+  {
+   "w": "en",
+   "start": 22.81,
+   "end": 22.989,
+   "sentence": 3
+  },
+  {
+   "w": "doscientos",
+   "start": 22.99,
+   "end": 23.439,
+   "sentence": 3
+  },
+  {
+   "w": "veinte",
+   "start": 23.44,
+   "end": 23.779,
+   "sentence": 3
+  },
+  {
+   "w": "kilovoltios.",
+   "start": 23.78,
+   "end": 24.37,
+   "sentence": 3
+  },
+  {
+   "w": "El",
+   "start": 25.341,
+   "end": 25.489,
+   "sentence": 4
+  },
+  {
+   "w": "veintiséis",
+   "start": 25.49,
+   "end": 25.945,
+   "sentence": 4
+  },
+  {
+   "w": "de",
+   "start": 25.946,
+   "end": 26.093,
+   "sentence": 4
+  },
+  {
+   "w": "mayo",
+   "start": 26.094,
+   "end": 26.391,
+   "sentence": 4
+  },
+  {
+   "w": "de",
+   "start": 26.392,
+   "end": 26.539,
+   "sentence": 4
+  },
+  {
+   "w": "dos",
+   "start": 26.54,
+   "end": 26.688,
+   "sentence": 4
+  },
+  {
+   "w": "mil",
+   "start": 26.689,
+   "end": 26.837,
+   "sentence": 4
+  },
+  {
+   "w": "veintiséis,",
+   "start": 26.838,
+   "end": 27.293,
+   "sentence": 4
+  },
+  {
+   "w": "a",
+   "start": 27.294,
+   "end": 27.581,
+   "sentence": 4
+  },
+  {
+   "w": "las",
+   "start": 27.582,
+   "end": 27.73,
+   "sentence": 4
+  },
+  {
+   "w": "dos",
+   "start": 27.731,
+   "end": 27.879,
+   "sentence": 4
+  },
+  {
+   "w": "de",
+   "start": 27.88,
+   "end": 28.027,
+   "sentence": 4
+  },
+  {
+   "w": "la",
+   "start": 28.028,
+   "end": 28.176,
+   "sentence": 4
+  },
+  {
+   "w": "tarde,",
+   "start": 28.177,
+   "end": 28.473,
+   "sentence": 4
+  },
+  {
+   "w": "el",
+   "start": 28.474,
+   "end": 28.992,
+   "sentence": 4
+  },
+  {
+   "w": "mercado",
+   "start": 28.993,
+   "end": 29.468,
+   "sentence": 4
+  },
+  {
+   "w": "diario",
+   "start": 29.469,
+   "end": 29.765,
+   "sentence": 4
+  },
+  {
+   "w": "paga",
+   "start": 29.766,
+   "end": 30.123,
+   "sentence": 4
+  },
+  {
+   "w": "menos",
+   "start": 30.124,
+   "end": 30.42,
+   "sentence": 4
+  },
+  {
+   "w": "treinta",
+   "start": 30.421,
+   "end": 30.757,
+   "sentence": 4
+  },
+  {
+   "w": "y",
+   "start": 30.758,
+   "end": 30.936,
+   "sentence": 4
+  },
+  {
+   "w": "nueve",
+   "start": 30.937,
+   "end": 31.233,
+   "sentence": 4
+  },
+  {
+   "w": "céntimos",
+   "start": 31.234,
+   "end": 31.729,
+   "sentence": 4
+  },
+  {
+   "w": "por",
+   "start": 31.73,
+   "end": 31.928,
+   "sentence": 4
+  },
+  {
+   "w": "megavatio",
+   "start": 31.929,
+   "end": 32.543,
+   "sentence": 4
+  },
+  {
+   "w": "hora.",
+   "start": 32.544,
+   "end": 32.84,
+   "sentence": 4
+  },
+  {
+   "w": "Sin",
+   "start": 33.491,
+   "end": 33.638,
+   "sentence": 5
+  },
+  {
+   "w": "batería,",
+   "start": 33.639,
+   "end": 34.509,
+   "sentence": 5
+  },
+  {
+   "w": "la",
+   "start": 34.51,
+   "end": 34.706,
+   "sentence": 5
+  },
+  {
+   "w": "planta",
+   "start": 34.707,
+   "end": 35.052,
+   "sentence": 5
+  },
+  {
+   "w": "tiene",
+   "start": 35.053,
+   "end": 35.357,
+   "sentence": 5
+  },
+  {
+   "w": "que",
+   "start": 35.358,
+   "end": 35.525,
+   "sentence": 5
+  },
+  {
+   "w": "recortar",
+   "start": 35.526,
+   "end": 36.078,
+   "sentence": 5
+  },
+  {
+   "w": "ciento",
+   "start": 36.079,
+   "end": 36.414,
+   "sentence": 5
+  },
+  {
+   "w": "veinte",
+   "start": 36.415,
+   "end": 36.739,
+   "sentence": 5
+  },
+  {
+   "w": "megavatios.",
+   "start": 36.74,
+   "end": 37.36,
+   "sentence": 5
+  },
+  {
+   "w": "Con",
+   "start": 37.821,
+   "end": 37.976,
+   "sentence": 6
+  },
+  {
+   "w": "batería,",
+   "start": 37.977,
+   "end": 38.779,
+   "sentence": 6
+  },
+  {
+   "w": "guarda",
+   "start": 38.78,
+   "end": 39.091,
+   "sentence": 6
+  },
+  {
+   "w": "noventa",
+   "start": 39.092,
+   "end": 39.568,
+   "sentence": 6
+  },
+  {
+   "w": "y",
+   "start": 39.569,
+   "end": 39.724,
+   "sentence": 6
+  },
+  {
+   "w": "seis.",
+   "start": 39.725,
+   "end": 39.88,
+   "sentence": 6
+  },
+  {
+   "w": "A",
+   "start": 40.341,
+   "end": 40.681,
+   "sentence": 7
+  },
+  {
+   "w": "las",
+   "start": 40.682,
+   "end": 40.822,
+   "sentence": 7
+  },
+  {
+   "w": "diez",
+   "start": 40.823,
+   "end": 40.963,
+   "sentence": 7
+  },
+  {
+   "w": "de",
+   "start": 40.964,
+   "end": 41.103,
+   "sentence": 7
+  },
+  {
+   "w": "la",
+   "start": 41.104,
+   "end": 41.244,
+   "sentence": 7
+  },
+  {
+   "w": "noche,",
+   "start": 41.245,
+   "end": 41.556,
+   "sentence": 7
+  },
+  {
+   "w": "el",
+   "start": 41.557,
+   "end": 41.957,
+   "sentence": 7
+  },
+  {
+   "w": "precio",
+   "start": 41.958,
+   "end": 42.299,
+   "sentence": 7
+  },
+  {
+   "w": "sube",
+   "start": 42.3,
+   "end": 42.58,
+   "sentence": 7
+  },
+  {
+   "w": "a",
+   "start": 42.581,
+   "end": 42.721,
+   "sentence": 7
+  },
+  {
+   "w": "ciento",
+   "start": 42.722,
+   "end": 43.093,
+   "sentence": 7
+  },
+  {
+   "w": "sesenta",
+   "start": 43.094,
+   "end": 43.536,
+   "sentence": 7
+  },
+  {
+   "w": "y",
+   "start": 43.537,
+   "end": 43.677,
+   "sentence": 7
+  },
+  {
+   "w": "siete",
+   "start": 43.678,
+   "end": 44.008,
+   "sentence": 7
+  },
+  {
+   "w": "euros",
+   "start": 44.009,
+   "end": 44.31,
+   "sentence": 7
+  },
+  {
+   "w": "con",
+   "start": 44.311,
+   "end": 44.451,
+   "sentence": 7
+  },
+  {
+   "w": "veinte,",
+   "start": 44.452,
+   "end": 44.743,
+   "sentence": 7
+  },
+  {
+   "w": "y",
+   "start": 44.744,
+   "end": 44.883,
+   "sentence": 7
+  },
+  {
+   "w": "la",
+   "start": 44.884,
+   "end": 45.344,
+   "sentence": 7
+  },
+  {
+   "w": "batería",
+   "start": 45.345,
+   "end": 45.918,
+   "sentence": 7
+  },
+  {
+   "w": "entrega",
+   "start": 45.919,
+   "end": 46.36,
+   "sentence": 7
+  },
+  {
+   "w": "a",
+   "start": 46.361,
+   "end": 46.501,
+   "sentence": 7
+  },
+  {
+   "w": "la",
+   "start": 46.502,
+   "end": 46.642,
+   "sentence": 7
+  },
+  {
+   "w": "red",
+   "start": 46.643,
+   "end": 46.833,
+   "sentence": 7
+  },
+  {
+   "w": "la",
+   "start": 46.834,
+   "end": 46.974,
+   "sentence": 7
+  },
+  {
+   "w": "energía",
+   "start": 46.975,
+   "end": 47.557,
+   "sentence": 7
+  },
+  {
+   "w": "que",
+   "start": 47.558,
+   "end": 47.698,
+   "sentence": 7
+  },
+  {
+   "w": "guardó.",
+   "start": 47.699,
+   "end": 47.98,
+   "sentence": 7
+  },
+  {
+   "w": "Ese",
+   "start": 48.611,
+   "end": 48.928,
+   "sentence": 8
+  },
+  {
+   "w": "día,",
+   "start": 48.929,
+   "end": 49.356,
+   "sentence": 8
+  },
+  {
+   "w": "la",
+   "start": 49.357,
+   "end": 49.544,
+   "sentence": 8
+  },
+  {
+   "w": "planta",
+   "start": 49.545,
+   "end": 49.882,
+   "sentence": 8
+  },
+  {
+   "w": "ingresa",
+   "start": 49.883,
+   "end": 50.419,
+   "sentence": 8
+  },
+  {
+   "w": "cincuenta",
+   "start": 50.42,
+   "end": 50.916,
+   "sentence": 8
+  },
+  {
+   "w": "y",
+   "start": 50.917,
+   "end": 51.074,
+   "sentence": 8
+  },
+  {
+   "w": "seis",
+   "start": 51.075,
+   "end": 51.233,
+   "sentence": 8
+  },
+  {
+   "w": "mil",
+   "start": 51.234,
+   "end": 51.392,
+   "sentence": 8
+  },
+  {
+   "w": "seiscientos",
+   "start": 51.393,
+   "end": 51.929,
+   "sentence": 8
+  },
+  {
+   "w": "cincuenta",
+   "start": 51.93,
+   "end": 52.476,
+   "sentence": 8
+  },
+  {
+   "w": "y",
+   "start": 52.477,
+   "end": 52.644,
+   "sentence": 8
+  },
+  {
+   "w": "tres",
+   "start": 52.645,
+   "end": 52.803,
+   "sentence": 8
+  },
+  {
+   "w": "euros",
+   "start": 52.804,
+   "end": 53.121,
+   "sentence": 8
+  },
+  {
+   "w": "con",
+   "start": 53.122,
+   "end": 53.31,
+   "sentence": 8
+  },
+  {
+   "w": "batería,",
+   "start": 53.311,
+   "end": 54.276,
+   "sentence": 8
+  },
+  {
+   "w": "y",
+   "start": 54.277,
+   "end": 54.434,
+   "sentence": 8
+  },
+  {
+   "w": "once",
+   "start": 54.435,
+   "end": 54.762,
+   "sentence": 8
+  },
+  {
+   "w": "mil",
+   "start": 54.763,
+   "end": 54.921,
+   "sentence": 8
+  },
+  {
+   "w": "novecientos",
+   "start": 54.922,
+   "end": 55.557,
+   "sentence": 8
+  },
+  {
+   "w": "dieciocho",
+   "start": 55.558,
+   "end": 56.163,
+   "sentence": 8
+  },
+  {
+   "w": "sin",
+   "start": 56.164,
+   "end": 56.322,
+   "sentence": 8
+  },
+  {
+   "w": "ella.",
+   "start": 56.323,
+   "end": 56.66,
+   "sentence": 8
+  },
+  {
+   "w": "Son",
+   "start": 57.261,
+   "end": 57.418,
+   "sentence": 9
+  },
+  {
+   "w": "ingresos",
+   "start": 57.419,
+   "end": 57.893,
+   "sentence": 9
+  },
+  {
+   "w": "brutos",
+   "start": 57.894,
+   "end": 58.25,
+   "sentence": 9
+  },
+  {
+   "w": "de",
+   "start": 58.251,
+   "end": 58.408,
+   "sentence": 9
+  },
+  {
+   "w": "un",
+   "start": 58.409,
+   "end": 58.567,
+   "sentence": 9
+  },
+  {
+   "w": "día",
+   "start": 58.568,
+   "end": 58.883,
+   "sentence": 9
+  },
+  {
+   "w": "extremo,",
+   "start": 58.884,
+   "end": 59.648,
+   "sentence": 9
+  },
+  {
+   "w": "calculados",
+   "start": 59.649,
+   "end": 60.342,
+   "sentence": 9
+  },
+  {
+   "w": "con",
+   "start": 60.343,
+   "end": 60.5,
+   "sentence": 9
+  },
+  {
+   "w": "previsión",
+   "start": 60.501,
+   "end": 60.975,
+   "sentence": 9
+  },
+  {
+   "w": "perfecta.",
+   "start": 60.976,
+   "end": 61.58,
+   "sentence": 9
+  },
+  {
+   "w": "Con",
+   "start": 62.241,
+   "end": 62.457,
+   "sentence": 10
+  },
+  {
+   "w": "el",
+   "start": 62.458,
+   "end": 62.604,
+   "sentence": 10
+  },
+  {
+   "w": "mismo",
+   "start": 62.605,
+   "end": 62.929,
+   "sentence": 10
+  },
+  {
+   "w": "cálculo,",
+   "start": 62.93,
+   "end": 63.53,
+   "sentence": 10
+  },
+  {
+   "w": "repetido",
+   "start": 63.531,
+   "end": 64.159,
+   "sentence": 10
+  },
+  {
+   "w": "día",
+   "start": 64.16,
+   "end": 64.453,
+   "sentence": 10
+  },
+  {
+   "w": "a",
+   "start": 64.454,
+   "end": 64.6,
+   "sentence": 10
+  },
+  {
+   "w": "día",
+   "start": 64.601,
+   "end": 64.895,
+   "sentence": 10
+  },
+  {
+   "w": "durante",
+   "start": 64.896,
+   "end": 65.346,
+   "sentence": 10
+  },
+  {
+   "w": "un",
+   "start": 65.347,
+   "end": 65.493,
+   "sentence": 10
+  },
+  {
+   "w": "año",
+   "start": 65.494,
+   "end": 65.788,
+   "sentence": 10
+  },
+  {
+   "w": "real,",
+   "start": 65.789,
+   "end": 66.462,
+   "sentence": 10
+  },
+  {
+   "w": "la",
+   "start": 66.463,
+   "end": 66.629,
+   "sentence": 10
+  },
+  {
+   "w": "batería",
+   "start": 66.63,
+   "end": 67.218,
+   "sentence": 10
+  },
+  {
+   "w": "añade",
+   "start": 67.219,
+   "end": 67.67,
+   "sentence": 10
+  },
+  {
+   "w": "doce",
+   "start": 67.681,
+   "end": 68.034,
+   "sentence": 10
+  },
+  {
+   "w": "coma",
+   "start": 68.035,
+   "end": 68.368,
+   "sentence": 10
+  },
+  {
+   "w": "ocho",
+   "start": 68.369,
+   "end": 68.663,
+   "sentence": 10
+  },
+  {
+   "w": "millones",
+   "start": 68.664,
+   "end": 69.104,
+   "sentence": 10
+  },
+  {
+   "w": "de",
+   "start": 69.105,
+   "end": 69.251,
+   "sentence": 10
+  },
+  {
+   "w": "euros",
+   "start": 69.252,
+   "end": 69.546,
+   "sentence": 10
+  },
+  {
+   "w": "brutos.",
+   "start": 69.547,
+   "end": 69.86,
+   "sentence": 10
+  },
+  {
+   "w": "Cada",
+   "start": 70.531,
+   "end": 70.827,
+   "sentence": 11
+  },
+  {
+   "w": "megavatio",
+   "start": 70.828,
+   "end": 71.471,
+   "sentence": 11
+  },
+  {
+   "w": "hora",
+   "start": 71.472,
+   "end": 71.768,
+   "sentence": 11
+  },
+  {
+   "w": "vendido",
+   "start": 71.769,
+   "end": 72.234,
+   "sentence": 11
+  },
+  {
+   "w": "se",
+   "start": 72.235,
+   "end": 72.382,
+   "sentence": 11
+  },
+  {
+   "w": "cobra,",
+   "start": 72.383,
+   "end": 72.74,
+   "sentence": 11
+  },
+  {
+   "w": "de",
+   "start": 72.741,
+   "end": 72.888,
+   "sentence": 11
+  },
+  {
+   "w": "media,",
+   "start": 72.889,
+   "end": 73.445,
+   "sentence": 11
+  },
+  {
+   "w": "a",
+   "start": 73.446,
+   "end": 73.594,
+   "sentence": 11
+  },
+  {
+   "w": "ciento",
+   "start": 73.595,
+   "end": 73.981,
+   "sentence": 11
+  },
+  {
+   "w": "cuatro",
+   "start": 73.982,
+   "end": 74.348,
+   "sentence": 11
+  },
+  {
+   "w": "euros",
+   "start": 74.349,
+   "end": 74.645,
+   "sentence": 11
+  },
+  {
+   "w": "con",
+   "start": 74.646,
+   "end": 74.824,
+   "sentence": 11
+  },
+  {
+   "w": "veintiuno,",
+   "start": 74.825,
+   "end": 75.289,
+   "sentence": 11
+  },
+  {
+   "w": "frente",
+   "start": 75.29,
+   "end": 75.886,
+   "sentence": 11
+  },
+  {
+   "w": "a",
+   "start": 75.887,
+   "end": 76.045,
+   "sentence": 11
+  },
+  {
+   "w": "sesenta",
+   "start": 76.046,
+   "end": 76.49,
+   "sentence": 11
+  },
+  {
+   "w": "euros",
+   "start": 76.491,
+   "end": 76.828,
+   "sentence": 11
+  },
+  {
+   "w": "con",
+   "start": 76.829,
+   "end": 76.976,
+   "sentence": 11
+  },
+  {
+   "w": "ochenta",
+   "start": 76.977,
+   "end": 77.482,
+   "sentence": 11
+  },
+  {
+   "w": "y",
+   "start": 77.483,
+   "end": 77.66,
+   "sentence": 11
+  },
+  {
+   "w": "cuatro",
+   "start": 77.661,
+   "end": 77.977,
+   "sentence": 11
+  },
+  {
+   "w": "sin",
+   "start": 77.978,
+   "end": 78.176,
+   "sentence": 11
+  },
+  {
+   "w": "batería.",
+   "start": 78.177,
+   "end": 78.78,
+   "sentence": 11
+  },
+  {
+   "w": "Cada",
+   "start": 79.771,
+   "end": 80.06,
+   "sentence": 12
+  },
+  {
+   "w": "día,",
+   "start": 80.061,
+   "end": 80.349,
+   "sentence": 12
+  },
+  {
+   "w": "un",
+   "start": 80.52,
+   "end": 80.664,
+   "sentence": 12
+  },
+  {
+   "w": "proceso",
+   "start": 80.665,
+   "end": 81.099,
+   "sentence": 12
+  },
+  {
+   "w": "automático",
+   "start": 81.1,
+   "end": 81.933,
+   "sentence": 12
+  },
+  {
+   "w": "recalcula",
+   "start": 81.934,
+   "end": 82.632,
+   "sentence": 12
+  },
+  {
+   "w": "ayer,",
+   "start": 82.633,
+   "end": 83.182,
+   "sentence": 12
+  },
+  {
+   "w": "hoy",
+   "start": 83.183,
+   "end": 83.327,
+   "sentence": 12
+  },
+  {
+   "w": "y",
+   "start": 83.328,
+   "end": 83.531,
+   "sentence": 12
+  },
+  {
+   "w": "mañana",
+   "start": 83.532,
+   "end": 83.966,
+   "sentence": 12
+  },
+  {
+   "w": "con",
+   "start": 83.967,
+   "end": 84.411,
+   "sentence": 12
+  },
+  {
+   "w": "la",
+   "start": 84.412,
+   "end": 84.556,
+   "sentence": 12
+  },
+  {
+   "w": "irradiancia",
+   "start": 84.557,
+   "end": 85.145,
+   "sentence": 12
+  },
+  {
+   "w": "observada",
+   "start": 85.146,
+   "end": 85.724,
+   "sentence": 12
+  },
+  {
+   "w": "por",
+   "start": 85.725,
+   "end": 85.909,
+   "sentence": 12
+  },
+  {
+   "w": "satélite,",
+   "start": 85.91,
+   "end": 86.518,
+   "sentence": 12
+  },
+  {
+   "w": "la",
+   "start": 86.519,
+   "end": 86.933,
+   "sentence": 12
+  },
+  {
+   "w": "previsión",
+   "start": 86.934,
+   "end": 87.368,
+   "sentence": 12
+  },
+  {
+   "w": "meteorológica",
+   "start": 87.369,
+   "end": 88.531,
+   "sentence": 12
+  },
+  {
+   "w": "y",
+   "start": 88.532,
+   "end": 88.676,
+   "sentence": 12
+  },
+  {
+   "w": "los",
+   "start": 88.677,
+   "end": 88.851,
+   "sentence": 12
+  },
+  {
+   "w": "precios",
+   "start": 88.852,
+   "end": 89.181,
+   "sentence": 12
+  },
+  {
+   "w": "publicados.",
+   "start": 89.182,
+   "end": 89.77,
+   "sentence": 12
+  },
+  {
+   "w": "La",
+   "start": 90.411,
+   "end": 90.55,
+   "sentence": 13
+  },
+  {
+   "w": "sala",
+   "start": 90.551,
+   "end": 90.831,
+   "sentence": 13
+  },
+  {
+   "w": "de",
+   "start": 90.832,
+   "end": 91.001,
+   "sentence": 13
+  },
+  {
+   "w": "control",
+   "start": 91.002,
+   "end": 91.301,
+   "sentence": 13
+  },
+  {
+   "w": "compara",
+   "start": 91.302,
+   "end": 91.812,
+   "sentence": 13
+  },
+  {
+   "w": "reglas",
+   "start": 91.813,
+   "end": 92.092,
+   "sentence": 13
+  },
+  {
+   "w": "fijas,",
+   "start": 92.093,
+   "end": 92.413,
+   "sentence": 13
+  },
+  {
+   "w": "control",
+   "start": 92.414,
+   "end": 92.883,
+   "sentence": 13
+  },
+  {
+   "w": "predictivo",
+   "start": 92.884,
+   "end": 93.464,
+   "sentence": 13
+  },
+  {
+   "w": "y",
+   "start": 93.465,
+   "end": 93.664,
+   "sentence": 13
+  },
+  {
+   "w": "el",
+   "start": 93.665,
+   "end": 93.804,
+   "sentence": 13
+  },
+  {
+   "w": "óptimo",
+   "start": 93.805,
+   "end": 94.465,
+   "sentence": 13
+  },
+  {
+   "w": "a",
+   "start": 94.466,
+   "end": 94.655,
+   "sentence": 13
+  },
+  {
+   "w": "posteriori,",
+   "start": 94.656,
+   "end": 95.266,
+   "sentence": 13
+  },
+  {
+   "w": "junto",
+   "start": 95.267,
+   "end": 95.826,
+   "sentence": 13
+  },
+  {
+   "w": "a",
+   "start": 95.827,
+   "end": 95.977,
+   "sentence": 13
+  },
+  {
+   "w": "la",
+   "start": 95.978,
+   "end": 96.117,
+   "sentence": 13
+  },
+  {
+   "w": "demanda",
+   "start": 96.118,
+   "end": 96.537,
+   "sentence": 13
+  },
+  {
+   "w": "peninsular",
+   "start": 96.538,
+   "end": 97.098,
+   "sentence": 13
+  },
+  {
+   "w": "que",
+   "start": 97.099,
+   "end": 97.328,
+   "sentence": 13
+  },
+  {
+   "w": "publica",
+   "start": 97.329,
+   "end": 97.779,
+   "sentence": 13
+  },
+  {
+   "w": "Red",
+   "start": 97.78,
+   "end": 97.919,
+   "sentence": 13
+  },
+  {
+   "w": "Eléctrica.",
+   "start": 97.92,
+   "end": 98.54,
+   "sentence": 13
+  },
+  {
+   "w": "Cada",
+   "start": 99.241,
+   "end": 99.508,
+   "sentence": 14
+  },
+  {
+   "w": "equipo",
+   "start": 99.509,
+   "end": 99.98,
+   "sentence": 14
+  },
+  {
+   "w": "de",
+   "start": 99.981,
+   "end": 100.134,
+   "sentence": 14
+  },
+  {
+   "w": "la",
+   "start": 100.135,
+   "end": 100.268,
+   "sentence": 14
+  },
+  {
+   "w": "escena",
+   "start": 100.269,
+   "end": 100.77,
+   "sentence": 14
+  },
+  {
+   "w": "abre",
+   "start": 100.771,
+   "end": 101.038,
+   "sentence": 14
+  },
+  {
+   "w": "su",
+   "start": 101.039,
+   "end": 101.182,
+   "sentence": 14
+  },
+  {
+   "w": "ficha,",
+   "start": 101.183,
+   "end": 101.7,
+   "sentence": 14
+  },
+  {
+   "w": "con",
+   "start": 101.701,
+   "end": 101.834,
+   "sentence": 14
+  },
+  {
+   "w": "sus",
+   "start": 101.835,
+   "end": 101.998,
+   "sentence": 14
+  },
+  {
+   "w": "parámetros",
+   "start": 101.999,
+   "end": 102.654,
+   "sentence": 14
+  },
+  {
+   "w": "y",
+   "start": 102.655,
+   "end": 102.788,
+   "sentence": 14
+  },
+  {
+   "w": "su",
+   "start": 102.789,
+   "end": 102.922,
+   "sentence": 14
+  },
+  {
+   "w": "fuente.",
+   "start": 102.923,
+   "end": 103.2,
+   "sentence": 14
+  },
+  {
+   "w": "El",
+   "start": 103.851,
+   "end": 103.997,
+   "sentence": 15
+  },
+  {
+   "w": "registro",
+   "start": 103.998,
+   "end": 104.47,
+   "sentence": 15
+  },
+  {
+   "w": "reúne",
+   "start": 104.471,
+   "end": 104.912,
+   "sentence": 15
+  },
+  {
+   "w": "doscientos",
+   "start": 104.913,
+   "end": 105.374,
+   "sentence": 15
+  },
+  {
+   "w": "cincuenta",
+   "start": 105.375,
+   "end": 105.886,
+   "sentence": 15
+  },
+  {
+   "w": "y",
+   "start": 105.887,
+   "end": 106.033,
+   "sentence": 15
+  },
+  {
+   "w": "nueve",
+   "start": 106.034,
+   "end": 106.328,
+   "sentence": 15
+  },
+  {
+   "w": "parámetros,",
+   "start": 106.329,
+   "end": 106.948,
+   "sentence": 15
+  },
+  {
+   "w": "cada",
+   "start": 106.949,
+   "end": 107.512,
+   "sentence": 15
+  },
+  {
+   "w": "uno",
+   "start": 107.513,
+   "end": 107.847,
+   "sentence": 15
+  },
+  {
+   "w": "con",
+   "start": 107.848,
+   "end": 107.995,
+   "sentence": 15
+  },
+  {
+   "w": "su",
+   "start": 107.996,
+   "end": 108.142,
+   "sentence": 15
+  },
+  {
+   "w": "tipo,",
+   "start": 108.143,
+   "end": 108.507,
+   "sentence": 15
+  },
+  {
+   "w": "su",
+   "start": 108.508,
+   "end": 108.734,
+   "sentence": 15
+  },
+  {
+   "w": "fuente",
+   "start": 108.735,
+   "end": 109.029,
+   "sentence": 15
+  },
+  {
+   "w": "y",
+   "start": 109.03,
+   "end": 109.216,
+   "sentence": 15
+  },
+  {
+   "w": "su",
+   "start": 109.217,
+   "end": 109.464,
+   "sentence": 15
+  },
+  {
+   "w": "estado",
+   "start": 109.465,
+   "end": 109.966,
+   "sentence": 15
+  },
+  {
+   "w": "de",
+   "start": 109.967,
+   "end": 110.113,
+   "sentence": 15
+  },
+  {
+   "w": "verificación.",
+   "start": 110.114,
+   "end": 110.87,
+   "sentence": 15
+  },
+  {
+   "w": "Las",
+   "start": 111.531,
+   "end": 111.67,
+   "sentence": 16
+  },
+  {
+   "w": "normas",
+   "start": 111.671,
+   "end": 111.951,
+   "sentence": 16
+  },
+  {
+   "w": "españolas",
+   "start": 111.952,
+   "end": 112.552,
+   "sentence": 16
+  },
+  {
+   "w": "se",
+   "start": 112.553,
+   "end": 112.742,
+   "sentence": 16
+  },
+  {
+   "w": "comprueban",
+   "start": 112.743,
+   "end": 113.203,
+   "sentence": 16
+  },
+  {
+   "w": "en",
+   "start": 113.204,
+   "end": 113.343,
+   "sentence": 16
+  },
+  {
+   "w": "el",
+   "start": 113.344,
+   "end": 113.523,
+   "sentence": 16
+  },
+  {
+   "w": "Boletín",
+   "start": 113.524,
+   "end": 113.964,
+   "sentence": 16
+  },
+  {
+   "w": "Oficial",
+   "start": 113.965,
+   "end": 114.414,
+   "sentence": 16
+  },
+  {
+   "w": "del",
+   "start": 114.415,
+   "end": 114.555,
+   "sentence": 16
+  },
+  {
+   "w": "Estado,",
+   "start": 114.556,
+   "end": 115.025,
+   "sentence": 16
+  },
+  {
+   "w": "y",
+   "start": 115.026,
+   "end": 115.505,
+   "sentence": 16
+  },
+  {
+   "w": "los",
+   "start": 115.506,
+   "end": 115.646,
+   "sentence": 16
+  },
+  {
+   "w": "ochenta",
+   "start": 115.647,
+   "end": 116.106,
+   "sentence": 16
+  },
+  {
+   "w": "valores",
+   "start": 116.107,
+   "end": 116.527,
+   "sentence": 16
+  },
+  {
+   "w": "ilustrativos",
+   "start": 116.528,
+   "end": 117.318,
+   "sentence": 16
+  },
+  {
+   "w": "se",
+   "start": 117.319,
+   "end": 117.458,
+   "sentence": 16
+  },
+  {
+   "w": "declaran",
+   "start": 117.459,
+   "end": 117.919,
+   "sentence": 16
+  },
+  {
+   "w": "como",
+   "start": 117.92,
+   "end": 118.21,
+   "sentence": 16
+  },
+  {
+   "w": "tales.",
+   "start": 118.211,
+   "end": 118.49,
+   "sentence": 16
+  },
+  {
+   "w": "Los",
+   "start": 119.201,
+   "end": 119.361,
+   "sentence": 17
+  },
+  {
+   "w": "modelos",
+   "start": 119.362,
+   "end": 119.895,
+   "sentence": 17
+  },
+  {
+   "w": "se",
+   "start": 119.896,
+   "end": 120.076,
+   "sentence": 17
+  },
+  {
+   "w": "contrastan",
+   "start": 120.077,
+   "end": 120.64,
+   "sentence": 17
+  },
+  {
+   "w": "con",
+   "start": 120.641,
+   "end": 120.801,
+   "sentence": 17
+  },
+  {
+   "w": "referencias",
+   "start": 120.802,
+   "end": 121.456,
+   "sentence": 17
+  },
+  {
+   "w": "externas.",
+   "start": 121.457,
+   "end": 121.99,
+   "sentence": 17
+  },
+  {
+   "w": "Frente",
+   "start": 122.601,
+   "end": 122.926,
+   "sentence": 18
+  },
+  {
+   "w": "al",
+   "start": 122.927,
+   "end": 123.064,
+   "sentence": 18
+  },
+  {
+   "w": "sistema",
+   "start": 123.065,
+   "end": 123.528,
+   "sentence": 18
+  },
+  {
+   "w": "de",
+   "start": 123.529,
+   "end": 123.676,
+   "sentence": 18
+  },
+  {
+   "w": "información",
+   "start": 123.677,
+   "end": 124.298,
+   "sentence": 18
+  },
+  {
+   "w": "fotovoltaica",
+   "start": 124.299,
+   "end": 125.028,
+   "sentence": 18
+  },
+  {
+   "w": "de",
+   "start": 125.029,
+   "end": 125.176,
+   "sentence": 18
+  },
+  {
+   "w": "la",
+   "start": 125.177,
+   "end": 125.314,
+   "sentence": 18
+  },
+  {
+   "w": "Comisión",
+   "start": 125.315,
+   "end": 125.728,
+   "sentence": 18
+  },
+  {
+   "w": "Europea,",
+   "start": 125.729,
+   "end": 126.62,
+   "sentence": 18
+  },
+  {
+   "w": "la",
+   "start": 126.621,
+   "end": 126.758,
+   "sentence": 18
+  },
+  {
+   "w": "producción",
+   "start": 126.759,
+   "end": 127.172,
+   "sentence": 18
+  },
+  {
+   "w": "anual",
+   "start": 127.173,
+   "end": 127.508,
+   "sentence": 18
+  },
+  {
+   "w": "queda",
+   "start": 127.509,
+   "end": 127.884,
+   "sentence": 18
+  },
+  {
+   "w": "un",
+   "start": 127.885,
+   "end": 128.102,
+   "sentence": 18
+  },
+  {
+   "w": "tres",
+   "start": 128.103,
+   "end": 128.24,
+   "sentence": 18
+  },
+  {
+   "w": "coma",
+   "start": 128.301,
+   "end": 128.616,
+   "sentence": 18
+  },
+  {
+   "w": "cincuenta",
+   "start": 128.617,
+   "end": 129.05,
+   "sentence": 18
+  },
+  {
+   "w": "y",
+   "start": 129.051,
+   "end": 129.188,
+   "sentence": 18
+  },
+  {
+   "w": "siete",
+   "start": 129.189,
+   "end": 129.514,
+   "sentence": 18
+  },
+  {
+   "w": "por",
+   "start": 129.515,
+   "end": 129.682,
+   "sentence": 18
+  },
+  {
+   "w": "ciento",
+   "start": 129.683,
+   "end": 130.018,
+   "sentence": 18
+  },
+  {
+   "w": "por",
+   "start": 130.019,
+   "end": 130.156,
+   "sentence": 18
+  },
+  {
+   "w": "encima.",
+   "start": 130.157,
+   "end": 130.57,
+   "sentence": 18
+  },
+  {
+   "w": "Supera",
+   "start": 130.941,
+   "end": 131.542,
+   "sentence": 19
+  },
+  {
+   "w": "la",
+   "start": 131.543,
+   "end": 131.713,
+   "sentence": 19
+  },
+  {
+   "w": "tolerancia",
+   "start": 131.714,
+   "end": 132.306,
+   "sentence": 19
+  },
+  {
+   "w": "del",
+   "start": 132.307,
+   "end": 132.467,
+   "sentence": 19
+  },
+  {
+   "w": "tres",
+   "start": 132.468,
+   "end": 132.648,
+   "sentence": 19
+  },
+  {
+   "w": "por",
+   "start": 132.649,
+   "end": 132.788,
+   "sentence": 19
+  },
+  {
+   "w": "ciento,",
+   "start": 132.789,
+   "end": 133.08,
+   "sentence": 19
+  },
+  {
+   "w": "y",
+   "start": 133.081,
+   "end": 133.221,
+   "sentence": 19
+  },
+  {
+   "w": "se",
+   "start": 133.222,
+   "end": 133.602,
+   "sentence": 19
+  },
+  {
+   "w": "publica",
+   "start": 133.603,
+   "end": 134.064,
+   "sentence": 19
+  },
+  {
+   "w": "como",
+   "start": 134.065,
+   "end": 134.405,
+   "sentence": 19
+  },
+  {
+   "w": "límite",
+   "start": 134.406,
+   "end": 134.858,
+   "sentence": 19
+  },
+  {
+   "w": "abierto.",
+   "start": 134.859,
+   "end": 135.34,
+   "sentence": 19
+  },
+  {
+   "w": "Un",
+   "start": 136.321,
+   "end": 136.461,
+   "sentence": 20
+  },
+  {
+   "w": "anexo",
+   "start": 136.462,
+   "end": 136.895,
+   "sentence": 20
+  },
+  {
+   "w": "simula",
+   "start": 136.896,
+   "end": 137.319,
+   "sentence": 20
+  },
+  {
+   "w": "la",
+   "start": 137.32,
+   "end": 137.51,
+   "sentence": 20
+  },
+  {
+   "w": "pérdida",
+   "start": 137.511,
+   "end": 137.934,
+   "sentence": 20
+  },
+  {
+   "w": "repentina",
+   "start": 137.935,
+   "end": 138.529,
+   "sentence": 20
+  },
+  {
+   "w": "de",
+   "start": 138.53,
+   "end": 138.73,
+   "sentence": 20
+  },
+  {
+   "w": "ciento",
+   "start": 138.731,
+   "end": 139.053,
+   "sentence": 20
+  },
+  {
+   "w": "veinte",
+   "start": 139.054,
+   "end": 139.365,
+   "sentence": 20
+  },
+  {
+   "w": "megavatios",
+   "start": 139.366,
+   "end": 139.97,
+   "sentence": 20
+  },
+  {
+   "w": "de",
+   "start": 139.971,
+   "end": 140.111,
+   "sentence": 20
+  },
+  {
+   "w": "generación",
+   "start": 140.112,
+   "end": 140.716,
+   "sentence": 20
+  },
+  {
+   "w": "en",
+   "start": 140.717,
+   "end": 140.858,
+   "sentence": 20
+  },
+  {
+   "w": "la",
+   "start": 140.859,
+   "end": 140.999,
+   "sentence": 20
+  },
+  {
+   "w": "red.",
+   "start": 141.0,
+   "end": 141.14,
+   "sentence": 20
+  },
+  {
+   "w": "Si",
+   "start": 141.801,
+   "end": 141.945,
+   "sentence": 21
+  },
+  {
+   "w": "la",
+   "start": 141.946,
+   "end": 142.091,
+   "sentence": 21
+  },
+  {
+   "w": "batería",
+   "start": 142.092,
+   "end": 142.743,
+   "sentence": 21
+  },
+  {
+   "w": "forma",
+   "start": 142.744,
+   "end": 143.034,
+   "sentence": 21
+  },
+  {
+   "w": "la",
+   "start": 143.035,
+   "end": 143.179,
+   "sentence": 21
+  },
+  {
+   "w": "red,",
+   "start": 143.18,
+   "end": 143.605,
+   "sentence": 21
+  },
+  {
+   "w": "la",
+   "start": 143.606,
+   "end": 143.75,
+   "sentence": 21
+  },
+  {
+   "w": "frecuencia",
+   "start": 143.751,
+   "end": 144.216,
+   "sentence": 21
+  },
+  {
+   "w": "baja",
+   "start": 144.217,
+   "end": 144.507,
+   "sentence": 21
+  },
+  {
+   "w": "hasta",
+   "start": 144.508,
+   "end": 144.898,
+   "sentence": 21
+  },
+  {
+   "w": "cuarenta",
+   "start": 144.899,
+   "end": 145.375,
+   "sentence": 21
+  },
+  {
+   "w": "y",
+   "start": 145.376,
+   "end": 145.52,
+   "sentence": 21
+  },
+  {
+   "w": "nueve",
+   "start": 145.521,
+   "end": 145.861,
+   "sentence": 21
+  },
+  {
+   "w": "coma",
+   "start": 145.862,
+   "end": 146.212,
+   "sentence": 21
+  },
+  {
+   "w": "cincuenta",
+   "start": 146.213,
+   "end": 146.668,
+   "sentence": 21
+  },
+  {
+   "w": "y",
+   "start": 146.669,
+   "end": 146.814,
+   "sentence": 21
+  },
+  {
+   "w": "tres",
+   "start": 146.815,
+   "end": 146.959,
+   "sentence": 21
+  },
+  {
+   "w": "hercios.",
+   "start": 147.0,
+   "end": 147.29,
+   "sentence": 21
+  },
+  {
+   "w": "Si",
+   "start": 147.761,
+   "end": 147.9,
+   "sentence": 22
+  },
+  {
+   "w": "solo",
+   "start": 147.901,
+   "end": 148.181,
+   "sentence": 22
+  },
+  {
+   "w": "la",
+   "start": 148.182,
+   "end": 148.322,
+   "sentence": 22
+  },
+  {
+   "w": "sigue,",
+   "start": 148.323,
+   "end": 148.603,
+   "sentence": 22
+  },
+  {
+   "w": "hasta",
+   "start": 148.604,
+   "end": 149.174,
+   "sentence": 22
+  },
+  {
+   "w": "cuarenta",
+   "start": 149.175,
+   "end": 149.645,
+   "sentence": 22
+  },
+  {
+   "w": "y",
+   "start": 149.646,
+   "end": 149.786,
+   "sentence": 22
+  },
+  {
+   "w": "nueve",
+   "start": 149.787,
+   "end": 150.067,
+   "sentence": 22
+  },
+  {
+   "w": "coma",
+   "start": 150.068,
+   "end": 150.448,
+   "sentence": 22
+  },
+  {
+   "w": "cuarenta",
+   "start": 150.449,
+   "end": 150.889,
+   "sentence": 22
+  },
+  {
+   "w": "y",
+   "start": 150.89,
+   "end": 151.03,
+   "sentence": 22
+  },
+  {
+   "w": "dos.",
+   "start": 151.031,
+   "end": 151.17,
+   "sentence": 22
+  },
+  {
+   "w": "Es",
+   "start": 151.791,
+   "end": 151.926,
+   "sentence": 23
+  },
+  {
+   "w": "una",
+   "start": 151.927,
+   "end": 152.198,
+   "sentence": 23
+  },
+  {
+   "w": "simulación",
+   "start": 152.199,
+   "end": 152.811,
+   "sentence": 23
+  },
+  {
+   "w": "fasorial,",
+   "start": 152.812,
+   "end": 153.218,
+   "sentence": 23
+  },
+  {
+   "w": "con",
+   "start": 153.219,
+   "end": 153.594,
+   "sentence": 23
+  },
+  {
+   "w": "un",
+   "start": 153.595,
+   "end": 153.73,
+   "sentence": 23
+  },
+  {
+   "w": "equivalente",
+   "start": 153.731,
+   "end": 154.459,
+   "sentence": 23
+  },
+  {
+   "w": "de",
+   "start": 154.46,
+   "end": 154.595,
+   "sentence": 23
+  },
+  {
+   "w": "red",
+   "start": 154.596,
+   "end": 154.731,
+   "sentence": 23
+  },
+  {
+   "w": "ilustrativo.",
+   "start": 154.732,
+   "end": 155.42,
+   "sentence": 23
+  },
+  {
+   "w": "El",
+   "start": 155.671,
+   "end": 155.822,
+   "sentence": 24
+  },
+  {
+   "w": "código,",
+   "start": 155.823,
+   "end": 156.466,
+   "sentence": 24
+  },
+  {
+   "w": "los",
+   "start": 156.467,
+   "end": 156.618,
+   "sentence": 24
+  },
+  {
+   "w": "datos",
+   "start": 156.619,
+   "end": 156.951,
+   "sentence": 24
+  },
+  {
+   "w": "y",
+   "start": 156.952,
+   "end": 157.103,
+   "sentence": 24
+  },
+  {
+   "w": "el",
+   "start": 157.104,
+   "end": 157.254,
+   "sentence": 24
+  },
+  {
+   "w": "método",
+   "start": 157.255,
+   "end": 157.729,
+   "sentence": 24
+  },
+  {
+   "w": "están",
+   "start": 157.73,
+   "end": 158.142,
+   "sentence": 24
+  },
+  {
+   "w": "publicados",
+   "start": 158.143,
+   "end": 158.779,
+   "sentence": 24
+  },
+  {
+   "w": "con",
+   "start": 158.78,
+   "end": 158.93,
+   "sentence": 24
+  },
+  {
+   "w": "licencia",
+   "start": 158.931,
+   "end": 159.385,
+   "sentence": 24
+  },
+  {
+   "w": "abierta.",
+   "start": 159.386,
+   "end": 159.87,
+   "sentence": 24
+  },
+  {
+   "w": "Vega",
+   "start": 160.461,
+   "end": 160.82,
+   "sentence": 25
+  },
+  {
+   "w": "del",
+   "start": 160.821,
+   "end": 161.0,
+   "sentence": 25
+  },
+  {
+   "w": "Guadiana.",
+   "start": 161.001,
+   "end": 161.54,
+   "sentence": 25
+  },
+  {
+   "w": "Planta",
+   "start": 161.971,
+   "end": 162.33,
+   "sentence": 26
+  },
+  {
+   "w": "ficticia.",
+   "start": 162.351,
+   "end": 162.92,
+   "sentence": 26
+  },
+  {
+   "w": "Datos",
+   "start": 163.271,
+   "end": 163.662,
+   "sentence": 27
+  },
+  {
+   "w": "y",
+   "start": 163.663,
+   "end": 163.833,
+   "sentence": 27
+  },
+  {
+   "w": "cálculos",
+   "start": 163.834,
+   "end": 164.397,
+   "sentence": 27
+  },
+  {
+   "w": "reales.",
+   "start": 164.398,
+   "end": 164.91,
+   "sentence": 27
+  }
+ ]
+}

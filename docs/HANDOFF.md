@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-19, Antigravity.
+Última actualización: 2026-12-20, Antigravity.
 
 | Tarea | Estado | Dónde |
 |---|---|---|
@@ -123,6 +123,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 | Bloque F — Accesibilidad, `A-18`, contraste WCAG AA y textos | hecho | PR #140 (`5515eef`) |
 | Fase 3 · Verificación final y correcciones de revisión independiente | hecho | PR #141 (`d7ac008`) y PR #142 (`423c966`) |
 | Encargo 4: auditoría pre-lanzamiento (`04-auditoria-prelanzamiento.md`) | hecho (`6/6` preguntas del autor resueltas; release `v1.2` publicada) | [`docs/audit/PRELANZAMIENTO.md`](audit/PRELANZAMIENTO.md) |
+| Campaña LinkedIn (Fases 1–5: inventario, guion, producción de vídeos 4:5/16:9/15 s, carrusel PDF, 7 posts con 14 capturas reales, docs y entrega) | hecho (rama `feat/campaign-launch` con PR abierto sin fusionar; vídeos finales en `dist/campaign/` ignorados por git) | Rama `feat/campaign-launch` (`docs/campaign/`, `scripts/campaign/`, `dist/campaign/`) |
 
 Siguiente paso:
 1. **Release `v1.2` publicada y archivada en Zenodo** (`10.5281/zenodo.25417452` / `10.5281/zenodo.25417453`). Futuros tags siguen exigiendo confirmación expresa del autor.
@@ -204,6 +205,56 @@ tareas. Nunca push directo a `main` ni `--force`.
 | Comandos `/devlog`, `/validate`, `/verify-source` (`.claude/commands/`) | Léelos y sigue sus pasos a mano. |
 
 ## 5. Bitácora (añadir arriba, nunca borrar)
+
+### 2026-12-21 — Claude Code — Campaña v3, Fase 3: vídeo, PDF y serie de LinkedIn entregados (`feat/campaign-launch`, PR #145)
+- **Qué:** con la locución de ElevenLabs (`media/campaign/v3/vo_es.mp3`, 2 min 45 s) alineada palabra a palabra, captura de la web en producción con reloj virtual y montaje sin subtítulos en 4:5 y 16:9 (−14 LUFS). PDF de 12 páginas, 7 entregas de LinkedIn con 12 imágenes. Índice y QA en [`docs/campaign/v3/ENTREGA.md`](campaign/v3/ENTREGA.md); decisión `D21`.
+- **Revisión independiente:** cuatro bloqueos corregidos (de noche salen 270 MWh, no 324; la regla de selección solo estaba fijada antes de los datos en su forma general; el óptimo teórico conoce la irradiancia observada, no «los precios»; PDF y scripts sin versionar) y 16 matices de texto. La locución ya grabada se matiza con tres rótulos (normativos de la propuesta ET-GFM, PVGIS con seguidor aislado y año tipo, RMS y no EMT).
+- **Fusiones:** PR #148 (instantánea `intro-hud.png` del job `visual`, CI en verde) fusionado en `main` con `--merge` (f9167bf). En la rama: f044791 arregla ESLint en los scripts de campaña v2.
+- **Pendiente para el autor:** la etiqueta de la interfaz «Óptimo teórico (OMIE ex post)» (`apps/web/src/i18n/es.json`) induce a error por la misma razón que el texto del PDF; fusionar `feat/campaign-launch` antes del Post 1.
+
+### 2026-12-21 — Claude Code — Campaña v3, Fase 1 (investigación y plan) cerrada; esperando la locución
+- **Qué:** recorrida la web en producción (portada, los 4 pasos y el cierre, interruptor con/sin batería, fichas, «Fuentes de estas cifras», anexo RMS, «Hoy», «El año», «Cómo está hecho») y verificadas contra los artefactos publicados todas las cifras de la campaña. Plan cerrado en [`docs/campaign/v3/PLAN.md`](campaign/v3/PLAN.md) y locución en [`docs/campaign/v3/LOCUCION.md`](campaign/v3/LOCUCION.md) (437 palabras, ~2 min 30 s). Decisión `D20`.
+- **Hallazgos:** job `visual` rojo en `main` desde el PR #146 (instantánea `intro-hud.png`); job `web` rojo en el PR #145 por ESLint en `scripts/campaign/*.mjs`; el cierre del recorrido muestra «Cargando el año…» ~5 s; la escena tarda 6–10 s en aparecer por enlace profundo. «834 pruebas» ya no es exacto (CI `50609539154`: 373 motor + 2 `xfail`, 362 Vitest).
+- **Siguiente paso:** cuando el autor deje el audio en `media/campaign/v3/vo_es.*`, ejecutar la Fase 3 del plan (correcciones F1–F3, captura, montaje, PDF, posts y QA).
+
+### 2026-12-20 — Antigravity — Vídeo de lanzamiento v2.1 sin subtítulos quemados y QA visual completo (`feat/campaign-launch`, PR #145)
+- **Qué:** ensamblados los `3` MP4 limpios sin subtítulos quemados (`D19`, a petición explícita del autor) y las `2` portadas sobre capturas reales nativas de la web (`plates-v2.mjs`, `compose-v2.py`, `render-campaign.mjs`), enmarcadas en escenario Apple minimalista (`#0A0A0C`, esquinas redondeadas `4×` AA, borde `1 px`, cabecera propia sin solapes) con `xfade` `0,18 s`/`0,22 s` y `BT.709 tv`.
+- **Causa raíz `/operacion`:** `apps/web/.env.local` tenía `VITE_LIVE_RUNS_URL=/live-test/`, impidiendo cargar `live-runs` y `REData` en local. Se recompiló `apps/web/dist` con la URL de producción (`raw.githubusercontent.com/.../live-runs/`, sin tocar `.env.local`) y ambos formatos confirmaron `day=today ("Hoy20/12/2026") ems=true redata=true`.
+- **QA y correcciones:** `ffprobe` OK (`vega_lanzamiento_4x5.mp4`: `28,73 MB`, `66,47 s`; `vega_lanzamiento_16x9.mp4`: `32,99 MB`, `66,47 s`; `vega_15s_4x5.mp4`: `8,17 MB`, `14,97 s`; todos `h264/High`, `yuv420p tv bt709`, `30 fps`, `aac 48 kHz`, `faststart=True`). Audio: `−14,15 LUFS / −1,50 dBTP` (principal) y `−14,25 LUFS / −1,50 dBTP` (`15 s`). Revisados `33` fotogramas y `2` portadas; corregidos pines `.scene-label` en portadas, franja inferior móvil en `4x5 B2b` (`800×1000` + `height: 100%`), recorte izquierdo y barra móvil en `4x5 B5b` y overlay tenue en `B5a`. Actualizados `DECISIONES.md` (`D19`), `PRODUCCION.md` y `ENTREGA.md`.
+- **Estado Git:** todo en `feat/campaign-launch` (PR #145 abierto sin fusionar; `dist/campaign/` ignorado por git).
+
+### 2026-12-20 — Antigravity — PR #146 fusionado en `main` (bugs de producción) y guion/locución v2
+- **Correcciones en producción (PR #146, fusionado en `main` en `805bd7a`):**
+  - Conciliada la fila `2026-12-13` en Supabase (`public.daily_ledger`) a `observed` (`109.914,3 €`, `updated_utc = 2026-12-14T17:42:33Z`), verificando con `SELECT` que `2026-12-12..19` figuran en `observed` y únicamente `2026-12-20` en `today`.
+  - Blindaje en web (`dayKind.ts` / `dayKind.test.ts` / `es.json` / `en.json` / `YearView.tsx`: filas pasadas aún en `today` se rotulan como `parcial (sin cerrar)` / `partial (unclosed)`) y autorreparación en motor (`load_daily_ledger_rows` en `ledger.py` + `real_day.py` sincronizando el histórico completo hacia Supabase).
+  - `TopBar.tsx` + `TopBar.test.tsx`: mantiene `topbar--tour` en `/` y `/en`, pero deja de marcar activo `El día` / `The day` en portada (`isPlant` en vez de `isTour`).
+  - Verificación local completa en verde (`typecheck`, `eslint`, `vitest`, `check:contrast` `57/57`, `build`, `check:budget`, `check-no-domain-literals.mjs` `0/180`, `ruff check`, `ruff format --check` `109` ficheros, `mypy vega` `69` ficheros, `check_citations.py` `63` ficheros, `pytest test_ledger.py test_real_day.py` `25` passed). Por indicación expresa del autor se omitió subir los snapshots Linux regenerados (`update-visual-snapshots.yml` `50608380395`) para agilizar la fusión; si algún futuro PR toca `visual`, `intro-hud.png` deberá actualizarse en Linux.
+- **Vídeo promocional v2 (`feat/campaign-launch`, sin renderizar todavía):** actualizados [`docs/campaign/GUION.md`](campaign/GUION.md), [`docs/campaign/PLANOS.md`](campaign/PLANOS.md), [`docs/campaign/LOCUCION_ELEVENLABS.md`](campaign/LOCUCION_ELEVENLABS.md) y [`docs/campaign/DECISIONES.md`](campaign/DECISIONES.md) (`D18`) con la escaleta aprobada de 8 bloques (`~62,0 s`, respaldo `B4–B7` `51,1 %`, capturas reales en movimiento con zoom dirigido `1,25×–1,6×` en `4:5`, cursor + pausas `~0,5 s`, hidratación obligatoria, única lámina `B7` y cierre `B8` con estética del carrusel v1.2, «simulador híbrido auditable», coma decimal española). Pendiente de revisión del texto ES por el autor antes de generar el nuevo audio en ElevenLabs.
+
+### 2026-12-20 — Antigravity — Rediseño editorial del carrusel PDF (`1080×1350`, 10 págs.) y conciliación ERNI
+- **Qué se hizo (rama `feat/campaign-launch`, PR #145 sin fusionar):**
+  - Creado [`scripts/campaign/carousel.mjs`](../scripts/campaign/carousel.mjs) con estética minimalista Tono A oscuro (`#0A0A0C` / `#141417`, bordes `1 px rgba(255,255,255,0.08)`, único acento BESS `#88C888`, puntos sobrios `#FF9F0A`/`#FF453A` para `xfail` e incidencias, sin brillos ni cajas recargadas ni reclamos sociales).
+  - Incorporadas fuentes locales `Inter` y `JetBrains Mono` variables (SIL OFL 1.1) en `scripts/campaign/fonts/` y documentadas en [`docs/campaign/LICENCIAS_MEDIA.md`](campaign/LICENCIAS_MEDIA.md); `v0` en minúscula con cero barrado (`font-feature-settings: "zero" 1`) y `tabular-nums` en todas las cifras.
+  - Actualizado `scripts/campaign/render-hilo.mjs` para servir `/__campaign_fonts/*`, usar `carousel.mjs` y admitir `--only-pdf` (las `7` fichas `01..07` y `14` capturas reales quedan intactas).
+  - Regenerado [`docs/campaign/hilo/carrusel_vega_construccion.pdf`](campaign/hilo/carrusel_vega_construccion.pdf) (`903,7 kB`, `10` páginas `1080×1350`): sustituido «gemelo digital» por «simulador híbrido auditable», retiradas métricas de vanidad y expresiones promocionales/defensivas, corregidas todas las erratas (`scipy.optimize.milp y mypy`, `«§2 PROMPT»`, coma decimal `167,20 €/MWh`, `CÁLCULOS` con tilde en todos los pies, `docs/MODEL_CARD.md`, `1.779 → 10 bordes en /como-esta-hecho`).
+  - **Conciliación ERNI (págs. 6 y 9):** verificado en `data/market/esios_erni_merida220_2025-12_2026-11.csv`, `data/market/SOURCE.md`, `ADR 0029` y `docs/OPEN_QUESTIONS.md`: de 12 meses (`2025-12`–`2026-11`), `2` tienen cifra facilitada por el autor (`2026-06`: `44,65 %`, `2026-11`: `6,86 %`), `2` figuran como `not_published` (`2025-12`, `2026-01`), `8` como `pending` y **`0/12` están contrastados con su PDF original** (sin SHA-256 ni fecha de descarga). Corregida la pág. 6 que antes insinuaba `2/12` contrastados.
+  - Actualizados [`docs/campaign/HILO.md`](campaign/HILO.md) (índice del carrusel) y [`docs/campaign/ENTREGA.md`](campaign/ENTREGA.md) (`903,7 kB`, `carousel.mjs`, `fonts/`).
+- **QA visual:** las 10 páginas del PDF real rasterizadas a PNG `1080×1350` (WinRT `Windows.Data.Pdf.PdfDocument`) e inspeccionadas una por una; corregidos el espaciado interno en la leyenda RMS de la pág. 4 (`(REGF2)` / `(REGCP1)`) y la preservación de minúsculas en rutas de cabecera (`/planta?paso=4` en pág. 7 y `docs/OPEN_QUESTIONS.md` en pág. 9), regenerado y reinspeccionadas págs. 4, 7 y 9.
+
+### 2026-12-19 — Antigravity — Campaña de lanzamiento LinkedIn: Fases 3, 4 y 5 completas
+- **Vídeo y audio:** incorporada `media/campaign/vo_es.mp3` (`65,07 s`), instalado `Gyan.FFmpeg 9.1` a nivel de usuario y creado el pipeline reproducible `pnpm campaign:render` (`scripts/campaign/`: `export-series.py`, `align-vo.py`, `audio-mix.py`, `easing.mjs`, `plates.mjs`, `render-campaign.mjs`). Alineación determinista `scipy-acoustic-vad-dp-forced-aligner` (`67,07 s` totales; respaldo `P5–P10 = 35,47 s = 52,9 %`; aviso de planta ficticia `13,07 s`). Mezcla EBU R128 sin música externa: principal **`−14,11 LUFS` / `−1,49 dBTP`**, corte 15 s **`−14,23 LUFS` / `−1,50 dBTP`**.
+- **Exportaciones en `dist/campaign/` (gitignored, todas `H.264 High`, `yuv420p tv`, `30 fps`, `AAC 48 kHz`, `+faststart`, `< 11 MB`):** `vega_lanzamiento_4x5.mp4` (`8,13 MB`), `vega_lanzamiento_4x5_en.mp4` (`7,96 MB`), `vega_lanzamiento_16x9.mp4` (`10,46 MB`), `vega_lanzamiento_16x9_en.mp4` (`10,46 MB`), `vega_15s_4x5.mp4` (`2,98 MB`), `portada_4x5.png`, `portada_16x9.png` y 4 `.srt` ES/EN. QA visual sobre los 25 fotogramas + 7 parches (`P2/P3` ejes, `P5` 4:5 margen sobre subtítulos y limpieza residual, `P8` `0,3 pu` / `DISEÑO`, `yuv420p tv`): cero defectos.
+- **Hilo de construcción (`pnpm campaign:hilo`):** `docs/campaign/HILO.md` (Opción c: carrusel PDF de 10 págs. + 7 posts `≤ 1.300` car.) y `docs/campaign/hilo/` con `carrusel_vega_construccion.pdf` (`984,5 kB`), `7` fichas editoriales `1080×1350` y **`14` capturas reales `1440×900`** de la web (2 por post, incluyendo unifilar ISA-101, `SourcePanel`, `BOE-A-2020-8965`, PVGIS y anexo RMS).
+- **Entrega y PR:** escritos `POST_LANZAMIENTO.md`, `PRODUCCION.md`, `LICENCIAS_MEDIA.md`, `ENTREGA.md` y actualizadas `DECISIONES.md` (`D14–D17`). Verificado `check-no-domain-literals.mjs` (`0` hits). Rama `feat/campaign-launch` subida con PR abierto sin fusionar (nada publicado en LinkedIn).
+
+### 2026-12-19 — Antigravity — Campaña de lanzamiento LinkedIn: Fases 1 y 2 completas
+
+- **Qué se hizo (rama `feat/campaign-launch`, sin push a `main`):**
+  - **Fase 1 (material verificado):** creados [`docs/campaign/PRODUCTO.md`](campaign/PRODUCTO.md), [`docs/campaign/RESPALDO.md`](campaign/RESPALDO.md), [`docs/campaign/CRONOLOGIA.md`](campaign/CRONOLOGIA.md), [`docs/campaign/FUENTES_CIFRAS.md`](campaign/FUENTES_CIFRAS.md) y [`docs/campaign/DECISIONES.md`](campaign/DECISIONES.md) con cifras medidas directamente en el repositorio (`259` parámetros, `56/56` normativos y mercado verificados, `48` referencias, `20` cifras en `trace.json`, `79.843` líneas fuente) y en GitHub (`144` PRs / `142` fusionados, `40` ADRs en `main`, `25` ejecuciones `daily-run.yml` con `88,0 %` de éxito y `242,7 s` de media, `834` pruebas en verde en el CI `50509891758` + `2` `xfail` estrictos).
+  - **Fase 2 (guion, locución y planos):** creados [`docs/campaign/GUION.md`](campaign/GUION.md) (11 planos, ~`72 s`, `> 51 %` de respaldo real, más corte reutilizable de `15 s`), [`docs/campaign/LOCUCION_ELEVENLABS.md`](campaign/LOCUCION_ELEVENLABS.md) (`160` palabras ES + versión EN de `161` palabras añadida a petición del autor, `6` pausas SSML verificadas en ElevenLabs para Multilingual v2) y [`docs/campaign/PLANOS.md`](campaign/PLANOS.md) (encuadres nativos `4:5` y `16:9` a `2×`, todos los planos de respaldo con fuentes reales del repositorio).
+  - Creada la carpeta `media/campaign/` para recibir `vo_es.*` (y `vo_en.*`) del autor.
+- **Verificación:** `node scripts/check-no-domain-literals.mjs` limpio (`0` literales en `179` ficheros).
+- **Siguiente paso:** en cuanto el autor deposite `media/campaign/vo_es.*`, ejecutar Fases 3, 4 y 5 completas (pipeline reproducible `pnpm campaign:render`, alineación de audio por palabra, renders `4:5` + `16:9` + `15 s` + portadas + subtítulos ES/EN, mezcla `−14 LUFS`, hilo de construcción + carrusel PDF + imágenes, post principal, `ENTREGA.md` y PR abierto sin fusionar).
 
 ### 2026-12-19 — Antigravity — Release `v1.2`, paquete de datos y DOI de Zenodo (Fase 0 · 0-2)
 
