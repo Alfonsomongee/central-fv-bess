@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global window, document, requestAnimationFrame, setTimeout, HTMLElement */
 /**
  * Generates all 7 build-thread images (1080×1350 PNG) and the 10-page PDF carousel
  * (`docs/campaign/hilo/carrusel_vega_construccion.pdf`, 1080×1350) deterministically

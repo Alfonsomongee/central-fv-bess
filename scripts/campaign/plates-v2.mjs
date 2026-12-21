@@ -53,7 +53,6 @@ export function b7PlateHtml({ interUrl, monoUrl, width, height, dailyRuns, durat
   const totalRuns = dailyRuns?.total_runs ?? 25;
   const successRate = Math.round(dailyRuns?.success_rate_pct ?? 88);
   const padX = isPortrait ? 80 : 128;
-  const padY = isPortrait ? 110 : 96;
 
   return `<!doctype html>
 <html lang="es">
