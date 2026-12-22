@@ -173,11 +173,14 @@ def test_what_does_not_match_is_said(public: Path, name: str, change: Edit, said
     assert [p for p in _problems(public) if p.startswith(name) and said in p], _problems(public)
 
 
-def test_another_engine_version_is_only_a_warning(public: Path) -> None:
+def test_another_engine_version_is_only_a_warning_and_one_line_per_version(public: Path) -> None:
     _edit(public / "runs" / "year.json", lambda d: d["manifest"].update(engine_version="0.0.1"))
+    _edit(public / "runs" / "voltage_control.json", lambda d: d.update(engine_version="0.0.1"))
     report = verify_published(public)
     assert report.ok
-    assert [str(w) for w in report.warnings if "engine 0.0.1" in str(w)]
+    said = [str(w) for w in report.warnings if "engine 0.0.1" in str(w)]
+    assert len(said) == 1
+    assert said[0].startswith("2 files: ")
 
 
 def test_a_publication_is_right(live: Path) -> None:

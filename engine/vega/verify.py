@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -78,6 +79,7 @@ class Report:
     checked: list[str] = field(default_factory=list)
     problems: list[Finding] = field(default_factory=list)
     warnings: list[Finding] = field(default_factory=list)
+    other_engines: Counter[str] = field(default_factory=Counter)
 
     @property
     def ok(self) -> bool:
@@ -88,6 +90,13 @@ class Report:
 
     def warn(self, path: str, message: str) -> None:
         self.warnings.append(Finding(path, message))
+
+    def finished(self) -> Report:
+        """Say once, and not file by file, that there are results of another engine version."""
+        for version, count in sorted(self.other_engines.items()):
+            files = f"{count} file{'s' if count > 1 else ''}"
+            self.warn(files, f"made with engine {version}; the current one is {__version__}")
+        return self
 
     def equal(self, path: str, what: str, value: float, other: float, tolerance: float) -> None:
         """Report ``value`` of ``path`` if it is not the ``other``, computed from another place."""
@@ -182,7 +191,7 @@ def _provenance(report: Report, name: str, manifest: Doc, expected: dict[str, st
             report.problem(name, f"made with {kind} {shown}; the current one is {current[:8]}")
     version = manifest.get("engine_version", __version__)
     if version != __version__:
-        report.warn(name, f"made with engine {version}; the current one is {__version__}")
+        report.other_engines[version] += 1
 
 
 def _check_columns(report: Report, name: str, quarters: pd.DataFrame) -> None:
@@ -427,7 +436,7 @@ def verify_published(
             report.problem(
                 "runs/trace.json", f"{run['artifact']} is traced to registry {run['registry_hash']}"
             )
-    return report
+    return report.finished()
 
 
 # --- live-runs ---------------------------------------------------------------------------------
@@ -444,7 +453,7 @@ def verify_live_runs(live_dir: Path) -> Report:
         _history(_Files(live_dir, report))
     else:
         report.warn("history", "this publication has no history")
-    return report
+    return report.finished()
 
 
 def _live_days(files: _Files, index: Doc) -> None:
