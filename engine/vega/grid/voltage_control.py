@@ -20,14 +20,15 @@ from scipy.optimize import brentq
 
 from vega import __version__
 from vega.artifacts import write_json
+from vega.contracts import VoltageControl
 from vega.data.live_weather import MADRID_TZ
 from vega.defaults import (
     DEFAULT_ADR_DIR,
     DEFAULT_MARKET_CSV,
     DEFAULT_REGISTRY_DIR,
     DEFAULT_RUNS_DIR,
+    DEFAULT_VOLTAGE_PARAMETERS_DIR,
     DEFAULT_WEATHER_CSV,
-    REPO_ROOT,
 )
 from vega.grid.network import PlantNetwork, PowerFlowResult, build_plant_network, run_power_flow
 from vega.registry.check import ParameterSet, Registry, load_registry
@@ -36,7 +37,6 @@ from vega.sim.annual import DEFAULT_YEAR_END, DEFAULT_YEAR_START, simulate_year_
 from vega.topology.check import load_topology
 
 Modality = Literal["tr", "fixed", "basic"]
-DEFAULT_PARAMETERS_DIR = REPO_ROOT / "data" / "regulation"
 _P_NODE_STEP_MW = 8  # interpolation grid of the closed loop
 _CURVE_STEP_MW = 12
 _Q_TOL_MVAR = 1e-4  # literal-ok: root finding tolerance
@@ -53,7 +53,7 @@ class VoltageControlParams(ParameterSet):
 
 
 def load_voltage_control_parameters(
-    parameters_dir: Path = DEFAULT_PARAMETERS_DIR, adr_dir: Path = DEFAULT_ADR_DIR
+    parameters_dir: Path = DEFAULT_VOLTAGE_PARAMETERS_DIR, adr_dir: Path = DEFAULT_ADR_DIR
 ) -> VoltageControlParams:
     """Load the rules with the same checks as the registry."""
     loaded = load_registry(parameters_dir, adr_dir)
@@ -573,4 +573,4 @@ def run_voltage_control(
 
 
 def write_voltage_artifact(payload: dict[str, Any], *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
-    return write_json(out_dir / "voltage_control.json", payload)
+    return write_json(out_dir / "voltage_control.json", payload, contract=VoltageControl)

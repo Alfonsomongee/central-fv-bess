@@ -24,8 +24,8 @@ import pandas as pd
 
 from vega import __version__
 from vega.artifacts import write_json, write_parquet
+from vega.contracts import EventManifest
 from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_RUNS_DIR
-from vega.dynamics.generated import EventManifest
 from vega.registry.check import Registry, load_registry
 from vega.registry.generated import Kind
 

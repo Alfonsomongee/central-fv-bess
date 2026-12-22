@@ -111,7 +111,7 @@ export interface ForecastDay {
   /**
    * `pv_model_changed`: the forecast and the day cannot be shown to use the same PV parameters. `no_quarters`: the quarters of the day are not archived.
    */
-  excluded_reason: null | "no_snapshot" | "pv_model_changed" | "incomplete_snapshot" | "no_quarters";
+  excluded_reason: ("no_snapshot" | "pv_model_changed" | "incomplete_snapshot" | "no_quarters") | null;
   /**
    * Null in forecasts archived before 2026-12-22.
    */

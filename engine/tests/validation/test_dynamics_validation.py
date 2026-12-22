@@ -23,12 +23,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from vega.contracts import EventManifest
 from vega.defaults import DEFAULT_RUNS_DIR
 from vega.dynamics import (
     DEFAULT_EVENT_ID,
     WEAK_GRID_EVENT_ID,
     DynamicsConfig,
-    EventManifest,
     run_gfm_vs_gfl_event,
     run_single_case,
     total_xeff_at_poi_pu,

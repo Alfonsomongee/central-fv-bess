@@ -21,7 +21,14 @@ import pandas as pd
 
 from vega import __version__
 from vega.artifacts import write_json, write_parquet
-from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_RUNS_DIR, REPO_ROOT
+from vega.contracts import DipManifest
+from vega.defaults import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_DIP_PARAMETERS_DIR,
+    DEFAULT_REGISTRY_DIR,
+    DEFAULT_RUNS_DIR,
+    REPO_ROOT,
+)
 from vega.dynamics.event import (
     EXPORT_STRIDE,
     SYSTEM_BASE_MVA,
@@ -35,7 +42,6 @@ from vega.registry.generated import Kind, Parameter
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
-DEFAULT_PARAMETERS_DIR = REPO_ROOT / "data" / "dynamics"
 DEFAULT_POST_DIR = REPO_ROOT / "docs" / "devlog" / "huecos-de-tension"
 
 _PREFIX = "dip_ted749."
@@ -170,7 +176,7 @@ class DipParams(ParameterSet):
 
 
 def load_dip_parameters(
-    parameters_dir: Path = DEFAULT_PARAMETERS_DIR, adr_dir: Path = DEFAULT_ADR_DIR
+    parameters_dir: Path = DEFAULT_DIP_PARAMETERS_DIR, adr_dir: Path = DEFAULT_ADR_DIR
 ) -> DipParams:
     """Load the dip parameters with the same checks as the registry."""
     loaded = load_registry(parameters_dir, adr_dir)
@@ -377,7 +383,7 @@ def run_dip(
     grid: GridStrength = "normal",
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
-    parameters_dir: Path = DEFAULT_PARAMETERS_DIR,
+    parameters_dir: Path = DEFAULT_DIP_PARAMETERS_DIR,
 ) -> DipOutput:
     """Grid-following dip case on the normal or weak grid, with its step-halving check."""
     reg = load_registry(registry_dir, adr_dir)
@@ -497,7 +503,12 @@ def write_dip_artifacts(output: DipOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) 
     """Write the Parquet timeseries and the JSON manifest of one case."""
     return [
         write_parquet(out_dir / f"{output.event_id}.parquet", output.timeseries, index=False),
-        write_json(out_dir / f"{output.event_id}.manifest.json", output.manifest, sort_keys=True),
+        write_json(
+            out_dir / f"{output.event_id}.manifest.json",
+            output.manifest,
+            sort_keys=True,
+            contract=DipManifest,
+        ),
     ]
 
 
@@ -649,7 +660,7 @@ def write_dip_post(
     outputs: Sequence[DipOutput],
     *,
     out_dir: Path = DEFAULT_POST_DIR,
-    parameters_dir: Path = DEFAULT_PARAMETERS_DIR,
+    parameters_dir: Path = DEFAULT_DIP_PARAMETERS_DIR,
 ) -> tuple[Path, Path]:
     """Write the figure and ``post-data.json`` used to write the post by hand."""
     dip = load_dip_parameters(parameters_dir)

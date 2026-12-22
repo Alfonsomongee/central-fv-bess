@@ -18,7 +18,9 @@
     "./forecast-skill": "./generated/forecast-skill.ts",
     "./history-index": "./generated/history-index.ts",
     "./month-manifests": "./generated/month-manifests.ts",
-    "./year": "./generated/year.ts"
+    "./year": "./generated/year.ts",
+    "./dip-manifest": "./generated/dip-manifest.ts",
+    "./voltage-control": "./generated/voltage-control.ts"
   },
   "scripts": {
     "schema:gen": "node generate.mjs"
