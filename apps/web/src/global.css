@@ -3605,15 +3605,14 @@ b {
 
 .year-bars svg {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: 100%;
 }
 
 .year-bars__legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-1);
+  margin: var(--space-1) 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
 }
@@ -3627,7 +3626,7 @@ b {
   background: var(--color-text);
 }
 
-.year-bars__key--without::before {
+.year-bars__key--second::before {
   background: var(--color-control-normal);
 }
 
@@ -3750,16 +3749,16 @@ b {
   font-stretch: var(--stretch-text);
 }
 
-.year-bars__month {
+.year-bars__pair {
   cursor: default;
   outline: none;
 }
 
-.year-bars__month--dim {
+.year-bars__pair--dim {
   opacity: 0.4;
 }
 
-.year-bars__month:focus-visible .year-bars__hit {
+.year-bars__pair:focus-visible .year-bars__hit {
   stroke: var(--color-text-secondary);
 }
 

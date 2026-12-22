@@ -171,6 +171,12 @@ Estilo ISA-101: gris, el color solo para lo anormal.
   por mes con y sin batería y tres cifras de apoyo; el resto en «Más cifras». Debajo, «Cuánto cobra
   cada MWh» (ADR 0038): precio capturado del año (media del mercado, solo FV y FV con batería) en tres
   cifras de lectura, sin controles nuevos, y la tabla mes a mes plegada. Tres horizontes en pestañas — año real de 365 días (ADR 0020 con arrastre 48 h, auxiliares y térmica), proyección de degradación LFP a 10 años (ADR 0023) y registro diario acumulado de mercado real (ADR 0025) con exportación CSV/JSON.
+- **Registro diario**: todos los días, sin corte; los acumulados suman solo días cerrados y «hoy» se
+  nombra aparte. Los ciclos van sobre la energía útil. La fecha enlaza con su día en `/operacion` si el
+  archivo lo conserva. Cada pestaña carga y falla por su cuenta: el registro no necesita el año.
+- **«¿Acierta la previsión del día anterior?»** (ADR 0043), bajo el registro: tres cifras con su número de
+  días, barras de energía prevista y disponible por día, y la tabla plegada. Sin controles nuevos. Con
+  menos días de los que pide el fichero no se saca ninguna conclusión, y se dice.
 - En la pestaña del año, una tabla estática «¿Por qué esta batería y no otra?» (ADR 0039): ingreso
   bruto añadido de 16 tamaños precalculados de batería, con la de la planta marcada. En la pestaña de
   degradación, la misma batería con siete costes de ciclado (ciclos, SoH al año diez, ingreso). Son

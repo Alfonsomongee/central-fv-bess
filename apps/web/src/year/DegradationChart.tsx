@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import type uPlot from "uplot";
 import type { YearDegradationPoint } from "../data/year";
 import { CursorPlot } from "./CursorPlot";
-import { axisStyle, yearAreaFill } from "./plotStyle";
+import { axisStyle, paddedRange, yearAreaFill } from "./plotStyle";
 
 export function DegradationChart({
   title,
@@ -27,7 +27,7 @@ export function DegradationChart({
       ({
         legend: { show: false },
         padding: [8, 12, 0, 0],
-        scales: { x: { time: false }, y: { range: [80, 102] } },
+        scales: { x: { time: false }, y: { range: paddedRange(points.map((p) => p.soh_pct)) } },
         axes: [
           { ...axisStyle, values: (_u: uPlot, vals: number[]) => vals.map((v) => formatNumber(v, { digits: 0, locale })) },
           {
@@ -38,7 +38,7 @@ export function DegradationChart({
         ],
         series: [{}, { stroke: color.textPrimary, width: 1.6, fill: yearAreaFill, points: { show: true, size: 4 } }],
       }) satisfies Omit<uPlot.Options, "width" | "height" | "cursor" | "select">,
-    [locale],
+    [locale, points],
   );
   if (points.length === 0) return null;
   const readout = (i: number) => {

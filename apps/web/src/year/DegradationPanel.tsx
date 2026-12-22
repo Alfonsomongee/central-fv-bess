@@ -141,7 +141,7 @@ export function DegradationPanel({ year, size }: { readonly year: YearData; read
           </div>
           <p className="year-hero__basis">
             {t.cycleBasis}{" "}
-            <a href={ADR_DEG_HREF} target="_blank" rel="noreferrer">
+            <a className="hiw-link" href={ADR_DEG_HREF} target="_blank" rel="noreferrer">
               {t.cycleAdrLink}
             </a>
           </p>

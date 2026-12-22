@@ -231,7 +231,8 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
 
     await page.goto("/historico?tab=diario", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#ledger-title")).toBeVisible();
-    await expect(page.locator(".history-panel__meta")).toContainText("live-runs");
+    await expect(page.locator(".history-panel__meta").first()).toContainText("live-runs");
+    await expect(page.locator(".ledger-table tbody tr")).toHaveCount(1);
   });
 
   test("WebGL fallback (?quality=video) and context loss keep the plant visible without blank screen", async ({

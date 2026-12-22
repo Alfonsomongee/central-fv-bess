@@ -9,6 +9,7 @@ import { formatNumber, formatQuantity, THIN_NBSP } from "@vega/units";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useBoeProjects } from "../data/boeProjects";
+import { runCycles } from "../data/cycles";
 import { loadEventManifest, PUBLISHED_EVENT_ID, useEventStore, type EventManifest } from "../data/event";
 import { loadRunManifest, PUBLISHED_RUN_DATE } from "../data/run";
 import type { RunManifest } from "../data/runManifest";
@@ -211,6 +212,8 @@ export function HowItWorksView() {
   const q = (v: number | undefined, unit: Parameters<typeof formatQuantity>[1], digits = 1): string =>
     v === undefined ? "—" : formatQuantity(v, unit, { digits, locale });
 
+  const cycles = ready ? runCycles(runManifest.kpis, registry) : null;
+
   const plantHref = locale === "en" ? "/en/planta" : "/planta";
   const controlHref = locale === "en" ? "/en/operacion" : "/operacion";
   const historyHref = locale === "en" ? "/en/historico" : "/historico";
@@ -387,7 +390,7 @@ export function HowItWorksView() {
                     <td>{t.hiwKpiBessShifted}</td>
                     <td className="hiw-mono">{q(runManifest.kpis.bess_discharged_mwh, "MWh", 1)}</td>
                     <td>
-                      {t.hiwKpiCycles}: {formatNumber(runManifest.kpis.bess_equivalent_cycles ?? 0, { digits: 2, locale })}
+                      {t.hiwKpiCycles}: {cycles === null ? "—" : formatNumber(cycles, { digits: 2, locale })}
                     </td>
                   </tr>
                   <tr>

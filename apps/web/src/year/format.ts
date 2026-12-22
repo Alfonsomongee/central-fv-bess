@@ -22,3 +22,8 @@ export function dayLabel(seconds: number, locale: Locale): string {
     new Date(seconds * 1000),
   );
 }
+
+/** Day of a crowded axis, as «21 dic». */
+export function shortDay(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+}

@@ -16,8 +16,8 @@ describe("i18n", () => {
   });
 
   it("says the ledger cycles are those of the optimum, not of the fixed rules", () => {
-    expect(messages.es.ledgerColCycles).toBe("Ciclos (óptimo)");
-    expect(messages.en.ledgerColCycles).toBe("Cycles (optimum)");
+    expect(messages.es.ledgerColCycles).toBe("Ciclos (óptimo, energía útil)");
+    expect(messages.en.ledgerColCycles).toBe("Cycles (optimum, usable energy)");
   });
 
   it("does not call the generation delivered, and says whose battery discharge the day total is", () => {
@@ -100,6 +100,7 @@ describe("i18n", () => {
       "no",
       "plantName",
       "plantNameShort",
+      "skillErrorWord",
       "speedFactor",
       "trendBessSoc",
       "trendPoiActual",

@@ -9,8 +9,8 @@ import { monthlyTotals, type YearColumn, type YearData } from "../data/year";
 import { useLocale, useMessages } from "../i18n";
 import { CaptureSection } from "./CaptureSection";
 import type { XRange } from "./CursorPlot";
-import { dayX, monthLabel } from "./format";
-import { MonthlyBars } from "./MonthlyBars";
+import { dayX, longDate, monthLabel } from "./format";
+import { PairedBars, type BarPair } from "./PairedBars";
 import { SizingSection } from "./SizingSection";
 import { UnavailableSection } from "./UnavailableSection";
 import { YearChart, type Line } from "./YearChart";
@@ -77,13 +77,32 @@ export function AnnualPanel({
     }));
   }, [year]);
 
+  const bars = months.map(({ month, values: [, , withBattery = 0, without = 0] }): BarPair => {
+    const name = monthLabel(month, locale);
+    return {
+      id: month,
+      tick: name.slice(0, 3),
+      first: withBattery,
+      second: without,
+      detail: `${name}: ${t.yearSeriesRevenue} ${q(withBattery, "€", 0)} · ${t.yearSeriesPvOnly} ${q(without, "€", 0)} · ${t.yearBarsAdded} ${q(withBattery - without, "€", 0)}`,
+    };
+  });
+  const best = bars.reduce<BarPair | null>(
+    (top, bar) => (top && top.first - top.second >= bar.first - bar.second ? top : bar),
+    null,
+  );
+
   return (
     <>
       <section className="hiw-section year-hero" aria-labelledby="year-hero-figure">
         <p id="year-hero-figure" className="year-hero__figure">
           {q(k.bess_added_revenue_eur, "€", 0)}
         </p>
-        <p className="year-hero__label">{t.yearHeroLabel}</p>
+        <p className="year-hero__label">
+          {t.yearHeroLabel
+            .replace("{start}", longDate(year.periodStart, locale))
+            .replace("{end}", longDate(year.periodEnd, locale))}
+        </p>
         <p className="year-hero__sub">
           {t.yearKpiAddedSub
             .replace("{revenue}", q(k.revenue_eur, "€", 0))
@@ -96,14 +115,16 @@ export function AnnualPanel({
         <h2 id="year-monthly" className="hiw-h2">
           {t.yearMonthlyTitle}
         </h2>
-        <MonthlyBars
-          rows={months.map((m) => ({ month: m.month, withBess: m.values[2] ?? 0, without: m.values[3] ?? 0 }))}
-          locale={locale}
-          withLabel={t.yearSeriesRevenue}
-          withoutLabel={t.yearSeriesPvOnly}
-          addedLabel={t.yearBarsAdded}
+        <PairedBars
+          pairs={bars}
+          firstLabel={t.yearSeriesRevenue}
+          secondLabel={t.yearSeriesPvOnly}
           hint={t.yearBarsHint}
-          ariaTemplate={t.yearMonthlyAria}
+          label={
+            best
+              ? t.yearMonthlyAria.replace("{month}", monthLabel(best.id, locale)).replace("{added}", q(best.first - best.second, "€", 0))
+              : t.yearMonthlyTitle
+          }
         />
       </section>
 

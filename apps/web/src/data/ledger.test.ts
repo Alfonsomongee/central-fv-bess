@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ledgerToCsv,
   ledgerToJson,
@@ -35,43 +35,30 @@ const SAMPLE_ROW: DailyLedgerRow = {
 };
 
 describe("daily ledger client", () => {
-  it("parses valid rows sorted by date_local and skips malformed entries", () => {
+  it("puts the rows in order and counts the ones it cannot read (A16)", () => {
     const second = { ...SAMPLE_ROW, date_local: "2026-12-11" };
-    const parsed = parseLedgerRows([SAMPLE_ROW, { date_local: "bad" }, second]);
-    expect(parsed.map((r) => r.date_local)).toEqual(["2026-12-11", "2026-12-12"]);
+    const { rows, discarded } = parseLedgerRows([
+      SAMPLE_ROW,
+      { date_local: "bad" },
+      second,
+      { ...SAMPLE_ROW, revenue_mpc_eur: "many" },
+    ]);
+    expect(rows.map((r) => r.date_local)).toEqual(["2026-12-11", "2026-12-12"]);
+    expect(discarded).toBe(2);
   });
 
-  it("reads Supabase first when credentials are configured, else falls back cleanly to live-runs", async () => {
-    const fetchMock = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(JSON.stringify([SAMPLE_ROW]), { status: 200 }))
-      .mockResolvedValueOnce(new Response("server error", { status: 500 }))
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ schema_version: 1, updated_utc: "2026-12-13T08:00:00Z", rows: [SAMPLE_ROW] }), {
-          status: 200,
-        }),
-      );
-    vi.stubGlobal("fetch", fetchMock);
-
-    try {
-      const fromSupa = await loadDailyLedger(undefined, {
-        supabaseUrl: "https://example.supabase.co",
-        supabaseAnonKey: "anon-key",
-        liveRunsBaseUrl: "https://live/",
-      });
-      expect(fromSupa.source).toBe("supabase");
-      expect(fromSupa.rows).toHaveLength(1);
-
-      const fallback = await loadDailyLedger(undefined, {
-        supabaseUrl: "https://example.supabase.co",
-        supabaseAnonKey: "anon-key",
-        liveRunsBaseUrl: "https://live/",
-      });
-      expect(fallback.source).toBe("live-runs");
-      expect(fallback.rows).toHaveLength(1);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it("keeps the columns added in December and tells an absent one from an empty one", () => {
+    const { rows } = parseLedgerRows([
+      { ...SAMPLE_ROW, date_local: "2026-12-11" },
+      { ...SAMPLE_ROW, pv_available_mwh: 412.3, forecast_error_net_eur: null, cycle_basis: "usable", other: 1 },
+    ]);
+    expect(rows[0]).toEqual({ ...SAMPLE_ROW, date_local: "2026-12-11" });
+    expect(rows[1]).toEqual({
+      ...SAMPLE_ROW,
+      pv_available_mwh: 412.3,
+      forecast_error_net_eur: null,
+      cycle_basis: "usable",
+    });
   });
 
   it("serializes daily ledger and monthly CSV exports accurately", () => {
@@ -80,6 +67,8 @@ describe("daily ledger client", () => {
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain("date_local,day_kind,pv_forecast_mwh");
     expect(lines[1]).toContain("2026-12-12,observed,410.5");
+    // The columns of December go last, so a script that reads by position still works.
+    expect(lines[0]).toMatch(/,updated_utc,cycle_basis,pv_available_mwh,/);
 
     const monthly = yearMonthsToCsv([
       { month: "2026-05", pvMwh: 38120.5, shiftedMwh: 10200.1, revenueEur: 2150000, pvOnlyRevenueEur: 950000 },
@@ -108,12 +97,74 @@ describe("daily ledger client", () => {
 
   it("carries the same credits inside the JSON download without touching the rows", () => {
     const json = JSON.parse(
-      ledgerToJson({ source: "live-runs", updatedUtc: "2026-12-13T08:00:00Z", rows: [SAMPLE_ROW] }),
+      ledgerToJson({ source: "live-runs", updatedUtc: "2026-12-13T08:00:00Z", rows: [SAMPLE_ROW], discarded: 0 }),
     ) as { data_sources: { name: string; license: string; url: string }[]; source: string; rows: unknown[] };
     expect(json.data_sources.map((s) => s.name)).toEqual(["Open-Meteo", "OMIE"]);
     expect(json.data_sources.every((s) => s.license !== "" && s.url.startsWith("https://"))).toBe(true);
     expect(json.source).toBe("live-runs");
     expect(json.rows).toEqual([SAMPLE_ROW]);
+  });
+});
+
+describe("where the ledger is read from (A16)", () => {
+  const SUPABASE = { supabaseUrl: "https://example.supabase.co", supabaseAnonKey: "anon-key" };
+  const LIVE = { liveRunsBaseUrl: "https://live/" };
+  /** PostgREST never gives more than this many rows at once, whatever is asked for. */
+  const SERVER_LIMIT = 1000;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  /** Days from 2020-01-01 on, one row each. */
+  const daysOf = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      ...SAMPLE_ROW,
+      date_local: new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10),
+    }));
+
+  function serve(answers: { supabase?: readonly object[] | number; file?: readonly object[] | number }): void {
+    vi.stubGlobal("fetch", (address: string) => {
+      const url = new URL(address);
+      const fromTable = url.host === "example.supabase.co";
+      const answer = fromTable ? answers.supabase : answers.file;
+      if (answer === undefined) return Promise.reject(new TypeError("network down"));
+      if (typeof answer === "number") return Promise.resolve(new Response("no", { status: answer }));
+      if (!fromTable) {
+        return Promise.resolve(Response.json({ schema_version: 1, updated_utc: "2026-12-13T08:00:00Z", rows: answer }));
+      }
+      const query = url.searchParams;
+      const ordered = query.get("order") === "date_local.desc" ? [...answer].reverse() : answer;
+      const offset = Number(query.get("offset") ?? 0);
+      const limit = Math.min(Number(query.get("limit") ?? SERVER_LIMIT), SERVER_LIMIT);
+      return Promise.resolve(Response.json(ordered.slice(offset, offset + limit)));
+    });
+  }
+
+  it("reads every day of a table longer than what the server gives at once", async () => {
+    const days = daysOf(2100);
+    serve({ supabase: days });
+    const ledger = await loadDailyLedger(undefined, { ...SUPABASE, ...LIVE });
+    expect(ledger.source).toBe("supabase");
+    expect(ledger.rows).toHaveLength(2100);
+    expect(ledger.rows.at(-1)?.date_local).toBe(days.at(-1)?.date_local);
+  });
+
+  it("goes to the published file when the table is empty, unreadable or unreachable", async () => {
+    for (const supabase of [[], [{ date_local: "bad" }], 401, undefined] as const) {
+      serve({ ...(supabase === undefined ? {} : { supabase }), file: [SAMPLE_ROW] });
+      const ledger = await loadDailyLedger(undefined, { ...SUPABASE, ...LIVE });
+      expect(ledger).toMatchObject({ source: "live-runs", rows: [SAMPLE_ROW], discarded: 0 });
+    }
+  });
+
+  it("tells a ledger without days from one that could not be read", async () => {
+    serve({ file: [] });
+    expect((await loadDailyLedger(undefined, LIVE)).rows).toEqual([]);
+    serve({ file: 404 });
+    await expect(loadDailyLedger(undefined, LIVE)).rejects.toThrow("404");
+    serve({ supabase: [] });
+    await expect(loadDailyLedger(undefined, { ...SUPABASE, ...LIVE })).rejects.toThrow();
   });
 });
 

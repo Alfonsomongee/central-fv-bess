@@ -57,7 +57,7 @@ export function SizingSection({ size }: { readonly size: SensitivityData }) {
       </div>
       <p className="year-hero__basis">
         {t.sizingBasis}{" "}
-        <a href={ADR_SIZING_HREF} target="_blank" rel="noreferrer">
+        <a className="hiw-link" href={ADR_SIZING_HREF} target="_blank" rel="noreferrer">
           {t.sizingAdrLink}
         </a>
       </p>

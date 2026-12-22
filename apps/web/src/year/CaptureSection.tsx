@@ -56,7 +56,7 @@ export function CaptureSection({ cap }: { readonly cap: CaptureData }) {
       </dl>
       <p className="year-hero__basis">
         {t.captureBasis}{" "}
-        <a href={ADR_CAPTURE_HREF} target="_blank" rel="noreferrer">
+        <a className="hiw-link" href={ADR_CAPTURE_HREF} target="_blank" rel="noreferrer">
           {t.captureAdrLink}
         </a>
       </p>
