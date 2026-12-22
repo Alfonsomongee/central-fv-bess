@@ -1,8 +1,10 @@
-import { THIN_NBSP } from "@vega/units";
+import { readFileSync } from "node:fs";
+import { formatQuantity, THIN_NBSP } from "@vega/units";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Router } from "wouter";
-import type { EmsComparison, EmsStrategy } from "@vega/schema/run-manifest";
+import type { AddedValue, EmsComparison, EmsStrategy } from "@vega/schema/run-manifest";
+import { parseManifest } from "../data/runManifest";
 import { EmsPanel } from "./EmsPanel";
 
 const strategy = (revenueEur: number): EmsStrategy => ({
@@ -120,5 +122,111 @@ describe("EmsPanel leading figure (T17)", () => {
 
   it("draws one bar row per strategy", () => {
     expect([...html("/operacion", withMpc).matchAll(/class="cr-ems__bar-row"/g)]).toHaveLength(4);
+  });
+});
+
+const render = (path: string, summary: EmsComparison) =>
+  renderToStaticMarkup(
+    <Router ssrPath={path}>
+      <EmsPanel ems={summary} />
+    </Router>,
+  );
+
+describe("EmsPanel forecast error cost (A3)", () => {
+  const withCost = (extra: Partial<EmsComparison>): EmsComparison => ({ ...ems, forecast_error_cost_eur: 1862.48, ...extra });
+  const header = (html: string) => /data-forecast-cost="">(.*?)<\/span>/.exec(html)?.[1] ?? null;
+
+  it("shows the cost after cycling when the run has it", () => {
+    const html = render("/operacion", withCost({ forecast_error_net_eur: 1748.42 }));
+    expect(header(html)).toBe(`Coste de error de previsión: 1.748${THIN_NBSP}€ (tras ciclado)`);
+    expect(html).not.toContain("antes de calcularse");
+  });
+
+  it("falls back to the gross cost of an older run, and says so", () => {
+    const html = render("/operacion", withCost({}));
+    expect(header(html)).toBe(`Coste de error de previsión: 1.862${THIN_NBSP}€ (bruto)`);
+    expect(html).toContain("antes de calcularse");
+    expect(header(render("/en/operacion", withCost({})))).toBe(`Forecast error cost: 1,862${THIN_NBSP}€ (gross)`);
+  });
+
+  it("keeps a negative cost in sight and explains it with the charge left by each strategy", () => {
+    const left = (soc: number): EmsStrategy => ({ ...strategy(12_000), final_soc_pct: soc });
+    const html = render(
+      "/operacion",
+      withCost({
+        forecast_error_net_eur: -35.2,
+        strategies: { fixed_rules: left(20), predictive_mpc: left(14.6), perfect_foresight: left(20) },
+      }),
+    );
+    expect(header(html)).toBe(`Coste de error de previsión: −35${THIN_NBSP}€ (tras ciclado)`);
+    expect(html).toContain('data-testid="ems-negative-cost"');
+    expect(html).toContain(`14,6${THIN_NBSP}%`);
+    expect(render("/operacion", withCost({ forecast_error_net_eur: 35 }))).not.toContain("ems-negative-cost");
+  });
+
+  it("says nothing about a forecast that the run does not have", () => {
+    expect(header(render("/operacion", ems))).toBeNull();
+  });
+});
+
+describe("EmsPanel origin of the added revenue (C4, ADR 0042)", () => {
+  const manifest = parseManifest(JSON.parse(readFileSync("public/runs/2026-05-26.manifest.json", "utf8")));
+  const reference = manifest.ems as EmsComparison;
+  const eur = (v: number) => formatQuantity(v, "€", { digits: 2, locale: "es", signDisplay: "exceptZero" });
+  /** Rows of the table of origins, first cell included. */
+  const origins = (html: string): string[][] => {
+    const table = /<table[^>]*data-origin.*?<\/table>/.exec(html)?.[0] ?? "";
+    return [...table.matchAll(/<tr>.*?<\/tr>/g)].map((row) => [...row[0].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1] ?? ""));
+  };
+  const PARTS = ["discharge_sale_eur", "charge_opportunity_eur", "curtailment_avoided_eur", "auxiliaries_eur"] as const;
+
+  it("prints the four items and a total that is their sum, to the cent, on the reference day", () => {
+    const rows = origins(render("/operacion", reference));
+    const strategies = [reference.strategies.fixed_rules, reference.strategies.perfect_foresight];
+    expect(rows).toHaveLength(6);
+    PARTS.forEach((part, i) => {
+      expect(rows[i + 1]?.slice(1)).toEqual(strategies.map((s) => eur((s.added_value as AddedValue)[part])));
+    });
+    expect(rows[5]?.slice(1)).toEqual(
+      strategies.map((s) => {
+        const parts = s.added_value as AddedValue;
+        const total = PARTS.reduce((sum, part) => sum + parts[part], 0);
+        expect(total).toBeCloseTo(s.revenue_eur - reference.pv_only_revenue_eur, 6);
+        return eur(total);
+      }),
+    );
+  });
+
+  it("tells the reference day in one sentence, with the sun that would have been lost", () => {
+    const html = render("/operacion", reference);
+    expect(html).toContain(`Con reglas fijas, la batería vende por 39.059${THIN_NBSP}€`);
+    expect(html).toContain(`211,0${THIN_NBSP}MWh`);
+  });
+
+  it("does not speak of lost sun on a day without curtailment", () => {
+    const added: AddedValue = {
+      discharge_sale_eur: 900,
+      charge_opportunity_eur: -500,
+      curtailment_avoided_eur: 0,
+      auxiliaries_eur: -100,
+      total_eur: 300,
+      curtailment_avoided_mwh: 0,
+      auxiliaries_mwh: 1,
+    };
+    const part = (revenue: number): EmsStrategy => ({ ...moving(revenue), added_value: added });
+    const html = render("/operacion", {
+      ...ems,
+      strategies: { fixed_rules: part(10_300), predictive_mpc: part(10_300), perfect_foresight: part(10_300) },
+    });
+    expect(html).toContain("Con la estrategia predictiva, la batería vende por");
+    expect(html).not.toContain("se habrían recortado");
+  });
+
+  it("has no table for an older run, nor a sentence about a battery that did not move", () => {
+    expect(origins(render("/operacion", ems))).toEqual([]);
+    const still = { ...reference.strategies.fixed_rules, bess_charged_mwh: 0, bess_discharged_mwh: 0 };
+    const html = render("/operacion", { ...reference, strategies: { ...reference.strategies, fixed_rules: still } });
+    expect(html).not.toContain("la batería vende por");
+    expect(origins(html)).toHaveLength(6);
   });
 });

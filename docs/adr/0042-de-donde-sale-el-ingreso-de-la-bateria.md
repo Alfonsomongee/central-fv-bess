@@ -7,9 +7,9 @@
 
 ## Contexto
 La sala de control enseña cuánto ingresa cada estrategia y cuánto ingresaría la planta sin batería,
-pero no por qué. El 2026-12-12 las reglas fijas ingresaron 76.783,96 € y el óptimo 78.411,98 €: con
-esas dos cifras no se sabe si la diferencia viene de vender más caro, de cargar más barato o de
-perder menos sol.
+pero no por qué. El 2026-12-12 la planta sin batería habría ingresado 78.411,98 €; con reglas fijas
+ingresó menos, 76.783,96 €, y con el óptimo más, 88.063,08 €. Con esas cifras no se sabe si la
+diferencia viene de vender más caro, de cargar más barato, de perder menos sol o de los auxiliares.
 
 ## Decisión
 La diferencia entre una estrategia y la planta solo con FV se descompone cuarto a cuarto, en la misma

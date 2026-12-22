@@ -3024,6 +3024,25 @@ body {
   border-top: 1px solid var(--hairline);
 }
 
+.cr-ems__note--open {
+  margin: 0;
+  border-top: 0;
+}
+
+.cr-ems__origin-title {
+  margin: var(--space-2) 0 var(--space-half);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.cr-ems__origin-text {
+  max-width: 90ch;
+  margin: 0;
+  padding: var(--space-half) 0 var(--space-1);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
 /* The idle-strategy note sits with the table it explains; only the first note is pushed down. */
 .cr-ems__idle + .cr-ems__note {
   margin-top: 0;
