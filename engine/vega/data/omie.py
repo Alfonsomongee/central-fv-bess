@@ -18,11 +18,13 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import requests
 
+from vega.data.http import RetryPolicy, get_text
+
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 OMIE_MARGINALPDBC_URL = (
     "https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_{ymd}.1"
 )
-_USER_AGENT = "vega-del-guadiana-sim/0.0.0 (+https://github.com/Alfonsomongee/central-fv-bess)"
+_POLICY = RetryPolicy(timeout_s=20.0)  # literal-ok: HTTP timeout (s)
 
 
 def parse_marginalpdbc(text: str, *, tz: ZoneInfo = MADRID_TZ) -> pd.DataFrame:
@@ -84,7 +86,6 @@ def fetch_omie_day(
     cache_dir: Path,
     session: requests.Session | None = None,
     refresh: bool = False,
-    timeout_s: float = 20.0,  # literal-ok: HTTP timeout
 ) -> pd.DataFrame:
     """Fetch (or read from local gitignored cache) one day of OMIE 15-min Spain prices."""
     ymd = day.strftime("%Y%m%d")
@@ -96,10 +97,12 @@ def fetch_omie_day(
         text = cached.read_text(encoding="latin-1")
     else:
         url = OMIE_MARGINALPDBC_URL.format(ymd=ymd)
-        client = session or requests.Session()
-        resp = client.get(url, headers={"User-Agent": _USER_AGENT}, timeout=timeout_s)
-        resp.raise_for_status()
-        text = resp.content.decode("latin-1")
+        text = get_text(
+            url,
+            encoding="latin-1",
+            policy=_POLICY,
+            transport=None if session is None else session.request,
+        )
         if "MARGINALPDBC" not in text:
             raise ValueError(f"Unexpected response from OMIE for {day}: missing MARGINALPDBC")
         cached.write_text(text, encoding="latin-1")

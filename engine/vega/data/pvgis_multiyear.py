@@ -30,10 +30,10 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import numpy as np
-import requests
 from pydantic import BaseModel, ConfigDict, Field
 
 from vega import __version__
+from vega.data.http import RetryPolicy, get_json
 from vega.registry.check import REPO_ROOT, Registry
 
 PVGIS_DIR = REPO_ROOT / "data" / "weather" / "pvgis"
@@ -120,10 +120,8 @@ def annual_sums(payload: dict[str, Any], field: str) -> dict[int, tuple[int, flo
 
 
 def _default_fetch(url: str, params: dict[str, str | float | int]) -> dict[str, Any]:
-    response = requests.get(url, params=params, timeout=300)
-    response.raise_for_status()
-    data: dict[str, Any] = response.json()
-    return data
+    # 19 years of hourly data: PVGIS needs minutes, not seconds, to answer.
+    return get_json(url, params, policy=RetryPolicy(timeout_s=300.0))  # literal-ok: timeout (s)
 
 
 def prepare_annual_table(

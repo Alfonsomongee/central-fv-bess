@@ -23,7 +23,6 @@ from __future__ import annotations
 import json
 import math
 import re
-import time
 from collections.abc import Callable, Iterable, Sequence
 from datetime import date, timedelta
 from pathlib import Path
@@ -33,6 +32,7 @@ from urllib.parse import urlparse
 import pandas as pd
 import requests
 
+from vega.data.http import RetryPolicy, request
 from vega.data.secrets import require_key
 
 BASE_URL = "https://opendata.aemet.es/opendata"
@@ -60,22 +60,16 @@ class AemetError(RuntimeError):
     """AEMET answered with an error state (the message never contains the key)."""
 
 
+_POLICY = RetryPolicy(attempts=4, backoff_s=4.0, timeout_s=60.0)  # literal-ok: HTTP policy
+
+
 def _http_get(url: str, headers: dict[str, str]) -> bytes:
-    for attempt in range(4):
-        try:
-            resp = requests.get(url, headers=headers, timeout=60)
-        except (requests.ConnectionError, requests.Timeout) as exc:
-            if attempt == 3:
-                raise AemetError(f"AEMET unreachable: {type(exc).__name__}") from None
-            time.sleep(2**attempt)
-            continue
-        if resp.status_code == 429 and attempt < 3:
-            time.sleep(2 ** (attempt + 2))
-            continue
-        if resp.status_code >= 400:
-            raise AemetError(f"AEMET HTTP {resp.status_code}")
-        return resp.content
-    raise AemetError("AEMET: retries exhausted")
+    try:
+        return request("GET", url, headers=headers, policy=_POLICY).content
+    except requests.HTTPError as exc:
+        raise AemetError(f"AEMET HTTP {exc.response.status_code}") from None
+    except requests.RequestException as exc:
+        raise AemetError(f"AEMET unreachable: {type(exc).__name__}") from None
 
 
 def decode_json(raw: bytes) -> Any:

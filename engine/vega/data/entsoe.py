@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import io
 import re
-import time
 import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Callable
@@ -31,6 +30,7 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import requests
 
+from vega.data.http import RetryPolicy, request
 from vega.data.secrets import require_key
 
 BASE_URL = "https://web-api.tp.entsoe.eu/api"
@@ -46,24 +46,18 @@ class EntsoeError(RuntimeError):
     """The platform answered without a balancing document (the message never contains the token)."""
 
 
+_POLICY = RetryPolicy(attempts=4, backoff_s=2.0, timeout_s=120.0)  # literal-ok: HTTP policy
+
+
 def _http_get(url: str, params: dict[str, str]) -> bytes:
-    for attempt in range(4):
-        try:
-            resp = requests.get(url, params=params, timeout=120)
-        except requests.RequestException as exc:
-            # The URL carries the token: report the error type only, never the exception text.
-            retryable = isinstance(exc, (requests.ConnectionError, requests.Timeout))
-            if attempt == 3 or not retryable:
-                raise EntsoeError(f"ENTSO-E unreachable: {type(exc).__name__}") from None
-            time.sleep(2**attempt)
-            continue
-        if resp.status_code == 429 and attempt < 3:
-            time.sleep(2 ** (attempt + 2))
-            continue
-        if resp.status_code >= 400:
-            raise EntsoeError(f"ENTSO-E HTTP {resp.status_code}: {_reason(resp.content)}")
-        return resp.content
-    raise EntsoeError("ENTSO-E: retries exhausted")
+    try:
+        return request("GET", url, params=params, policy=_POLICY).content
+    except requests.HTTPError as exc:
+        answer = exc.response
+        raise EntsoeError(f"ENTSO-E HTTP {answer.status_code}: {_reason(answer.content)}") from None
+    except requests.RequestException as exc:
+        # The URL carries the token: report the error type only, never the exception text.
+        raise EntsoeError(f"ENTSO-E unreachable: {type(exc).__name__}") from None
 
 
 def _local(tag: str) -> str:

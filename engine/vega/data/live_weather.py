@@ -26,7 +26,6 @@ References:
 from __future__ import annotations
 
 import json
-import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -35,13 +34,14 @@ from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 import pandas as pd
-import requests
+
+from vega.artifacts import write_json
+from vega.data.http import get_json
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 SATELLITE_ARCHIVE_URL = "https://satellite-api.open-meteo.com/v1/archive"
 SATELLITE_MODEL = "satellite_radiation_seamless"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
-_USER_AGENT = "vega-del-guadiana-sim/0.0.0 (+https://github.com/Alfonsomongee/central-fv-bess)"
 
 RADIATION_VARS = ("shortwave_radiation", "direct_normal_irradiance", "diffuse_radiation")
 AIR_VARS = ("temperature_2m", "wind_speed_10m")
@@ -112,32 +112,6 @@ def parse_hourly(payload: dict[str, Any], variables: Sequence[str]) -> tuple[pd.
     return df.sort_index(), float(payload.get("elevation", 0.0))
 
 
-def _http_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-    """GET with retries: the workflow runs every hour and a slow answer must not sink the run."""
-    attempts = 3  # literal-ok: HTTP retry count
-    for attempt in range(1, attempts + 1):
-        try:
-            resp = requests.get(
-                url,
-                params=params,
-                headers={"User-Agent": _USER_AGENT},
-                timeout=30.0,  # literal-ok: HTTP timeout
-            )
-            if resp.status_code >= 500 and attempt < attempts:  # literal-ok: HTTP status class
-                raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
-            resp.raise_for_status()
-            data: dict[str, Any] = resp.json()
-            return data
-        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as exc:
-            retryable = not isinstance(exc, requests.HTTPError) or (
-                exc.response is not None and exc.response.status_code >= 500  # literal-ok: HTTP
-            )
-            if not retryable or attempt == attempts:
-                raise
-            time.sleep(5.0 * attempt)  # literal-ok: HTTP retry backoff (s)
-    raise AssertionError("unreachable")
-
-
 def _cached(
     fetch: Fetcher, url: str, params: dict[str, str | float], cache_file: Path | None
 ) -> dict[str, Any]:
@@ -146,8 +120,7 @@ def _cached(
         return cached
     payload = fetch(url, params)
     if cache_file is not None:
-        cache_file.parent.mkdir(parents=True, exist_ok=True)
-        cache_file.write_text(json.dumps(payload), encoding="utf-8")
+        write_json(cache_file, payload, indent=None)
     return payload
 
 
@@ -184,13 +157,15 @@ def fetch_live_weather(
     latitude_deg: float,
     longitude_deg: float,
     today: date,
+    now_utc: datetime,
     cache_dir: Path | None = None,
-    fetch: Fetcher = _http_fetch,
+    fetch: Fetcher = get_json,
 ) -> LiveWeather:
     """Hourly weather of local ``day`` for a real-day run of the given ``kind``.
 
     ``today`` is the local date the run is made on: it fixes the Forecast API window
-    (``past_days`` / ``forecast_days``), which only reaches 92 days back and 16 ahead.
+    (``past_days`` / ``forecast_days``), which only reaches 92 days back and 16 ahead. ``now_utc``
+    is the instant of the run: the satellite archive refuses dates after its UTC date.
     """
     offset = (day - today).days
     if kind == "observed" and offset >= 0:
@@ -233,7 +208,7 @@ def fetch_live_weather(
         last_hour_date = (end + pd.Timedelta(hours=1)).date()
         if kind == "today":
             last_hour_date = min(
-                last_hour_date, (end - pd.Timedelta(hours=1)).date(), datetime.now(UTC).date()
+                last_hour_date, (end - pd.Timedelta(hours=1)).date(), now_utc.astimezone(UTC).date()
             )
         sat_params: dict[str, str | float] = {
             **loc,
@@ -261,19 +236,19 @@ def fetch_live_weather(
     else:
         hourly = fc_day
 
-    forecast_hourly: pd.DataFrame | None = None
-    if kind == "today":
-        forecast_hourly = fc_day[list(_BOUNDS)].assign(elevation_m=elevation_m)
-    elif kind == "scheduled":
-        forecast_hourly = hourly
-
     hourly = hourly[list(_BOUNDS)]
     check_plausible(hourly)
     hourly = hourly.assign(elevation_m=elevation_m)
-    if forecast_hourly is not None and forecast_hourly is hourly:
+
+    # The forecast goes through the same PV model as the day it is compared with, so it carries
+    # the same columns; ``simulate_pv`` assumes sea level when ``elevation_m`` is missing.
+    forecast_hourly: pd.DataFrame | None = None
+    if kind == "scheduled":
         forecast_hourly = hourly
-    elif forecast_hourly is not None:
+    elif kind == "today":
+        forecast_hourly = fc_day[list(_BOUNDS)]
         check_plausible(forecast_hourly)
+        forecast_hourly = forecast_hourly.assign(elevation_m=elevation_m)
     return LiveWeather(
         hourly=hourly,
         elevation_m=elevation_m,

@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-import json
-from datetime import date
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+from live_fixtures import NOW, TODAY, fake_fetch, fake_prices
 
 from vega.bess import BessModel
-from vega.data.live_weather import FORECAST_URL, SATELLITE_ARCHIVE_URL, fetch_live_weather
-from vega.data.omie import parse_marginalpdbc
+from vega.data.live_weather import fetch_live_weather
 from vega.market import (
     ArbitrageConfig,
     EmsRuleConfig,
@@ -22,8 +19,6 @@ from vega.market import (
 )
 from vega.pv import simulate_pv
 from vega.registry.check import REPO_ROOT, load_registry
-
-FIXTURES = Path(__file__).parent / "fixtures" / "live"
 
 
 def _assert_strategy_invariants(res: Any, cfg: ArbitrageConfig, pv_avail: np.ndarray) -> None:
@@ -104,28 +99,20 @@ def test_ems_determinism_and_live_fixture_consistency() -> None:
     cfg = ArbitrageConfig.from_registry(reg)
     rule_cfg = EmsRuleConfig.from_registry(reg)
     bess = BessModel.from_registry(reg)
-    today = date(2026, 12, 10)
     lat = float(reg.parameters["site.latitude_deg"].value)
     lon = float(reg.parameters["site.longitude_deg"].value)
 
-    def _fake_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-        if url == SATELLITE_ARCHIVE_URL:
-            name = "satellite_2026-12-10.json"
-        elif url == FORECAST_URL and int(params["past_days"]) > 1:
-            name = "forecast_observed_2026-12-09.json"
-        elif url == FORECAST_URL and int(params["forecast_days"]) == 2:
-            name = "forecast_today_2026-12-10.json"
-        else:
-            name = "forecast_scheduled_2026-12-11.json"
-        return json.loads((FIXTURES / name).read_text(encoding="utf-8"))  # type: ignore[no-any-return]
-
     w = fetch_live_weather(
-        today, "today", latitude_deg=lat, longitude_deg=lon, today=today, fetch=_fake_fetch
+        TODAY,
+        "today",
+        latitude_deg=lat,
+        longitude_deg=lon,
+        today=TODAY,
+        now_utc=NOW,
+        fetch=fake_fetch,
     )
     assert w.forecast_hourly is not None
-    prices_df = parse_marginalpdbc(
-        (FIXTURES / "marginalpdbc_20261210.1").read_text(encoding="latin-1")
-    )
+    prices_df = fake_prices(TODAY)
     pv_act_ts = simulate_pv(w.hourly, reg).timeseries
     pv_fc_ts = simulate_pv(w.forecast_hourly, reg).timeseries
 

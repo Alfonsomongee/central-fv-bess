@@ -26,11 +26,11 @@ import pandas as pd
 import requests
 
 from vega import __version__
+from vega.data.http import get_json
 from vega.data.live_weather import (
     Fetcher,
     LiveDataUnavailableError,
     RealDayKind,
-    _http_fetch,
     fetch_live_weather,
 )
 from vega.data.omie import OMIE_MARGINALPDBC_URL, fetch_omie_day
@@ -120,6 +120,11 @@ class RealDayResult:
     error: str | None
 
 
+def stamp_utc(instant: datetime) -> str:
+    """``2026-12-10T14:41:36Z``: the only timestamp format of the live files."""
+    return instant.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def madrid_today(now_utc: datetime | None = None) -> date:
     now = now_utc or datetime.now(UTC)
     return now.astimezone(MADRID_TZ).date()
@@ -142,16 +147,20 @@ def run_real_day(
     *,
     today: date,
     cache_dir: Path,
-    retrieved_utc: str,
-    fetch: Fetcher = _http_fetch,
+    now_utc: datetime,
+    fetch: Fetcher = get_json,
     prices: pd.DataFrame | None = None,
     pv_forecast_override_ac_mw: pd.Series | None = None,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
 ) -> LaunchDayOutput:
-    """Fetch the inputs of the ``kind`` day and simulate it. Raises if data are missing."""
+    """Fetch the inputs of the ``kind`` day and simulate it. Raises if data are missing.
+
+    ``now_utc`` is the only clock: it dates the downloads and bounds the satellite window.
+    """
     day = target_day(kind, today)
+    retrieved_utc = stamp_utc(now_utc)
     reg = load_registry(registry_dir, adr_dir)
     lat = float(reg.parameters["site.latitude_deg"].value)
     lon = float(reg.parameters["site.longitude_deg"].value)
@@ -161,6 +170,7 @@ def run_real_day(
         latitude_deg=lat,
         longitude_deg=lon,
         today=today,
+        now_utc=now_utc,
         cache_dir=cache_dir,
         fetch=fetch,
     )
@@ -231,7 +241,7 @@ def run_real_days(
     history_dir: Path | None = None,
     sync_supabase: bool = False,
     now_utc: datetime | None = None,
-    fetch: Fetcher = _http_fetch,
+    fetch: Fetcher = get_json,
     prices_for: Callable[[date], pd.DataFrame] | None = None,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
@@ -240,7 +250,7 @@ def run_real_days(
     """Run real days, write what succeeded, update optional cumulative ledger and ``index.json``."""
     now = now_utc or datetime.now(UTC)
     today = madrid_today(now)
-    retrieved = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    retrieved = stamp_utc(now)
     reg = load_registry(registry_dir, adr_dir)
     results: list[RealDayResult] = []
     entries: list[dict[str, Any]] = []
@@ -261,7 +271,7 @@ def run_real_days(
                 kind,
                 today=today,
                 cache_dir=cache_dir,
-                retrieved_utc=retrieved,
+                now_utc=now,
                 fetch=fetch,
                 prices=None if prices_for is None else prices_for(target_day(kind, today)),
                 pv_forecast_override_ac_mw=fc_override,

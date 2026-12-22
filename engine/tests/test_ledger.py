@@ -11,9 +11,9 @@ from unittest.mock import Mock
 
 import numpy as np
 import pandas as pd
+from live_fixtures import fake_fetch, fake_prices
 
-from vega.data.live_weather import FORECAST_URL, SATELLITE_ARCHIVE_URL, local_day_bounds_utc
-from vega.data.omie import parse_marginalpdbc
+from vega.data.live_weather import local_day_bounds_utc
 from vega.registry.check import load_registry
 from vega.sim.launch_day import LaunchDayOutput
 from vega.sim.ledger import (
@@ -26,25 +26,6 @@ from vega.sim.ledger import (
     upsert_ledger_supabase,
 )
 from vega.sim.real_day import run_real_days
-
-FIXTURES = Path(__file__).parent / "fixtures" / "live"
-
-
-def _fake_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-    if url == SATELLITE_ARCHIVE_URL:
-        name = "satellite_2026-12-10.json"
-    elif url == FORECAST_URL and int(params["past_days"]) > 1:
-        name = "forecast_observed_2026-12-09.json"
-    elif url == FORECAST_URL and int(params["forecast_days"]) == 2:
-        name = "forecast_today_2026-12-10.json"
-    else:
-        name = "forecast_scheduled_2026-12-11.json"
-    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))  # type: ignore[no-any-return]
-
-
-def _fake_prices(day: date) -> pd.DataFrame:
-    raw = (FIXTURES / f"marginalpdbc_{day.strftime('%Y%m%d')}.1").read_text(encoding="latin-1")
-    return parse_marginalpdbc(raw)
 
 
 def _fast_simulate_day_stub(
@@ -119,8 +100,8 @@ def test_ledger_idempotent_merge_and_forecast_snapshot(tmp_path: Path, monkeypat
         cache_dir=tmp_path / "cache",
         history_dir=history_dir,
         now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
-        fetch=_fake_fetch,
-        prices_for=_fake_prices,
+        fetch=fake_fetch,
+        prices_for=fake_prices,
     )
 
     ledger_json = json.loads((history_dir / "daily-ledger.json").read_text(encoding="utf-8"))
@@ -179,7 +160,7 @@ def test_supabase_upsert_skips_without_secrets_and_posts_with_secrets(
 def test_ledger_row_compares_every_revenue_on_the_ems_boundary() -> None:
     """The no-BESS figure must be measured where the strategy figures are (ADR 0025)."""
     output = _fast_simulate_day_stub(
-        date_iso="2026-12-09", prices_df=_fake_prices(date(2026, 12, 9)), sources={}
+        date_iso="2026-12-09", prices_df=fake_prices(date(2026, 12, 9)), sources={}
     )
     row = build_ledger_row(output, day_kind="observed")
     assert row["pv_only_revenue_eur"] == 12500.0
@@ -267,7 +248,7 @@ def test_supabase_sync_reconciles_existing_observed_rows(tmp_path: Path, monkeyp
     seed_row = build_ledger_row(
         _fast_simulate_day_stub(
             date_iso="2026-12-08",
-            prices_df=_fake_prices(date(2026, 12, 9)),
+            prices_df=fake_prices(date(2026, 12, 9)),
             sources={},
         ),
         day_kind="observed",
@@ -289,8 +270,8 @@ def test_supabase_sync_reconciles_existing_observed_rows(tmp_path: Path, monkeyp
         cache_dir=tmp_path / "cache",
         history_dir=history_dir,
         now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
-        fetch=_fake_fetch,
-        prices_for=_fake_prices,
+        fetch=fake_fetch,
+        prices_for=fake_prices,
         sync_supabase=True,
     )
 
