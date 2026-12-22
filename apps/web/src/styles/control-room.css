@@ -421,6 +421,31 @@
   border-top: 1px solid var(--hairline);
 }
 
+/* Acronyms of the diagram, in full (DESIGN §7.2) */
+.sld__terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: var(--space-half) var(--space-2) var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.sld__terms dt,
+.sld__terms dd {
+  display: inline;
+  margin: 0;
+}
+
+.sld__terms dt {
+  color: var(--color-text);
+}
+
+.sld__terms dt::after {
+  content: ": ";
+}
+
 /* Single-line diagram SVG */
 .sld__legend {
   display: flex;

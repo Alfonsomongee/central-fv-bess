@@ -172,6 +172,28 @@ En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo mantiene un áre
 | grid-following | grid-following | Mismo término técnico inglés en ES y EN en el anexo RMS |
 | flujos AC cuasiestáticos · sin EMT | quasi-static AC flow · no EMT | Límite de modelo visible en `/operacion` y `/como-esta-hecho`; el anexo usa dinámica fasorial RMS sin EMT |
 
+### 7.2 Siglas de `/operacion`
+
+La vista técnica usa las siglas del oficio, y cada una se escribe con todas sus letras donde sale por
+primera vez: en el título de su bloque («Potencia en el punto de conexión (POI)») o, las que solo están
+en el dibujo del unifilar, en la nota de debajo. Van siempre a la vista, sin ventanas, `title` ni
+botones, para que se lean igual con ratón, teclado, dedo o lector de pantalla. Lo comprueba
+`e2e/vocabulary.spec.ts` sobre la página.
+
+| Sigla | Español (`es`) | Inglés (`en`) | Dónde |
+|---|---|---|---|
+| EMS | gestor de energía | energy manager | título |
+| BESS | batería | battery | texto bajo el título del EMS y título de su curva |
+| MPC | control predictivo | predictive control | nombre de la estrategia |
+| POI | punto de conexión | grid connection | título de su curva |
+| SoC | estado de carga | state of charge | título de su curva |
+| PPC | control de planta | plant controller | evento en que actúa |
+| Q | potencia reactiva | reactive power | nota del unifilar |
+| pu | por unidad (1 es la nominal) | per unit (1 is nominal) | nota del unifilar |
+| SCR | relación de cortocircuito | short-circuit ratio | nota del unifilar |
+| OLTC | cambiador de tomas en carga | on-load tap changer | nota del unifilar |
+| GIS | aparamenta aislada en gas | gas-insulated switchgear | nota del unifilar |
+
 ## 8. Accesibilidad
 - Navegación completa por teclado en HMI (foco visible, orden lógico); la escena 3D tiene
   alternativa: directorio de equipos navegable con la misma ficha técnica.

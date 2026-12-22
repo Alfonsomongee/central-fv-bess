@@ -573,6 +573,7 @@
 
   .cr-panel__subtitle,
   .sld__legend,
+  .sld__terms,
   .cr-panel--sld .cr-panel__footnote {
     display: none;
   }

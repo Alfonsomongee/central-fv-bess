@@ -15,6 +15,15 @@ import type { PlantTopology, TopologySwitch } from "../data/topology";
 import { useLocale, useMessages } from "../i18n";
 import { buildSingleLineSnapshot, type FeederBranch, type FlowDirection } from "./singleLine";
 
+/** Acronyms that only the diagram uses (DESIGN §7.2); the others are spelled out in the titles. */
+const TERMS = [
+  ["Q", "termQ"],
+  ["pu", "termPu"],
+  ["SCR", "termScr"],
+  ["OLTC", "termOltc"],
+  ["GIS", "termGis"],
+] as const;
+
 function Breaker({ x, y, sw, labelX }: { x: number; y: number; sw: TopologySwitch | null; labelX?: number }) {
   const closed = sw?.closed ?? true;
   const code = sw?.ansiCode ?? "52";
@@ -410,6 +419,14 @@ export function SingleLineDiagram({
         {t.sldSymmetricNote.replace("{count}", String(feederCount))} · {t.sldMaxLoading}{" "}
         {q(snap.maxTrafoLoadingPct, "%", 0)} ({t.sldMaxLine} {q(snap.maxLineLoadingPct, "%", 0)})
       </p>
+      <dl className="sld__terms">
+        {TERMS.map(([term, text]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{t[text]}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
