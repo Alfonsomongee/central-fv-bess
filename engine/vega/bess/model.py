@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import numpy as np
+
 from vega.registry.check import Registry
 
 
@@ -44,6 +46,28 @@ class BessStepResult:
     delta_energy_mwh: float
     thermal_alarm: bool
     next_state: BessState
+
+
+@dataclass(frozen=True)
+class BessTrajectory:
+    """What the battery did while following a schedule; one value per step, at its end."""
+
+    p_bess_mw: np.ndarray
+    p_aux_mw: np.ndarray
+    soc_pct: np.ndarray
+    temp_cell_c: np.ndarray
+    thermal_alarm: np.ndarray
+    final_state: BessState
+
+    @property
+    def p_charge_mw(self) -> np.ndarray:
+        p_charge_mw: np.ndarray = np.maximum(0.0, -self.p_bess_mw)
+        return p_charge_mw
+
+    @property
+    def p_discharge_mw(self) -> np.ndarray:
+        p_discharge_mw: np.ndarray = np.maximum(0.0, self.p_bess_mw)
+        return p_discharge_mw
 
 
 class BessModel:
@@ -168,4 +192,21 @@ class BessModel:
                 soc_pct=soc_next,
                 temp_cell_c=temp_next_c,
             ),
+        )
+
+    def follow(
+        self, state: BessState, p_cmd_mw: np.ndarray, *, temp_air_c: np.ndarray, dt_h: float
+    ) -> BessTrajectory:
+        """Carry out a schedule known beforehand, step by step, from ``state``."""
+        steps: list[BessStepResult] = []
+        for p_cmd, temp in zip(p_cmd_mw, temp_air_c, strict=True):
+            steps.append(self.step(state, p_cmd_mw=float(p_cmd), dt_h=dt_h, temp_air_c=float(temp)))
+            state = steps[-1].next_state
+        return BessTrajectory(
+            p_bess_mw=np.array([s.p_bess_mw for s in steps], dtype=float),
+            p_aux_mw=np.array([s.p_aux_mw for s in steps], dtype=float),
+            soc_pct=np.array([s.next_state.soc_pct for s in steps], dtype=float),
+            temp_cell_c=np.array([s.next_state.temp_cell_c for s in steps], dtype=float),
+            thermal_alarm=np.array([s.thermal_alarm for s in steps], dtype=bool),
+            final_state=state,
         )

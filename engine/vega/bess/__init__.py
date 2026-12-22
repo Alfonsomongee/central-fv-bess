@@ -7,12 +7,19 @@ from vega.bess.degradation import (
     graphite_anode_potential_v,
     simulate_degradation_multiyear,
 )
-from vega.bess.model import BessModel, BessState, BessStepResult, equivalent_full_cycles
+from vega.bess.model import (
+    BessModel,
+    BessState,
+    BessStepResult,
+    BessTrajectory,
+    equivalent_full_cycles,
+)
 
 __all__ = [
     "BessModel",
     "BessState",
     "BessStepResult",
+    "BessTrajectory",
     "LfpDegradationParams",
     "YearlyDegradationPoint",
     "degradation_to_dicts",

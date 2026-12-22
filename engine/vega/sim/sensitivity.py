@@ -21,11 +21,10 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from vega import __version__
@@ -36,9 +35,7 @@ from vega.bess import (
     equivalent_full_cycles,
     simulate_degradation_multiyear,
 )
-from vega.data.live_weather import local_day_bounds_utc
-from vega.market import ArbitrageConfig, optimize_arbitrage
-from vega.pv import simulate_pv
+from vega.market import ArbitrageConfig
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
@@ -48,10 +45,10 @@ from vega.registry.check import (
 from vega.sim.annual import (
     DEFAULT_MARKET_CSV,
     DEFAULT_WEATHER_CSV,
-    DEFAULT_YEAR_END,
-    DEFAULT_YEAR_START,
+    period_windows,
     pv_only_export_mw,
 )
+from vega.sim.rolling import RollingWindow, dispatch_rolling
 
 FICTIONAL_PLANT_DISCLAIMER = (
     "Planta ficticia: física, mercado y meteorología reales; la planta no existe."
@@ -158,38 +155,9 @@ class SensitivityArtifact(BaseModel):
     cycle_cost_sweep: list[CycleCostPoint] = Field(default_factory=list)
 
 
-def _infer_date_bounds(
-    pv_index: pd.DatetimeIndex, price_index: pd.DatetimeIndex
-) -> tuple[date, date]:
-    common = pv_index.intersection(price_index)
-    if common.empty:
-        raise ValueError("Weather PV grid and OMIE price index have no overlapping timestamps")
-    local_days = sorted(set(common.tz_convert("Europe/Madrid").date))
-    for d in local_days:
-        t0, t1 = local_day_bounds_utc(d)
-        grid = pd.date_range(t0, t1, freq="15min", inclusive="left")
-        if grid.isin(common).all():
-            start = d
-            break
-    else:
-        raise ValueError("No complete local day found in overlapping timestamps")
-    for d in reversed(local_days):
-        t0, t1 = local_day_bounds_utc(d)
-        grid = pd.date_range(t0, t1, freq="15min", inclusive="left")
-        if grid.isin(common).all():
-            end = d
-            break
-    else:
-        end = start
-    return start, end
-
-
 def _simulate_cell(
     *,
-    day_grids: list[tuple[pd.DatetimeIndex, pd.DatetimeIndex]],
-    pv_ac: pd.Series,
-    temp_air: pd.Series,
-    price: pd.Series,
+    windows: Sequence[RollingWindow],
     p_bess_mw: float,
     duration_h: float,
     s_nom_ratio: float,
@@ -230,7 +198,6 @@ def _simulate_cell(
         thermal_load_exponent=reg.number("bess.thermal_load_exponent_ratio"),
         thermal_ambient_coupling=reg.number("bess.thermal_ambient_coupling_ratio"),
     )
-    state = bess_model.initial_state(soc_pct=init_soc)
 
     tot_rev = 0.0
     tot_cycle_cost = 0.0
@@ -241,51 +208,22 @@ def _simulate_cell(
     soc_chunks: list[np.ndarray] = []
     temp_chunks: list[np.ndarray] = []
 
-    for g_day, g_hor in day_grids:
-        avail_win = pv_ac.reindex(g_hor).to_numpy(dtype=float)
-        prices_win = price.reindex(g_hor).to_numpy(dtype=float)
-        temp_d = temp_air.reindex(g_day).to_numpy(dtype=float)
-        res = optimize_arbitrage(
-            prices_eur_per_mwh=prices_win,
-            pv_available_ac_mw=avail_win,
-            cfg=replace(cfg, e_init_mwh=state.energy_mwh, e_final_min_mwh=cfg.e_min_mwh),
-        )
-        if not res.optimal:
-            raise RuntimeError(f"MILP failed for P={p_bess_mw} MW, D={duration_h} h: {res.message}")
-
-        n = len(g_day)
-        avail = avail_win[:n]
-        pr = prices_win[:n]
-        p_pv_d = res.p_pv_mw[:n]
-        p_cmd = res.p_bess_mw[:n]
-        p_bess_act = np.zeros(n, dtype=float)
-        p_aux_d = np.zeros(n, dtype=float)
-        soc_d = np.zeros(n, dtype=float)
-        tc_d = np.zeros(n, dtype=float)
-        for k in range(n):
-            st = bess_model.step(
-                state,
-                p_cmd_mw=float(p_cmd[k]),
-                dt_h=dt_h,
-                temp_air_c=float(temp_d[k]),
-            )
-            state = st.next_state
-            p_bess_act[k] = st.p_bess_mw
-            p_aux_d[k] = st.p_aux_mw
-            soc_d[k] = state.soc_pct
-            tc_d[k] = state.temp_cell_c
-
-        p_dis = np.maximum(0.0, p_bess_act)
-        p_net = p_pv_d + p_bess_act - p_aux_d
-        tot_rev += float(np.sum(pr * p_net) * dt_h)
+    for d in dispatch_rolling(
+        windows,
+        cfg=cfg,
+        bess_model=bess_model,
+        initial_state=bess_model.initial_state(soc_pct=init_soc),
+    ):
+        p_dis = d.bess.p_discharge_mw
+        tot_rev += float(np.sum(d.prices_eur_per_mwh * d.p_net_mw) * dt_h)
         tot_cycle_cost += float(np.sum(p_dis * cfg.cycle_cost_eur_per_mwh) * dt_h)
         tot_dis_mwh += float(np.sum(p_dis) * dt_h)
-        tot_curt_mwh += float(np.sum(avail - p_pv_d) * dt_h)
-        tot_export_mwh += float(np.sum(p_net) * dt_h)
-        tot_aux_mwh += float(np.sum(p_aux_d) * dt_h)
+        tot_curt_mwh += float(np.sum(d.pv_available_mw - d.p_pv_mw) * dt_h)
+        tot_export_mwh += float(np.sum(d.p_net_mw) * dt_h)
+        tot_aux_mwh += float(np.sum(d.bess.p_aux_mw) * dt_h)
         if with_degradation:
-            soc_chunks.append(soc_d)
-            temp_chunks.append(tc_d)
+            soc_chunks.append(d.bess.soc_pct)
+            temp_chunks.append(d.bess.temp_cell_c)
 
     usable_mwh = cfg.usable_energy_mwh
     efc = equivalent_full_cycles(tot_dis_mwh, usable_mwh)
@@ -370,57 +308,17 @@ def run_bess_sensitivity(
     if not resolved_durations or any(d <= 0.0 for d in resolved_durations):
         raise ValueError("All BESS durations must be positive")
 
-    weather_h = pd.read_csv(weather_csv, index_col="interval_start_utc", parse_dates=True)
-    if weather_h.index.tz is None:
-        weather_h.index = weather_h.index.tz_localize("UTC")
-    prices_df = pd.read_csv(market_csv, index_col="timestamp_utc", parse_dates=True)
-    if prices_df.index.tz is None:
-        prices_df.index = prices_df.index.tz_localize("UTC")
-
-    pv_ts = simulate_pv(weather_h, reg).timeseries
-    pv_ac = pv_ts["p_pv_ac_mw"]
-    temp_air = pv_ts["temp_air_c"]
-    price = prices_df["price_es_eur_per_mwh"]
-
-    if start is None or end is None:
-        if weather_csv == DEFAULT_WEATHER_CSV and market_csv == DEFAULT_MARKET_CSV:
-            resolved_start = DEFAULT_YEAR_START if start is None else start
-            resolved_end = DEFAULT_YEAR_END if end is None else end
-        else:
-            inferred_start, inferred_end = _infer_date_bounds(pv_ac.index, price.index)
-            resolved_start = inferred_start if start is None else start
-            resolved_end = inferred_end if end is None else end
-    else:
-        resolved_start, resolved_end = start, end
-
-    if resolved_end < resolved_start:
-        raise ValueError(f"end {resolved_end} < start {resolved_start}")
-
-    freq = f"{round(base_cfg.dt_h * 60)}min"
-    day_grids: list[tuple[pd.DatetimeIndex, pd.DatetimeIndex]] = []
-    cur = resolved_start
-    while cur <= resolved_end:
-        t0, t1 = local_day_bounds_utc(cur)
-        g_day = pd.date_range(t0, t1, freq=freq, inclusive="left")
-        if cur < resolved_end:
-            _, t2 = local_day_bounds_utc(cur + timedelta(days=1))
-            g_hor = pd.date_range(t0, t2, freq=freq, inclusive="left")
-        else:
-            g_hor = g_day
-        if pv_ac.reindex(g_hor).isna().any() or price.reindex(g_hor).isna().any():
-            raise ValueError(f"{cur}: weather or prices do not cover the rolling horizon")
-        if temp_air.reindex(g_day).isna().any():
-            raise ValueError(f"{cur}: ambient temperature missing for local day")
-        day_grids.append((g_day, g_hor))
-        cur += timedelta(days=1)
+    windows = period_windows(
+        weather_csv=weather_csv, market_csv=market_csv, start=start, end=end, cfg=base_cfg, reg=reg
+    )
 
     pv_only_rev = 0.0
     pv_only_curt_mwh = 0.0
     pv_only_exp_mwh = 0.0
     pv_avail_total_mwh = 0.0
-    for g_day, _ in day_grids:
-        av = pv_ac.reindex(g_day).to_numpy(dtype=float)
-        pr = price.reindex(g_day).to_numpy(dtype=float)
+    for w in windows:
+        n = len(w.quarters)
+        av, pr = w.pv_available_mw[:n], w.prices_eur_per_mwh[:n]
         p_cf = pv_only_export_mw(pr, av, base_cfg.p_access_mw)
         pv_only_rev += float(np.sum(pr * p_cf) * base_cfg.dt_h)
         pv_avail_total_mwh += float(np.sum(av) * base_cfg.dt_h)
@@ -432,10 +330,7 @@ def run_bess_sensitivity(
 
     cells = [
         _simulate_cell(
-            day_grids=day_grids,
-            pv_ac=pv_ac,
-            temp_air=temp_air,
-            price=price,
+            windows=windows,
             p_bess_mw=p_mw,
             duration_h=dur_h,
             s_nom_ratio=s_nom_ratio,
@@ -457,10 +352,7 @@ def run_bess_sensitivity(
     for mult in cycle_cost_multipliers:
         cost = round(base_cfg.cycle_cost_eur_per_mwh * float(mult), 3)
         cell = _simulate_cell(
-            day_grids=day_grids,
-            pv_ac=pv_ac,
-            temp_air=temp_air,
-            price=price,
+            windows=windows,
             p_bess_mw=ref_p,
             duration_h=ref_d,
             s_nom_ratio=s_nom_ratio,
@@ -482,8 +374,8 @@ def run_bess_sensitivity(
         )
 
     manifest = SensitivityManifest(
-        period_start_local=resolved_start.isoformat(),
-        period_end_local=resolved_end.isoformat(),
+        period_start_local=windows[0].day.isoformat(),
+        period_end_local=windows[-1].day.isoformat(),
         engine_version=__version__,
         registry_hash=reg.registry_hash,
         fictional_plant_disclaimer=FICTIONAL_PLANT_DISCLAIMER,

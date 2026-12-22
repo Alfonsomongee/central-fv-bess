@@ -12,6 +12,7 @@ Sign convention (CLAUDE.md rule 4):
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -159,25 +160,38 @@ def _execute_physical_step(
     return p_pv, p_bess_act, p_poi, step.p_aux_mw, step.next_state
 
 
-def _collect_result(
+def _carry_out(
     *,
     name: str,
-    p_pv: np.ndarray,
-    p_bess: np.ndarray,
-    p_poi: np.ndarray,
-    p_aux: np.ndarray,
-    energy: np.ndarray,
-    soc: np.ndarray,
+    command: Callable[[int, BessState], float],
     prices: np.ndarray,
     pv_actual: np.ndarray,
+    temp_air_c: np.ndarray,
     arb_cfg: ArbitrageConfig,
-    final_state: BessState,
+    bess_model: BessModel,
+    initial_state: BessState,
 ) -> EmsStrategyResult:
+    """Run one strategy: before each step, ``command`` sees the battery and asks for a power."""
     dt_h = arb_cfg.dt_h
+    n = len(prices)
+    p_pv, p_bess, p_poi, p_aux, energy, soc = (np.zeros(n, dtype=float) for _ in range(6))
+    state = initial_state
+    for t in range(n):
+        p_pv[t], p_bess[t], p_poi[t], p_aux[t], state = _execute_physical_step(
+            bess_model=bess_model,
+            state=state,
+            p_bess_cmd_mw=command(t, state),
+            pv_avail_mw=float(pv_actual[t]),
+            price_t=float(prices[t]),
+            temp_air_c=float(temp_air_c[t]),
+            arb_cfg=arb_cfg,
+        )
+        energy[t] = state.energy_mwh
+        soc[t] = state.soc_pct
+
     p_ch = np.maximum(0.0, -p_bess)
     p_dis = np.maximum(0.0, p_bess)
-    rev_step = prices * p_poi * dt_h
-    rev_cum = np.cumsum(rev_step)
+    rev_cum = np.cumsum(prices * p_poi * dt_h)
     e_dis = float(p_dis.sum() * dt_h)
     return EmsStrategyResult(
         name=name,
@@ -196,8 +210,72 @@ def _collect_result(
         bess_discharged_mwh=e_dis,
         equivalent_cycles=equivalent_full_cycles(e_dis, arb_cfg.usable_energy_mwh),
         pv_curtailed_mwh=float((pv_actual - p_pv).sum() * dt_h),
-        final_state=final_state,
+        final_state=state,
     )
+
+
+def _opening_state(arb_cfg: ArbitrageConfig, bess_model: BessModel) -> BessState:
+    return bess_model.initial_state(soc_pct=(arb_cfg.e_init_mwh / arb_cfg.e_nom_mwh) * 100.0)
+
+
+class _FixedRules:
+    """Threshold rules with a memory of what the stored energy cost."""
+
+    def __init__(
+        self,
+        *,
+        prices: np.ndarray,
+        pv_actual: np.ndarray,
+        arb_cfg: ArbitrageConfig,
+        rule_cfg: EmsRuleConfig,
+        initial_state: BessState,
+        e_reserve_mwh: float,
+    ) -> None:
+        self._prices = prices
+        self._pv = pv_actual
+        self._arb = arb_cfg
+        self._rule = rule_cfg
+        self._e_reserve_mwh = e_reserve_mwh
+        self._rte = max(1e-6, arb_cfg.eta_ch * arb_cfg.eta_dis)
+        cheap = float(np.percentile(prices, rule_cfg.charge_percentile_pct))
+        self._charge_ceiling = min(rule_cfg.charge_price_max_eur_per_mwh, cheap)
+        self._discharge_floor = float(np.percentile(prices, rule_cfg.discharge_percentile_pct))
+        self._avg_charge_cost = max(0.0, cheap)
+        self._energy_mwh = initial_state.energy_mwh
+
+    def command(self, t: int, state: BessState) -> float:
+        if t > 0:
+            self._remember_charge(float(self._prices[t - 1]), state)
+        arb = self._arb
+        price = float(self._prices[t])
+        pv = float(self._pv[t])
+        # Running marginal break-even price including RTE and cycle cost.
+        min_profitable = (
+            self._avg_charge_cost / self._rte
+            + arb.cycle_cost_eur_per_mwh
+            + self._rule.discharge_min_margin_eur_per_mwh
+        )
+        cheap = price <= 0.0 or price <= self._charge_ceiling
+        pv_excess = max(0.0, pv - arb.p_access_mw)
+        if pv > 0.0 and (cheap or pv_excess > 0.0):
+            # Full charge at <= 0 or cheap percentile, else capture POI-clipped PV.
+            headroom_mw = max(0.0, (arb.e_max_mwh - state.energy_mwh) / (arb.eta_ch * arb.dt_h))
+            return -min(arb.p_bess_max_mw, pv if cheap else pv_excess, headroom_mw)
+        if price >= max(self._discharge_floor, min_profitable) and price > 0.0:
+            above_reserve = max(0.0, state.energy_mwh - self._e_reserve_mwh)
+            max_dis_mw = above_reserve * arb.eta_dis / arb.dt_h
+            return min(arb.p_bess_max_mw, max_dis_mw, max(0.0, arb.p_access_mw - pv))
+        return 0.0
+
+    def _remember_charge(self, price: float, state: BessState) -> None:
+        """Average the price of the energy that the previous step stored into the running cost."""
+        stored = max(0.0, self._energy_mwh - self._arb.e_min_mwh)
+        added = max(0.0, state.energy_mwh - self._energy_mwh)
+        if added > 1e-9 and stored + added > 1e-9:
+            self._avg_charge_cost = (self._avg_charge_cost * stored + max(0.0, price) * added) / (
+                stored + added
+            )
+        self._energy_mwh = state.energy_mwh
 
 
 def simulate_fixed_rules(
@@ -214,91 +292,24 @@ def simulate_fixed_rules(
     """Causal threshold + percentile rule dispatcher (uses only D-1 OMIE prices & live PV)."""
     prices = np.asarray(prices_eur_per_mwh, dtype=float)
     pv_avail = np.maximum(0.0, np.asarray(pv_actual_ac_mw, dtype=float))
-    temp = np.asarray(temp_air_c, dtype=float)
-    n = len(prices)
-    dt_h = arb_cfg.dt_h
-    rte = max(1e-6, arb_cfg.eta_ch * arb_cfg.eta_dis)
-
-    state = initial_state or bess_model.initial_state(
-        soc_pct=(arb_cfg.e_init_mwh / arb_cfg.e_nom_mwh) * 100.0
-    )
-    e_reserve = arb_cfg.e_final_min_mwh if preserve_final_soc else arb_cfg.e_min_mwh
-    avg_charge_cost = max(0.0, float(np.percentile(prices, rule_cfg.charge_percentile_pct)))
-
-    charge_ceiling = min(
-        rule_cfg.charge_price_max_eur_per_mwh,
-        float(np.percentile(prices, rule_cfg.charge_percentile_pct)),
-    )
-    discharge_q_thresh = float(np.percentile(prices, rule_cfg.discharge_percentile_pct))
-    stored_above_min = max(0.0, state.energy_mwh - arb_cfg.e_min_mwh)
-
-    p_pv_arr = np.zeros(n, dtype=float)
-    p_bess_arr = np.zeros(n, dtype=float)
-    p_poi_arr = np.zeros(n, dtype=float)
-    p_aux_arr = np.zeros(n, dtype=float)
-    energy_arr = np.zeros(n, dtype=float)
-    soc_arr = np.zeros(n, dtype=float)
-
-    for t in range(n):
-        pr = float(prices[t])
-        pv_t = float(pv_avail[t])
-        # Track running marginal break-even price including RTE and cycle cost.
-        min_profitable_dis = (
-            avg_charge_cost / rte
-            + arb_cfg.cycle_cost_eur_per_mwh
-            + rule_cfg.discharge_min_margin_eur_per_mwh
-        )
-        dis_threshold = max(discharge_q_thresh, min_profitable_dis)
-
-        cmd = 0.0
-        pv_excess = max(0.0, pv_t - arb_cfg.p_access_mw)
-        if pv_t > 0.0 and (pr <= 0.0 or pr <= charge_ceiling or pv_excess > 0.0):
-            # Prefer full charge at <= 0 or cheap percentile, else capture POI-clipped PV.
-            target_ch = pv_t if (pr <= 0.0 or pr <= charge_ceiling) else pv_excess
-            headroom_mw = max(0.0, (arb_cfg.e_max_mwh - state.energy_mwh) / (arb_cfg.eta_ch * dt_h))
-            cmd = -min(arb_cfg.p_bess_max_mw, target_ch, headroom_mw)
-        elif pr >= dis_threshold and pr > 0.0:
-            avail_above_floor = max(0.0, state.energy_mwh - e_reserve)
-            max_dis_soc = avail_above_floor * arb_cfg.eta_dis / dt_h
-            poi_room = max(0.0, arb_cfg.p_access_mw - pv_t)
-            cmd = min(arb_cfg.p_bess_max_mw, max_dis_soc, poi_room)
-
-        p_pv, p_bess, p_poi, p_aux, next_state = _execute_physical_step(
-            bess_model=bess_model,
-            state=state,
-            p_bess_cmd_mw=cmd,
-            pv_avail_mw=pv_t,
-            price_t=pr,
-            temp_air_c=float(temp[t]),
-            arb_cfg=arb_cfg,
-        )
-        added_e = max(0.0, next_state.energy_mwh - state.energy_mwh)
-        if added_e > 1e-9 and stored_above_min + added_e > 1e-9:
-            avg_charge_cost = (avg_charge_cost * stored_above_min + max(0.0, pr) * added_e) / (
-                stored_above_min + added_e
-            )
-        stored_above_min = max(0.0, next_state.energy_mwh - arb_cfg.e_min_mwh)
-
-        state = next_state
-        p_pv_arr[t] = p_pv
-        p_bess_arr[t] = p_bess
-        p_poi_arr[t] = p_poi
-        p_aux_arr[t] = p_aux
-        energy_arr[t] = state.energy_mwh
-        soc_arr[t] = state.soc_pct
-
-    return _collect_result(
-        name="fixed_rules",
-        p_pv=p_pv_arr,
-        p_bess=p_bess_arr,
-        p_poi=p_poi_arr,
-        p_aux=p_aux_arr,
-        energy=energy_arr,
-        soc=soc_arr,
+    state = initial_state or _opening_state(arb_cfg, bess_model)
+    rules = _FixedRules(
         prices=prices,
         pv_actual=pv_avail,
         arb_cfg=arb_cfg,
-        final_state=state,
+        rule_cfg=rule_cfg,
+        initial_state=state,
+        e_reserve_mwh=arb_cfg.e_final_min_mwh if preserve_final_soc else arb_cfg.e_min_mwh,
+    )
+    return _carry_out(
+        name="fixed_rules",
+        command=rules.command,
+        prices=prices,
+        pv_actual=pv_avail,
+        temp_air_c=np.asarray(temp_air_c, dtype=float),
+        arb_cfg=arb_cfg,
+        bess_model=bess_model,
+        initial_state=state,
     )
 
 
@@ -310,27 +321,15 @@ def simulate_predictive_mpc(
     arb_cfg: ArbitrageConfig,
     bess_model: BessModel,
     temp_air_c: np.ndarray,
-    reopt_interval_steps: int = _MPC_REOPT_STEPS,
 ) -> EmsStrategyResult:
     """Hourly rolling-horizon MPC solved on forecast PV and executed against actual PV."""
     prices = np.asarray(prices_eur_per_mwh, dtype=float)
     pv_fc = np.maximum(0.0, np.asarray(pv_forecast_ac_mw, dtype=float))
     pv_act = np.maximum(0.0, np.asarray(pv_actual_ac_mw, dtype=float))
-    temp = np.asarray(temp_air_c, dtype=float)
-    n = len(prices)
     dt_h = arb_cfg.dt_h
+    plan = np.zeros(len(prices), dtype=float)
 
-    state = bess_model.initial_state(soc_pct=(arb_cfg.e_init_mwh / arb_cfg.e_nom_mwh) * 100.0)
-    p_pv_arr = np.zeros(n, dtype=float)
-    p_bess_arr = np.zeros(n, dtype=float)
-    p_poi_arr = np.zeros(n, dtype=float)
-    p_aux_arr = np.zeros(n, dtype=float)
-    energy_arr = np.zeros(n, dtype=float)
-    soc_arr = np.zeros(n, dtype=float)
-
-    block = max(1, reopt_interval_steps)
-    for t0 in range(0, n, block):
-        t1 = min(n, t0 + block)
+    def replan(t0: int, state: BessState) -> None:
         pv_rem = pv_fc[t0:].copy()
         # The controller observes actual irradiance of the current interval before acting.
         pv_rem[0] = pv_act[t0]
@@ -348,36 +347,22 @@ def simulate_predictive_mpc(
         )
         if not sol.optimal:
             raise RuntimeError(f"MPC MILP failed at step {t0}: {sol.message}")
+        plan[t0:] = sol.p_bess_mw
 
-        for k in range(t0, t1):
-            p_pv, p_bess, p_poi, p_aux, state = _execute_physical_step(
-                bess_model=bess_model,
-                state=state,
-                p_bess_cmd_mw=float(sol.p_bess_mw[k - t0]),
-                pv_avail_mw=float(pv_act[k]),
-                price_t=float(prices[k]),
-                temp_air_c=float(temp[k]),
-                arb_cfg=arb_cfg,
-            )
-            p_pv_arr[k] = p_pv
-            p_bess_arr[k] = p_bess
-            p_poi_arr[k] = p_poi
-            p_aux_arr[k] = p_aux
-            energy_arr[k] = state.energy_mwh
-            soc_arr[k] = state.soc_pct
+    def command(t: int, state: BessState) -> float:
+        if t % _MPC_REOPT_STEPS == 0:
+            replan(t, state)
+        return float(plan[t])
 
-    return _collect_result(
+    return _carry_out(
         name="predictive_mpc",
-        p_pv=p_pv_arr,
-        p_bess=p_bess_arr,
-        p_poi=p_poi_arr,
-        p_aux=p_aux_arr,
-        energy=energy_arr,
-        soc=soc_arr,
+        command=command,
         prices=prices,
         pv_actual=pv_act,
+        temp_air_c=np.asarray(temp_air_c, dtype=float),
         arb_cfg=arb_cfg,
-        final_state=state,
+        bess_model=bess_model,
+        initial_state=_opening_state(arb_cfg, bess_model),
     )
 
 
@@ -392,49 +377,16 @@ def simulate_energy_schedule(
     temp_air_c: np.ndarray,
 ) -> EmsStrategyResult:
     """Step an externally optimized schedule through ``BessModel`` on the same energy boundary."""
-    prices = np.asarray(prices_eur_per_mwh, dtype=float)
-    pv_act = np.maximum(0.0, np.asarray(pv_actual_ac_mw, dtype=float))
-    temp = np.asarray(temp_air_c, dtype=float)
     cmds = np.asarray(p_bess_cmd_mw, dtype=float)
-    n = len(prices)
-
-    state = bess_model.initial_state(soc_pct=(arb_cfg.e_init_mwh / arb_cfg.e_nom_mwh) * 100.0)
-    p_pv_arr = np.zeros(n, dtype=float)
-    p_bess_arr = np.zeros(n, dtype=float)
-    p_poi_arr = np.zeros(n, dtype=float)
-    p_aux_arr = np.zeros(n, dtype=float)
-    energy_arr = np.zeros(n, dtype=float)
-    soc_arr = np.zeros(n, dtype=float)
-
-    for t in range(n):
-        p_pv, p_bess, p_poi, p_aux, state = _execute_physical_step(
-            bess_model=bess_model,
-            state=state,
-            p_bess_cmd_mw=float(cmds[t]),
-            pv_avail_mw=float(pv_act[t]),
-            price_t=float(prices[t]),
-            temp_air_c=float(temp[t]),
-            arb_cfg=arb_cfg,
-        )
-        p_pv_arr[t] = p_pv
-        p_bess_arr[t] = p_bess
-        p_poi_arr[t] = p_poi
-        p_aux_arr[t] = p_aux
-        energy_arr[t] = state.energy_mwh
-        soc_arr[t] = state.soc_pct
-
-    return _collect_result(
+    return _carry_out(
         name=name,
-        p_pv=p_pv_arr,
-        p_bess=p_bess_arr,
-        p_poi=p_poi_arr,
-        p_aux=p_aux_arr,
-        energy=energy_arr,
-        soc=soc_arr,
-        prices=prices,
-        pv_actual=pv_act,
+        command=lambda t, _state: float(cmds[t]),
+        prices=np.asarray(prices_eur_per_mwh, dtype=float),
+        pv_actual=np.maximum(0.0, np.asarray(pv_actual_ac_mw, dtype=float)),
+        temp_air_c=np.asarray(temp_air_c, dtype=float),
         arb_cfg=arb_cfg,
-        final_state=state,
+        bess_model=bess_model,
+        initial_state=_opening_state(arb_cfg, bess_model),
     )
 
 
