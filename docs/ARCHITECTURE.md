@@ -307,9 +307,13 @@ no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta q
 ## 8. Despliegue y entornos
 - `main` → Vercel producción (web estática con runs publicados).
 - PR → preview de Vercel.
-- `daily-run.yml` (13:20 UTC) → rama de datos `live-runs` (un solo commit, reescrito cada día):
-  `index.json`, `observed.*` y `scheduled.*`. La web los lee de `raw.githubusercontent.com` y
-  solo los ofrece si coinciden `registry_hash` y `topology_hash` (ADR 0014).
+- `daily-run.yml` → rama de datos `live-runs` (un solo commit, reescrito en cada publicación). Está
+  programado cada hora, pero GitHub Actions no garantiza los disparos y en la práctica publica entre
+  tres y cinco veces al día: la hora real está en `generated_utc` de `index.json`. Publica `index.json`,
+  `{observed,today,scheduled}.{parquet,manifest.json}` (ADR 0014 y 0015) e `history/` (ADR 0025 y
+  0037). `scripts/live_runs.py` recupera la publicación anterior y no publica un histórico menor.
+  La web los lee de `raw.githubusercontent.com` y solo los ofrece si coinciden `registry_hash` y
+  `topology_hash`.
 - Motor live y Supabase: proyecto `vega-dev` y `vega-prod`; migraciones solo vía `supabase/migrations`.
 - Secretos (clave e·sios, Supabase service key) en variables de entorno del proveedor.
 
