@@ -12,6 +12,7 @@
     "./event-manifest": "./generated/event-manifest.ts",
     "./boe-projects": "./generated/boe-projects.ts",
     "./run-manifest": "./generated/run-manifest.ts",
+    "./run-quarter": "./generated/run-quarter.ts",
     "./live-index": "./generated/live-index.ts",
     "./daily-ledger": "./generated/daily-ledger.ts",
     "./forecast-snapshot": "./generated/forecast-snapshot.ts",

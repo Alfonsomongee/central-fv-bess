@@ -62,7 +62,7 @@ def test_the_report_does_not_change_while_the_problem_is_the_same(
 
 def test_a_damaged_file_is_reported(live: Path, tmp_path: Path) -> None:
     path = live / "today.parquet"
-    write_parquet(path, pd.read_parquet(path) * 2.0)
+    write_parquet(path, pd.read_parquet(path).assign(temp_air_c=1.0))
     code, report = _watch(live, tmp_path)
     assert code == 1
     assert "today.parquet: sha256" in report

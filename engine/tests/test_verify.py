@@ -83,6 +83,15 @@ def test_a_file_cut_short_is_not_a_crash(public: Path) -> None:
     assert [p for p in _problems(public) if p.startswith("runs/year.json: not valid JSON")]
 
 
+def test_the_columns_of_a_day_are_the_ones_of_the_contract(public: Path) -> None:
+    path = public / "runs" / "2026-05-26.parquet"
+    quarters = pd.read_parquet(path)
+    write_parquet(path, quarters.rename(columns={"p_poi_mw": "p_poi_kw"}))
+    problems = _problems(public)
+    assert "runs/2026-05-26.parquet: columns missing: p_poi_mw" in problems
+    assert "runs/2026-05-26.parquet: columns out of the contract: p_poi_kw" in problems
+
+
 def test_a_file_that_is_not_a_parquet_is_not_a_crash(public: Path) -> None:
     (public / "runs" / "2026-05-26.parquet").write_bytes(b"not a parquet")
     assert [p for p in _problems(public) if p.startswith("runs/2026-05-26.parquet: unreadable")]
@@ -185,7 +194,7 @@ def test_a_folder_that_is_not_a_publication_says_so(tmp_path: Path) -> None:
 def test_the_two_files_of_a_day_must_be_the_published_ones(live: Path) -> None:
     """The case of A12: a manifest of one hour with the Parquet of another."""
     path = live / "today.parquet"
-    write_parquet(path, pd.read_parquet(path) * 2.0)
+    write_parquet(path, pd.read_parquet(path).assign(p_pv_mw=1.0))
     problems = _problems(live, live=True)
     assert [p for p in problems if p.startswith("today.parquet: sha256")]
     assert [p for p in problems if p.startswith("today.manifest.json: kpis.pv_ac_generated_mwh")]

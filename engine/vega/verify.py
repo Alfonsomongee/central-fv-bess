@@ -32,6 +32,7 @@ from vega.contracts import (
     LiveIndex,
     MonthManifests,
     RunManifest,
+    RunQuarter,
     VoltageControl,
     YearRun,
     parse,
@@ -140,6 +141,12 @@ class _Files:
             return pd.read_parquet(self.root / name, engine="pyarrow")
         return None
 
+    def quarters(self, name: str) -> pd.DataFrame | None:
+        frame = self.parquet(name)
+        if frame is not None:
+            _check_columns(self.report, name, frame)
+        return frame
+
     def digests(self, files: dict[str, Doc], folder: str = "") -> None:
         """Compare ``{path: {sha256, bytes}}`` with what is on disk."""
         for path, published in files.items():
@@ -178,6 +185,18 @@ def _provenance(report: Report, name: str, manifest: Doc, expected: dict[str, st
         report.warn(name, f"made with engine {version}; the current one is {__version__}")
 
 
+def _check_columns(report: Report, name: str, quarters: pd.DataFrame) -> None:
+    """The Parquet of a day has the columns of its contract."""
+    found = {quarters.index.name, *quarters.columns}
+    known = RunQuarter.model_fields
+    missing = [name for name, column in known.items() if column.is_required() and name not in found]
+    extra = sorted(str(column) for column in found - known.keys())
+    if missing:
+        report.problem(name, f"columns missing: {', '.join(missing)}")
+    if extra:
+        report.problem(name, f"columns out of the contract: {', '.join(extra)}")
+
+
 def _run(report: Report, name: str, manifest: Doc, quarters: pd.DataFrame) -> None:
     """The figures of a day are the ones of its quarters."""
     if manifest["steps"] != len(quarters):
@@ -185,6 +204,8 @@ def _run(report: Report, name: str, manifest: Doc, quarters: pd.DataFrame) -> No
             name, f"{manifest['steps']} steps in the manifest and {len(quarters)} in the Parquet"
         )
         return
+    if not {"p_pv_mw", "p_bess_mw", "p_poi_mw"} <= set(quarters.columns):
+        return  # Already reported by _check_columns.
     hours = manifest["timestep_min"] / 60.0
     battery = quarters["p_bess_mw"]
     sums = {
@@ -345,7 +366,7 @@ def verify_published(
 
     day = DEFAULT_LAUNCH_DAY.isoformat()
     manifest = files.json(f"runs/{day}.manifest.json", RunManifest)
-    quarters = files.parquet(f"runs/{day}.parquet")
+    quarters = files.quarters(f"runs/{day}.parquet")
     if manifest is not None:
         name = f"runs/{day}.manifest.json"
         _provenance(report, name, manifest, current | {"topology_hash": topology_hash})
@@ -440,7 +461,7 @@ def _live_days(files: _Files, index: Doc) -> None:
             continue
         base = run["file"]
         manifest = files.json(f"{base}.manifest.json", RunManifest)
-        quarters = files.parquet(f"{base}.parquet")
+        quarters = files.quarters(f"{base}.parquet")
         # Publications before 2026-12-22 have no digests.
         files.digests({f["path"]: f for f in (run.get("files") or {}).values()})
         if manifest is None:
@@ -477,6 +498,7 @@ def _history(files: _Files) -> None:
             name = f"history/{file}"
             if name not in report.checked:
                 report.checked.append(name)
+                _check_columns(report, name, frame)
             quarters[day] = frame
         for day, file, manifest in iter_history_manifests(root):
             _archived_day(report, f"history/{file}", day, manifest, quarters.get(day))

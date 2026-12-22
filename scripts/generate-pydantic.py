@@ -20,6 +20,7 @@ SCHEMAS: tuple[tuple[str, str], ...] = (
     ("../packages/schema/event-manifest.schema.json", "vega/contracts/generated/event_manifest.py"),
     ("../packages/schema/boe-projects.schema.json", "vega/references/generated.py"),
     ("../packages/schema/run-manifest.schema.json", "vega/contracts/generated/run_manifest.py"),
+    ("../packages/schema/run-quarter.schema.json", "vega/contracts/generated/run_quarter.py"),
     ("../packages/schema/live-index.schema.json", "vega/contracts/generated/live_index.py"),
     ("../packages/schema/daily-ledger.schema.json", "vega/contracts/generated/daily_ledger.py"),
     (

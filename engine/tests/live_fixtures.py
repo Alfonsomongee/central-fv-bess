@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from vega.contracts import RunQuarter
 from vega.data.live_weather import (
     FORECAST_URL,
     SATELLITE_ARCHIVE_URL,
@@ -133,8 +134,14 @@ def fast_simulate_day(
     idx = pd.date_range(t0, t1, freq="15min", inclusive="left", name="timestamp_utc")
     n = len(idx)
     prices = prices_df.reindex(idx)["price_es_eur_per_mwh"].to_numpy(dtype=float)
+    flat: dict[str, Any] = {
+        name: False if field.annotation is bool else "12:00" if field.annotation is str else 0.0
+        for name, field in RunQuarter.model_fields.items()
+        if field.is_required() and name != idx.name
+    }
     df = pd.DataFrame(
-        {
+        flat
+        | {
             "p_pv_ac_available_mw": np.full(n, 20.0),
             "p_pv_mw": np.full(n, 20.0),
             # 80 MWh in and 70.4 MWh out, four hours each.

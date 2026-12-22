@@ -9,6 +9,7 @@ inventada. Diseño: `docs/adr/0001` a `0004`. Repositorio **público** (Apache-2
 |---|---|
 | Cualquier cosa visible para el usuario | `docs/PRODUCT.md` (alcance cerrado y presupuesto de controles) |
 | Motor, datos, API, despliegue | `docs/ARCHITECTURE.md` |
+| Lo que se publica en `live-runs` | `docs/LIVE_DATA.md` |
 | Cualquier modelo físico o su test | `docs/VALIDATION.md` y `docs/MODEL_CARD.md` |
 | UI, escena 3D, textos | `docs/DESIGN.md` |
 | Qué toca ahora | **`docs/HANDOFF.md` (estado y bitácora entre agentes)**, `docs/ROADMAP.md`, `docs/OPEN_QUESTIONS.md` |
