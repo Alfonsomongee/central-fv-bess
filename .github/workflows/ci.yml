@@ -27,8 +27,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm check:contrast
-      # Los tipos TS generados deben coincidir con packages/schema/registry.schema.json.
-      - run: pnpm --filter @vega/schema schema:gen && git diff --exit-code -- packages/schema/generated
+      # Los tipos TS generados deben coincidir con los JSON Schema; `status` ve también los ficheros nuevos.
+      - run: pnpm --filter @vega/schema schema:gen && git status --porcelain -- packages/schema | tee drift.txt && test ! -s drift.txt
       # Solo cuando exista la web (semana 2).
       - if: hashFiles('apps/web/package.json') != ''
         run: pnpm build
@@ -98,7 +98,7 @@ jobs:
       - run: uv run python -m ruff check .
       - run: uv run python -m ruff format --check .
       # Los modelos pydantic generados deben coincidir con los JSON Schema.
-      - run: uv run python ../scripts/generate-pydantic.py && git diff --exit-code -- vega/registry/generated.py vega/bibliography/generated.py vega/topology/generated.py vega/assets/generated.py
+      - run: uv run python ../scripts/generate-pydantic.py && git status --porcelain -- vega | tee drift.txt && test ! -s drift.txt
       - run: uv run python -m mypy vega
       - run: uv run python ../scripts/check_citations.py
       - run: uv run python -m pytest -q

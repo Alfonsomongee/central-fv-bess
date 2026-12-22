@@ -27,6 +27,7 @@ import pandas as pd
 
 from vega import __version__
 from vega.artifacts import sha256_file, write_json
+from vega.contracts import LiveIndex
 from vega.data.http import get_json
 from vega.data.live_weather import (
     Fetcher,
@@ -280,7 +281,7 @@ def run_real_day(
         manifest_overrides={
             "real_day_kind": kind,
             **(
-                {"observed_until_utc": weather.sources.get("observed_until_utc") or None}
+                {"observed_until_utc": weather.sources.get("observed_until_utc")}
                 if kind == "today"
                 else {}
             ),
@@ -418,6 +419,7 @@ def run_real_days(
             "timezone_display": "Europe/Madrid",
             "runs": entries,
         },
+        contract=LiveIndex,
     )
     sync = SyncReport("disabled")
     if sync_supabase and history_dir is not None:

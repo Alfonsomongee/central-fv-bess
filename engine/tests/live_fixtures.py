@@ -27,6 +27,7 @@ from vega.registry.check import load_registry
 from vega.sim.launch_day import LaunchDayOutput
 
 FIXTURES = Path(__file__).parent / "fixtures" / "live"
+PUBLISHED_TODAY = FIXTURES.parent / "live_runs" / "today.manifest.json"
 TODAY = date(2026, 12, 10)
 NOW = datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC)
 LAT, LON = 38.92, -6.34
@@ -66,7 +67,11 @@ def fast_simulate_day(
     manifest_overrides: dict[str, Any] | None = None,
     **_kwargs: Any,
 ) -> LaunchDayOutput:
-    """Day with round figures and no power flow, for tests of what happens around the simulation."""
+    """Day with round figures and no power flow, for tests of what happens around the simulation.
+
+    Everything it does not set comes from a manifest that was published, so the result still meets
+    the contract that the writer checks.
+    """
     reg = load_registry()
     t0, t1 = local_day_bounds_utc(date.fromisoformat(date_iso))
     idx = pd.date_range(t0, t1, freq="15min", inclusive="left", name="timestamp_utc")
@@ -82,41 +87,45 @@ def fast_simulate_day(
         index=idx,
     )
     has_fc = pv_forecast_ac_mw is not None
-    manifest: dict[str, Any] = {
+    manifest: dict[str, Any] = json.loads(PUBLISHED_TODAY.read_text(encoding="utf-8"))
+    for key in ("real_day_kind", "observed_until_utc"):
+        del manifest[key]
+    manifest |= {
         "run_id": run_id or f"vega-{date_iso}",
         "date": date_iso,
-        "engine_version": "0.1.0",
+        "steps": n,
         "registry_hash": reg.registry_hash,
-        "topology_hash": "test-topo",
         "sources": sources,
-        "kpis": {
-            "pv_ac_generated_mwh": 480.0,
-            "poi_net_export_mwh": 432.0,
-            "bess_charged_mwh": 80.0,
-            "bess_discharged_mwh": 70.4,
-            "bess_equivalent_cycles": 0.1833,
-            "bess_equivalent_cycles_usable": 0.2037,
-            "plant_aux_mwh": 8.0,
-            "price_min_eur_per_mwh": float(np.min(prices)),
-            "price_max_eur_per_mwh": float(np.max(prices)),
-            "pv_only_revenue_eur": 12000.0,
-            "hybrid_revenue_eur": 15000.0,
-            "bess_cycle_cost_eur": 704.0,
-        },
-        "ems": {
-            "pv_forecast_mwh": float(np.sum(pv_forecast_ac_mw) * 0.25) if has_fc else None,
-            "pv_actual_mwh": 500.0,
-            "forecast_error_cost_eur": 250.0 if has_fc else None,
-            "forecast_error_net_eur": 180.0 if has_fc else None,
-            # No grid losses, unlike kpis["pv_only_revenue_eur"]: same boundary as the strategies.
-            "pv_only_revenue_eur": 12500.0,
-            "strategies": {
-                "fixed_rules": {"revenue_eur": 13500.0},
-                "predictive_mpc": {"revenue_eur": 14750.0} if has_fc else None,
-                "perfect_foresight": {"revenue_eur": 15000.0},
-            },
-        },
     }
+    manifest["kpis"] |= {
+        "pv_ac_generated_mwh": 480.0,
+        "poi_net_export_mwh": 432.0,
+        "bess_charged_mwh": 80.0,
+        "bess_discharged_mwh": 70.4,
+        "bess_equivalent_cycles": 0.1833,
+        "bess_equivalent_cycles_usable": 0.2037,
+        "plant_aux_mwh": 8.0,
+        "price_min_eur_per_mwh": float(np.min(prices)),
+        "price_max_eur_per_mwh": float(np.max(prices)),
+        "pv_only_revenue_eur": 12000.0,
+        "hybrid_revenue_eur": 15000.0,
+        "bess_cycle_cost_eur": 704.0,
+    }
+    ems = manifest["ems"]
+    ems |= {
+        "pv_forecast_mwh": float(np.sum(pv_forecast_ac_mw) * 0.25) if has_fc else None,
+        "pv_actual_mwh": 500.0,
+        "forecast_error_cost_eur": 250.0 if has_fc else None,
+        "forecast_error_net_eur": 180.0 if has_fc else None,
+        # No grid losses, unlike kpis["pv_only_revenue_eur"]: same boundary as the strategies.
+        "pv_only_revenue_eur": 12500.0,
+    }
+    strategies = ems["strategies"]
+    strategies["fixed_rules"]["revenue_eur"] = 13500.0
+    strategies["predictive_mpc"]["revenue_eur"] = 14750.0
+    strategies["perfect_foresight"]["revenue_eur"] = 15000.0
+    if not has_fc:
+        strategies["predictive_mpc"] = None
     if manifest_overrides:
         manifest.update(manifest_overrides)
     return LaunchDayOutput(date_iso=date_iso, timeseries=df, manifest=manifest)

@@ -24,6 +24,7 @@ import pandas as pd
 from vega import __version__
 from vega.artifacts import write_json, write_parquet
 from vega.bess import BessModel, equivalent_full_cycles
+from vega.contracts import RunManifest
 from vega.grid import build_plant_network
 from vega.market import ArbitrageConfig, EmsRuleConfig, compare_ems_strategies, optimize_arbitrage
 from vega.ppc import HybridPPC, solve_voltage_droop
@@ -466,5 +467,10 @@ def write_launch_day_artifacts(
     """Write zstd-compressed Parquet timeseries and JSON manifest to ``out_dir``."""
     return (
         write_parquet(out_dir / f"{output.date_iso}.parquet", output.timeseries),
-        write_json(out_dir / f"{output.date_iso}.manifest.json", output.manifest, sort_keys=True),
+        write_json(
+            out_dir / f"{output.date_iso}.manifest.json",
+            output.manifest,
+            sort_keys=True,
+            contract=RunManifest,
+        ),
     )

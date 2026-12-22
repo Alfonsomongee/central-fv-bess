@@ -33,6 +33,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.data.http import RetryPolicy, get_json
 from vega.registry.check import REPO_ROOT, Registry
 
@@ -173,18 +174,12 @@ def prepare_annual_table(
                     f"{sums['yield_no_horizon_kwh_per_kwp'][year][1]:.2f}",
                 ]
             )
-    requests_json.write_text(
-        json.dumps(
-            {
-                "retrieved_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "requests": record,
-            },
-            indent=2,
-            ensure_ascii=False,
-        )
-        + "\n",
-        encoding="utf-8",
-        newline="\n",
+    write_json(
+        requests_json,
+        {
+            "retrieved_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "requests": record,
+        },
     )
     return out_csv
 
@@ -348,11 +343,4 @@ def build_interannual(
 
 
 def write_interannual(artifact: InterannualArtifact, out: Path) -> Path:
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(artifact.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
-    InterannualArtifact.model_validate_json(out.read_text(encoding="utf-8"))
-    return out
+    return write_json(out, artifact.model_dump(mode="json"), contract=InterannualArtifact)

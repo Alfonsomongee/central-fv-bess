@@ -32,6 +32,7 @@ from urllib.parse import urlparse
 import pandas as pd
 import requests
 
+from vega.artifacts import write_json
 from vega.data.http import RetryPolicy, request
 from vega.data.secrets import require_key
 
@@ -215,6 +216,6 @@ def fetch_daily(
     if cache_dir is not None:
         cache_dir.mkdir(parents=True, exist_ok=True)
         stem = f"aemet_{idema}_{start}_{end}"
-        (cache_dir / f"{stem}.json").write_text(json.dumps(records, ensure_ascii=False), "utf-8")
-        (cache_dir / f"{stem}.meta.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
+        write_json(cache_dir / f"{stem}.json", records, indent=None)
+        write_json(cache_dir / f"{stem}.meta.json", meta, indent=None)
     return parse_daily(records), meta

@@ -10,7 +10,6 @@ References:
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -21,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
+from vega.artifacts import write_json, write_parquet
 from vega.dynamics.event import (
     EXPORT_STRIDE,
     SYSTEM_BASE_MVA,
@@ -503,16 +503,10 @@ def run_dip(
 
 def write_dip_artifacts(output: DipOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> list[Path]:
     """Write the Parquet timeseries and the JSON manifest of one case."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    parquet = out_dir / f"{output.event_id}.parquet"
-    manifest = out_dir / f"{output.event_id}.manifest.json"
-    output.timeseries.to_parquet(parquet, engine="pyarrow", compression="zstd", index=False)
-    manifest.write_text(
-        json.dumps(output.manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
-    return [parquet, manifest]
+    return [
+        write_parquet(out_dir / f"{output.event_id}.parquet", output.timeseries, index=False),
+        write_json(out_dir / f"{output.event_id}.manifest.json", output.manifest, sort_keys=True),
+    ]
 
 
 def _es(value: float, decimals: int) -> str:
@@ -695,7 +689,5 @@ def write_dip_post(
         "registry_hash": first["registry_hash"],
         "parameters_sha256": first["parameters_sha256"],
     }
-    post.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
-    )
+    write_json(post, data)
     return png, post

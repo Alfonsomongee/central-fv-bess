@@ -10,10 +10,15 @@
     "./topology": "./generated/topology.ts",
     "./equipment": "./generated/equipment.ts",
     "./event-manifest": "./generated/event-manifest.ts",
-    "./boe-projects": "./generated/boe-projects.ts"
+    "./boe-projects": "./generated/boe-projects.ts",
+    "./run-manifest": "./generated/run-manifest.ts",
+    "./live-index": "./generated/live-index.ts",
+    "./daily-ledger": "./generated/daily-ledger.ts",
+    "./forecast-snapshot": "./generated/forecast-snapshot.ts",
+    "./year": "./generated/year.ts"
   },
   "scripts": {
-    "schema:gen": "json2ts --input bibliography.schema.json --output generated/bibliography.ts --bannerComment \"/* Generated from bibliography.schema.json by json-schema-to-typescript. Do not edit: run pnpm schema:gen. */\" --additionalProperties false && json2ts --input registry.schema.json --output generated/registry.ts --bannerComment \"/* Generated from registry.schema.json by json-schema-to-typescript. Do not edit: run pnpm schema:gen. */\" --additionalProperties false && json2ts --input topology.schema.json --output generated/topology.ts --bannerComment \"/* Generated from topology.schema.json by json-schema-to-typescript. Do not edit: run pnpm schema:gen. */\" --additionalProperties false && json2ts --input equipment.schema.json --output generated/equipment.ts --bannerComment \"/* Generated from equipment.schema.json by json-schema-to-typescript. Do not edit: run pnpm schema:gen. */\" --additionalProperties false && json2ts --input event-manifest.schema.json --output generated/event-manifest.ts --bannerComment \"/* Generated from event-manifest.schema.json by json-schema-to-typescript. Do not edit: run pnpm schema:gen. */\" --additionalProperties false && json2ts --input boe-projects.schema.json --output generated/boe-projects.ts --bannerComment \"/* Generated from boe-projects.schema.json by json-schema-to-typescript. Do not edit: run pnpm schema:gen. */\" --additionalProperties false"
+    "schema:gen": "node generate.mjs"
   },
   "devDependencies": {
     "json-schema-to-typescript": "^16.0.0"

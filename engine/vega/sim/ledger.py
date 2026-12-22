@@ -13,6 +13,7 @@ from typing import Any
 
 from vega.artifacts import write_csv_rows, write_json, write_parquet
 from vega.bess import BessModel, equivalent_full_cycles
+from vega.contracts import DailyLedger
 from vega.registry.check import Registry
 from vega.sim.history import DAYS_DIR, HistoryCorruptError, read_history_day, read_json_object
 from vega.sim.launch_day import LaunchDayOutput
@@ -239,5 +240,6 @@ def update_daily_ledger(
             "columns": list(LEDGER_COLUMNS),
             "rows": rows,
         },
+        contract=DailyLedger,
     )
     return json_path, write_csv_rows(history_dir / LEDGER_CSV, LEDGER_COLUMNS, rows)

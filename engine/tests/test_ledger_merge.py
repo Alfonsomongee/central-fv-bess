@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from live_fixtures import fake_prices, fast_simulate_day
 from vega.artifacts import write_parquet
 from vega.registry.check import load_registry
 from vega.sim.history import HistoryCorruptError
+from vega.sim.launch_day import LaunchDayOutput
 from vega.sim.ledger import (
     FORECAST_COLUMNS,
     LEDGER_COLUMNS,
@@ -51,6 +53,11 @@ def _row(kind: str, *, mpc: float | None, origin: str = "d_minus_1", **changes: 
             "forecast_run_utc": WHEN,
         }
     return row | changes
+
+
+def _observed_day() -> LaunchDayOutput:
+    day = date(2026, 12, 9)
+    return fast_simulate_day(date_iso=day.isoformat(), prices_df=fake_prices(day), sources={})
 
 
 def _group(row: dict[str, Any]) -> dict[str, Any]:
@@ -150,10 +157,7 @@ def test_the_forecast_group_of_an_old_row_says_which_run_made_it(tmp_path: Path)
 
 def test_the_row_compares_available_energy_with_the_forecast() -> None:
     """A11: on a curtailed day the forecast error must not include the curtailment."""
-    out = fast_simulate_day(
-        date_iso="2026-12-09", prices_df=fake_prices(pd.Timestamp("2026-12-09").date()), sources={}
-    )
-    row = build_ledger_row(out, day_kind="observed", updated_utc=WHEN)
+    row = build_ledger_row(_observed_day(), day_kind="observed", updated_utc=WHEN)
     assert row["pv_available_mwh"] == 500.0
     assert row["pv_observed_mwh"] == 480.0
     assert row["plant_aux_mwh"] == row["bess_aux_mwh"] == 8.0
@@ -191,14 +195,13 @@ def test_a_missing_ledger_is_an_empty_history(tmp_path: Path) -> None:
 
 
 def test_ledger_files_agree_and_are_dated_by_the_run(tmp_path: Path) -> None:
-    json_path, csv_path = update_daily_ledger(
-        tmp_path, [_row("observed", mpc=32977.09)], reg=REG, updated_utc=WHEN
-    )
+    row = build_ledger_row(_observed_day(), day_kind="observed", updated_utc=WHEN)
+    json_path, csv_path = update_daily_ledger(tmp_path, [row], reg=REG, updated_utc=WHEN)
     doc = json.loads(json_path.read_text(encoding="utf-8"))
     assert doc["updated_utc"] == WHEN
     assert doc["columns"] == list(LEDGER_COLUMNS)
     with csv_path.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    assert rows[0]["revenue_mpc_eur"] == "32977.09"
-    assert rows[0]["pv_available_mwh"] == ""
+    assert rows[0]["revenue_rules_eur"] == "13500.0"
+    assert rows[0]["revenue_mpc_eur"] == ""
     assert b"\r" not in csv_path.read_bytes()

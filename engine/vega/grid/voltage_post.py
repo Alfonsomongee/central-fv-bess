@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
+from vega.artifacts import write_json
 from vega.registry.check import REPO_ROOT
 
 DEFAULT_POST_DIR = REPO_ROOT / "docs" / "devlog" / "control-de-tension"
@@ -115,8 +115,6 @@ def write_voltage_post(payload: dict[str, Any], *, out_dir: Path = DEFAULT_POST_
         "Basado en datos de la Agencia Estatal Boletín Oficial del Estado (https://www.boe.es)."
     )
     data["sources"] = ["https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-15127"]
-    path = out_dir / "post-data.json"
-    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    path.write_text(text, encoding="utf-8", newline="\n")
+    path = write_json(out_dir / "post-data.json", data)
     voltage_figure(payload, out_dir / FIGURE_NAME)
     return path

@@ -17,9 +17,12 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from pydantic import BaseModel
+
+from vega.contracts import parse
 
 
-def _atomic(path: Path, write: Callable[[Path], None]) -> Path:
+def _atomic(path: Path, write: Callable[[Path], object]) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
@@ -31,27 +34,44 @@ def _atomic(path: Path, write: Callable[[Path], None]) -> Path:
     return path
 
 
+def write_bytes(path: Path, data: bytes) -> Path:
+    return _atomic(path, lambda tmp: tmp.write_bytes(data))
+
+
 def write_text(path: Path, text: str) -> Path:
     """Write UTF-8 text with the newlines it already has (never the platform's)."""
-    return _atomic(path, lambda tmp: _write_bytes(tmp, text.encode("utf-8")))
-
-
-def _write_bytes(path: Path, data: bytes) -> None:
-    path.write_bytes(data)
+    return write_bytes(path, text.encode("utf-8"))
 
 
 def dumps_json(payload: Any, *, indent: int | None = 2, sort_keys: bool = False) -> str:
-    """JSON text of an artifact; NaN and infinities raise ``ValueError`` (they are not JSON)."""
-    return (
-        json.dumps(payload, indent=indent, ensure_ascii=False, sort_keys=sort_keys, allow_nan=False)
-        + "\n"
+    """JSON text of an artifact; NaN and infinities raise ``ValueError`` (they are not JSON).
+
+    ``indent=None`` gives the smallest text: one line, no spaces and no final newline.
+    """
+    text = json.dumps(
+        payload,
+        indent=indent,
+        separators=(",", ":") if indent is None else None,
+        ensure_ascii=False,
+        sort_keys=sort_keys,
+        allow_nan=False,
     )
+    return text if indent is None else text + "\n"
 
 
 def write_json(
-    path: Path, payload: Any, *, indent: int | None = 2, sort_keys: bool = False
+    path: Path,
+    payload: Any,
+    *,
+    indent: int | None = 2,
+    sort_keys: bool = False,
+    contract: type[BaseModel] | None = None,
 ) -> Path:
-    return write_text(path, dumps_json(payload, indent=indent, sort_keys=sort_keys))
+    """Write ``payload``; with a ``contract``, only if the text to be written follows it."""
+    text = dumps_json(payload, indent=indent, sort_keys=sort_keys)
+    if contract is not None:
+        parse(contract, text)
+    return write_text(path, text)
 
 
 def write_csv_rows(path: Path, columns: Sequence[str], rows: Iterable[Mapping[str, Any]]) -> Path:
@@ -66,9 +86,12 @@ def write_csv_rows(path: Path, columns: Sequence[str], rows: Iterable[Mapping[st
     return write_text(path, buffer.getvalue())
 
 
-def write_parquet(path: Path, frame: pd.DataFrame) -> Path:
+def write_parquet(path: Path, frame: pd.DataFrame, *, index: bool | None = None) -> Path:
     """Write a zstd Parquet file, the format of every published series."""
-    return _atomic(path, lambda tmp: frame.to_parquet(tmp, engine="pyarrow", compression="zstd"))
+    return _atomic(
+        path,
+        lambda tmp: frame.to_parquet(tmp, engine="pyarrow", compression="zstd", index=index),
+    )
 
 
 def sha256_file(path: Path) -> str:

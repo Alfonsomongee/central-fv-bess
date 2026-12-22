@@ -22,7 +22,6 @@ References:
 
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import replace
 from datetime import date, timedelta
@@ -33,6 +32,7 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.bess import BessModel
 from vega.data.live_weather import local_day_bounds_utc
 from vega.market import ArbitrageConfig, optimize_arbitrage
@@ -407,14 +407,8 @@ def write_capture_artifact(artifact: CapturePricesArtifact, *, out_dir: Path) ->
     Since ADR 0038 was accepted the artifact is published next to ``year.json`` in
     ``apps/web/public/runs/``; any other directory is allowed for local inspection.
     """
-    resolved_out = out_dir.resolve()
-    resolved_out.mkdir(parents=True, exist_ok=True)
-    out_path = resolved_out / "capture_prices.json"
-    out_path.write_text(
-        json.dumps(artifact.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    return write_json(
+        out_dir.resolve() / "capture_prices.json",
+        artifact.model_dump(mode="json"),
+        contract=CapturePricesArtifact,
     )
-    # Round-trip contract check.
-    CapturePricesArtifact.model_validate_json(out_path.read_text(encoding="utf-8"))
-    return out_path

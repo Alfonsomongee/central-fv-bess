@@ -18,7 +18,6 @@ References:
 
 from __future__ import annotations
 
-import json
 import math
 from collections.abc import Sequence
 from dataclasses import replace
@@ -30,6 +29,7 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.bess import (
     BessModel,
     LfpDegradationParams,
@@ -542,14 +542,8 @@ def write_sensitivity_artifact(artifact: SensitivityArtifact, *, out_dir: Path) 
 
     Since ADR 0039 was accepted it is published next to ``year.json`` in ``apps/web/public/runs``.
     """
-    resolved_out = out_dir.resolve()
-
-    resolved_out.mkdir(parents=True, exist_ok=True)
-    out_path = resolved_out / "bess_sensitivity.json"
-    out_path.write_text(
-        json.dumps(artifact.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    return write_json(
+        out_dir.resolve() / "bess_sensitivity.json",
+        artifact.model_dump(mode="json"),
+        contract=SensitivityArtifact,
     )
-    SensitivityArtifact.model_validate_json(out_path.read_text(encoding="utf-8"))
-    return out_path

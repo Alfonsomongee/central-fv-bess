@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import requests
 
+from vega.artifacts import write_bytes
 from vega.data.http import RetryPolicy, get_text
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
@@ -105,7 +106,7 @@ def fetch_omie_day(
         )
         if "MARGINALPDBC" not in text:
             raise ValueError(f"Unexpected response from OMIE for {day}: missing MARGINALPDBC")
-        cached.write_text(text, encoding="latin-1")
+        write_bytes(cached, text.encode("latin-1"))
 
     return parse_marginalpdbc(text)
 

@@ -7,7 +7,6 @@ pandapower model of ADR 0007. Q > 0 is injection into the grid.
 from __future__ import annotations
 
 import copy
-import json
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date
@@ -20,6 +19,7 @@ from pandapower.powerflow import LoadflowNotConverged
 from scipy.optimize import brentq
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.data.live_weather import MADRID_TZ
 from vega.grid.network import PlantNetwork, PowerFlowResult, build_plant_network, run_power_flow
 from vega.registry.check import (
@@ -590,8 +590,4 @@ def run_voltage_control(
 
 
 def write_voltage_artifact(payload: dict[str, Any], *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "voltage_control.json"
-    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    path.write_text(text, encoding="utf-8", newline="\n")
-    return path
+    return write_json(out_dir / "voltage_control.json", payload)

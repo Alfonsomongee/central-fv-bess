@@ -11,9 +11,10 @@ References:
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+
+from vega.artifacts import write_json
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -221,5 +222,5 @@ def write_erni_post(output: ErniOutput, *, out_dir: Path) -> tuple[Path, Path]:
     data = post_data(output)
     png, post_json = out_dir / FIGURE_NAME, out_dir / DATA_NAME
     monthly_figure(data).savefig(png, dpi=_DPI, metadata={"Software": None})
-    post_json.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json(post_json, data)
     return png, post_json

@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.assets import DEFAULT_EQUIPMENT_PATH, load_equipment
 from vega.assets.export import DEFAULT_EQUIPMENT_JSON_PATH, equipment_to_json
 from vega.data import (
@@ -80,9 +81,7 @@ def _registry_export(args: argparse.Namespace) -> int:
             print(f"  {issue}", file=sys.stderr)
         return 1
     doc = registry_to_json(reg)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = write_json(Path(args.out), doc, indent=1)
     print(f"OK: {len(doc['parameters'])} parameters -> {out}")
     print(f"registry_hash: {doc['registry_hash']}")
     return 0
@@ -99,9 +98,7 @@ def _bibliography_export(args: argparse.Namespace) -> int:
             print(f"  {issue}", file=sys.stderr)
         return 1
     doc = bibliography_to_json(bib, reg)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = write_json(Path(args.out), doc, indent=1)
     print(f"OK: {len(doc['references'])} references -> {out}")
     return 0
 
@@ -115,9 +112,7 @@ def _references_export(args: argparse.Namespace) -> int:
             print(f"  {issue}", file=sys.stderr)
         return 1
     doc = export_boe_projects(projects)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = write_json(Path(args.out), doc, indent=1)
     print(f"OK: {doc['verified']} of {doc['candidates']} BOE projects verified -> {out}")
     return 0
 
@@ -146,9 +141,7 @@ def _assets_export(args: argparse.Namespace) -> int:
             print(f"  {issue}", file=sys.stderr)
         return 1
     doc = equipment_to_json(res.catalogue, res.equipment_hash, reg.registry_hash)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = write_json(Path(args.out), doc, indent=1)
     print(f"OK: {len(doc['equipment'])} equipment -> {out}")
     print(f"equipment_hash: {doc['equipment_hash']}")
     return 0
@@ -162,9 +155,7 @@ def _layout_export(args: argparse.Namespace) -> int:
         return 1
     field = compute_field_layout(reg)
     doc = layout_to_json(field, reg)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = write_json(Path(args.out), doc, indent=1)
     fence = field.fence
     print(
         f"OK: {len(field.pv_blocks)} PV blocks, {len(field.bess_blocks)} BESS blocks, "
@@ -226,9 +217,7 @@ def _validation_export(args: argparse.Namespace) -> int:
             print(f"  {issue}", file=sys.stderr)
         return 1
     doc = benchmark_to_json(run_pvgis_benchmark(reg), reg)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = write_json(Path(args.out), doc, indent=1)
     for row in doc["rows"]:
         print(
             f"{row['key']}: engine {row['engine']} vs PVGIS {row['pvgis']}"
@@ -293,11 +282,7 @@ def _topology_export(args: argparse.Namespace) -> int:
             print(f"  {topo_issue}", file=sys.stderr)
         return 1
     doc = topology_to_json(res.topology, reg, res.topology_hash)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
-    )
+    out = write_json(Path(args.out), doc, indent=1)
     print(f"OK: {len(doc['buses'])} buses, {len(doc['switches'])} switches -> {out}")
     print(f"topology_hash: {doc['topology_hash']}")
     return 0

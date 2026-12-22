@@ -21,6 +21,7 @@ from vega.sim.forecasts import (
 from vega.sim.history import HistoryCorruptError
 
 DAY = "2026-12-11"
+PV_HASH = "a" * 64
 QUARTERS = pd.date_range("2026-12-10T23:00Z", periods=96, freq="15min")
 
 
@@ -34,14 +35,14 @@ def test_first_and_last_issue_of_the_day_before_are_kept(tmp_path: Path) -> None
     issues = [("2026-12-10T12:25:00Z", 10.0), ("2026-12-10T17:25:00Z", 20.0)]
     issues.append(("2026-12-10T21:25:00Z", 30.0))
     for issued, level in issues:
-        save_forecast_snapshot(_output(level), tmp_path, issued_utc=issued, pv_model_hash="pv")
+        save_forecast_snapshot(_output(level), tmp_path, issued_utc=issued, pv_model_hash=PV_HASH)
     snap = read_forecast_snapshot(DAY, tmp_path)
     assert snap is not None
     assert (snap.first.issued_utc, snap.first.series.iloc[0]) == issues[0]
     assert (snap.last.issued_utc, snap.last.series.iloc[0]) == issues[-1]
     assert len(snap.first.series) == len(snap.last.series) == 96
     # The controller plans with the last one, and the file keeps the columns the web already reads.
-    issue, reason = forecast_for_run(DAY, tmp_path, registry_hash="any", pv_model_hash="pv")
+    issue, reason = forecast_for_run(DAY, tmp_path, registry_hash="any", pv_model_hash=PV_HASH)
     assert reason is None and issue is not None
     assert issue.last.issued_utc == issues[-1][0]
     doc = json.loads((tmp_path / "forecasts" / f"{DAY}.json").read_text(encoding="utf-8"))
@@ -61,14 +62,14 @@ def _write(history_dir: Path, **fields: Any) -> None:
 
 
 def test_a_snapshot_without_issue_time_is_readable_and_stays_the_first(tmp_path: Path) -> None:
-    _write(tmp_path, registry_hash="files", pv_model_hash="pv")
+    _write(tmp_path, registry_hash="b" * 64, pv_model_hash=PV_HASH)
     snap = read_forecast_snapshot(DAY, tmp_path)
     assert snap is not None
     assert snap.last.issued_utc is None
     assert set(snap.first.series) == {1.0}
 
     save_forecast_snapshot(
-        _output(30.0), tmp_path, issued_utc="2026-12-10T21:25:00Z", pv_model_hash="pv"
+        _output(30.0), tmp_path, issued_utc="2026-12-10T21:25:00Z", pv_model_hash=PV_HASH
     )
     snap = read_forecast_snapshot(DAY, tmp_path)
     assert snap is not None
@@ -103,7 +104,7 @@ def test_a_broken_snapshot_is_an_error_not_an_absence(tmp_path: Path) -> None:
     with pytest.raises(HistoryCorruptError, match=DAY):
         read_forecast_snapshot(DAY, tmp_path)
     with pytest.raises(HistoryCorruptError):
-        save_forecast_snapshot(_output(1.0), tmp_path, issued_utc="x", pv_model_hash="pv")
+        save_forecast_snapshot(_output(1.0), tmp_path, issued_utc="x", pv_model_hash=PV_HASH)
     assert path.read_text(encoding="utf-8") == '{"timestamps_utc": ['
 
 

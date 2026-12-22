@@ -230,9 +230,8 @@ def fetch_live_weather(
             hourly = pd.concat([sat_day, fc_day], axis=1)
         else:
             hourly, observed_until = blend_today(sat_df, fc_day)
-            sources["observed_until_utc"] = (
-                "" if observed_until is None else observed_until.strftime("%Y-%m-%dT%H:%M:%SZ")
-            )
+            if observed_until is not None:
+                sources["observed_until_utc"] = observed_until.strftime("%Y-%m-%dT%H:%M:%SZ")
     else:
         hourly = fc_day
 

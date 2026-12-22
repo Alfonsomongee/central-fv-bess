@@ -12,7 +12,6 @@ References:
 
 from __future__ import annotations
 
-import json
 import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
@@ -24,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
+from vega.artifacts import write_json, write_parquet
 from vega.dynamics.generated import EventManifest
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
@@ -738,14 +738,12 @@ def write_event_artifacts(
     out_dir: Path = DEFAULT_RUNS_DIR,
 ) -> tuple[Path, Path]:
     """Write zstd-compressed Parquet timeseries and JSON manifest to ``out_dir``."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    parquet_path = out_dir / f"{output.event_id}.parquet"
-    manifest_path = out_dir / f"{output.event_id}.manifest.json"
-
-    output.timeseries.to_parquet(parquet_path, engine="pyarrow", compression="zstd", index=False)
-    manifest_path.write_text(
-        json.dumps(output.manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    return (
+        write_parquet(out_dir / f"{output.event_id}.parquet", output.timeseries, index=False),
+        write_json(
+            out_dir / f"{output.event_id}.manifest.json",
+            output.manifest,
+            sort_keys=True,
+            contract=EventManifest,
+        ),
     )
-    return parquet_path, manifest_path

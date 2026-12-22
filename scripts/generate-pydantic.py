@@ -1,4 +1,4 @@
-"""Regenerate pydantic models in engine/vega/*/generated.py from packages/schema/*.schema.json.
+"""Regenerate the pydantic models of engine/vega from packages/schema/*.schema.json.
 
 Run via ``pnpm schema:gen`` or ``uv run --directory engine python ../scripts/generate-pydantic.py``.
 """
@@ -18,6 +18,14 @@ SCHEMAS: tuple[tuple[str, str], ...] = (
     ("../packages/schema/equipment.schema.json", "vega/assets/generated.py"),
     ("../packages/schema/event-manifest.schema.json", "vega/dynamics/generated.py"),
     ("../packages/schema/boe-projects.schema.json", "vega/references/generated.py"),
+    ("../packages/schema/run-manifest.schema.json", "vega/contracts/generated/run_manifest.py"),
+    ("../packages/schema/live-index.schema.json", "vega/contracts/generated/live_index.py"),
+    ("../packages/schema/daily-ledger.schema.json", "vega/contracts/generated/daily_ledger.py"),
+    (
+        "../packages/schema/forecast-snapshot.schema.json",
+        "vega/contracts/generated/forecast_snapshot.py",
+    ),
+    ("../packages/schema/year.schema.json", "vega/contracts/generated/year.py"),
 )
 
 

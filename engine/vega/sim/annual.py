@@ -17,7 +17,6 @@ References:
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from pathlib import Path
@@ -27,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.bess import (
     BessModel,
     LfpDegradationParams,
@@ -34,6 +34,7 @@ from vega.bess import (
     equivalent_full_cycles,
     simulate_degradation_multiyear,
 )
+from vega.contracts import YearRun
 from vega.data.live_weather import local_day_bounds_utc
 from vega.market import ArbitrageConfig, EmsRuleConfig, optimize_arbitrage, simulate_fixed_rules
 from vega.pv import simulate_pv
@@ -459,18 +460,13 @@ def run_annual(
 
 def write_annual_artifact(output: AnnualOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
     """Write ``<out_dir>/year.json``: manifest plus columnar daily table (small, for the web)."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{output.year_id}.json"
     payload = {
         "manifest": output.manifest,
         "dates": list(output.days.index),
         "days": {c: [round(float(v), 3) for v in output.days[c]] for c in DAY_COLUMNS},
         "degradation_10y": output.degradation_10y,
     }
-    path.write_text(
-        json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-    )
-    return path
+    return write_json(out_dir / f"{output.year_id}.json", payload, indent=None, contract=YearRun)
 
 
 def prepare_annual_inputs(

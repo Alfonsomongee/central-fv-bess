@@ -17,6 +17,7 @@ from typing import Any, Literal
 import pandas as pd
 
 from vega.artifacts import write_json
+from vega.contracts import ForecastSnapshot as ForecastSnapshotFile
 from vega.registry.check import Registry
 from vega.sim.history import FORECASTS_DIR, HistoryCorruptError, read_json_object
 from vega.sim.launch_day import LaunchDayOutput
@@ -137,4 +138,6 @@ def save_forecast_snapshot(
         **issue,
         "first_issue": first,
     }
-    return write_json(_path(output.date_iso, history_dir), payload, indent=None)
+    return write_json(
+        _path(output.date_iso, history_dir), payload, indent=None, contract=ForecastSnapshotFile
+    )
