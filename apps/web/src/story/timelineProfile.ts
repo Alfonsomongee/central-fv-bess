@@ -3,6 +3,7 @@
  * turn run or event series into SVG paths in a `viewBox="0 0 (n−1) height"` coordinate system,
  * one x unit per sample. No domain values live here: every series comes from the run or event.
  */
+import { printedSign } from "@vega/units";
 
 export interface Interval {
   /** First sample index of the interval. */
@@ -152,9 +153,6 @@ export function fractionOf(index: number, n: number): number {
   return Math.min(1, Math.max(0, index / (n - 1)));
 }
 
-/** Below this magnitude (MW) a battery power is read as zero (same deadband as the readings). */
-const BATTERY_DEADBAND_MW = 0.05;
-
 /** Vertical scale of the power lane: where the zero line falls and how many px one MW takes. */
 export interface PowerLaneScale {
   readonly zeroY: number;
@@ -252,11 +250,12 @@ export function profileSummary(input: ProfileSummaryInput): ProfileSummary {
   }
   for (let i = 0; i < pBessMw.length; i++) {
     const v = finite(pBessMw[i]);
-    if (v < -BATTERY_DEADBAND_MW) {
+    const sign = printedSign(v, 1);
+    if (sign < 0) {
       storeMax = Math.max(storeMax, -v);
       if (storeFirst < 0) storeFirst = i;
       storeLast = i;
-    } else if (v > BATTERY_DEADBAND_MW) {
+    } else if (sign > 0) {
       deliverMax = Math.max(deliverMax, v);
       if (deliverFirst < 0) deliverFirst = i;
       deliverLast = i;

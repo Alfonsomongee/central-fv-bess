@@ -3,7 +3,8 @@
  * (PRODUCT §7, DESIGN §2.1 ISA-18.2). Every threshold comes from the registry; zero domain literals.
  */
 import type { AlarmPriority } from "@vega/ui-tokens";
-import { formatQuantity, type Locale } from "@vega/units";
+import { formatQuantity, printedSign, type Locale } from "@vega/units";
+import { bessState, type BessState } from "../data/plantState";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import type { Messages } from "../i18n";
@@ -22,7 +23,6 @@ export interface PlantEvent {
   readonly values: Readonly<Record<string, EventValue>>;
 }
 
-const EPS_POWER = 0.05;
 const EPS_SOC = 0.5;
 const FULL_LOAD_FRACTION = 0.98;
 
@@ -57,7 +57,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
   let prevPvOn = false;
   let pvEverStarted = false;
   let prevClip = false;
-  let prevBessMode: "idle" | "charge" | "discharge" = "idle";
+  let prevBessMode: BessState = "idle";
   // The day may start with the battery already at a limit: arriving there is the event, not being there.
   let atSocMax = (soc[0] ?? 0) >= socMax - EPS_SOC;
   let atSocMin = (soc[0] ?? 0) <= socMin + EPS_SOC;
@@ -128,7 +128,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     }
     prevNegPrice = negPrice;
 
-    const mktCurt = pCurt > EPS_POWER;
+    const mktCurt = printedSign(pCurt, 1) > 0;
     if (mktCurt && !prevMktCurt) {
       push(i, 3, "PV_CURT_MKT_ON", "PPC-POI", "evCurtailmentStart", { mw: [pCurt, "MW", 1] });
     } else if (!mktCurt && prevMktCurt) {
@@ -137,7 +137,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     prevMktCurt = mktCurt;
 
     // Priority 4: Plant-level operational transitions (aggregate PV and BESS totals from the run)
-    const pvOn = pPv > EPS_POWER;
+    const pvOn = printedSign(pPv, 1) > 0;
     if (pvOn && !prevPvOn) {
       if (!pvEverStarted) {
         pvEverStarted = true;
@@ -150,14 +150,13 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     }
     prevPvOn = pvOn;
 
-    const clipping = pClip > EPS_POWER;
+    const clipping = printedSign(pClip, 1) > 0;
     if (clipping && !prevClip) {
       push(i, 4, "PV_CLIP_ON", "PV", "evPvClipping", { mw: [pClip, "MW", 1] });
     }
     prevClip = clipping;
 
-    const mode: "idle" | "charge" | "discharge" =
-      pBess < -EPS_POWER ? "charge" : pBess > EPS_POWER ? "discharge" : "idle";
+    const mode = bessState(pBess);
     if (mode !== prevBessMode) {
       if (mode === "charge") {
         push(i, 4, "BESS_CHG_START", "BESS", "evBessChargeStart", { mw: [-pBess, "MW", 1] });
@@ -190,7 +189,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     atSocMin = socMinReached;
   }
 
-  if (peakPoiStep >= 0 && peakPoiVal > EPS_POWER) {
+  if (peakPoiStep >= 0 && printedSign(peakPoiVal, 1) > 0) {
     push(peakPoiStep, 4, "POI_PEAK", "POI-REE", "evPoiPeak", { mw: [peakPoiVal, "MW", 1] });
   }
 

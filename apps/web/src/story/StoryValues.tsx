@@ -1,27 +1,10 @@
-import { formatQuantity, type Locale } from "@vega/units";
+import { formatQuantity, printedSign, type Locale } from "@vega/units";
+import { bessState, pvUnusedMw } from "../data/plantState";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useRunStore, valueAt } from "../data/store";
 import { useLocale, useMessages, type Messages } from "../i18n";
 import { counterfactualActive, useStoryStore } from "./storyStore";
-
-/** Below this magnitude (MW) a power is read as zero: rounding noise of the dispatch. */
-const POWER_DEADBAND_MW = 0.05;
-
-export type BessState = "charge" | "discharge" | "idle";
-
-/** Sign convention (CLAUDE.md rule 4): `p_bess_mw > 0` discharges. */
-export function bessState(pBessMw: number): BessState {
-  if (pBessMw > POWER_DEADBAND_MW) return "discharge";
-  if (pBessMw < -POWER_DEADBAND_MW) return "charge";
-  return "idle";
-}
-
-/** Context shown next to the PV value: the AC power available when part of it is not used. */
-export function pvUnusedMw(pPvMw: number, pAvailableMw: number): number {
-  const unused = pAvailableMw - pPvMw;
-  return unused > POWER_DEADBAND_MW ? unused : 0;
-}
 
 /** Thin SoC range bar (DESIGN §4: a range, not a gauge): 0–100 % with the operating window marked. */
 function SocBar({ soc, min, max }: { soc: number; min: number; max: number }) {
@@ -68,7 +51,7 @@ export function plainReadings(input: ReadingInput, t: Messages, locale: Locale):
     cf ? (ctx === undefined ? t.valueCounterfactual : `${ctx} · ${t.valueCounterfactual}`) : ctx;
   const unused = pvUnusedMw(input.pPvMw, input.pAvailableMw);
   const state = bessState(input.pBessMw);
-  const takes = input.pPoiMw < -POWER_DEADBAND_MW;
+  const takes = printedSign(input.pPoiMw, 1) < 0;
 
   const sunContext = tagCf(unused > 0 ? t.valuePvUnused.replace("{mw}", q(unused, "MW", 1)) : undefined);
   const gridContext = tagCf(takes ? (cf ? t.valuePoiImportLosses : t.readOwnUse) : undefined);

@@ -1,5 +1,5 @@
 /** Shadow EMS of one day (ADR 0024): fixed rules, day-ahead predictive and optimum against PV alone. */
-import { formatNumber, formatQuantity, type Unit } from "@vega/units";
+import { formatNumber, formatQuantity, printedSign, type Unit } from "@vega/units";
 import type { AddedValue, EmsComparison, EmsStrategy } from "@vega/schema/run-manifest";
 import { REPO_URL } from "../equipment/sheet";
 import { useLocale, useMessages } from "../i18n";
@@ -13,11 +13,8 @@ interface StrategyRow {
   readonly metrics: EmsStrategy;
 }
 
-/** Below this the table prints 0,0 MWh. */
-const IDLE_MWH = 0.05;
-
 const isIdle = ({ metrics }: StrategyRow) =>
-  metrics.bess_charged_mwh < IDLE_MWH && metrics.bess_discharged_mwh < IDLE_MWH;
+  printedSign(metrics.bess_charged_mwh, 1) === 0 && printedSign(metrics.bess_discharged_mwh, 1) === 0;
 
 export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
   const t = useMessages();
@@ -174,7 +171,7 @@ function AddedValueOrigin({ rows, lead }: { readonly rows: readonly StrategyRow[
             .replace("{sale}", q(told.discharge_sale_eur, "€"))
             .replace("{stored}", q(-told.charge_opportunity_eur, "€"))
             .replace("{auxiliaries}", q(-told.auxiliaries_eur, "€"))}
-          {told.curtailment_avoided_mwh >= IDLE_MWH &&
+          {printedSign(told.curtailment_avoided_mwh, 1) > 0 &&
             ` ${t.emsOriginStoryCurtailment.replace("{energy}", q(told.curtailment_avoided_mwh, "MWh", 1))}`}
         </p>
       )}

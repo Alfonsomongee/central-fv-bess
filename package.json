@@ -15,7 +15,7 @@
     "build": "pnpm -r --if-present build",
     "check:budget": "pnpm -r --if-present check:budget",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check:literals": "node scripts/check-no-domain-literals.mjs",
+    "check:literals": "node --test \"scripts/*.test.mjs\" && node scripts/check-no-domain-literals.mjs",
     "check:citations": "uv run --directory engine python ../scripts/check_citations.py",
     "check:engine": "uv run --directory engine python -m ruff check . && uv run --directory engine python -m ruff format --check . && uv run --directory engine python -m mypy vega && uv run --directory engine python -m pytest -q",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:contrast && pnpm check:literals && pnpm check:citations && pnpm check:engine",

@@ -2,6 +2,7 @@ import { formatNumber, formatQuantity } from "@vega/units";
 import { useMemo } from "react";
 import { Link } from "wouter";
 import { formatDay } from "../data/localDate";
+import { bessState, pvUnusedMw } from "../data/plantState";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useRunStore, valueAt } from "../data/store";
@@ -61,9 +62,8 @@ export function DayPanels({
   const pLossAux = valueAt(run, "p_losses_mw", step) + valueAt(run, "p_aux_mw", step);
   const price = valueAt(run, "price_es_eur_per_mwh", step);
   const accessMw = registryNumber(registry, "poi.access_capacity_mw");
-  const curtailedMw = Math.max(0, pPvAvail - pPv);
-  const bessStateWord =
-    pBess < -0.5 ? t.valueBessCharging : pBess > 0.5 ? t.valueBessDischarging : t.valueBessIdle;
+  const unusedMw = pvUnusedMw(pPv, pPvAvail);
+  const bessStateWord = { charge: t.valueBessCharging, discharge: t.valueBessDischarging, idle: t.valueBessIdle }[bessState(pBess)];
 
   return (
     <main className="cr-main" aria-label={t.crHeading} aria-busy={busy}>
@@ -133,8 +133,8 @@ export function DayPanels({
               <dt className="cr-kpi-card__label">{t.crCardPv}</dt>
               <dd className="cr-kpi-card__value">{q(pPv, "MW", 1)}</dd>
               <dd className="cr-kpi-card__sub">
-                {curtailedMw > 0.1
-                  ? t.valuePvUnused.replace("{mw}", q(curtailedMw, "MW", 1))
+                {unusedMw > 0
+                  ? t.valuePvUnused.replace("{mw}", q(unusedMw, "MW", 1))
                   : `${t.crCardAvailSub} ${q(pPvAvail, "MW", 1)}`}
               </dd>
             </div>

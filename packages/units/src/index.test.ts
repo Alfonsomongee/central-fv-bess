@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatNumber, formatQuantity, THIN_NBSP } from "./index";
+import { formatNumber, formatQuantity, printedSign, THIN_NBSP } from "./index";
 
 const NBSP = THIN_NBSP;
 const MINUS = "−";
@@ -40,5 +40,16 @@ describe("formatNumber", () => {
   it("never prints a negative zero", () => {
     expect(formatNumber(-0.39, { digits: 0, locale: "es" })).toBe("0");
     expect(formatQuantity(-0.04, "MW", { digits: 1, locale: "en" })).toBe(`0.0${NBSP}MW`);
+  });
+});
+
+describe("printedSign", () => {
+  it("is the sign of what is printed with those digits", () => {
+    for (const value of [0, 0.04, -0.04, 0.049, 0.051, -0.051, 0.4, -12]) {
+      for (const digits of [0, 1, 2]) {
+        const printed = Number(formatNumber(value, { digits, locale: "en" }).replace(MINUS, "-"));
+        expect(printedSign(value, digits) === Math.sign(printed), `${String(value)} with ${String(digits)}`).toBe(true);
+      }
+    }
   });
 });

@@ -2,6 +2,7 @@
  * Pure single-line diagram model derived from topology.json, registry.json and the run at `step`
  * (ARCHITECTURE §4.2, PRODUCT §7). Zero hardcoded plant ratings or voltages.
  */
+import { printedSign } from "@vega/units";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
@@ -56,12 +57,10 @@ export interface SingleLineSnapshot {
   readonly bessBranches: readonly FeederBranch[];
 }
 
-const FLOW_EPS = 0.05;
-
 export function flowDirection(pMw: number): FlowDirection {
-  if (pMw > FLOW_EPS) return "up";
-  if (pMw < -FLOW_EPS) return "down";
-  return "zero";
+  const sign = printedSign(pMw, 1);
+  if (sign === 0) return "zero";
+  return sign > 0 ? "up" : "down";
 }
 
 function equipmentIdForFeeder(kind: "pv" | "bess", index: number): string {
