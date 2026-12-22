@@ -3,6 +3,7 @@ import { Route, Switch, useLocation } from "wouter";
 import { ErrorBoundary } from "./errors/ErrorBoundary";
 import { useDocumentLocale, useMessages } from "./i18n";
 import { PlantView } from "./PlantView";
+import { ROUTES, type BasePath } from "./siteConfig";
 import { TopBar } from "./TopBar";
 
 const ControlRoomView = lazy(() =>
@@ -32,94 +33,35 @@ function RouteLoading() {
   );
 }
 
-function LazyView({ resetKey, children }: { readonly resetKey: string; readonly children: ReactNode }) {
-  return (
-    <ErrorBoundary scope="view" resetKey={resetKey}>
-      <Suspense fallback={<RouteLoading />}>{children}</Suspense>
-    </ErrorBoundary>
-  );
+interface View {
+  /** Areas with the same key keep their view mounted: going from the cover to the tour does not reload the scene. */
+  readonly key: string;
+  readonly element: ReactNode;
 }
 
-/** Routes of PRODUCT §4: 4 areas (`/planta`, `/operacion`, `/historico`, `/como-esta-hecho`) + aliases and `/en/...`. */
+const VIEWS: Readonly<Record<BasePath, View>> = {
+  "/": { key: "plant", element: <PlantView intro /> },
+  "/planta": { key: "plant", element: <PlantView /> },
+  "/operacion": { key: "control-room", element: <ControlRoomView /> },
+  "/historico": { key: "year", element: <YearView /> },
+  "/como-esta-hecho": { key: "how-it-works", element: <HowItWorksView /> },
+};
+
 export function App() {
   const [location] = useLocation();
+  const guarded = (element: ReactNode) => (
+    <ErrorBoundary scope="view" resetKey={location}>
+      <Suspense fallback={<RouteLoading />}>{element}</Suspense>
+    </ErrorBoundary>
+  );
   return (
     <Switch>
-      <Route path="/">
-        <ErrorBoundary scope="view" resetKey={location}>
-          <PlantView intro />
-        </ErrorBoundary>
-      </Route>
-      <Route path="/en">
-        <ErrorBoundary scope="view" resetKey={location}>
-          <PlantView intro />
-        </ErrorBoundary>
-      </Route>
-      <Route path="/planta">
-        <ErrorBoundary scope="view" resetKey={location}>
-          <PlantView />
-        </ErrorBoundary>
-      </Route>
-      <Route path="/en/planta">
-        <ErrorBoundary scope="view" resetKey={location}>
-          <PlantView />
-        </ErrorBoundary>
-      </Route>
-      <Route path="/operacion">
-        <LazyView resetKey={location}>
-          <ControlRoomView />
-        </LazyView>
-      </Route>
-      <Route path="/en/operacion">
-        <LazyView resetKey={location}>
-          <ControlRoomView />
-        </LazyView>
-      </Route>
-      <Route path="/sala-de-control">
-        <LazyView resetKey={location}>
-          <ControlRoomView />
-        </LazyView>
-      </Route>
-      <Route path="/en/sala-de-control">
-        <LazyView resetKey={location}>
-          <ControlRoomView />
-        </LazyView>
-      </Route>
-      <Route path="/como-esta-hecho">
-        <LazyView resetKey={location}>
-          <HowItWorksView />
-        </LazyView>
-      </Route>
-      <Route path="/en/como-esta-hecho">
-        <LazyView resetKey={location}>
-          <HowItWorksView />
-        </LazyView>
-      </Route>
-      <Route path="/historico">
-        <LazyView resetKey={location}>
-          <YearView />
-        </LazyView>
-      </Route>
-      <Route path="/en/historico">
-        <LazyView resetKey={location}>
-          <YearView />
-        </LazyView>
-      </Route>
-      <Route path="/un-ano">
-        <LazyView resetKey={location}>
-          <YearView />
-        </LazyView>
-      </Route>
-      <Route path="/en/un-ano">
-        <LazyView resetKey={location}>
-          <YearView />
-        </LazyView>
-      </Route>
-      <Route>
-        <LazyView resetKey={location}>
-          <NotFoundView />
-        </LazyView>
-      </Route>
+      {ROUTES.map(({ path, base }) => (
+        <Route key={VIEWS[base].key} path={path}>
+          {guarded(VIEWS[base].element)}
+        </Route>
+      ))}
+      <Route>{guarded(<NotFoundView />)}</Route>
     </Switch>
   );
 }

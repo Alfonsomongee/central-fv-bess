@@ -1,0 +1,50 @@
+:root {
+  --z-scene: 0;
+  --z-chrome: 10;
+  --z-panel: 20;
+  --z-topbar: 30;
+  --z-skip: 40;
+
+  /* One quiet rule, kept only where ISA-101 asks for lines instead of boxes (ADR 0034) */
+  --hairline: rgba(236, 238, 240, 0.12);
+
+  /* Half and 1.5x steps derived strictly from --space-1 */
+  --space-half: calc(var(--space-1) / 2);
+  --space-1-5: calc(var(--space-1) * 1.5);
+
+  /* Shared responsive layout metrics */
+  --event-tabs-h: 36px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-stretch: var(--stretch-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.plant-main {
+  display: block;
+  min-height: 100%;
+}

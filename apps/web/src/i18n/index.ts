@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import type { Locale } from "@vega/units";
-import { canonicalPath, canonicalUrl, getSiteUrl, isCanonicalPath } from "../siteConfig";
+import { canonicalPath, canonicalUrl, getSiteUrl, inEnglish, isCanonicalPath } from "../siteConfig";
 import en from "./en.json";
 import es from "./es.json";
 
@@ -48,7 +48,7 @@ export function localeFromPath(path: string): Locale {
 export function otherLocalePath(path: string, locale: Locale): string {
   const clean = path.replace(/^\/+/, "/");
   if (locale === "en") return clean.replace(/^\/en(?=\/|$)/, "").replace(/^\/+/, "/") || "/";
-  return clean === "/" ? "/en" : `/en${clean}`;
+  return inEnglish(clean);
 }
 
 /** Pure resolver of per-route and per-locale `<title>`, description, `canonical`, `hreflang` and Open Graph metadata. */
@@ -73,7 +73,7 @@ export function routeMeta(pathname: string, siteUrl: string = getSiteUrl()): Rou
     };
   }
   const esUrl = canonicalUrl(basePath, siteUrl);
-  const enUrl = canonicalUrl(basePath === "/" ? "/en" : `/en${basePath}`, siteUrl);
+  const enUrl = canonicalUrl(inEnglish(basePath), siteUrl);
   return {
     locale,
     isKnown: true,

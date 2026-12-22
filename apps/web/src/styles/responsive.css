@@ -1,0 +1,696 @@
+/* ============================================================================
+   11. Consolidated Responsive Breakpoints (single ordered cascade — no overrides)
+   ============================================================================ */
+
+/* --- Medium desktop (1025px–1250px): keep 5-column KPI strip crisp without clipping --- */
+@media (max-width: 1250px) and (min-width: 1025px) {
+  .cr-kpi-card {
+    padding: var(--space-1) var(--space-1);
+  }
+
+  .cr-kpi-card__value {
+    font-size: var(--fs-md);
+    font-stretch: 100%;
+  }
+}
+
+/* --- Tablet / compact desktop (<= 1024px) --- */
+@media (max-width: 1024px) {
+  .cr-band--electrical,
+  .cr-band--analysis,
+  .cr-band--instant {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cr-ems__bar-row {
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 1.6fr) minmax(120px, 1fr);
+  }
+
+  .cr-strip__kpis,
+  .cr-today__values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cr-kpi-card {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .cr-kpi-card:nth-child(odd):not(:last-child) {
+    border-right: 1px solid var(--hairline);
+  }
+
+  .cr-kpi-card:last-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+  }
+
+  .cr-strip__status {
+    align-items: flex-start;
+    text-align: left;
+    max-width: 100%;
+  }
+
+  .cr-panel--sld .sld__svg {
+    min-height: 240px;
+  }
+
+  .cr-trends {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .cr-trend__plot {
+    height: 176px;
+  }
+
+  /* Let .cr-events__scroll bound its height cleanly so wrapped headers never crush the table. */
+  .cr-panel--events,
+  .cr-panel--ems {
+    height: auto;
+    max-height: none;
+  }
+
+  .cr-events__scroll {
+    max-height: 240px;
+  }
+
+  .values {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-half) var(--space-2);
+  }
+
+  .values__item + .values__item {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* --- Narrow tablet & split Chapter 6 (<= 900px, covers 768px–900px cleanly in ES & EN) --- */
+@media (max-width: 900px) {
+  .topbar {
+    padding: 0 var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .topbar__disclaimer::before {
+    margin: 0 var(--space-1);
+  }
+
+  .topbar__actions {
+    gap: var(--space-1);
+  }
+
+  .topbar__tab {
+    padding: 0 var(--space-1);
+  }
+
+  .topbar__meta,
+  .topbar__lang {
+    padding: 0 var(--space-half);
+  }
+
+  /* Chapter 6 on <= 900px: single contextual bar toggles between Overview and RMS charts. */
+  .event-mobile-tabs {
+    position: fixed;
+    top: var(--topbar-live-h, var(--topbar-h));
+    left: 0;
+    right: 0;
+    z-index: var(--z-panel);
+    display: flex;
+    background: var(--color-bg);
+  }
+
+  .event-mobile-tabs__btn {
+    flex: 1;
+    min-height: var(--event-tabs-h);
+    padding: 0 var(--space-2);
+  }
+
+  .story--event {
+    top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--event-tabs-h));
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    border-right: 0;
+    max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--event-tabs-h) - var(--hud-live-h, 150px));
+  }
+
+  .story--event-hidden {
+    display: none;
+  }
+
+  .event-panel {
+    top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--event-tabs-h));
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    border-left: 0;
+    max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--event-tabs-h) - var(--hud-live-h, 150px));
+  }
+
+  .event-panel--hidden {
+    display: none;
+  }
+
+  .ruler__legend {
+    display: none;
+  }
+}
+
+/* --- Mobile ergonomics (<= 767px, 390x844 target, PRODUCT §9) --- */
+@media (max-width: 767px) {
+  :root {
+    --event-tabs-h: 44px;
+  }
+
+  /*
+   * One row of 40 px (T19): name, «planta ficticia» and the views side by side. In the tour only the name,
+   * the notice and the language stay: the views are reached from the cover and the closing.
+   */
+  .topbar {
+    flex-wrap: nowrap;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 var(--space-2);
+    gap: var(--space-1);
+    font-size: var(--fs-xs);
+  }
+
+  .topbar__brand {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .topbar__name-long {
+    display: none;
+  }
+
+  .topbar__name-short {
+    display: inline;
+  }
+
+  .topbar--tour .topbar__name-long {
+    display: inline;
+  }
+
+  .topbar--tour .topbar__name-short {
+    display: none;
+  }
+
+  .topbar__disclaimer::before {
+    margin: 0 var(--space-1);
+  }
+
+  .topbar__actions {
+    flex: 1 1 auto;
+    align-self: stretch;
+    margin-left: auto;
+    justify-content: flex-end;
+    gap: var(--space-half);
+  }
+
+  .topbar--tour .topbar__switch {
+    display: none;
+  }
+
+  .topbar__meta {
+    display: none;
+  }
+
+  .topbar__tab {
+    height: 100%;
+    padding: 0 var(--space-1);
+  }
+
+  .topbar__lang {
+    height: 100%;
+    padding: 0 var(--space-1);
+  }
+
+  /*
+   * The tour on a phone (T21): scene on top (42 % of the height), then the one-lane chart, then the text
+   * with the three readings on one line and the step buttons within thumb reach. Heights of the bars are
+   * live (`--topbar-live-h`, `--hud-live-h`), the text takes what is left down to the bottom edge.
+   */
+  .scene--tour {
+    top: var(--topbar-live-h, 40px);
+    bottom: auto;
+    height: 42dvh;
+  }
+
+  .hud.hud--tour {
+    inset: calc(var(--topbar-live-h, 40px) + 42dvh) 0 auto 0;
+    padding: 0 var(--space-2) var(--space-1);
+    border-top: 0;
+  }
+
+  .story.story--tour {
+    top: calc(var(--topbar-live-h, 40px) + 42dvh + var(--hud-live-h, 120px));
+    bottom: 0;
+    max-height: none;
+    border-bottom: 0;
+  }
+
+  .story__readings {
+    flex: 0 0 auto;
+    padding: var(--space-1) var(--story-pad-x) 0;
+  }
+
+  .values--compact {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--space-1);
+    margin: 0;
+    padding: 0 0 var(--space-1);
+  }
+
+  .values--compact .values__item {
+    flex-direction: column;
+    gap: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .values--compact .values__item + .values__item {
+    padding-left: var(--space-1);
+  }
+
+  .values--compact .values__context,
+  .values--compact .values__range {
+    display: none;
+  }
+
+  /* One lane: the price over the dim energy, and the play button as an icon beside it. */
+  .hud--tour .timeline__group--grow {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .hud--tour .timeline__group--grow > .ruler {
+    flex: 1 1 0;
+    order: 0;
+    min-width: 0;
+  }
+
+  .hud--tour .timeline__play {
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .hud--tour .timeline__play-label {
+    display: none;
+  }
+
+  .ruler--lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ruler--lanes > .ruler__head,
+  .ruler--lanes > .ruler__footer,
+  .ruler__track--lanes {
+    grid-column: 1;
+  }
+
+  .ruler--lanes .ruler__labels {
+    display: none;
+  }
+
+  .ruler--lanes .ruler__track--lanes {
+    grid-template-rows: 52px;
+  }
+
+  .ruler--lanes .ruler__lane {
+    grid-area: 1 / 1;
+  }
+
+  .ruler--lanes .ruler__lane:nth-child(2) {
+    opacity: 0.4;
+  }
+
+  /* Touch targets of at least 44 px in the tour. */
+  .story--tour .story__compare button,
+  .story--tour .story__cta {
+    min-height: 44px;
+  }
+
+  .hud--tour .ruler__marks {
+    height: 44px;
+  }
+
+  .hud--tour .ruler__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    height: 44px;
+    line-height: 1;
+  }
+
+  .hud--tour .ruler__mark::after {
+    inset: 0 -4px;
+  }
+
+  /* Intro on mobile: top-down directional veil leaving 3D field open in lower half. */
+  .intro__panel {
+    bottom: auto;
+    right: 0;
+    width: auto;
+    max-height: calc(100dvh - var(--topbar-live-h, 82px));
+    overflow-y: auto;
+    padding: var(--space-3) var(--space-2) var(--space-4);
+    background: linear-gradient(
+      180deg,
+      rgba(21, 25, 28, 0.94) 0%,
+      rgba(21, 25, 28, 0.86) 82%,
+      rgba(21, 25, 28, 0) 100%
+    );
+    pointer-events: auto;
+  }
+
+  .intro__content,
+  .intro__meta {
+    max-width: none;
+  }
+
+  .intro__title {
+    max-width: none;
+    font-size: var(--fs-xl);
+  }
+
+  .intro__body {
+    font-size: var(--fs-md);
+  }
+
+  .intro__actions {
+    margin-top: var(--space-3);
+  }
+
+  /* Story slab on mobile: compact full-width bezel strip with pinned bottom navigation. */
+  .story {
+    --story-pad-x: var(--space-2);
+    top: var(--topbar-live-h, var(--topbar-h));
+    right: 0;
+    left: 0;
+    width: auto;
+    max-width: none;
+    max-height: calc(52dvh - var(--topbar-live-h, 82px));
+    border-right: 0;
+    touch-action: pan-y;
+  }
+
+  .story__scroll {
+    padding: var(--space-2) var(--story-pad-x) var(--space-1);
+  }
+
+  .story__title {
+    margin-bottom: var(--space-1);
+    font-size: var(--fs-md);
+  }
+
+  .story__body {
+    font-size: var(--fs-md);
+    line-height: 1.44;
+  }
+
+  .story__headline {
+    margin-top: var(--space-1);
+    padding: var(--space-1) var(--story-pad-x);
+  }
+
+  .story__headline-value {
+    font-size: var(--fs-xl);
+  }
+
+  .story--dimmed {
+    max-width: none;
+  }
+
+  /* Preserve space below .event-mobile-tabs so Paso 6 de 6 is never covered. */
+  .story.story--event {
+    top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--event-tabs-h));
+    max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--event-tabs-h) - var(--hud-live-h, 150px));
+  }
+
+  /* Sheet & Directory on mobile: bottom drawer covering the HUD (z-panel > z-chrome),
+     leaving the highlighted 3D equipment visible above and respecting iOS safe area. */
+  .sheet,
+  .directory {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 68dvh;
+    border-left: 0;
+    border-bottom: 0;
+    padding: var(--space-2) var(--space-2) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--space-3);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Compact bottom HUD on mobile to maximize 3D viewport visibility. */
+  .hud {
+    padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .values {
+    gap: var(--space-half) var(--space-2);
+    margin-bottom: var(--space-1);
+    padding-bottom: var(--space-1);
+  }
+
+  .values__value {
+    font-size: var(--fs-xs);
+  }
+
+  .timeline {
+    gap: var(--space-1);
+  }
+
+  .timeline__group--grow {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+    column-gap: var(--space-1);
+  }
+
+  .timeline__group--grow > .ruler {
+    flex: 1 0 100%;
+    order: -1;
+  }
+
+  /* Wrap event caption cleanly instead of truncating with ellipsis at 390px (A-19). */
+  .ruler__marks:has(.ruler__event-caption) {
+    height: auto;
+  }
+
+  .ruler__event-caption {
+    position: static;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.3;
+    padding-bottom: 2px;
+  }
+
+  .timeline__button {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 var(--space-1);
+  }
+
+  /* Generous touch target on mobile chapter markers (32px wide x 36px tall). */
+  .ruler__mark::after {
+    inset: -12px -4px -2px -4px;
+  }
+
+  .timeline__speed {
+    display: none;
+  }
+
+  .timeline__axis-break {
+    margin-left: auto;
+  }
+
+  /* Minimum 44px mobile touch targets outside the top bar (A-20, PRODUCT §9). */
+  .event-mode-btn,
+  .cr-prio-filter__btn,
+  .cr-day-tab,
+  .history-tab,
+  .year-btn,
+  .hiw-pill,
+  .hiw-back-link,
+  .cr-events__more,
+  .run-error__btn,
+  .sheet__cutaway-btn,
+  .directory__item {
+    min-height: 44px;
+  }
+
+  .event-mode-btn,
+  .cr-prio-filter__btn {
+    padding: var(--space-1) var(--space-1-5);
+  }
+
+  .sheet__close {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  /* Control room on a phone (T17): shorter curves, the instant's cards in two columns, the diagram as a list. */
+  .cr-strip,
+  .cr-main {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+
+  .cr-strip__subtitle {
+    display: none;
+  }
+
+  .cr-band--instant .cr-strip__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cr-band--instant .cr-kpi-card:nth-child(odd):not(:last-child) {
+    border-right: 1px solid var(--hairline);
+  }
+
+  .cr-band--instant .cr-kpi-card__sub {
+    display: none;
+  }
+
+  /* T17 budget: four plots at 84 px keep today's page within 2200 px on a 390 px phone. */
+  .cr-trend__plot {
+    flex: none;
+    height: 84px;
+    min-height: 84px;
+  }
+
+  .cr-panel__subtitle,
+  .sld__legend,
+  .cr-panel--sld .cr-panel__footnote {
+    display: none;
+  }
+
+  .cr-ems__bar-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--space-half);
+  }
+
+  .cr-ems__bar-row .cr-ems__bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .cr-ems__hero-figure {
+    font-size: var(--fs-xl);
+  }
+
+  .cr-panel--sld .sld__svg {
+    display: none;
+  }
+
+  .sld__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    list-style: none;
+  }
+
+  .sld__list-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1);
+    min-height: 44px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sld__list-link {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: var(--fs-xs);
+    text-align: left;
+    color: var(--color-text-secondary);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .sld__list-value {
+    font-family: var(--font-data);
+    font-size: var(--fs-md);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The time of day is on the timeline's needle just above. */
+  .cr-band--instant .cr-kpi-card:last-child,
+  .cr-trends-panel__head {
+    display: none;
+  }
+
+  .cr-main {
+    gap: var(--space-1);
+  }
+
+  .cr-footer {
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cr-curves__timeline .timeline__group--grow {
+    flex-wrap: nowrap;
+  }
+
+  .cr-curves__timeline .timeline__group--grow > .ruler {
+    flex: 1 1 auto;
+    order: 0;
+  }
+
+  /* History & Methodology mobile */
+  .hiw-main {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .history-tab {
+    flex: 1 1 auto;
+    padding: var(--space-1) var(--space-1);
+    font-size: var(--fs-xs);
+    text-align: center;
+  }
+
+  .year-kpis,
+  .year-kpis--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hiw-search {
+    max-width: none;
+    width: 100%;
+  }
+
+  .event-panel__control-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-half);
+  }
+}
+
+/* --- Reduced motion (DESIGN §5 & §8): disable every CSS transition & animation --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

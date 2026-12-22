@@ -1,0 +1,366 @@
+/* ============================================================================
+   9. History `/historico` & How It Works `/como-esta-hecho` (single reading column)
+   ============================================================================ */
+.hiw-page {
+  min-height: 100%;
+  padding-top: var(--topbar-live-h, var(--topbar-h));
+  box-sizing: border-box;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* Two weights in the whole interface (ADR 0034): emphasis inside prose is 500, not bold. */
+strong,
+b {
+  font-weight: 500;
+}
+
+.hiw-main {
+  /* Tables may use this width; paragraphs and lists stop at --measure-reading (ADR 0034). */
+  max-width: 100ch;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-3);
+}
+
+.hiw-hero {
+  padding-bottom: var(--space-3);
+}
+
+.hiw-hero--tabs {
+  padding-bottom: 0;
+}
+
+.hiw-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.hiw-lead {
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+.hiw-notice {
+  max-width: var(--measure-reading);
+  margin: var(--space-2) 0;
+  padding: var(--space-2);
+  background: var(--color-raised);
+  border-left: 2px solid var(--color-text-secondary);
+}
+
+.hiw-notice__text {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.hiw-notice__text + .hiw-notice__text {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.hiw-doclinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+}
+
+/* Quick section index for /como-esta-hecho */
+.hiw-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.hiw-toc__link {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+  text-decoration: none;
+  padding: var(--space-half) 0;
+  border-bottom: 1px solid transparent;
+  transition: color var(--motion-base) var(--easing), border-color var(--motion-base) var(--easing);
+}
+
+.hiw-toc__link:hover,
+.hiw-toc__link:focus-visible {
+  color: var(--color-text);
+  border-bottom-color: var(--color-text-secondary);
+}
+
+.hiw-meta,
+.hiw-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+}
+
+.hiw-meta__item dt {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+}
+
+.hiw-meta__item dd {
+  margin: var(--space-half) 0 0;
+  font-size: var(--fs-xs);
+}
+
+.hiw-section {
+  padding: var(--space-6) 0 0;
+  scroll-margin-top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-2));
+}
+
+.hiw-h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.hiw-h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  font-stretch: var(--stretch-label);
+}
+
+.hiw-p {
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.hiw-list {
+  max-width: var(--measure-reading);
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-3);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+.hiw-list__item {
+  margin-bottom: var(--space-1);
+}
+
+/* BOE projects next to the plant (ADR 0036): two strip plots, neutrals only; shape tells the plant apart. */
+.hiw-strip {
+  margin: 0 0 var(--space-2);
+}
+
+.hiw-strip__label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hiw-strip__axis,
+.hiw-strip__tick {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.hiw-strip__tick-text {
+  fill: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip__dot {
+  fill: var(--color-bg);
+  stroke: var(--color-text-secondary);
+  stroke-width: 2;
+}
+
+.hiw-strip__plant {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.hiw-strip__plant-text {
+  fill: var(--color-text);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip-legend {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-strip-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hiw-strip-legend__mark {
+  width: 12px;
+  height: 12px;
+}
+
+.hiw-note {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-param-label {
+  display: block;
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+}
+
+.hiw-param-key {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.hiw-table-wrap {
+  overflow-x: auto;
+}
+
+.hiw-table-wrap--scroll {
+  min-height: 180px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+/* border-collapse: separate prevents Chromium border artifacts on sticky thead th. */
+.hiw-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-xs);
+}
+
+.hiw-table th,
+.hiw-table td {
+  padding: var(--space-1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.hiw-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-raised);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  font-stretch: var(--stretch-label);
+}
+
+.hiw-table tbody th {
+  position: static;
+  background: none;
+  color: var(--color-text);
+  font-weight: 400;
+}
+
+.hiw-attribution {
+  max-width: var(--measure-reading);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.hiw-mono {
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.hiw-link,
+.data-credits a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 2px;
+}
+
+.hiw-link:hover,
+.hiw-link:focus-visible,
+.data-credits a:hover,
+.data-credits a:focus-visible {
+  text-decoration-color: var(--color-text);
+}
+
+.hiw-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.hiw-filter-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  background: var(--color-bg);
+}
+
+.hiw-search {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 300px;
+  padding: var(--space-1) var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: var(--color-bg);
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.hiw-search:focus-visible {
+  outline: none;
+  border-bottom-color: var(--color-text);
+}
+
+.hiw-back-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.hiw-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  background: var(--color-surface);
+  transition: background-color var(--motion-base) var(--easing);
+}
+
+.hiw-back-link:hover,
+.hiw-back-link:focus-visible {
+  background: var(--color-raised);
+}

@@ -1,0 +1,75 @@
+/* ============================================================================
+   Tour as a scrolling column, one chapter per screen (ADR 0041)
+   ============================================================================
+   The column keeps the place, size and veil of `.story` (it carries that class); inside it each
+   chapter is a section as tall as the column. Snapping is `proximity`, never `mandatory`, so a slow
+   reader or a zoomed page is never pulled away from the text. */
+.story.story-reel {
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+}
+
+.story-reel--hidden {
+  position: fixed;
+  top: var(--topbar-live-h, var(--topbar-h));
+  left: 0;
+  z-index: -1;
+  display: block;
+  box-sizing: border-box;
+  width: min(var(--story-w), 38vw);
+  height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.story-reel__slot {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  scroll-snap-align: start;
+}
+
+.story-section {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  /* Keeps attenuated inactive sections at >= 4.5:1 WCAG AA contrast on surfaces and the veil (A-24). */
+  opacity: 0.78;
+  transition: opacity var(--motion-base) var(--easing);
+}
+
+/* The chapter in force is the one the scene, the time and the address follow. */
+.story-section.story--active {
+  opacity: 1;
+}
+
+.story-section .story__scroll {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+.story-section .story__title:focus {
+  outline: none;
+}
+
+.story-section .story__title:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.story__time {
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-section {
+    transition: none;
+  }
+}
