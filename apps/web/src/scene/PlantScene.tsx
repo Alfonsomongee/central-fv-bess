@@ -5,7 +5,7 @@
  * with TOPCon cell textures and 64 detailed BESS containers with 16 MV skids.
  */
 import { Line, OrbitControls } from "@react-three/drei";
-import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { color, sceneMaterial } from "@vega/ui-tokens";
 import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
@@ -34,6 +34,7 @@ import { toScene, trackerRotationZ } from "./frame";
 import { BessCutaway } from "./BessCutaway";
 import { EnergyFlows } from "./EnergyFlows";
 import { PlantInfrastructure, preloadSceneAssets, useAssetParts } from "./SiteAndEquipment";
+import { SceneCanvas } from "./SceneCanvas";
 import { SkyAndLighting } from "./SkyDome";
 import { createSceneTextures, type GroundTextureSet } from "./textures";
 
@@ -733,7 +734,7 @@ export const PlantScene = memo(function PlantScene({
   }, []);
 
   return (
-    <Canvas
+    <SceneCanvas
       frameloop="demand"
       shadows
       gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
@@ -787,6 +788,6 @@ export const PlantScene = memo(function PlantScene({
       <FreeAreaOffset insets={camera.insets} />
       {camera.subject && <SubjectLabel point={camera.subject.point} text={camera.subject.text} />}
       <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} autoRotate={camera.autoRotate} cancel={cancelFlight} />
-    </Canvas>
+    </SceneCanvas>
   );
 });

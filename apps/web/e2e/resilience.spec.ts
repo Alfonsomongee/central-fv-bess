@@ -254,6 +254,33 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     await expect(page.locator(".story--active .story__headline")).toBeVisible();
   });
 
+  for (const { name, breakScene } of [
+    {
+      name: "a renderer that cannot be made",
+      // The device passes the capability check, and then refuses the context of the scene.
+      breakScene: (page: Page) =>
+        page.addInitScript(() => {
+          const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (...args: unknown[]) => unknown;
+          Reflect.set(HTMLCanvasElement.prototype, "getContext", function (this: HTMLCanvasElement, ...args: unknown[]) {
+            return this.closest(".scene") ? null : original.apply(this, args);
+          });
+        }),
+    },
+    {
+      name: "a model of the plant that does not arrive",
+      breakScene: (page: Page) => page.route("**/assets/*.glb", (route) => route.fulfill({ status: 404 })),
+    },
+  ]) {
+    test(`${name} leaves the tour with the recorded view and a note`, async ({ page }) => {
+      await stubLiveRuns(page);
+      await breakScene(page);
+      await page.goto("/planta?paso=2&quality=low", { waitUntil: "domcontentloaded" });
+      await expect(page.getByTestId("scene-render-fallback")).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator(".scene__video")).toBeVisible();
+      await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    });
+  }
+
   test("ErrorBoundary catches lazy route failures while keeping fictional-plant notice and actions", async ({ page }) => {
     await stubLiveRuns(page);
     await page.route("**/assets/HowItWorksView-*.js", (route) => route.abort());

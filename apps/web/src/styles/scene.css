@@ -7,6 +7,17 @@
   z-index: var(--z-scene);
 }
 
+.scene__host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scene__host canvas {
+  display: block;
+}
+
 .scene__video {
   position: absolute;
   inset: 0;
