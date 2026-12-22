@@ -3442,7 +3442,8 @@ b {
   font-variant-numeric: tabular-nums;
 }
 
-.hiw-link {
+.hiw-link,
+.data-credits a {
   color: var(--color-text);
   text-decoration: underline;
   text-decoration-color: var(--color-line);
@@ -3450,7 +3451,9 @@ b {
 }
 
 .hiw-link:hover,
-.hiw-link:focus-visible {
+.hiw-link:focus-visible,
+.data-credits a:hover,
+.data-credits a:focus-visible {
   text-decoration-color: var(--color-text);
 }
 

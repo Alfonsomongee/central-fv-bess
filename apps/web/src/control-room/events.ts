@@ -6,6 +6,9 @@ import type { AlarmPriority } from "@vega/ui-tokens";
 import { formatQuantity, type Locale } from "@vega/units";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
+import type { Messages } from "../i18n";
+
+type EventValue = readonly [value: number, unit: Parameters<typeof formatQuantity>[1], digits: number];
 
 export interface PlantEvent {
   readonly id: string;
@@ -14,15 +17,20 @@ export interface PlantEvent {
   readonly priority: AlarmPriority;
   readonly code: string;
   readonly assetId: string;
-  readonly summary: { readonly es: string; readonly en: string };
+  /** Its text, with one `{name}` per value. */
+  readonly message: keyof Messages;
+  readonly values: Readonly<Record<string, EventValue>>;
 }
 
 const EPS_POWER = 0.05;
 const EPS_SOC = 0.5;
 const FULL_LOAD_FRACTION = 0.98;
 
-function fmt(v: number, unit: Parameters<typeof formatQuantity>[1], digits: number, locale: Locale): string {
-  return formatQuantity(v, unit, { digits, locale });
+export function eventText(event: PlantEvent, t: Messages, locale: Locale): string {
+  return Object.entries(event.values).reduce(
+    (text, [name, [value, unit, digits]]) => text.replace(`{${name}}`, formatQuantity(value, unit, { digits, locale })),
+    t[event.message],
+  );
 }
 
 /** Extracts operational, limit, market and alarm transitions along the simulated day. */
@@ -50,8 +58,9 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
   let pvEverStarted = false;
   let prevClip = false;
   let prevBessMode: "idle" | "charge" | "discharge" = "idle";
-  let hitSocMax = false;
-  let hitSocMin = false;
+  // The day may start with the battery already at a limit: arriving there is the event, not being there.
+  let atSocMax = (soc[0] ?? 0) >= socMax - EPS_SOC;
+  let atSocMin = (soc[0] ?? 0) <= socMin + EPS_SOC;
   let hitFullCharge = false;
   let hitFullDischarge = false;
   let peakPoiStep = -1;
@@ -62,8 +71,8 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     priority: AlarmPriority,
     code: string,
     assetId: string,
-    es: string,
-    en: string,
+    message: keyof Messages,
+    values: PlantEvent["values"] = {},
   ) => {
     const localTime = run.localTime[step] ?? "";
     events.push({
@@ -73,7 +82,8 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
       priority,
       code,
       assetId,
-      summary: { es, en },
+      message,
+      values,
     });
   };
 
@@ -95,62 +105,34 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
 
     // Priority 1: BESS thermal alarm
     if (isThermal && !prevThermal) {
-      push(i, 1, "BESS_TEMP_ALM", "BESS", "Alarma térmica BESS activa", "BESS thermal alarm active");
+      push(i, 1, "BESS_TEMP_ALM", "BESS", "evBessTempAlarm");
     } else if (!isThermal && prevThermal) {
-      push(i, 4, "BESS_TEMP_CLR", "BESS", "Alarma térmica BESS normalizada", "BESS thermal alarm cleared");
+      push(i, 4, "BESS_TEMP_CLR", "BESS", "evBessTempClear");
     }
     prevThermal = isThermal;
 
     // Priority 2: POI access limit active
     if (isPoiLim && !prevPoiLimit) {
-      push(
-        i,
-        2,
-        "PPC_POI_LIM_ON",
-        "PPC-POI",
-        `PPC limita exportación en el POI (${fmt(pPoi, "MW", 1, "es")})`,
-        `PPC limits export at POI (${fmt(pPoi, "MW", 1, "en")})`,
-      );
+      push(i, 2, "PPC_POI_LIM_ON", "PPC-POI", "evPoiLimitOn", { mw: [pPoi, "MW", 1] });
     } else if (!isPoiLim && prevPoiLimit) {
-      push(i, 4, "PPC_POI_LIM_OFF", "PPC-POI", "Límite de acceso en el POI liberado", "POI access limit cleared");
+      push(i, 4, "PPC_POI_LIM_OFF", "PPC-POI", "evPoiLimitOff");
     }
     prevPoiLimit = isPoiLim;
 
     // Priority 3: Market <= 0 €/MWh price regime & voluntary market curtailment
     const negPrice = eur <= 0;
     if (negPrice && !prevNegPrice) {
-      push(
-        i,
-        3,
-        "MKT_PRICE_NONPOS",
-        "PPC-POI",
-        `Precio OMIE no positivo (${fmt(eur, "€/MWh", 2, "es")}): se suspende el vertido a red`,
-        `Non-positive OMIE price (${fmt(eur, "€/MWh", 2, "en")}): grid export suspended`,
-      );
+      push(i, 3, "MKT_PRICE_NONPOS", "PPC-POI", "evPriceNonPositive", { price: [eur, "€/MWh", 2] });
     } else if (!negPrice && prevNegPrice) {
-      push(
-        i,
-        4,
-        "MKT_PRICE_POS",
-        "PPC-POI",
-        `Precio OMIE vuelve a positivo (${fmt(eur, "€/MWh", 2, "es")})`,
-        `OMIE price returns positive (${fmt(eur, "€/MWh", 2, "en")})`,
-      );
+      push(i, 4, "MKT_PRICE_POS", "PPC-POI", "evPricePositive", { price: [eur, "€/MWh", 2] });
     }
     prevNegPrice = negPrice;
 
     const mktCurt = pCurt > EPS_POWER;
     if (mktCurt && !prevMktCurt) {
-      push(
-        i,
-        3,
-        "PV_CURT_MKT_ON",
-        "PPC-POI",
-        `Inicio de recorte FV por precio (${fmt(pCurt, "MW", 1, "es")})`,
-        `PV market curtailment starts (${fmt(pCurt, "MW", 1, "en")})`,
-      );
+      push(i, 3, "PV_CURT_MKT_ON", "PPC-POI", "evCurtailmentStart", { mw: [pCurt, "MW", 1] });
     } else if (!mktCurt && prevMktCurt) {
-      push(i, 4, "PV_CURT_MKT_OFF", "PPC-POI", "Fin de recorte FV por precio", "PV market curtailment ends");
+      push(i, 4, "PV_CURT_MKT_OFF", "PPC-POI", "evCurtailmentEnd");
     }
     prevMktCurt = mktCurt;
 
@@ -159,39 +141,18 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     if (pvOn && !prevPvOn) {
       if (!pvEverStarted) {
         pvEverStarted = true;
-        push(
-          i,
-          4,
-          "PV_GEN_START",
-          "PV",
-          `Inicio de generación FV (${fmt(pPv, "MW", 1, "es")})`,
-          `PV generation starts (${fmt(pPv, "MW", 1, "en")})`,
-        );
+        push(i, 4, "PV_GEN_START", "PV", "evPvStart", { mw: [pPv, "MW", 1] });
       } else {
-        push(
-          i,
-          4,
-          "PV_GEN_RESUME",
-          "PV",
-          `Reanudación de generación FV (${fmt(pPv, "MW", 1, "es")})`,
-          `PV generation resumes (${fmt(pPv, "MW", 1, "en")})`,
-        );
+        push(i, 4, "PV_GEN_RESUME", "PV", "evPvResume", { mw: [pPv, "MW", 1] });
       }
     } else if (!pvOn && prevPvOn) {
-      push(i, 4, "PV_GEN_STOP", "PV", "Parada de generación FV", "PV generation stops");
+      push(i, 4, "PV_GEN_STOP", "PV", "evPvStop");
     }
     prevPvOn = pvOn;
 
     const clipping = pClip > EPS_POWER;
     if (clipping && !prevClip) {
-      push(
-        i,
-        4,
-        "PV_CLIP_ON",
-        "PV",
-        `Inversores FV en saturación AC (${fmt(pClip, "MW", 1, "es")} recortados)`,
-        `PV inverter AC clipping starts (${fmt(pClip, "MW", 1, "en")} clipped)`,
-      );
+      push(i, 4, "PV_CLIP_ON", "PV", "evPvClipping", { mw: [pClip, "MW", 1] });
     }
     prevClip = clipping;
 
@@ -199,103 +160,38 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
       pBess < -EPS_POWER ? "charge" : pBess > EPS_POWER ? "discharge" : "idle";
     if (mode !== prevBessMode) {
       if (mode === "charge") {
-        push(
-          i,
-          4,
-          "BESS_CHG_START",
-          "BESS",
-          `BESS inicia carga desde FV (${fmt(-pBess, "MW", 1, "es")})`,
-          `BESS starts charging from PV (${fmt(-pBess, "MW", 1, "en")})`,
-        );
+        push(i, 4, "BESS_CHG_START", "BESS", "evBessChargeStart", { mw: [-pBess, "MW", 1] });
       } else if (mode === "discharge") {
-        push(
-          i,
-          4,
-          "BESS_DIS_START",
-          "BESS",
-          `BESS inicia descarga a red (${fmt(pBess, "MW", 1, "es")} a ${fmt(eur, "€/MWh", 2, "es")})`,
-          `BESS starts discharging to grid (${fmt(pBess, "MW", 1, "en")} at ${fmt(eur, "€/MWh", 2, "en")})`,
-        );
+        push(i, 4, "BESS_DIS_START", "BESS", "evBessDischargeStart", { mw: [pBess, "MW", 1], price: [eur, "€/MWh", 2] });
       } else if (prevBessMode === "charge") {
-        push(
-          i,
-          4,
-          "BESS_CHG_STOP",
-          "BESS",
-          `Fin de carga BESS (SoC ${fmt(sPct, "%", 0, "es")})`,
-          `BESS charging ends (SoC ${fmt(sPct, "%", 0, "en")})`,
-        );
+        push(i, 4, "BESS_CHG_STOP", "BESS", "evBessChargeEnd", { soc: [sPct, "%", 0] });
       } else {
-        push(
-          i,
-          4,
-          "BESS_DIS_STOP",
-          "BESS",
-          `Fin de descarga BESS (SoC ${fmt(sPct, "%", 0, "es")})`,
-          `BESS discharging ends (SoC ${fmt(sPct, "%", 0, "en")})`,
-        );
+        push(i, 4, "BESS_DIS_STOP", "BESS", "evBessDischargeEnd", { soc: [sPct, "%", 0] });
       }
       prevBessMode = mode;
     }
 
     if (!hitFullCharge && -pBess >= bessPowerNom * FULL_LOAD_FRACTION) {
       hitFullCharge = true;
-      push(
-        i,
-        3,
-        "BESS_CHG_MAX",
-        "BESS",
-        `BESS a potencia máxima de carga (${fmt(-pBess, "MW", 1, "es")})`,
-        `BESS at full charge power (${fmt(-pBess, "MW", 1, "en")})`,
-      );
+      push(i, 3, "BESS_CHG_MAX", "BESS", "evBessChargeMax", { mw: [-pBess, "MW", 1] });
     }
 
     if (!hitFullDischarge && pBess >= bessPowerNom * FULL_LOAD_FRACTION) {
       hitFullDischarge = true;
-      push(
-        i,
-        3,
-        "BESS_DIS_MAX",
-        "BESS",
-        `BESS a potencia máxima de descarga (${fmt(pBess, "MW", 1, "es")})`,
-        `BESS at full discharge power (${fmt(pBess, "MW", 1, "en")})`,
-      );
+      push(i, 3, "BESS_DIS_MAX", "BESS", "evBessDischargeMax", { mw: [pBess, "MW", 1] });
     }
 
-    if (!hitSocMax && sPct >= socMax - EPS_SOC) {
-      hitSocMax = true;
-      push(
-        i,
-        3,
-        "BESS_SOC_MAX",
-        "BESS",
-        `BESS alcanza SoC máximo (${fmt(sPct, "%", 0, "es")})`,
-        `BESS reaches maximum SoC (${fmt(sPct, "%", 0, "en")})`,
-      );
-    }
+    const socMaxReached = sPct >= socMax - EPS_SOC;
+    if (socMaxReached && !atSocMax) push(i, 3, "BESS_SOC_MAX", "BESS", "evBessSocMax", { soc: [sPct, "%", 0] });
+    atSocMax = socMaxReached;
 
-    if (!hitSocMin && sPct <= socMin + EPS_SOC) {
-      hitSocMin = true;
-      push(
-        i,
-        3,
-        "BESS_SOC_MIN",
-        "BESS",
-        `BESS alcanza SoC mínimo (${fmt(sPct, "%", 0, "es")})`,
-        `BESS reaches minimum SoC (${fmt(sPct, "%", 0, "en")})`,
-      );
-    }
+    const socMinReached = sPct <= socMin + EPS_SOC;
+    if (socMinReached && !atSocMin) push(i, 3, "BESS_SOC_MIN", "BESS", "evBessSocMin", { soc: [sPct, "%", 0] });
+    atSocMin = socMinReached;
   }
 
   if (peakPoiStep >= 0 && peakPoiVal > EPS_POWER) {
-    push(
-      peakPoiStep,
-      4,
-      "POI_PEAK",
-      "POI-REE",
-      `Máxima exportación del día en el POI (${fmt(peakPoiVal, "MW", 1, "es")})`,
-      `Daily export peak at POI (${fmt(peakPoiVal, "MW", 1, "en")})`,
-    );
+    push(peakPoiStep, 4, "POI_PEAK", "POI-REE", "evPoiPeak", { mw: [peakPoiVal, "MW", 1] });
   }
 
   return events.sort((a, b) => a.step - b.step || a.priority - b.priority);

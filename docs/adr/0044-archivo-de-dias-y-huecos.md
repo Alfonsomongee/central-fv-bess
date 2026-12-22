@@ -29,6 +29,17 @@ ninguna, falta para siempre, porque solo se simulan ayer, hoy y mañana.
    pedirlo con `backfill`. El workflow lo permite a mano con las entradas `backfill_from` y
    `backfill_to`.
 
+## Lectura en la web
+- `/operacion?day=AAAA-MM-DD` abre un día del archivo. El día pedido va siempre en la dirección,
+  también el del recorrido (`day=extreme`): es la única memoria de la elección, así que recargar,
+  volver atrás, compartir o cambiar de idioma no lo pierden. Si nadie eligió y la web recurre al día
+  del recorrido porque no hay otro, no se escribe: al recargar vuelve «Hoy» en cuanto se pueda.
+- **Los dos ficheros se comprueban juntos.** Con la huella del índice, la web verifica el Parquet y
+  el manifiesto antes de enseñar nada. Si no casan, los pide otra vez saltándose la caché; si siguen
+  sin casar, lo dice y no muestra cifras. Los índices antiguos, sin huella, se leen como antes.
+- Una fecha imposible, futura, sin archivar, sin manifiesto o de otro registro da un aviso con su
+  motivo. Nunca se abre otro día en su lugar.
+
 ## Límites
 - La temperatura y el viento de un día pasado salen de la Forecast API, que responde los últimos 92
   días. Más atrás el comando dice que no puede y no pide nada.

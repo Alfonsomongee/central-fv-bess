@@ -51,6 +51,7 @@ cualquier cifra.
 /operacion            Hoy: operación diaria y comparativa EMS (alias: /sala-de-control); prioriza los
                       días reales y recurre al día del recorrido si no hay run real válido
 /operacion?day=observed|today|scheduled|extreme   selección explícita de día (ADR 0014, 0015, 0026)
+/operacion?day=2026-12-21   un día cerrado del archivo (ADR 0044), al que se llega desde el registro diario
 /historico            El año: 1 año real (ADR 0020), registro diario (ADR 0025) y degradación LFP a
                       10 años (ADR 0023), con exportación CSV/JSON (alias: /un-ano)
 /como-esta-hecho      Metodología, validación, fuentes, límites, catálogo de ADRs y repo
@@ -146,7 +147,19 @@ anexo de red. Contiene:
 - Bloque EMS sombra (ADR 0024): compara para el mismo día **Solo FV**, **Reglas fijas** (tarifa horaria e irradiance forecast), **Predictivo D−1 (MPC)** y **Óptimo teórico (OMIE ex post)**, mostrando el coste en euros del error de previsión y aclarando explícitamente que actúa como modo sombra sobre precios publicados (OMIE, sin servicios de ajuste). Si una estrategia no carga ni descarga en el día, una línea bajo la tabla dice que su diferencia con solo FV es el consumo de los auxiliares de la batería.
 - Selector «Día», «Ayer · Hoy · Mañana · día del recorrido» (ADR 0014, ADR 0015, ADR 0026): sin parámetro `?day=` arranca automáticamente en el
   día real más reciente disponible (`today` → `observed` → `scheduled`); puede conmutarse a **hoy, en curso**, **ayer** (satélite), **mañana** (previsión + OMIE) o al **día extremo** de referencia.
-  Se recalculan cada hora; una nota dice qué es observación, qué es modelo y qué es previsión. El relato de `/planta` permanece siempre en el día extremo de referencia.
+  El cálculo se programa cada hora, pero GitHub puede saltarse ejecuciones: una nota dice la hora real de publicación y qué es observación, qué es modelo y qué es previsión. El relato de `/planta` permanece siempre en el día extremo de referencia.
+- Dentro de «Ver la tabla completa», **de dónde sale lo que añade la batería** (ADR 0042): una frase con
+  las cifras del día y una tabla de cuatro partidas por estrategia que suman lo añadido frente a solo FV.
+  El coste del error de previsión se da **tras el ciclado**; si el run es anterior a esa cifra, se da el
+  bruto y se dice. Un coste negativo no se oculta: se explica cuándo ocurre.
+- **Un día del archivo** (`?day=AAAA-MM-DD`, ADR 0044): se abre desde la fila del registro diario o con
+  el enlace. No añade otro selector: ocupa una casilla más, la primera, mientras está abierto, y las
+  demás casillas sacan de él. Una fecha imposible, futura, sin datos o calculada con otros parámetros
+  da un aviso con salida a «Hoy»; nunca se enseña otro día en su lugar.
+- **«Hoy» se mantiene al día sola**: con la pestaña a la vista, la página comprueba de vez en cuando,
+  al volver a ella y al cambiar el día local si hay una publicación nueva. La cambia entera de una
+  vez, sin perder la hora elegida ni la posición, y lo anuncia a los lectores de pantalla. Si la
+  comprobación falla, siguen los datos que había; si son de otro día, un aviso lo dice.
 - En los días reales, una quinta tendencia (ADR 0016): demanda peninsular real y prevista de Red
   Eléctrica (REData), leída por el navegador, con la parte que cubriría la planta y la fuente con
   fecha y hora completas de consulta.

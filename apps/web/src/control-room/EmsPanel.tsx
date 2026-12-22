@@ -1,5 +1,5 @@
 import { formatNumber, formatQuantity } from "@vega/units";
-import type { RunEmsSummary } from "../data/run";
+import type { EmsComparison } from "@vega/schema/run-manifest";
 import { REPO_URL } from "../equipment/sheet";
 import { useLocale, useMessages } from "../i18n";
 
@@ -19,7 +19,7 @@ interface StrategyRow {
 const IDLE_MWH = 0.05;
 
 /** ISA-101 shadow EMS comparison table (ADR 0024): Fixed Rules vs Predictive D-1 vs MILP Optimum. */
-export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
+export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
   const t = useMessages();
   const locale = useLocale();
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) =>

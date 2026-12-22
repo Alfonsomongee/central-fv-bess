@@ -1,15 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
-  hasExplicitDayParam,
+  isCheckDue,
+  liveRunSource,
   nowPosition,
   observedUntil,
-  parseDaySource,
   parseLiveIndex,
   pickPreferredRealDay,
-  runLocation,
+  publicationTime,
   usableRealDay,
 } from "./live";
-import { PUBLISHED_RUN_DATE, type RunData } from "./run";
+import type { RunData } from "./run";
 
 const INDEX = {
   schema_version: 1,
@@ -67,22 +67,33 @@ describe("live index (ADR 0014)", () => {
     expect(usableRealDay(null, "observed", "r1", "t1")).toBeNull();
   });
 
-  it("falls back to the published day", () => {
+  it("puts the version of the publication in the address of the files (A12)", () => {
     const idx = parseLiveIndex(INDEX);
-    expect(runLocation("extreme", null)).toEqual({ id: PUBLISHED_RUN_DATE });
-    expect(runLocation("observed", null)).toEqual({ id: PUBLISHED_RUN_DATE });
-    expect(runLocation("observed", usableRealDay(idx, "observed", "r1", "t1"), "https://x/")).toEqual({
-      id: "observed",
-      baseUrl: "https://x/",
+    const entry = usableRealDay(idx, "observed", "r1", "t1");
+    if (!entry) throw new Error("observed day missing");
+    expect(liveRunSource(entry, idx, "https://x/")).toEqual({
+      slot: "live/observed",
+      publishedUtc: "2026-12-10T14:41:36Z",
+      manifest: { url: "https://x/observed.manifest.json?v=2026-12-10T14%3A41%3A36Z" },
+      parquet: { url: "https://x/observed.parquet?v=2026-12-10T14%3A41%3A36Z" },
     });
   });
 
-  it("reads the day from the URL", () => {
-    expect(parseDaySource("?t=14:00&day=observed")).toBe("observed");
-    expect(parseDaySource("?day=scheduled")).toBe("scheduled");
-    expect(parseDaySource("?day=today")).toBe("today");
-    expect(parseDaySource("?day=now")).toBe("extreme");
-    expect(parseDaySource("")).toBe("extreme");
+  it("asks for the digests when the publication has them", () => {
+    const [parquet, manifest] = ["a".repeat(64), "b".repeat(64)];
+    const files = {
+      parquet: { path: "observed.parquet", sha256: parquet, bytes: 1 },
+      manifest: { path: "observed.manifest.json", sha256: manifest, bytes: 1 },
+    };
+    const idx = parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], files }] });
+    const entry = usableRealDay(idx, "observed", "r1", "t1");
+    if (!entry) throw new Error("observed day missing");
+    expect(liveRunSource(entry, idx, "https://x/")).toMatchObject({
+      manifest: { url: "https://x/observed.manifest.json?v=bbbbbbbbbbbb", sha256: manifest },
+      parquet: { url: "https://x/observed.parquet?v=aaaaaaaaaaaa", sha256: parquet },
+    });
+    const broken = { ...files, parquet: { ...files.parquet, sha256: "x" } };
+    expect(() => parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], files: broken }] })).toThrow();
   });
 
   it("accepts today's run (ADR 0015) and prefers today -> observed -> scheduled (ADR 0026)", () => {
@@ -94,10 +105,6 @@ describe("live index (ADR 0014)", () => {
     expect(pickPreferredRealDay(idx, "r1", "t1")).toBe("today");
     expect(pickPreferredRealDay(parseLiveIndex(INDEX), "r1", "t1")).toBe("observed");
     expect(pickPreferredRealDay(idx, "wrong", "t1")).toBeNull();
-    expect(hasExplicitDayParam("?day=extreme")).toBe(true);
-    expect(hasExplicitDayParam("?day=today")).toBe(true);
-    expect(hasExplicitDayParam("?day=invalido")).toBe(false);
-    expect(hasExplicitDayParam("?t=14:00")).toBe(false);
   });
 });
 
@@ -118,6 +125,37 @@ function dayRun(observedUntilUtc?: string): RunData {
     manifest: { ...(observedUntilUtc ? { observed_until_utc: observedUntilUtc } : {}) },
   } as unknown as RunData;
 }
+
+describe("when to look for a new publication (C6)", () => {
+  const at = (hhmm: string) => new Date(`2026-12-22T${hhmm}:00Z`);
+  const due = (last: string, now: string, returned = false) => isCheckDue(at(last), at(now), returned, "Europe/Madrid");
+
+  it("every ten minutes while somebody is looking", () => {
+    expect(due("12:00", "12:09")).toBe(false);
+    expect(due("12:00", "12:10")).toBe(true);
+  });
+
+  it("on coming back to the tab, unless it was just checked", () => {
+    expect(due("12:00", "12:01", true)).toBe(true);
+    expect(isCheckDue(at("12:00"), new Date("2026-12-22T12:00:30Z"), true, "Europe/Madrid")).toBe(false);
+  });
+
+  it("as soon as the local day changes, one hour before the UTC one in winter", () => {
+    expect(due("22:58", "22:59")).toBe(false);
+    expect(due("22:59", "23:00")).toBe(true);
+    expect(due("23:59", "23:59")).toBe(false);
+  });
+});
+
+describe("time of the publication", () => {
+  it("names the day when it is not today", () => {
+    const now = new Date("2026-12-22T23:30:00Z"); // 00:30 of the 23rd in Madrid.
+    const at = (iso: string) => publicationTime(iso, now, "Europe/Madrid", "es");
+    expect(at("2026-12-22T16:58:11Z")).toEqual({ time: "17:58", day: "22/12" });
+    expect(at("2026-12-22T23:05:00Z")).toEqual({ time: "00:05", day: null });
+    expect(at("not a date")).toBeNull();
+  });
+});
 
 describe("today's run at the real time (ADR 0015)", () => {
   it("places now as a fractional step inside the day", () => {
@@ -149,4 +187,12 @@ describe("today's run at the real time (ADR 0015)", () => {
     expect(nowPosition(autumn, new Date("2026-10-25T22:45:00Z"))).toBe(99);
     expect(nowPosition(autumn, new Date("2026-10-25T23:00:00Z"))).toBeNull();
   });
+});
+
+it("an address declared but left empty means the published one", async () => {
+  vi.stubEnv("VITE_LIVE_RUNS_URL", "");
+  vi.resetModules();
+  const live = await import("./live");
+  expect(live.LIVE_RUNS_BASE_URL).toMatch(/^https:\/\/.+\/live-runs\/$/);
+  vi.unstubAllEnvs();
 });

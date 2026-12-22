@@ -175,13 +175,13 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await extremeTab.focus();
     await page.keyboard.press("Enter");
     await expect(extremeTab).toHaveAttribute("aria-pressed", "true");
-    await expect(page).toHaveURL(/\?t=14:00$/);
+    await expect(page).toHaveURL(/\?t=14:00&day=extreme$/);
     await expect(trendPlots).toHaveCount(4);
 
     // Switch language via TopBar keyboard activation -> must keep extreme day active on /en/operacion.
     await page.locator(".topbar__lang").focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/en\/operacion\?t=14:00$/);
+    await expect(page).toHaveURL(/\/en\/operacion\?t=14:00&day=extreme$/);
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     await expect(page.locator('.cr-day-tab[data-day="extreme"]')).toHaveAttribute("aria-pressed", "true");
 

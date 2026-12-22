@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useEventStore } from "./data/event";
 import type { Rect } from "./data/layout";
 import { registryNumber } from "./data/registry";
-import { PUBLISHED_RUN_DATE } from "./data/run";
+import { PUBLISHED_RUN_DATE, publishedRunSource } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
 import { useYearStore } from "./data/yearStore";
@@ -100,7 +100,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, [loadScene]);
 
   useEffect(() => {
-    void loadRun(PUBLISHED_RUN_DATE);
+    void loadRun(publishedRunSource());
   }, [loadRun]);
 
   useEffect(() => {
@@ -541,7 +541,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             onRetry={() => {
               if (registryMismatch) window.location.reload();
               else {
-                if (runStatus === "error") void loadRun(PUBLISHED_RUN_DATE);
+                if (runStatus === "error") void loadRun(publishedRunSource());
                 if (sceneStatus === "error") void loadScene();
               }
             }}

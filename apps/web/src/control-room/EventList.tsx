@@ -5,7 +5,7 @@
 import type { AlarmPriority } from "@vega/ui-tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useMessages } from "../i18n";
-import type { PlantEvent } from "./events";
+import { eventText, type PlantEvent } from "./events";
 
 const PRIORITIES: readonly AlarmPriority[] = [1, 2, 3, 4];
 
@@ -151,7 +151,7 @@ export function EventList({
                     </button>
                   </td>
                   <td className="cr-events__mono">{ev.assetId}</td>
-                  <td>{ev.summary[locale]}</td>
+                  <td>{eventText(ev, t, locale)}</td>
                 </tr>
               );
             })}

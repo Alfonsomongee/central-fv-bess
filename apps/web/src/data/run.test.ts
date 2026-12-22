@@ -8,12 +8,13 @@ import {
   NUMERIC_SIGNALS,
   parseRun,
   PUBLISHED_RUN_DATE,
+  publishedRunSource,
   readRunParquet,
-  RunFormatError,
   stepFromLocalTime,
   type RunData,
 } from "./run";
-import { clampStep, runKey, useRunStore, valueAt } from "./store";
+import { RunFormatError } from "./runManifest";
+import { clampStep, useRunStore, valueAt } from "./store";
 import { queryTimeFromStep, stepFromQueryTime } from "../story/urlState";
 
 const runsDir = new URL("../../public/runs/", import.meta.url);
@@ -115,8 +116,9 @@ describe("run store", () => {
   it("does not download a day that is already loaded", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    useRunStore.setState({ status: "ready", run, key: runKey(PUBLISHED_RUN_DATE), step: 0, error: null });
-    await useRunStore.getState().load(PUBLISHED_RUN_DATE);
+    const source = publishedRunSource();
+    useRunStore.setState({ status: "ready", run, requested: source, shown: source, step: 0, error: null });
+    await useRunStore.getState().load(source);
     expect(fetchSpy).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });

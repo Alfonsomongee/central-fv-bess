@@ -5,6 +5,8 @@
 import { decompress as decompressZstd } from "fzstd";
 import { parquetReadObjects, type AsyncBuffer, type Compressors } from "hyparquet";
 import { fetchArrayBuffer, fetchJson } from "./http";
+import { localDate } from "./localDate";
+import { parseManifest, RunFormatError, type RunManifest } from "./runManifest";
 
 /** Run published for the launch (docs/DAY_SELECTION.md). */
 export const PUBLISHED_RUN_DATE = "2026-05-26";
@@ -49,8 +51,8 @@ export const NUMERIC_SIGNALS = [
 ] as const;
 
 /**
- * Columns that older published runs may lack (the hourly real days are rebuilt from `main`, so a
- * run written before a column existed can still be live for up to an hour). Missing → `null`.
+ * Columns that older published runs may lack (real days published before a column existed, and
+ * the days of the archive). Missing → `null`.
  * - `ghi_clear_w_per_m2`: clear-sky GHI (Ineichen) for the scene's cloudiness (ADR 0017).
  */
 export const OPTIONAL_NUMERIC_SIGNALS = [
@@ -71,76 +73,6 @@ export const FLAG_SIGNALS = ["bess_thermal_alarm", "poi_limit_active"] as const;
 export type NumericSignal = (typeof NUMERIC_SIGNALS)[number];
 export type FlagSignal = (typeof FLAG_SIGNALS)[number];
 
-export interface RunSourceInfo {
-  readonly file: string;
-  readonly provider: string;
-  readonly license: string;
-}
-
-export interface RunCounterfactualInfo {
-  readonly label: string;
-  readonly definition: string;
-  readonly kpi_keys: readonly string[];
-}
-
-export interface RunValidationChecks {
-  readonly all_power_flows_converged: boolean;
-  readonly final_soc_pct: number;
-  readonly max_p_poi_mw: number;
-  readonly max_power_balance_error_pu: number;
-  readonly max_soc_pct: number;
-  readonly min_soc_pct: number;
-}
-
-export interface EmsStrategyMetrics {
-  readonly revenue_eur: number;
-  readonly cycle_cost_eur: number;
-  readonly net_after_cycle_cost_eur: number;
-  readonly bess_charged_mwh: number;
-  readonly bess_discharged_mwh: number;
-  readonly bess_equivalent_cycles: number;
-  readonly pv_curtailed_mwh: number;
-}
-
-export interface RunEmsSummary {
-  readonly scope: string;
-  readonly pv_actual_mwh: number;
-  readonly pv_forecast_mwh: number | null;
-  readonly pv_only_revenue_eur: number;
-  readonly forecast_error_cost_eur: number | null;
-  readonly strategies: {
-    readonly fixed_rules: EmsStrategyMetrics;
-    readonly predictive_mpc: EmsStrategyMetrics | null;
-    readonly perfect_foresight: EmsStrategyMetrics;
-  };
-}
-
-/** Fields of `<date>.manifest.json` that the web reads. */
-export interface RunManifest {
-  readonly run_id: string;
-  readonly date: string;
-  readonly steps: number;
-  readonly timestep_min: number;
-  readonly timezone_display: string;
-  readonly engine_version: string;
-  readonly registry_hash: string;
-  readonly topology_hash: string;
-  readonly fictional_plant_disclaimer: string;
-  readonly illustrative_parameters: readonly string[];
-  /** Chapter key → local time "HH:MM" (PRODUCT §6). */
-  readonly chapters: Readonly<Record<string, string>>;
-  readonly kpis: Readonly<Record<string, number>>;
-  readonly sources?: Readonly<Record<string, RunSourceInfo>>;
-  readonly assumptions?: Readonly<Record<string, string | number>>;
-  readonly counterfactual_pv_only?: RunCounterfactualInfo;
-  readonly validation_checks?: RunValidationChecks;
-  readonly layout?: Readonly<Record<string, number>>;
-  readonly real_day_kind?: string;
-  /** "Today" runs only (ADR 0015): end of the satellite-observed hours, ISO 8601 UTC. */
-  readonly observed_until_utc?: string;
-  readonly ems?: RunEmsSummary;
-}
-
 export interface RunData {
   readonly manifest: RunManifest;
   readonly steps: number;
@@ -150,193 +82,6 @@ export interface RunData {
   readonly numeric: Readonly<Record<NumericSignal, Float64Array>>;
   readonly flags: Readonly<Record<FlagSignal, readonly boolean[]>>;
   readonly optional: Readonly<Record<OptionalNumericSignal, Float64Array | null>>;
-}
-
-export class RunFormatError extends Error {
-  override name = "RunFormatError";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function requireString(obj: Record<string, unknown>, key: string): string {
-  const v = obj[key];
-  if (typeof v !== "string") throw new RunFormatError(`manifest.${key} must be a string`);
-  return v;
-}
-
-function requireNumber(obj: Record<string, unknown>, key: string): number {
-  const v = obj[key];
-  if (typeof v !== "number" || !Number.isFinite(v)) {
-    throw new RunFormatError(`manifest.${key} must be a finite number`);
-  }
-  return v;
-}
-
-function requireRecordOf<T>(
-  obj: Record<string, unknown>,
-  key: string,
-  guard: (v: unknown) => v is T,
-): Record<string, T> {
-  const v = obj[key];
-  if (!isRecord(v)) throw new RunFormatError(`manifest.${key} must be an object`);
-  for (const [k, item] of Object.entries(v)) {
-    if (!guard(item)) throw new RunFormatError(`manifest.${key}.${k} has the wrong type`);
-  }
-  return v as Record<string, T>;
-}
-
-const isString = (v: unknown): v is string => typeof v === "string";
-const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-
-function parseOptionalSources(raw: unknown): Record<string, RunSourceInfo> | undefined {
-  if (!isRecord(raw)) return undefined;
-  const out: Record<string, RunSourceInfo> = {};
-  for (const [k, v] of Object.entries(raw)) {
-    if (isRecord(v) && isString(v.file) && isString(v.provider) && isString(v.license)) {
-      out[k] = { file: v.file, provider: v.provider, license: v.license };
-    }
-  }
-  return Object.keys(out).length > 0 ? out : undefined;
-}
-
-function parseOptionalAssumptions(raw: unknown): Record<string, string | number> | undefined {
-  if (!isRecord(raw)) return undefined;
-  const out: Record<string, string | number> = {};
-  for (const [k, v] of Object.entries(raw)) {
-    if (isString(v) || isFiniteNumber(v)) out[k] = v;
-  }
-  return Object.keys(out).length > 0 ? out : undefined;
-}
-
-function parseOptionalCounterfactual(raw: unknown): RunCounterfactualInfo | undefined {
-  if (!isRecord(raw)) return undefined;
-  if (!isString(raw.label) || !isString(raw.definition) || !Array.isArray(raw.kpi_keys) || !raw.kpi_keys.every(isString)) {
-    return undefined;
-  }
-  return { label: raw.label, definition: raw.definition, kpi_keys: raw.kpi_keys };
-}
-
-function parseOptionalValidationChecks(raw: unknown): RunValidationChecks | undefined {
-  if (!isRecord(raw)) return undefined;
-  if (
-    typeof raw.all_power_flows_converged !== "boolean" ||
-    !isFiniteNumber(raw.final_soc_pct) ||
-    !isFiniteNumber(raw.max_p_poi_mw) ||
-    !isFiniteNumber(raw.max_power_balance_error_pu) ||
-    !isFiniteNumber(raw.max_soc_pct) ||
-    !isFiniteNumber(raw.min_soc_pct)
-  ) {
-    return undefined;
-  }
-  return {
-    all_power_flows_converged: raw.all_power_flows_converged,
-    final_soc_pct: raw.final_soc_pct,
-    max_p_poi_mw: raw.max_p_poi_mw,
-    max_power_balance_error_pu: raw.max_power_balance_error_pu,
-    max_soc_pct: raw.max_soc_pct,
-    min_soc_pct: raw.min_soc_pct,
-  };
-}
-
-function parseOptionalNumericMap(raw: unknown): Record<string, number> | undefined {
-  if (!isRecord(raw)) return undefined;
-  const out: Record<string, number> = {};
-  for (const [k, v] of Object.entries(raw)) {
-    if (isFiniteNumber(v)) out[k] = v;
-  }
-  return Object.keys(out).length > 0 ? out : undefined;
-}
-
-function parseOptionalEmsStrategy(raw: unknown): EmsStrategyMetrics | null {
-  if (!isRecord(raw)) return null;
-  if (
-    !isFiniteNumber(raw.revenue_eur) ||
-    !isFiniteNumber(raw.cycle_cost_eur) ||
-    !isFiniteNumber(raw.net_after_cycle_cost_eur) ||
-    !isFiniteNumber(raw.bess_charged_mwh) ||
-    !isFiniteNumber(raw.bess_discharged_mwh) ||
-    !isFiniteNumber(raw.bess_equivalent_cycles) ||
-    !isFiniteNumber(raw.pv_curtailed_mwh)
-  ) {
-    return null;
-  }
-  return {
-    revenue_eur: raw.revenue_eur,
-    cycle_cost_eur: raw.cycle_cost_eur,
-    net_after_cycle_cost_eur: raw.net_after_cycle_cost_eur,
-    bess_charged_mwh: raw.bess_charged_mwh,
-    bess_discharged_mwh: raw.bess_discharged_mwh,
-    bess_equivalent_cycles: raw.bess_equivalent_cycles,
-    pv_curtailed_mwh: raw.pv_curtailed_mwh,
-  };
-}
-
-function parseOptionalEms(raw: unknown): RunEmsSummary | undefined {
-  if (!isRecord(raw) || !isRecord(raw.strategies)) return undefined;
-  const fixedRules = parseOptionalEmsStrategy(raw.strategies.fixed_rules);
-  const perfectForesight = parseOptionalEmsStrategy(raw.strategies.perfect_foresight);
-  if (
-    !fixedRules ||
-    !perfectForesight ||
-    !isString(raw.scope) ||
-    !isFiniteNumber(raw.pv_actual_mwh) ||
-    !isFiniteNumber(raw.pv_only_revenue_eur)
-  ) {
-    return undefined;
-  }
-  const predictiveMpc = parseOptionalEmsStrategy(raw.strategies.predictive_mpc);
-  return {
-    scope: raw.scope,
-    pv_actual_mwh: raw.pv_actual_mwh,
-    pv_forecast_mwh: isFiniteNumber(raw.pv_forecast_mwh) ? raw.pv_forecast_mwh : null,
-    pv_only_revenue_eur: raw.pv_only_revenue_eur,
-    forecast_error_cost_eur: isFiniteNumber(raw.forecast_error_cost_eur) ? raw.forecast_error_cost_eur : null,
-    strategies: {
-      fixed_rules: fixedRules,
-      predictive_mpc: predictiveMpc,
-      perfect_foresight: perfectForesight,
-    },
-  };
-}
-
-export function parseManifest(json: unknown): RunManifest {
-  if (!isRecord(json)) throw new RunFormatError("manifest must be a JSON object");
-  const illustrative = json.illustrative_parameters;
-  if (!Array.isArray(illustrative) || !illustrative.every(isString)) {
-    throw new RunFormatError("manifest.illustrative_parameters must be a list of strings");
-  }
-  const sources = parseOptionalSources(json.sources);
-  const assumptions = parseOptionalAssumptions(json.assumptions);
-  const counterfactual = parseOptionalCounterfactual(json.counterfactual_pv_only);
-  const validationChecks = parseOptionalValidationChecks(json.validation_checks);
-  const layout = parseOptionalNumericMap(json.layout);
-  const ems = parseOptionalEms(json.ems);
-  const realDayKind = json.real_day_kind;
-  const observedUntil = json.observed_until_utc;
-  return {
-    run_id: requireString(json, "run_id"),
-    date: requireString(json, "date"),
-    steps: requireNumber(json, "steps"),
-    timestep_min: requireNumber(json, "timestep_min"),
-    timezone_display: requireString(json, "timezone_display"),
-    engine_version: requireString(json, "engine_version"),
-    registry_hash: requireString(json, "registry_hash"),
-    topology_hash: requireString(json, "topology_hash"),
-    fictional_plant_disclaimer: requireString(json, "fictional_plant_disclaimer"),
-    illustrative_parameters: illustrative,
-    chapters: requireRecordOf(json, "chapters", isString),
-    kpis: requireRecordOf(json, "kpis", isFiniteNumber),
-    ...(sources ? { sources } : {}),
-    ...(assumptions ? { assumptions } : {}),
-    ...(counterfactual ? { counterfactual_pv_only: counterfactual } : {}),
-    ...(validationChecks ? { validation_checks: validationChecks } : {}),
-    ...(layout ? { layout } : {}),
-    ...(isString(realDayKind) ? { real_day_kind: realDayKind } : {}),
-    ...(isString(observedUntil) ? { observed_until_utc: observedUntil } : {}),
-    ...(ems ? { ems } : {}),
-  };
 }
 
 /** Builds column arrays from Parquet rows and checks them against the manifest. */
@@ -398,6 +143,10 @@ export function parseRun(manifestJson: unknown, rows: readonly Record<string, un
   return { manifest, steps: n, timeUtc, localTime, numeric, flags, optional };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /** Index of the step whose local time is `hhmm` ("HH:MM"), or -1. */
 export function stepFromLocalTime(run: RunData, hhmm: string): number {
   return run.localTime.indexOf(hhmm);
@@ -423,11 +172,105 @@ export async function loadRunManifest(
   return parseManifest(manifestJson);
 }
 
-/** Fetches and parses a published run from `apps/web/public/runs/`. */
-export async function loadRun(date: string, baseUrl = `${import.meta.env.BASE_URL}runs/`): Promise<RunData> {
-  const [manifestJson, buffer] = await Promise.all([
-    fetchJson(`${baseUrl}${date}.manifest.json`, { label: `manifest ${date}` }),
-    fetchArrayBuffer(`${baseUrl}${date}.parquet`, { label: `parquet ${date}` }),
+/** A published file and, when the publication says so, the SHA-256 it must have. */
+export interface RemoteFile {
+  readonly url: string;
+  readonly sha256?: string;
+}
+
+const SHA256 = /^[0-9a-f]{64}$/;
+/** Enough of the digest to tell two publications apart in an address. */
+const VERSION_CHARS = 12;
+
+export function isSha256(value: unknown): value is string {
+  return typeof value === "string" && SHA256.test(value);
+}
+
+/** A file with its version in the address: its digest or, without one, when it was published. */
+export function versionedFile(url: string, sha256: string | undefined, publishedUtc: string): RemoteFile {
+  const version = encodeURIComponent(sha256?.slice(0, VERSION_CHARS) ?? publishedUtc);
+  return { url: `${url}?v=${version}`, ...(sha256 === undefined ? {} : { sha256 }) };
+}
+
+/** The two files of a simulated day. */
+export interface RunSource {
+  /** Place of the day in the web: another version of the same slot replaces the day on screen (C6). */
+  readonly slot: string;
+  readonly manifest: RemoteFile;
+  readonly parquet: RemoteFile;
+  /** Local day to take out of the files: those of the archive may hold a whole month (ADR 0037 and 0044). */
+  readonly localDay?: string;
+  /** When the publication was computed. The tour's day has none: it is part of the site. */
+  readonly publishedUtc?: string;
+}
+
+/** The published day of the tour, part of the site itself. */
+export function publishedRunSource(date = PUBLISHED_RUN_DATE): RunSource {
+  const base = `${import.meta.env.BASE_URL}runs/${date}`;
+  return {
+    slot: `published/${date}`,
+    manifest: { url: `${base}.manifest.json` },
+    parquet: { url: `${base}.parquet` },
+  };
+}
+
+/** The manifest and the Parquet that arrived are not those of the same publication. */
+export class RunIntegrityError extends Error {
+  override name = "RunIntegrityError";
+}
+
+async function isIntact(data: ArrayBuffer, expected: string | undefined): Promise<boolean> {
+  // The browser only offers `subtle` on https and localhost: elsewhere the file is taken as it came.
+  const subtle = crypto.subtle as SubtleCrypto | undefined;
+  if (expected === undefined || subtle === undefined) return true;
+  const digest = new Uint8Array(await subtle.digest("SHA-256", data));
+  return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("") === expected;
+}
+
+/** Both files of the same publication, or `null` when either has other contents. */
+async function fetchPair(source: RunSource, cache?: RequestCache): Promise<readonly [ArrayBuffer, ArrayBuffer] | null> {
+  const pair = await Promise.all([
+    fetchArrayBuffer(source.manifest.url, { cache, label: `manifest ${source.slot}` }),
+    fetchArrayBuffer(source.parquet.url, { cache, label: `parquet ${source.slot}` }),
   ]);
-  return parseRun(manifestJson, await readRunParquet(buffer));
+  const intact = await Promise.all([
+    isIntact(pair[0], source.manifest.sha256),
+    isIntact(pair[1], source.parquet.sha256),
+  ]);
+  return intact.every(Boolean) ? pair : null;
+}
+
+function parseJson(data: ArrayBuffer, slot: string): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(data));
+  } catch {
+    throw new RunFormatError(`manifest ${slot} is not JSON`);
+  }
+}
+
+/** The manifest and the rows of one local day, in files of that day or of its whole month. */
+export function takeDay(date: string, file: unknown, rows: readonly Record<string, unknown>[]) {
+  const manifest = isRecord(file) && isRecord(file.days) ? file.days[date] : file;
+  if (!isRecord(manifest) || manifest.date !== date || typeof manifest.timezone_display !== "string") {
+    throw new RunFormatError(`the archive has no manifest of ${date}`);
+  }
+  const timeZone = manifest.timezone_display;
+  return {
+    manifest,
+    rows: rows.filter((r) => r.timestamp_utc instanceof Date && localDate(r.timestamp_utc, timeZone) === date),
+  };
+}
+
+/**
+ * Fetches and parses the two files of a day. They are published together but the CDN may serve them
+ * from different hours: with digests, a mix is asked for once more without cache and then refused.
+ */
+export async function loadRun(source: RunSource): Promise<RunData> {
+  const pair = (await fetchPair(source)) ?? (await fetchPair(source, "reload"));
+  if (pair === null) throw new RunIntegrityError(`${source.slot}: the files are not of the same publication`);
+  const manifest = parseJson(pair[0], source.slot);
+  const rows = await readRunParquet(pair[1]);
+  if (source.localDay === undefined) return parseRun(manifest, rows);
+  const day = takeDay(source.localDay, manifest, rows);
+  return parseRun(day.manifest, day.rows);
 }

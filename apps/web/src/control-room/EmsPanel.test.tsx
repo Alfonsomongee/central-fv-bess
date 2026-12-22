@@ -2,10 +2,10 @@ import { THIN_NBSP } from "@vega/units";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Router } from "wouter";
-import type { EmsStrategyMetrics, RunEmsSummary } from "../data/run";
+import type { EmsComparison, EmsStrategy } from "@vega/schema/run-manifest";
 import { EmsPanel } from "./EmsPanel";
 
-const strategy = (revenueEur: number): EmsStrategyMetrics => ({
+const strategy = (revenueEur: number): EmsStrategy => ({
   revenue_eur: revenueEur,
   cycle_cost_eur: 0,
   net_after_cycle_cost_eur: revenueEur,
@@ -15,7 +15,7 @@ const strategy = (revenueEur: number): EmsStrategyMetrics => ({
   pv_curtailed_mwh: 0,
 });
 
-const ems: RunEmsSummary = {
+const ems: EmsComparison = {
   scope: "test",
   pv_actual_mwh: 0,
   pv_forecast_mwh: null,
@@ -46,7 +46,7 @@ describe("EmsPanel added-vs-PV column", () => {
 });
 
 /** The note under the table, or null when the panel does not show one. */
-function idleNote(path: string, summary: RunEmsSummary): string | null {
+function idleNote(path: string, summary: EmsComparison): string | null {
   const html = renderToStaticMarkup(
     <Router ssrPath={path}>
       <EmsPanel ems={summary} />
@@ -55,14 +55,14 @@ function idleNote(path: string, summary: RunEmsSummary): string | null {
   return /<p class="cr-ems__note cr-ems__idle">(.*?)<\/p>/.exec(html)?.[1] ?? null;
 }
 
-const moving = (revenueEur: number): EmsStrategyMetrics => ({
+const moving = (revenueEur: number): EmsStrategy => ({
   ...strategy(revenueEur),
   bess_charged_mwh: 368.4,
   bess_discharged_mwh: 324.2,
 });
 
 describe("EmsPanel idle-strategy note", () => {
-  const rulesIdle: RunEmsSummary = {
+  const rulesIdle: EmsComparison = {
     ...ems,
     strategies: { fixed_rules: strategy(8267), predictive_mpc: moving(16_000), perfect_foresight: moving(27_104) },
   };
@@ -77,7 +77,7 @@ describe("EmsPanel idle-strategy note", () => {
   });
 
   it("is absent when every strategy moves the battery", () => {
-    const allMove: RunEmsSummary = {
+    const allMove: EmsComparison = {
       ...ems,
       strategies: { fixed_rules: moving(12_000), predictive_mpc: moving(16_000), perfect_foresight: moving(27_104) },
     };
@@ -85,7 +85,7 @@ describe("EmsPanel idle-strategy note", () => {
   });
 
   it("is absent for a strategy that charged without discharging", () => {
-    const chargedOnly: RunEmsSummary = {
+    const chargedOnly: EmsComparison = {
       ...rulesIdle,
       strategies: { ...rulesIdle.strategies, fixed_rules: { ...strategy(5000), bess_charged_mwh: 40 } },
     };
@@ -94,11 +94,11 @@ describe("EmsPanel idle-strategy note", () => {
 });
 
 describe("EmsPanel leading figure (T17)", () => {
-  const withMpc: RunEmsSummary = {
+  const withMpc: EmsComparison = {
     ...ems,
     strategies: { ...ems.strategies, predictive_mpc: strategy(12_500) },
   };
-  const html = (path: string, summary: RunEmsSummary) =>
+  const html = (path: string, summary: EmsComparison) =>
     renderToStaticMarkup(
       <Router ssrPath={path}>
         <EmsPanel ems={summary} />
@@ -113,7 +113,7 @@ describe("EmsPanel leading figure (T17)", () => {
 
   it("falls back to the fixed rules, with their own words and sign, when the run has no predictive strategy", () => {
     const rest = Object.fromEntries(Object.entries(ems.strategies).filter(([key]) => key !== "predictive_mpc"));
-    const out = html("/operacion", { ...ems, strategies: rest as unknown as RunEmsSummary["strategies"] });
+    const out = html("/operacion", { ...ems, strategies: rest as unknown as EmsComparison["strategies"] });
     expect(out).toContain(`<p class="cr-ems__hero-figure">−1.733${THIN_NBSP}€</p>`);
     expect(out).toContain("reglas fijas");
   });

@@ -164,13 +164,13 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     await page.unrouteAll({ behavior: "wait" });
     const parquetUrls: string[] = [];
     page.on("request", (req) => {
-      if (req.url().endsWith(".parquet")) parquetUrls.push(req.url());
+      if (new URL(req.url()).pathname.endsWith(".parquet")) parquetUrls.push(req.url());
     });
     await stubTodayRun(page, "2026-12-17T12:00:00Z", "2026-05-26T14:00:00Z");
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     await expect(page.getByTestId("cr-live-degraded")).toContainText("26/05/2026");
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado a las");
+    await expect(page.getByTestId("cr-day-note")).toContainText("publicado el 26/05 a las");
     expect(parquetUrls.length).toBe(1);
     expect(parquetUrls[0]).toContain("today.parquet");
   });

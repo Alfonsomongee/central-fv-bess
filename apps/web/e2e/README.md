@@ -17,6 +17,18 @@
   - `*-scene.png`: escena 3D completa + HUD con tolerancia de rasterización WebGL (`maxDiffPixelRatio: 0.02`
     en Linux).
 
+## Datos en vivo de prueba
+Ninguna suite sale a la red: `e2e/liveRuns.ts` responde por `live-runs`, Supabase y REData. Lo que
+sirve en `history/` está en `e2e/fixtures/live-archive/` y lo escribe el propio motor:
+```bash
+uv run --directory engine python ../apps/web/e2e/fixtures/make_live_archive.py
+```
+La web compilada solo pide datos en vivo si se construyó con `VITE_LIVE_RUNS_URL`. Si esa variable
+apunta en tu entorno a otra dirección, compila con la pública antes de lanzar las suites:
+```bash
+VITE_LIVE_RUNS_URL=https://raw.githubusercontent.com/Alfonsomongee/central-fv-bess/live-runs/ pnpm build
+```
+
 ## Cómo regenerar las capturas de referencia
 Las capturas de referencia (`e2e/__snapshots__/*.png`) se generan en **CI Linux** para evitar
 diferencias de rasterización tipográfica (DirectWrite vs FreeType) y de WebGL entre sistemas.

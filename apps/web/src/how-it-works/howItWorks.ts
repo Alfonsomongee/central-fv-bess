@@ -6,7 +6,7 @@
 import type { Locale } from "@vega/units";
 import type { EventManifest } from "../data/event";
 import type { Registry, RegistryParameter } from "../data/registry";
-import type { RunManifest } from "../data/run";
+import type { RunManifest } from "../data/runManifest";
 import { formatRegistryValue, REPO_URL, sourceHref, specLabels } from "../equipment/sheet";
 
 export type ParameterKind = RegistryParameter["kind"];

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-10T07:05:00Z",
+  "files": {
+    "days/2026-12-08.manifest.json": {
+      "sha256": "7fc05c25b09088f52318114735bece47b204ad5803e2a86278da831f5088f434",
+      "bytes": 7224
+    },
+    "days/2026-12-08.parquet": {
+      "sha256": "e1a38fca17aeb5529dc89c5175bd719334d7d1050b9007313addc510283c8986",
+      "bytes": 44825
+    },
+    "months/2026-11.manifests.json": {
+      "sha256": "4075447dc554cfc002660405ca1608e786174f7425c2bb8729c5ae4c5d9be960",
+      "bytes": 12229
+    },
+    "months/2026-11.parquet": {
+      "sha256": "917dde7e62cbf503fa01f698085d808e59e706184cfedd60b9fc8366e84accc3",
+      "bytes": 46189
+    }
+  },
+  "days": [
+    {
+      "date_local": "2026-11-29",
+      "parquet": "months/2026-11.parquet",
+      "manifest": "months/2026-11.manifests.json"
+    },
+    {
+      "date_local": "2026-11-30",
+      "parquet": "months/2026-11.parquet",
+      "manifest": "months/2026-11.manifests.json"
+    },
+    {
+      "date_local": "2026-12-08",
+      "parquet": "days/2026-12-08.parquet",
+      "manifest": "days/2026-12-08.manifest.json"
+    }
+  ]
+}
