@@ -90,7 +90,12 @@ def _dependency(name: str, extra: str | None) -> Check:
 
 
 def _solver() -> Check:
-    """HiGHS through SciPy, as the engine calls it: the largest integer with 2x <= 5."""
+    """HiGHS through SciPy, as the engine calls it: the largest integer with 2x <= 5.
+
+    References:
+        [scipy-1.16] scipy.optimize.milp
+        [huangfu2018] HiGHS, el resolvedor que usa milp
+    """
     try:
         from scipy.optimize import LinearConstraint, milp
 
