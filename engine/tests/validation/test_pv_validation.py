@@ -20,15 +20,11 @@ import pvlib
 import pytest
 
 from vega.data.pvgis import load_pvgis_tmy_hourly
+from vega.defaults import DEFAULT_VALIDATION_JSON_PATH, REPO_ROOT
 from vega.pv import compute_pv_layout, disaggregate_hourly_weather_to_15min, simulate_pv
-from vega.pv.benchmark import (
-    DEFAULT_VALIDATION_JSON_PATH,
-    PvgisBenchmark,
-    benchmark_to_json,
-    run_pvgis_benchmark,
-)
+from vega.pv.benchmark import PvgisBenchmark, benchmark_to_json, run_pvgis_benchmark
 from vega.pv.model import low_irradiance_scaled
-from vega.registry.check import REPO_ROOT, Registry, load_registry
+from vega.registry.check import Registry, load_registry
 
 
 @pytest.fixture(scope="module")

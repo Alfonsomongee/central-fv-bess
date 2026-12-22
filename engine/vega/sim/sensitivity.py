@@ -35,18 +35,15 @@ from vega.bess import (
     equivalent_full_cycles,
     simulate_degradation_multiyear,
 )
-from vega.market import ArbitrageConfig, pv_only_export_mw
-from vega.registry.check import (
+from vega.defaults import (
     DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    Registry,
-    load_registry,
-)
-from vega.sim.annual import (
     DEFAULT_MARKET_CSV,
+    DEFAULT_REGISTRY_DIR,
     DEFAULT_WEATHER_CSV,
-    period_windows,
 )
+from vega.market import ArbitrageConfig, pv_only_export_mw
+from vega.registry.check import Registry, load_registry
+from vega.sim.annual import period_windows
 from vega.sim.rolling import RollingWindow, dispatch_rolling
 
 FICTIONAL_PLANT_DISCLAIMER = (

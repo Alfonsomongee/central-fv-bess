@@ -18,7 +18,7 @@ import pandas as pd
 import pytest
 
 from vega.artifacts import write_json, write_parquet
-from vega.registry.check import REPO_ROOT
+from vega.defaults import REPO_ROOT
 from vega.sim.history import compact_months
 
 DAYS = ("2026-12-08", "2026-12-09")

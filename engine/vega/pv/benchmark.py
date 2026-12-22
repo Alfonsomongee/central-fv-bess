@@ -24,13 +24,12 @@ from pathlib import Path
 from typing import Any
 
 from vega.data.pvgis import load_pvgis_pvcalc, load_pvgis_tmy_hourly
+from vega.defaults import PVGIS_DIR
 from vega.pv.model import simulate_pv
-from vega.registry.check import REPO_ROOT, Registry
+from vega.registry.check import Registry
 
-PVGIS_DIR = REPO_ROOT / "data" / "weather" / "pvgis"
 PVGIS_TMY_FILE = "pvgis_tmy_merida.json"
 PVGIS_PVCALC_FILE = "pvgis_pvcalc_merida_tracker1.json"
-DEFAULT_VALIDATION_JSON_PATH = REPO_ROOT / "apps" / "web" / "public" / "validation" / "pvgis.json"
 
 #: Tolerance of VALIDATION §2.1 for the annual comparison against PVGIS (percent).
 PVGIS_TOLERANCE_PCT = 3.0  # literal-ok: tolerance stated in docs/VALIDATION.md §2.1

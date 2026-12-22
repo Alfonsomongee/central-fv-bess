@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from vega.bess import BessModel
+from vega.defaults import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV
 from vega.market import (
     ArbitrageConfig,
     EmsRuleConfig,
@@ -23,7 +24,7 @@ from vega.market import (
 )
 from vega.pv import simulate_pv
 from vega.registry.check import load_registry
-from vega.sim.annual import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV, simulate_year_detailed
+from vega.sim.annual import simulate_year_detailed
 from vega.sim.capture import run_capture_analysis
 from vega.sim.sensitivity import run_bess_sensitivity
 

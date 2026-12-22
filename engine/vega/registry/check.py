@@ -18,13 +18,9 @@ import yaml
 from pydantic import ValidationError
 
 from vega.bibliography.generated import Reference
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_BIBLIOGRAPHY_PATH, DEFAULT_REGISTRY_DIR
 from vega.registry.generated import Kind, Parameter
 from vega.registry.units import expected_unit
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_REGISTRY_DIR = REPO_ROOT / "data" / "registry"
-DEFAULT_ADR_DIR = REPO_ROOT / "docs" / "adr"
-DEFAULT_BIBLIOGRAPHY_PATH = REPO_ROOT / "data" / "bibliography" / "references.yaml"
 
 # Same pattern as propertyNames in packages/schema/registry.schema.json.
 KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")

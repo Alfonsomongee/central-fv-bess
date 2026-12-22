@@ -17,15 +17,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from vega.cli import main
+from vega.defaults import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV
 from vega.market import ArbitrageConfig, optimize_arbitrage
 from vega.pv import simulate_pv
 from vega.registry.check import load_registry
-from vega.sim.annual import (
-    DAY_COLUMNS,
-    DEFAULT_MARKET_CSV,
-    DEFAULT_WEATHER_CSV,
-    simulate_year_detailed,
-)
+from vega.sim.annual import DAY_COLUMNS, simulate_year_detailed
 from vega.sim.erni import (
     calibrate_export_limit,
     load_erni_series,

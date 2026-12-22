@@ -21,24 +21,18 @@ from scipy.optimize import brentq
 from vega import __version__
 from vega.artifacts import write_json
 from vega.data.live_weather import MADRID_TZ
-from vega.grid.network import PlantNetwork, PowerFlowResult, build_plant_network, run_power_flow
-from vega.registry.check import (
+from vega.defaults import (
     DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    ParameterSet,
-    Registry,
-    load_registry,
-)
-from vega.registry.generated import Parameter
-from vega.sim.annual import (
     DEFAULT_MARKET_CSV,
+    DEFAULT_REGISTRY_DIR,
     DEFAULT_RUNS_DIR,
     DEFAULT_WEATHER_CSV,
-    DEFAULT_YEAR_END,
-    DEFAULT_YEAR_START,
-    simulate_year_detailed,
+    REPO_ROOT,
 )
+from vega.grid.network import PlantNetwork, PowerFlowResult, build_plant_network, run_power_flow
+from vega.registry.check import ParameterSet, Registry, load_registry
+from vega.registry.generated import Parameter
+from vega.sim.annual import DEFAULT_YEAR_END, DEFAULT_YEAR_START, simulate_year_detailed
 from vega.topology.check import load_topology
 
 Modality = Literal["tr", "fixed", "basic"]

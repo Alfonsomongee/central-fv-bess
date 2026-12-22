@@ -36,6 +36,14 @@ from vega.bess import (
 )
 from vega.contracts import YearRun
 from vega.data.live_weather import local_day_bounds_utc
+from vega.defaults import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_MARKET_CSV,
+    DEFAULT_REGISTRY_DIR,
+    DEFAULT_RUNS_DIR,
+    DEFAULT_WEATHER_CSV,
+    REPO_ROOT,
+)
 from vega.market import (
     ArbitrageConfig,
     EmsRuleConfig,
@@ -43,22 +51,13 @@ from vega.market import (
     simulate_fixed_rules,
 )
 from vega.pv import simulate_pv
-from vega.registry.check import (
-    DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    Registry,
-    load_registry,
-)
+from vega.registry.check import Registry, load_registry
 from vega.registry.generated import Kind
 from vega.sim.rolling import RollingWindow, dispatch_rolling, rolling_windows
 
 DEFAULT_YEAR_START = date(2025, 12, 1)
 DEFAULT_YEAR_END = date(2026, 11, 30)
 DEFAULT_YEAR_ID = "year"
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
-DEFAULT_WEATHER_CSV = REPO_ROOT / "data" / "weather" / "open_meteo_merida_year_2025-12_2026-11.csv"
-DEFAULT_MARKET_CSV = REPO_ROOT / "data" / "market" / "omie_year_2025-12_2026-11.csv"
 
 #: Registry keys the annual run reads (for its list of illustrative parameters).
 _ANNUAL_KEY_PREFIXES = ("pv.", "site.", "bess.", "market.", "poi.", "ppc.charge_from_grid")

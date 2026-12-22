@@ -25,17 +25,23 @@ from vega import __version__
 from vega.artifacts import write_json, write_parquet
 from vega.bess import BessModel, equivalent_full_cycles
 from vega.contracts import RunManifest
+from vega.defaults import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_LAUNCH_DAY,
+    DEFAULT_REGISTRY_DIR,
+    DEFAULT_RUNS_DIR,
+    DEFAULT_TOPOLOGY_PATH,
+    REPO_ROOT,
+)
 from vega.grid import build_plant_network
 from vega.market import ArbitrageConfig, EmsRuleConfig, compare_ems_strategies, optimize_arbitrage
 from vega.ppc import HybridPPC, solve_voltage_droop
 from vega.pv import simulate_pv
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, REPO_ROOT, load_registry
+from vega.registry.check import load_registry
 from vega.registry.generated import Kind
-from vega.topology import DEFAULT_TOPOLOGY_PATH, load_topology
+from vega.topology import load_topology
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
-DEFAULT_LAUNCH_DAY = date(2026, 5, 26)
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 
 
 @dataclass(frozen=True)

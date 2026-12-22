@@ -27,11 +27,11 @@ from vega.data.live_weather import (
     fetch_live_weather,
 )
 from vega.data.omie import OMIE_MARGINALPDBC_URL, fetch_omie_day
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_TOPOLOGY_PATH
 from vega.pv import simulate_pv
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
+from vega.registry.check import load_registry
 from vega.sim.forecasts import ForecastSnapshot, MissingForecast, pv_model_hash
 from vega.sim.launch_day import LaunchDayOutput, simulate_day
-from vega.topology import DEFAULT_TOPOLOGY_PATH
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 REAL_DAY_KINDS: tuple[RealDayKind, ...] = ("observed", "today", "scheduled")

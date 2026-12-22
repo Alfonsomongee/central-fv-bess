@@ -17,10 +17,11 @@ import pandas as pd
 import requests
 from vega.bess import BessModel, LfpDegradationParams, simulate_degradation_multiyear
 from vega.data.live_weather import local_day_bounds_utc
+from vega.defaults import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV, REPO_ROOT
 from vega.market import ArbitrageConfig, optimize_arbitrage, simulate_predictive_mpc
 from vega.pv import simulate_pv
-from vega.registry.check import REPO_ROOT, load_registry
-from vega.sim.annual import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV, pv_only_export_mw
+from vega.registry.check import load_registry
+from vega.sim.annual import pv_only_export_mw
 from vega.sim.launch_day import run_launch_day
 
 

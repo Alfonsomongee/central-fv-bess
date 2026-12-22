@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, Registry, load_registry
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR
+from vega.registry.check import Registry, load_registry
 
 ENTRY = """\
 t.{key}:

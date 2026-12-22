@@ -16,21 +16,16 @@ from typing import Any
 from pydantic import ValidationError
 
 from vega.bibliography.export import names_a_brand
+from vega.defaults import DEFAULT_BOE_PROJECTS_PATH
 from vega.references.generated import EnergyFigure, Figure, Project
-from vega.registry.check import REPO_ROOT, Issue, load_yaml_unique
+from vega.registry.check import Issue, load_yaml_unique
 
 __all__ = [
-    "DEFAULT_BOE_PROJECTS_JSON_PATH",
-    "DEFAULT_BOE_PROJECTS_PATH",
     "BoeProjects",
     "export_boe_projects",
     "load_boe_projects",
 ]
 
-DEFAULT_BOE_PROJECTS_PATH = REPO_ROOT / "data" / "references" / "boe_projects.yaml"
-DEFAULT_BOE_PROJECTS_JSON_PATH = (
-    REPO_ROOT / "apps" / "web" / "public" / "references" / "boe_projects.json"
-)
 MAX_QUOTE_WORDS = 25
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9-]*[a-z0-9]$")
 

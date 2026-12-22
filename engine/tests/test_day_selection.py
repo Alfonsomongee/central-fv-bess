@@ -207,7 +207,7 @@ def test_evaluate_days_relaxes_only_price_when_no_strict_match() -> None:
 
 def test_published_launch_day_datasets_match_selection_criterion() -> None:
     """Verify committed 2026-05-26 CSVs and SOURCE.md files reproduce the #1 T7 candidate."""
-    from vega.registry.check import REPO_ROOT
+    from vega.defaults import REPO_ROOT
 
     market_csv = REPO_ROOT / "data" / "market" / "omie_2026-05-26.csv"
     weather_csv = REPO_ROOT / "data" / "weather" / "open_meteo_merida_2026-05-26.csv"

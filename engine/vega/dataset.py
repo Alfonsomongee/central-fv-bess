@@ -17,7 +17,8 @@ from typing import Any
 
 from vega import __version__
 from vega.artifacts import write_json, write_text
-from vega.registry.check import REPO_ROOT, Registry, load_registry
+from vega.defaults import REPO_ROOT
+from vega.registry.check import Registry, load_registry
 
 GENERATED = "generated"
 OMIE = "omie"

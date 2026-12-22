@@ -20,7 +20,8 @@ import pandas as pd
 
 from vega.data.http import get_json
 from vega.data.live_weather import Fetcher
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_TOPOLOGY_PATH
+from vega.registry.check import load_registry
 from vega.sim.forecast_skill import write_forecast_skill
 from vega.sim.forecasts import forecast_for_run, pv_model_hash
 from vega.sim.history import (
@@ -33,7 +34,6 @@ from vega.sim.history import (
 from vega.sim.ledger import build_ledger_row, load_daily_ledger_rows, update_daily_ledger
 from vega.sim.public_reason import public_reason
 from vega.sim.real_day import madrid_today, run_real_day, stamp_utc
-from vega.topology import DEFAULT_TOPOLOGY_PATH
 
 #: Share of each publication: a simulated day takes tens of seconds, and the job has a time limit.
 MAX_FILLED_PER_RUN = 2

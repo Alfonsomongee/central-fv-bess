@@ -16,9 +16,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from vega.defaults import REPO_ROOT
 from vega.market import ArbitrageConfig, optimize_arbitrage
 from vega.pv import simulate_pv
-from vega.registry.check import REPO_ROOT, Registry, load_registry
+from vega.registry.check import Registry, load_registry
 
 
 @pytest.fixture(scope="module")

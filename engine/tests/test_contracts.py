@@ -11,7 +11,7 @@ from pydantic import BaseModel, ValidationError
 
 from vega.artifacts import write_json
 from vega.contracts import DailyLedger, ForecastSnapshot, LiveIndex, RunManifest, YearRun, parse
-from vega.registry.check import REPO_ROOT
+from vega.defaults import REPO_ROOT
 from vega.sim.ledger import BASE_COLUMNS, LEDGER_COLUMNS
 
 RUNS = REPO_ROOT / "apps" / "web" / "public" / "runs"

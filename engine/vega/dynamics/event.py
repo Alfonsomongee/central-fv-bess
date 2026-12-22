@@ -24,21 +24,15 @@ import pandas as pd
 
 from vega import __version__
 from vega.artifacts import write_json, write_parquet
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_RUNS_DIR
 from vega.dynamics.generated import EventManifest
-from vega.registry.check import (
-    DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    Registry,
-    load_registry,
-)
+from vega.registry.check import Registry, load_registry
 from vega.registry.generated import Kind
 
 DEFAULT_EVENT_ID = "event-gfm-vs-gfl"
 #: Same contingency on the weak grid of the registry (ADR 0019).
 WEAK_GRID_EVENT_ID = "event-weak-grid"
 GridStrength = Literal["normal", "weak"]
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 
 # Export stride relative to integration step: 5 ms * 2 = 10 ms (1 201 rows for 12 s).
 EXPORT_STRIDE = 2

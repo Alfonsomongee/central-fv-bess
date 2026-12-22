@@ -5,9 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from vega.assets.generated import EquipmentCatalogue
-from vega.registry.check import REPO_ROOT
-
-DEFAULT_EQUIPMENT_JSON_PATH = REPO_ROOT / "apps" / "web" / "public" / "equipment" / "equipment.json"
 
 
 def equipment_to_json(

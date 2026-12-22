@@ -8,9 +8,8 @@ from typing import Any
 
 import yaml
 
+from vega.defaults import DEFAULT_BOE_PROJECTS_JSON_PATH, DEFAULT_BOE_PROJECTS_PATH
 from vega.references.boe import (
-    DEFAULT_BOE_PROJECTS_JSON_PATH,
-    DEFAULT_BOE_PROJECTS_PATH,
     export_boe_projects,
     load_boe_projects,
 )

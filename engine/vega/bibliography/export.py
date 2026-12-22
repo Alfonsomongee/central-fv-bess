@@ -13,12 +13,8 @@ from typing import Any
 from vega.bibliography.check import Bibliography
 from vega.bibliography.generated import Reference
 from vega.bibliography.ieee import Lang, format_reference
-from vega.registry.check import REPO_ROOT, Registry
+from vega.registry.check import Registry
 from vega.registry.generated import Kind
-
-DEFAULT_BIBLIOGRAPHY_JSON_PATH = (
-    REPO_ROOT / "apps" / "web" / "public" / "bibliography" / "bibliography.json"
-)
 
 #: Equipment makers whose names the interface must not show (same list as the registry test).
 EQUIPMENT_BRANDS: tuple[str, ...] = (

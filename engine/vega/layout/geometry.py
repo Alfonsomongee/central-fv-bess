@@ -13,9 +13,8 @@ from typing import Any
 
 from vega import __version__
 from vega.pv.layout import compute_pv_layout
-from vega.registry.check import REPO_ROOT, Registry
+from vega.registry.check import Registry
 
-DEFAULT_LAYOUT_JSON_PATH = REPO_ROOT / "apps" / "web" / "public" / "layout" / "layout.json"
 LAYOUT_SCHEMA_VERSION = "1"
 
 

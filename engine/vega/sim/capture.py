@@ -33,17 +33,15 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from vega import __version__
 from vega.artifacts import write_json
 from vega.bess import BessModel
-from vega.market import ArbitrageConfig, pv_only_export_mw
-from vega.registry.check import (
+from vega.defaults import (
     DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    load_registry,
-)
-from vega.sim.annual import (
     DEFAULT_MARKET_CSV,
+    DEFAULT_REGISTRY_DIR,
     DEFAULT_WEATHER_CSV,
-    period_windows,
 )
+from vega.market import ArbitrageConfig, pv_only_export_mw
+from vega.registry.check import load_registry
+from vega.sim.annual import period_windows
 from vega.sim.rolling import dispatch_rolling
 
 FICTIONAL_PLANT_DISCLAIMER = (

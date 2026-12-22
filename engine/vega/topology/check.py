@@ -11,18 +11,10 @@ import pint
 import yaml
 from pydantic import ValidationError
 
-from vega.registry.check import (
-    DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    Registry,
-    load_registry,
-    load_yaml_unique,
-)
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_TOPOLOGY_PATH
+from vega.registry.check import Registry, load_registry, load_yaml_unique
 from vega.registry.units import DIMENSIONLESS
 from vega.topology.generated import InjectionKind, PlantTopology, SwitchTargetKind
-
-DEFAULT_TOPOLOGY_PATH = REPO_ROOT / "data" / "topology" / "plant.yaml"
 
 _UREG = pint.UnitRegistry()
 _UREG.define("pu = [] = per_unit")

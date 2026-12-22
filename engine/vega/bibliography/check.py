@@ -14,7 +14,8 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from vega.bibliography.generated import Reference, ReferenceType, Status
-from vega.registry.check import DEFAULT_BIBLIOGRAPHY_PATH, Issue, load_yaml_unique
+from vega.defaults import DEFAULT_BIBLIOGRAPHY_PATH
+from vega.registry.check import Issue, load_yaml_unique
 
 __all__ = ["DEFAULT_BIBLIOGRAPHY_PATH", "Bibliography", "load_bibliography"]
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9.-]*[a-z0-9]$")

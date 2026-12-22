@@ -25,11 +25,14 @@ import pvlib
 
 from vega.data.omie import MADRID_TZ, fetch_omie_range
 from vega.data.weather import fetch_open_meteo_hourly
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, REPO_ROOT, load_registry
-
-DEFAULT_START_DATE = date(2026, 3, 21)
-DEFAULT_END_DATE = date(2026, 6, 21)
-DEFAULT_CACHE_DIR = REPO_ROOT / "data" / "cache"
+from vega.defaults import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_CACHE_DIR,
+    DEFAULT_END_DATE,
+    DEFAULT_REGISTRY_DIR,
+    DEFAULT_START_DATE,
+)
+from vega.registry.check import load_registry
 
 # Published selection criterion thresholds (docs/DAY_SELECTION.md).
 MIDDAY_START_HOUR = 12

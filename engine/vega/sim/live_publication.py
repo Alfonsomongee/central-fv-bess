@@ -20,7 +20,8 @@ from vega.artifacts import sha256_file, write_json
 from vega.contracts import LiveIndex
 from vega.data.http import get_json
 from vega.data.live_weather import Fetcher, RealDayKind
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_TOPOLOGY_PATH
+from vega.registry.check import load_registry
 from vega.sim.backfill import fill_recent_gaps, refresh_archive
 from vega.sim.forecasts import (
     ForecastSnapshot,
@@ -41,7 +42,6 @@ from vega.sim.real_day import (
     target_day,
 )
 from vega.sim.supabase_sync import SyncReport, sync_ledger
-from vega.topology import DEFAULT_TOPOLOGY_PATH
 
 INDEX_SCHEMA_VERSION = 1
 

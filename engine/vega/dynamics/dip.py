@@ -21,6 +21,7 @@ import pandas as pd
 
 from vega import __version__
 from vega.artifacts import write_json, write_parquet
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_RUNS_DIR, REPO_ROOT
 from vega.dynamics.event import (
     EXPORT_STRIDE,
     SYSTEM_BASE_MVA,
@@ -28,20 +29,13 @@ from vega.dynamics.event import (
     GridStrength,
     build_system,
 )
-from vega.registry.check import (
-    DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    ParameterSet,
-    load_registry,
-)
+from vega.registry.check import ParameterSet, load_registry
 from vega.registry.generated import Kind, Parameter
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
 DEFAULT_PARAMETERS_DIR = REPO_ROOT / "data" / "dynamics"
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 DEFAULT_POST_DIR = REPO_ROOT / "docs" / "devlog" / "huecos-de-tension"
 
 _PREFIX = "dip_ted749."

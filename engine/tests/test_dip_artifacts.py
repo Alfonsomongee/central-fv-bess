@@ -6,7 +6,8 @@ import json
 
 import pytest
 
-from vega.registry.check import REPO_ROOT, load_registry
+from vega.defaults import REPO_ROOT
+from vega.registry.check import load_registry
 
 _RUNS = REPO_ROOT / "apps" / "web" / "public" / "runs"
 _POST = REPO_ROOT / "docs" / "devlog" / "huecos-de-tension" / "post-data.json"

@@ -23,9 +23,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from vega.defaults import DEFAULT_RUNS_DIR
 from vega.dynamics import (
     DEFAULT_EVENT_ID,
-    DEFAULT_RUNS_DIR,
     WEAK_GRID_EVENT_ID,
     DynamicsConfig,
     EventManifest,

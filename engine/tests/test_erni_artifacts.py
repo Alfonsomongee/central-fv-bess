@@ -5,9 +5,10 @@ from __future__ import annotations
 import hashlib
 import json
 
-from vega.registry.check import REPO_ROOT, load_registry
+from vega.defaults import DEFAULT_ERNI_CSV, REPO_ROOT
+from vega.registry.check import load_registry
 from vega.sim.annual import DEFAULT_YEAR_END, DEFAULT_YEAR_START
-from vega.sim.erni import DEFAULT_ERNI_CSV, load_erni_series
+from vega.sim.erni import load_erni_series
 
 _ARTIFACT = REPO_ROOT / "apps" / "web" / "public" / "runs" / "year_erni.json"
 _POST = REPO_ROOT / "docs" / "devlog" / "erni-merida220" / "post-data.json"

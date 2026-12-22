@@ -1,6 +1,7 @@
 """Publish the resolved plant electrical topology as JSON for the control room SLD (W3-1).
 
 Single source of truth (ARCHITECTURE §4.2): both pandapower and the SVG single-line diagram read
+from vega.defaults import REPO_ROOT
 from ``data/topology/plant.yaml`` resolved against ``data/registry/``.
 """
 
@@ -8,11 +9,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from vega.registry.check import REPO_ROOT, Registry
+from vega.registry.check import Registry
 from vega.topology.check import resolve_kv
 from vega.topology.generated import PlantTopology
-
-DEFAULT_TOPOLOGY_JSON_PATH = REPO_ROOT / "apps" / "web" / "public" / "topology" / "topology.json"
 
 
 def topology_to_json(

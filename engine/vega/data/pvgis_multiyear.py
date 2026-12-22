@@ -35,14 +35,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from vega import __version__
 from vega.artifacts import write_json
 from vega.data.http import RetryPolicy, get_json
-from vega.registry.check import REPO_ROOT, Registry
+from vega.defaults import PVGIS_DIR
+from vega.registry.check import Registry
 
-PVGIS_DIR = REPO_ROOT / "data" / "weather" / "pvgis"
 ANNUAL_CSV = PVGIS_DIR / "pvgis_seriescalc_merida_annual.csv"
 REQUESTS_JSON = PVGIS_DIR / "pvgis_seriescalc_requests.json"
-DEFAULT_INTERANNUAL_JSON_PATH = (
-    REPO_ROOT / "apps" / "web" / "public" / "validation" / "pvgis_interannual.json"
-)
 SERIESCALC_URL = "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc"
 #: PVGIS-SARAH3 coverage served by API 5.3 (``inputs.meteo_data.year_min/max`` of the response).
 START_YEAR = 2005

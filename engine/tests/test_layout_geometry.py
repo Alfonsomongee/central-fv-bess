@@ -7,13 +7,8 @@ import json
 import pytest
 
 from vega.assets import load_equipment
-from vega.layout import (
-    DEFAULT_LAYOUT_JSON_PATH,
-    FieldLayout,
-    Rect,
-    compute_field_layout,
-    layout_to_json,
-)
+from vega.defaults import DEFAULT_LAYOUT_JSON_PATH
+from vega.layout import FieldLayout, Rect, compute_field_layout, layout_to_json
 from vega.pv import compute_pv_layout
 from vega.registry.check import Registry, load_registry
 from vega.topology import load_topology

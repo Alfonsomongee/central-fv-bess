@@ -10,17 +10,11 @@ import pandas as pd
 import pytest
 
 from vega.data.live_weather import local_day_bounds_utc
+from vega.defaults import DEFAULT_RUNS_DIR, DEFAULT_WEATHER_CSV
 from vega.market import ArbitrageConfig, optimize_arbitrage
 from vega.pv import simulate_pv
 from vega.registry.check import load_registry
-from vega.sim.annual import (
-    DAY_COLUMNS,
-    DEFAULT_RUNS_DIR,
-    DEFAULT_WEATHER_CSV,
-    DEFAULT_YEAR_ID,
-    run_annual,
-    simulate_days,
-)
+from vega.sim.annual import DAY_COLUMNS, DEFAULT_YEAR_ID, run_annual, simulate_days
 
 # Values in year.json are rounded to 3 decimals: sums/differences carry <= 3e-3.
 _ROUND_TOL = 3.5e-3

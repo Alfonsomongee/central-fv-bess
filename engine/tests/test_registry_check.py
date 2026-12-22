@@ -214,7 +214,8 @@ def test_published_registry_json_matches_a_fresh_export() -> None:
     """apps/web/public/registry/registry.json is what the web and asset generators read (W2-5)."""
     import json
 
-    from vega.registry.export import DEFAULT_REGISTRY_JSON_PATH, registry_to_json
+    from vega.defaults import DEFAULT_REGISTRY_JSON_PATH
+    from vega.registry.export import registry_to_json
 
     reg = load_registry()
     assert reg.ok

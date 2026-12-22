@@ -7,8 +7,9 @@ import json
 import numpy as np
 import pandas as pd
 
-from vega.registry.check import REPO_ROOT, load_registry
-from vega.sim import DEFAULT_LAUNCH_DAY, DEFAULT_RUNS_DIR, run_launch_day
+from vega.defaults import DEFAULT_LAUNCH_DAY, DEFAULT_RUNS_DIR, REPO_ROOT
+from vega.registry.check import load_registry
+from vega.sim import run_launch_day
 from vega.topology import load_topology
 
 

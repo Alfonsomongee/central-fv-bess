@@ -12,6 +12,7 @@ from live_fixtures import NOW, TODAY, fake_fetch, fake_prices
 
 from vega.bess import BessModel
 from vega.data.live_weather import fetch_live_weather
+from vega.defaults import REPO_ROOT
 from vega.market import (
     ArbitrageConfig,
     EmsRuleConfig,
@@ -20,7 +21,7 @@ from vega.market import (
     simulate_predictive_mpc,
 )
 from vega.pv import simulate_pv
-from vega.registry.check import REPO_ROOT, load_registry
+from vega.registry.check import load_registry
 
 
 def _assert_strategy_invariants(res: Any, cfg: ArbitrageConfig, pv_avail: np.ndarray) -> None:

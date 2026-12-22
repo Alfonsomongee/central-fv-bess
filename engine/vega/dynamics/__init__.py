@@ -2,7 +2,6 @@
 
 from vega.dynamics.event import (
     DEFAULT_EVENT_ID,
-    DEFAULT_RUNS_DIR,
     WEAK_GRID_EVENT_ID,
     CaseTrace,
     DynamicsConfig,
@@ -17,7 +16,6 @@ from vega.dynamics.generated import EventManifest
 
 __all__ = [
     "DEFAULT_EVENT_ID",
-    "DEFAULT_RUNS_DIR",
     "WEAK_GRID_EVENT_ID",
     "CaseTrace",
     "DynamicsConfig",

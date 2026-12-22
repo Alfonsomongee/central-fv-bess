@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from vega.artifacts import write_json
-from vega.registry.check import REPO_ROOT
+from vega.defaults import REPO_ROOT
 
 DEFAULT_POST_DIR = REPO_ROOT / "docs" / "devlog" / "control-de-tension"
 FIGURE_NAME = "control-de-tension.png"
