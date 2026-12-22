@@ -5,36 +5,24 @@ Every test talks to a bare repository on disk; none touches the network.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pandas as pd
 import pytest
+from script_loader import load_script
 
 from vega.artifacts import write_json, write_parquet
-from vega.defaults import REPO_ROOT
 from vega.sim.history import compact_months
 
 DAYS = ("2026-12-08", "2026-12-09")
 
 
-def _load_script() -> ModuleType:
-    spec = importlib.util.spec_from_file_location(
-        "live_runs", REPO_ROOT / "scripts" / "live_runs.py"
-    )
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-live_runs = _load_script()
+live_runs = load_script("live_runs")
 
 
 def _git(*args: str, cwd: Path) -> str:

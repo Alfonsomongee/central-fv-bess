@@ -1,5 +1,5 @@
 # Weekly check that the sources cited by the bibliography and the registry still answer
-# (ADR 0033, phase 2.3). Opens or updates one issue when a link is broken; never fails a PR.
+# (ADR 0033, phase 2.3). Keeps one issue open while a link is broken; never fails a PR.
 name: link-check
 
 on:
@@ -29,15 +29,12 @@ jobs:
         id: check
         run: python scripts/check_links.py --out link-report.md
         continue-on-error: true
-      - name: Open or update the issue
-        if: steps.check.outcome == 'failure'
+      # Una incidencia abierta mientras haya enlaces rotos; se cierra sola cuando dejan de estarlo.
+      - name: Keep the issue up to date
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAILED: ${{ steps.check.outcome == 'failure' }}
         run: |
-          title="Enlaces de fuentes rotos"
-          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body-file link-report.md
-          else
-            gh issue create --title "$title" --body-file link-report.md
-          fi
+          report=()
+          [ "$FAILED" = "true" ] && report=(--report link-report.md)
+          python scripts/tracked_issue.py --title "Enlaces de fuentes rotos" "${report[@]}"

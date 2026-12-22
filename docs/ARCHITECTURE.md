@@ -332,6 +332,11 @@ publicado es un aviso, no un error: publicar una versión no cambia las cifras p
   0037). `scripts/live_runs.py` recupera la publicación anterior y no publica un histórico menor.
   La web los lee de `raw.githubusercontent.com` y solo los ofrece si coinciden `registry_hash` y
   `topology_hash`.
+- `live-watch.yml` revisa esa rama cada seis horas (`scripts/live_watch.py`): antigüedad, contratos,
+  hashes, días cerrados que faltan e histórico que encoge respecto a la última copia completa que vio.
+  El límite de antigüedad es de 24 h: entre el 10 y el 22 de diciembre de 2026 (33 publicaciones) la
+  espera más larga fue de 21,6 h. Mantiene una sola incidencia y la cierra cuando se arregla, igual
+  que `link-check.yml` y `vigencia.yml` (`scripts/tracked_issue.py`).
 - Motor live y Supabase: proyecto `vega-dev` y `vega-prod`; migraciones solo vía `supabase/migrations`.
 - Secretos (clave e·sios, Supabase service key) en variables de entorno del proveedor.
 

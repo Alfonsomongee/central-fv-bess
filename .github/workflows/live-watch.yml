@@ -1,0 +1,57 @@
+# Vigila la rama de datos `live-runs`: antigüedad, contratos, hashes, días que faltan e histórico que
+# encoge. Mantiene una sola incidencia abierta mientras haya algo que mirar y la cierra cuando se
+# arregla. No escribe en la rama. La lógica y sus umbrales están en `scripts/live_watch.py`.
+name: live-watch
+
+on:
+  schedule:
+    # Cada seis horas; como en `daily-run`, GitHub puede retrasar o saltarse alguna.
+    - cron: "50 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Dos ejecuciones a la vez abrirían dos avisos iguales.
+concurrency:
+  group: live-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # Si la rama no existe o no se puede leer, falla aquí: no es un problema de los datos.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: live-runs, path: live, persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.12" }
+      - run: uv sync --frozen --directory engine
+      # Último histórico completo que se ha visto. Para dar por buena una pérdida de datos, borra
+      # estas cachés (`live-history-…`) en Actions → Caches.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: seen-history
+          key: live-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: live-history-
+      - name: Check the publication
+        id: watch
+        run: |
+          code=0
+          uv run --directory engine python ../scripts/live_watch.py \
+            --dir ../live --out ../live-report.md --previous-history ../seen-history || code=$?
+          [ "$code" -le 1 ] || exit "$code"
+          [ "$code" -eq 0 ] || [ -s live-report.md ] || exit "$code"
+          echo "failed=$code" >> "$GITHUB_OUTPUT"
+      - name: Keep the issue up to date
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAILED: ${{ steps.watch.outputs.failed }}
+        run: |
+          report=()
+          [ "$FAILED" = "1" ] && report=(--report live-report.md)
+          python3 scripts/tracked_issue.py --title "Datos reales: publicación con problemas" "${report[@]}"

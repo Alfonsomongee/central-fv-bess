@@ -1,6 +1,6 @@
 # Weekly check that the norms cited by the bibliography are still the consolidated version we read
 # (phase 4.1). Reads the Radar Normativo «vigencia» contract (schema vendored in
-# packages/schema/vigencia.v1.schema.json) and opens or updates one issue when a cited norm has a
+# packages/schema/vigencia.v1.schema.json) and keeps one issue open while a cited norm has a
 # newer consolidated text, is derogated, is not watched, or the contract is stale or invalid.
 # Deterministic, no LLM, never fails a PR.
 #
@@ -61,19 +61,18 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
         continue-on-error: true
-      - name: Open or update the issue
-        if: steps.check.outcome == 'failure'
+      - name: Keep the issue up to date
+        if: steps.source.outputs.url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAILED: ${{ steps.check.outcome == 'failure' }}
         run: |
-          title="Normas citadas con cambios"
-          [ -s vigencia-report.md ] || echo "No se pudo leer el contrato de vigencia; ver el registro del flujo." > vigencia-report.md
-          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body-file vigencia-report.md
-          else
-            gh issue create --title "$title" --body-file vigencia-report.md
+          report=()
+          if [ "$FAILED" = "true" ]; then
+            [ -s vigencia-report.md ] || echo "No se pudo leer el contrato de vigencia; ver el registro del flujo." > vigencia-report.md
+            report=(--report vigencia-report.md)
           fi
+          python scripts/tracked_issue.py --title "Normas citadas con cambios" "${report[@]}"
       # The issue lists what changed; a contract that cannot be read or is not valid also fails here.
       - name: Fail on an unreadable or invalid contract
         if: steps.check.outputs.code == '2'
