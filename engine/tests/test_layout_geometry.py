@@ -107,4 +107,6 @@ def test_ids_match_the_equipment_catalogue(reg: Registry, field: FieldLayout) ->
 
 def test_published_layout_json_matches_a_fresh_export(reg: Registry, field: FieldLayout) -> None:
     saved = json.loads(DEFAULT_LAYOUT_JSON_PATH.read_text(encoding="utf-8"))
-    assert saved == layout_to_json(field, reg)
+    fresh = layout_to_json(field, reg)
+    # A release does not remake what it does not change: the file keeps the engine that made it.
+    assert saved == {**fresh, "engine_version": saved["engine_version"]}

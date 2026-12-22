@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -113,7 +114,12 @@ def test_a_group_without_its_command_is_a_usage_error(command: str) -> None:
 def test_an_export_writes_what_is_published(command: str, published: Path, tmp_path: Path) -> None:
     out = tmp_path / published.name
     assert main([*command.split(), "--out", str(out)]) == 0
-    assert out.read_bytes() == published.read_bytes()
+    assert _without_version(out) == _without_version(published)
+
+
+def _without_version(path: Path) -> bytes:
+    """A release does not remake what it does not change: the file keeps the engine that made it."""
+    return re.sub(rb'"engine_version": "[^"]+"', b"", path.read_bytes())
 
 
 def _fake_git(dirty: str) -> Callable[..., str]:
