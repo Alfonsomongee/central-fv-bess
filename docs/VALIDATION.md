@@ -198,6 +198,16 @@ las cifras publicadas por Red Eléctrica.
 - **AEMET OpenData** (estación `4410X` `MÉRIDA`, `228 m`): `364` días comparados, temperatura media de referencia `18,789 °C`, sesgo **`+0,081 °C`**, RMSE **`1,194 °C`**, `r = 0,9911` y `fields_missing_from_metadatos: []`.
 - **ENTSO-E 17.1.G** (`10YES-REE------0`): `69.935` filas a `15 min` (categoría `A04`: `34.946` filas, media `66,78 €/MWh`, `23,46 %` negativos; `A05`: `34.989` filas, media `101,65 €/MWh`, `9,17 %` negativos).
 
+### 2.12 Acierto de la previsión D−1 (ADR 0043)
+`engine/tests/validation/test_forecast_skill_validation.py`:
+- dos días resueltos a mano: sesgo, MAE, RMSE, MAE relativo, RMSE horario de previsión y persistencia,
+  mejora (`0,7`) y coste neto, a `1e-9`;
+- repetir el día anterior da mejora `0` y una previsión perfecta da `1`;
+- un día sin previsión, sin el día anterior o sin coste no se rellena: se excluye de su cifra y se
+  cuenta;
+- los días de 23 y 25 h se comparan por hora local;
+- 20 días aleatorios con semilla fija coinciden con las fórmulas aplicadas a los cuartos (`1e-9`).
+
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
 quien escribió el modelo) revisa: fuentes del registro tocadas, tests de validación y textos de la UI. Sus

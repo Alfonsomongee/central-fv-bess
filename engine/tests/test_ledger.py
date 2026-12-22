@@ -100,7 +100,7 @@ def test_the_issue_times_of_the_forecast_reach_the_ledger(tmp_path: Path) -> Non
     assert row["forecast_issued_utc"] == "2026-12-10T14:41:36Z"
 
 
-def test_a_run_archives_the_manifest_and_the_index(tmp_path: Path) -> None:
+def test_a_run_archives_the_manifest_the_index_and_the_forecast_skill(tmp_path: Path) -> None:
     _run(tmp_path)
     history = tmp_path / "history"
     manifest = read_history_manifest(history, date.fromisoformat(OBSERVED))
@@ -109,6 +109,9 @@ def test_a_run_archives_the_manifest_and_the_index(tmp_path: Path) -> None:
     assert len(published["pv_model_hash"]) == 64
     index = json.loads((history / "index.json").read_text("utf-8"))
     assert [d["date_local"] for d in index["days"]] == [OBSERVED]
+    skill = json.loads((history / "forecast-skill.json").read_text("utf-8"))
+    assert skill["updated_utc"] == "2026-12-10T14:41:36Z"
+    assert [d["excluded_reason"] for d in skill["days"]] == ["no_snapshot"]
 
 
 def test_a_second_run_of_the_same_hour_changes_nothing(tmp_path: Path) -> None:

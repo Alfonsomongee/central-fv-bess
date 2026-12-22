@@ -147,18 +147,35 @@ def upgrade_row(row: dict[str, Any], reg: Registry, history_dir: Path) -> dict[s
         out["cycle_basis"] = CYCLE_BASIS
     if out["plant_aux_mwh"] is None:
         out["plant_aux_mwh"] = out["bess_aux_mwh"]
-    if out["pv_available_mwh"] is None:
-        quarters = read_history_day(history_dir, date.fromisoformat(str(out["date_local"])))
-        if quarters is not None:
-            dt_h = reg.number("market.timestep_min") / 60.0
-            out["pv_available_mwh"] = round(float(quarters["p_pv_ac_available_mw"].sum() * dt_h), 3)
     if out["revenue_mpc_eur"] is not None and out["forecast_run_utc"] is None:
         # Rows used to be written whole by one run, so the forecast came from that same run.
         # Observed runs only used the archived D-1 forecast; `today` runs did not say which.
         out["forecast_run_kind"] = out["day_kind"]
         out["forecast_run_utc"] = out["updated_utc"]
         out["forecast_origin"] = "d_minus_1" if out["day_kind"] == "observed" else None
+
+    lacks_net_cost = (
+        out["forecast_error_eur"] is not None
+        and out["forecast_error_net_eur"] is None
+        # The archived quarters are those of the observed run, not of an earlier one.
+        and out["forecast_run_kind"] == "observed"
+    )
+    if out["pv_available_mwh"] is None or lacks_net_cost:
+        quarters = read_history_day(history_dir, date.fromisoformat(str(out["date_local"])))
+        if quarters is not None:
+            dt_h = reg.number("market.timestep_min") / 60.0
+            out["pv_available_mwh"] = round(float(quarters["p_pv_ac_available_mw"].sum() * dt_h), 3)
+            if lacks_net_cost and "ems_mpc_p_bess_mw" in quarters:
+                discharged_mwh = float(quarters["ems_mpc_p_bess_mw"].clip(lower=0.0).sum() * dt_h)
+                out["forecast_error_net_eur"] = _net_forecast_cost(row, discharged_mwh, reg)
     return out
+
+
+def _net_forecast_cost(row: dict[str, Any], mpc_discharged_mwh: float, reg: Registry) -> float:
+    """Net cost of a published gross one: each strategy pays the cycling it did."""
+    mpc_cycle_cost = mpc_discharged_mwh * reg.number("market.bess_cycle_cost_eur_per_mwh")
+    gross, optimum_cycle_cost = float(row["forecast_error_eur"]), float(row["cycle_cost_eur"])
+    return round(gross - optimum_cycle_cost + mpc_cycle_cost, 2)
 
 
 def merge_rows(current: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:

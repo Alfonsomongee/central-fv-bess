@@ -141,6 +141,33 @@ def test_old_rows_get_the_energy_columns_they_can_prove(tmp_path: Path) -> None:
     assert upgrade_row(_published_row(), REG, tmp_path / "empty")["pv_available_mwh"] is None
 
 
+def test_an_old_row_gets_its_net_forecast_cost_from_the_archived_quarters(tmp_path: Path) -> None:
+    """2026-12-21 as published: 175.66 EUR gross; the MPC cycled 13.493 MWh less, at 10 EUR/MWh."""
+    index = pd.date_range("2026-12-20T23:00Z", periods=4, freq="15min", name="timestamp_utc")
+    quarters = pd.DataFrame(
+        {
+            "p_pv_ac_available_mw": [0.0] * 4,
+            # 53.87 MWh discharged; the charge does not count.
+            "ems_mpc_p_bess_mw": [-60.0, 100.0, 60.0, 55.48],
+        },
+        index=index,
+    )
+    write_parquet(tmp_path / "days" / "2026-12-21.parquet", quarters)
+    published = _published_row(
+        date_local="2026-12-21",
+        bess_discharged_mwh=67.363,
+        cycle_cost_eur=673.63,
+        revenue_perfect_eur=33152.75,
+        revenue_mpc_eur=32977.09,
+        forecast_error_eur=175.66,
+    )
+    assert upgrade_row(published, REG, tmp_path)["forecast_error_net_eur"] == 40.73
+
+    # A forecast of the `today` run has no archived quarters: those are of the observed run.
+    today = {**published, "forecast_run_kind": "today", "forecast_run_utc": WHEN}
+    assert upgrade_row(today, REG, tmp_path)["forecast_error_net_eur"] is None
+
+
 def test_the_forecast_group_of_an_old_row_says_which_run_made_it(tmp_path: Path) -> None:
     row = upgrade_row(
         _published_row(pv_forecast_mwh=81.9, revenue_mpc_eur=9000.0, forecast_error_eur=10.0),

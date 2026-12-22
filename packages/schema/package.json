@@ -15,6 +15,7 @@
     "./live-index": "./generated/live-index.ts",
     "./daily-ledger": "./generated/daily-ledger.ts",
     "./forecast-snapshot": "./generated/forecast-snapshot.ts",
+    "./forecast-skill": "./generated/forecast-skill.ts",
     "./history-index": "./generated/history-index.ts",
     "./month-manifests": "./generated/month-manifests.ts",
     "./year": "./generated/year.ts"

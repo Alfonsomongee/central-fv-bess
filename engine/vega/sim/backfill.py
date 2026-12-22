@@ -21,6 +21,7 @@ import pandas as pd
 from vega.data.http import get_json
 from vega.data.live_weather import Fetcher
 from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, load_registry
+from vega.sim.forecast_skill import write_forecast_skill
 from vega.sim.forecasts import forecast_for_run, pv_model_hash
 from vega.sim.history import (
     compact_months,
@@ -188,6 +189,7 @@ def refresh_archive(history_dir: Path, *, today: date, updated_utc: str) -> list
     steps: tuple[tuple[str, Callable[[], object]], ...] = (
         ("monthly compaction", lambda: compact_months(history_dir, today)),
         ("history index", lambda: write_history_index(history_dir, updated_utc=updated_utc)),
+        ("forecast skill", lambda: write_forecast_skill(history_dir, updated_utc=updated_utc)),
     )
     warnings: list[str] = []
     for name, step in steps:
