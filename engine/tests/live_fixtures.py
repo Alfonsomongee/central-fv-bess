@@ -13,10 +13,18 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
-from vega.data.live_weather import FORECAST_URL, SATELLITE_ARCHIVE_URL, LiveDataUnavailableError
+from vega.data.live_weather import (
+    FORECAST_URL,
+    SATELLITE_ARCHIVE_URL,
+    LiveDataUnavailableError,
+    local_day_bounds_utc,
+)
 from vega.data.omie import parse_marginalpdbc
+from vega.registry.check import load_registry
+from vega.sim.launch_day import LaunchDayOutput
 
 FIXTURES = Path(__file__).parent / "fixtures" / "live"
 TODAY = date(2026, 12, 10)
@@ -46,3 +54,69 @@ def fake_prices(day: date) -> pd.DataFrame:
     if not path.is_file():
         raise LiveDataUnavailableError(f"no OMIE file for {day}")
     return parse_marginalpdbc(path.read_text(encoding="latin-1"))
+
+
+def fast_simulate_day(
+    *,
+    date_iso: str,
+    prices_df: pd.DataFrame,
+    sources: dict[str, Any],
+    run_id: str | None = None,
+    pv_forecast_ac_mw: np.ndarray | None = None,
+    manifest_overrides: dict[str, Any] | None = None,
+    **_kwargs: Any,
+) -> LaunchDayOutput:
+    """Day with round figures and no power flow, for tests of what happens around the simulation."""
+    reg = load_registry()
+    t0, t1 = local_day_bounds_utc(date.fromisoformat(date_iso))
+    idx = pd.date_range(t0, t1, freq="15min", inclusive="left", name="timestamp_utc")
+    n = len(idx)
+    prices = prices_df.reindex(idx)["price_es_eur_per_mwh"].to_numpy(dtype=float)
+    df = pd.DataFrame(
+        {
+            "p_pv_ac_available_mw": np.full(n, 20.0),
+            "bess_temp_cell_c": np.full(n, 28.5),
+            "price_es_eur_per_mwh": prices,
+            "p_poi_mw": np.full(n, 18.0),
+        },
+        index=idx,
+    )
+    has_fc = pv_forecast_ac_mw is not None
+    manifest: dict[str, Any] = {
+        "run_id": run_id or f"vega-{date_iso}",
+        "date": date_iso,
+        "engine_version": "0.1.0",
+        "registry_hash": reg.registry_hash,
+        "topology_hash": "test-topo",
+        "sources": sources,
+        "kpis": {
+            "pv_ac_generated_mwh": 480.0,
+            "poi_net_export_mwh": 432.0,
+            "bess_charged_mwh": 80.0,
+            "bess_discharged_mwh": 70.4,
+            "bess_equivalent_cycles": 0.1833,
+            "bess_equivalent_cycles_usable": 0.2037,
+            "plant_aux_mwh": 8.0,
+            "price_min_eur_per_mwh": float(np.min(prices)),
+            "price_max_eur_per_mwh": float(np.max(prices)),
+            "pv_only_revenue_eur": 12000.0,
+            "hybrid_revenue_eur": 15000.0,
+            "bess_cycle_cost_eur": 704.0,
+        },
+        "ems": {
+            "pv_forecast_mwh": float(np.sum(pv_forecast_ac_mw) * 0.25) if has_fc else None,
+            "pv_actual_mwh": 500.0,
+            "forecast_error_cost_eur": 250.0 if has_fc else None,
+            "forecast_error_net_eur": 180.0 if has_fc else None,
+            # No grid losses, unlike kpis["pv_only_revenue_eur"]: same boundary as the strategies.
+            "pv_only_revenue_eur": 12500.0,
+            "strategies": {
+                "fixed_rules": {"revenue_eur": 13500.0},
+                "predictive_mpc": {"revenue_eur": 14750.0} if has_fc else None,
+                "perfect_foresight": {"revenue_eur": 15000.0},
+            },
+        },
+    }
+    if manifest_overrides:
+        manifest.update(manifest_overrides)
+    return LaunchDayOutput(date_iso=date_iso, timeseries=df, manifest=manifest)

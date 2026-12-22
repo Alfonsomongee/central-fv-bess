@@ -12,7 +12,6 @@ References:
 
 from __future__ import annotations
 
-import json
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
@@ -23,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
+from vega.artifacts import write_json, write_parquet
 from vega.bess import BessModel, equivalent_full_cycles
 from vega.grid import build_plant_network
 from vega.market import ArbitrageConfig, EmsRuleConfig, compare_ems_strategies, optimize_arbitrage
@@ -464,14 +464,7 @@ def write_launch_day_artifacts(
     out_dir: Path = DEFAULT_RUNS_DIR,
 ) -> tuple[Path, Path]:
     """Write zstd-compressed Parquet timeseries and JSON manifest to ``out_dir``."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    parquet_path = out_dir / f"{output.date_iso}.parquet"
-    manifest_path = out_dir / f"{output.date_iso}.manifest.json"
-
-    output.timeseries.to_parquet(parquet_path, engine="pyarrow", compression="zstd")
-    manifest_path.write_text(
-        json.dumps(output.manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    return (
+        write_parquet(out_dir / f"{output.date_iso}.parquet", output.timeseries),
+        write_json(out_dir / f"{output.date_iso}.manifest.json", output.manifest, sort_keys=True),
     )
-    return parquet_path, manifest_path

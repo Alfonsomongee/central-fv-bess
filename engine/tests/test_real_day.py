@@ -221,14 +221,14 @@ def test_index_lists_available_and_missing_days(tmp_path: Path) -> None:
             raise LiveDataUnavailableError("OMIE has not published 2026-12-11 yet")
         return fake_prices(day)
 
-    results = run_real_days(
+    report = run_real_days(
         out_dir=tmp_path,
         cache_dir=tmp_path / "cache",
         now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
         fetch=fake_fetch,
         prices_for=prices_for,
     )
-    assert [r.kind for r in results] == ["observed", "today", "scheduled"]
+    assert [r.kind for r in report.days] == ["observed", "today", "scheduled"]
     index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     assert index["schema_version"] == 1
     assert index["generated_utc"] == "2026-12-10T14:41:36Z"
@@ -244,6 +244,7 @@ def test_index_lists_available_and_missing_days(tmp_path: Path) -> None:
         "run_id": "vega-observed-2026-12-09",
         "registry_hash": load_registry().registry_hash,
         "topology_hash": observed["topology_hash"],
+        "files": observed["files"],
     }
     assert scheduled["available"] is False
     assert "not published" in scheduled["reason"]
@@ -304,14 +305,14 @@ def test_a_provider_that_does_not_answer_skips_only_that_day(tmp_path: Path) -> 
             raise requests.ReadTimeout("read timed out")
         return fake_fetch(url, params)
 
-    results = run_real_days(
+    report = run_real_days(
         out_dir=tmp_path,
         cache_dir=tmp_path / "cache",
         now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
         fetch=fetch,
         prices_for=fake_prices,
     )
-    assert [r.output is not None for r in results] == [True, True, False]
+    assert [r.output is not None for r in report.days] == [True, True, False]
     index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     assert index["runs"][2]["available"] is False
     assert "timed out" in index["runs"][2]["reason"]

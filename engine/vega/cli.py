@@ -37,6 +37,7 @@ from vega.sim import (
     write_launch_day_artifacts,
 )
 from vega.sim.erni import DEFAULT_ERNI_CSV
+from vega.sim.history import HistoryCorruptError
 from vega.sim.real_day import run_real_days
 from vega.topology import (
     DEFAULT_TOPOLOGY_JSON_PATH,
@@ -44,6 +45,9 @@ from vega.topology import (
     load_topology,
     topology_to_json,
 )
+
+# ``run real-days``: the cumulative history could not be read, so nothing was written.
+EXIT_HISTORY_CORRUPT = 3
 
 
 def _registry_check(args: argparse.Namespace) -> int:
@@ -337,17 +341,20 @@ def _run_launch_day(args: argparse.Namespace) -> int:
 
 
 def _run_real_days(args: argparse.Namespace) -> int:
-    history_dir = Path(args.history_dir) if args.history_dir else None
-    results = run_real_days(
-        out_dir=Path(args.out_dir),
-        cache_dir=Path(args.cache_dir),
-        history_dir=history_dir,
-        sync_supabase=bool(args.sync_supabase),
-    )
+    try:
+        report = run_real_days(
+            out_dir=Path(args.out_dir),
+            cache_dir=Path(args.cache_dir),
+            history_dir=Path(args.history_dir) if args.history_dir else None,
+            sync_supabase=bool(args.sync_supabase),
+        )
+    except HistoryCorruptError as exc:
+        print(f"ABORTED, nothing written: {exc}", file=sys.stderr)
+        return EXIT_HISTORY_CORRUPT
     published = 0
-    for res in results:
+    for res in report.days:
         if res.output is None:
-            print(f"SKIP {res.kind}: {res.error}")
+            print(f"SKIP {res.kind} {res.date_iso}: {res.error_type}: {res.error}")
             continue
         published += 1
         k = res.output.manifest["kpis"]
@@ -356,6 +363,9 @@ def _run_real_days(args: argparse.Namespace) -> int:
             f"BESS discharged {k['bess_discharged_mwh']:.1f} MWh | "
             f"price {k['price_min_eur_per_mwh']:.2f}..{k['price_max_eur_per_mwh']:.2f} €/MWh"
         )
+    for warning in report.warnings:
+        print(f"WARNING: {warning}")
+    print(report.sync)
     print(f"index: {Path(args.out_dir) / 'index.json'}")
     # Nothing to publish is a failure the workflow should surface; one missing day is not.
     return 0 if published > 0 else 1

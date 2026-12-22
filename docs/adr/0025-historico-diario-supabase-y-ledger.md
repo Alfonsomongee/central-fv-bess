@@ -24,6 +24,43 @@ Adoptar una persistencia dual **sin secretos obligatorios**:
    - Tabla `public.daily_ledger` con clave primaria `date_local`, Row Level Security (RLS) activado, política pública de solo lectura (`SELECT` para `anon`/`authenticated`) y escritura restringida al rol `service_role`.
    - `daily-run.yml --sync-supabase` ejecuta *upsert* idempotente vía PostgREST (`on_conflict=date_local`) únicamente cuando los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` están definidos en GitHub Actions; en caso contrario omite la sincronización sin error.
 
+## Enmienda 2026-12-22 — el histórico no se degrada ni se pierde
+Contexto: una repetición con menos datos podía borrar cifras buenas, un `history/` ilegible se
+trataba como «no hay histórico», y un fallo de Supabase paraba la publicación entera. Se decide:
+
+1. **Columnas aditivas** (`LEDGER_COLUMNS` de `vega.sim.ledger`; migración
+   `0002_daily_ledger_additive.sql`). Ninguna columna de 0001 cambia de nombre ni desaparece.
+   - `pv_available_mwh`: energía disponible antes del recorte. Es la que se compara con la previsión;
+     `pv_observed_mwh` sigue siendo la entregada.
+   - `plant_aux_mwh`: auxiliares de toda la planta. `bess_aux_mwh` conserva el nombre antiguo y lleva
+     el mismo valor.
+   - `forecast_error_net_eur`: el coste del error de previsión después de restar el ciclado.
+   - `cycle_basis`: `usable` si los ciclos se miden sobre la energía utilizable (definición única,
+     `MODEL_CARD.md`). Las filas antiguas se convierten una vez y quedan marcadas; repetirlo no cambia
+     nada.
+   - `forecast_origin`, `forecast_issued_utc`, `forecast_first_issued_utc`, `forecast_run_kind` y
+     `forecast_run_utc`: de dónde sale la previsión de la fila.
+2. **Fusión por grupos.** `observed` gana a `today`; entre iguales gana la última. Un nulo nunca borra
+   un valor. El grupo de previsión se mueve entero, con su procedencia, y una previsión emitida el
+   mismo día nunca sustituye a una de D−1.
+3. **Emisión de la previsión.** `history/forecasts/<fecha>.json` guarda la primera y la última emisión
+   con su `issued_utc`. El MPC usa la última y lo declara en el manifiesto (`pv_forecast`). Si el
+   modelo FV cambió después de emitirla, no se usa y se dice por qué.
+4. **Ausente no es ilegible.** Un fichero que falta es un histórico vacío; uno que no se puede leer
+   detiene la ejecución (código 3) sin escribir nada.
+5. **Publicar no puede encoger.** `scripts/live_runs.py` compara lo que va a publicar con lo que hay:
+   si faltan fechas, días, meses o previsiones, no publica, salvo los días que la compactación mensual
+   (ADR 0037) ya ha metido en su mes. El `push` usa `--force-with-lease` sobre el commit leído; si otra
+   ejecución publicó entre medias, se reintenta desde su versión.
+6. **Supabase es una copia.** Se sincroniza después de escribir la publicación. Si está caída, tarda o
+   le falta una columna, la ejecución publica igual, lo anota sin mostrar la clave y reintenta en la
+   siguiente. Sin la migración 0002 se sincronizan las columnas de 0001.
+7. **Un día que falla no arrastra a los demás** y conserva su última publicación de la misma fecha.
+   `index.json` lleva `last_attempt` con el motivo y, por fichero, `sha256` y tamaño.
+
+Alternativa descartada: guardar cada ejecución en un commit propio de `live-runs`. Daría el histórico
+gratis, pero la rama crecería sin límite, que es lo que ADR 0014 evitó.
+
 ## Consecuencias y seguridad
 - El sitio web funciona al 100 % **sin ningún secreto configurado** leyendo `live-runs/history/daily-ledger.json`, y activa automáticamente Postgres si el propietario añade la migración SQL y las variables públicas `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` en Vercel.
 - Ninguna clave privada (`SUPABASE_SERVICE_ROLE_KEY`) entra jamás en `apps/web` ni en el cliente.

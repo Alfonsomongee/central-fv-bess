@@ -1,25 +1,28 @@
-"""Cumulative daily ledger & D-1 forecast archive for live runs (ADR 0025)."""
+"""Cumulative daily ledger of the live runs (ADR 0025): one row per local day.
+
+Columns are only ever added. ``upgrade_row`` completes the rows published before a column existed
+with what the archive can prove, and leaves the rest empty.
+"""
 
 from __future__ import annotations
 
-import csv
-import hashlib
-import json
-import os
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-import requests
-
+from vega.artifacts import write_csv_rows, write_json, write_parquet
+from vega.bess import BessModel, equivalent_full_cycles
 from vega.registry.check import Registry
+from vega.sim.history import DAYS_DIR, HistoryCorruptError, read_history_day, read_json_object
 from vega.sim.launch_day import LaunchDayOutput
 
 LEDGER_SCHEMA_VERSION = 1
+LEDGER_JSON = "daily-ledger.json"
+LEDGER_CSV = "daily-ledger.csv"
 
-LEDGER_COLUMNS: tuple[str, ...] = (
+#: Columns of the first published ledger (``supabase/migrations/0001_daily_ledger.sql``).
+BASE_COLUMNS: tuple[str, ...] = (
     "date_local",
     "day_kind",
     "pv_forecast_mwh",
@@ -45,52 +48,58 @@ LEDGER_COLUMNS: tuple[str, ...] = (
     "updated_utc",
 )
 
+#: Added later, always at the end (``supabase/migrations/0002_daily_ledger_additive.sql``).
+ADDED_COLUMNS: tuple[str, ...] = (
+    "cycle_basis",
+    "pv_available_mwh",
+    "plant_aux_mwh",
+    "forecast_error_net_eur",
+    "forecast_origin",
+    "forecast_issued_utc",
+    "forecast_first_issued_utc",
+    "forecast_run_kind",
+    "forecast_run_utc",
+)
+
+LEDGER_COLUMNS: tuple[str, ...] = BASE_COLUMNS + ADDED_COLUMNS
+
+#: What one run says about the D-1 forecast. These columns are replaced together or not at all:
+#: an MPC revenue next to the forecast of another run would compare two different days.
+FORECAST_COLUMNS: tuple[str, ...] = (
+    "pv_forecast_mwh",
+    "revenue_mpc_eur",
+    "forecast_error_eur",
+    "forecast_error_net_eur",
+    "forecast_origin",
+    "forecast_issued_utc",
+    "forecast_first_issued_utc",
+    "forecast_run_kind",
+    "forecast_run_utc",
+)
+
+CYCLE_BASIS = "usable"
 _PRIORITY: dict[str, int] = {"today": 1, "observed": 2}
 
-#: Registry prefixes that shape the PV forecast (``simulate_pv``: plant, site and field layout).
-PV_MODEL_PREFIXES: tuple[str, ...] = ("pv.", "site.", "layout.")
 
-
-def pv_model_hash(reg: Registry) -> str:
-    """Hash of the values and units of the parameters the PV forecast depends on.
-
-    ``registry_hash`` hashes the registry files, so editing a source, a note or an unrelated
-    parameter changes it. A D-1 forecast stays valid as long as this narrower hash is unchanged.
-    """
-    items = sorted(
-        (key, str(param.value), param.unit)
-        for key, param in reg.parameters.items()
-        if key.startswith(PV_MODEL_PREFIXES)
-    )
-    return hashlib.sha256(json.dumps(items).encode("utf-8")).hexdigest()
-
-
-def build_ledger_row(
-    output: LaunchDayOutput,
-    *,
-    day_kind: str,
-    updated_utc: str | None = None,
-) -> dict[str, Any]:
+def build_ledger_row(output: LaunchDayOutput, *, day_kind: str, updated_utc: str) -> dict[str, Any]:
     """Build one idempotent daily summary row from a simulated ``observed`` or ``today`` run."""
     mf = output.manifest
     kpis = mf["kpis"]
     ts = output.timeseries
-    ems = mf.get("ems") or {}
-    strategies = ems.get("strategies") or {}
-    rules = strategies.get("fixed_rules") or {}
-    mpc = strategies.get("predictive_mpc")
-    perfect = strategies.get("perfect_foresight") or {}
-    weather_src = (mf.get("sources") or {}).get("weather") or {}
+    ems = mf["ems"]
+    strategies = ems["strategies"]
+    mpc = strategies["predictive_mpc"]
+    forecast = mf.get("pv_forecast") or {}
 
-    return {
+    row: dict[str, Any] = {
         "date_local": output.date_iso,
         "day_kind": day_kind,
-        "pv_forecast_mwh": ems.get("pv_forecast_mwh"),
         "pv_observed_mwh": round(float(kpis["pv_ac_generated_mwh"]), 3),
         "poi_export_mwh": round(float(kpis["poi_net_export_mwh"]), 3),
         "bess_charged_mwh": round(float(kpis["bess_charged_mwh"]), 3),
         "bess_discharged_mwh": round(float(kpis["bess_discharged_mwh"]), 3),
-        "bess_equivalent_cycles": round(float(kpis["bess_equivalent_cycles"]), 4),
+        "bess_equivalent_cycles": round(float(kpis["bess_equivalent_cycles_usable"]), 4),
+        # The first ledger called the auxiliary load of the whole plant `bess_aux_mwh`.
         "bess_aux_mwh": round(float(kpis["plant_aux_mwh"]), 3),
         "bess_temp_cell_max_c": round(float(ts["bess_temp_cell_c"].max()), 2),
         "price_min_eur_per_mwh": round(float(kpis["price_min_eur_per_mwh"]), 2),
@@ -98,168 +107,137 @@ def build_ledger_row(
         "price_max_eur_per_mwh": round(float(kpis["price_max_eur_per_mwh"]), 2),
         # Same boundary as the three strategy columns (EMS, no grid losses): the power-flow KPI
         # would hand the strategies the plant's own losses as a gain.
-        "pv_only_revenue_eur": round(
-            float(ems.get("pv_only_revenue_eur", kpis["pv_only_revenue_eur"])), 2
-        ),
-        "revenue_rules_eur": round(float(rules.get("revenue_eur", kpis["pv_only_revenue_eur"])), 2),
-        "revenue_mpc_eur": None if mpc is None else round(float(mpc["revenue_eur"]), 2),
-        "revenue_perfect_eur": round(
-            float(perfect.get("revenue_eur", kpis["hybrid_revenue_eur"])), 2
-        ),
-        "cycle_cost_eur": round(float(kpis.get("bess_cycle_cost_eur", 0.0)), 2),
-        "forecast_error_eur": ems.get("forecast_error_cost_eur"),
+        "pv_only_revenue_eur": round(float(ems["pv_only_revenue_eur"]), 2),
+        "revenue_rules_eur": round(float(strategies["fixed_rules"]["revenue_eur"]), 2),
+        "revenue_perfect_eur": round(float(strategies["perfect_foresight"]["revenue_eur"]), 2),
+        "cycle_cost_eur": round(float(kpis["bess_cycle_cost_eur"]), 2),
         "registry_hash": mf["registry_hash"],
         "engine_version": mf["engine_version"],
-        "weather_source": str(weather_src.get("provider", "Open-Meteo")),
-        "updated_utc": updated_utc or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "weather_source": str(mf["sources"].get("weather", {}).get("provider", "Open-Meteo")),
+        "updated_utc": updated_utc,
+        "cycle_basis": CYCLE_BASIS,
+        "pv_available_mwh": round(float(ems["pv_actual_mwh"]), 3),
+        "plant_aux_mwh": round(float(kpis["plant_aux_mwh"]), 3),
     }
+    if mpc is not None:
+        row |= {
+            "pv_forecast_mwh": ems["pv_forecast_mwh"],
+            "revenue_mpc_eur": round(float(mpc["revenue_eur"]), 2),
+            "forecast_error_eur": ems["forecast_error_cost_eur"],
+            "forecast_error_net_eur": ems["forecast_error_net_eur"],
+            "forecast_origin": forecast.get("origin"),
+            "forecast_issued_utc": forecast.get("issued_utc"),
+            "forecast_first_issued_utc": forecast.get("first_issued_utc"),
+            "forecast_run_kind": day_kind,
+            "forecast_run_utc": updated_utc,
+        }
+    return {c: row.get(c) for c in LEDGER_COLUMNS}
 
 
-def save_forecast_snapshot(
-    output: LaunchDayOutput, history_dir: Path, *, pv_model_hash: str | None = None
-) -> Path:
-    """Persist D-1 predicted ``p_pv_ac_available_mw`` for ``scheduled`` runs (ADR 0025)."""
-    forecasts_dir = history_dir / "forecasts"
-    forecasts_dir.mkdir(parents=True, exist_ok=True)
-    path = forecasts_dir / f"{output.date_iso}.json"
-    ts = output.timeseries
-    payload = {
-        "date_local": output.date_iso,
-        "registry_hash": output.manifest["registry_hash"],
-        **({"pv_model_hash": pv_model_hash} if pv_model_hash is not None else {}),
-        "timestamps_utc": [idx.strftime("%Y-%m-%dT%H:%M:%SZ") for idx in ts.index],
-        "p_pv_ac_available_mw": [round(float(v), 4) for v in ts["p_pv_ac_available_mw"]],
-    }
-    path.write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    return path
+def upgrade_row(row: dict[str, Any], reg: Registry, history_dir: Path) -> dict[str, Any]:
+    """Bring a published row to the current columns. Applying it twice changes nothing."""
+    out = {c: row.get(c) for c in LEDGER_COLUMNS}
+    if out["cycle_basis"] != CYCLE_BASIS and out["bess_discharged_mwh"] is not None:
+        # The first ledger counted cycles on the nominal energy.
+        usable_mwh = BessModel.from_registry(reg).usable_energy_mwh
+        out["bess_equivalent_cycles"] = round(
+            equivalent_full_cycles(float(out["bess_discharged_mwh"]), usable_mwh), 4
+        )
+        out["cycle_basis"] = CYCLE_BASIS
+    if out["plant_aux_mwh"] is None:
+        out["plant_aux_mwh"] = out["bess_aux_mwh"]
+    if out["pv_available_mwh"] is None:
+        quarters = read_history_day(history_dir, date.fromisoformat(str(out["date_local"])))
+        if quarters is not None:
+            dt_h = float(reg.parameters["market.timestep_min"].value) / 60.0
+            out["pv_available_mwh"] = round(float(quarters["p_pv_ac_available_mw"].sum() * dt_h), 3)
+    if out["revenue_mpc_eur"] is not None and out["forecast_run_utc"] is None:
+        # Rows used to be written whole by one run, so the forecast came from that same run.
+        # Observed runs only used the archived D-1 forecast; `today` runs did not say which.
+        out["forecast_run_kind"] = out["day_kind"]
+        out["forecast_run_utc"] = out["updated_utc"]
+        out["forecast_origin"] = "d_minus_1" if out["day_kind"] == "observed" else None
+    return out
 
 
-def load_forecast_snapshot(
-    day_iso: str,
-    history_dir: Path,
-    *,
-    registry_hash: str | None = None,
-    pv_model_hash: str | None = None,
-) -> pd.Series | None:
-    """Load an archived D-1 PV forecast series if it was made with the same PV model.
+def merge_rows(current: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
+    """Combine two rows of the same day without losing a value that was already known.
 
-    Snapshots that carry ``pv_model_hash`` are compared on it only, so a registry edit that does
-    not touch the PV model keeps the forecast. Older snapshots fall back to ``registry_hash``.
+    A closed (``observed``) day outranks one in progress; between equals the new run wins. The
+    forecast columns come whole from one run: the winner's, unless it has none or only a same-day
+    forecast while the other row keeps the one made the day before.
     """
-    path = history_dir / "forecasts" / f"{day_iso}.json"
-    if not path.is_file():
-        return None
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        saved_pv_hash = payload.get("pv_model_hash")
-        if saved_pv_hash is not None and pv_model_hash is not None:
-            if saved_pv_hash != pv_model_hash:
-                return None
-        elif registry_hash is not None and payload.get("registry_hash") != registry_hash:
-            return None
-        idx = pd.to_datetime(payload["timestamps_utc"], utc=True)
-        return pd.Series(payload["p_pv_ac_available_mw"], index=idx, dtype=float)
-    except (KeyError, ValueError, TypeError, json.JSONDecodeError):
-        return None
+    rank_current = _PRIORITY.get(str(current.get("day_kind")), 0)
+    rank_incoming = _PRIORITY.get(str(incoming.get("day_kind")), 0)
+    winner, loser = (incoming, current) if rank_incoming >= rank_current else (current, incoming)
+    merged = {
+        c: winner.get(c) if winner.get(c) is not None else loser.get(c) for c in LEDGER_COLUMNS
+    }
+    keep_loser = loser.get("revenue_mpc_eur") is not None and (
+        winner.get("revenue_mpc_eur") is None
+        or (
+            winner.get("forecast_origin") == "same_day"
+            and loser.get("forecast_origin") == "d_minus_1"
+        )
+    )
+    source = loser if keep_loser else winner
+    return merged | {c: source.get(c) for c in FORECAST_COLUMNS}
 
 
 def load_daily_ledger_rows(history_dir: Path) -> list[dict[str, Any]]:
-    """Read cumulative ledger rows sorted by ``date_local`` (empty list if missing or invalid)."""
-    json_path = history_dir / "daily-ledger.json"
-    if not json_path.is_file():
+    """Rows sorted by ``date_local``; empty only when there is no ledger yet.
+
+    An unreadable or malformed ledger raises :class:`HistoryCorruptError`.
+    """
+    data = read_json_object(history_dir / LEDGER_JSON)
+    if data is None:
         return []
-    try:
-        data = json.loads(json_path.read_text(encoding="utf-8"))
-        raw_rows = data.get("rows", [])
-    except (ValueError, TypeError, json.JSONDecodeError):
-        return []
-    rows = [
-        row for row in raw_rows if isinstance(row, dict) and isinstance(row.get("date_local"), str)
-    ]
-    rows.sort(key=lambda r: str(r["date_local"]))
-    return rows
+    rows = data.get("rows")
+    if not isinstance(rows, list):
+        raise HistoryCorruptError(f"{LEDGER_JSON} has no list of rows")
+    seen: set[str] = set()
+    for i, row in enumerate(rows):
+        day = row.get("date_local") if isinstance(row, dict) else None
+        try:
+            date.fromisoformat(str(day))
+        except ValueError:
+            raise HistoryCorruptError(f"{LEDGER_JSON}: row {i} has no valid date_local") from None
+        if str(day) in seen:
+            raise HistoryCorruptError(f"{LEDGER_JSON}: {day} appears more than once")
+        seen.add(str(day))
+    return sorted(rows, key=lambda r: str(r["date_local"]))
 
 
 def update_daily_ledger(
     history_dir: Path,
     new_rows: Sequence[dict[str, Any]],
     *,
+    reg: Registry,
+    updated_utc: str,
     observed_output: LaunchDayOutput | None = None,
 ) -> tuple[Path, Path]:
-    """Merge new ledger rows idempotently into ``daily-ledger.json`` and ``daily-ledger.csv``."""
-    history_dir.mkdir(parents=True, exist_ok=True)
-    json_path = history_dir / "daily-ledger.json"
-    csv_path = history_dir / "daily-ledger.csv"
-
-    existing: dict[str, dict[str, Any]] = {
-        str(row["date_local"]): row for row in load_daily_ledger_rows(history_dir)
+    """Merge ``new_rows`` into ``daily-ledger.json`` and ``daily-ledger.csv``."""
+    by_day = {
+        str(row["date_local"]): upgrade_row(row, reg, history_dir)
+        for row in load_daily_ledger_rows(history_dir)
     }
-
     for row in new_rows:
-        date_key = str(row["date_local"])
-        cur = existing.get(date_key)
-        if cur is not None:
-            cur_prio = _PRIORITY.get(str(cur.get("day_kind", "")), 0)
-            new_prio = _PRIORITY.get(str(row.get("day_kind", "")), 0)
-            if cur_prio > new_prio:
-                continue
-        existing[date_key] = {col: row.get(col) for col in LEDGER_COLUMNS}
+        day = str(row["date_local"])
+        by_day[day] = merge_rows(by_day[day], row) if day in by_day else dict(row)
 
     if observed_output is not None:
-        days_dir = history_dir / "days"
-        days_dir.mkdir(parents=True, exist_ok=True)
-        observed_output.timeseries.to_parquet(
-            days_dir / f"{observed_output.date_iso}.parquet",
-            engine="pyarrow",
-            compression="zstd",
+        write_parquet(
+            history_dir / DAYS_DIR / f"{observed_output.date_iso}.parquet",
+            observed_output.timeseries,
         )
-
-    ordered = [existing[k] for k in sorted(existing)]
-    updated_utc = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    payload = {
-        "schema_version": LEDGER_SCHEMA_VERSION,
-        "updated_utc": updated_utc,
-        "columns": list(LEDGER_COLUMNS),
-        "rows": ordered,
-    }
-    json_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    rows = [by_day[day] for day in sorted(by_day)]
+    json_path = write_json(
+        history_dir / LEDGER_JSON,
+        {
+            "schema_version": LEDGER_SCHEMA_VERSION,
+            "updated_utc": updated_utc,
+            "columns": list(LEDGER_COLUMNS),
+            "rows": rows,
+        },
     )
-
-    with csv_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(LEDGER_COLUMNS), extrasaction="ignore")
-        writer.writeheader()
-        for r in ordered:
-            writer.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in LEDGER_COLUMNS})
-
-    return json_path, csv_path
-
-
-def upsert_ledger_supabase(
-    rows: Sequence[dict[str, Any]],
-    *,
-    supabase_url: str | None = None,
-    service_role_key: str | None = None,
-) -> bool:
-    """Idempotently upsert ``rows`` into Supabase ``public.daily_ledger`` via PostgREST.
-
-    Returns ``True`` when synced, ``False`` cleanly when credentials are not configured.
-    """
-    url = (supabase_url or os.environ.get("SUPABASE_URL", "")).strip().rstrip("/")
-    key = (service_role_key or os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")).strip()
-    if not url or not key or not rows:
-        return False
-
-    endpoint = f"{url}/rest/v1/daily_ledger?on_conflict=date_local"
-    headers = {
-        "apikey": key,
-        "Authorization": f"Bearer {key}",
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates",
-    }
-    timeout_s = 30.0  # literal-ok: HTTP request timeout
-    resp = requests.post(endpoint, headers=headers, json=list(rows), timeout=timeout_s)
-    resp.raise_for_status()
-    return True
+    return json_path, write_csv_rows(history_dir / LEDGER_CSV, LEDGER_COLUMNS, rows)
