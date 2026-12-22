@@ -21,6 +21,17 @@ def _num(reg: Registry, key: str) -> float:
     return float(val)
 
 
+def equivalent_full_cycles(discharged_mwh: float, usable_energy_mwh: float) -> float:
+    """Equivalent full cycles: AC energy discharged over the usable energy (SoC_min..SoC_max).
+
+    The only definition of the engine (docs/MODEL_CARD.md). The usable window is the energy a full
+    cycle can really move, so a day that empties the battery once counts one cycle.
+    """
+    if usable_energy_mwh <= 0.0:
+        raise ValueError(f"usable energy must be > 0 MWh, got {usable_energy_mwh}")
+    return discharged_mwh / usable_energy_mwh
+
+
 @dataclass(frozen=True)
 class BessState:
     """State of the BESS at a discrete simulation instant."""
@@ -69,6 +80,7 @@ class BessModel:
         self.soc_max_pct = soc_max_pct
         self.e_min_mwh = e_nom_mwh * (soc_min_pct / 100.0)
         self.e_max_mwh = e_nom_mwh * (soc_max_pct / 100.0)
+        self.usable_energy_mwh = self.e_max_mwh - self.e_min_mwh
         self.rte_ac = rte_ac_pct / 100.0
         self.eta_ch = math.sqrt(self.rte_ac)
         self.eta_dis = math.sqrt(self.rte_ac)

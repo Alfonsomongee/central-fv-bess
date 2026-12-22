@@ -31,6 +31,7 @@ from vega.bess import (
     BessModel,
     LfpDegradationParams,
     degradation_to_dicts,
+    equivalent_full_cycles,
     simulate_degradation_multiyear,
 )
 from vega.data.live_weather import local_day_bounds_utc
@@ -317,7 +318,7 @@ def simulate_days(
 def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
     """Totals of the year from the daily table."""
     cfg = ArbitrageConfig.from_registry(reg)
-    usable = cfg.e_max_mwh - cfg.e_min_mwh
+    usable = cfg.usable_energy_mwh
     soc_min_pct = 100.0 * cfg.e_min_mwh / cfg.e_nom_mwh
     discharged = float(days["bess_discharged_mwh"].sum())
     revenue = float(days["revenue_eur"].sum())
@@ -330,7 +331,7 @@ def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
         "pv_curtailed_mwh": round(float(days["pv_curtailed_mwh"].sum()), 1),
         "pv_only_curtailed_mwh": round(float(days["pv_only_curtailed_mwh"].sum()), 1),
         "bess_discharged_gwh": round(discharged / 1000.0, 3),
-        "bess_equivalent_cycles": round(discharged / usable, 1),
+        "bess_equivalent_cycles": round(equivalent_full_cycles(discharged, usable), 1),
         "bess_aux_gwh": round(float(days["bess_aux_mwh"].sum()) / 1000.0, 3),
         "bess_temp_cell_max_c": round(float(days["bess_temp_cell_max_c"].max()), 2),
         "bess_thermal_alarm_quarters": int(days["bess_thermal_alarm_quarters"].sum()),

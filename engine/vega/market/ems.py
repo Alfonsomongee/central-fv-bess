@@ -17,7 +17,7 @@ from typing import Any
 
 import numpy as np
 
-from vega.bess import BessModel, BessState
+from vega.bess import BessModel, BessState, equivalent_full_cycles
 from vega.market.arbitrage import ArbitrageConfig, optimize_arbitrage
 from vega.registry.check import Registry
 
@@ -78,23 +78,36 @@ class EmsStrategyResult:
         return {
             "revenue_eur": round(self.revenue_eur, 2),
             "cycle_cost_eur": round(self.cycle_cost_eur, 2),
-            "net_after_cycle_cost_eur": round(self.revenue_eur - self.cycle_cost_eur, 2),
+            "net_after_cycle_cost_eur": round(self.net_revenue_eur, 2),
             "bess_charged_mwh": round(self.bess_charged_mwh, 3),
             "bess_discharged_mwh": round(self.bess_discharged_mwh, 3),
             "bess_equivalent_cycles": round(self.equivalent_cycles, 4),
             "pv_curtailed_mwh": round(self.pv_curtailed_mwh, 3),
+            "final_soc_pct": round(self.final_state.soc_pct, 3),
         }
+
+    @property
+    def net_revenue_eur(self) -> float:
+        return self.revenue_eur - self.cycle_cost_eur
 
 
 @dataclass(frozen=True)
 class EmsComparison:
-    """Side-by-side comparison across Fixed Rules, Predictive D-1 MPC and Optimal MILP."""
+    """Side-by-side comparison across Fixed Rules, Predictive D-1 MPC and Optimal MILP.
+
+    The forecast error cost is the optimum minus the MPC. ``forecast_error_cost_eur`` compares
+    gross market revenue; ``forecast_error_net_eur`` also subtracts the cycling each one pays,
+    which is what the MILP optimises. Either can be slightly negative: the optimum ignores the
+    auxiliary load and must end the day at the reserve SoC, and the MPC can end below it when the
+    sun that was forecast does not come (``final_soc_pct`` of each strategy tells).
+    """
 
     fixed_rules: EmsStrategyResult
     predictive_mpc: EmsStrategyResult | None
     perfect_foresight: EmsStrategyResult
     pv_only_revenue_eur: float
     forecast_error_cost_eur: float | None
+    forecast_error_net_eur: float | None
     pv_forecast_mwh: float | None
     pv_actual_mwh: float
 
@@ -110,6 +123,11 @@ class EmsComparison:
                 None
                 if self.forecast_error_cost_eur is None
                 else round(self.forecast_error_cost_eur, 2)
+            ),
+            "forecast_error_net_eur": (
+                None
+                if self.forecast_error_net_eur is None
+                else round(self.forecast_error_net_eur, 2)
             ),
             "strategies": {
                 "fixed_rules": self.fixed_rules.kpi_dict(),
@@ -167,7 +185,6 @@ def _collect_result(
     p_dis = np.maximum(0.0, p_bess)
     rev_step = prices * p_poi * dt_h
     rev_cum = np.cumsum(rev_step)
-    usable = max(1e-9, arb_cfg.e_max_mwh - arb_cfg.e_min_mwh)
     e_dis = float(p_dis.sum() * dt_h)
     return EmsStrategyResult(
         name=name,
@@ -184,7 +201,7 @@ def _collect_result(
         cycle_cost_eur=float(e_dis * arb_cfg.cycle_cost_eur_per_mwh),
         bess_charged_mwh=float(p_ch.sum() * dt_h),
         bess_discharged_mwh=e_dis,
-        equivalent_cycles=e_dis / usable,
+        equivalent_cycles=equivalent_full_cycles(e_dis, arb_cfg.usable_energy_mwh),
         pv_curtailed_mwh=float((pv_actual - p_pv).sum() * dt_h),
         final_state=final_state,
     )
@@ -475,6 +492,7 @@ def compare_ems_strategies(
     )
     mpc: EmsStrategyResult | None = None
     err_cost: float | None = None
+    err_net: float | None = None
     pv_fc_mwh: float | None = None
     if pv_forecast_ac_mw is not None:
         pv_fc = np.maximum(0.0, np.asarray(pv_forecast_ac_mw, dtype=float))
@@ -488,6 +506,7 @@ def compare_ems_strategies(
             temp_air_c=temp,
         )
         err_cost = perfect.revenue_eur - mpc.revenue_eur
+        err_net = perfect.net_revenue_eur - mpc.net_revenue_eur
 
     p_cf = np.where(prices > 0.0, np.minimum(pv_act, arb_cfg.p_access_mw), 0.0)
     pv_only_rev = float((prices * p_cf).sum() * dt_h)
@@ -497,6 +516,7 @@ def compare_ems_strategies(
         perfect_foresight=perfect,
         pv_only_revenue_eur=pv_only_rev,
         forecast_error_cost_eur=err_cost,
+        forecast_error_net_eur=err_net,
         pv_forecast_mwh=pv_fc_mwh,
         pv_actual_mwh=float(pv_act.sum() * dt_h),
     )

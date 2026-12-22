@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
-from vega.bess import BessModel
+from vega.bess import BessModel, equivalent_full_cycles
 from vega.grid import build_plant_network
 from vega.market import ArbitrageConfig, EmsRuleConfig, compare_ems_strategies, optimize_arbitrage
 from vega.ppc import HybridPPC, solve_voltage_droop
@@ -348,6 +348,12 @@ def simulate_day(
                 "expected operating result."
             ),
             "bess_cycle_cost_eur_per_mwh": arb_cfg.cycle_cost_eur_per_mwh,
+            "bess_equivalent_cycles_basis": (
+                "kpis.bess_equivalent_cycles_usable divides the discharged energy by the usable "
+                "energy (SoC window), as the EMS, the annual run and the ledger do. "
+                "kpis.bess_equivalent_cycles divides it by the nominal energy and is kept only "
+                "for files already published."
+            ),
             "degradation": "Not modelled in this run (capacity at beginning of life).",
             "day_selection": (
                 "Day chosen by docs/DAY_SELECTION.md as the largest evening-midday spread among "
@@ -406,6 +412,9 @@ def simulate_day(
             "bess_charged_mwh": round(e_ch_mwh, 3),
             "bess_discharged_mwh": round(e_dis_mwh, 3),
             "bess_equivalent_cycles": round(e_dis_mwh / bess_model.e_nom_mwh, 4),
+            "bess_equivalent_cycles_usable": round(
+                equivalent_full_cycles(e_dis_mwh, bess_model.usable_energy_mwh), 4
+            ),
             "bess_avg_charge_price_eur_per_mwh": round(avg_chg_price, 2),
             "bess_avg_discharge_price_eur_per_mwh": round(avg_dis_price, 2),
             "bess_captured_spread_eur_per_mwh": round(avg_dis_price - avg_chg_price, 2),

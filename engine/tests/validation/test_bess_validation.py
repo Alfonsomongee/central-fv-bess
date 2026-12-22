@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+import pandas as pd
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -21,9 +22,12 @@ from vega.bess import (
     BessModel,
     BessState,
     LfpDegradationParams,
+    equivalent_full_cycles,
     simulate_degradation_multiyear,
 )
+from vega.market import ArbitrageConfig, EmsRuleConfig, compare_ems_strategies
 from vega.registry.check import Registry, load_registry
+from vega.sim.annual import DAY_COLUMNS, annual_kpis
 
 
 @pytest.fixture(scope="module")
@@ -232,3 +236,53 @@ def test_lfp_degradation_monotonic_deterministic_and_thermal_accelerated(
         assert pts_a[i + 1].soh_pct < pts_a[i].soh_pct
         assert pts_a[i + 1].usable_energy_mwh < pts_a[i].usable_energy_mwh
     assert pts_hot[-1].soh_pct < pts_a[-1].soh_pct
+
+
+# ---------------------------------------------------------------------------
+# VALIDATION §2.2 — Equivalent full cycles: one definition for every module
+# ---------------------------------------------------------------------------
+
+
+def test_equivalent_full_cycles_are_counted_on_the_usable_window(registry: Registry) -> None:
+    """One cycle is one usable window (SoC_min..SoC_max) discharged at the AC side."""
+    model = BessModel.from_registry(registry)
+    usable = _num(registry, "bess.energy_mwh") * (
+        (_num(registry, "bess.soc_max_pct") - _num(registry, "bess.soc_min_pct")) / 100.0
+    )
+    assert model.usable_energy_mwh == pytest.approx(usable)
+    assert equivalent_full_cycles(usable, model.usable_energy_mwh) == pytest.approx(1.0)
+    assert equivalent_full_cycles(0.0, model.usable_energy_mwh) == 0.0
+    # The published reference day: 324.202 MWh are 0.8443 of the nominal and 0.9381 of the usable.
+    assert equivalent_full_cycles(324.202, model.usable_energy_mwh) == pytest.approx(
+        0.9381, abs=5e-5
+    )
+    with pytest.raises(ValueError, match="usable"):
+        equivalent_full_cycles(1.0, 0.0)
+
+
+def test_the_same_dispatch_gives_the_same_cycles_in_every_module(registry: Registry) -> None:
+    """A2: the day, the EMS table, the year and the sensitivity divide by the same energy."""
+    model = BessModel.from_registry(registry)
+    assert ArbitrageConfig.from_registry(registry).usable_energy_mwh == model.usable_energy_mwh
+    n = 96
+    prices = np.where(np.arange(n) < n // 2, 10.0, 100.0)
+    pv = np.where((np.arange(n) >= 20) & (np.arange(n) < 48), 100.0, 0.0)
+    ems = compare_ems_strategies(
+        prices_eur_per_mwh=prices,
+        pv_actual_ac_mw=pv,
+        temp_air_c=np.full(n, 20.0),
+        arb_cfg=ArbitrageConfig.from_registry(registry),
+        rule_cfg=EmsRuleConfig.from_registry(registry),
+        bess_model=model,
+    )
+    best = ems.perfect_foresight
+    assert best.bess_discharged_mwh > 100.0
+    expected = equivalent_full_cycles(best.bess_discharged_mwh, model.usable_energy_mwh)
+    assert best.equivalent_cycles == expected
+    year = annual_kpis(
+        pd.DataFrame(
+            {c: [0.0] for c in DAY_COLUMNS} | {"bess_discharged_mwh": [best.bess_discharged_mwh]}
+        ),
+        registry,
+    )
+    assert year["bess_equivalent_cycles"] == round(expected, 1)

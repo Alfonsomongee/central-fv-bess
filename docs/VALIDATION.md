@@ -51,6 +51,9 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Tiempo de descarga a P nominal desde SoC_max hasta SoC_min = E_nom·(SoC_max − SoC_min)·η_dis / P_nom
   ± 1e-4 h (ADR 0013), coherente con 4 h y la ventana de SoC
   (comprobar que los 6,0 MWh del contenedor son energía nominal y no útil: abrir pregunta si no consta).
+- Ciclos equivalentes: un ciclo es la energía útil (`E_nom·(SoC_max − SoC_min)`) descargada en AC. El
+  mismo despacho da el mismo número en el modelo, el EMS y el año (igualdad exacta;
+  `test_bess_validation.py`).
 - Recarga diaria desde FV: contar los días del año en que la FV no puede recargar la energía útil
   de la batería; publicar el número, no ocultarlo (ADR 0002). Se hace sobre el año real de
   `/un-ano` (ADR 0020): un día cuenta cuando la FV, limitada a la potencia de carga y con el
@@ -99,6 +102,8 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Motor EMS en sombra (`test_ems.py`, ADR 0024): todas las estrategias (`fixed_rules`,
   `predictive_mpc`, `perfect_foresight`) respetan los invariantes §1 y cumplen `reglas ≤ óptimo` y
   `MPC ≤ óptimo` en `2026-05-26` y los fixtures reales grabados.
+- Coste del error de previsión bruto y neto de ciclado: caso de 4 h con batería sin pérdidas resuelto
+  a mano (`80 €` y `75 €`), igualdad a `1e-6 €` (`test_ems.py`).
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
 ### 2.6 Activos 3D e implantación

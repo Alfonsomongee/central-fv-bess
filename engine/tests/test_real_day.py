@@ -204,6 +204,11 @@ def test_real_day_run_keeps_the_run_invariants(kind: str, tmp_path: Path) -> Non
     assert ("Satellite" in weather["provider"]) == (kind != "scheduled")
     assert ("forecast" in weather["provider"].lower()) is True
     assert "ficticia" in m["fictional_plant_disclaimer"]
+    # A2: the day and its EMS table count the cycles of the same dispatch on the same energy.
+    assert m["kpis"]["bess_equivalent_cycles_usable"] == pytest.approx(
+        m["ems"]["strategies"]["perfect_foresight"]["bess_equivalent_cycles"], abs=1e-4
+    )
+    assert "usable" in m["assumptions"]["bess_equivalent_cycles_basis"]
     # Energy bookkeeping (VALIDATION §2.7 tolerance): revenue = sum of steps.
     ts = out.timeseries
     assert abs(ts["revenue_step_eur"].sum() - m["kpis"]["hybrid_revenue_eur"]) <= 1e-2

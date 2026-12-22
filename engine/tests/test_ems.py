@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
 import pandas as pd
+import pytest
 from live_fixtures import NOW, TODAY, fake_fetch, fake_prices
 
 from vega.bess import BessModel
@@ -144,3 +146,88 @@ def test_ems_determinism_and_live_fixture_consistency() -> None:
     _assert_strategy_invariants(cmp_a.predictive_mpc, cfg, pv_act)
     assert cmp_a.fixed_rules.revenue_eur <= cmp_a.perfect_foresight.revenue_eur + 5.0
     assert cmp_a.predictive_mpc.revenue_eur <= cmp_a.perfect_foresight.revenue_eur + 5.0
+
+
+def _toy_plant(**changes: Any) -> tuple[ArbitrageConfig, BessModel]:
+    """1 MW battery without losses, auxiliaries or thermal effects, on hourly steps."""
+    cfg = ArbitrageConfig(
+        dt_h=1.0,
+        p_access_mw=10.0,
+        p_bess_max_mw=1.0,
+        e_nom_mwh=4.0,
+        e_min_mwh=0.0,
+        e_max_mwh=4.0,
+        e_init_mwh=0.0,
+        e_final_min_mwh=0.0,
+        eta_ch=1.0,
+        eta_dis=1.0,
+        charge_from_grid_allowed=False,
+        cycle_cost_eur_per_mwh=5.0,
+    )
+    bess = BessModel(
+        p_nom_mw=1.0,
+        e_nom_mwh=4.0,
+        soc_min_pct=0.0,
+        soc_max_pct=100.0,
+        rte_ac_pct=100.0,
+        aux_standby_pct=0.0,
+        aux_active_pct=0.0,
+        temp_nom_c=25.0,
+        temp_alarm_c=60.0,
+        s_nom_mva=1.0,
+        thermal_tau_h=1.0,
+        thermal_rise_full_load_c=0.0,
+        thermal_load_exponent=2.0,
+        thermal_ambient_coupling=0.0,
+    )
+    return replace(cfg, **changes), bess
+
+
+def test_forecast_error_cost_net_of_cycling_solved_by_hand() -> None:
+    """A3: gross and net forecast error differ in the cycling the better plan also pays.
+
+    Prices 10, 20, 100, 100 EUR/MWh and 1 MW of PV in the first two hours. The forecast misses the
+    second hour, so the controller stores 1 MWh instead of 2:
+
+    - optimum: stores both hours, sells 2 MWh at 100 -> 200 EUR, 10 EUR of cycling;
+    - controller: stores one, sells the other at 20 -> 120 EUR, 5 EUR of cycling.
+
+    Gross error 80 EUR; net error (200 - 10) - (120 - 5) = 75 EUR.
+    """
+    cfg, bess = _toy_plant()
+    cmp = compare_ems_strategies(
+        prices_eur_per_mwh=np.array([10.0, 20.0, 100.0, 100.0]),
+        pv_actual_ac_mw=np.array([1.0, 1.0, 0.0, 0.0]),
+        pv_forecast_ac_mw=np.array([1.0, 0.0, 0.0, 0.0]),
+        temp_air_c=np.full(4, 25.0),
+        arb_cfg=cfg,
+        rule_cfg=EmsRuleConfig.from_registry(load_registry()),
+        bess_model=bess,
+    )
+    assert cmp.predictive_mpc is not None
+    assert cmp.perfect_foresight.revenue_eur == pytest.approx(200.0)
+    assert cmp.predictive_mpc.revenue_eur == pytest.approx(120.0)
+    assert cmp.forecast_error_cost_eur == pytest.approx(80.0)
+    assert cmp.forecast_error_net_eur == pytest.approx(75.0)
+
+    manifest = cmp.to_manifest()
+    assert manifest["forecast_error_cost_eur"] == 80.0
+    assert manifest["forecast_error_net_eur"] == 75.0
+    assert manifest["strategies"]["perfect_foresight"]["final_soc_pct"] == 0.0
+    assert manifest["strategies"]["predictive_mpc"]["final_soc_pct"] == 0.0
+
+
+def test_without_forecast_there_is_no_forecast_error() -> None:
+    cfg, bess = _toy_plant()
+    cmp = compare_ems_strategies(
+        prices_eur_per_mwh=np.array([10.0, 100.0]),
+        pv_actual_ac_mw=np.array([1.0, 0.0]),
+        temp_air_c=np.full(2, 25.0),
+        arb_cfg=cfg,
+        rule_cfg=EmsRuleConfig.from_registry(load_registry()),
+        bess_model=bess,
+    )
+    manifest = cmp.to_manifest()
+    assert manifest["forecast_error_cost_eur"] is None
+    assert manifest["forecast_error_net_eur"] is None
+    assert manifest["strategies"]["predictive_mpc"] is None

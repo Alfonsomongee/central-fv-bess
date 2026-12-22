@@ -36,6 +36,21 @@ Previsto, todavía no implementado:
 | Dinámica RMS | ANDES (`GENROU + TGOV1 + SEXS`, `REGF2 + PLL2` 50 Hz BESS GFM, `REGCP1 + REECA1 + PLL1` GFL, red de 3 barras con impedancia interna de planta; ADR 0011) | `andes 2.0.0` (fijada en `uv.lock`) | validada (§2.4 los 5 contrastes + estabilidad a 30 s) |
 | Mercado / EMS | HiGHS vía `scipy.optimize.milp` (`10 €/MWh` ciclado, ADR 0022) + EMS en sombra (`vega.market.ems`, reglas fijas y MPC D−1, ADR 0024) | fijada en `uv.lock` | validada (§2.5 enumeración con coste de ciclado, EMS y recálculo `2026-05-26`) |
 
+## Definiciones de los indicadores
+
+- **Ciclos equivalentes** = energía descargada en AC / energía útil, con energía útil = `bess.energy_mwh`
+  × (`bess.soc_max_pct` − `bess.soc_min_pct`) = `345,6 MWh`. Es la única definición del motor
+  (`vega.bess.equivalent_full_cycles`): la usan el día, la comparativa de EMS, el año, la matriz de
+  sensibilidad y el registro diario. El manifiesto de un día conserva `bess_equivalent_cycles`, que
+  divide por la energía **nominal** (`384 MWh`), para no cambiar ficheros ya publicados;
+  `bess_equivalent_cycles_usable` es el canónico. El mismo despacho del 2026-05-26 da `0,8443`
+  sobre nominal y `0,9381` sobre útil. Las filas del registro diario llevan `cycle_basis: "usable"`.
+- **Coste del error de previsión** = óptimo − MPC, en dos versiones: `forecast_error_cost_eur` compara
+  ingresos brutos de mercado; `forecast_error_net_eur` resta además el ciclado que paga cada
+  estrategia, que es lo que optimiza el MILP. El 2026-12-21 son `175,66 €` y `40,74 €`. Puede salir
+  ligeramente negativo: el óptimo no ve el consumo de auxiliares y debe terminar el día con la carga
+  de reserva, y el MPC puede acabar por debajo si no llega el sol previsto (`final_soc_pct`).
+
 ## Resultados de validación
 | Apartado VALIDATION | Prueba | Resultado | Tolerancia | Fecha | Versión |
 |---|---|---|---|---|---|

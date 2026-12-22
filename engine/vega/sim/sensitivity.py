@@ -30,7 +30,12 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from vega import __version__
-from vega.bess import BessModel, LfpDegradationParams, simulate_degradation_multiyear
+from vega.bess import (
+    BessModel,
+    LfpDegradationParams,
+    equivalent_full_cycles,
+    simulate_degradation_multiyear,
+)
 from vega.data.live_weather import local_day_bounds_utc
 from vega.market import ArbitrageConfig, optimize_arbitrage
 from vega.pv import simulate_pv
@@ -289,8 +294,8 @@ def _simulate_cell(
             soc_chunks.append(soc_d)
             temp_chunks.append(tc_d)
 
-    usable_mwh = cfg.e_max_mwh - cfg.e_min_mwh
-    efc = tot_dis_mwh / usable_mwh if usable_mwh > 0.0 else 0.0
+    usable_mwh = cfg.usable_energy_mwh
+    efc = equivalent_full_cycles(tot_dis_mwh, usable_mwh)
     added_rev = tot_rev - pv_only_rev
 
     soh_y10: float | None = None

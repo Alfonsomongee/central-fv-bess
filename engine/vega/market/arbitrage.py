@@ -49,6 +49,10 @@ class ArbitrageConfig:
     charge_from_grid_allowed: bool
     cycle_cost_eur_per_mwh: float
 
+    @property
+    def usable_energy_mwh(self) -> float:
+        return self.e_max_mwh - self.e_min_mwh
+
     @classmethod
     def from_registry(
         cls,
