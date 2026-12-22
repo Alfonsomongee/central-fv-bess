@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from vega.cli.common import Subcommands, add_registry_options
@@ -15,7 +15,8 @@ from vega.defaults import (
     DEFAULT_TOPOLOGY_PATH,
 )
 
-# ``run real-days``: the cumulative history could not be read, so nothing was written.
+# ``run real-days`` and ``run backfill``: the cumulative history could not be read, so nothing was
+# written.
 EXIT_HISTORY_CORRUPT = 3
 
 
@@ -70,12 +71,56 @@ def _run_real_days(args: argparse.Namespace) -> int:
             f"BESS discharged {k['bess_discharged_mwh']:.1f} MWh | "
             f"price {k['price_min_eur_per_mwh']:.2f}..{k['price_max_eur_per_mwh']:.2f} €/MWh"
         )
+    for day in report.filled:
+        print(f"FILLED {day}")
     for warning in report.warnings:
         print(f"WARNING: {warning}")
     print(report.sync)
     print(f"index: {Path(args.out_dir) / 'index.json'}")
     # Nothing to publish is a failure the workflow should surface; one missing day is not.
     return 0 if published > 0 else 1
+
+
+def _run_backfill(args: argparse.Namespace) -> int:
+    from vega.sim.backfill import backfill_days, find_gaps, refresh_archive
+    from vega.sim.history import HistoryCorruptError
+    from vega.sim.real_day import madrid_today, stamp_utc
+
+    today = madrid_today()
+    if args.start > args.end:
+        args.usage_error("--from is after --to")
+    if args.end >= today:
+        args.usage_error(f"only closed days can be filled: --to must be before {today}")
+    history_dir = Path(args.history_dir)
+    try:
+        gaps = find_gaps(history_dir, start=args.start, end=args.end)
+        for gap in gaps:
+            redone = (
+                f" (closed with registry {gap.closed_registry_hash[:8]}: its figures will change)"
+                if gap.closed_registry_hash
+                else ""
+            )
+            print(f"{gap.day}: {', '.join(gap.missing)}{redone}")
+        if not gaps:
+            print("nothing to fill")
+        if args.dry_run or not gaps:
+            return 0
+        now = datetime.now(UTC)
+        outcome = backfill_days(
+            days=[gap.day for gap in gaps],
+            history_dir=history_dir,
+            cache_dir=Path(args.cache_dir),
+            now_utc=now,
+        )
+        warnings = refresh_archive(history_dir, today=today, updated_utc=stamp_utc(now))
+    except HistoryCorruptError as exc:
+        print(f"ABORTED: {exc}", file=sys.stderr)
+        return EXIT_HISTORY_CORRUPT
+    for day, reason in outcome.items():
+        print(f"FILLED {day}" if reason is None else f"FAILED {day}: {reason}")
+    for warning in warnings:
+        print(f"WARNING: {warning}")
+    return 1 if any(outcome.values()) else 0
 
 
 def _run_event(args: argparse.Namespace) -> int:
@@ -162,6 +207,25 @@ def register(sub: Subcommands) -> None:
         help="upsert ledger rows to Supabase public.daily_ledger when SUPABASE_* env vars exist",
     )
     real.set_defaults(handler=_run_real_days)
+
+    backfill = run_sub.add_parser(
+        "backfill",
+        help="simulate the days that the history lacks, with the data of their date (ADR 0044)",
+    )
+    backfill.add_argument(
+        "--from", dest="start", required=True, type=date.fromisoformat, help="first day YYYY-MM-DD"
+    )
+    backfill.add_argument(
+        "--to", dest="end", required=True, type=date.fromisoformat, help="last day, included"
+    )
+    backfill.add_argument(
+        "--history-dir", required=True, help="cumulative history of live-runs, updated in place"
+    )
+    backfill.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="download cache")
+    backfill.add_argument(
+        "--dry-run", action="store_true", help="say what each day lacks and write nothing"
+    )
+    backfill.set_defaults(handler=_run_backfill, usage_error=backfill.error)
 
     event = run_sub.add_parser(
         "event",

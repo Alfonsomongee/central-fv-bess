@@ -53,6 +53,7 @@ COMMANDS: dict[str, set[str]] = {
     },
     "run launch-day": {"--date", "--out-dir", "--topology", *REGISTRY},
     "run real-days": {"--out-dir", "--cache-dir", "--history-dir", "--sync-supabase"},
+    "run backfill": {"--from", "--to", "--history-dir", "--cache-dir", "--dry-run"},
     "run event": {"--out-dir", "--grid", *REGISTRY},
     "dip": {"--out-dir", "--post-dir"},
 }

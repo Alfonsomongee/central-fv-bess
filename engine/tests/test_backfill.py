@@ -12,6 +12,8 @@ import pytest
 from live_fixtures import fast_simulate_day, synthetic_fetch, synthetic_prices
 
 from vega.artifacts import write_json
+from vega.cli import main
+from vega.cli.runs import EXIT_HISTORY_CORRUPT
 from vega.data.live_weather import LiveDataUnavailableError
 from vega.registry.check import load_registry
 from vega.sim import real_day
@@ -228,3 +230,111 @@ def test_the_pipeline_does_not_replace_figures_of_another_registry(tmp_path: Pat
     assert _rows(tmp_path)["2026-12-06"]["registry_hash"] == "0" * 64
     _fill(tmp_path, date(2026, 12, 6))
     assert _rows(tmp_path)["2026-12-06"]["registry_hash"] == REG.registry_hash
+
+
+@pytest.fixture
+def _offline(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """The command line has no hook for the providers: they are replaced where it takes them."""
+    seen: list[dict[str, Any]] = []
+
+    def offline(**kwargs: Any) -> dict[date, str | None]:
+        fixed = {"now_utc": NOW, "fetch": synthetic_fetch(seen), "prices_for": synthetic_prices}
+        return backfill_days(**(kwargs | fixed))
+
+    monkeypatch.setattr("vega.sim.backfill.backfill_days", offline)
+    monkeypatch.setattr("vega.sim.real_day.madrid_today", lambda: date(2026, 12, 10))
+    return seen
+
+
+def _command(tmp_path: Path, *extra: str) -> int:
+    return main(
+        [
+            *("run", "backfill", "--from", "2026-12-06", "--to", "2026-12-08"),
+            *("--history-dir", str(tmp_path / "history")),
+            *("--cache-dir", str(tmp_path / "cache"), *extra),
+        ]
+    )
+
+
+def test_a_dry_run_says_what_it_would_do_and_writes_nothing(
+    tmp_path: Path, _offline: list[dict[str, Any]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fill(tmp_path, date(2026, 12, 7))
+    before = _tree(tmp_path)
+    assert _command(tmp_path, "--dry-run") == 0
+    assert _tree(tmp_path) == before
+    assert not _offline
+    out = capsys.readouterr().out
+    assert "2026-12-06: row, quarters, manifest" in out
+    assert "2026-12-07" not in out
+    assert "2026-12-08: row, quarters, manifest" in out
+
+
+def test_the_command_fills_once(
+    tmp_path: Path, _offline: list[dict[str, Any]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _command(tmp_path) == 0
+    assert list(_rows(tmp_path)) == ["2026-12-06", "2026-12-07", "2026-12-08"]
+    index = json.loads((tmp_path / "history" / "index.json").read_text("utf-8"))
+    assert [d["date_local"] for d in index["days"]] == list(_rows(tmp_path))
+    after = _tree(tmp_path)
+    capsys.readouterr()
+    assert _command(tmp_path) == 0
+    assert "nothing to fill" in capsys.readouterr().out
+    assert _tree(tmp_path) == after
+
+
+def test_a_day_closed_with_another_registry_is_announced_before_redoing_it(
+    tmp_path: Path, _offline: list[dict[str, Any]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fill(tmp_path, date(2026, 12, 6), date(2026, 12, 7), date(2026, 12, 8))
+    path = tmp_path / "history" / "daily-ledger.json"
+    ledger = json.loads(path.read_text("utf-8"))
+    ledger["rows"][0]["registry_hash"] = "0" * 64
+    write_json(path, ledger)
+    (tmp_path / "history" / "days" / "2026-12-06.manifest.json").unlink()
+    assert _command(tmp_path, "--dry-run") == 0
+    out = capsys.readouterr().out
+    assert "2026-12-06: manifest (closed with registry 00000000: its figures will change)" in out
+
+
+def test_the_command_fails_if_a_day_stays_incomplete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(
+        "vega.sim.backfill.backfill_days", lambda *, days, **_: dict.fromkeys(days, "no OMIE file")
+    )
+    monkeypatch.setattr("vega.sim.real_day.madrid_today", lambda: date(2026, 12, 10))
+    assert _command(tmp_path) == 1
+    assert "FAILED 2026-12-06: no OMIE file" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "message"),
+    [
+        ("2026-12-08", "2026-12-06", "--from is after --to"),
+        ("2026-12-08", "2026-12-10", "only closed days"),
+        ("08/12/2026", "2026-12-10", "invalid"),
+    ],
+)
+def test_a_range_that_makes_no_sense_is_a_usage_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    start: str,
+    end: str,
+    message: str,
+) -> None:
+    monkeypatch.setattr("vega.sim.real_day.madrid_today", lambda: date(2026, 12, 10))
+    with pytest.raises(SystemExit) as stop:
+        main(["run", "backfill", "--from", start, "--to", end, "--history-dir", str(tmp_path)])
+    assert stop.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+def test_an_unreadable_ledger_stops_the_command(tmp_path: Path) -> None:
+    ledger = tmp_path / "history" / "daily-ledger.json"
+    ledger.parent.mkdir()
+    ledger.write_text("{", encoding="utf-8")
+    assert _command(tmp_path) == EXIT_HISTORY_CORRUPT
+    assert ledger.read_text("utf-8") == "{"

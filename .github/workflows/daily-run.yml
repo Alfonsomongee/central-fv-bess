@@ -14,6 +14,16 @@ on:
     # dejar margen al satélite y a los retrasos del cron.
     - cron: "25 * * * *"
   workflow_dispatch:
+    # Rellenar días que faltan (ADR 0044). Rehace también los incompletos cerrados con otro registro.
+    inputs:
+      backfill_from:
+        description: "Primer día que rellenar (AAAA-MM-DD); vacío para no rellenar"
+        type: string
+        default: ""
+      backfill_to:
+        description: "Último día que rellenar, incluido; vacío para rellenar solo el primero"
+        type: string
+        default: ""
 
 concurrency:
   group: daily-run
@@ -25,7 +35,8 @@ permissions:
 jobs:
   real-days:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Rellenar a mano puede abarcar muchos días, y cada uno es una simulación completa.
+    timeout-minutes: ${{ inputs.backfill_from && 120 || 20 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: main, persist-credentials: false }
@@ -42,6 +53,24 @@ jobs:
         run: |
           uv run --directory engine python ../scripts/live_runs.py restore \
             --remote "$REMOTE" --dir "$RUNNER_TEMP/live" --work-dir "$RUNNER_TEMP/live-work"
+      # Sale con 1 si algún día queda incompleto: se avisa y se publica lo demás. Un rango mal
+      # escrito o un histórico que no se puede leer detienen la ejecución.
+      - name: Backfill the requested days
+        if: ${{ inputs.backfill_from }}
+        env:
+          BACKFILL_FROM: ${{ inputs.backfill_from }}
+          BACKFILL_TO: ${{ inputs.backfill_to }}
+        run: |
+          code=0
+          uv run --directory engine python -m vega run backfill \
+            --from "$BACKFILL_FROM" --to "${BACKFILL_TO:-$BACKFILL_FROM}" \
+            --history-dir "$RUNNER_TEMP/live/history" \
+            --cache-dir "$RUNNER_TEMP/cache" || code=$?
+          if [ "$code" -eq 1 ]; then
+            echo "::warning::Some of the requested days could not be filled; see the log of this step."
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
       # Sale con 1 si no hay ningún día que publicar; un día que falta queda en index.json.
       - name: Run live simulation, EMS shadow comparison and cumulative ledger
         env:
