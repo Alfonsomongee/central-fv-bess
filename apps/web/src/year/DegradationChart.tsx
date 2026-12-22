@@ -3,8 +3,9 @@ import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useMemo } from "react";
 import type uPlot from "uplot";
 import type { YearDegradationPoint } from "../data/year";
-import { CursorPlot } from "./CursorPlot";
-import { axisStyle, paddedRange, yearAreaFill } from "./plotStyle";
+import { ChartFigure } from "../charts/ChartFigure";
+import { CursorPlot } from "../charts/CursorPlot";
+import { axisStyle, paddedRange, yearAreaFill } from "../charts/plotStyle";
 
 export function DegradationChart({
   title,
@@ -48,17 +49,8 @@ export function DegradationChart({
   };
 
   return (
-    <figure className="year-chart">
-      <figcaption className="year-chart__title">
-        {title} <span className="year-chart__unit">(%)</span>
-      </figcaption>
-      <ul className="year-chart__legend">
-        <li>
-          <span className="year-chart__swatch" style={{ borderTopColor: color.textPrimary, borderTopStyle: "solid" }} />
-          {seriesLabel}
-        </li>
-      </ul>
+    <ChartFigure title={title} unit="%" legend={[{ label: seriesLabel, stroke: color.textPrimary, line: "solid" }]}>
       <CursorPlot data={data} options={options} height={170} label={title} hint={hint} readout={readout} />
-    </figure>
+    </ChartFigure>
   );
 }

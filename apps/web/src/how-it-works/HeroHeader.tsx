@@ -41,6 +41,9 @@ export function HeroHeader({
         <a className="hiw-toc__link" href="#hiw-validation">
           {t.hiwTocValidation}
         </a>
+        <a className="hiw-toc__link" href="#hiw-grid-services">
+          {t.hiwTocGridServices}
+        </a>
         <a className="hiw-toc__link" href="#hiw-illustrative">
           {t.hiwTocIllustrative} ({counts.illustrative})
         </a>

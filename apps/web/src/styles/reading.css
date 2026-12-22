@@ -156,6 +156,35 @@ b {
   margin-bottom: var(--space-1);
 }
 
+/* Grid services (ADR 0045). The height is held while the charts arrive, so that the page below does not jump. */
+.grid-services {
+  min-height: 100vh;
+}
+
+.grid-services__h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.grid-services__label {
+  display: inline-block;
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.grid-services__limits {
+  margin-top: var(--space-3);
+}
+
+.grid-services__caption {
+  padding: var(--space-2) 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  text-align: left;
+}
+
 /* BOE projects next to the plant (ADR 0036): two strip plots, neutrals only; shape tells the plant apart. */
 .hiw-strip {
   margin: 0 0 var(--space-2);
@@ -298,6 +327,7 @@ b {
   text-decoration: underline;
   text-decoration-color: var(--color-line);
   text-underline-offset: 2px;
+  overflow-wrap: anywhere;
 }
 
 .hiw-link:hover,

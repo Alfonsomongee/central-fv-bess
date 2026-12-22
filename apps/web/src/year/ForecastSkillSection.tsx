@@ -7,7 +7,7 @@ import { useRemote } from "../data/useRemote";
 import { useLocale, useMessages, type Messages } from "../i18n";
 import { ADR_SKILL_HREF } from "./adrLinks";
 import { shortDay } from "./format";
-import { PairedBars, type BarPair } from "./PairedBars";
+import { PairedBars, type BarPair } from "../charts/PairedBars";
 
 const REASON_KEYS: Readonly<Record<ExclusionReason, keyof Messages>> = {
   no_snapshot: "skillReasonNoSnapshot",

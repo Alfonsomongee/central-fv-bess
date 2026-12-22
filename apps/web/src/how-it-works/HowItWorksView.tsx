@@ -21,6 +21,7 @@ import { DaySection } from "./DaySection";
 import { DesignSection } from "./DesignSection";
 import { HeroHeader } from "./HeroHeader";
 import { buildRegistryRows, countRegistry, sanitizeRegistryQuery } from "./howItWorks";
+import { GridServicesSection } from "./GridServicesSection";
 import { IllustrativeSection, RegistrySection } from "./RegistrySections";
 import { SourcesSection } from "./SourcesSection";
 import { ValidationSection } from "./ValidationSection";
@@ -163,6 +164,7 @@ export function HowItWorksView() {
           <DesignSection rows={rows} registry={registry} />
           <DaySection runManifest={runManifest} registry={registry} />
           <ValidationSection runManifest={runManifest} registry={registry} />
+          <GridServicesSection registryHash={registry.registryHash} />
           <IllustrativeSection rows={rows} counts={counts} />
           <RegistrySection rows={rows} counts={counts} registry={registry} />
           <BibliographySection />

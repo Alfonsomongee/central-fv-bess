@@ -184,6 +184,10 @@ Estilo ISA-101: gris, el color solo para lo anormal.
 - **`/como-esta-hecho`**: página de lectura, una columna: qué es y qué no es, diseño de la planta y por qué (ADR resumidas),
   modelos y herramientas, resultados de validación (de MODEL_CARD), límites, fuentes, repo y devlog.
   Es la página que un ingeniero escéptico abre: tiene que resistir.
+- **«Servicios de red»** (ADR 0045), en la misma página y tras la validación: respuesta a un hueco de
+  tensión (tensión, P y Q con red normal y débil, y el perfil de la Orden) y control de tensión (ingreso
+  potencial bajo consigna ilustrativa por mes y curva P-Q). Lectura sin controles nuevos, con los límites
+  a la vista. No se suma a los ingresos de mercado ni se dice que la planta «cumple».
 
 ## 9. Móvil
 - Escena 3D con calidad reducida (LOD agresivo, sin AO, sombras simplificadas) si el dispositivo lo

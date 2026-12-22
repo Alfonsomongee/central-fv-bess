@@ -2,9 +2,10 @@ import { color } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale, type Unit } from "@vega/units";
 import { useMemo } from "react";
 import uPlot from "uplot";
-import { CursorPlot, type XRange } from "./CursorPlot";
+import { ChartFigure } from "../charts/ChartFigure";
+import { CursorPlot, type XRange } from "../charts/CursorPlot";
 import { dayLabel } from "./format";
-import { axisStyle, yearAreaFill } from "./plotStyle";
+import { axisStyle, yearAreaFill } from "../charts/plotStyle";
 
 const CHART_HEIGHT = 190;
 /** Seconds in the shortest month, the tick step below which the x axis names the day. */
@@ -123,30 +124,23 @@ export function YearChart({
     return parts.join(" · ");
   };
 
+  const legend = [
+    ...lines
+      .filter((_, i) => !band || i !== band[0])
+      .map((l) => ({ label: l.label, stroke: l.stroke, line: l.dash ? ("dashed" as const) : ("solid" as const) })),
+    ...(threshold
+      ? [
+          {
+            label: `${threshold.label} · ${formatQuantity(threshold.value, unit, { digits, locale })}`,
+            stroke: color.textPrimary,
+            line: "dashed" as const,
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <figure className="year-chart">
-      <figcaption className="year-chart__title">
-        {title} <span className="year-chart__unit">({unit})</span>
-      </figcaption>
-      <ul className="year-chart__legend">
-        {lines
-          .filter((_, i) => !band || i !== band[0])
-          .map((l) => (
-            <li key={l.label}>
-              <span
-                className="year-chart__swatch"
-                style={{ borderTopColor: l.stroke, borderTopStyle: l.dash ? "dashed" : "solid" }}
-              />
-              {l.label}
-            </li>
-          ))}
-        {threshold && (
-          <li>
-            <span className="year-chart__swatch" style={{ borderTopColor: color.textPrimary, borderTopStyle: "dashed" }} />
-            {threshold.label} · {formatQuantity(threshold.value, unit, { digits, locale })}
-          </li>
-        )}
-      </ul>
+    <ChartFigure title={title} unit={unit} legend={legend}>
       <CursorPlot
         data={data}
         options={options}
@@ -159,6 +153,6 @@ export function YearChart({
         zoom={zoom}
         onZoom={onZoom}
       />
-    </figure>
+    </ChartFigure>
   );
 }
