@@ -181,6 +181,40 @@ export interface EmsStrategy {
    * State of charge at the end of the day. Absent in files published before 2026-12-22.
    */
   final_soc_pct?: number;
+  added_value?: AddedValue;
+}
+/**
+ * Signed contributions to revenue_eur minus ems.pv_only_revenue_eur; the four in EUR add up to total_eur to the cent (ADR 0042). Absent in files published before 2026-12-22.
+ */
+export interface AddedValue {
+  /**
+   * Energy that the battery delivers, at the price of that moment.
+   */
+  discharge_sale_eur: number;
+  /**
+   * What the stored energy would have earned (or cost, if bought) when it was stored. PV at a price of zero or below would not have been sold: 0.
+   */
+  charge_opportunity_eur: number;
+  /**
+   * PV that PV alone would have lost for lack of access, at the price of that moment. At a price of zero or below it is worth 0 until it is sold.
+   */
+  curtailment_avoided_eur: number;
+  /**
+   * Consumption of the battery auxiliaries, at the price of each moment.
+   */
+  auxiliaries_eur: number;
+  /**
+   * Sum of the four. Cycling is apart, in cycle_cost_eur.
+   */
+  total_eur: number;
+  /**
+   * PV energy used that PV alone would have curtailed, at any price.
+   */
+  curtailment_avoided_mwh: number;
+  /**
+   * Energy consumed by the battery auxiliaries.
+   */
+  auxiliaries_mwh: number;
 }
 /**
  * Totals of the day.

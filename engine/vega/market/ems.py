@@ -19,7 +19,8 @@ from typing import Any
 import numpy as np
 
 from vega.bess import BessModel, BessState, equivalent_full_cycles
-from vega.market.arbitrage import ArbitrageConfig, optimize_arbitrage
+from vega.market.added_value import AddedValue, added_value
+from vega.market.arbitrage import ArbitrageConfig, optimize_arbitrage, pv_only_export_mw
 from vega.registry.check import Registry
 
 _MPC_REOPT_STEPS = 4  # Re-optimize once per hour on 15-min steps.
@@ -104,6 +105,15 @@ class EmsComparison:
     forecast_error_net_eur: float | None
     pv_forecast_mwh: float | None
     pv_actual_mwh: float
+    added_values: dict[str, AddedValue]
+
+    def _strategy(self, result: EmsStrategyResult) -> dict[str, Any]:
+        return {
+            **result.kpi_dict(),
+            "added_value": self.added_values[result.name].to_manifest(
+                revenue_eur=result.revenue_eur, pv_only_revenue_eur=self.pv_only_revenue_eur
+            ),
+        }
 
     def to_manifest(self) -> dict[str, Any]:
         return {
@@ -124,11 +134,11 @@ class EmsComparison:
                 else round(self.forecast_error_net_eur, 2)
             ),
             "strategies": {
-                "fixed_rules": self.fixed_rules.kpi_dict(),
+                "fixed_rules": self._strategy(self.fixed_rules),
                 "predictive_mpc": (
-                    None if self.predictive_mpc is None else self.predictive_mpc.kpi_dict()
+                    None if self.predictive_mpc is None else self._strategy(self.predictive_mpc)
                 ),
-                "perfect_foresight": self.perfect_foresight.kpi_dict(),
+                "perfect_foresight": self._strategy(self.perfect_foresight),
             },
         }
 
@@ -453,8 +463,21 @@ def compare_ems_strategies(
         err_cost = perfect.revenue_eur - mpc.revenue_eur
         err_net = perfect.net_revenue_eur - mpc.net_revenue_eur
 
-    p_cf = np.where(prices > 0.0, np.minimum(pv_act, arb_cfg.p_access_mw), 0.0)
+    p_cf = pv_only_export_mw(prices, pv_act, arb_cfg.p_access_mw)
     pv_only_rev = float((prices * p_cf).sum() * dt_h)
+    added_values = {
+        s.name: added_value(
+            prices_eur_per_mwh=prices,
+            pv_available_mw=pv_act,
+            p_pv_mw=s.p_pv_mw,
+            p_charge_mw=s.p_charge_mw,
+            p_discharge_mw=s.p_discharge_mw,
+            p_aux_mw=s.p_aux_mw,
+            cfg=arb_cfg,
+        )
+        for s in (rules, mpc, perfect)
+        if s is not None
+    }
     return EmsComparison(
         fixed_rules=rules,
         predictive_mpc=mpc,
@@ -464,4 +487,5 @@ def compare_ems_strategies(
         forecast_error_net_eur=err_net,
         pv_forecast_mwh=pv_fc_mwh,
         pv_actual_mwh=float(pv_act.sum() * dt_h),
+        added_values=added_values,
     )

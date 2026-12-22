@@ -33,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from vega import __version__
 from vega.artifacts import write_json
 from vega.bess import BessModel
-from vega.market import ArbitrageConfig
+from vega.market import ArbitrageConfig, pv_only_export_mw
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
@@ -43,7 +43,6 @@ from vega.sim.annual import (
     DEFAULT_MARKET_CSV,
     DEFAULT_WEATHER_CSV,
     period_windows,
-    pv_only_export_mw,
 )
 from vega.sim.rolling import dispatch_rolling
 

@@ -43,6 +43,15 @@
     "scope": "Shadow EMS on OMIE day-ahead prices only (no plant actuation, no aFRR/mFRR)",
     "strategies": {
       "fixed_rules": {
+        "added_value": {
+          "auxiliaries_eur": -682.85,
+          "auxiliaries_mwh": 10.95,
+          "charge_opportunity_eur": -153.12,
+          "curtailment_avoided_eur": 0.0,
+          "curtailment_avoided_mwh": 211.009,
+          "discharge_sale_eur": 39058.87,
+          "total_eur": 38222.9
+        },
         "bess_charged_mwh": 307.009,
         "bess_discharged_mwh": 270.168,
         "bess_equivalent_cycles": 0.7817,
@@ -53,6 +62,15 @@
         "revenue_eur": 50596.15
       },
       "perfect_foresight": {
+        "added_value": {
+          "auxiliaries_eur": -716.21,
+          "auxiliaries_mwh": 11.527,
+          "charge_opportunity_eur": 0.0,
+          "curtailment_avoided_eur": 0.0,
+          "curtailment_avoided_mwh": 368.411,
+          "discharge_sale_eur": 45911.47,
+          "total_eur": 45195.26
+        },
         "bess_charged_mwh": 368.411,
         "bess_discharged_mwh": 324.202,
         "bess_equivalent_cycles": 0.9381,

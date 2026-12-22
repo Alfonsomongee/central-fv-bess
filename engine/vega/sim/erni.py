@@ -26,7 +26,7 @@ import pandas as pd
 from vega import __version__
 from vega.artifacts import write_json
 from vega.data.live_weather import MADRID_TZ, local_day_bounds_utc
-from vega.market import ArbitrageConfig
+from vega.market import ArbitrageConfig, pv_only_export_mw
 from vega.pv import simulate_pv
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
@@ -40,7 +40,6 @@ from vega.sim.annual import (
     DEFAULT_WEATHER_CSV,
     DEFAULT_YEAR_END,
     DEFAULT_YEAR_START,
-    pv_only_export_mw,
     simulate_year_detailed,
 )
 
@@ -49,7 +48,6 @@ __all__ = [
     "ErniOutput",
     "calibrate_export_limit",
     "load_erni_series",
-    "pv_only_export_mw",
     "run_erni",
     "write_erni_artifact",
 ]

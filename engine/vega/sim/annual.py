@@ -36,7 +36,12 @@ from vega.bess import (
 )
 from vega.contracts import YearRun
 from vega.data.live_weather import local_day_bounds_utc
-from vega.market import ArbitrageConfig, EmsRuleConfig, simulate_fixed_rules
+from vega.market import (
+    ArbitrageConfig,
+    EmsRuleConfig,
+    pv_only_export_mw,
+    simulate_fixed_rules,
+)
 from vega.pv import simulate_pv
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
@@ -106,13 +111,6 @@ class AnnualOutput:
     days: pd.DataFrame
     manifest: dict[str, Any]
     degradation_10y: list[dict[str, Any]]
-
-
-def pv_only_export_mw(
-    prices_eur_per_mwh: np.ndarray, pv_available_mw: np.ndarray, limit_mw: float | np.ndarray
-) -> np.ndarray:
-    """PV-only counterfactual: export up to the limit, nothing at zero or negative prices."""
-    return np.where(prices_eur_per_mwh > 0.0, np.minimum(pv_available_mw, limit_mw), 0.0)
 
 
 def _complete_days(pv_index: pd.DatetimeIndex, price_index: pd.DatetimeIndex) -> list[date]:

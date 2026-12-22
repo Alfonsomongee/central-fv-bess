@@ -59,9 +59,14 @@ def _ems(
         bess_model=BessModel.from_registry(reg),
         pv_forecast_ac_mw=forecast,
     )
-    manifest = result.to_manifest()
+    assert result.predictive_mpc is not None and result.forecast_error_cost_eur is not None
     return {
-        k: manifest[k] for k in ("pv_only_revenue_eur", "forecast_error_cost_eur", "strategies")
+        "pv_only_revenue_eur": round(result.pv_only_revenue_eur, 2),
+        "forecast_error_cost_eur": round(result.forecast_error_cost_eur, 2),
+        "strategies": {
+            s.name: s.kpi_dict()
+            for s in (result.fixed_rules, result.predictive_mpc, result.perfect_foresight)
+        },
     }
 
 

@@ -132,6 +132,44 @@ class PvForecastProvenance(BaseModel):
     """
 
 
+class AddedValue(BaseModel):
+    """
+    Signed contributions to revenue_eur minus ems.pv_only_revenue_eur; the four in EUR add up to total_eur to the cent (ADR 0042). Absent in files published before 2026-12-22.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    discharge_sale_eur: float
+    """
+    Energy that the battery delivers, at the price of that moment.
+    """
+    charge_opportunity_eur: float
+    """
+    What the stored energy would have earned (or cost, if bought) when it was stored. PV at a price of zero or below would not have been sold: 0.
+    """
+    curtailment_avoided_eur: float
+    """
+    PV that PV alone would have lost for lack of access, at the price of that moment. At a price of zero or below it is worth 0 until it is sold.
+    """
+    auxiliaries_eur: float
+    """
+    Consumption of the battery auxiliaries, at the price of each moment.
+    """
+    total_eur: float
+    """
+    Sum of the four. Cycling is apart, in cycle_cost_eur.
+    """
+    curtailment_avoided_mwh: float
+    """
+    PV energy used that PV alone would have curtailed, at any price.
+    """
+    auxiliaries_mwh: Annotated[float, Field(ge=0.0)]
+    """
+    Energy consumed by the battery auxiliaries.
+    """
+
+
 class EmsStrategy(BaseModel):
     """
     Result of one dispatch strategy over the day.
@@ -172,6 +210,7 @@ class EmsStrategy(BaseModel):
     """
     State of charge at the end of the day. Absent in files published before 2026-12-22.
     """
+    added_value: AddedValue | None = None
 
 
 class Strategies(BaseModel):

@@ -35,7 +35,7 @@ from vega.bess import (
     equivalent_full_cycles,
     simulate_degradation_multiyear,
 )
-from vega.market import ArbitrageConfig
+from vega.market import ArbitrageConfig, pv_only_export_mw
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
@@ -46,7 +46,6 @@ from vega.sim.annual import (
     DEFAULT_MARKET_CSV,
     DEFAULT_WEATHER_CSV,
     period_windows,
-    pv_only_export_mw,
 )
 from vega.sim.rolling import RollingWindow, dispatch_rolling
 

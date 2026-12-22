@@ -104,6 +104,12 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
   `MPC ≤ óptimo` en `2026-05-26` y los fixtures reales grabados.
 - Coste del error de previsión bruto y neto de ciclado: caso de 4 h con batería sin pérdidas resuelto
   a mano (`80 €` y `75 €`), igualdad a `1e-6 €` (`test_ems.py`).
+- Desglose del ingreso que añade la batería (ADR 0042, `test_added_value_validation.py`): cuatro
+  cuartos resueltos a mano, a `1e-9 €`; en días con precios negativos, recorte, sin ciclado y con
+  carga desde red, las partidas publicadas suman al céntimo la diferencia con «solo FV».
+- Bucles de la batería (`test_dispatch_characterization.py`): el EMS, el año, el precio capturado y la
+  matriz de sensibilidad dan los resultados redondeados congelados antes de compartir código
+  (igualdad exacta).
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
 ### 2.6 Activos 3D e implantación

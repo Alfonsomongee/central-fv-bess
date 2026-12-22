@@ -88,6 +88,13 @@ class ArbitrageResult:
     net_objective_eur: float
 
 
+def pv_only_export_mw(
+    prices_eur_per_mwh: np.ndarray, pv_available_mw: np.ndarray, limit_mw: float | np.ndarray
+) -> np.ndarray:
+    """PV-only counterfactual: export up to the limit, nothing at zero or negative prices."""
+    return np.where(prices_eur_per_mwh > 0.0, np.minimum(pv_available_mw, limit_mw), 0.0)
+
+
 def optimize_arbitrage(
     *,
     prices_eur_per_mwh: np.ndarray,
