@@ -8,11 +8,22 @@ from pydantic import BaseModel
 
 from vega.contracts.generated.daily_ledger import DailyLedger
 from vega.contracts.generated.forecast_snapshot import ForecastSnapshot
+from vega.contracts.generated.history_index import HistoryIndex
 from vega.contracts.generated.live_index import LiveIndex
+from vega.contracts.generated.month_manifests import MonthManifests
 from vega.contracts.generated.run_manifest import RunManifest
 from vega.contracts.generated.year import YearRun
 
-__all__ = ["DailyLedger", "ForecastSnapshot", "LiveIndex", "RunManifest", "YearRun", "parse"]
+__all__ = [
+    "DailyLedger",
+    "ForecastSnapshot",
+    "HistoryIndex",
+    "LiveIndex",
+    "MonthManifests",
+    "RunManifest",
+    "YearRun",
+    "parse",
+]
 
 
 def parse[T: BaseModel](model: type[T], text: str) -> T:

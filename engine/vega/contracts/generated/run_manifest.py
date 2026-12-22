@@ -413,6 +413,10 @@ class RunManifest(BaseModel):
     engine_version: Annotated[str, Field(min_length=1)]
     registry_hash: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
     topology_hash: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+    pv_model_hash: Annotated[str | None, Field(pattern="^[0-9a-f]{64}$")] = None
+    """
+    Hash of the registry parameters that shape the PV production. Real days only; absent in files published before 2026-12-22.
+    """
     illustrative_parameters: list[IllustrativeParameter]
     """
     Registry keys without a source that enter this run.

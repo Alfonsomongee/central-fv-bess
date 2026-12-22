@@ -12,11 +12,11 @@ import requests
 from live_fixtures import NOW, fake_fetch, fake_prices, fast_simulate_day
 
 from vega.artifacts import sha256_file
-from vega.sim import real_day, supabase_sync
+from vega.sim import live_publication, real_day, supabase_sync
 from vega.sim.forecasts import read_forecast_snapshot
-from vega.sim.history import HistoryCorruptError
+from vega.sim.history import HistoryCorruptError, read_history_manifest
 from vega.sim.ledger import build_ledger_row, load_daily_ledger_rows
-from vega.sim.real_day import RealDaysReport, run_real_days
+from vega.sim.live_publication import RealDaysReport, run_real_days
 
 OBSERVED, TODAY, SCHEDULED = "2026-12-09", "2026-12-10", "2026-12-11"
 
@@ -98,6 +98,17 @@ def test_the_issue_times_of_the_forecast_reach_the_ledger(tmp_path: Path) -> Non
     assert row["forecast_origin"] == "d_minus_1"
     assert row["forecast_first_issued_utc"] == "2026-12-10T11:41:36Z"
     assert row["forecast_issued_utc"] == "2026-12-10T14:41:36Z"
+
+
+def test_a_run_archives_the_manifest_and_the_index(tmp_path: Path) -> None:
+    _run(tmp_path)
+    history = tmp_path / "history"
+    manifest = read_history_manifest(history, date.fromisoformat(OBSERVED))
+    published = json.loads((tmp_path / "out" / "observed.manifest.json").read_text("utf-8"))
+    assert manifest == published
+    assert len(published["pv_model_hash"]) == 64
+    index = json.loads((history / "index.json").read_text("utf-8"))
+    assert [d["date_local"] for d in index["days"]] == [OBSERVED]
 
 
 def test_a_second_run_of_the_same_hour_changes_nothing(tmp_path: Path) -> None:
@@ -249,7 +260,7 @@ def test_the_sync_offers_the_whole_ledger(tmp_path: Path, monkeypatch: pytest.Mo
         offered.append([r["date_local"] for r in rows])
         return supabase_sync.SyncReport("synced", len(rows))
 
-    monkeypatch.setattr(real_day, "sync_ledger", record)
+    monkeypatch.setattr(live_publication, "sync_ledger", record)
     _run(tmp_path, sync_supabase=True)
     assert offered == [[OBSERVED, TODAY]]
 

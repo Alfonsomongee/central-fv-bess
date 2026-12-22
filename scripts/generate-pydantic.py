@@ -25,6 +25,11 @@ SCHEMAS: tuple[tuple[str, str], ...] = (
         "../packages/schema/forecast-snapshot.schema.json",
         "vega/contracts/generated/forecast_snapshot.py",
     ),
+    ("../packages/schema/history-index.schema.json", "vega/contracts/generated/history_index.py"),
+    (
+        "../packages/schema/month-manifests.schema.json",
+        "vega/contracts/generated/month_manifests.py",
+    ),
     ("../packages/schema/year.schema.json", "vega/contracts/generated/year.py"),
 )
 

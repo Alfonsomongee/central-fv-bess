@@ -39,7 +39,7 @@ from vega.sim import (
 )
 from vega.sim.erni import DEFAULT_ERNI_CSV
 from vega.sim.history import HistoryCorruptError
-from vega.sim.real_day import run_real_days
+from vega.sim.live_publication import run_real_days
 from vega.topology import (
     DEFAULT_TOPOLOGY_JSON_PATH,
     DEFAULT_TOPOLOGY_PATH,

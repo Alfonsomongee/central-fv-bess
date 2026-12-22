@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/history-index.schema.json",
+  "title": "HistoryIndex",
+  "description": "`history/index.json`: where the quarters and the manifest of each archived day are (ADR 0044).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "updated_utc",
+    "files",
+    "days"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "updated_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "files": {
+      "type": "object",
+      "description": "Digest of every archive file, by its path relative to `history/`.",
+      "additionalProperties": {
+        "$ref": "#/$defs/ArchiveFile"
+      }
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ArchivedDay"
+      },
+      "description": "One entry per observed day, oldest first."
+    }
+  },
+  "$defs": {
+    "ArchiveFile": {
+      "description": "Lets a reader check that the file it got is the one of this index.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ArchivedDay": {
+      "description": "One local day.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_local",
+        "parquet",
+        "manifest"
+      ],
+      "properties": {
+        "date_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "parquet": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file of the day, or of the whole month once it is over (ADR 0037): then the day is the rows between its two local midnights."
+        },
+        "manifest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "A manifest, or the manifests of the month by date. Null for days archived before 2026-12-22."
+        }
+      }
+    }
+  }
+}

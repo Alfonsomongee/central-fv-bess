@@ -57,11 +57,51 @@ def fake_prices(day: date) -> pd.DataFrame:
     return parse_marginalpdbc(path.read_text(encoding="latin-1"))
 
 
+def synthetic_fetch(requests_seen: list[dict[str, Any]]) -> Any:
+    """Provider that covers whatever window it is asked for with a plausible flat day."""
+
+    def fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
+        requests_seen.append({"url": url, **params})
+        if url == SATELLITE_ARCHIVE_URL:
+            first = pd.Timestamp(str(params["start_date"]), tz="UTC")
+            last = pd.Timestamp(str(params["end_date"]), tz="UTC") + pd.Timedelta(hours=23)
+        else:
+            # Generous window: the function under test selects the local day from it.
+            first = pd.Timestamp("2026-01-01", tz="UTC")
+            last = pd.Timestamp("2027-01-05T23:00", tz="UTC")
+        times = pd.date_range(first, last, freq="1h")
+        values = {
+            "shortwave_radiation": 100.0,
+            "direct_normal_irradiance": 50.0,
+            "diffuse_radiation": 60.0,
+            "temperature_2m": 12.0,
+            "wind_speed_10m": 2.0,
+        }
+        names = str(params["hourly"]).split(",")
+        return {
+            "utc_offset_seconds": 0,
+            "elevation": 210.0,
+            "hourly": {
+                "time": [t.strftime("%Y-%m-%dT%H:%M") for t in times],
+                **{n: [values[n]] * len(times) for n in names},
+            },
+        }
+
+    return fetch
+
+
+def synthetic_prices(day: date) -> pd.DataFrame:
+    """Prices of any local day (92, 96 or 100 quarters), the same every day."""
+    t0, t1 = local_day_bounds_utc(day)
+    idx = pd.date_range(t0, t1, freq="15min", inclusive="left", name="timestamp_utc")
+    return pd.DataFrame({"price_es_eur_per_mwh": np.linspace(20.0, 90.0, len(idx))}, index=idx)
+
+
 def fast_simulate_day(
     *,
     date_iso: str,
     prices_df: pd.DataFrame,
-    sources: dict[str, Any],
+    sources: dict[str, Any] | None = None,
     run_id: str | None = None,
     pv_forecast_ac_mw: np.ndarray | None = None,
     manifest_overrides: dict[str, Any] | None = None,
@@ -95,8 +135,9 @@ def fast_simulate_day(
         "date": date_iso,
         "steps": n,
         "registry_hash": reg.registry_hash,
-        "sources": sources,
     }
+    if sources is not None:
+        manifest["sources"] = sources
     manifest["kpis"] |= {
         "pv_ac_generated_mwh": 480.0,
         "poi_net_export_mwh": 432.0,

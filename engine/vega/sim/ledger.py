@@ -11,11 +11,11 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from vega.artifacts import write_csv_rows, write_json, write_parquet
+from vega.artifacts import write_csv_rows, write_json
 from vega.bess import BessModel, equivalent_full_cycles
 from vega.contracts import DailyLedger
 from vega.registry.check import Registry
-from vega.sim.history import DAYS_DIR, HistoryCorruptError, read_history_day, read_json_object
+from vega.sim.history import HistoryCorruptError, read_history_day, read_json_object
 from vega.sim.launch_day import LaunchDayOutput
 
 LEDGER_SCHEMA_VERSION = 1
@@ -215,7 +215,6 @@ def update_daily_ledger(
     *,
     reg: Registry,
     updated_utc: str,
-    observed_output: LaunchDayOutput | None = None,
 ) -> tuple[Path, Path]:
     """Merge ``new_rows`` into ``daily-ledger.json`` and ``daily-ledger.csv``."""
     by_day = {
@@ -226,11 +225,6 @@ def update_daily_ledger(
         day = str(row["date_local"])
         by_day[day] = merge_rows(by_day[day], row) if day in by_day else dict(row)
 
-    if observed_output is not None:
-        write_parquet(
-            history_dir / DAYS_DIR / f"{observed_output.date_iso}.parquet",
-            observed_output.timeseries,
-        )
     rows = [by_day[day] for day in sorted(by_day)]
     json_path = write_json(
         history_dir / LEDGER_JSON,

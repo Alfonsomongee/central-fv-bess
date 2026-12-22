@@ -62,6 +62,9 @@ _BOUNDS: dict[str, tuple[float, float]] = {
     "wind_speed_m_per_s": (0.0, 60.0),  # literal-ok: plausibility bound
 }
 
+#: How far back the Forecast API answers (``past_days``), counting the day of margin.
+FORECAST_PAST_DAYS_MAX = 92  # literal-ok: limit of the provider
+
 RealDayKind = Literal["observed", "today", "scheduled"]
 Fetcher = Callable[[str, dict[str, str | float]], dict[str, Any]]
 
@@ -175,6 +178,14 @@ def fetch_live_weather(
     if kind == "today" and offset != 0:
         raise ValueError(f"today run needs the current day, got {day} (today {today})")
 
+    # One day of margin on each side covers the UTC hours of a local day.
+    past_days = max(0, -offset) + 1
+    if past_days > FORECAST_PAST_DAYS_MAX:
+        raise LiveDataUnavailableError(
+            f"{day} is out of reach: the Forecast API answers for the last "
+            f"{FORECAST_PAST_DAYS_MAX} days"
+        )
+
     loc: dict[str, str | float] = {
         "latitude": latitude_deg,
         "longitude": longitude_deg,
@@ -190,8 +201,7 @@ def fetch_live_weather(
     forecast_params: dict[str, str | float] = {
         **loc,
         "hourly": ",".join(forecast_vars),
-        # One day of margin on each side covers the UTC hours of a local day.
-        "past_days": max(0, -offset) + 1,
+        "past_days": past_days,
         "forecast_days": max(0, offset) + 2,
     }
     fc_payload = _cached(fetch, FORECAST_URL, forecast_params, cache("forecast"))

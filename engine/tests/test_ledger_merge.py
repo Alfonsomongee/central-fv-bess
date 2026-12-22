@@ -57,7 +57,7 @@ def _row(kind: str, *, mpc: float | None, origin: str = "d_minus_1", **changes: 
 
 def _observed_day() -> LaunchDayOutput:
     day = date(2026, 12, 9)
-    return fast_simulate_day(date_iso=day.isoformat(), prices_df=fake_prices(day), sources={})
+    return fast_simulate_day(date_iso=day.isoformat(), prices_df=fake_prices(day))
 
 
 def _group(row: dict[str, Any]) -> dict[str, Any]:

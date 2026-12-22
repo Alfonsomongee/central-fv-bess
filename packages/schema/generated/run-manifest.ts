@@ -29,6 +29,10 @@ export interface RunManifest {
   registry_hash: string;
   topology_hash: string;
   /**
+   * Hash of the registry parameters that shape the PV production. Real days only; absent in files published before 2026-12-22.
+   */
+  pv_model_hash?: string;
+  /**
    * Registry keys without a source that enter this run.
    */
   illustrative_parameters: string[];

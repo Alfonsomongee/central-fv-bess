@@ -26,7 +26,7 @@ QUARTERS = pd.date_range("2026-12-10T23:00Z", periods=96, freq="15min")
 
 
 def _output(level_mw: float) -> Any:
-    out = fast_simulate_day(date_iso=DAY, prices_df=fake_prices(date(2026, 12, 11)), sources={})
+    out = fast_simulate_day(date_iso=DAY, prices_df=fake_prices(date(2026, 12, 11)))
     out.timeseries["p_pv_ac_available_mw"] = level_mw
     return out
 

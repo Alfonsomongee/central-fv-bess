@@ -10,7 +10,16 @@ from typing import Any
 import pandas as pd
 import pytest
 import requests
-from live_fixtures import LAT, LON, NOW, TODAY, fake_fetch, fake_prices, load_fixture
+from live_fixtures import (
+    LAT,
+    LON,
+    NOW,
+    TODAY,
+    fake_fetch,
+    fake_prices,
+    load_fixture,
+    synthetic_fetch,
+)
 
 from vega.bess.model import BessModel
 from vega.data.live_weather import (
@@ -24,7 +33,8 @@ from vega.data.live_weather import (
     parse_hourly,
 )
 from vega.registry.check import load_registry
-from vega.sim.real_day import madrid_today, run_real_day, run_real_days, target_day
+from vega.sim.live_publication import run_real_days
+from vega.sim.real_day import madrid_today, run_real_day, target_day
 
 
 def test_target_days_follow_madrid_calendar() -> None:
@@ -385,39 +395,6 @@ def test_a_scheduled_day_has_no_forecast_error(tmp_path: Path) -> None:
     assert ems["forecast_error_cost_eur"] == pytest.approx(0.0, abs=0.01)
 
 
-def _synthetic_fetch(requests_seen: list[dict[str, Any]]) -> Any:
-    """Provider that covers whatever window it is asked for with a plausible flat day."""
-
-    def fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-        requests_seen.append({"url": url, **params})
-        if url == SATELLITE_ARCHIVE_URL:
-            first = pd.Timestamp(str(params["start_date"]), tz="UTC")
-            last = pd.Timestamp(str(params["end_date"]), tz="UTC") + pd.Timedelta(hours=23)
-        else:
-            # Generous window: the function under test selects the local day from it.
-            first = pd.Timestamp("2026-01-01", tz="UTC")
-            last = pd.Timestamp("2027-01-05T23:00", tz="UTC")
-        times = pd.date_range(first, last, freq="1h")
-        values = {
-            "shortwave_radiation": 100.0,
-            "direct_normal_irradiance": 50.0,
-            "diffuse_radiation": 60.0,
-            "temperature_2m": 12.0,
-            "wind_speed_10m": 2.0,
-        }
-        names = str(params["hourly"]).split(",")
-        return {
-            "utc_offset_seconds": 0,
-            "elevation": 210.0,
-            "hourly": {
-                "time": [t.strftime("%Y-%m-%dT%H:%M") for t in times],
-                **{n: [values[n]] * len(times) for n in names},
-            },
-        }
-
-    return fetch
-
-
 @pytest.mark.parametrize(
     ("now", "day", "hours", "last_satellite_date"),
     [
@@ -445,7 +422,7 @@ def test_today_only_depends_on_the_injected_clock(
         longitude_deg=LON,
         today=day,
         now_utc=now,
-        fetch=_synthetic_fetch(seen),
+        fetch=synthetic_fetch(seen),
     )
     assert len(w.hourly) == hours
     satellite = next(r for r in seen if r["url"] == SATELLITE_ARCHIVE_URL)
