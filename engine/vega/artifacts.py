@@ -14,12 +14,11 @@ import json
 import os
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import pandas as pd
-from pydantic import BaseModel
-
-from vega.contracts import parse
+if TYPE_CHECKING:
+    import pandas as pd
+    from pydantic import BaseModel
 
 
 def _atomic(path: Path, write: Callable[[Path], object]) -> Path:
@@ -70,6 +69,9 @@ def write_json(
     """Write ``payload``; with a ``contract``, only if the text to be written follows it."""
     text = dumps_json(payload, indent=indent, sort_keys=sort_keys)
     if contract is not None:
+        # Here so that the command line starts without any dependency (vega doctor).
+        from vega.contracts import parse
+
         parse(contract, text)
     return write_text(path, text)
 

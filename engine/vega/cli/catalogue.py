@@ -7,7 +7,13 @@ import sys
 from pathlib import Path
 
 from vega.artifacts import write_json
-from vega.cli.common import Subcommands, add_registry_options, load_valid_registry
+from vega.cli.common import (
+    Subcommands,
+    add_json_option,
+    add_registry_options,
+    load_valid_registry,
+    report_check,
+)
 from vega.defaults import (
     DEFAULT_ADR_DIR,
     DEFAULT_BIBLIOGRAPHY_JSON_PATH,
@@ -29,25 +35,31 @@ def _registry_check(args: argparse.Namespace) -> int:
     from vega.registry.generated import Kind
 
     reg = load_registry(Path(args.dir), Path(args.adr_dir))
-    for name, keys in reg.files.items():
-        print(f"{name}: {len(keys)} parameters")
-    if args.illustrative:
-        illustrative = reg.keys_of_kind(Kind.illustrative)
-        print(f"\nIllustrative parameters ({len(illustrative)}):")
-        for key in illustrative:
-            print(f"  {key}")
-    if reg.issues:
-        print(f"\n{len(reg.issues)} problem(s):", file=sys.stderr)
-        for issue in reg.issues:
-            print(f"  {issue}", file=sys.stderr)
-        return 1
+    illustrative = reg.keys_of_kind(Kind.illustrative)
     verified = sum(p.verified for p in reg.parameters.values())
-    print(
-        f"\nOK: {len(reg.parameters)} parameters, {verified} verified, "
-        f"{len(reg.keys_of_kind(Kind.illustrative))} illustrative"
+    if not args.json:
+        for name, keys in reg.files.items():
+            print(f"{name}: {len(keys)} parameters")
+        if args.illustrative:
+            print(f"\nIllustrative parameters ({len(illustrative)}):")
+            for key in illustrative:
+                print(f"  {key}")
+        print()
+    code = report_check(
+        args,
+        reg.issues,
+        registry_hash=reg.registry_hash,
+        parameters=len(reg.parameters),
+        verified=verified,
+        illustrative=illustrative,
     )
-    print(f"registry_hash: {reg.registry_hash}")
-    return 0
+    if code == 0 and not args.json:
+        print(
+            f"OK: {len(reg.parameters)} parameters, {verified} verified, "
+            f"{len(illustrative)} illustrative"
+        )
+        print(f"registry_hash: {reg.registry_hash}")
+    return code
 
 
 def _registry_export(args: argparse.Namespace) -> int:
@@ -113,27 +125,26 @@ def _topology_check(args: argparse.Namespace) -> int:
 
     reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
     res = load_topology(Path(args.file), registry=reg)
-    if res.issues or res.topology is None:
-        print(f"{len(res.issues)} problem(s):", file=sys.stderr)
-        for issue in res.issues:
-            print(f"  {issue}", file=sys.stderr)
-        return 1
-
     topo = res.topology
-    plant = build_plant_network(topo, reg, grid_strength="normal")
-    pf = run_power_flow(plant)
-    if not pf.converged:
-        print("No-load power flow did not converge.", file=sys.stderr)
-        return 1
+    if res.issues or topo is None:
+        return report_check(args, res.issues or ["the topology could not be loaded"])
 
-    print(
-        f"OK: {topo.plant_id} — buses: {len(topo.buses)}, lines: {len(topo.lines)}, "
-        f"transformers: {len(topo.transformers)}, switches: {len(topo.switches)}, "
-        f"injections: {len(topo.injections)}"
-    )
-    print(f"no-load POI: P = {pf.p_poi_mw:.4f} MW, V = {pf.v_poi_pu:.4f} pu")
-    print(f"topology_hash: {res.topology_hash}")
-    return 0
+    pf = run_power_flow(build_plant_network(topo, reg, grid_strength="normal"))
+    if not pf.converged:
+        return report_check(args, ["No-load power flow did not converge."])
+
+    counts = {
+        "buses": len(topo.buses),
+        "lines": len(topo.lines),
+        "transformers": len(topo.transformers),
+        "switches": len(topo.switches),
+        "injections": len(topo.injections),
+    }
+    if not args.json:
+        print(f"OK: {topo.plant_id} — " + ", ".join(f"{k}: {n}" for k, n in counts.items()))
+        print(f"no-load POI: P = {pf.p_poi_mw:.4f} MW, V = {pf.v_poi_pu:.4f} pu")
+        print(f"topology_hash: {res.topology_hash}")
+    return report_check(args, [], topology_hash=res.topology_hash, **counts)
 
 
 def _topology_export(args: argparse.Namespace) -> int:
@@ -162,17 +173,15 @@ def _assets_check(args: argparse.Namespace) -> int:
     reg = load_registry(Path(args.registry_dir), Path(args.adr_dir))
     topo_res = load_topology(Path(args.topology), registry=reg)
     if topo_res.topology is None:
-        print("topology is invalid; run vega topology check", file=sys.stderr)
-        return 1
+        return report_check(args, ["topology is invalid; run vega topology check"])
     res = load_equipment(reg, topo_res.topology, Path(args.file))
     if res.issues or res.catalogue is None:
-        print(f"{len(res.issues)} problem(s):", file=sys.stderr)
-        for issue in res.issues:
-            print(f"  {issue}", file=sys.stderr)
-        return 1
-    print(f"OK: {res.catalogue.plant_id} — equipment: {len(res.catalogue.equipment)}")
-    print(f"equipment_hash: {res.equipment_hash}")
-    return 0
+        return report_check(args, res.issues or ["the equipment could not be loaded"])
+    count = len(res.catalogue.equipment)
+    if not args.json:
+        print(f"OK: {res.catalogue.plant_id} — equipment: {count}")
+        print(f"equipment_hash: {res.equipment_hash}")
+    return report_check(args, [], equipment_hash=res.equipment_hash, equipment=count)
 
 
 def _assets_export(args: argparse.Namespace) -> int:
@@ -236,6 +245,7 @@ def register(sub: Subcommands) -> None:
     check.add_argument(
         "--illustrative", action="store_true", help="list parameters with kind illustrative"
     )
+    add_json_option(check)
     check.set_defaults(handler=_registry_check)
 
     reg_export = registry_sub.add_parser(
@@ -294,6 +304,7 @@ def register(sub: Subcommands) -> None:
     )
     topo_check.add_argument("--file", default=str(DEFAULT_TOPOLOGY_PATH), help="topology YAML file")
     add_registry_options(topo_check)
+    add_json_option(topo_check)
     topo_check.set_defaults(handler=_topology_check)
     topo_export = topology_sub.add_parser(
         "export", help="write apps/web/public/topology/topology.json for the control room SLD"
@@ -313,6 +324,7 @@ def register(sub: Subcommands) -> None:
         "--topology", default=str(DEFAULT_TOPOLOGY_PATH), help="topology YAML file"
     )
     add_registry_options(assets_check)
+    add_json_option(assets_check)
     assets_check.set_defaults(handler=_assets_check)
     assets_export = assets_sub.add_parser(
         "export", help="write apps/web/public/equipment/equipment.json for the equipment sheet"

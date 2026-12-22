@@ -110,6 +110,10 @@ jobs:
         run: uv run python -m vega topology check
       - name: Equipment check
         run: uv run python -m vega assets check
+      # Lo publicado en apps/web/public sigue siendo lo que sale de este registro y se entiende
+      # entre sí: contratos, hashes, Parquet y cifras compartidas.
+      - name: Published files check
+        run: uv run python -m vega verify
 
   engine-windows:
     # Reproducibilidad entre plataformas (VALIDATION §1): solo pytest.

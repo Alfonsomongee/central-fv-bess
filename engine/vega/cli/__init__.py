@@ -10,7 +10,7 @@ import argparse
 from collections.abc import Sequence
 
 from vega import __version__
-from vega.cli import catalogue, runs, studies
+from vega.cli import catalogue, maintenance, runs, studies
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"vega {__version__}")
     sub = parser.add_subparsers(dest="command")
-    for family in (catalogue, studies, runs):
+    for family in (catalogue, studies, runs, maintenance):
         family.register(sub)
     return parser
 

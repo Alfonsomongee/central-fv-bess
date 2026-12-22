@@ -28,14 +28,14 @@ from vega.sim.launch_day import LaunchDayOutput
 REGISTRY = {"--registry-dir", "--adr-dir"}
 PERIOD = {"--weather-csv", "--market-csv", "--start", "--end"}
 COMMANDS: dict[str, set[str]] = {
-    "registry check": {"--dir", "--adr-dir", "--illustrative"},
+    "registry check": {"--dir", "--adr-dir", "--illustrative", "--json"},
     "registry export": {"--out", *REGISTRY},
     "bibliography export": {"--out", *REGISTRY},
     "references export": {"--data", "--out"},
     "trace export": {"--out"},
-    "topology check": {"--file", *REGISTRY},
+    "topology check": {"--file", "--json", *REGISTRY},
     "topology export": {"--file", "--out", *REGISTRY},
-    "assets check": {"--file", "--topology", *REGISTRY},
+    "assets check": {"--file", "--topology", "--json", *REGISTRY},
     "assets export": {"--file", "--out", "--topology", *REGISTRY},
     "layout export": {"--out", *REGISTRY},
     "validation export": {"--out", *REGISTRY},
@@ -56,6 +56,8 @@ COMMANDS: dict[str, set[str]] = {
     "run backfill": {"--from", "--to", "--history-dir", "--cache-dir", "--dry-run"},
     "run event": {"--out-dir", "--grid", *REGISTRY},
     "dip": {"--out-dir", "--post-dir"},
+    "verify": {"--public-dir", "--live-dir", "--json"},
+    "doctor": {"--json"},
 }
 
 
@@ -152,6 +154,32 @@ def test_a_check_prints_the_hash_of_what_it_checked(
     out = capsys.readouterr().out
     assert "OK: " in out
     assert f"{hash_name}: " in out
+
+
+@pytest.mark.parametrize(
+    ("command", "facts"),
+    [
+        ("registry check", {"registry_hash", "parameters", "verified", "illustrative"}),
+        ("topology check", {"topology_hash", "buses"}),
+        ("assets check", {"equipment_hash", "equipment"}),
+    ],
+)
+def test_a_check_can_answer_in_json(
+    command: str, facts: set[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([*command.split(), "--json"]) == 0
+    good = json.loads(capsys.readouterr().out)
+    assert good["ok"] is True
+    assert good["problems"] == []
+    assert facts <= good.keys()
+    source = "--dir" if command == "registry check" else "--file"
+    broken = tmp_path / "broken.yaml"
+    broken.write_text("nothing: true\n", encoding="utf-8")
+    where = tmp_path if source == "--dir" else broken
+    assert main([*command.split(), source, str(where), "--json"]) == 1
+    bad = json.loads(capsys.readouterr().out)
+    assert bad["ok"] is False
+    assert bad["problems"]
 
 
 @pytest.mark.parametrize(

@@ -25,6 +25,7 @@ from vega.data.live_weather import (
 from vega.data.omie import parse_marginalpdbc
 from vega.registry.check import load_registry
 from vega.sim.launch_day import LaunchDayOutput
+from vega.sim.live_publication import RealDaysReport, run_real_days
 
 FIXTURES = Path(__file__).parent / "fixtures" / "live"
 PUBLISHED_TODAY = FIXTURES.parent / "live_runs" / "today.manifest.json"
@@ -97,6 +98,21 @@ def synthetic_prices(day: date) -> pd.DataFrame:
     return pd.DataFrame({"price_es_eur_per_mwh": np.linspace(20.0, 90.0, len(idx))}, index=idx)
 
 
+def publish_offline(root: Path, now: datetime = NOW, **changes: Any) -> RealDaysReport:
+    """``vega run real-days`` into ``root/out`` and ``root/history`` with synthetic providers."""
+    return run_real_days(
+        **{
+            "out_dir": root / "out",
+            "cache_dir": root / "cache",
+            "history_dir": root / "history",
+            "now_utc": now,
+            "fetch": synthetic_fetch([]),
+            "prices_for": synthetic_prices,
+            **changes,
+        }
+    )
+
+
 def fast_simulate_day(
     *,
     date_iso: str,
@@ -120,6 +136,10 @@ def fast_simulate_day(
     df = pd.DataFrame(
         {
             "p_pv_ac_available_mw": np.full(n, 20.0),
+            "p_pv_mw": np.full(n, 20.0),
+            # 80 MWh in and 70.4 MWh out, four hours each.
+            "p_bess_mw": np.where(np.arange(n) < 16, -20.0, 0.0)
+            + np.where(np.arange(n) >= n - 16, 17.6, 0.0),
             "bess_temp_cell_c": np.full(n, 28.5),
             "price_es_eur_per_mwh": prices,
             "p_poi_mw": np.full(n, 18.0),
@@ -139,8 +159,8 @@ def fast_simulate_day(
     if sources is not None:
         manifest["sources"] = sources
     manifest["kpis"] |= {
-        "pv_ac_generated_mwh": 480.0,
-        "poi_net_export_mwh": 432.0,
+        "pv_ac_generated_mwh": 20.0 * n / 4,
+        "poi_net_export_mwh": 18.0 * n / 4,
         "bess_charged_mwh": 80.0,
         "bess_discharged_mwh": 70.4,
         "bess_equivalent_cycles": 0.1833,

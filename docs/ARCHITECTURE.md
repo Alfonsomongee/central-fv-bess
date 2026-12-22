@@ -249,6 +249,24 @@ Los 12 escenarios de la v0 (M1–M12) se reescriben como **configuraciones** del
 (fecha, meteorología, evento, parámetros de red), no como curvas guionizadas. Si un escenario
 no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta que pueda.
 
+### 5.9 Línea de órdenes y comprobaciones
+
+`python -m vega <comando>` (`vega/cli/`, una familia por módulo). Cada comando carga sus dependencias
+al ejecutarse, y los valores por defecto (rutas y fechas) están en `vega/defaults.py`.
+
+| Comando | Qué hace | Salida |
+|---|---|---|
+| `registry check`, `topology check`, `assets check` | Validan los datos declarados | 0 bien · 1 con problemas |
+| `verify` | Comprueba `apps/web/public` sin escribir: contratos, hashes del registro, de la topología y de los parámetros de cada estudio, Parquet frente a manifiesto, y cifras que comparten `year`, `capture_prices` y `bess_sensitivity`. Los ficheros exportados se generan de nuevo en memoria y se comparan | 0 bien · 1 con problemas |
+| `verify --live-dir DIR` | Lo mismo con una copia de la rama `live-runs`, incluido su histórico | 0 bien · 1 con problemas |
+| `doctor` | Dice qué puede ejecutar esta máquina: Python, dependencias, HiGHS, extras y qué claves hay, sin enseñarlas | 0 si se puede simular · 1 si falta algo necesario |
+| `run real-days` | Publica los días reales (§8) | 0 · 1 si no hay ningún día · 3 si no puede leer el histórico |
+| `run backfill` | Rellena días del histórico (ADR 0044) | 0 · 1 si algún día queda incompleto · 3 si no puede leer el histórico |
+
+Un argumento mal escrito sale siempre con 2. Los comandos `check`, `verify` y `doctor` aceptan
+`--json`: `ok` más la lista de problemas (en `doctor`, la de comprobaciones). Otra versión del motor en un fichero
+publicado es un aviso, no un error: publicar una versión no cambia las cifras por sí solo.
+
 ## 6. API del motor (`apps/engine-api`)
 
 - `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/signals?names=...&from=&to=&decimate=`

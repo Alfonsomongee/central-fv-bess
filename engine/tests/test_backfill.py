@@ -9,7 +9,7 @@ from typing import Any
 
 import pandas as pd
 import pytest
-from live_fixtures import fast_simulate_day, synthetic_fetch, synthetic_prices
+from live_fixtures import fast_simulate_day, publish_offline, synthetic_fetch, synthetic_prices
 
 from vega.artifacts import write_json
 from vega.cli import main
@@ -21,7 +21,6 @@ from vega.sim.backfill import backfill_days, find_gaps
 from vega.sim.forecasts import pv_model_hash, save_forecast_snapshot
 from vega.sim.history import read_history_day, read_history_manifest
 from vega.sim.ledger import load_daily_ledger_rows
-from vega.sim.live_publication import RealDaysReport, run_real_days
 
 NOW = datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC)
 STAMP = "2026-12-10T14:41:36Z"
@@ -40,20 +39,6 @@ def _fill(tmp_path: Path, *days: date, **changes: Any) -> dict[date, str | None]
             "history_dir": tmp_path / "history",
             "cache_dir": tmp_path / "cache",
             "now_utc": NOW,
-            "fetch": synthetic_fetch([]),
-            "prices_for": synthetic_prices,
-            **changes,
-        }
-    )
-
-
-def _publish(tmp_path: Path, now: datetime = NOW, **changes: Any) -> RealDaysReport:
-    return run_real_days(
-        **{
-            "out_dir": tmp_path / "out",
-            "cache_dir": tmp_path / "cache",
-            "history_dir": tmp_path / "history",
-            "now_utc": now,
             "fetch": synthetic_fetch([]),
             "prices_for": synthetic_prices,
             **changes,
@@ -91,7 +76,7 @@ def test_a_day_is_complete_with_its_closed_row_its_quarters_and_its_manifest(
 
 def test_a_day_that_stayed_in_progress_is_a_gap_and_closes(tmp_path: Path) -> None:
     """The observed run of the 11th never happened, so the 10th stayed as `today`."""
-    _publish(tmp_path)
+    publish_offline(tmp_path)
     today = date(2026, 12, 10)
     assert _rows(tmp_path)["2026-12-10"]["day_kind"] == "today"
     later = NOW + timedelta(days=3)
@@ -186,32 +171,32 @@ def test_clock_changes_are_whole_days(tmp_path: Path, day: date) -> None:
 
 def test_the_pipeline_fills_recent_gaps_a_few_at_a_time(tmp_path: Path) -> None:
     """Six days without runs: each publication closes two of them, newest first."""
-    _publish(tmp_path, NOW - timedelta(days=6))
+    publish_offline(tmp_path, NOW - timedelta(days=6))
     history = tmp_path / "history"
     first, yesterday = date(2026, 12, 3), date(2026, 12, 9)
     assert [g.day.day for g in find_gaps(history, start=first, end=yesterday)] == [4, 5, 6, 7, 8, 9]
-    report = _publish(tmp_path)
+    report = publish_offline(tmp_path)
     assert report.filled == [date(2026, 12, 8), date(2026, 12, 7)]
     assert [g.day.day for g in find_gaps(history, start=first, end=yesterday)] == [4, 5, 6]
-    _publish(tmp_path)
-    assert _publish(tmp_path).filled == [date(2026, 12, 4)]
+    publish_offline(tmp_path)
+    assert publish_offline(tmp_path).filled == [date(2026, 12, 4)]
     assert find_gaps(history, start=first, end=yesterday) == []
     before = _tree(tmp_path)
-    assert _publish(tmp_path).filled == []
+    assert publish_offline(tmp_path).filled == []
     assert _tree(tmp_path) == before
 
 
 def test_a_gap_that_cannot_be_filled_is_a_warning_and_the_publication_goes_on(
     tmp_path: Path,
 ) -> None:
-    _publish(tmp_path, NOW - timedelta(days=3))
+    publish_offline(tmp_path, NOW - timedelta(days=3))
 
     def prices(day: date) -> pd.DataFrame:
         if day == date(2026, 12, 8):
             raise LiveDataUnavailableError("no OMIE file")
         return synthetic_prices(day)
 
-    report = _publish(tmp_path, prices_for=prices)
+    report = publish_offline(tmp_path, prices_for=prices)
     assert all(d.output is not None for d in report.days)
     assert report.filled == [date(2026, 12, 7)]
     assert report.warnings == ["2026-12-08 is still incomplete: no OMIE file"]
@@ -219,14 +204,14 @@ def test_a_gap_that_cannot_be_filled_is_a_warning_and_the_publication_goes_on(
 
 def test_the_pipeline_does_not_replace_figures_of_another_registry(tmp_path: Path) -> None:
     """A closed day that only lacks its manifest keeps its figures unless someone asks."""
-    _publish(tmp_path, NOW - timedelta(days=3))
+    publish_offline(tmp_path, NOW - timedelta(days=3))
     history = tmp_path / "history"
     ledger = json.loads((history / "daily-ledger.json").read_text("utf-8"))
     ledger["rows"][0]["registry_hash"] = "0" * 64
     write_json(history / "daily-ledger.json", ledger)
     (history / "days" / "2026-12-06.manifest.json").unlink()
-    _publish(tmp_path)
-    assert _publish(tmp_path).filled == []
+    publish_offline(tmp_path)
+    assert publish_offline(tmp_path).filled == []
     assert _rows(tmp_path)["2026-12-06"]["registry_hash"] == "0" * 64
     _fill(tmp_path, date(2026, 12, 6))
     assert _rows(tmp_path)["2026-12-06"]["registry_hash"] == REG.registry_hash
