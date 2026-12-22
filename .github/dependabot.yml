@@ -1,0 +1,32 @@
+# Una PR al mes por ecosistema. Los límites de abajo no son preferencias: Smart App Control bloquea
+# esas versiones en el PC del autor (ADR 0006 y 0008). Subirlas exige repetir la comprobación y
+# actualizar la ADR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      npm: { patterns: ["*"] }
+    ignore:
+      - dependency-name: vite            # 8 necesita el binario nativo de Rolldown
+        versions: [">=8"]
+      - dependency-name: "@vitejs/plugin-react"   # 6 pide Vite 8
+        versions: [">=6"]
+
+  - package-ecosystem: uv
+    directory: /engine
+    schedule: { interval: monthly }
+    groups:
+      python: { patterns: ["*"] }
+    ignore:
+      - dependency-name: scipy           # 1.17 en adelante, sin comprobar; 1.18 bloqueada
+        versions: [">=1.17"]
+      - dependency-name: mypy            # 1.19 depende de librt, bloqueada
+        versions: [">=1.19"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
