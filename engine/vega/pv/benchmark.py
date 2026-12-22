@@ -74,13 +74,6 @@ def _registry_with(reg: Registry, key: str, value: float | str) -> Registry:
     return clone
 
 
-def _pct(reg: Registry, key: str) -> float:
-    value = reg.parameters[key].value
-    if not isinstance(value, int | float) or isinstance(value, bool):
-        raise TypeError(f"{key} is not numeric")
-    return float(value) / 100.0
-
-
 def pvgis_api_version(source_md: Path) -> str:
     """PVGIS API version from the request URLs recorded in ``SOURCE.md`` (``/api/v5_3/``)."""
     found = set(re.findall(r"/api/v(\d+)_(\d+)/", source_md.read_text(encoding="utf-8")))
@@ -95,21 +88,20 @@ def run_pvgis_benchmark(registry: Registry, pvgis_dir: Path = PVGIS_DIR) -> Pvgi
     weather, elevation_m = load_pvgis_tmy_hourly(pvgis_dir / PVGIS_TMY_FILE)
     calc = load_pvgis_pvcalc(pvgis_dir / PVGIS_PVCALC_FILE)
     location = calc["inputs"]["location"]
-    if (
-        location["latitude"] != registry.parameters["site.latitude_deg"].value
-        or location["longitude"] != registry.parameters["site.longitude_deg"].value
-    ):
+    if location["latitude"] != registry.number("site.latitude_deg") or location[
+        "longitude"
+    ] != registry.number("site.longitude_deg"):
         raise ValueError("PVGIS request location does not match site.latitude/longitude_deg")
     if calc["inputs"]["mounting_system"]["inclined_axis"]["slope"]["value"] != 0:
         raise ValueError("PVGIS request is not a horizontal single-axis tracker")
     totals = calc["outputs"]["totals"]["inclined_axis"]
 
     chain = (
-        (1.0 - _pct(registry, "pv.dc_soiling_loss_pct"))
-        * (1.0 - _pct(registry, "pv.dc_mismatch_loss_pct"))
-        * (1.0 - _pct(registry, "pv.dc_wiring_loss_pct"))
-        * (1.0 - _pct(registry, "pv.dc_availability_loss_pct"))
-        * _pct(registry, "pv.inverter_efficiency_pct")
+        (1.0 - registry.fraction("pv.dc_soiling_loss_pct"))
+        * (1.0 - registry.fraction("pv.dc_mismatch_loss_pct"))
+        * (1.0 - registry.fraction("pv.dc_wiring_loss_pct"))
+        * (1.0 - registry.fraction("pv.dc_availability_loss_pct"))
+        * registry.fraction("pv.inverter_efficiency_pct")
     )
     pvgis_loss = float(calc["inputs"]["pv_module"]["system_loss"]) / 100.0
     yield_pvgis = float(totals["E_y"]) / (1.0 - pvgis_loss) * chain

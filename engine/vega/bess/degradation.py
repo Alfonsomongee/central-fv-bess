@@ -20,13 +20,6 @@ import numpy as np
 from vega.registry.check import Registry
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
 @dataclass(frozen=True)
 class LfpDegradationParams:
     """Empirical calendar + cycling coefficients of NREL BLAST-Lite ``Lfp_Gr_250AhPrismatic``."""
@@ -45,16 +38,16 @@ class LfpDegradationParams:
     @classmethod
     def from_registry(cls, reg: Registry) -> LfpDegradationParams:
         return cls(
-            p1=_num(reg, "bess.deg_lfp_p1_ratio"),
-            p2=_num(reg, "bess.deg_lfp_p2_ratio"),
-            p3=_num(reg, "bess.deg_lfp_p3_ratio"),
-            pcal=_num(reg, "bess.deg_lfp_pcal_ratio"),
-            p4=_num(reg, "bess.deg_lfp_p4_ratio"),
-            p5=_num(reg, "bess.deg_lfp_p5_ratio"),
-            p6=_num(reg, "bess.deg_lfp_p6_ratio"),
-            p7=_num(reg, "bess.deg_lfp_p7_ratio"),
-            p8=_num(reg, "bess.deg_lfp_p8_ratio"),
-            pcyc=_num(reg, "bess.deg_lfp_pcyc_ratio"),
+            p1=reg.number("bess.deg_lfp_p1_ratio"),
+            p2=reg.number("bess.deg_lfp_p2_ratio"),
+            p3=reg.number("bess.deg_lfp_p3_ratio"),
+            pcal=reg.number("bess.deg_lfp_pcal_ratio"),
+            p4=reg.number("bess.deg_lfp_p4_ratio"),
+            p5=reg.number("bess.deg_lfp_p5_ratio"),
+            p6=reg.number("bess.deg_lfp_p6_ratio"),
+            p7=reg.number("bess.deg_lfp_p7_ratio"),
+            p8=reg.number("bess.deg_lfp_p8_ratio"),
+            pcyc=reg.number("bess.deg_lfp_pcyc_ratio"),
         )
 
 

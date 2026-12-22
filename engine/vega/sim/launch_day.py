@@ -140,15 +140,15 @@ def simulate_day(
     # 3. Full quasi-static physical step-by-step execution (BESS + PPC + pandapower AC grid).
     ppc = HybridPPC.from_registry(topo_res.topology, reg, grid_strength="normal")
     bess_model = BessModel.from_registry(reg)
-    init_soc_pct = float(reg.parameters["market.initial_soc_pct"].value)
+    init_soc_pct = reg.number("market.initial_soc_pct")
     state = bess_model.initial_state(soc_pct=init_soc_pct)
     dt_h = arb_cfg.dt_h
 
     records: list[dict[str, Any]] = []
     rev_cum_eur = 0.0
     max_balance_err_pu = 0.0
-    s_base_mva = float(reg.parameters["substation.transformer_rating_mva"].value)
-    p_access_mw = float(reg.parameters["poi.access_capacity_mw"].value)
+    s_base_mva = reg.number("substation.transformer_rating_mva")
+    p_access_mw = reg.number("poi.access_capacity_mw")
 
     for idx, ts_utc in enumerate(pv_ts.index):
         # Voluntary negative-price market curtailment from the MILP schedule.

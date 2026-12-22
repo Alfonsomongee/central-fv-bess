@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from vega.registry.check import REPO_ROOT, Registry
-from vega.topology.check import resolve_float, resolve_int, resolve_kv, resolve_str
+from vega.topology.check import resolve_kv
 from vega.topology.generated import PlantTopology
 
 DEFAULT_TOPOLOGY_JSON_PATH = REPO_ROOT / "apps" / "web" / "public" / "topology" / "topology.json"
@@ -31,8 +31,8 @@ def topology_to_json(
         "registry_hash": registry.registry_hash,
         "plant_id": topology.plant_id,
         "poi_bus": topology.poi_bus,
-        "frequency_hz": resolve_float(registry, topology.frequency_hz_ref),
-        "s_base_mva": resolve_float(registry, topology.s_base_mva_ref),
+        "frequency_hz": registry.number(topology.frequency_hz_ref),
+        "s_base_mva": registry.number(topology.s_base_mva_ref),
         "external_grid": {
             "id": eg.id,
             "rds": eg.rds,
@@ -40,10 +40,10 @@ def topology_to_json(
             "bus": eg.bus,
             "name_es": eg.name_es,
             "name_en": eg.name_en,
-            "vm_pu": resolve_float(registry, eg.vm_pu_ref),
-            "scr_normal": resolve_float(registry, eg.scr_normal_ref),
-            "scr_weak": resolve_float(registry, eg.scr_weak_ref),
-            "s_ref_mw": resolve_float(registry, eg.s_ref_mw_ref),
+            "vm_pu": registry.number(eg.vm_pu_ref),
+            "scr_normal": registry.number(eg.scr_normal_ref),
+            "scr_weak": registry.number(eg.scr_weak_ref),
+            "s_ref_mw": registry.number(eg.s_ref_mw_ref),
         },
         "buses": [
             {
@@ -68,9 +68,9 @@ def topology_to_json(
                 "name_en": line.name_en,
                 "from_bus": line.from_bus,
                 "to_bus": line.to_bus,
-                "length_km": resolve_float(registry, line.length_km_ref),
-                "max_i_ka": resolve_float(registry, line.max_i_ka_ref),
-                "parallel": resolve_int(registry, line.parallel_ref) if line.parallel_ref else 1,
+                "length_km": registry.number(line.length_km_ref),
+                "max_i_ka": registry.number(line.max_i_ka_ref),
+                "parallel": registry.integer(line.parallel_ref) if line.parallel_ref else 1,
             }
             for line in topology.lines
         ],
@@ -83,11 +83,11 @@ def topology_to_json(
                 "name_en": tr.name_en,
                 "hv_bus": tr.hv_bus,
                 "lv_bus": tr.lv_bus,
-                "sn_mva": resolve_float(registry, tr.sn_mva_ref),
+                "sn_mva": registry.number(tr.sn_mva_ref),
                 "vn_hv_kv": resolve_kv(registry, tr.vn_hv_kv_ref),
                 "vn_lv_kv": resolve_kv(registry, tr.vn_lv_kv_ref),
-                "vector_group": resolve_str(registry, tr.vector_group_ref),
-                "parallel": resolve_int(registry, tr.parallel_ref) if tr.parallel_ref else 1,
+                "vector_group": registry.text(tr.vector_group_ref),
+                "parallel": registry.integer(tr.parallel_ref) if tr.parallel_ref else 1,
                 "has_oltc": tr.oltc is not None,
             }
             for tr in topology.transformers
@@ -116,10 +116,10 @@ def topology_to_json(
                 "name_es": inj.name_es,
                 "name_en": inj.name_en,
                 "bus": inj.bus,
-                "total_p_nom_mw": resolve_float(registry, inj.total_p_nom_mw_ref),
-                "group_count": resolve_int(registry, inj.group_count_ref),
-                "unit_s_nom_mva": resolve_float(registry, inj.unit_s_nom_mva_ref),
-                "units_per_group": resolve_int(registry, inj.units_per_group_ref),
+                "total_p_nom_mw": registry.number(inj.total_p_nom_mw_ref),
+                "group_count": registry.integer(inj.group_count_ref),
+                "unit_s_nom_mva": registry.number(inj.unit_s_nom_mva_ref),
+                "units_per_group": registry.integer(inj.units_per_group_ref),
             }
             for inj in topology.injections
         ],

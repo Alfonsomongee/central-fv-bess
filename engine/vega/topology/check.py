@@ -40,35 +40,10 @@ def _pint_unit(unit: str) -> str:
     )
 
 
-def resolve_float(registry: Registry, key: str) -> float:
-    """Return a numeric registry parameter as float."""
-    param = registry.parameters[key]
-    if not isinstance(param.value, int | float) or isinstance(param.value, bool):
-        raise TypeError(f"Registry key {key!r} is not numeric: {param.value!r}")
-    return float(param.value)
-
-
-def resolve_int(registry: Registry, key: str) -> int:
-    """Return an integer-valued registry parameter as int."""
-    val = resolve_float(registry, key)
-    if not math.isfinite(val) or not val.is_integer():
-        raise ValueError(f"Registry key {key!r} must be an integer, got {val}")
-    return int(val)
-
-
-def resolve_str(registry: Registry, key: str) -> str:
-    """Return a string-valued registry parameter as str."""
-    param = registry.parameters[key]
-    if not isinstance(param.value, str):
-        raise TypeError(f"Registry key {key!r} is not a string: {param.value!r}")
-    return param.value
-
-
 def resolve_kv(registry: Registry, key: str) -> float:
     """Resolve a voltage registry parameter (kV or V) into kV using pint."""
     param = registry.parameters[key]
-    val = resolve_float(registry, key)
-    qty = _UREG.Quantity(val, _pint_unit(param.unit))
+    qty = _UREG.Quantity(registry.number(key), _pint_unit(param.unit))
     return float(qty.to("kV").magnitude)
 
 

@@ -107,13 +107,6 @@ class AnnualOutput:
     degradation_10y: list[dict[str, Any]]
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric")
-    return float(val)
-
-
 def pv_only_export_mw(
     prices_eur_per_mwh: np.ndarray, pv_available_mw: np.ndarray, limit_mw: float | np.ndarray
 ) -> np.ndarray:
@@ -150,7 +143,7 @@ def simulate_year_detailed(
     dt_h = cfg.dt_h
     freq = f"{round(dt_h * 60)}min"
     bess_model = BessModel.from_registry(reg)
-    bess_state = bess_model.initial_state(soc_pct=_num(reg, "market.initial_soc_pct"))
+    bess_state = bess_model.initial_state(soc_pct=reg.number("market.initial_soc_pct"))
     rules_state = bess_state
 
     rows: list[dict[str, float]] = []
@@ -372,16 +365,16 @@ def run_annual(
     days = sim.days
     kpis = annual_kpis(days, reg)
 
-    deg_years = int(_num(reg, "bess.deg_horizon_years_count"))
+    deg_years = int(reg.number("bess.deg_horizon_years_count"))
     deg_params = LfpDegradationParams.from_registry(reg)
     deg_points = simulate_degradation_multiyear(
         soc_pct_series=sim.soc_pct_series,
         temp_cell_c_series=sim.temp_cell_c_series,
         dt_h=sim.dt_h,
         params=deg_params,
-        e_nom_mwh=_num(reg, "bess.energy_mwh"),
-        soc_min_pct=_num(reg, "bess.soc_min_pct"),
-        soc_max_pct=_num(reg, "bess.soc_max_pct"),
+        e_nom_mwh=reg.number("bess.energy_mwh"),
+        soc_min_pct=reg.number("bess.soc_min_pct"),
+        soc_max_pct=reg.number("bess.soc_max_pct"),
         years=deg_years,
         annual_shifted_mwh_y1=float(days["bess_discharged_mwh"].sum()),
         annual_added_revenue_y1_eur=float(kpis["bess_added_revenue_eur"]),
@@ -486,8 +479,8 @@ def prepare_annual_inputs(
 
     reg = load_registry(registry_dir, adr_dir)
     weather, elevation_m = fetch_open_meteo_hourly(
-        latitude_deg=_num(reg, "site.latitude_deg"),
-        longitude_deg=_num(reg, "site.longitude_deg"),
+        latitude_deg=reg.number("site.latitude_deg"),
+        longitude_deg=reg.number("site.longitude_deg"),
         start_date=start,
         end_date=end,
         cache_dir=cache_dir,

@@ -28,12 +28,6 @@ def registry() -> Registry:
     return reg
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    assert isinstance(val, int | float) and not isinstance(val, bool), key
-    return float(val)
-
-
 # ---------------------------------------------------------------------------
 # VALIDATION §2.5 — 6-hour small case vs exhaustive enumeration (EXACT)
 # ---------------------------------------------------------------------------

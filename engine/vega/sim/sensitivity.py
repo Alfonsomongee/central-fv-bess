@@ -158,13 +158,6 @@ class SensitivityArtifact(BaseModel):
     cycle_cost_sweep: list[CycleCostPoint] = Field(default_factory=list)
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric")
-    return float(val)
-
-
 def _infer_date_bounds(
     pv_index: pd.DatetimeIndex, price_index: pd.DatetimeIndex
 ) -> tuple[date, date]:
@@ -207,10 +200,10 @@ def _simulate_cell(
     with_degradation: bool,
 ) -> SensitivityCell:
     e_nom_mwh = p_bess_mw * duration_h
-    soc_min = _num(reg, "bess.soc_min_pct")
-    soc_max = _num(reg, "bess.soc_max_pct")
-    init_soc = _num(reg, "market.initial_soc_pct")
-    rte_pct = _num(reg, "bess.rte_ac_pct")
+    soc_min = reg.number("bess.soc_min_pct")
+    soc_max = reg.number("bess.soc_max_pct")
+    init_soc = reg.number("market.initial_soc_pct")
+    rte_pct = reg.number("bess.rte_ac_pct")
     dt_h = base_cfg.dt_h
 
     cfg = replace(
@@ -227,15 +220,15 @@ def _simulate_cell(
         soc_min_pct=soc_min,
         soc_max_pct=soc_max,
         rte_ac_pct=rte_pct,
-        aux_standby_pct=_num(reg, "bess.aux_standby_pct"),
-        aux_active_pct=_num(reg, "bess.aux_active_pct"),
-        temp_nom_c=_num(reg, "bess.cell_temp_nominal_c"),
-        temp_alarm_c=_num(reg, "bess.cell_temp_alarm_c"),
+        aux_standby_pct=reg.number("bess.aux_standby_pct"),
+        aux_active_pct=reg.number("bess.aux_active_pct"),
+        temp_nom_c=reg.number("bess.cell_temp_nominal_c"),
+        temp_alarm_c=reg.number("bess.cell_temp_alarm_c"),
         s_nom_mva=p_bess_mw * s_nom_ratio,
-        thermal_tau_h=_num(reg, "bess.thermal_time_constant_h"),
-        thermal_rise_full_load_c=_num(reg, "bess.thermal_rise_full_load_c"),
-        thermal_load_exponent=_num(reg, "bess.thermal_load_exponent_ratio"),
-        thermal_ambient_coupling=_num(reg, "bess.thermal_ambient_coupling_ratio"),
+        thermal_tau_h=reg.number("bess.thermal_time_constant_h"),
+        thermal_rise_full_load_c=reg.number("bess.thermal_rise_full_load_c"),
+        thermal_load_exponent=reg.number("bess.thermal_load_exponent_ratio"),
+        thermal_ambient_coupling=reg.number("bess.thermal_ambient_coupling_ratio"),
     )
     state = bess_model.initial_state(soc_pct=init_soc)
 
@@ -318,8 +311,8 @@ def _simulate_cell(
         cum_efc_y10 = round(pts[-1].cumulative_efc, 1)
         added_10y = round(sum(pt.projected_added_revenue_eur for pt in pts[1:]), 2)
 
-    ref_p = _num(reg, "bess.power_mw")
-    ref_e = _num(reg, "bess.energy_mwh")
+    ref_p = reg.number("bess.power_mw")
+    ref_e = reg.number("bess.energy_mwh")
     is_ref = abs(p_bess_mw - ref_p) < 1e-6 and abs(e_nom_mwh - ref_e) < 1e-6
 
     return SensitivityCell(
@@ -434,8 +427,8 @@ def run_bess_sensitivity(
         pv_only_exp_mwh += float(np.sum(p_cf) * base_cfg.dt_h)
         pv_only_curt_mwh += float(np.sum(av - p_cf) * base_cfg.dt_h)
 
-    s_nom_total_mva = _num(reg, "bess.block_count") * _num(reg, "bess.block_skid_rating_mva")
-    s_nom_ratio = s_nom_total_mva / _num(reg, "bess.power_mw")
+    s_nom_total_mva = reg.number("bess.block_count") * reg.number("bess.block_skid_rating_mva")
+    s_nom_ratio = s_nom_total_mva / reg.number("bess.power_mw")
 
     cells = [
         _simulate_cell(
@@ -458,8 +451,8 @@ def run_bess_sensitivity(
 
     # A6: the reference battery with other cycling costs. The cost only shapes the dispatch; the
     # revenue reported is gross, as in the matrix, so the curves show how wear trades for income.
-    ref_p = _num(reg, "bess.power_mw")
-    ref_d = _num(reg, "bess.energy_mwh") / ref_p
+    ref_p = reg.number("bess.power_mw")
+    ref_d = reg.number("bess.energy_mwh") / ref_p
     sweep: list[CycleCostPoint] = []
     for mult in cycle_cost_multipliers:
         cost = round(base_cfg.cycle_cost_eur_per_mwh * float(mult), 3)
@@ -500,13 +493,13 @@ def run_bess_sensitivity(
             "operational added revenue excludes CAPEX, O&M and AC collector losses."
         ),
         fixed_parameters={
-            "pv_dc_power_mwp": round(_num(reg, "pv.dc_power_mwp"), 3),
-            "pv_ac_power_mw": round(_num(reg, "pv.ac_power_mw"), 3),
+            "pv_dc_power_mwp": round(reg.number("pv.dc_power_mwp"), 3),
+            "pv_ac_power_mw": round(reg.number("pv.ac_power_mw"), 3),
             "poi_access_mw": round(base_cfg.p_access_mw, 3),
             "cycle_cost_eur_per_mwh": round(base_cfg.cycle_cost_eur_per_mwh, 3),
-            "rte_ac_pct": round(_num(reg, "bess.rte_ac_pct"), 2),
-            "soc_min_pct": round(_num(reg, "bess.soc_min_pct"), 2),
-            "soc_max_pct": round(_num(reg, "bess.soc_max_pct"), 2),
+            "rte_ac_pct": round(reg.number("bess.rte_ac_pct"), 2),
+            "soc_min_pct": round(reg.number("bess.soc_min_pct"), 2),
+            "soc_max_pct": round(reg.number("bess.soc_max_pct"), 2),
         },
         sources={
             "weather": {

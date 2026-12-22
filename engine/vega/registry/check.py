@@ -10,6 +10,7 @@ import json
 import re
 from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -40,8 +41,54 @@ class Issue:
         return f"{where}: {self.message}"
 
 
+class ParameterSet:
+    """Typed reads of a set of parameters: the registry or one of the files in its format."""
+
+    parameters: dict[str, Parameter]
+
+    def number(self, key: str) -> float:
+        value = self._parameter(key).value
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            raise self._wrong_type(key, "a number")
+        return float(value)
+
+    def integer(self, key: str) -> int:
+        value = self.number(key)
+        if not value.is_integer():
+            raise self._wrong_type(key, "a whole number")
+        return int(value)
+
+    def fraction(self, key: str) -> float:
+        """A percentage as a fraction of one."""
+        if self._parameter(key).unit != "%":
+            raise self._wrong_type(key, "a percentage")
+        return self.number(key) / 100.0
+
+    def flag(self, key: str) -> bool:
+        value = self._parameter(key).value
+        if not isinstance(value, bool):
+            raise self._wrong_type(key, "true or false")
+        return value
+
+    def text(self, key: str) -> str:
+        value = self._parameter(key).value
+        if not isinstance(value, str):
+            raise self._wrong_type(key, "a text")
+        return value
+
+    def _parameter(self, key: str) -> Parameter:
+        if key not in self.parameters:
+            raise KeyError(f"{key} is not in the registry")
+        return self.parameters[key]
+
+    def _wrong_type(self, key: str, expected: str) -> TypeError:
+        p = self.parameters[key]
+        kind = type(p.value).__name__
+        return TypeError(f"{key} must be {expected}, not {p.value!r} ({kind}, unit {p.unit!r})")
+
+
 @dataclass
-class Registry:
+class Registry(ParameterSet):
     parameters: dict[str, Parameter] = field(default_factory=dict)
     files: dict[str, list[str]] = field(default_factory=dict)
     issues: list[Issue] = field(default_factory=list)
@@ -81,6 +128,15 @@ def load_yaml_unique(text: str) -> Any:
     return yaml.load(text, Loader=_UniqueKeyLoader)
 
 
+@lru_cache(maxsize=64)
+def _parse_registry_file(text: bytes) -> Any:
+    """Parsed content of one file, shared by every load: a run loads the registry several times.
+
+    Callers only read it.
+    """
+    return load_yaml_unique(text.decode("utf-8"))
+
+
 def registry_hash(files: Iterable[Path], root: Path) -> str:
     """sha256 over the key, value and unit of every parameter (ADR 0033).
 
@@ -93,8 +149,8 @@ def registry_hash(files: Iterable[Path], root: Path) -> str:
     for path in sorted(files, key=lambda p: p.relative_to(root).as_posix()):
         text = path.read_bytes().replace(b"\r\n", b"\n")
         try:
-            data = yaml.safe_load(text)
-        except yaml.YAMLError:
+            data = _parse_registry_file(text)
+        except (yaml.YAMLError, UnicodeDecodeError):
             data = None
         if not isinstance(data, dict):
             raw_parts.append(path.relative_to(root).as_posix().encode() + b"\0" + text)
@@ -230,7 +286,7 @@ def load_registry(
     for path in files:
         name = path.name
         try:
-            raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+            raw = _parse_registry_file(path.read_bytes().replace(b"\r\n", b"\n"))
         except yaml.YAMLError as exc:
             reg.issues.append(Issue(name, None, f"invalid YAML: {exc}"))
             continue

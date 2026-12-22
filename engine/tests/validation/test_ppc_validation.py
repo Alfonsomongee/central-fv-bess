@@ -29,12 +29,6 @@ def registry() -> Registry:
     return reg
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    assert isinstance(val, int | float) and not isinstance(val, bool), key
-    return float(val)
-
-
 def test_ppc_enforces_poi_limit_and_power_balance(registry: Registry) -> None:
     """Simultaneous 120 MW PV + 96 MW BESS discharge is strictly capped at 120 MW at POI."""
     topo_res = load_topology(registry=registry)
@@ -58,12 +52,12 @@ def test_ppc_enforces_poi_limit_and_power_balance(registry: Registry) -> None:
     )
     assert out_a == out_b  # determinism
     assert out_a.converged
-    p_access = _num(registry, "poi.access_capacity_mw")
+    p_access = registry.number("poi.access_capacity_mw")
     assert out_a.p_poi_mw <= p_access + 1e-6
     assert out_a.p_pv_curtailed_ppc_mw > 50.0
 
     # Exact VALIDATION §1 power balance: P_PV + P_BESS - losses - aux = P_POI (<= 1e-6 pu).
-    s_base = _num(registry, "substation.transformer_rating_mva")
+    s_base = registry.number("substation.transformer_rating_mva")
     residual_pu = (
         abs((out_a.p_pv_mw + out_a.p_bess_mw - out_a.p_losses_mw - out_a.p_aux_mw) - out_a.p_poi_mw)
         / s_base
@@ -130,9 +124,9 @@ def test_ppc_ramp_rate_limit_on_short_timestep(registry: Registry) -> None:
         enforce_ramp=True,
     )
     max_step_mw = (
-        _num(registry, "ppc.poi_ramp_rate_pct_per_min")
+        registry.number("ppc.poi_ramp_rate_pct_per_min")
         / 100.0
-        * _num(registry, "poi.access_capacity_mw")
+        * registry.number("poi.access_capacity_mw")
     )
     assert out.p_poi_mw <= max_step_mw + 1e-4
 
@@ -163,8 +157,8 @@ def test_ppc_invariants_across_operating_envelope(
         temp_air_c=28.0,
     )
     assert out.converged
-    p_access = _num(reg, "poi.access_capacity_mw")
-    s_base = _num(reg, "substation.transformer_rating_mva")
+    p_access = reg.number("poi.access_capacity_mw")
+    s_base = reg.number("substation.transformer_rating_mva")
     assert out.p_poi_mw <= p_access + 1e-6
     residual_pu = (
         abs((out.p_pv_mw + out.p_bess_mw - out.p_losses_mw - out.p_aux_mw) - out.p_poi_mw) / s_base
@@ -200,12 +194,12 @@ def test_ppc_voltage_droop_q_control(
     )
     assert out.converged
 
-    s_base = _num(registry, "substation.transformer_rating_mva")
-    q_max = _num(registry, "poi.reactive_q_over_p_min_ratio") * _num(
-        registry, "poi.access_capacity_mw"
+    s_base = registry.number("substation.transformer_rating_mva")
+    q_max = registry.number("poi.reactive_q_over_p_min_ratio") * registry.number(
+        "poi.access_capacity_mw"
     )
-    v_ref = _num(registry, "grid.poi_voltage_setpoint_pu")
-    droop = _num(registry, "ppc.voltage_droop_pct") / 100.0
+    v_ref = registry.number("grid.poi_voltage_setpoint_pu")
+    droop = registry.number("ppc.voltage_droop_pct") / 100.0
     q_ref = max(-q_max, min(q_max, -(out.v_poi_pu - v_ref) / droop * q_max))
 
     # VALIDATION §1 (ADR 0007): |Q_POI - Q_ref(V_POI)| <= 1e-6 pu and |Q_POI| <= Q_max.
@@ -213,9 +207,9 @@ def test_ppc_voltage_droop_q_control(
     assert abs(out.q_poi_mvar) <= q_max + 1e-6 * s_base
     # Converter envelopes still respected.
     pv_s_nom = (
-        _num(registry, "pv.mv_feeder_count")
-        * _num(registry, "pv.mv_stations_per_feeder_count")
-        * _num(registry, "pv.mv_station_rating_mva")
+        registry.number("pv.mv_feeder_count")
+        * registry.number("pv.mv_stations_per_feeder_count")
+        * registry.number("pv.mv_station_rating_mva")
     )
     assert math.hypot(out.p_pv_mw, out.q_pv_mvar) <= pv_s_nom + 1e-9
     assert math.hypot(out.p_bess_mw, out.q_bess_mvar) <= ppc.bess_s_nom_mva + 1e-9

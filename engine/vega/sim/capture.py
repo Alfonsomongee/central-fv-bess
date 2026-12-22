@@ -40,7 +40,6 @@ from vega.pv import simulate_pv
 from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
-    Registry,
     load_registry,
 )
 from vega.sim.annual import (
@@ -122,13 +121,6 @@ class CapturePricesArtifact(BaseModel):
     manifest: CaptureManifest
     annual: CapturePeriodMetrics
     monthly: list[CapturePeriodMetrics]
-
-
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric")
-    return float(val)
 
 
 def _summarize_period(
@@ -304,7 +296,7 @@ def run_capture_analysis(
 
     cfg = ArbitrageConfig.from_registry(reg)
     bess_model = BessModel.from_registry(reg)
-    bess_state = bess_model.initial_state(soc_pct=_num(reg, "market.initial_soc_pct"))
+    bess_state = bess_model.initial_state(soc_pct=reg.number("market.initial_soc_pct"))
     dt_h = cfg.dt_h
     freq = f"{round(dt_h * 60)}min"
 

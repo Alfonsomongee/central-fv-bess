@@ -199,8 +199,8 @@ def run_real_day(
     day = target_day(kind, today)
     retrieved_utc = stamp_utc(now_utc)
     reg = load_registry(registry_dir, adr_dir)
-    lat = float(reg.parameters["site.latitude_deg"].value)
-    lon = float(reg.parameters["site.longitude_deg"].value)
+    lat = reg.number("site.latitude_deg")
+    lon = reg.number("site.longitude_deg")
     weather = fetch_live_weather(
         day,
         kind,

@@ -246,12 +246,8 @@ def run_day_selection(
     if not reg.ok:
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
 
-    lat_val = reg.parameters["site.latitude_deg"].value
-    lon_val = reg.parameters["site.longitude_deg"].value
-    if not isinstance(lat_val, int | float) or not isinstance(lon_val, int | float):
-        raise ValueError("site.latitude_deg and site.longitude_deg must be numeric")
-    lat = float(lat_val)
-    lon = float(lon_val)
+    lat = reg.number("site.latitude_deg")
+    lon = reg.number("site.longitude_deg")
 
     prices_df = fetch_omie_range(start_date, end_date, cache_dir=cache_dir, refresh=refresh)
     weather_df, elevation_m = fetch_open_meteo_hourly(

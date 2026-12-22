@@ -37,12 +37,6 @@ def registry() -> Registry:
     return reg
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    assert isinstance(val, int | float) and not isinstance(val, bool), key
-    return float(val)
-
-
 # ---------------------------------------------------------------------------
 # VALIDATION §2.2 — Full-cycle AC-AC RTE at nominal power (± 0.5 pp)
 # ---------------------------------------------------------------------------
@@ -51,30 +45,30 @@ def _num(reg: Registry, key: str) -> float:
 def test_bess_full_cycle_rte_matches_registry(registry: Registry) -> None:
     """VALIDATION §2.2: full charge + discharge cycle at P_nom yields RTE = registry ± 0.5 pp."""
     model = BessModel.from_registry(registry)
-    p_nom = _num(registry, "bess.power_mw")
-    rte_expected_pct = _num(registry, "bess.rte_ac_pct")
+    p_nom = registry.number("bess.power_mw")
+    rte_expected_pct = registry.number("bess.rte_ac_pct")
     dt_h = 0.05  # 3 min steps for smooth boundary crossing
 
-    state = model.initial_state(soc_pct=_num(registry, "bess.soc_min_pct"))
+    state = model.initial_state(soc_pct=registry.number("bess.soc_min_pct"))
     e_ch_ac_mwh = 0.0
     for _ in range(200):
         out = model.step(state, p_cmd_mw=-p_nom, dt_h=dt_h, temp_air_c=25.0)
         state = out.next_state
         e_ch_ac_mwh += (-out.p_bess_mw) * dt_h
-        if state.soc_pct >= _num(registry, "bess.soc_max_pct") - 1e-9:
+        if state.soc_pct >= registry.number("bess.soc_max_pct") - 1e-9:
             break
 
-    assert state.soc_pct == pytest.approx(_num(registry, "bess.soc_max_pct"), abs=1e-6)
+    assert state.soc_pct == pytest.approx(registry.number("bess.soc_max_pct"), abs=1e-6)
 
     e_dis_ac_mwh = 0.0
     for _ in range(200):
         out = model.step(state, p_cmd_mw=p_nom, dt_h=dt_h, temp_air_c=25.0)
         state = out.next_state
         e_dis_ac_mwh += out.p_bess_mw * dt_h
-        if state.soc_pct <= _num(registry, "bess.soc_min_pct") + 1e-9:
+        if state.soc_pct <= registry.number("bess.soc_min_pct") + 1e-9:
             break
 
-    assert state.soc_pct == pytest.approx(_num(registry, "bess.soc_min_pct"), abs=1e-6)
+    assert state.soc_pct == pytest.approx(registry.number("bess.soc_min_pct"), abs=1e-6)
     rte_sim_pct = (e_dis_ac_mwh / e_ch_ac_mwh) * 100.0
     assert abs(rte_sim_pct - rte_expected_pct) <= 0.5
 
@@ -89,11 +83,11 @@ def test_bess_discharge_duration_coherent_with_nominal_bol_and_soc_window(
 ) -> None:
     """VALIDATION §2.2: discharge time SoC_max -> SoC_min matches 384 MWh nominal BOL & window."""
     model = BessModel.from_registry(registry)
-    p_nom = _num(registry, "bess.power_mw")
-    e_nom = _num(registry, "bess.energy_mwh")
-    soc_min = _num(registry, "bess.soc_min_pct") / 100.0
-    soc_max = _num(registry, "bess.soc_max_pct") / 100.0
-    eta_dis = math.sqrt(_num(registry, "bess.rte_ac_pct") / 100.0)
+    p_nom = registry.number("bess.power_mw")
+    e_nom = registry.number("bess.energy_mwh")
+    soc_min = registry.number("bess.soc_min_pct") / 100.0
+    soc_max = registry.number("bess.soc_max_pct") / 100.0
+    eta_dis = math.sqrt(registry.number("bess.rte_ac_pct") / 100.0)
 
     expected_hours = (e_nom * (soc_max - soc_min) * eta_dis) / p_nom
     dt_h = 0.01  # 36 s resolution
@@ -114,8 +108,8 @@ def test_bess_discharge_duration_coherent_with_nominal_bol_and_soc_window(
     assert full_power_h == pytest.approx(expected_hours, abs=1e-4)
     assert total_dis_mwh == pytest.approx(e_nom * (soc_max - soc_min) * eta_dis, abs=1e-4)
     # Thermal response rises above nominal during full-power discharge without tripping alarm.
-    assert state.temp_cell_c > _num(registry, "bess.cell_temp_nominal_c")
-    assert state.temp_cell_c < _num(registry, "bess.cell_temp_alarm_c")
+    assert state.temp_cell_c > registry.number("bess.cell_temp_nominal_c")
+    assert state.temp_cell_c < registry.number("bess.cell_temp_alarm_c")
 
 
 # ---------------------------------------------------------------------------
@@ -139,9 +133,9 @@ def test_bess_energy_conservation_and_soc_bounds_invariant(
     """VALIDATION §1: ΔE = (η_ch*P_ch - P_dis/η_dis)*dt (<= 1e-6 MWh), SoC strictly in bounds."""
     reg = load_registry()
     model = BessModel.from_registry(reg)
-    soc_min_pct = _num(reg, "bess.soc_min_pct")
-    soc_max_pct = _num(reg, "bess.soc_max_pct")
-    p_nom = _num(reg, "bess.power_mw")
+    soc_min_pct = reg.number("bess.soc_min_pct")
+    soc_max_pct = reg.number("bess.soc_max_pct")
+    p_nom = reg.number("bess.power_mw")
     dt_h = 0.25
 
     state: BessState = model.initial_state(soc_pct=soc_init_pct)
@@ -192,9 +186,9 @@ def test_lfp_degradation_10y_matches_blast_lite_reference(registry: Registry) ->
         temp_cell_c_series=temp_y,
         dt_h=0.25,
         params=params,
-        e_nom_mwh=_num(registry, "bess.energy_mwh"),
-        soc_min_pct=_num(registry, "bess.soc_min_pct"),
-        soc_max_pct=_num(registry, "bess.soc_max_pct"),
+        e_nom_mwh=registry.number("bess.energy_mwh"),
+        soc_min_pct=registry.number("bess.soc_min_pct"),
+        soc_max_pct=registry.number("bess.soc_max_pct"),
         years=10,
     )
     assert len(pts) == 11
@@ -213,9 +207,9 @@ def test_lfp_degradation_monotonic_deterministic_and_thermal_accelerated(
     kwargs = dict(
         dt_h=0.25,
         params=params,
-        e_nom_mwh=_num(registry, "bess.energy_mwh"),
-        soc_min_pct=_num(registry, "bess.soc_min_pct"),
-        soc_max_pct=_num(registry, "bess.soc_max_pct"),
+        e_nom_mwh=registry.number("bess.energy_mwh"),
+        soc_min_pct=registry.number("bess.soc_min_pct"),
+        soc_max_pct=registry.number("bess.soc_max_pct"),
         years=10,
     )
     soc_25, temp_25 = _reference_one_cycle_day_profile(25.0)
@@ -246,8 +240,8 @@ def test_lfp_degradation_monotonic_deterministic_and_thermal_accelerated(
 def test_equivalent_full_cycles_are_counted_on_the_usable_window(registry: Registry) -> None:
     """One cycle is one usable window (SoC_min..SoC_max) discharged at the AC side."""
     model = BessModel.from_registry(registry)
-    usable = _num(registry, "bess.energy_mwh") * (
-        (_num(registry, "bess.soc_max_pct") - _num(registry, "bess.soc_min_pct")) / 100.0
+    usable = registry.number("bess.energy_mwh") * (
+        (registry.number("bess.soc_max_pct") - registry.number("bess.soc_min_pct")) / 100.0
     )
     assert model.usable_energy_mwh == pytest.approx(usable)
     assert equivalent_full_cycles(usable, model.usable_energy_mwh) == pytest.approx(1.0)

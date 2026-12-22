@@ -24,13 +24,6 @@ from vega.registry.check import Registry
 _MPC_REOPT_STEPS = 4  # Re-optimize once per hour on 15-min steps.
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
 @dataclass(frozen=True)
 class EmsRuleConfig:
     """Parameters governing the causal fixed-rule EMS heuristic (ADR 0024)."""
@@ -43,12 +36,12 @@ class EmsRuleConfig:
     @classmethod
     def from_registry(cls, reg: Registry) -> EmsRuleConfig:
         return cls(
-            charge_price_max_eur_per_mwh=_num(reg, "market.ems_rule_charge_price_max_eur_per_mwh"),
-            discharge_min_margin_eur_per_mwh=_num(
-                reg, "market.ems_rule_discharge_min_margin_eur_per_mwh"
+            charge_price_max_eur_per_mwh=reg.number("market.ems_rule_charge_price_max_eur_per_mwh"),
+            discharge_min_margin_eur_per_mwh=reg.number(
+                "market.ems_rule_discharge_min_margin_eur_per_mwh"
             ),
-            charge_percentile_pct=_num(reg, "market.ems_rule_charge_percentile_pct"),
-            discharge_percentile_pct=_num(reg, "market.ems_rule_discharge_percentile_pct"),
+            charge_percentile_pct=reg.number("market.ems_rule_charge_percentile_pct"),
+            discharge_percentile_pct=reg.number("market.ems_rule_discharge_percentile_pct"),
         )
 
 

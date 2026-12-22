@@ -112,7 +112,7 @@ FORBIDDEN_FRAGMENTS: tuple[str, ...] = ("redata", "esios", "erni", ".env")
 
 
 def _fmt(reg: Registry, key: str) -> str:
-    return f"{float(reg.parameters[key].value):g}"
+    return f"{reg.number(key):g}"
 
 
 def _sha256(path: Path) -> str:

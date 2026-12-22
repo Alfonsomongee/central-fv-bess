@@ -26,6 +26,7 @@ from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
     REPO_ROOT,
+    ParameterSet,
     Registry,
     load_registry,
 )
@@ -52,15 +53,9 @@ _NO_EXPORT_MW = 1e-6  # literal-ok: numerical zero of the dispatch
 
 
 @dataclass(frozen=True)
-class VoltageControlParams:
+class VoltageControlParams(ParameterSet):
     parameters: dict[str, Parameter]
     sha256: str
-
-    def num(self, key: str) -> float:
-        value = self.parameters[key].value
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise TypeError(f"{key!r} must be a number")
-        return float(value)
 
 
 def load_voltage_control_parameters(
@@ -89,13 +84,6 @@ class VoltagePlant:
         return self.pv_p_max_mw + self.bess_p_max_mw
 
 
-def _num(reg: Registry, key: str) -> float:
-    value = reg.parameters[key].value
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"Registry parameter {key!r} must be a number")
-    return float(value)
-
-
 def load_voltage_plant(
     registry_dir: Path = DEFAULT_REGISTRY_DIR, adr_dir: Path = DEFAULT_ADR_DIR
 ) -> VoltagePlant:
@@ -106,17 +94,17 @@ def load_voltage_plant(
     if topology is None:
         raise ValueError("invalid topology")
     params = load_voltage_control_parameters(adr_dir=adr_dir)
-    p_access = _num(reg, "poi.access_capacity_mw")
+    p_access = reg.number("poi.access_capacity_mw")
     return VoltagePlant(
         network=build_plant_network(topology, reg),
-        u_base_kv=_num(reg, "poi.voltage_kv"),
-        q_obligatory_mvar=params.num("po74.hybrid_q_max_ratio") * p_access,
-        pv_s_mva=_num(reg, "pv.mv_feeder_count")
-        * _num(reg, "pv.mv_stations_per_feeder_count")
-        * _num(reg, "pv.mv_station_rating_mva"),
-        bess_s_mva=_num(reg, "bess.block_count") * _num(reg, "bess.block_skid_rating_mva"),
-        pv_p_max_mw=_num(reg, "pv.ac_power_mw"),
-        bess_p_max_mw=_num(reg, "bess.power_mw"),
+        u_base_kv=reg.number("poi.voltage_kv"),
+        q_obligatory_mvar=params.number("po74.hybrid_q_max_ratio") * p_access,
+        pv_s_mva=reg.number("pv.mv_feeder_count")
+        * reg.number("pv.mv_stations_per_feeder_count")
+        * reg.number("pv.mv_station_rating_mva"),
+        bess_s_mva=reg.number("bess.block_count") * reg.number("bess.block_skid_rating_mva"),
+        pv_p_max_mw=reg.number("pv.ac_power_mw"),
+        bess_p_max_mw=reg.number("bess.power_mw"),
         p_access_mw=p_access,
     )
 
@@ -130,10 +118,11 @@ def energy_price_eur(
     """Price of the mandatory reactive energy, EUR/Mvarh (P.O. 7.4 §11)."""
     name = {"tr": "tr", "fixed": "fixed"}[modality]
     if p_net_mw > 0.0:
-        return params.num(f"po74.price_{name}_positive_eur_per_mvarh")
-    slope = params.num("po74.price_pma_factor_ratio") * params.num("po74.price_pma_uplift_ratio")
-    base = params.num(f"po74.price_{name}_nonpositive_base_eur_per_mvarh")
-    return slope * max(0.0, pma) + base
+        return params.number(f"po74.price_{name}_positive_eur_per_mvarh")
+    factor = params.number("po74.price_pma_factor_ratio")
+    uplift = params.number("po74.price_pma_uplift_ratio")
+    base = params.number(f"po74.price_{name}_nonpositive_base_eur_per_mvarh")
+    return factor * uplift * max(0.0, pma) + base
 
 
 def penalty_eur(
@@ -145,11 +134,11 @@ def penalty_eur(
     pma: float,
 ) -> float:
     """Payment obligation for reactive energy not delivered (P.O. 14.4 §29)."""
-    basic = params.num("po74.penalty_basic_eur_per_mvarh")
+    basic = params.number("po74.penalty_basic_eur_per_mvarh")
     if modality == "basic" or (modality == "fixed" and p_net_mw > 0.0):
         return q_mvarh * basic
     price = energy_price_eur(params, modality, p_net_mw=p_net_mw, pma=pma)
-    return q_mvarh * price * params.num("po74.penalty_factor_ratio")
+    return q_mvarh * price * params.number("po74.penalty_factor_ratio")
 
 
 def fixed_term_eur(
@@ -161,10 +150,10 @@ def fixed_term_eur(
     delivered_share: float,
 ) -> float:
     """Availability payment of a month (P.O. 14.4 §29); zero below the minimum share."""
-    if modality == "basic" or delivered_share < params.num("po74.fixed_term_min_share_ratio"):
+    if modality == "basic" or delivered_share < params.number("po74.fixed_term_min_share_ratio"):
         return 0.0
     name = "tr" if modality == "tr" else "fixed"
-    return params.num(f"po74.fixed_term_{name}_eur_per_mw_day") * installed_mw * days
+    return params.number(f"po74.fixed_term_{name}_eur_per_mw_day") * installed_mw * days
 
 
 def q_required_mvar(
@@ -177,11 +166,11 @@ def q_required_mvar(
 ) -> float:
     """Reactive power required in voltage mode (P.O. 7.4 §10.3)."""
     deviation = u_ref_kv - u_kv
-    deadband = params.num("po74.deadband_kv")
+    deadband = params.number("po74.deadband_kv")
     if abs(deviation) <= deadband:
         return 0.0
     excess = deviation - deadband if deviation > 0.0 else deviation + deadband
-    return excess / u_base_kv * params.num("po74.gain_k_ratio") * q_max_mvar
+    return excess / u_base_kv * params.number("po74.gain_k_ratio") * q_max_mvar
 
 
 def q_tolerance_mvar(
@@ -195,9 +184,9 @@ def q_tolerance_mvar(
     """Reactive tolerance of one sample (annex 2, installations of §6.1.1, section 10.3)."""
 
     def band(name: str) -> float:
-        value = params.num(f"po74.tolerance_{name}_ratio") * q_max_mvar
-        low = params.num(f"po74.tolerance_{name}_min_mvar")
-        high = params.num(f"po74.tolerance_{name}_max_mvar")
+        value = params.number(f"po74.tolerance_{name}_ratio") * q_max_mvar
+        low = params.number(f"po74.tolerance_{name}_min_mvar")
+        high = params.number(f"po74.tolerance_{name}_max_mvar")
         return min(max(value, low), high)
 
     if q_req_mvar == 0.0:
@@ -206,12 +195,12 @@ def q_tolerance_mvar(
     above = abs(q_mvar) > abs(q_req_mvar)
     if p_mw <= 0.0:
         if not same_direction:
-            low = abs(q_req_mvar) + params.num("po74.tolerance_narrow_min_mvar")
-            high = abs(q_req_mvar) + params.num("po74.tolerance_narrow_max_mvar")
-            value = abs(q_req_mvar) + params.num("po74.tolerance_narrow_ratio") * q_max_mvar
+            low = abs(q_req_mvar) + params.number("po74.tolerance_narrow_min_mvar")
+            high = abs(q_req_mvar) + params.number("po74.tolerance_narrow_max_mvar")
+            value = abs(q_req_mvar) + params.number("po74.tolerance_narrow_ratio") * q_max_mvar
             return min(max(value, low), high)
         return band("narrow") if above else abs(q_req_mvar)
-    if abs(q_req_mvar) <= params.num("po74.tolerance_wide_ratio") * q_max_mvar:
+    if abs(q_req_mvar) <= params.number("po74.tolerance_wide_ratio") * q_max_mvar:
         return band("wide")
     return band("wide") if same_direction and above else band("narrow")
 
@@ -368,7 +357,7 @@ def solve_operating_point(
     def mismatch(pf: PowerFlowResult) -> float:
         required = q_required_mvar(
             params,
-            u_ref_kv=params.num("po74.u_ref_kv"),
+            u_ref_kv=params.number("po74.u_ref_kv"),
             u_kv=pf.v_poi_pu * plant.u_base_kv,
             u_base_kv=plant.u_base_kv,
             q_max_mvar=plant.q_obligatory_mvar,
@@ -398,7 +387,7 @@ def _transformer_s_ratio(plant: VoltagePlant) -> float:
 
 def pq_capability(plant: VoltagePlant, params: VoltageControlParams) -> pd.DataFrame:
     """Largest injection and absorption at the POI (1.0 pu) for each converter P."""
-    u_min, u_max = params.num("po74.u_bus_min_pu"), params.num("po74.u_bus_max_pu")
+    u_min, u_max = params.number("po74.u_bus_min_pu"), params.number("po74.u_bus_max_pu")
     plant = _at_nominal_poi(plant)
 
     def plant_buses() -> pd.Series:
@@ -460,10 +449,10 @@ def pq_capability(plant: VoltagePlant, params: VoltageControlParams) -> pd.DataF
 
 def _source_levels(params: VoltageControlParams) -> np.ndarray:
     """Source voltage of each local hour of the day, pu."""
-    night = params.num("po74.u_grid_night_pu")
-    morning = params.num("po74.u_grid_morning_pu")
-    day = params.num("po74.u_grid_day_pu")
-    evening = params.num("po74.u_grid_evening_pu")
+    night = params.number("po74.u_grid_night_pu")
+    morning = params.number("po74.u_grid_morning_pu")
+    day = params.number("po74.u_grid_day_pu")
+    evening = params.number("po74.u_grid_evening_pu")
     levels = [night] * 7 + [morning] * 3 + [day] * 8 + [evening] * 5 + [night]
     return np.array(levels)
 
@@ -538,7 +527,7 @@ def run_voltage_control(
     plant = load_voltage_plant(registry_dir, adr_dir)
     curve = pq_capability(plant, params)
     dispatch = year_dispatch(reg)
-    shift = params.num("po74.u_grid_sensitivity_pu")
+    shift = params.number("po74.u_grid_sensitivity_pu")
     modalities: tuple[Modality, ...] = ("tr", "fixed")
     months: dict[str, list[dict[str, Any]]] = {}
     totals: dict[str, dict[str, float]] = {}
@@ -565,7 +554,7 @@ def run_voltage_control(
         "period_end_local": DEFAULT_YEAR_END.isoformat(),
         "q_obligatory_mvar": plant.q_obligatory_mvar,
         "installed_mw": plant.installed_mw,
-        "u_ref_kv": params.num("po74.u_ref_kv"),
+        "u_ref_kv": params.number("po74.u_ref_kv"),
         "months": months,
         "totals": totals,
         "sensitivity": sensitivity,

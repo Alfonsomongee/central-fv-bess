@@ -22,7 +22,7 @@ import pandapower as pp
 import pandapower.shortcircuit as sc
 
 from vega.registry.check import Registry
-from vega.topology.check import resolve_float, resolve_int, resolve_kv, resolve_str
+from vega.topology.check import resolve_kv
 from vega.topology.generated import InjectionKind, PlantTopology, SwitchTargetKind
 
 GridStrength = Literal["normal", "weak"]
@@ -109,8 +109,8 @@ def build_plant_network(
     switch_overrides: Mapping[str, bool] | None = None,
 ) -> PlantNetwork:
     """Build a pandapower network strictly from ``plant.yaml`` and ``data/registry/``."""
-    f_hz = resolve_float(registry, topology.frequency_hz_ref)
-    s_base_mva = resolve_float(registry, topology.s_base_mva_ref)
+    f_hz = registry.number(topology.frequency_hz_ref)
+    s_base_mva = registry.number(topology.s_base_mva_ref)
     net = pp.create_empty_network(name=topology.plant_id, f_hz=f_hz, sn_mva=s_base_mva)
 
     bus_idx: dict[str, int] = {}
@@ -122,13 +122,13 @@ def build_plant_network(
     # External grid (ADR 0007): ideal source behind the IEC 60909 network-feeder impedance
     # Z_th = c_max * Un^2 / S''k, with S''k = SCR * P_ref. P_POI/Q_POI are read at the POI end.
     eg = topology.external_grid
-    vm_pu = resolve_float(registry, eg.vm_pu_ref)
+    vm_pu = registry.number(eg.vm_pu_ref)
     scr_key = eg.scr_normal_ref if grid_strength == "normal" else eg.scr_weak_ref
-    scr = resolve_float(registry, scr_key)
-    p_ref_mw = resolve_float(registry, eg.s_ref_mw_ref)
+    scr = registry.number(scr_key)
+    p_ref_mw = registry.number(eg.s_ref_mw_ref)
     sk_mva = scr * p_ref_mw
-    x_over_r = resolve_float(registry, eg.x_over_r_ref)
-    c_max = resolve_float(registry, THEVENIN_C_MAX_KEY)
+    x_over_r = registry.number(eg.x_over_r_ref)
+    c_max = registry.number(THEVENIN_C_MAX_KEY)
     rx_ratio = 1.0 / x_over_r
     poi_bus = bus_idx[eg.bus]
     src_bus = int(
@@ -166,17 +166,17 @@ def build_plant_network(
 
     line_idx: dict[str, int] = {}
     for line in topology.lines:
-        parallel = resolve_int(registry, line.parallel_ref) if line.parallel_ref else 1
+        parallel = registry.integer(line.parallel_ref) if line.parallel_ref else 1
         idx = int(
             pp.create_line_from_parameters(
                 net,
                 from_bus=bus_idx[line.from_bus],
                 to_bus=bus_idx[line.to_bus],
-                length_km=resolve_float(registry, line.length_km_ref),
-                r_ohm_per_km=resolve_float(registry, line.r_ohm_per_km_ref),
-                x_ohm_per_km=resolve_float(registry, line.x_ohm_per_km_ref),
-                c_nf_per_km=resolve_float(registry, line.c_nf_per_km_ref),
-                max_i_ka=resolve_float(registry, line.max_i_ka_ref),
+                length_km=registry.number(line.length_km_ref),
+                r_ohm_per_km=registry.number(line.r_ohm_per_km_ref),
+                x_ohm_per_km=registry.number(line.x_ohm_per_km_ref),
+                c_nf_per_km=registry.number(line.c_nf_per_km_ref),
+                max_i_ka=registry.number(line.max_i_ka_ref),
                 parallel=parallel,
                 type="ol" if line.kind.value == "overhead" else "cs",
                 name=line.id,
@@ -186,18 +186,18 @@ def build_plant_network(
 
     trafo_idx: dict[str, int] = {}
     for tr in topology.transformers:
-        parallel = resolve_int(registry, tr.parallel_ref) if tr.parallel_ref else 1
-        vector_group = resolve_str(registry, tr.vector_group_ref)
+        parallel = registry.integer(tr.parallel_ref) if tr.parallel_ref else 1
+        vector_group = registry.text(tr.vector_group_ref)
         shift_deg = _vector_group_shift_deg(vector_group)
 
         oltc_kwargs: dict[str, Any] = {}
         if tr.oltc is not None:
-            t_neutral = resolve_int(registry, tr.oltc.tap_neutral_ref)
+            t_neutral = registry.integer(tr.oltc.tap_neutral_ref)
             oltc_kwargs = {
                 "tap_side": tr.oltc.tap_side.value,
-                "tap_step_percent": resolve_float(registry, tr.oltc.tap_step_pct_ref),
-                "tap_min": resolve_int(registry, tr.oltc.tap_min_ref),
-                "tap_max": resolve_int(registry, tr.oltc.tap_max_ref),
+                "tap_step_percent": registry.number(tr.oltc.tap_step_pct_ref),
+                "tap_min": registry.integer(tr.oltc.tap_min_ref),
+                "tap_max": registry.integer(tr.oltc.tap_max_ref),
                 "tap_neutral": t_neutral,
                 "tap_pos": t_neutral if tap_pos is None else tap_pos,
                 "tap_changer_type": "Ratio",
@@ -209,13 +209,13 @@ def build_plant_network(
                 net,
                 hv_bus=bus_idx[tr.hv_bus],
                 lv_bus=bus_idx[tr.lv_bus],
-                sn_mva=resolve_float(registry, tr.sn_mva_ref),
+                sn_mva=registry.number(tr.sn_mva_ref),
                 vn_hv_kv=resolve_kv(registry, tr.vn_hv_kv_ref),
                 vn_lv_kv=resolve_kv(registry, tr.vn_lv_kv_ref),
-                vk_percent=resolve_float(registry, tr.vk_pct_ref),
-                vkr_percent=resolve_float(registry, tr.vkr_pct_ref),
-                pfe_kw=resolve_float(registry, tr.pfe_kw_ref),
-                i0_percent=resolve_float(registry, tr.i0_pct_ref),
+                vk_percent=registry.number(tr.vk_pct_ref),
+                vkr_percent=registry.number(tr.vkr_pct_ref),
+                pfe_kw=registry.number(tr.pfe_kw_ref),
+                i0_percent=registry.number(tr.i0_pct_ref),
                 shift_degree=shift_deg,
                 vector_group=vector_group,
                 parallel=parallel,
@@ -253,8 +253,8 @@ def build_plant_network(
 
     sgen_idx: dict[str, int] = {}
     for inj in topology.injections:
-        unit_s = resolve_float(registry, inj.unit_s_nom_mva_ref)
-        units = resolve_int(registry, inj.units_per_group_ref)
+        unit_s = registry.number(inj.unit_s_nom_mva_ref)
+        units = registry.integer(inj.units_per_group_ref)
         idx = int(
             pp.create_sgen(
                 net,

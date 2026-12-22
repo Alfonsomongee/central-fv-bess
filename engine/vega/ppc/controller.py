@@ -26,20 +26,6 @@ from vega.registry.check import Registry
 from vega.topology.generated import PlantTopology
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
-def _flag(reg: Registry, key: str) -> bool:
-    val = reg.parameters[key].value
-    if not isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be bool, got {type(val).__name__}")
-    return val
-
-
 @dataclass(frozen=True)
 class VoltageDroopSettings:
     """Steady-state POI voltage-droop settings (ADR 0007), all read from the registry."""
@@ -51,10 +37,10 @@ class VoltageDroopSettings:
     @classmethod
     def from_registry(cls, reg: Registry) -> VoltageDroopSettings:
         return cls(
-            v_ref_pu=_num(reg, "grid.poi_voltage_setpoint_pu"),
-            droop_ratio=_num(reg, "ppc.voltage_droop_pct") / 100.0,
-            q_max_mvar=_num(reg, "poi.reactive_q_over_p_min_ratio")
-            * _num(reg, "poi.access_capacity_mw"),
+            v_ref_pu=reg.number("grid.poi_voltage_setpoint_pu"),
+            droop_ratio=reg.number("ppc.voltage_droop_pct") / 100.0,
+            q_max_mvar=reg.number("poi.reactive_q_over_p_min_ratio")
+            * reg.number("poi.access_capacity_mw"),
         )
 
     def q_ref_mvar(self, v_poi_pu: float) -> float:
@@ -207,13 +193,13 @@ class HybridPPC:
     ) -> HybridPPC:
         plant = build_plant_network(topology, reg, grid_strength=grid_strength)
         bess = BessModel.from_registry(reg)
-        p_access_mw = _num(reg, "poi.access_capacity_mw")
+        p_access_mw = reg.number("poi.access_capacity_mw")
         pv_s_nom_mva = (
-            _num(reg, "pv.mv_feeder_count")
-            * _num(reg, "pv.mv_stations_per_feeder_count")
-            * _num(reg, "pv.mv_station_rating_mva")
+            reg.number("pv.mv_feeder_count")
+            * reg.number("pv.mv_stations_per_feeder_count")
+            * reg.number("pv.mv_station_rating_mva")
         )
-        ramp_pct_per_min = _num(reg, "ppc.poi_ramp_rate_pct_per_min")
+        ramp_pct_per_min = reg.number("ppc.poi_ramp_rate_pct_per_min")
         ramp_mw_per_min = p_access_mw * (ramp_pct_per_min / 100.0)
         return cls(
             plant=plant,
@@ -221,7 +207,7 @@ class HybridPPC:
             p_access_mw=p_access_mw,
             pv_s_nom_mva=pv_s_nom_mva,
             ramp_rate_mw_per_min=ramp_mw_per_min,
-            charge_from_grid_default=_flag(reg, "ppc.charge_from_grid_default_flag"),
+            charge_from_grid_default=reg.flag("ppc.charge_from_grid_default_flag"),
             droop=VoltageDroopSettings.from_registry(reg),
         )
 

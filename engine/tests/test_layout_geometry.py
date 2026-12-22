@@ -31,12 +31,6 @@ def field(reg: Registry) -> FieldLayout:
     return compute_field_layout(reg)
 
 
-def _num(reg: Registry, key: str) -> float:
-    v = reg.parameters[key].value
-    assert isinstance(v, int | float) and not isinstance(v, bool)
-    return float(v)
-
-
 def _overlapping_pairs(rects: list[tuple[str, Rect]]) -> list[tuple[str, str]]:
     """Sweep along x: pairs of rectangles whose interiors intersect."""
     ordered = sorted(rects, key=lambda r: r[1].x_min_m)
@@ -53,9 +47,9 @@ def test_tracker_and_block_counts_match_the_pv_layout(reg: Registry, field: Fiel
     pv = compute_pv_layout(reg)
     assert len(field.pv_blocks) == pv.mv_station_count
     assert sum(len(b.tracker_footprints()) for b in field.pv_blocks) == pv.tracker_count
-    assert len(field.bess_blocks) == _num(reg, "bess.block_count")
+    assert len(field.bess_blocks) == reg.number("bess.block_count")
     containers = sum(len(b.containers) for b in field.bess_blocks)
-    assert containers == _num(reg, "bess.container_count")
+    assert containers == reg.number("bess.container_count")
 
 
 def test_nothing_overlaps(field: FieldLayout) -> None:
@@ -88,7 +82,7 @@ def test_poi_is_the_origin_and_the_line_has_its_registry_length(
         ((x1 - x0) ** 2 + (z1 - z0) ** 2) ** 0.5
         for (x0, z0), (x1, z1) in zip(field.line_points_m, field.line_points_m[1:], strict=False)
     )
-    assert length_m == pytest.approx(_num(reg, "grid.evacuation_line_length_km") * 1000.0)
+    assert length_m == pytest.approx(reg.number("grid.evacuation_line_length_km") * 1000.0)
     # +Z is north: the plant lies north of the POI.
     assert field.substation.z_min_m > 0.0
     assert all(b.rect.z_min_m > field.substation.z_max_m for b in field.pv_blocks)
@@ -96,8 +90,8 @@ def test_poi_is_the_origin_and_the_line_has_its_registry_length(
 
 def test_pv_feeder_length_lies_within_the_route_range(reg: Registry, field: FieldLayout) -> None:
     routes = field.pv_feeder_route_km()
-    assert len(routes) == _num(reg, "pv.mv_feeder_count")
-    lumped = _num(reg, "substation.mv_pv_feeder_length_km")
+    assert len(routes) == reg.number("pv.mv_feeder_count")
+    lumped = reg.number("substation.mv_pv_feeder_length_km")
     assert min(routes.values()) <= lumped <= max(routes.values()), routes
 
 

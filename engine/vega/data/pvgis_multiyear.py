@@ -60,21 +60,14 @@ _W_TO_KW = 1e-3  # literal-ok: unit conversion W -> kW (hourly sums of W/m2 or W
 Fetch = Callable[[str, dict[str, str | float | int]], dict[str, Any]]
 
 
-def _pct(reg: Registry, key: str) -> float:
-    value = reg.parameters[key].value
-    if not isinstance(value, int | float) or isinstance(value, bool):
-        raise TypeError(f"{key} is not numeric")
-    return float(value) / 100.0
-
-
 def system_loss_pct(reg: Registry) -> float:
     """Lumped PVGIS ``loss`` equal to the registry DC losses and inverter efficiency (ADR 0007)."""
     chain = (
-        (1.0 - _pct(reg, "pv.dc_soiling_loss_pct"))
-        * (1.0 - _pct(reg, "pv.dc_mismatch_loss_pct"))
-        * (1.0 - _pct(reg, "pv.dc_wiring_loss_pct"))
-        * (1.0 - _pct(reg, "pv.dc_availability_loss_pct"))
-        * _pct(reg, "pv.inverter_efficiency_pct")
+        (1.0 - reg.fraction("pv.dc_soiling_loss_pct"))
+        * (1.0 - reg.fraction("pv.dc_mismatch_loss_pct"))
+        * (1.0 - reg.fraction("pv.dc_wiring_loss_pct"))
+        * (1.0 - reg.fraction("pv.dc_availability_loss_pct"))
+        * reg.fraction("pv.inverter_efficiency_pct")
     )
     return round((1.0 - chain) * 100.0, 2)
 
@@ -82,8 +75,8 @@ def system_loss_pct(reg: Registry) -> float:
 def seriescalc_requests(reg: Registry) -> dict[str, dict[str, str | float | int]]:
     """The three ``seriescalc`` queries, keyed by the annual column they feed."""
     base: dict[str, str | float | int] = {
-        "lat": float(reg.parameters["site.latitude_deg"].value),
-        "lon": float(reg.parameters["site.longitude_deg"].value),
+        "lat": reg.number("site.latitude_deg"),
+        "lon": reg.number("site.longitude_deg"),
         "startyear": START_YEAR,
         "endyear": END_YEAR,
         "outputformat": "json",

@@ -32,6 +32,7 @@ from vega.registry.check import (
     DEFAULT_ADR_DIR,
     DEFAULT_REGISTRY_DIR,
     REPO_ROOT,
+    ParameterSet,
     load_registry,
 )
 from vega.registry.generated import Kind, Parameter
@@ -87,94 +88,91 @@ _GFM_EXCLUSION = (
 
 
 @dataclass(frozen=True)
-class DipParams:
+class DipParams(ParameterSet):
     """Parameters of the dip case, each with its source (``data/dynamics/``)."""
 
     parameters: dict[str, Parameter]
     sha256: str
 
-    def _num(self, name: str) -> float:
-        return float(self.parameters[_PREFIX + name].value)
-
     @property
     def fault_time_s(self) -> float:
-        return self._num("fault_time_s")
+        return self.number(_PREFIX + "fault_time_s")
 
     @property
     def fault_clear_s(self) -> float:
-        return self.fault_time_s + self._num("fault_duration_ms") / 1000.0
+        return self.fault_time_s + self.number(_PREFIX + "fault_duration_ms") / 1000.0
 
     @property
     def fault_reactance_pu(self) -> float:
-        return self._num("fault_reactance_pu")
+        return self.number(_PREFIX + "fault_reactance_pu")
 
     @property
     def injection_gain_pu(self) -> float:
-        return self._num("injection_gain_pu")
+        return self.number(_PREFIX + "injection_gain_pu")
 
     @property
     def reactive_limit_pu(self) -> float:
-        return self._num("reactive_limit_pu")
+        return self.number(_PREFIX + "reactive_limit_pu")
 
     @property
     def current_limit_pu(self) -> float:
-        return self._num("current_limit_pu")
+        return self.number(_PREFIX + "current_limit_pu")
 
     @property
     def response_time_max_s(self) -> float:
-        return self._num("response_time_max_ms") / 1000.0
+        return self.number(_PREFIX + "response_time_max_ms") / 1000.0
 
     @property
     def settling_time_max_s(self) -> float:
-        return self._num("settling_time_max_ms") / 1000.0
+        return self.number(_PREFIX + "settling_time_max_ms") / 1000.0
 
     @property
     def band_low_ratio(self) -> float:
-        return self._num("band_low_ratio")
+        return self.number(_PREFIX + "band_low_ratio")
 
     @property
     def band_high_ratio(self) -> float:
-        return self._num("band_high_ratio")
+        return self.number(_PREFIX + "band_high_ratio")
 
     @property
     def v_min_pu(self) -> float:
-        return self._num("v_min_pu")
+        return self.number(_PREFIX + "v_min_pu")
 
     @property
     def v_max_pu(self) -> float:
-        return self._num("v_max_pu")
+        return self.number(_PREFIX + "v_max_pu")
 
     @property
     def deep_dip_threshold_pu(self) -> float:
-        return self._num("deep_dip_threshold_pu")
+        return self.number(_PREFIX + "deep_dip_threshold_pu")
 
     @property
     def p_recovery_ratio(self) -> float:
-        return self._num("p_recovery_ratio")
+        return self.number(_PREFIX + "p_recovery_ratio")
 
     @property
     def p_recovery_time_s(self) -> float:
-        return self._num("p_recovery_time_s")
+        return self.number(_PREFIX + "p_recovery_time_s")
 
     @property
     def p_full_recovery_extra_s(self) -> float:
-        return self._num("p_full_recovery_extra_s")
+        return self.number(_PREFIX + "p_full_recovery_extra_s")
 
     @property
     def voltage_filter_s(self) -> float:
-        return self._num("voltage_filter_s")
+        return self.number(_PREFIX + "voltage_filter_s")
 
     @property
     def window_duration_s(self) -> float:
-        return self._num("window_duration_s")
+        return self.number(_PREFIX + "window_duration_s")
 
     @property
     def timestep_s(self) -> float:
-        return self._num("timestep_ms") / 1000.0
+        return self.number(_PREFIX + "timestep_ms") / 1000.0
 
     @property
     def step_halving_max_diff_pct(self) -> float:
-        return self._num("step_halving_max_diff_pct")
+        return self.number(_PREFIX + "step_halving_max_diff_pct")
 
 
 def load_dip_parameters(
@@ -191,8 +189,8 @@ def envelope_pu(t_since_fault_s: np.ndarray, dip: DipParams) -> np.ndarray:
     """Voltage-time profile of Figure 16: the module must stay connected above it."""
     profile = np.interp(
         t_since_fault_s,
-        [dip._num("envelope_floor_end_s"), dip._num("envelope_recovery_s")],
-        [dip._num("envelope_floor_pu"), dip._num("envelope_recovery_pu")],
+        [dip.number(_PREFIX + "envelope_floor_end_s"), dip.number(_PREFIX + "envelope_recovery_s")],
+        [dip.number(_PREFIX + "envelope_floor_pu"), dip.number(_PREFIX + "envelope_recovery_pu")],
     )
     return np.asarray(profile, dtype=float)
 
@@ -393,7 +391,7 @@ def run_dip(
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
     cfg = DynamicsConfig.from_registry(reg)
     dip = load_dip_parameters(parameters_dir, adr_dir)
-    scr = float(reg.parameters[_SCR_KEYS[grid]].value)
+    scr = reg.number(_SCR_KEYS[grid])
 
     trace = run_dip_case(cfg, dip, scr=scr)
     half = run_dip_case(cfg, dip, scr=scr, timestep_s=dip.timestep_s / 2.0)

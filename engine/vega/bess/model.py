@@ -14,13 +14,6 @@ from dataclasses import dataclass
 from vega.registry.check import Registry
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
 def equivalent_full_cycles(discharged_mwh: float, usable_energy_mwh: float) -> float:
     """Equivalent full cycles: AC energy discharged over the usable energy (SoC_min..SoC_max).
 
@@ -96,23 +89,23 @@ class BessModel:
 
     @classmethod
     def from_registry(cls, reg: Registry) -> BessModel:
-        p_nom_mw = _num(reg, "bess.power_mw")
-        s_nom_mva = _num(reg, "bess.block_count") * _num(reg, "bess.block_skid_rating_mva")
+        p_nom_mw = reg.number("bess.power_mw")
+        s_nom_mva = reg.number("bess.block_count") * reg.number("bess.block_skid_rating_mva")
         return cls(
             p_nom_mw=p_nom_mw,
-            e_nom_mwh=_num(reg, "bess.energy_mwh"),
-            soc_min_pct=_num(reg, "bess.soc_min_pct"),
-            soc_max_pct=_num(reg, "bess.soc_max_pct"),
-            rte_ac_pct=_num(reg, "bess.rte_ac_pct"),
-            aux_standby_pct=_num(reg, "bess.aux_standby_pct"),
-            aux_active_pct=_num(reg, "bess.aux_active_pct"),
-            temp_nom_c=_num(reg, "bess.cell_temp_nominal_c"),
-            temp_alarm_c=_num(reg, "bess.cell_temp_alarm_c"),
+            e_nom_mwh=reg.number("bess.energy_mwh"),
+            soc_min_pct=reg.number("bess.soc_min_pct"),
+            soc_max_pct=reg.number("bess.soc_max_pct"),
+            rte_ac_pct=reg.number("bess.rte_ac_pct"),
+            aux_standby_pct=reg.number("bess.aux_standby_pct"),
+            aux_active_pct=reg.number("bess.aux_active_pct"),
+            temp_nom_c=reg.number("bess.cell_temp_nominal_c"),
+            temp_alarm_c=reg.number("bess.cell_temp_alarm_c"),
             s_nom_mva=s_nom_mva,
-            thermal_tau_h=_num(reg, "bess.thermal_time_constant_h"),
-            thermal_rise_full_load_c=_num(reg, "bess.thermal_rise_full_load_c"),
-            thermal_load_exponent=_num(reg, "bess.thermal_load_exponent_ratio"),
-            thermal_ambient_coupling=_num(reg, "bess.thermal_ambient_coupling_ratio"),
+            thermal_tau_h=reg.number("bess.thermal_time_constant_h"),
+            thermal_rise_full_load_c=reg.number("bess.thermal_rise_full_load_c"),
+            thermal_load_exponent=reg.number("bess.thermal_load_exponent_ratio"),
+            thermal_ambient_coupling=reg.number("bess.thermal_ambient_coupling_ratio"),
         )
 
     def initial_state(self, *, soc_pct: float, temp_cell_c: float | None = None) -> BessState:

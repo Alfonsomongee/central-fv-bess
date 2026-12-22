@@ -150,7 +150,7 @@ def upgrade_row(row: dict[str, Any], reg: Registry, history_dir: Path) -> dict[s
     if out["pv_available_mwh"] is None:
         quarters = read_history_day(history_dir, date.fromisoformat(str(out["date_local"])))
         if quarters is not None:
-            dt_h = float(reg.parameters["market.timestep_min"].value) / 60.0
+            dt_h = reg.number("market.timestep_min") / 60.0
             out["pv_available_mwh"] = round(float(quarters["p_pv_ac_available_mw"].sum() * dt_h), 3)
     if out["revenue_mpc_eur"] is not None and out["forecast_run_utc"] is None:
         # Rows used to be written whole by one run, so the forecast came from that same run.
