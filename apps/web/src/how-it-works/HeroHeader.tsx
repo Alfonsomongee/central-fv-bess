@@ -3,6 +3,7 @@ import type { EventManifest } from "../data/event";
 import type { RunManifest } from "../data/runManifest";
 import { REPO_URL } from "../equipment/sheet";
 import { useMessages } from "../i18n";
+import { AuthorSection } from "./AuthorSection";
 import type { RegistryCounts } from "./howItWorks";
 
 export function HeroHeader({
@@ -23,6 +24,7 @@ export function HeroHeader({
         <p className="hiw-notice__text">{t.hiwScopeNotFor}</p>
         <p className="hiw-notice__text">{t.hiwModelBoundary}</p>
       </div>
+      <AuthorSection />
       <p className="hiw-doclinks">
         <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/MODEL_CARD.md`} target="_blank" rel="noreferrer">
           {t.hiwLinkModelCard}
