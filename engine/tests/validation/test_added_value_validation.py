@@ -124,6 +124,15 @@ def test_the_sources_add_up_to_the_published_difference(
         assert value["auxiliaries_mwh"] > 0.0
 
 
+def test_a_breakdown_that_misses_money_is_an_error_not_a_rounding() -> None:
+    """Rounding moves a few cents; anything more is a wrong account and must not be published."""
+    got = _by_hand(prices=[100.0], available=[50.0], pv=[50.0], discharge=[40.0])
+    published = got.to_manifest(revenue_eur=got.total_eur + 0.01, pv_only_revenue_eur=0.0)
+    assert published["total_eur"] == pytest.approx(got.total_eur + 0.01, abs=1e-9)
+    with pytest.raises(ValueError, match="does not add up"):
+        got.to_manifest(revenue_eur=got.total_eur + 1.0, pv_only_revenue_eur=0.0)
+
+
 def test_a_day_without_cycling_only_pays_the_auxiliaries() -> None:
     day = synthetic_day(np.random.default_rng(4), price_low=50.0, price_high=50.5, sun=80.0)
     optimum = _compare(CFG, day).to_manifest()["strategies"]["perfect_foresight"]

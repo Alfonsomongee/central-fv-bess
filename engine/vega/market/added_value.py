@@ -63,8 +63,14 @@ class AddedValue:
 
 
 def _round_to_total(values: list[float], total: int) -> list[int]:
-    """Round to integers that add up to ``total``, moving the ones that rounding moved most."""
+    """Round to integers that add up to ``total``, moving the ones that rounding moved most.
+
+    Rounding can move each value and each of the two revenues by at most one: a larger gap is a
+    wrong account, not a rounding.
+    """
     rounded = [round(v) for v in values]
+    if abs(total - sum(rounded)) > len(values) + 2:
+        raise ValueError(f"The breakdown {rounded} does not add up to {total} cents")
     while gap := total - sum(rounded):
         step = 1 if gap > 0 else -1
         errors = [step * (v - r) for v, r in zip(values, rounded, strict=True)]

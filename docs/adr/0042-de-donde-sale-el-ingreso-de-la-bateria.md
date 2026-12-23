@@ -34,7 +34,8 @@ frontera de energía que las estrategias (sin pérdidas de red). Es una identida
 - **Repartir la venta entre «energía salvada» y «energía desplazada».** Más vistoso, pero la batería
   mezcla las dos y el reparto exige una hipótesis (primera en entrar, media ponderada…). La cifra
   dependería de ella.
-- **Una partida «otros».** Escondería errores de la cuenta. Sin ella, un test falla si algo no cuadra.
+- **Una partida «otros».** Escondería errores de la cuenta. Sin ella, un desajuste
+  mayor que el redondeo es un error y no se publica.
 
 ## Validación (`VALIDATION.md` §2.5)
 Cuatro cuartos resueltos a mano, uno por caso; carga desde red con precio negativo; descarga que
