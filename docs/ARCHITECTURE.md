@@ -176,6 +176,11 @@ variables de entorno del proveedor; `.env` fuera de git.
 - Días reales diarios (ADR 0014, `vega.data.live_weather`, `vega.sim.real_day`): ayer con
   irradiancia de la Satellite Radiation API de Open-Meteo y temperatura y viento del Forecast API;
   mañana con el Forecast API. No se guardan en git: la procedencia va en cada manifest.
+- La irradiancia satelital se pide a su paso nativo de 10 min y se pasa a cuartos con la misma energía
+  (`vega.data.satellite_native`, ADR 0047). Si esa respuesta no sirve, el día usa la horaria. Un día ya
+  cerrado con la horaria se rehace con ella (`vega.sim.ledger.satellite_resolution_for`).
+- Aire del día (nubes por altura, viento, humedad, visibilidad, lluvia, polvo y aerosoles) y subastas
+  intradiarias: `vega.sim.day_context` los escribe aparte, en `<día>.context.json`. El modelo no los lee.
 
 ### 5.2 FV (pvlib)
 - Seguidor 1 eje con backtracking (`pvlib.tracking.singleaxis`, GCR del layout).
@@ -229,8 +234,10 @@ equivalente de red y se observa la respuesta fasorial. Si ANDES no cubre algo, s
 ADR antes de escribir un modelo propio.
 
 ### 5.7 Mercado
-- Precios: mercado diario de OMIE, a 15 min desde octubre de 2025. Sin intradiario ni servicios de
-  ajuste: el cliente de e·sios está aplazado.
+- Precios: mercado diario de OMIE, a 15 min desde octubre de 2025. Sin servicios de ajuste: el
+  cliente de e·sios está aplazado.
+- Subastas intradiarias (`vega.data.omie_intraday`, ADR 0047): solo su precio y su diferencia con el
+  diario en los días cerrados. La planta no participa en ellas y ningún ingreso las usa.
 - Optimizador de arbitraje (`vega.market.arbitrage`): MILP en HiGHS, a través de
   `scipy.optimize.milp`, con horizonte de 24 h en un día y de 48 h en el año, coste de ciclado y el
   acceso compartido con la FV.
@@ -254,10 +261,11 @@ al ejecutarse, y los valores por defecto (rutas y fechas) están en `vega/defaul
 | Comando | Qué hace | Salida |
 |---|---|---|
 | `registry check`, `topology check`, `assets check` | Validan los datos declarados | 0 bien · 1 con problemas |
-| `verify` | Comprueba `apps/web/public` sin escribir: contratos, hashes del registro, de la topología y de los parámetros de cada estudio, Parquet frente a manifiesto, y cifras que comparten `year`, `capture_prices` y `bess_sensitivity`. Los ficheros exportados se generan de nuevo en memoria y se comparan | 0 bien · 1 con problemas |
+| `verify` | Comprueba `apps/web/public` sin escribir: contratos, hashes del registro, de la topología y de los parámetros de cada estudio, Parquet frente a manifiesto, y cifras que comparten `year`, `year-raster`, `capture_prices` y `bess_sensitivity`. Los ficheros exportados se generan de nuevo en memoria y se comparan | 0 bien · 1 con problemas |
 | `verify --live-dir DIR` | Lo mismo con una copia de la rama `live-runs`, incluido su histórico | 0 bien · 1 con problemas |
 | `doctor` | Dice qué puede ejecutar esta máquina: Python, dependencias, HiGHS, extras y qué claves hay, sin enseñarlas | 0 si se puede simular · 1 si falta algo necesario |
 | `run launch-day`, `annual`, `run event`, `dip` | Día de referencia, año real, pérdida de generación y hueco de tensión | 0 · 1 si algo falla |
+| `raster` | Escribe el año publicado por cuartos de hora, `runs/year-raster.*` (ADR 0047). Va después de `annual` | 0 · 1, sin escribir nada, si el año recalculado no es el publicado |
 | `capture`, `sensitivity`, `erni`, `volt` | Estudios sobre el año (§5.7) | 0 · 1 si algo falla |
 | `… export` | Regenera los JSON que lee la web a partir de `data/` | 0 · 1 si algo falla |
 | `run real-days` | Publica los días reales (§8) | 0 · 1 si no hay ningún día · 3 si no puede leer el histórico |

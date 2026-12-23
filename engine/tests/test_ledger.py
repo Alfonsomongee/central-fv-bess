@@ -9,7 +9,13 @@ from typing import Any
 
 import pytest
 import requests
-from live_fixtures import NOW, fake_fetch, fake_prices, fast_simulate_day
+from live_fixtures import (
+    NOW,
+    fake_fetch,
+    fake_prices,
+    fast_simulate_day,
+    synthetic_auctions,
+)
 
 from vega.artifacts import sha256_file
 from vega.sim import live_publication, real_day, supabase_sync
@@ -35,6 +41,7 @@ def _run(tmp_path: Path, *, now: datetime = NOW, **changes: Any) -> RealDaysRepo
             "now_utc": now,
             "fetch": fake_fetch,
             "prices_for": fake_prices,
+            "fetch_text": synthetic_auctions,
             **changes,
         }
     )

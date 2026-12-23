@@ -21,7 +21,7 @@ export interface RunManifest {
    */
   real_day_kind?: "observed" | "today" | "scheduled";
   /**
-   * Only in `today`: end of the hours with observed irradiance.
+   * Only in `today`: end of the observed irradiance (a whole hour, or a quarter since ADR 0047).
    */
   observed_until_utc?: string | null;
   fictional_plant_disclaimer: string;
@@ -93,6 +93,15 @@ export interface Source {
   forecast_variables?: string;
   retrieved_utc?: string;
   observed_until_utc?: string;
+  /**
+   * Step of the satellite radiation, resampled to quarters of an hour with the same energy (ADR 0047). Absent in days made before it: hourly.
+   */
+  satellite_resolution_min?: 10 | 15 | 60;
+  /**
+   * Why the hourly radiation was used instead of the native one.
+   */
+  satellite_resolution_fallback?:
+    "request_failed" | "invalid_payload" | "unsupported_step" | "incomplete" | "implausible";
 }
 /**
  * Which PV forecast the predictive controller used. Absent in files published before 2026-12-22.

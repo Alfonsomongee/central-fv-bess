@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from vega.sim.history import (
+    CONTEXT_DIR,
     FORECASTS_DIR,
     MONTHS_DIR,
     iter_history_days,
@@ -51,7 +52,11 @@ def lost_history(previous: Path, current: Path) -> list[str]:
         for day, _, _ in iter_history_manifests(previous)
         if day not in manifests
     ]
-    for folder, pattern in ((MONTHS_DIR, "*.parquet"), (FORECASTS_DIR, "*.json")):
+    for folder, pattern in (
+        (MONTHS_DIR, "*.parquet"),
+        (FORECASTS_DIR, "*.json"),
+        (CONTEXT_DIR, "*.json"),
+    ):
         gone = _names(previous / folder, pattern) - _names(current / folder, pattern)
         losses += [f"{folder}/{name} is missing" for name in sorted(gone)]
     return losses

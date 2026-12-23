@@ -36,16 +36,28 @@ export interface LiveRun {
   last_attempt?: FailedAttempt;
 }
 /**
- * The two files of a day. Absent in files published before 2026-12-22.
+ * The files of a day. Absent in files published before 2026-12-22.
  */
 export interface RunFiles {
   parquet: PublishedFile;
   manifest: PublishedFile;
+  context?: PublishedFile1;
 }
 /**
  * Lets a reader check that the files it got are the ones of this index.
  */
 export interface PublishedFile {
+  /**
+   * Relative to the root of the branch.
+   */
+  path: string;
+  sha256: string;
+  bytes: number;
+}
+/**
+ * Lets a reader check that the files it got are the ones of this index.
+ */
+export interface PublishedFile1 {
   /**
    * Relative to the root of the branch.
    */

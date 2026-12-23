@@ -42,7 +42,7 @@ class FailedAttempt(BaseModel):
 
 class RunFiles(BaseModel):
     """
-    The two files of a day. Absent in files published before 2026-12-22.
+    The files of a day. Absent in files published before 2026-12-22.
     """
 
     model_config = ConfigDict(
@@ -50,6 +50,10 @@ class RunFiles(BaseModel):
     )
     parquet: PublishedFile
     manifest: PublishedFile
+    context: PublishedFile | None = None
+    """
+    Air and intraday prices of the day (`day-context.schema.json`). Absent before ADR 0047.
+    """
 
 
 class LiveRun(BaseModel):

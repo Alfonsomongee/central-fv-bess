@@ -23,6 +23,7 @@ from vega.data.live_weather import Fetcher, RealDayKind
 from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_TOPOLOGY_PATH
 from vega.registry.check import load_registry
 from vega.sim.backfill import fill_recent_gaps, refresh_archive
+from vega.sim.day_context import TextFetcher, add_context, context_name, fetch_omie_text
 from vega.sim.forecasts import (
     ForecastSnapshot,
     MissingForecast,
@@ -32,7 +33,12 @@ from vega.sim.forecasts import (
 )
 from vega.sim.history import read_json_object, write_history_day
 from vega.sim.launch_day import LaunchDayOutput, write_launch_day_artifacts
-from vega.sim.ledger import build_ledger_row, load_daily_ledger_rows, update_daily_ledger
+from vega.sim.ledger import (
+    build_ledger_row,
+    load_daily_ledger_rows,
+    satellite_resolution_for,
+    update_daily_ledger,
+)
 from vega.sim.public_reason import public_reason
 from vega.sim.real_day import (
     REAL_DAY_KINDS,
@@ -74,6 +80,7 @@ def run_real_days(
     now_utc: datetime | None = None,
     fetch: Fetcher = get_json,
     prices_for: Callable[[date], pd.DataFrame] | None = None,
+    fetch_text: TextFetcher = fetch_omie_text,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
@@ -87,6 +94,9 @@ def run_real_days(
     and the index adds the failed attempt. An unreadable ledger stops the run before anything is
     written (:class:`~vega.sim.history.HistoryCorruptError`). Supabase comes last and cannot fail
     the run.
+
+    Each day also gets its air and its intraday prices (``vega.sim.day_context``). They come after
+    its files, and what is missing is only a warning.
     """
     now = now_utc or datetime.now(UTC)
     today = madrid_today(now)
@@ -115,6 +125,11 @@ def run_real_days(
             prices=None if prices_for is None else prices_for(day),
             forecast=forecast,
             missing_forecast=missing or "no_snapshot",
+            satellite_resolution=(
+                satellite_resolution_for(history_dir, day)
+                if history_dir is not None and kind == "observed"
+                else "native"
+            ),
             registry_dir=registry_dir,
             adr_dir=adr_dir,
             topology_path=topology_path,
@@ -128,8 +143,22 @@ def run_real_days(
             if kind == "observed":
                 write_history_day(history_dir, day, quarters=out.timeseries, manifest=out.manifest)
         write_real_day(out, kind, out_dir)
+        warnings.extend(
+            add_context(
+                kind,
+                day,
+                day_ahead=out.timeseries["price_es_eur_per_mwh"],
+                reg=reg,
+                retrieved_utc=stamp,
+                fetch=fetch,
+                fetch_text=fetch_text,
+                out_dir=out_dir,
+                history_dir=history_dir,
+            )
+        )
         return out, row
 
+    warnings: list[str] = []
     previous = last_published(out_dir)
     results: list[RealDayResult] = []
     entries: list[dict[str, Any]] = []
@@ -172,20 +201,21 @@ def run_real_days(
         )
 
     filled: list[date] = []
-    warnings: list[str] = []
     if history_dir is not None:
         if rows:
             update_daily_ledger(history_dir, rows, reg=reg, updated_utc=stamp)
-        filled, warnings = fill_recent_gaps(
+        filled, not_filled = fill_recent_gaps(
             history_dir,
             cache_dir=cache_dir,
             now_utc=now,
             fetch=fetch,
             prices_for=prices_for,
+            fetch_text=fetch_text,
             registry_dir=registry_dir,
             adr_dir=adr_dir,
             topology_path=topology_path,
         )
+        warnings += not_filled
         warnings += refresh_archive(history_dir, today=today, updated_utc=stamp)
 
     write_json(
@@ -231,8 +261,10 @@ def last_published(out_dir: Path) -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def published_files(kind: RealDayKind, out_dir: Path) -> dict[str, dict[str, str | int]]:
-    """Digest and size of the two files of a day, so a reader can tell they belong together."""
+    """Digest and size of the files of a day, so a reader can tell they belong together."""
     names = {"parquet": f"{kind}.parquet", "manifest": f"{kind}.manifest.json"}
+    if (out_dir / context_name(kind)).is_file():
+        names["context"] = context_name(kind)
     return {
         role: {
             "path": name,

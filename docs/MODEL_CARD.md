@@ -73,6 +73,7 @@ Previsto, todavía no implementado:
 | §2.5 | Arbitraje MILP vs enumeración `3^6` (con coste de ciclado `0` y `10 €/MWh`), supresión de zigzag por debajo de `RTE + ciclado`, EMS en sombra (`test_ems.py`) y recálculo independiente del ingreso publicado `2026-05-26` | pasado (coincidencia exacta vs enumeración `3^6`; recálculo independiente de `56.653,29 €` sobre `p_poi_mw`: diferencia `< 0,5 %`; jerarquía `reglas ≤ óptimo` y `MPC ≤ óptimo`) | exacto / ≤ 0,5 % | 2026-12-13 | `0.1.0` |
 | §2.5 | Desglose del ingreso añadido (ADR 0042, `test_added_value_validation.py`) | pasado (4 cuartos a mano; 6 días sintéticos y el 2026-05-26: las partidas suman al céntimo) | `1e-9 €` / exacto al céntimo | 2026-12-22 | `0.1.0` |
 | §2.12 | Acierto de la previsión D−1 (ADR 0043, `test_forecast_skill_validation.py`) | pasado (dos días a mano, huecos, días de 23 y 25 h, 20 días aleatorios contra las fórmulas) | `1e-9` | 2026-12-22 | `0.1.0` |
+| §2.13 | Irradiancia satelital de 10 min por cuartos de hora (ADR 0047, `test_native_satellite_validation.py`) | pasado (respuesta real del 21 al 23 de diciembre de 2026 y 20 series aleatorias: la energía de cada media hora se conserva; la media horaria de los valores de 10 min reproduce la respuesta horaria con `0,033 W/m²` de diferencia máxima; sin respuesta válida, el día es el del modo horario) | `1e-9` relativo / `≤ 0,1 W/m²` / exacto | 2026-12-23 | `1.2.0` |
 | §2.8 | Escenario de recorte por restricciones (ADR 0029, `test_erni_validation.py`), con cifras de prueba: límite neutro = año base, calibración mensual, cotas diarias y propiedades | pasado (igualdad exacta sin límite; `%ERNI` reproducido `≤ 0,1 pp` en 12 meses; `0 ≤ R ≤ L`; exportación `≤` límite en cada cuarto). **Datos parciales** (`year_erni.json`, 2 de 12 boletines con cifra, sin contrastar con su PDF): en junio de 2026 la solo FV perdería 11,46 GWh y la batería rescata 5,21 GWh; en noviembre, 0,83 y 0,80 GWh | exacto / ≤ 0,1 pp / 1e-6 | 2026-12-14 | `0.1.0` |
 | §2.9 | Hueco trifásico en el POI, GFL `REGCP1 + REECA1` (ADR 0030, `test_dip_validation.py`), SCR `4,5` y `1,6`, contra los requisitos de la Orden TED/749/2020 | pasado en RMS: `|I| ≤ 1,00 pu`, reactiva al `90 %` en `≤ 49,9 ms`, potencia al `95 %` `0,1 s` después de recuperar `0,85 pu`, paso a la mitad `≤ 0,02 %`. El GFM `REGF2` **no** pasa (sin limitador, unas `3 pu`): `xfail` estricto. No es ensayo de conformidad | ≤ 50 ms / banda +20 −10 % / ≤ 1 % | 2026-12-14 | `0.1.0` |
 | §2.10 | Control de tensión (ADR 0031, `test_voltage_control_validation.py`): precios, penalizaciones y término fijo a mano, capacidad P-Q dentro de convertidores, transformadores y tensiones, lazo `Q(U)` y pérdidas contra pandapower | pasado |
@@ -114,6 +115,10 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
     `data/registry/asset.yaml`, ADR 0012).
 
 ## Sesgos y riesgos conocidos
+- **Días reales con irradiancia de 10 min (ADR 0047)**: los cerrados antes de este cambio usan la horaria,
+  que reparte cada hora con la forma del cielo claro y suaviza las nubes. Las rampas de unos y otros no
+  son comparables; el manifiesto dice el paso (`satellite_resolution_min`). El 2026-12-22 la horaria da
+  `490,27 MWh` y una rampa máxima de `29,1 MW` por cuarto; la de 10 min, `482,91 MWh` y `44,2 MW`.
 - **Hueco de tensión (ADR 0030)**: falta con reactancia ilustrativa, sin protecciones y solo seguidor
   de red. La sobretensión tras el despeje (hasta `1,43 pu` con SCR `1,6`) no está validada, y el
   tiempo de respuesta de la reactiva queda a `0,1 ms` del límite con retardos ilustrativos.

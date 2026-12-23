@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/day-context.schema.json",
+  "title": "DayContext",
+  "description": "`<kind>.context.json` and `history/context/YYYY-MM-DD.json`: air of the day and intraday auctions. The simulation reads none of it (ADR 0047).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "date_local",
+    "day_kind",
+    "timezone_display",
+    "scope",
+    "weather",
+    "air_quality",
+    "intraday"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "date_local": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "day_kind": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "today",
+        "scheduled"
+      ]
+    },
+    "timezone_display": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What this file is not."
+    },
+    "weather": {
+      "$ref": "#/$defs/WeatherSection"
+    },
+    "air_quality": {
+      "$ref": "#/$defs/AirQualitySection"
+    },
+    "intraday": {
+      "$ref": "#/$defs/IntradaySection"
+    }
+  },
+  "$defs": {
+    "WeatherSection": {
+      "description": "Air of the day from the Open-Meteo Forecast API.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean",
+          "description": "If false, only `reason` and `detail` come with it."
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "not_published_yet",
+            "incomplete",
+            "failed"
+          ],
+          "description": "Only when it is not available."
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Only when it is not available: the same in words."
+        },
+        "source": {
+          "$ref": "#/$defs/ContextSource"
+        },
+        "forecast_from_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "First instant that is still a forecast; null when none is. Before it, the value is what `nature` says."
+        },
+        "timestamps_utc": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "description": "On-the-hour instants from one local midnight to the next, both included: 25 values in a day of 24 h."
+        },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cloud_cover_low_pct",
+            "cloud_cover_mid_pct",
+            "cloud_cover_high_pct",
+            "wind_speed_m_per_s",
+            "wind_direction_deg",
+            "wind_gust_m_per_s",
+            "relative_humidity_pct",
+            "visibility_m",
+            "precipitation_mm"
+          ],
+          "properties": {
+            "cloud_cover_low_pct": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Low clouds, up to 3 km."
+            },
+            "cloud_cover_mid_pct": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Clouds from 3 to 8 km."
+            },
+            "cloud_cover_high_pct": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Clouds above 8 km."
+            },
+            "wind_speed_m_per_s": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Wind at 10 m."
+            },
+            "wind_direction_deg": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Direction the wind at 10 m comes from, clockwise from north. Interpolate it as an angle."
+            },
+            "wind_gust_m_per_s": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Highest gust at 10 m of the hour that ends there."
+            },
+            "relative_humidity_pct": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "At 2 m."
+            },
+            "visibility_m": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Horizontal visibility."
+            },
+            "precipitation_mm": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Precipitation of the hour that ends there."
+            }
+          }
+        }
+      }
+    },
+    "AirQualitySection": {
+      "description": "Dust and aerosol of the CAMS forecasts of Copernicus, by the Open-Meteo Air Quality API.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean",
+          "description": "If false, only `reason` and `detail` come with it."
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "not_published_yet",
+            "incomplete",
+            "failed"
+          ],
+          "description": "Only when it is not available."
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Only when it is not available: the same in words."
+        },
+        "source": {
+          "$ref": "#/$defs/ContextSource"
+        },
+        "forecast_from_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "First instant that is still a forecast; null when none is. Before it, the value is what `nature` says."
+        },
+        "timestamps_utc": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "description": "On-the-hour instants from one local midnight to the next, both included: 25 values in a day of 24 h."
+        },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dust_ug_per_m3",
+            "aerosol_optical_depth_ratio"
+          ],
+          "properties": {
+            "dust_ug_per_m3": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Saharan dust near the ground."
+            },
+            "aerosol_optical_depth_ratio": {
+              "$ref": "#/$defs/AirSignal",
+              "description": "Aerosol optical depth at 550 nm of the whole column."
+            }
+          }
+        }
+      }
+    },
+    "AirSignal": {
+      "description": "One signal by hours, as the provider gives it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "nature",
+        "valid_time",
+        "values"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nature": {
+          "type": "string",
+          "enum": [
+            "observation",
+            "model",
+            "forecast"
+          ],
+          "description": "`model`: output of a weather model for an hour that is over. Nothing in this file is an observation today."
+        },
+        "valid_time": {
+          "type": "string",
+          "enum": [
+            "instant",
+            "preceding_hour_max",
+            "preceding_hour_sum"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "description": "One value per instant of `timestamps_utc`."
+        }
+      }
+    },
+    "ContextSource": {
+      "description": "Where a section comes from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "license",
+        "attribution",
+        "url",
+        "retrieved_utc"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1,
+          "description": "To show next to the data."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieved_utc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        }
+      }
+    },
+    "IntradaySection": {
+      "description": "Intraday auctions of OMIE, zone of Spain. Only in days that are over.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean",
+          "description": "If false, only `reason` and `detail` come with it."
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "not_published_yet",
+            "incomplete",
+            "failed"
+          ],
+          "description": "Only when it is not available."
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Only when it is not available: the same in words."
+        },
+        "source": {
+          "$ref": "#/$defs/ContextSource"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the prices are not."
+        },
+        "timestamps_utc": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "description": "Start of each quarter of the local day (92, 96 or 100)."
+        },
+        "auctions": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/IntradayAuction"
+          }
+        }
+      }
+    },
+    "IntradayAuction": {
+      "description": "One auction.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "auction",
+        "url",
+        "available"
+      ],
+      "properties": {
+        "auction": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "File of OMIE."
+        },
+        "available": {
+          "type": "boolean",
+          "description": "If false, only `reason` and `detail` come with it."
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "not_published_yet",
+            "incomplete",
+            "failed"
+          ],
+          "description": "Only when it is not available."
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Only when it is not available: the same in words."
+        },
+        "price_es_eur_per_mwh": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Price of the auction, unaltered. Null in the quarters it does not cover: the third one starts at 12:00 local time."
+        },
+        "minus_day_ahead_eur_per_mwh": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Calculation of this project: price of the auction less the day-ahead price."
+        }
+      }
+    }
+  }
+}

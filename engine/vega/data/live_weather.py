@@ -1,8 +1,13 @@
 """Weather for real-day runs (ADR 0014, 0015): yesterday observed, today blended, tomorrow forecast.
 
-Two Open-Meteo endpoints, both requested in UTC with the same hourly variable semantics as the
-ERA5 archive used for the launch day (``vega.data.weather``): radiation at timestamp ``t`` is
-the mean over ``[t - 1 h, t]`` and is re-indexed to ``interval_start_utc = t - 1 h``.
+Two Open-Meteo endpoints, both requested in UTC with the same variable semantics as the ERA5
+archive used for the launch day (``vega.data.weather``): radiation at timestamp ``t`` is the mean
+over the step that ends at ``t`` and is re-indexed to the start of that step.
+
+Satellite radiation is asked for at its native step (10 minutes) and resampled to quarters of an
+hour (``vega.data.satellite_native``, ADR 0047). If that answer cannot be used, the day falls back
+to the hourly request, whose quarters are shaped by the clear sky. The sources of the manifest say
+which one was used, and why.
 
 - **Observed** (``kind="observed"``): GHI, DNI and DHI from the Open-Meteo Satellite Radiation
   API (``satellite_radiation_seamless``: EUMETSAT MSG/MTG products), air temperature and wind
@@ -11,13 +16,13 @@ the mean over ``[t - 1 h, t]`` and is re-indexed to ``interval_start_utc = t - 1
   fields, and the manifest says so.
 - **Scheduled** (``kind="scheduled"``): every variable from the Open-Meteo Forecast API. It is a
   forecast, not a measurement.
-- **Today** (``kind="today"``, ADR 0015): radiation from the Satellite Radiation API for the hours
-  it has already published (about one hour behind real time) and from the Forecast API for the
+- **Today** (``kind="today"``, ADR 0015): radiation from the Satellite Radiation API for the part
+  of the day it has already published and from the Forecast API for the
   rest of the local day; temperature and wind from the Forecast API. ``observed_until_utc`` in
   the sources says where observation ends and forecast begins.
 
-The output has exactly the columns of ``data/weather/open_meteo_merida_<date>.csv`` so the same
-``simulate_day`` pipeline runs on it.
+The output has exactly the columns of ``data/weather/open_meteo_merida_<date>.csv``, by hours or
+by quarters of an hour, so the same ``simulate_day`` pipeline runs on it.
 
 References:
     [open-meteo] Satellite Radiation y Forecast API
@@ -37,6 +42,12 @@ import pandas as pd
 
 from vega.artifacts import write_json
 from vega.data.http import get_json
+from vega.data.satellite_native import (
+    NativeUnavailableError,
+    parse_native,
+    to_quarters,
+)
+from vega.pv.model import disaggregate_hourly_weather_to_15min
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 SATELLITE_ARCHIVE_URL = "https://satellite-api.open-meteo.com/v1/archive"
@@ -52,6 +63,8 @@ _COLUMNS = {
     "temperature_2m": "temp_air_c",
     "wind_speed_10m": "wind_speed_m_per_s",
 }
+_RADIATION_COLUMNS = tuple(_COLUMNS[v] for v in RADIATION_VARS)
+_AIR_COLUMNS = [_COLUMNS[v] for v in AIR_VARS]
 # Physical plausibility bounds for a site in Extremadura: a value outside them is a data fault,
 # not weather, and the run is refused (they gate input data; they are not plant parameters).
 _BOUNDS: dict[str, tuple[float, float]] = {
@@ -66,6 +79,8 @@ _BOUNDS: dict[str, tuple[float, float]] = {
 FORECAST_PAST_DAYS_MAX = 92  # literal-ok: limit of the provider
 
 RealDayKind = Literal["observed", "today", "scheduled"]
+#: ``native`` falls back to ``hourly``; ``hourly`` repeats a day closed before ADR 0047 as it was.
+SatelliteResolution = Literal["native", "hourly"]
 Fetcher = Callable[[str, dict[str, str | float]], dict[str, Any]]
 
 
@@ -75,12 +90,22 @@ class LiveDataUnavailableError(RuntimeError):
 
 @dataclass(frozen=True)
 class LiveWeather:
-    """Hourly weather of one local day plus the provenance the manifest needs."""
+    """Weather of one local day plus the provenance the manifest needs.
+
+    ``quarters`` is only there when the satellite answered at its native step; then ``hourly`` has
+    the hourly means of the same radiation.
+    """
 
     hourly: pd.DataFrame
     elevation_m: float
-    sources: dict[str, str]
+    sources: dict[str, str | int]
     forecast_hourly: pd.DataFrame | None = None
+    quarters: pd.DataFrame | None = None
+
+    @property
+    def for_model(self) -> pd.DataFrame:
+        """The finest series there is, as ``simulate_pv`` takes it."""
+        return self.hourly if self.quarters is None else self.quarters
 
 
 def local_day_bounds_utc(day: date, tz: ZoneInfo = MADRID_TZ) -> tuple[pd.Timestamp, pd.Timestamp]:
@@ -163,8 +188,9 @@ def fetch_live_weather(
     now_utc: datetime,
     cache_dir: Path | None = None,
     fetch: Fetcher = get_json,
+    satellite_resolution: SatelliteResolution = "native",
 ) -> LiveWeather:
-    """Hourly weather of local ``day`` for a real-day run of the given ``kind``.
+    """Weather of local ``day`` for a real-day run of the given ``kind``.
 
     ``today`` is the local date the run is made on: it fixes the Forecast API window
     (``past_days`` / ``forecast_days``), which only reaches 92 days back and 16 ahead. ``now_utc``
@@ -208,7 +234,8 @@ def fetch_live_weather(
     fc_df, elevation_m = parse_hourly(fc_payload, forecast_vars)
     fc_day = _select_day(fc_df, day, "Forecast API")
 
-    sources: dict[str, str] = {
+    quarters: pd.DataFrame | None = None
+    sources: dict[str, str | int] = {
         "forecast_url": FORECAST_URL,
         "forecast_variables": ",".join(forecast_vars),
     }
@@ -227,26 +254,51 @@ def fetch_live_weather(
             "start_date": start.date().isoformat(),
             "end_date": last_hour_date.isoformat(),
         }
-        if kind == "today":
-            # Never cached: the satellite fills in during the day and each run wants the latest.
-            sat_payload = fetch(SATELLITE_ARCHIVE_URL, sat_params)
-        else:
-            sat_payload = _cached(fetch, SATELLITE_ARCHIVE_URL, sat_params, cache("satellite"))
-        sat_df, _ = parse_hourly(sat_payload, RADIATION_VARS)
         sources["satellite_url"] = SATELLITE_ARCHIVE_URL
         sources["satellite_model"] = SATELLITE_MODEL
-        if kind == "observed":
-            sat_day = _select_day(sat_df, day, "Satellite Radiation API")
-            hourly = pd.concat([sat_day, fc_day], axis=1)
+        observed_until: pd.Timestamp | None = None
+        if satellite_resolution == "native":
+            try:
+                quarters, step_min, observed_until = _native_day(
+                    kind,
+                    fc_day,
+                    sat_params | {"temporal_resolution": "native"},
+                    day=day,
+                    fetch=fetch,
+                    cache_file=cache("satellite_native"),
+                    latitude_deg=latitude_deg,
+                    longitude_deg=longitude_deg,
+                    elevation_m=elevation_m,
+                )
+                sources["satellite_resolution_min"] = step_min
+            except NativeUnavailableError as exc:
+                sources["satellite_resolution_min"] = 60
+                sources["satellite_resolution_fallback"] = exc.reason
+        if quarters is not None:
+            hourly = quarters.resample("1h").mean()
+            hourly[_AIR_COLUMNS] = fc_day[_AIR_COLUMNS]
         else:
-            hourly, observed_until = blend_today(sat_df, fc_day)
-            if observed_until is not None:
-                sources["observed_until_utc"] = observed_until.strftime("%Y-%m-%dT%H:%M:%SZ")
+            # Never cached today: the satellite fills in and each run wants the latest.
+            sat_payload = _cached(
+                fetch,
+                SATELLITE_ARCHIVE_URL,
+                sat_params,
+                None if kind == "today" else cache("satellite"),
+            )
+            sat_df, _ = parse_hourly(sat_payload, RADIATION_VARS)
+            if kind == "observed":
+                sat_day = _select_day(sat_df, day, "Satellite Radiation API")
+                hourly = pd.concat([sat_day, fc_day], axis=1)
+            else:
+                hourly, observed_until = blend_today(sat_df, fc_day)
+        if observed_until is not None:
+            sources["observed_until_utc"] = observed_until.strftime("%Y-%m-%dT%H:%M:%SZ")
     else:
         hourly = fc_day
 
     hourly = hourly[list(_BOUNDS)]
-    check_plausible(hourly)
+    if quarters is None:
+        check_plausible(hourly)  # The native quarters were checked before they were accepted.
     hourly = hourly.assign(elevation_m=elevation_m)
 
     # The forecast goes through the same PV model as the day it is compared with, so it carries
@@ -263,19 +315,75 @@ def fetch_live_weather(
         elevation_m=elevation_m,
         sources=sources,
         forecast_hourly=forecast_hourly,
+        quarters=None if quarters is None else quarters.assign(elevation_m=elevation_m),
     )
+
+
+def _native_day(
+    kind: RealDayKind,
+    forecast_day: pd.DataFrame,
+    params: dict[str, str | float],
+    *,
+    day: date,
+    fetch: Fetcher,
+    cache_file: Path | None,
+    latitude_deg: float,
+    longitude_deg: float,
+    elevation_m: float,
+) -> tuple[pd.DataFrame, int, pd.Timestamp | None]:
+    """Quarters of ``day`` with native satellite radiation, its step and where observation ends.
+
+    Air temperature and wind (and today, the radiation still to come) are the quarters that
+    ``simulate_pv`` would make of the hourly forecast. Whatever is wrong with the native answer is
+    a :class:`NativeUnavailableError`, because the hourly request can still serve the day.
+    """
+    try:
+        payload = _cached(
+            fetch, SATELLITE_ARCHIVE_URL, params, None if kind == "today" else cache_file
+        )
+    except Exception as exc:  # The hourly request decides whether the day can be published.
+        raise NativeUnavailableError("request_failed", type(exc).__name__) from exc
+    native, step_min = parse_native(payload, {v: _COLUMNS[v] for v in RADIATION_VARS})
+    satellite = to_quarters(native)
+
+    start, end = local_day_bounds_utc(day)
+    satellite = satellite[(satellite.index >= start) & (satellite.index < end)]
+    forecast = disaggregate_hourly_weather_to_15min(
+        pd.DataFrame({c: 0.0 for c in _RADIATION_COLUMNS}, index=forecast_day.index).assign(
+            **{c: forecast_day[c] for c in forecast_day}
+        ),
+        latitude_deg=latitude_deg,
+        longitude_deg=longitude_deg,
+        elevation_m=elevation_m,
+    ).rename_axis("interval_start_utc")
+    quarters, observed_until = blend_today(satellite, forecast)
+    if kind == "observed" and observed_until != end:
+        raise NativeUnavailableError("incomplete", f"observed until {observed_until}")
+    if kind == "today" and observed_until is None:
+        raise NativeUnavailableError("incomplete", "no quarter observed yet")
+    if satellite[satellite.index >= observed_until].notna().any(axis=None):
+        raise NativeUnavailableError("incomplete", f"gap at {observed_until}")
+    quarters = quarters[list(_BOUNDS)]
+    try:
+        # Only what was observed: the forecast is checked by hours. The clear-sky shape of its
+        # quarters is not the same for global and diffuse, which can cross at sunrise.
+        check_plausible(quarters[quarters.index < observed_until])
+    except ValueError as exc:
+        raise NativeUnavailableError("implausible", str(exc)) from exc
+    return quarters, step_min, None if kind == "observed" else observed_until
 
 
 def blend_today(
     satellite: pd.DataFrame, forecast_day: pd.DataFrame
 ) -> tuple[pd.DataFrame, pd.Timestamp | None]:
-    """Today's weather: satellite radiation for the leading hours it has, forecast afterwards.
+    """Today's weather: satellite radiation for the leading steps it has, forecast afterwards.
 
-    Only the leading run of complete satellite hours is used, so the series switches source once
-    (observation, then forecast) and the switch instant is well defined. Returns that instant
-    (end of the last observed hour, UTC), or ``None`` when no hour is observed yet.
+    Both frames have the same step (hours or quarters). Only the leading run of complete satellite
+    steps is used, so the series switches source once (observation, then forecast) and the switch
+    instant is well defined. Returns that instant (end of the last observed step, UTC), or ``None``
+    when nothing is observed yet.
     """
-    rad_cols = [_COLUMNS[v] for v in RADIATION_VARS]
+    rad_cols = list(_RADIATION_COLUMNS)
     sat = satellite.reindex(forecast_day.index)[rad_cols]
     complete = sat.notna().all(axis=1).to_numpy()
     n_obs = 0
@@ -284,5 +392,6 @@ def blend_today(
     out = forecast_day.copy()
     if n_obs > 0:
         out.iloc[:n_obs, [out.columns.get_loc(c) for c in rad_cols]] = sat.iloc[:n_obs].to_numpy()
-    observed_until = None if n_obs == 0 else forecast_day.index[n_obs - 1] + pd.Timedelta(hours=1)
+    step = forecast_day.index[1] - forecast_day.index[0]
+    observed_until = None if n_obs == 0 else forecast_day.index[n_obs - 1] + step
     return out, observed_until

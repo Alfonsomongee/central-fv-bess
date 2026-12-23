@@ -14,8 +14,14 @@ from typing import Any
 from vega.artifacts import write_csv_rows, write_json
 from vega.bess import BessModel, equivalent_full_cycles
 from vega.contracts import DailyLedger
+from vega.data.live_weather import SatelliteResolution
 from vega.registry.check import Registry
-from vega.sim.history import HistoryCorruptError, read_history_day, read_json_object
+from vega.sim.history import (
+    HistoryCorruptError,
+    read_history_day,
+    read_history_manifest,
+    read_json_object,
+)
 from vega.sim.launch_day import LaunchDayOutput
 
 LEDGER_SCHEMA_VERSION = 1
@@ -80,6 +86,24 @@ FORECAST_COLUMNS: tuple[str, ...] = (
 
 CYCLE_BASIS = "usable"
 _PRIORITY: dict[str, int] = {"today": 1, "observed": 2}
+
+
+def satellite_resolution_for(history_dir: Path, day: date) -> SatelliteResolution:
+    """How to ask for the satellite radiation of an observed ``day`` (ADR 0047).
+
+    A day that was closed with hourly radiation is repeated with it, so what is published does not
+    change. Its archived manifest does not say a resolution, or there is no manifest at all.
+    """
+    iso = day.isoformat()
+    closed = any(
+        r["date_local"] == iso and r.get("day_kind") == "observed"
+        for r in load_daily_ledger_rows(history_dir)
+    )
+    if not closed:
+        return "native"
+    manifest = read_history_manifest(history_dir, day) or {}
+    weather = manifest.get("sources", {}).get("weather", {})
+    return "native" if "satellite_resolution_min" in weather else "hourly"
 
 
 def build_ledger_row(output: LaunchDayOutput, *, day_kind: str, updated_utc: str) -> dict[str, Any]:

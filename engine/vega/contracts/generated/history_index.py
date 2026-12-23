@@ -37,6 +37,10 @@ class ArchivedDay(BaseModel):
     """
     A manifest, or the manifests of the month by date. Null for days archived before 2026-12-22.
     """
+    context: Annotated[str | None, Field(min_length=1)] = None
+    """
+    Air and intraday prices of the day (`day-context.schema.json`). Absent in days archived before ADR 0047.
+    """
 
 
 class HistoryIndex(BaseModel):
@@ -52,6 +56,10 @@ class HistoryIndex(BaseModel):
     files: dict[str, ArchiveFile]
     """
     Digest of every archive file, by its path relative to `history/`.
+    """
+    context_files: dict[str, ArchiveFile] | None = None
+    """
+    The same for the files of `context/`. Apart, so that `files` keeps the two kinds of path it always had.
     """
     days: list[ArchivedDay]
     """

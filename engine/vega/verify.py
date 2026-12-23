@@ -25,6 +25,7 @@ from vega import __version__
 from vega.artifacts import sha256_file
 from vega.contracts import (
     DailyLedger,
+    DayContext,
     DipManifest,
     EventManifest,
     ForecastSkill,
@@ -35,6 +36,7 @@ from vega.contracts import (
     RunManifest,
     RunQuarter,
     VoltageControl,
+    YearRaster,
     YearRun,
     parse,
 )
@@ -49,6 +51,7 @@ from vega.defaults import (
 from vega.registry.check import Registry, load_registry
 from vega.sim.capture import CapturePricesArtifact
 from vega.sim.history import (
+    CONTEXT_DIR,
     FORECASTS_DIR,
     INDEX_JSON,
     MONTHS_DIR,
@@ -57,6 +60,7 @@ from vega.sim.history import (
 )
 from vega.sim.ledger import LEDGER_CSV, LEDGER_JSON
 from vega.sim.sensitivity import SensitivityArtifact
+from vega.sim.year_raster import RASTER_BIN, RASTER_JSON, raster_problems, table_sha256
 
 Doc = dict[str, Any]
 
@@ -142,6 +146,9 @@ class _Files:
                 self.report.problem(name, f"breaks its contract: {_first_errors(exc)}")
                 return None
         return doc
+
+    def bytes(self, name: str) -> bytes | None:
+        return (self.root / name).read_bytes() if self._exists(name) else None
 
     def parquet(self, name: str) -> pd.DataFrame | None:
         if not self._exists(name):
@@ -344,6 +351,23 @@ def _year(report: Report, year: Doc, capture: Doc | None, sensitivity: Doc | Non
         report.equal(other, "energy exported", exported_mwh, exported, _last_decimal(0))
 
 
+def _raster(files: _Files, year: Doc, current: dict[str, str]) -> None:
+    """The quarters of the year add up to its daily table (ADR 0047)."""
+    report, name = files.report, f"runs/{RASTER_JSON}"
+    header, packed = files.json(name, YearRaster), files.bytes(f"runs/{RASTER_BIN}")
+    if header is None:
+        return
+    _provenance(report, name, header, current)
+    if header["year"]["table_sha256"] != table_sha256(year):
+        report.problem(name, "was made from another runs/year.json")
+    if packed is not None:
+        problems = list(raster_problems(header, packed, year))
+        for problem in problems[:_MAX_CONTRACT_ERRORS]:
+            report.problem(f"runs/{RASTER_BIN}", problem)
+        if len(problems) > _MAX_CONTRACT_ERRORS:
+            report.problem(f"runs/{RASTER_BIN}", f"and {len(problems) - _MAX_CONTRACT_ERRORS} more")
+
+
 def _voltage(report: Report, doc: Doc) -> None:
     name = "runs/voltage_control.json"
     for modality, months in doc["months"].items():
@@ -412,6 +436,8 @@ def verify_published(
     if year is not None:
         _year(report, year, capture, sensitivity)
 
+        _raster(files, year, current)
+
     voltage = files.json("runs/voltage_control.json", VoltageControl)
     if voltage is not None:
         voltage_hash = load_registry(DEFAULT_VOLTAGE_PARAMETERS_DIR, adr_dir).registry_hash
@@ -471,6 +497,8 @@ def _live_days(files: _Files, index: Doc) -> None:
         quarters = files.quarters(f"{base}.parquet")
         # Publications before 2026-12-22 have no digests.
         files.digests({f["path"]: f for f in (run.get("files") or {}).values()})
+        if "context" in (run.get("files") or {}):
+            _context(files, run["files"]["context"]["path"], run["date"], run["kind"])
         if manifest is None:
             continue
         name = f"{base}.manifest.json"
@@ -480,6 +508,31 @@ def _live_days(files: _Files, index: Doc) -> None:
             report.warn(name, "made with another registry than the one of this repository")
         if quarters is not None:
             _run(report, name, manifest, quarters)
+
+
+def _context(files: _Files, name: str, day: str, kind: str) -> None:
+    """The context is of the day, and every series has one value per instant."""
+    report = files.report
+    context = files.json(name, DayContext)
+    if context is None:
+        return
+    if (context["date_local"], context["day_kind"]) != (day, kind):
+        report.problem(name, f"is {context['day_kind']} of {context['date_local']}")
+    for section in ("weather", "air_quality", "intraday"):
+        doc = context[section]
+        if not doc["available"]:
+            if not doc.get("reason"):
+                report.problem(name, f"{section} is not available and gives no reason")
+            continue
+        steps = len(doc["timestamps_utc"])
+        series = {k: s["values"] for k, s in doc.get("signals", {}).items()}
+        for auction in doc.get("auctions", []):
+            for key in ("price_es_eur_per_mwh", "minus_day_ahead_eur_per_mwh"):
+                if auction["available"]:
+                    series[f"{key} of auction {auction['auction']}"] = auction[key]
+        for key, values in series.items():
+            if len(values) != steps:
+                report.problem(name, f"{section}: {key} has {len(values)} values of {steps}")
 
 
 def _history(files: _Files) -> None:
@@ -498,6 +551,9 @@ def _history(files: _Files) -> None:
             report.problem(name, f"is of {snapshot['date_local']}")
     for path in sorted((root / MONTHS_DIR).glob("*.manifests.json")):
         files.json(f"history/{MONTHS_DIR}/{path.name}", MonthManifests)
+
+    for path in sorted((root / CONTEXT_DIR).glob("*.json")):
+        _context(files, f"history/{CONTEXT_DIR}/{path.name}", path.stem, "observed")
 
     quarters: dict[date, pd.DataFrame] = {}
     with _readable(report, "history"):
@@ -559,7 +615,7 @@ def _history_index(files: _Files, quarters: dict[date, pd.DataFrame]) -> None:
     index = files.json(name, HistoryIndex)
     if index is None:
         return
-    files.digests(index["files"], folder="history/")
+    files.digests(index["files"] | index.get("context_files", {}), folder="history/")
     listed = {d["date_local"] for d in index["days"]}
     archived = {day.isoformat() for day in quarters}
     for day in sorted(listed ^ archived):

@@ -9,7 +9,13 @@ from typing import Any
 
 import pandas as pd
 import pytest
-from live_fixtures import fast_simulate_day, publish_offline, synthetic_fetch, synthetic_prices
+from live_fixtures import (
+    fast_simulate_day,
+    publish_offline,
+    synthetic_auctions,
+    synthetic_fetch,
+    synthetic_prices,
+)
 
 from vega.artifacts import write_json
 from vega.cli import main
@@ -41,6 +47,7 @@ def _fill(tmp_path: Path, *days: date, **changes: Any) -> dict[date, str | None]
             "now_utc": NOW,
             "fetch": synthetic_fetch([]),
             "prices_for": synthetic_prices,
+            "fetch_text": synthetic_auctions,
             **changes,
         }
     )

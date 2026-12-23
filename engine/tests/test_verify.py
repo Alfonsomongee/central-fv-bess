@@ -69,6 +69,7 @@ def test_the_published_files_are_right() -> None:
         "runs/year.json",
         "runs/2026-05-26.parquet",
         "runs/event-dip.manifest.json",
+        "runs/year-raster.bin",
         "validation/pvgis.json",
     ],
 )
@@ -166,11 +167,23 @@ def test_a_file_that_is_not_a_parquet_is_not_a_crash(public: Path) -> None:
             lambda d: d["totals"]["tr"].update(net_eur=1.0),
             "net_eur of tr",
         ),
+        (
+            "runs/year-raster.json",
+            lambda d: d["year"].update(table_sha256="0" * 64),
+            "was made from another runs/year.json",
+        ),
     ],
 )
 def test_what_does_not_match_is_said(public: Path, name: str, change: Edit, said: str) -> None:
     _edit(public / name, change)
     assert [p for p in _problems(public) if p.startswith(name) and said in p], _problems(public)
+
+
+def test_a_raster_that_does_not_add_up_is_said_in_a_few_lines(public: Path) -> None:
+    _edit(public / "runs" / "year-raster.json", lambda d: d["signals"][2].update(scale=0.02))
+    said = [p for p in _problems(public) if p.startswith("runs/year-raster.bin")]
+    assert "bess_discharged_mwh of 2025-12-01" in said[0]
+    assert len(said) == 4
 
 
 def test_another_engine_version_is_only_a_warning_and_one_line_per_version(public: Path) -> None:
@@ -233,6 +246,17 @@ def test_what_does_not_match_in_a_publication_is_said(
     _edit(live / name, change)
     problems = _problems(live, live=True)
     assert [p for p in problems if said in p], problems
+
+
+def test_the_context_of_a_day_is_checked(live: Path) -> None:
+    assert "observed.context.json" in verify_live_runs(live).checked
+    path = live / "history" / "context" / "2026-12-09.json"
+    _edit(path, lambda d: d.pop("intraday"))
+    said = _problems(live, live=True)
+    assert [p for p in said if "context/2026-12-09.json" in p and "contract" in p], said
+    path.unlink()
+    said = _problems(live, live=True)
+    assert [p for p in said if "context/2026-12-09.json: missing" in p], said
 
 
 def test_an_archived_day_that_disappears_is_said(live: Path) -> None:

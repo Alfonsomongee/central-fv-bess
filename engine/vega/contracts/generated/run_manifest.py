@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from enum import Enum, StrEnum
+from enum import Enum, IntEnum, StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
@@ -56,6 +56,28 @@ class ValidationChecks(BaseModel):
 type ChaptersAdditionalProperty = Annotated[str, Field(pattern="^\\d{2}:\\d{2}$")]
 
 
+class SatelliteResolutionMin(IntEnum):
+    """
+    Step of the satellite radiation, resampled to quarters of an hour with the same energy (ADR 0047). Absent in days made before it: hourly.
+    """
+
+    integer_10 = 10
+    integer_15 = 15
+    integer_60 = 60
+
+
+class SatelliteResolutionFallback(StrEnum):
+    """
+    Why the hourly radiation was used instead of the native one.
+    """
+
+    request_failed = "request_failed"
+    invalid_payload = "invalid_payload"
+    unsupported_step = "unsupported_step"
+    incomplete = "incomplete"
+    implausible = "implausible"
+
+
 class Source(BaseModel):
     """
     Where one input of the run comes from.
@@ -81,6 +103,14 @@ class Source(BaseModel):
     observed_until_utc: Annotated[
         str | None, Field(pattern="^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$")
     ] = None
+    satellite_resolution_min: SatelliteResolutionMin | None = None
+    """
+    Step of the satellite radiation, resampled to quarters of an hour with the same energy (ADR 0047). Absent in days made before it: hourly.
+    """
+    satellite_resolution_fallback: SatelliteResolutionFallback | None = None
+    """
+    Why the hourly radiation was used instead of the native one.
+    """
 
 
 class Origin(Enum):
@@ -407,7 +437,7 @@ class RunManifest(BaseModel):
         str | None, Field(pattern="^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$")
     ] = None
     """
-    Only in `today`: end of the hours with observed irradiance.
+    Only in `today`: end of the observed irradiance (a whole hour, or a quarter since ADR 0047).
     """
     fictional_plant_disclaimer: Annotated[str, Field(min_length=1)]
     engine_version: Annotated[str, Field(min_length=1)]

@@ -26,6 +26,13 @@
         "$ref": "#/$defs/ArchiveFile"
       }
     },
+    "context_files": {
+      "type": "object",
+      "description": "The same for the files of `context/`. Apart, so that `files` keeps the two kinds of path it always had.",
+      "additionalProperties": {
+        "$ref": "#/$defs/ArchiveFile"
+      }
+    },
     "days": {
       "type": "array",
       "items": {
@@ -80,6 +87,11 @@
           ],
           "minLength": 1,
           "description": "A manifest, or the manifests of the month by date. Null for days archived before 2026-12-22."
+        },
+        "context": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Air and intraday prices of the day (`day-context.schema.json`). Absent in days archived before ADR 0047."
         }
       }
     }
