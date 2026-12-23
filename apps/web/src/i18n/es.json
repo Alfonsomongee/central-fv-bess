@@ -404,7 +404,7 @@
   "emsStrategyPvOnly": "Solo FV (contrafactual)",
   "emsStrategyRules": "Reglas fijas (umbral)",
   "emsStrategyMpc": "Control predictivo (MPC), D−1",
-  "emsStrategyOptimum": "Óptimo teórico (OMIE ex post)",
+  "emsStrategyOptimum": "Óptimo teórico (irradiancia observada)",
   "emsIdleNote": "{strategies}: la diferencia con solo FV es el consumo de los auxiliares de la batería.",
   "emsScopeNote": "Comparativa a nivel energético sobre precio diario OMIE (sin actuación real ni servicios de ajuste). No incluye las pérdidas de la red de la planta, por lo que no coincide con las cifras del relato.",
   "emsHeroLabelMpc": "frente a solo FV con la estrategia predictiva (previsión del día anterior)",
