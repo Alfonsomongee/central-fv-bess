@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ledgerToCsv,
   ledgerToJson,
+  closedMpcRevenue,
   loadDailyLedger,
   parseLedgerRows,
   yearMonthsToCsv,
@@ -59,6 +60,13 @@ describe("daily ledger client", () => {
       forecast_error_net_eur: null,
       cycle_basis: "usable",
     });
+  });
+
+  it("never puts the predictive income of an unfinished run next to the figures of the closed day", () => {
+    expect(closedMpcRevenue(SAMPLE_ROW), "rows of before December do not say it").toBe(32900.4);
+    expect(closedMpcRevenue({ ...SAMPLE_ROW, forecast_run_kind: "observed" })).toBe(32900.4);
+    expect(closedMpcRevenue({ ...SAMPLE_ROW, forecast_run_kind: "today" })).toBeNull();
+    expect(closedMpcRevenue({ ...SAMPLE_ROW, day_kind: "today", forecast_run_kind: "today" })).toBe(32900.4);
   });
 
   it("serializes daily ledger and monthly CSV exports accurately", () => {

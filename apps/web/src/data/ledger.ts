@@ -21,6 +21,15 @@ export interface DailyLedger {
   readonly discarded: number;
 }
 
+/**
+ * Income of the predictive strategy as far as it can be set beside the other figures of the row. A closed
+ * day without a usable forecast keeps the one of the run made while it was in progress, which mixed
+ * forecast and observation: that is another calculation.
+ */
+export function closedMpcRevenue(row: DailyLedgerRow): number | null {
+  return row.day_kind === "observed" && row.forecast_run_kind === "today" ? null : row.revenue_mpc_eur;
+}
+
 type ColumnType = "text" | "number" | "number or null" | "optional text" | "optional number";
 
 /** Every column in the order of the CSV that the engine publishes. */

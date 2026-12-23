@@ -143,7 +143,7 @@ Una fila con `day_kind = today` todavía mezcla observación y previsión: no la
 | `revenue_mpc_eur` | número o vacío | Gross revenue of the predictive controller; null without a D-1 forecast. |
 | `revenue_perfect_eur` | número | Gross revenue of the optimum that knows the day. |
 | `cycle_cost_eur` | número | Cycling cost of the optimum. |
-| `forecast_error_eur` | número o vacío | revenue_perfect_eur minus revenue_mpc_eur. |
+| `forecast_error_eur` | número o vacío | Optimum minus predictive controller, both of the run in forecast_run_kind. If day_kind is observed and that run is today, neither this nor revenue_mpc_eur can be compared with the other revenues of the row. |
 | `registry_hash` | texto | Registry the row was computed with. |
 | `engine_version` | texto | Engine the row was computed with. |
 | `weather_source` | texto | Provider of the weather data. |
@@ -171,8 +171,9 @@ el índice y repite. Las publicaciones anteriores al 22 de diciembre de 2026 no 
 - Un campo que no aplica va vacío (`null`) o falta, y nunca se rellena con un cero.
 - `registry_hash` identifica los parámetros de la planta y `engine_version` el motor. Días con
   distinto `registry_hash` no son comparables: cambió algún parámetro.
-- Un día cerrado no se recalcula solo. Si el autor lo rehace a mano, cambian su `updated_utc` y su
-  `registry_hash`.
+- Un día cerrado al que le falta el manifiesto o los cuartos se rehace solo si sus parámetros no han
+  cambiado: cambian su `updated_utc` y su `engine_version`, y sus cifras solo si el proveedor ha
+  revisado los datos. Con otros parámetros solo se rehace a mano, y entonces cambia su `registry_hash`.
 
 ## Ejemplos
 

@@ -36,7 +36,8 @@ nuevo se añade en campos opcionales, y la web sigue leyendo los datos que ya es
 
 ### Web
 - «Hoy» abre cualquier día cerrado del archivo (`/operacion?day=AAAA-MM-DD`), se actualiza sola cuando hay
-  una publicación nueva y nunca enseña un día distinto del que se pide.
+  una publicación nueva y una
+  fecha que no se puede abrir da un aviso, nunca otro día en su lugar.
 - «El año»: cada pestaña carga y falla por su cuenta, el registro diario se lee entero y las pestañas se manejan
   con el teclado.
 - «Servicios de red» en la página técnica (ADR 0045): respuesta a un hueco de tensión y control de tensión.

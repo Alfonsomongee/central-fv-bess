@@ -3,7 +3,7 @@ import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import { Link } from "wouter";
 import { loadArchiveIndex, type ArchiveIndex } from "../data/archive";
 import { usableCycles } from "../data/cycles";
-import { downloadTextFile, ledgerToCsv, ledgerToJson, type DailyLedger, type DailyLedgerRow } from "../data/ledger";
+import { closedMpcRevenue, downloadTextFile, ledgerToCsv, ledgerToJson, type DailyLedger, type DailyLedgerRow } from "../data/ledger";
 import { formatDay } from "../data/localDate";
 import type { Registry } from "../data/registry";
 import { useRemote, type Remote } from "../data/useRemote";
@@ -182,6 +182,7 @@ function LedgerDays({
                 {ledger.rows.toReversed().map((r) => {
                   const date = formatDay(r.date_local, locale);
                   const cycles = cyclesOf(r, registry);
+                  const mpcRevenue = closedMpcRevenue(r);
                   return (
                     <tr key={r.date_local}>
                       <th scope="row" className="hiw-mono">
@@ -204,7 +205,7 @@ function LedgerDays({
                         {cycles === null ? "—" : formatNumber(cycles, { digits: 2, locale })}
                       </td>
                       <td className="hiw-mono num-col">{q(r.revenue_rules_eur, "€", 0)}</td>
-                      <td className="hiw-mono num-col">{r.revenue_mpc_eur === null ? "—" : q(r.revenue_mpc_eur, "€", 0)}</td>
+                      <td className="hiw-mono num-col">{mpcRevenue === null ? "—" : q(mpcRevenue, "€", 0)}</td>
                       <td className="hiw-mono num-col">{q(r.revenue_perfect_eur, "€", 0)}</td>
                     </tr>
                   );

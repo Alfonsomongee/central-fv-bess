@@ -92,7 +92,7 @@ export interface LedgerRow {
    */
   cycle_cost_eur: number;
   /**
-   * revenue_perfect_eur minus revenue_mpc_eur.
+   * Optimum minus predictive controller, both of the run in forecast_run_kind. If day_kind is observed and that run is today, neither this nor revenue_mpc_eur can be compared with the other revenues of the row.
    */
   forecast_error_eur: number | null;
   /**

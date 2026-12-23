@@ -133,7 +133,7 @@ class LedgerRow(BaseModel):
     """
     forecast_error_eur: float | None
     """
-    revenue_perfect_eur minus revenue_mpc_eur.
+    Optimum minus predictive controller, both of the run in forecast_run_kind. If day_kind is observed and that run is today, neither this nor revenue_mpc_eur can be compared with the other revenues of the row.
     """
     registry_hash: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
     """

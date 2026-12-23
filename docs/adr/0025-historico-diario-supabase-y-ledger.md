@@ -46,12 +46,13 @@ trataba como «no hay histórico», y un fallo de Supabase paraba la publicació
 3. **Emisión de la previsión.** `history/forecasts/<fecha>.json` guarda la primera y la última emisión
    con su `issued_utc`. El MPC usa la última y lo declara en el manifiesto (`pv_forecast`). Si el
    modelo FV cambió después de emitirla, no se usa y se dice por qué.
-4. **Ausente no es ilegible.** Un fichero que falta es un histórico vacío; uno que no se puede leer
-   detiene la ejecución (código 3) sin escribir nada.
+4. **Ausente no es ilegible.** Un registro diario que falta es un histórico vacío; uno que no se puede
+   leer detiene la ejecución (código 3) sin escribir nada. Una previsión ilegible solo deja sin
+   calcular su día, y `live-watch` lo señala.
 5. **Publicar no puede encoger.** `scripts/live_runs.py` compara lo que va a publicar con lo que hay:
    si faltan fechas, días, meses o previsiones, no publica, salvo los días que la compactación mensual
    (ADR 0037) ya ha metido en su mes. El `push` usa `--force-with-lease` sobre el commit leído; si otra
-   ejecución publicó entre medias, se reintenta desde su versión.
+   ejecución publicó entre medias, esta se descarta (código 4) y la siguiente parte de lo publicado.
 6. **Supabase es una copia.** Se sincroniza después de escribir la publicación. Si está caída, tarda o
    le falta una columna, la ejecución publica igual, lo anota sin mostrar la clave y reintenta en la
    siguiente. Sin la migración 0002 se sincronizan las columnas de 0001.
