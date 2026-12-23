@@ -86,9 +86,10 @@ jobs:
             apps/web/playwright-report
           retention-days: 7
 
+  # Comprobaciones estáticas del motor y de lo publicado; las pruebas van aparte, en `engine-tests`.
   engine:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
     defaults: { run: { working-directory: engine } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -101,7 +102,6 @@ jobs:
       - run: uv run python ../scripts/generate-pydantic.py && git status --porcelain -- vega | tee drift.txt && test ! -s drift.txt
       - run: uv run python -m mypy vega
       - run: uv run python ../scripts/check_citations.py
-      - run: uv run python -m pytest -q
       # Solo cuando exista el registro (T3/T4).
       - if: hashFiles('data/registry/**') != ''
         run: uv run python -m vega registry check
@@ -115,17 +115,32 @@ jobs:
       - name: Published files check
         run: uv run python -m vega verify
 
-  engine-windows:
-    # Reproducibilidad entre plataformas (VALIDATION §1): solo pytest.
-    runs-on: windows-latest
-    timeout-minutes: 60
+  # pytest en Linux y en Windows (reproducibilidad entre plataformas, VALIDATION §1), repartido en
+  # lotes paralelos. `heavy` marca los días y años enteros y la dinámica RMS. Los lotes no se solapan
+  # ni dejan nada fuera: `engine/tests/test_ci_lots.py`.
+  engine-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        lot: [fast, dynamics, runs]
+        include:
+          - lot: fast
+            select: -m "not heavy"
+          - lot: dynamics
+            select: -m heavy tests/validation/test_dip_validation.py tests/validation/test_dynamics_validation.py
+          - lot: runs
+            select: -m heavy --ignore=tests/validation/test_dip_validation.py --ignore=tests/validation/test_dynamics_validation.py
+    name: engine-tests (${{ matrix.os }}, ${{ matrix.lot }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     defaults: { run: { working-directory: engine } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { python-version: "3.12" }
       - run: uv sync --frozen --extra dynamics
-      - run: uv run python -m pytest -q
+      - run: uv run python -m pytest -q --durations=10 ${{ matrix.select }}
 
   data:
     runs-on: ubuntu-latest

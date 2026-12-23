@@ -70,6 +70,7 @@ uv run --directory engine python -m vega run launch-day --date 2026-05-26   # re
 pnpm dev                                        # web en http://localhost:5173
 ```
 `pnpm check` ejecuta tipos, lint, tests de TypeScript y Python, y la comprobación de literales.
+`pnpm check:fast` hace lo mismo sin las simulaciones largas del motor (días y años enteros y dinámica).
 `pnpm test:visual` compara la escena con capturas de referencia.
 
 ## Qué hay aquí

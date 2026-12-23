@@ -131,6 +131,7 @@ def test_ppc_ramp_rate_limit_on_short_timestep(registry: Registry) -> None:
     assert out.p_poi_mw <= max_step_mw + 1e-4
 
 
+@pytest.mark.heavy
 @settings(max_examples=20, deadline=None)
 @given(
     p_pv_avail=st.floats(min_value=0.0, max_value=120.0, allow_nan=False, allow_infinity=False),

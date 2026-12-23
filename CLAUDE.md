@@ -68,6 +68,7 @@ supabase/         migraciones SQL                  docs/             arquitectur
 pnpm install && uv sync --directory engine --extra dynamics   # instalación
 pnpm dev                                             # web en :5173
 pnpm check                                           # typecheck + lint + test (TS y Python)
+pnpm check:fast                                      # lo mismo sin las simulaciones largas de pytest
 pnpm test:visual                                     # regresión visual (Playwright)
 uv run --directory engine vega registry check        # valida registro, unidades y fuentes
 uv run --directory engine vega run --scenario M1 --date 2025-06-21

@@ -83,6 +83,7 @@ def test_reactive_tolerance(
     assert got == pytest.approx(expected)
 
 
+@pytest.mark.heavy
 def test_capability_respects_converter_and_transformer_ratings(
     params: vc.VoltageControlParams, plant: vc.VoltagePlant
 ) -> None:

@@ -183,6 +183,7 @@ def test_implausible_values_are_refused() -> None:
 
 
 @pytest.mark.parametrize("kind", ["observed", "today", "scheduled"])
+@pytest.mark.heavy
 @pytest.mark.usefixtures("simulate_once")
 def test_real_day_run_keeps_the_run_invariants(kind: str, tmp_path: Path) -> None:
     """VALIDATION §1 invariants hold on a real day too (simulate_day asserts them per step)."""
@@ -224,6 +225,7 @@ def test_real_day_run_keeps_the_run_invariants(kind: str, tmp_path: Path) -> Non
     assert abs(ts["revenue_step_eur"].sum() - m["kpis"]["hybrid_revenue_eur"]) <= 1e-2
 
 
+@pytest.mark.heavy
 @pytest.mark.usefixtures("simulate_once")
 def test_index_lists_available_and_missing_days(tmp_path: Path) -> None:
     def prices_for(day: date) -> pd.DataFrame:
@@ -306,6 +308,7 @@ def test_today_before_any_satellite_hour_is_all_forecast() -> None:
     assert out["ghi_w_per_m2"].tolist()[:8] == [5.0, 5.0, 5.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 
 
+@pytest.mark.heavy
 @pytest.mark.usefixtures("simulate_once")
 def test_a_provider_that_does_not_answer_skips_only_that_day(tmp_path: Path) -> None:
     """The hourly workflow survives a timeout: that day is listed as unavailable."""
@@ -329,6 +332,7 @@ def test_a_provider_that_does_not_answer_skips_only_that_day(tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize("kind", ["observed", "today", "scheduled"])
+@pytest.mark.heavy
 @pytest.mark.usefixtures("simulate_once")
 def test_idle_fixed_rules_trail_pv_only_by_the_auxiliary_consumption(
     kind: str, tmp_path: Path
@@ -378,6 +382,7 @@ def test_the_scheduled_forecast_keeps_the_site_elevation() -> None:
     assert set(w.forecast_hourly["elevation_m"]) == {w.elevation_m}
 
 
+@pytest.mark.heavy
 @pytest.mark.usefixtures("simulate_once")
 def test_a_scheduled_day_has_no_forecast_error(tmp_path: Path) -> None:
     """A1: the plan and its forecast are the same series, so the error is zero by construction."""

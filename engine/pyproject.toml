@@ -81,7 +81,10 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra --strict-markers"
+markers = [
+  "heavy: whole days, whole years or RMS dynamics. `pnpm check:fast` leaves them out; CI does not.",
+]
 
 [tool.datamodel-codegen]
 # `pnpm schema:gen` (root) runs this; the output is committed and checked for freshness in CI.

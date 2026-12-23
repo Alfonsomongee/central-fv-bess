@@ -6,6 +6,13 @@ tolerancia. Si un caso falla, se arregla el modelo o se documenta por qué la re
 Las tolerancias son propuestas iniciales; ajustarlas exige ADR. Las que aplican hoy los tests, la
 interpretación de «exacto» y la regla para tolerancias nuevas están en ADR 0013.
 
+La marca `heavy` de pytest señala los casos que simulan días o años enteros o la dinámica RMS.
+`pnpm check:fast` los deja fuera mientras se desarrolla; `pnpm check` y el CI los ejecutan todos, en
+Linux y en Windows. El CI los reparte en tres lotes paralelos (`engine-tests`) y
+`engine/tests/test_ci_lots.py` comprueba que entre los tres no falta ni se repite ninguno. Dentro de
+una sesión, una simulación con las mismas entradas se calcula una sola vez y cada prueba recibe su
+copia (`engine/tests/shared_runs.py`); las de determinismo ejecutan siempre el modelo dos veces.
+
 ## 1. Invariantes (tests de propiedad, hypothesis)
 
 | Invariante | Tolerancia |

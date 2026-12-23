@@ -26,6 +26,7 @@ def _published() -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@pytest.mark.heavy
 def test_published_year_is_fresh_and_deterministic() -> None:
     pub = _published()
     reg = load_registry()

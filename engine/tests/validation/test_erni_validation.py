@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from shared_runs import SharedRuns
 
 from vega.cli import main
 from vega.defaults import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV
@@ -31,6 +32,8 @@ from vega.sim.erni import (
 )
 from vega.sim.erni_post import monthly_figure, post_data, write_erni_post
 
+pytestmark = pytest.mark.heavy
+
 _HEADER = "month,status,pdbf_re_gwh,erni_gwh,erni_pct,rank,source_url,document_date"
 _YEAR = ["2025-12"] + [f"2026-{m:02d}" for m in range(1, 12)]
 # Short window across a month boundary, sunny enough for the limit to bind.
@@ -42,6 +45,14 @@ _KPIS = (
     "recharged_from_curtailment_mwh",
     "extra_cycles",
 )
+
+
+@pytest.fixture(autouse=True)
+def _year_once(monkeypatch: pytest.MonkeyPatch, shared_runs: SharedRuns) -> None:
+    """The scenarios of these tests share the base days and often the limited ones too."""
+    monkeypatch.setattr(
+        "vega.sim.erni.simulate_year_detailed", shared_runs.once(simulate_year_detailed)
+    )
 
 
 def _row(month: str, pct: float | str | None) -> str:
