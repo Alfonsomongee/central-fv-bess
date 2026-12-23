@@ -14,6 +14,7 @@ from vega.defaults import (
     DEFAULT_CACHE_DIR,
     DEFAULT_END_DATE,
     DEFAULT_ERNI_CSV,
+    DEFAULT_ERNI_DIR,
     DEFAULT_INTERANNUAL_JSON_PATH,
     DEFAULT_MARKET_CSV,
     DEFAULT_RUNS_DIR,
@@ -273,10 +274,10 @@ def register(sub: Subcommands) -> None:
 
     erni = sub.add_parser(
         "erni",
-        help="ERNI curtailment scenario of the real year and write runs/year_erni.json (ADR 0029)",
+        help="ERNI curtailment scenario of the real year, year_erni.json (ADR 0029)",
     )
     erni.add_argument("--csv", default=str(DEFAULT_ERNI_CSV), help="monthly ERNI series")
-    erni.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    erni.add_argument("--out-dir", default=str(DEFAULT_ERNI_DIR), help="output directory")
     erni.add_argument("--post-dir", help="also write the figure and post-data.json here")
     erni.set_defaults(handler=_erni)
 

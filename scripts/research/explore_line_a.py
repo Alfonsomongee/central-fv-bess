@@ -574,7 +574,7 @@ def main() -> None:
             "apps/web/public/runs/2026-05-26.parquet",
             "apps/web/public/runs/2026-05-26.manifest.json",
             "apps/web/public/runs/year.json",
-            "apps/web/public/runs/year_erni.json",
+            "docs/devlog/erni-merida220/year_erni.json",
             "apps/web/public/runs/voltage_control.json",
             "apps/web/public/runs/event-gfm-vs-gfl.parquet",
             "apps/web/public/runs/event-weak-grid.parquet",

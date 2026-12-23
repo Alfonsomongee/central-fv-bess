@@ -5,13 +5,19 @@ from __future__ import annotations
 import hashlib
 import json
 
-from vega.defaults import DEFAULT_ERNI_CSV, REPO_ROOT
+from vega.defaults import DEFAULT_ERNI_CSV, DEFAULT_ERNI_DIR, DEFAULT_PUBLIC_DIR
 from vega.registry.check import load_registry
 from vega.sim.annual import DEFAULT_YEAR_END, DEFAULT_YEAR_START
 from vega.sim.erni import load_erni_series
 
-_ARTIFACT = REPO_ROOT / "apps" / "web" / "public" / "runs" / "year_erni.json"
-_POST = REPO_ROOT / "docs" / "devlog" / "erni-merida220" / "post-data.json"
+_ARTIFACT = DEFAULT_ERNI_DIR / "year_erni.json"
+_POST = DEFAULT_ERNI_DIR / "post-data.json"
+
+
+def test_the_study_is_not_served_with_the_web() -> None:
+    """ESIOS bulletins are for information only, without redistribution (ADR 0029)."""
+    assert _ARTIFACT.is_file()
+    assert not [p for p in DEFAULT_PUBLIC_DIR.rglob("*") if "erni" in p.name]
 
 
 def test_artifact_was_built_from_the_committed_data_and_registry() -> None:

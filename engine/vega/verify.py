@@ -402,12 +402,10 @@ def verify_published(
     year = files.json("runs/year.json", YearRun)
     capture = files.json("runs/capture_prices.json", CapturePricesArtifact)
     sensitivity = files.json("runs/bess_sensitivity.json", SensitivityArtifact)
-    erni = files.json("runs/year_erni.json")
     for name, study in (
         ("runs/year.json", year),
         ("runs/capture_prices.json", capture),
         ("runs/bess_sensitivity.json", sensitivity),
-        ("runs/year_erni.json", erni),
     ):
         if study is not None:
             _provenance(report, name, study["manifest"], current)

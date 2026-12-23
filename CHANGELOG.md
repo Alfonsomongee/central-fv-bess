@@ -54,6 +54,8 @@ nuevo se añade en campos opcionales, y la web sigue leyendo los datos que ya es
 - El conjunto de rutas pesa menos aunque hay más contenido: la escena solo registra los elementos que dibuja.
 
 ### Proyecto
+- El estudio de restricciones de red (`year_erni.json`, ADR 0029) deja de servirse con la web: sale de boletines de
+  ESIOS sin permiso de redistribución. Sigue en el repositorio, junto a su figura.
 - Una sola versión, la del motor, atada por un test a `CITATION.cff` y a este fichero.
 - CI: acciones fijadas a su commit, simulaciones largas en lotes paralelos en Linux y Windows, vigilancia de la
   publicación cada seis horas y avisos en una sola incidencia que se cierra al recuperarse.

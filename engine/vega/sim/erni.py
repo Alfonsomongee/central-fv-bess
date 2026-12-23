@@ -29,9 +29,9 @@ from vega.data.live_weather import MADRID_TZ, local_day_bounds_utc
 from vega.defaults import (
     DEFAULT_ADR_DIR,
     DEFAULT_ERNI_CSV,
+    DEFAULT_ERNI_DIR,
     DEFAULT_MARKET_CSV,
     DEFAULT_REGISTRY_DIR,
-    DEFAULT_RUNS_DIR,
     DEFAULT_WEATHER_CSV,
     REPO_ROOT,
 )
@@ -360,7 +360,7 @@ def _rounded(kpis: dict[str, float]) -> dict[str, float]:
     return {k: round(v, 2 if k.endswith("_eur") else 3) + 0.0 for k, v in kpis.items()}
 
 
-def write_erni_artifact(output: ErniOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
+def write_erni_artifact(output: ErniOutput, *, out_dir: Path = DEFAULT_ERNI_DIR) -> Path:
     """Write ``<out_dir>/year_erni.json``: manifest and monthly KPIs, apart from ``year.json``."""
     return write_json(
         out_dir / f"{ERNI_ID}.json",

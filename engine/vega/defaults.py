@@ -29,6 +29,9 @@ DEFAULT_DIP_PARAMETERS_DIR = _DATA / "dynamics"
 DEFAULT_VOLTAGE_PARAMETERS_DIR = _DATA / "regulation"
 PVGIS_DIR = _DATA / "weather" / "pvgis"
 
+#: ERNI study with its figure (ADR 0029): not served, since ESIOS does not allow redistribution.
+DEFAULT_ERNI_DIR = REPO_ROOT / "docs" / "devlog" / "erni-merida220"
+
 #: Downloads that can be repeated; ignored by git.
 DEFAULT_CACHE_DIR = _DATA / "cache"
 

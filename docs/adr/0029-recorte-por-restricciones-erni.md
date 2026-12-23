@@ -67,7 +67,7 @@ evacuara en un nudo con la congestión de MERIDA 220 kV»—, nunca una afirmaci
   para el día siguiente. Se exige donde el óptimo lo garantiza (punto 4).
 
 ## Artefactos
-- `apps/web/public/runs/year_erni.json`, **aparte** de `year.json`: KPIs mensuales (`L`, `R`, euros
+- `docs/devlog/erni-merida220/year_erni.json` (hasta el 2026-12-23, en `apps/web/public/runs/`), **aparte** de `year.json`: KPIs mensuales (`L`, `R`, euros
   rescatados, ciclos extra, `C_m`, estado del dato). El año base y su esquema no cambian.
 - Figura PNG 1080×1350 (barras mensuales, recortado frente a rescatado) y `post-data.json` con las
   cifras exactas y sus fuentes. La figura usa `matplotlib`, que **se declara aquí** como dependencia
@@ -101,3 +101,10 @@ evacuara en un nudo con la congestión de MERIDA 220 kV»—, nunca una afirmaci
 **Aclaración de la decisión 2.** «Por diferencia» se aplica a las dos magnitudes. `R` se publica
 además como magnitud física y es la que acota el invariante 3; la energía por diferencia no tiene
 por qué quedar entre `0` y `L`, porque incluye pérdidas y auxiliares de la batería.
+
+## Enmienda (2026-12-23): el resultado sale de la web
+El aviso legal de Red Eléctrica permite un uso informativo y no comercial de los boletines, sin
+redistribución. Ninguna vista leía `year_erni.json`, pero al estar en `public/` cualquiera podía
+descargarlo de la web. Pasa a `docs/devlog/erni-merida220/`, junto a su figura y a `post-data.json`, con
+el mismo contenido. `vega erni` escribe ahí por defecto y un test comprueba que no vuelve a `public/`.
+La dirección `/runs/year_erni.json` deja de existir.
