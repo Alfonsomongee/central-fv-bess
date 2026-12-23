@@ -5,6 +5,7 @@
 import { AdditiveBlending, InstancedBufferAttribute, InstancedBufferGeometry, Matrix3, Mesh, NodeMaterial, PlaneGeometry } from "three/webgpu";
 import { Fn, cameraProjectionMatrix, cameraViewMatrix, exp, instancedBufferAttribute, max, normalize, positionGeometry, smoothstep, uniform, varying, vec2, vec3, vec4, vector, screenSize, type N } from "../tsl";
 import type { Vec3 } from "./model";
+import { starFieldToScene } from "./moon";
 
 interface StarSpec {
   readonly file: string;
@@ -13,20 +14,6 @@ interface StarSpec {
 }
 
 const RAD = Math.PI / 180;
-
-/** Greenwich mean sidereal time in degrees (IAU 1982, enough for a picture). */
-export function siderealDeg(date: Date): number {
-  const days = date.getTime() / 86400000 + 2440587.5 - 2451545;
-  return (((280.46061837 + 360.98564736629 * days) % 360) + 360) % 360;
-}
-
-/** Rows of the matrix that takes an equatorial vector to the scene (+X west, +Y up, +Z north). */
-export function skyRotation(date: Date, latitudeDeg: number, longitudeDeg: number): Matrix3 {
-  const lst = (siderealDeg(date) + longitudeDeg) * RAD;
-  const lat = latitudeDeg * RAD;
-  const [cl, sl, cf, sf] = [Math.cos(lst), Math.sin(lst), Math.cos(lat), Math.sin(lat)];
-  return new Matrix3().set(sl, -cl, 0, cf * cl, cf * sl, sf, -sf * cl, -sf * sl, cf);
-}
 
 /** Linear colour of a star by its B-V index, of unit luminance. */
 function starColour(bv: number): Vec3 {
@@ -88,7 +75,7 @@ export class Stars {
   }
 
   aim(date: Date, latitudeDeg: number, longitudeDeg: number): void {
-    this.turn.value.copy(skyRotation(date, latitudeDeg, longitudeDeg));
+    this.turn.value.set(...starFieldToScene(date, latitudeDeg, longitudeDeg).flat() as Parameters<Matrix3["set"]>);
   }
 
   dispose(): void {

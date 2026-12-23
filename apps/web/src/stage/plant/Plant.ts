@@ -154,6 +154,10 @@ export class Plant {
     return this.cutaway?.advance(seconds, atOnce) ?? false;
   }
 
+  expose(): void {
+    for (const p of this.pieces) p.expose();
+  }
+
   update(camera: Camera, view: Frustum, pixel: number): void {
     for (const p of this.pieces) p.update(camera, view);
     this.cutaway?.update(camera, view);

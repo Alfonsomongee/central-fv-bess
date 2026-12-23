@@ -38,6 +38,8 @@ export interface StageView {
   readonly tiltDeg: number;
   readonly sky: SkyState;
   readonly energy: EnergyState;
+  /** Metres per second towards west and north. */
+  readonly wind: readonly [number, number];
 }
 
 const unit = (x: number): number => Math.min(1, Math.max(0, x));
@@ -100,6 +102,7 @@ export function stageView(run: RunData, position: number, ratings: PlantRatings,
     tiltDeg: sampleSignal(run, "tracker_angle_deg", position),
     sky: skyAt(run, position, ratings, air, time),
     energy: energyAt(run, position, ratings, withoutBattery),
+    wind: air.wind(position),
   };
 }
 

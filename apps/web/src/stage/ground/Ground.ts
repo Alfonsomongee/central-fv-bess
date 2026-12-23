@@ -5,12 +5,15 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Group, LinearMipmapLinearFilter, Mesh, MeshStandardNodeMaterial } from "three/webgpu";
 import { toScene } from "../../scene/frame";
 import type { FieldLayout, Rect } from "../../data/layout";
+import type { Registry } from "../../data/registry";
 import type { RowLight } from "../field/rows";
-import { SOIL } from "../look";
+import { SOIL, SURFACE, YARD } from "../look";
 import type { Lamps } from "../plant/lamps";
 import type { SkyLight } from "../sky/SkyLight";
-import { Fn, abs, cameraPosition, float, floor, hash, mix, normalWorldGeometry, normalize, positionWorld, scalar, smoothstep, step, texture, uniform, vec2, vec3, vector, type N } from "../tsl";
+import { Fn, If, abs, cameraPosition, float, floor, hash, mat3, max, mix, normalWorldGeometry, normalize, positionWorld, scalar, smoothstep, step, texture, uniform, vec2, vec3, vector, type N } from "../tsl";
 import type { Relief } from "./relief";
+import type { Surfaces } from "./Surfaces";
+import { paintYard, type YardMap } from "./yardMap";
 
 /** The near sheet is fine enough to walk on; the far one has narrow sectors, so the sierras keep their outline. */
 const NEAR = { sectors: 288, untilM: 1500, step: () => 9 } as const;
@@ -104,16 +107,31 @@ export class Ground {
   /** 0 in high summer, 1 after the winter rains. */
   readonly green = uniform(0.35);
   private readonly works: CanvasTexture;
+  private readonly yard: YardMap;
   private readonly material: MeshStandardNodeMaterial;
+  readonly rows: RowLight;
+  readonly lamps: Lamps;
+  /** 0 to 1: how much of the ground is under grass. The same for the colour and for the tufts that stand on it. */
+  readonly pasture: (at: N) => N;
 
-  constructor(layout: FieldLayout, relief: Relief, rows: RowLight, sky: SkyLight, lamps: Lamps, farM: number, fine: boolean) {
+  constructor(layout: FieldLayout, registry: Registry, relief: Relief, rows: RowLight, sky: SkyLight, lamps: Lamps, surfaces: Surfaces, farM: number, fine: boolean) {
     const f = layout.fence;
     const area: Rect = [f[0] - MARGIN, layout.substation[1] - 90, f[2] + MARGIN, f[3] + MARGIN];
     this.works = paintWorks(layout, area);
+    this.yard = paintYard(layout, registry);
     const centre = toScene((f[0] + f[2]) / 2, (f[1] + f[3]) / 2);
     const material = new MeshStandardNodeMaterial({ metalness: 0 });
     this.material = material;
 
+    this.rows = rows;
+    this.lamps = lamps;
+    const wildness = (field: N, patch: N): N => smoothstep(0.24, 0.5, field.mul(0.55).add(patch.mul(0.45)));
+    const flat = (p: N, period: number, turn: number): N => texture(sky.noise, vec2(p.x.mul(Math.cos(turn)).sub(p.z.mul(Math.sin(turn))), p.x.mul(Math.sin(turn)).add(p.z.mul(Math.cos(turn)))).div(period)).level(0);
+    this.pasture = (p) => {
+      const q = vec2(p.x.negate().sub(area[0]).div(area[2] - area[0]), p.z.sub(area[1]).div(area[3] - area[1])).clamp(0, 1);
+      const works = texture(this.works, q).level(0);
+      return wildness(flat(p, 310, 1.1).r, flat(p, 47, 0.2).r).mul(smoothstep(0.12, 0.4, works.r.max(works.g)).oneMinus());
+    };
     const at = positionWorld;
     const far = at.distance(cameraPosition);
     const n = (period: number, turn = 0): N => {
@@ -124,20 +142,26 @@ export class Ground {
     const world = vec2(at.x.negate().sub(area[0]).div(area[2] - area[0]), at.z.sub(area[1]).div(area[3] - area[1]));
     const insideArea = smoothstep(0, 0.004, world.x).mul(smoothstep(1, 0.996, world.x)).mul(smoothstep(0, 0.004, world.y)).mul(smoothstep(1, 0.996, world.y));
     const light = rows.at(at);
+    const reach = SURFACE.reachM[fine ? "high" : "low"];
+    const grainNear = smoothstep(reach, reach * 0.25, far).mul(surfaces.ground).toVar();
 
-    const surface = Fn(() => {
+    /** First column: colour. Second: slope of the grain along x and z, and how open its hollows are. */
+    const worked = Fn(() => {
+      const slopeOf = vec2(0, 0).toVar();
+      const hollow = float(1).toVar();
       const near = smoothstep(90, 12, far).toVar();
       const mid = smoothstep(700, 120, far).toVar();
       const broad = n(1900, 0.4).toVar();
       const field = n(310, 1.1).toVar();
       const patch = n(47, 0.2).toVar();
-      const tuft = n(7.3, 0.9).toVar();
+      // Two scales that never meet again, so the clumps draw no pattern from above.
+      const tuft = n(7.3, 0.9).add(n(11.9, 2.6)).mul(0.5).toVar();
       const grain = n(1.15, 0.5).toVar();
       const works = texture(this.works, world).rgb.mul(insideArea).toVar();
 
-      const wild = smoothstep(0.36, 0.64, field.r.mul(0.55).add(patch.r.mul(0.45)));
+      const wild = wildness(field.r, patch.r);
       const grassCover = mix(wild, wild.mul(0.75), light.inside).toVar();
-      const dry = vec3(...SOIL.dryGrass).mul(mix(float(1), tuft.a.mul(0.75).add(0.55), mid));
+      const dry = vec3(...SOIL.dryGrass).mul(mix(float(1), tuft.a.mul(0.9).add(0.45).mul(patch.g.mul(0.5).add(0.75)), mid));
       const fresh = vec3(...SOIL.greenGrass).mul(tuft.g.mul(0.8).add(0.65));
       const damp = this.green.mul(1.25).sub(broad.r.mul(0.5)).add(patch.g.mul(0.3)).sub(0.05).clamp(0, 1);
       const grass = mix(dry, fresh, damp);
@@ -177,26 +201,56 @@ export class Ground {
       const gravel = vec3(...SOIL.gravel).mul(grain.g.mul(0.5).add(0.72));
       base.assign(mix(base, mix(vec3(...SOIL.earthPale), gravel, 0.45), road.mul(0.85)));
       base.assign(mix(base, gravel, pad));
-      return base.mul(mix(float(1), grain.b.mul(0.9).add(0.55), near.mul(0.85))).mul(broad.r.mul(0.45).add(0.78));
+
+      // Built ground of the yards: tracks, concrete and the shade at the foot of the machines.
+      const y = this.yard.area;
+      const built = vec2(at.x.negate().sub(y[0]).div(y[2] - y[0]), at.z.sub(y[1]).div(y[3] - y[1]));
+      const onYard = step(0, built.x).mul(step(built.x, 1)).mul(step(0, built.y)).mul(step(built.y, 1));
+      const works2 = texture(this.yard.map, built).rgb.mul(onYard).toVar();
+      const wheels = smoothstep(0.12, 0.75, works2.b.mul(patch.b.mul(0.7).add(0.65)));
+      base.assign(mix(base, vec3(...YARD.wheel).mul(grain.g.mul(0.3).add(0.85)), wheels.mul(0.62)));
+      const concrete = smoothstep(0.42, 0.58, works2.g).toVar();
+      const stained = patch.r.mul(0.4).add(tuft.b.mul(0.35)).add(0.6);
+      base.assign(mix(base, vec3(...YARD.concrete).mul(stained).mul(smoothstep(0.3, 0.8, works2.g).mul(0.35).add(0.65)), concrete));
+      const foot = works2.r.mul(0.82).oneMinus().toVar();
+
+      // Photographed grain where the camera can see it; its relief decides which surface shows on top.
+      const plainGrain = mix(float(1), grain.b.mul(0.9).add(0.55), near.mul(0.85).mul(surfaces.ground.oneMinus()));
+      const tint = vec3(plainGrain).toVar();
+      If(grainNear.greaterThan(0.002), () => {
+        const choice = n(9.7, 1.9).r.mul(0.6).add(patch.g.mul(0.4));
+        const soil = surfaces.over("earth", at, choice);
+        const turf = surfaces.over("dry_grass", at, choice);
+        const stone = surfaces.over("gravel", at, choice);
+        const onTop = (amount: N, height: N): N => smoothstep(0.35, 0.65, amount.mul(1.5).sub(0.25).add(height.sub(0.5).mul(0.7)));
+        const g = onTop(grassCover, turf.height).toVar();
+        const s = onTop(max(pad, road.mul(0.5)), stone.height).toVar();
+        const rough = concrete.mul(-0.85).add(1).mul(wheels.mul(-0.5).add(1)).toVar();
+        tint.assign(mix(tint, mix(mix(soil.tint, turf.tint, g), stone.tint, s), grainNear.mul(rough)));
+        slopeOf.assign(mix(mix(soil.slope, turf.slope, g), stone.slope, s).mul(grainNear).mul(rough));
+        hollow.assign(mix(float(1), mix(mix(soil.height, turf.height, g), stone.height, s).mul(0.9).add(0.45).clamp(0, 1), grainNear.mul(rough)));
+      });
+      hollow.mulAssign(foot);
+      // The sun that creeps under a machine is less than the shadow map can tell.
+      base.mulAssign(foot.mul(0.45).add(0.55));
+      return mat3(base.mul(tint).mul(broad.r.mul(0.45).add(0.78)), vec3(slopeOf, hollow), vec3(0));
     })().toVar();
+    const surface = worked.element(0);
+    const grainOf = worked.element(1);
 
     const direct = light.direct.oneMinus().mul(sky.shadow(at));
-    const open = light.sky.oneMinus();
+    const open = light.sky.oneMinus().mul(grainOf.z);
     // The light of the sun that rows and clouds take away is removed from the direct light alone.
     material.colorNode = vector(surface);
     material.receivedShadowNode = ((shadow: N) => shadow.mul(direct)) as never;
     material.aoNode = scalar(open);
     material.roughness = 0.96;
     const bumps = Fn(() => {
-      const slope = (period: number, height: number): N => {
-        const e = 0.004;
-        const uvAt = at.xz.div(period);
-        const h = texture(sky.noise, uvAt).g;
-        return vec2(texture(sky.noise, uvAt.add(vec2(e, 0))).g.sub(h), texture(sky.noise, uvAt.add(vec2(0, e))).g.sub(h)).div(e * period).mul(height);
-      };
-      const near = smoothstep(120, 10, far);
-      const d = slope(3.1, 0.07).mul(smoothstep(220, 40, far)).add(slope(0.62, 0.035).mul(near));
-      return normalize(normalWorldGeometry.add(vec3(d.x.negate(), 0, d.y.negate()))).transformDirection(sky.view);
+      const e = 0.004;
+      const uvAt = at.xz.div(3.1);
+      const h = texture(sky.noise, uvAt).g;
+      const d = vec2(texture(sky.noise, uvAt.add(vec2(e, 0))).g.sub(h), texture(sky.noise, uvAt.add(vec2(0, e))).g.sub(h)).div(e * 3.1).mul(0.05).mul(smoothstep(220, 40, far));
+      return normalize(normalWorldGeometry.add(vec3(d.x.negate().add(grainOf.x), 0, d.y.negate().add(grainOf.y)))).transformDirection(sky.view);
     })();
     material.normalNode = vector(bumps);
     material.emissiveNode = vector(lamps.at(at, vec3(0, 1, 0)).mul(surface).mul(1 / Math.PI));
@@ -212,5 +266,6 @@ export class Ground {
     for (const mesh of this.group.children) if (mesh instanceof Mesh) (mesh.geometry as BufferGeometry).dispose();
     this.material.dispose();
     this.works.dispose();
+    this.yard.map.dispose();
   }
 }

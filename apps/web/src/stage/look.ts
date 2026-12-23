@@ -56,20 +56,47 @@ export const DARK_VISION = {
   strength: 0.86,
 } as const;
 
+/** Distance under which the haze is held back. */
+export const HAZE = { clearKm: 2.4 } as const;
+
 export const RELIEF = {
   /** Height of the gentle waves of the ground that the rows follow, in metres. */
   amplitudeM: 5.2,
 } as const;
 
 export const SOIL = {
-  earth: [0.205, 0.128, 0.078],
+  earth: [0.2, 0.14, 0.094],
   earthPale: [0.31, 0.232, 0.16],
-  dryGrass: [0.285, 0.23, 0.125],
+  dryGrass: [0.35, 0.292, 0.168],
   greenGrass: [0.075, 0.1, 0.034],
   gravel: [0.275, 0.255, 0.225],
   scrub: [0.045, 0.052, 0.027],
   rock: [0.225, 0.2, 0.175],
 } as const;
+
+/** Photographed surfaces: metres that one copy covers and how much their grain stands out. */
+export const SURFACE = {
+  earth: { periodM: 2.48, height: 0.85 },
+  dry_grass: { periodM: 2, height: 0.8 },
+  gravel: { periodM: 2, height: 0.95 },
+  /** Metres at which the grain melts into the plain colour, high and low quality. */
+  reachM: { high: 320, low: 60 },
+} as const;
+
+/** Grass and stones around the camera, and the holm oaks of the open country. */
+export const FLORA = {
+  /** Side of a cell with one tuft; radius of the meadow; height of the camera from which none is drawn. */
+  grass: { cellM: 0.47, radiusM: 42, fineM: 9, ceilingM: 34, bendM: 0.17 },
+  stones: { cellM: 2.1, radiusM: 60, fineM: 12, size: 0.42 },
+  oaks: { cellM: 27, reachM: 3400, clearM: 46, corridorM: 34, treesM: [75, 260], cardM: 900 },
+  /** The sun bleaches a photographed leaf; a holm oak is darker and more olive. */
+  leaf: [0.6, 0.66, 0.46],
+  /** Months of the pasture: 0 is August, 1 is the green after the rains. January first. */
+  green: [0.72, 0.85, 1, 0.92, 0.42, 0.1, 0.02, 0, 0.04, 0.28, 0.58, 0.68],
+} as const;
+
+/** Gravel yards: margin that the painted plan covers, and length of a trench lid. */
+export const YARD = { marginM: 14, lidM: 1.2, concrete: [0.36, 0.345, 0.315], wheel: [0.2, 0.175, 0.145] } as const;
 
 export const GLASS = {
   cell: [0.0065, 0.0095, 0.02],
@@ -90,7 +117,7 @@ export const GLASS = {
 export const POST = { goldenBalance: [1.1, 0.9, 1.16], samples: 4, bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.26, contrast: 1.16, vignette: 0.16 } as const;
 
 /** Yard luminaires: neutral white, so that gold stays the colour of the energy. */
-export const LAMP = { colour: [1, 0.93, 0.82], intensity: 260, reachM: 34, heightM: 8, everyM: 32, onBelowDeg: -1.5, fullBelowDeg: -4 } as const;
+export const LAMP = { colour: [1, 0.96, 0.88], intensity: 260, reachM: 34, heightM: 8, everyM: 32, onBelowDeg: -1.5, fullBelowDeg: -4 } as const;
 
 interface Paint {
   readonly colour: readonly [number, number, number];

@@ -10,8 +10,12 @@ import { RowLight, fieldGrid } from "./field/rows";
 import { FarField } from "./field/FarField";
 import { Trackers } from "./field/Trackers";
 import { Ground } from "./ground/Ground";
+import { loadFlora } from "./ground/flora";
+import { Meadow } from "./ground/Meadow";
+import { Oaks } from "./ground/Oaks";
 import { createRelief, type Relief } from "./ground/relief";
-import { DARK_VISION, EXPOSURE, LAMP, NIGHT, POST } from "./look";
+import { Surfaces } from "./ground/Surfaces";
+import { DARK_VISION, EXPOSURE, FLORA, LAMP, NIGHT, POST } from "./look";
 import { createNoise } from "./noise";
 import { SkyLight, type SkyState } from "./sky/SkyLight";
 import { viewFrustum } from "./instances";
@@ -40,12 +44,17 @@ export class Stage {
   readonly rows: RowLight;
   readonly trackers: Trackers;
   readonly ground: Ground;
+  readonly surfaces = new Surfaces();
   readonly energy: Energy;
   readonly lamps: Lamps;
-  readonly plant: Plant;
+  readonly equipment: Plant;
   private readonly farField: FarField;
   private stars: Stars | null = null;
   readonly renderer: WebGPURenderer;
+  private meadow: Meadow | null = null;
+  private oaks: Oaks | null = null;
+  private readonly layout: FieldLayout;
+  private readonly quality: "high" | "low";
   private readonly pipeline: RenderPipeline;
   private readonly scenePass: PassNode;
   private readonly noise: ReturnType<typeof createNoise>;
@@ -67,6 +76,8 @@ export class Stage {
 
   private constructor(renderer: WebGPURenderer, { layout, quality, registry, assets }: StageOptions) {
     this.renderer = renderer;
+    this.layout = layout;
+    this.quality = quality;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = NoToneMapping;
     renderer.shadowMap.enabled = true;
@@ -84,16 +95,16 @@ export class Stage {
     this.energy = new Energy();
     this.lamps = new Lamps(lampPlaces(layout, this.relief));
     this.trackers = new Trackers(layout, this.relief, trackerLevels(assets, size, registry), this.sky, this.energy, size, quality);
-    this.ground = new Ground(layout, this.relief, this.rows, this.sky, this.lamps, 44000, quality === "high");
+    this.ground = new Ground(layout, registry, this.relief, this.rows, this.sky, this.lamps, this.surfaces, 44000, quality === "high");
     this.farField = new FarField(layout, this.relief, this.rows, this.sky, this.energy, size.axisHeight);
-    this.plant = new Plant(layout, registry, this.relief, assets.models, this.sky, this.lamps, this.energy, quality);
+    this.equipment = new Plant(layout, registry, this.relief, assets.models, this.sky, this.lamps, this.energy, quality);
 
     const light = this.sky.light;
     light.castShadow = true;
     light.shadow.mapSize.set(2048, 2048);
     light.shadow.bias = -0.0004;
     light.shadow.normalBias = 0.05;
-    this.scene.add(this.sky.dome, this.ground.group, this.trackers.group, this.farField.mesh, this.plant.group, light, this.sky.target);
+    this.scene.add(this.sky.dome, this.ground.group, this.trackers.group, this.farField.mesh, this.equipment.group, light, this.sky.target);
     this.scene.fogNode = this.sky.haze;
 
     const scenePass = pass(this.scene, this.camera, { samples: quality === "high" ? POST.samples : 0 });
@@ -118,6 +129,9 @@ export class Stage {
 
   /** Compiles every shader of the first picture without holding the page. */
   async prepare(): Promise<void> {
+    this.equipment.expose();
+    this.meadow?.expose();
+    this.oaks?.expose();
     await this.scenePass.compileAsync(this.renderer);
   }
 
@@ -131,6 +145,19 @@ export class Stage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** So does the grain of the ground: the first picture is complete without it. */
+  loadSurfaces(base: string): Promise<void> {
+    return this.surfaces.load(this.renderer, base, "ground");
+  }
+
+  /** Grass, stones and trees, once the place can already be seen. */
+  async plant(base: string): Promise<void> {
+    const [flora] = await Promise.all([loadFlora(base), this.surfaces.load(this.renderer, base, "trees")]);
+    this.meadow = new Meadow(this.layout, this.relief, flora, this.ground, this.sky, this.quality);
+    this.oaks = new Oaks(this.layout, this.relief, flora, this.surfaces, this.sky, this.quality);
+    this.scene.add(this.meadow.group, this.oaks.group);
   }
 
   /** The stars arrive after the first frame: they are only seen at night. */
@@ -176,6 +203,24 @@ export class Stage {
     return this.sky.advance(this.renderer, this.scene);
   }
 
+  /** Seconds of life: the pulses advance and the grass moves. */
+  tick(seconds: number): void {
+    this.energy.tick(seconds);
+    if (this.meadow) this.meadow.clock.value += seconds;
+  }
+
+  /** Pasture of that day of the year, and the wind in metres per second towards west and north. */
+  setSeason(time: Date, wind: readonly [number, number]): void {
+    const month = time.getUTCMonth() + (time.getUTCDate() - 1) / 31;
+    const i = Math.floor(month);
+    const at = (k: number): number => FLORA.green[k % 12] ?? 0;
+    const green = at(i) + (at(i + 1) - at(i)) * (month - i);
+    this.ground.green.value = green;
+    if (!this.meadow) return;
+    this.meadow.green = green;
+    this.meadow.wind.value.set(...wind);
+  }
+
   setEnergy(state: EnergyState): void {
     this.energy.set(state);
   }
@@ -196,7 +241,9 @@ export class Stage {
     this.lens.value = Math.min(1.4, Math.max(0.16, (this.daySky ** (1 - this.night) * EXPOSURE.skyNight ** this.night / bright) ** EXPOSURE.lens));
     const view = viewFrustum(camera);
     this.trackers.update(camera, view);
-    this.plant.update(camera, view, (2 * Math.tan((camera.fov * Math.PI) / 360)) / this.renderer.domElement.height);
+    this.equipment.update(camera, view, (2 * Math.tan((camera.fov * Math.PI) / 360)) / this.renderer.domElement.height);
+    this.meadow?.update(camera, view);
+    this.oaks?.update(camera, view);
     this.aimShadows();
     this.pipeline.render();
   }
@@ -214,14 +261,18 @@ export class Stage {
     target.updateMatrixWorld();
     light.position.copy(target.position).addScaledVector(source, 900);
     const c = light.shadow.camera;
+    this.sky.shadowReach.value = span * 1.4;
     Object.assign(c, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 1900 });
     c.updateProjectionMatrix();
   }
 
   dispose(): void {
     this.trackers.dispose();
-    this.plant.dispose();
+    this.equipment.dispose();
     this.ground.dispose();
+    this.surfaces.dispose();
+    this.meadow?.dispose();
+    this.oaks?.dispose();
     this.farField.dispose();
     this.stars?.dispose();
     this.sky.dispose();

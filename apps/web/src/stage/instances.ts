@@ -108,7 +108,81 @@ export class Instances {
     });
   }
 
+  /** Shows every level for the time that its shaders take to compile. */
+  expose(): void {
+    for (const level of this.levels) {
+      for (const mesh of level.meshes) {
+        mesh.visible = true;
+        mesh.geometry.instanceCount = 1;
+      }
+    }
+  }
+
   dispose(): void {
     for (const level of this.levels) for (const mesh of level.meshes) mesh.geometry.dispose();
+  }
+}
+
+const at = new Vector3();
+const ball = new Sphere();
+
+/** Copies of one geometry whose places are written anew each frame, up to a fixed number. */
+export class InstancePool {
+  readonly mesh: Mesh<InstancedBufferGeometry>;
+  private readonly attribute: InstancedBufferAttribute;
+  private readonly max: number;
+  private count = 0;
+
+  constructor(source: BufferGeometry, material: Material, max: number) {
+    this.max = max;
+    this.attribute = new InstancedBufferAttribute(new Float32Array(max * 4), 4);
+    this.attribute.setUsage(DynamicDrawUsage);
+    const geometry = new InstancedBufferGeometry();
+    geometry.index = source.index;
+    for (const [name, a] of Object.entries(source.attributes)) geometry.setAttribute(name, a);
+    geometry.setAttribute(PLACE, this.attribute);
+    geometry.instanceCount = 0;
+    this.mesh = new Mesh(geometry, material);
+    this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+  }
+
+  static seen(view: Frustum, x: number, y: number, z: number, radius: number): boolean {
+    ball.set(at.set(x, y, z), radius);
+    return view.intersectsSphere(ball);
+  }
+
+  clear(): void {
+    this.count = 0;
+  }
+
+  add(x: number, y: number, z: number, free: number): void {
+    if (this.count >= this.max) return;
+    const { array } = this.attribute;
+    const o = this.count * 4;
+    array[o] = x;
+    array[o + 1] = y;
+    array[o + 2] = z;
+    array[o + 3] = free;
+    this.count++;
+  }
+
+  /** Shows itself for the time that its shaders take to compile. */
+  expose(): void {
+    this.mesh.visible = true;
+    this.mesh.geometry.instanceCount = 1;
+  }
+
+  commit(): void {
+    this.mesh.visible = this.count > 0;
+    this.mesh.geometry.instanceCount = this.count;
+    if (this.count === 0) return;
+    this.attribute.clearUpdateRanges();
+    this.attribute.addUpdateRange(0, this.count * 4);
+    this.attribute.needsUpdate = true;
+  }
+
+  dispose(): void {
+    this.mesh.geometry.dispose();
   }
 }

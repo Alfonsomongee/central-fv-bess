@@ -4,7 +4,7 @@
  */
 import { BackSide, Color, DirectionalLight, Mesh, MeshBasicNodeMaterial, Object3D, PMREMGenerator, Scene, SphereGeometry, Vector3, type PerspectiveCamera, type CubeRenderTarget, type Texture, type WebGPURenderer } from "three/webgpu";
 import { Fn, acos, cameraPosition, cameraViewMatrix, dot, exp, float, max, mix, normalize, output, positionWorld, smoothstep, sqrt, texture, uniform, vec3, vec4, vector, type N } from "../tsl";
-import { CLOUDS, NIGHT, SOIL } from "../look";
+import { CLOUDS, NIGHT, SOIL, HAZE } from "../look";
 import { Clouds, type LayerName } from "./clouds";
 import { CloudMaps } from "./cloudVolume";
 import { lightAt, moonBrightness, type LightState } from "./light";
@@ -34,6 +34,8 @@ export class SkyLight {
   readonly noise: Texture;
   readonly light = new DirectionalLight(0xffffff, 1);
   readonly target = new Object3D();
+  /** Metres that the shadow map covers around the camera. */
+  readonly shadowReach = uniform(100);
   readonly dome: Mesh;
   readonly dust = uniform(1);
   readonly exposure = uniform(1);
@@ -103,8 +105,10 @@ export class SkyLight {
   /** Aerial perspective: air dims what is far, more in blue, and adds the light of the sky behind it. */
   throughAir(colour: N, position: N): N {
     const ray = position.sub(cameraPosition).toVar();
-    const km = ray.length().mul(0.001).toVar();
-    const dir = ray.div(km.mul(1000).add(1e-4));
+    const whole = ray.length().mul(0.001).toVar();
+    const dir = ray.div(whole.mul(1000).add(1e-4));
+    // The first kilometres keep their contrast, as a photographer's filter does; the sierras stay in their air.
+    const km = whole.mul(whole).div(whole.add(HAZE.clearKm));
     // Mean density of the aerosol along the ray, from its mean height.
     const height = position.y.add(cameraPosition.y).mul(0.0005);
     const through = exp(this.beta.mul(km).mul(exp(height.div(-MIE_SCALE_KM))).negate());

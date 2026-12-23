@@ -128,11 +128,32 @@ export class Director {
     this.draw(0);
     this.events.onReady();
     this.live();
-    void this.stage.addStars(`${import.meta.env.BASE_URL}place/`).then(() => {
+    void this.furnish();
+  }
+
+  /** What the first picture does without: stars, the grain of the ground, and then grass and trees. */
+  private async furnish(): Promise<void> {
+    if (this.furnished) return;
+    this.furnished = true;
+    const base = import.meta.env.BASE_URL;
+    const { stage } = this;
+    const redraw = () => {
       this.dirty = true;
       this.wake();
-    }, () => undefined);
+    };
+    // A picture that lacks one of them is still a complete picture.
+    await Promise.allSettled([stage.addStars(`${base}place/`).then(redraw), stage.loadSurfaces(base).then(redraw)]);
+    try {
+      await stage.plant(base);
+    } catch {
+      return;
+    }
+    this.preparing = true;
+    await stage.prepare();
+    this.preparing = false;
+    redraw();
   }
+  private furnished = false;
 
   /** The instant changed: look at the page again on the next frame. */
   refresh(): void {
@@ -152,7 +173,7 @@ export class Director {
   }
 
   select(rects: readonly Rect[]): void {
-    this.stage.plant.selection.set(rects);
+    this.stage.equipment.selection.set(rects);
     this.wake();
   }
 
@@ -161,7 +182,7 @@ export class Director {
     const interior = block ? await loadInterior() : null;
     // Another container may have been asked for meanwhile.
     if (this.wanted !== block) return;
-    this.stage.plant.open(block, interior);
+    this.stage.equipment.open(block, interior);
     this.opening = block !== null;
     this.wake();
   }
@@ -192,7 +213,7 @@ export class Director {
 
   private readonly frame = (now: number): void => {
     this.handle = 0;
-    if (!this.events) return;
+    if (!this.events || this.preparing) return;
     const elapsed = this.last === 0 ? 0 : now - this.last;
     const moving = this.rig.moving || this.dirty || this.opening;
     // Faster screens than sixty frames per second gain nothing here, and the pulses alone need fewer.
@@ -224,9 +245,9 @@ export class Director {
     const moved = this.rig.update(seconds);
     this.look();
     const clouds = this.stage.advance();
-    if (this.opening) this.opening = this.stage.plant.advance(seconds, this.calm.matches);
+    if (this.opening) this.opening = this.stage.equipment.advance(seconds, this.calm.matches);
     this.lifeLeft = Math.max(0, this.lifeLeft - seconds);
-    this.stage.energy.tick(seconds * Math.min(1, this.lifeLeft / LIFE.fade));
+    this.stage.tick(seconds * Math.min(1, this.lifeLeft / LIFE.fade));
     this.stage.render();
     this.crisp = this.governor.scale === 1;
     this.events?.onFrame(this.rig);
@@ -243,6 +264,7 @@ export class Director {
     this.stage.setTilt(v.tiltDeg);
     this.stage.setSky(v.sky, cut);
     this.stage.setEnergy(v.energy);
+    this.stage.setSeason(v.time, v.wind);
     this.stage.aimStars(v.time, ...v.place);
   }
 
