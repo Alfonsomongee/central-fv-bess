@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 
+from vega.defaults import REPO_ROOT
 from vega.grid.voltage_control import load_voltage_control_parameters
-from vega.registry.check import REPO_ROOT, load_registry
+from vega.registry.check import load_registry
 
 _RUN = REPO_ROOT / "apps" / "web" / "public" / "runs" / "voltage_control.json"
 _POST = REPO_ROOT / "docs" / "devlog" / "control-de-tension" / "post-data.json"

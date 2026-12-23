@@ -1,18 +1,23 @@
 import { create } from "zustand";
-import { loadRun, type NumericSignal, type RunData } from "./run";
+import { loadRun, stepFromLocalTime, type NumericSignal, type RunData, type RunSource } from "./run";
 
 export type RunStatus = "idle" | "loading" | "ready" | "error";
 
 interface RunState {
   status: RunStatus;
   run: RunData | null;
-  error: string | null;
-  /** `baseUrl + id` of the run loaded or being loaded (the last request wins). */
-  key: string | null;
+  error: Error | null;
+  /** Last day asked for: the one loading, on screen or failed. */
+  requested: RunSource | null;
+  /** Where `run` comes from. */
+  shown: RunSource | null;
   /** Current discrete time step (index into the run's 15-min series). */
   step: number;
-  /** Loads `<baseUrl><id>.parquet` + manifest; `baseUrl` defaults to the published runs. */
-  load: (id: string, baseUrl?: string) => Promise<void>;
+  /**
+   * Loads a day. A newer version of the day on screen replaces it only once it is complete: until
+   * then, and if it cannot be read, the previous one stays.
+   */
+  load: (source: RunSource) => Promise<void>;
   setStep: (step: number) => void;
 }
 
@@ -51,9 +56,17 @@ export function subscribePlayhead(listener: () => void): () => void {
   };
 }
 
-/** Identity of a run request in the store: same id from another base URL is another run. */
-export function runKey(id: string, baseUrl?: string): string {
-  return `${baseUrl ?? ""}|${id}`;
+/** The same files: their address carries the version of the publication. */
+function isSameVersion(a: RunSource | null, b: RunSource): boolean {
+  return a !== null && a.slot === b.slot && a.manifest.url === b.manifest.url && a.parquet.url === b.parquet.url;
+}
+
+/** Step of `next` at the local time shown until now. */
+function stepAtSameTime(previous: RunData | null, next: RunData, step: number): number {
+  const time = previous?.localTime[step];
+  if (time === undefined || next.localTime[step] === time) return clampStep(step, next.steps);
+  const same = stepFromLocalTime(next, time);
+  return clampStep(same >= 0 ? same : step, next.steps);
 }
 
 export const useRunStore = create<RunState>()((set, get) => ({
@@ -61,22 +74,33 @@ export const useRunStore = create<RunState>()((set, get) => ({
   run: null,
   error: null,
   step: 0,
-  key: null,
-  load: async (id, baseUrl) => {
-    const key = runKey(id, baseUrl);
-    const { status, key: current } = get();
-    // Already loading or loaded (e.g. switching /planta ↔ /en/planta).
-    if (current === key && (status === "loading" || status === "ready")) return;
-    set({ status: "loading", error: null, key });
+  requested: null,
+  shown: null,
+  load: async (source) => {
+    const before = get();
+    if (isSameVersion(before.requested, source)) {
+      // Already loading or loaded (e.g. switching /planta ↔ /en/planta).
+      if (before.status === "loading") return;
+      if (before.status === "ready") {
+        // The same files, confirmed by a later publication.
+        if (isSameVersion(before.shown, source)) set({ requested: source, shown: source });
+        return;
+      }
+    }
+    const refreshing = before.status === "ready" && before.shown?.slot === source.slot;
+    set(refreshing ? { requested: source } : { status: "loading", error: null, requested: source });
     try {
-      const run = await (baseUrl === undefined ? loadRun(id) : loadRun(id, baseUrl));
-      if (get().key !== key) return; // A later request replaced this one.
-      const clamped = clampStep(get().step, run.steps);
-      setPlayheadImmediate(clamped, run.steps);
-      set({ status: "ready", run, step: clamped });
+      const run = await loadRun(source);
+      if (get().requested !== source) return; // A later request replaced this one.
+      const { step } = get();
+      const kept = refreshing ? stepAtSameTime(before.run, run, step) : clampStep(step, run.steps);
+      // During playback the playhead sits between two steps: a refresh leaves it where it is.
+      if (!refreshing || kept !== step) setPlayheadImmediate(kept, run.steps);
+      set({ status: "ready", run, shown: source, step: kept });
     } catch (e) {
-      if (get().key !== key) return;
-      set({ status: "error", error: e instanceof Error ? e.message : String(e) });
+      if (get().requested !== source) return;
+      if (refreshing) set({ requested: before.shown });
+      else set({ status: "error", error: e instanceof Error ? e : new Error(String(e)) });
     }
   },
   setStep: (step) => {

@@ -1,91 +1,49 @@
-import { formatNumber, formatQuantity } from "@vega/units";
-import type { RunEmsSummary } from "../data/run";
+/** Shadow EMS of one day (ADR 0024): fixed rules, day-ahead predictive and optimum against PV alone. */
+import { formatNumber, formatQuantity, printedSign, type Unit } from "@vega/units";
+import type { AddedValue, EmsComparison, EmsStrategy } from "@vega/schema/run-manifest";
 import { REPO_URL } from "../equipment/sheet";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 
 const ADR_EMS_HREF = `${REPO_URL}/blob/main/docs/adr/0024-motor-ems-reglas-mpc-optimo.md`;
+const ADR_ADDED_VALUE_HREF = `${REPO_URL}/blob/main/docs/adr/0042-de-donde-sale-el-ingreso-de-la-bateria.md`;
 
 interface StrategyRow {
-  readonly id: string;
+  readonly id: "fixed_rules" | "predictive_mpc" | "perfect_foresight";
   readonly label: string;
-  readonly revenueEur: number;
-  readonly cycleCostEur: number | null;
-  readonly netEur: number;
-  readonly displacedMwh: number | null;
-  readonly cycles: number | null;
+  readonly metrics: EmsStrategy;
 }
 
-/** Below this the table prints 0,0 MWh. */
-const IDLE_MWH = 0.05;
+const isIdle = ({ metrics }: StrategyRow) =>
+  printedSign(metrics.bess_charged_mwh, 1) === 0 && printedSign(metrics.bess_discharged_mwh, 1) === 0;
 
-/** ISA-101 shadow EMS comparison table (ADR 0024): Fixed Rules vs Predictive D-1 vs MILP Optimum. */
-export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
+export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
   const t = useMessages();
   const locale = useLocale();
-  const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) =>
-    formatQuantity(v, unit, { digits, locale });
+  const q = (v: number, unit: Unit, digits = 0) => formatQuantity(v, unit, { digits, locale });
+  const signed = (v: number, digits = 0) => formatQuantity(v, "€", { digits, locale, signDisplay: "exceptZero" });
 
   const pvOnly = ems.pv_only_revenue_eur;
+  const { fixed_rules: rules, predictive_mpc: mpc, perfect_foresight: optimum } = ems.strategies;
+  const rulesRow: StrategyRow = { id: "fixed_rules", label: t.emsStrategyRules, metrics: rules };
+  const mpcRow: StrategyRow | null = mpc && { id: "predictive_mpc", label: t.emsStrategyMpc, metrics: mpc };
   const rows: StrategyRow[] = [
-    {
-      id: "pv_only",
-      label: t.emsStrategyPvOnly,
-      revenueEur: pvOnly,
-      cycleCostEur: null,
-      netEur: pvOnly,
-      displacedMwh: null,
-      cycles: null,
-    },
-    {
-      id: "fixed_rules",
-      label: t.emsStrategyRules,
-      revenueEur: ems.strategies.fixed_rules.revenue_eur,
-      cycleCostEur: ems.strategies.fixed_rules.cycle_cost_eur,
-      netEur: ems.strategies.fixed_rules.net_after_cycle_cost_eur,
-      displacedMwh: ems.strategies.fixed_rules.bess_discharged_mwh,
-      cycles: ems.strategies.fixed_rules.bess_equivalent_cycles,
-    },
-    ...(ems.strategies.predictive_mpc
-      ? [
-          {
-            id: "predictive_mpc",
-            label: t.emsStrategyMpc,
-            revenueEur: ems.strategies.predictive_mpc.revenue_eur,
-            cycleCostEur: ems.strategies.predictive_mpc.cycle_cost_eur,
-            netEur: ems.strategies.predictive_mpc.net_after_cycle_cost_eur,
-            displacedMwh: ems.strategies.predictive_mpc.bess_discharged_mwh,
-            cycles: ems.strategies.predictive_mpc.bess_equivalent_cycles,
-          },
-        ]
-      : []),
-    {
-      id: "perfect_foresight",
-      label: t.emsStrategyOptimum,
-      revenueEur: ems.strategies.perfect_foresight.revenue_eur,
-      cycleCostEur: ems.strategies.perfect_foresight.cycle_cost_eur,
-      netEur: ems.strategies.perfect_foresight.net_after_cycle_cost_eur,
-      displacedMwh: ems.strategies.perfect_foresight.bess_discharged_mwh,
-      cycles: ems.strategies.perfect_foresight.bess_equivalent_cycles,
-    },
+    rulesRow,
+    ...(mpcRow ? [mpcRow] : []),
+    { id: "perfect_foresight", label: t.emsStrategyOptimum, metrics: optimum },
   ];
-
-  const maxRev = Math.max(1, ...rows.map((r) => r.revenueEur));
-  // A strategy that neither charged nor discharged still pays its auxiliaries: that is its whole gap
-  // to PV only (its daily total is checked in engine/tests/test_real_day.py).
-  const idle = [
-    { label: t.emsStrategyRules, metrics: ems.strategies.fixed_rules },
-    { label: t.emsStrategyMpc, metrics: ems.strategies.predictive_mpc },
-    { label: t.emsStrategyOptimum, metrics: ems.strategies.perfect_foresight },
-  ].filter(
-    ({ metrics }) => metrics && metrics.bess_charged_mwh < IDLE_MWH && metrics.bess_discharged_mwh < IDLE_MWH,
-  );
-
   // The leading figure is the causal strategy a plant could run: the day-ahead predictive one when the run
   // has it, the fixed rules otherwise. The theoretical optimum knows the day beforehand and is only a ceiling.
-  const lead = rows.find((r) => r.id === "predictive_mpc") ?? rows.find((r) => r.id === "fixed_rules");
-  const leadDelta = lead ? lead.revenueEur - pvOnly : null;
-  const delta = (r: StrategyRow) =>
-    r.id === "pv_only" ? "—" : formatQuantity(r.revenueEur - pvOnly, "€", { digits: 0, locale, signDisplay: "exceptZero" });
+  const lead = mpcRow ?? rulesRow;
+
+  const maxRev = Math.max(1, pvOnly, ...rows.map((r) => r.metrics.revenue_eur));
+  // A strategy that neither charged nor discharged still pays its auxiliaries: that is its whole gap
+  // to PV only (its daily total is checked in engine/tests/test_real_day.py).
+  const idle = rows.filter(isIdle);
+
+  const netCost = ems.forecast_error_net_eur ?? null;
+  const forecastCost = netCost ?? ems.forecast_error_cost_eur;
+  const finalSoc = (s: EmsStrategy | null) => (s?.final_soc_pct === undefined ? "—" : q(s.final_soc_pct, "%", 1));
 
   return (
     <section className="cr-panel cr-panel--ems" aria-label={t.emsTitle}>
@@ -94,86 +52,162 @@ export function EmsPanel({ ems }: { readonly ems: RunEmsSummary }) {
           <h2 className="cr-panel__title">{t.emsTitle}</h2>
           <p className="cr-panel__subtitle">{t.emsSubtitle}</p>
         </div>
-        <span className="cr-panel__count">
-          {ems.forecast_error_cost_eur !== null ? (
+        <div className="cr-panel__count">
+          {forecastCost !== null && (
             <>
-              {t.emsForecastCost}: {q(ems.forecast_error_cost_eur, "€", 0)} ·{" "}
+              <span data-forecast-cost="">
+                {`${t.emsForecastCost}: ${q(forecastCost, "€")} (${netCost === null ? t.emsForecastCostGross : t.emsForecastCostNet})`}
+              </span>{" "}
+              ·{" "}
             </>
-          ) : null}
-          <a className="hiw-link" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
+          )}
+          <a className="hiw-link touch-area" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
             ADR 0024
           </a>
-        </span>
-      </header>
-      {lead && leadDelta !== null && (
-        <div className="cr-ems__hero">
-          <p className="cr-ems__hero-figure">
-            {formatQuantity(leadDelta, "€", { digits: 0, locale, signDisplay: "exceptZero" })}
-          </p>
-          <p className="cr-ems__hero-label">{lead.id === "predictive_mpc" ? t.emsHeroLabelMpc : t.emsHeroLabelRules}</p>
         </div>
+      </header>
+      <div className="cr-ems__hero">
+        <p className="cr-ems__hero-figure">{signed(lead.metrics.revenue_eur - pvOnly)}</p>
+        <p className="cr-ems__hero-label">{lead.id === "predictive_mpc" ? t.emsHeroLabelMpc : t.emsHeroLabelRules}</p>
+      </div>
+      {forecastCost !== null && forecastCost < 0 && (
+        <p className="cr-ems__note cr-ems__note--open" data-testid="ems-negative-cost">
+          {t.emsForecastNegative.replace("{mpc}", finalSoc(mpc)).replace("{optimum}", finalSoc(optimum))}
+        </p>
       )}
       <ul className="cr-ems__bars" aria-label={t.emsBarsLabel}>
-        {rows.map((r) => (
-          <li className="cr-ems__bar-row" data-strategy={r.id} key={r.id}>
-            <span className="cr-ems__bar-label">{r.label}</span>
-            <span className="cr-ems__bar-track" aria-hidden="true">
-              <span className="cr-ems__bar-fill" style={{ width: `${Math.max(0, Math.min(100, (r.revenueEur / maxRev) * 100)).toFixed(1)}%` }} />
-            </span>
-            <span className="cr-ems__bar-value">
-              {q(r.revenueEur, "€", 0)}
-              <span className="cr-ems__bar-delta">{delta(r)}</span>
-            </span>
-          </li>
-        ))}
+        {[{ id: "pv_only", label: t.emsStrategyPvOnly, revenue: pvOnly }]
+          .concat(rows.map((r) => ({ id: r.id, label: r.label, revenue: r.metrics.revenue_eur })))
+          .map(({ id, label, revenue }) => (
+            <li className="cr-ems__bar-row" data-strategy={id} key={id}>
+              <span className="cr-ems__bar-label">{label}</span>
+              <span className="cr-ems__bar-track" aria-hidden="true">
+                <span className="cr-ems__bar-fill" style={{ width: `${Math.max(0, (revenue / maxRev) * 100).toFixed(1)}%` }} />
+              </span>
+              <span className="cr-ems__bar-value">
+                {q(revenue, "€")}
+                <span className="cr-ems__bar-delta">{id === "pv_only" ? "—" : signed(revenue - pvOnly)}</span>
+              </span>
+            </li>
+          ))}
       </ul>
       <details className="cr-ems__more">
         <summary>{t.emsTableSummary}</summary>
-      <div className="cr-ems__scroll">
-        <table className="cr-events__table cr-ems__table">
+        <ScrollBox className="cr-ems__scroll" label={t.emsBarsLabel}>
+          <table className="cr-events__table cr-ems__table">
+            <thead>
+              <tr>
+                <th scope="col">{t.emsColStrategy}</th>
+                <th scope="col" className="num-col">
+                  {t.emsColGross}
+                </th>
+                <th scope="col" className="num-col">
+                  {t.emsColNet}
+                </th>
+                <th scope="col" className="num-col">
+                  {t.emsColDelta}
+                </th>
+                <th scope="col" className="num-col">
+                  {t.emsColShiftedCycles}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{t.emsStrategyPvOnly}</th>
+                <td className="cr-events__mono num-col">{q(pvOnly, "€")}</td>
+                <td className="cr-events__mono num-col">—</td>
+                <td className="cr-events__mono num-col">—</td>
+                <td className="cr-events__mono num-col">—</td>
+              </tr>
+              {rows.map(({ id, label, metrics }) => (
+                <tr key={id}>
+                  <th scope="row">{label}</th>
+                  <td className="cr-events__mono num-col">{q(metrics.revenue_eur, "€")}</td>
+                  <td className="cr-events__mono num-col">{q(metrics.net_after_cycle_cost_eur, "€")}</td>
+                  <td className="cr-events__mono num-col">{signed(metrics.revenue_eur - pvOnly)}</td>
+                  <td className="cr-events__mono num-col">
+                    {`${q(metrics.bess_discharged_mwh, "MWh", 1)} · ${formatNumber(metrics.bess_equivalent_cycles, { digits: 2, locale })}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ScrollBox>
+        <AddedValueOrigin rows={rows} lead={lead} />
+        {idle.length > 0 && (
+          <p className="cr-ems__note cr-ems__idle">
+            {t.emsIdleNote.replace("{strategies}", idle.map((s) => s.label).join(", "))}
+          </p>
+        )}
+        {forecastCost !== null && netCost === null && <p className="cr-ems__note">{t.emsForecastGrossNote}</p>}
+        <p className="cr-ems__note">{t.emsScopeNote}</p>
+      </details>
+    </section>
+  );
+}
+
+/** Where the revenue that each strategy adds to PV alone comes from (ADR 0042). Older runs do not carry it. */
+function AddedValueOrigin({ rows, lead }: { readonly rows: readonly StrategyRow[]; readonly lead: StrategyRow }) {
+  const t = useMessages();
+  const locale = useLocale();
+  const q = (v: number, unit: Unit, digits = 0) => formatQuantity(v, unit, { digits, locale });
+  const split = rows.flatMap(({ id, label, metrics }) => (metrics.added_value ? [{ id, label, added: metrics.added_value }] : []));
+  if (split.length === 0) return null;
+
+  const items: readonly [name: string, field: keyof AddedValue][] = [
+    [t.emsOriginSale, "discharge_sale_eur"],
+    [t.emsOriginCharge, "charge_opportunity_eur"],
+    [t.emsOriginCurtailment, "curtailment_avoided_eur"],
+    [t.emsOriginAuxiliaries, "auxiliaries_eur"],
+    [t.emsOriginTotal, "total_eur"],
+  ];
+  const told = isIdle(lead) ? undefined : lead.metrics.added_value;
+  return (
+    <>
+      <h3 className="cr-ems__origin-title">{t.emsOriginTitle}</h3>
+      {told && (
+        <p className="cr-ems__origin-text">
+          {(lead.id === "predictive_mpc" ? t.emsOriginStoryMpc : t.emsOriginStoryRules)
+            .replace("{sale}", q(told.discharge_sale_eur, "€"))
+            .replace("{stored}", q(-told.charge_opportunity_eur, "€"))
+            .replace("{auxiliaries}", q(-told.auxiliaries_eur, "€"))}
+          {printedSign(told.curtailment_avoided_mwh, 1) > 0 &&
+            ` ${t.emsOriginStoryCurtailment.replace("{energy}", q(told.curtailment_avoided_mwh, "MWh", 1))}`}
+        </p>
+      )}
+      <ScrollBox className="cr-ems__scroll" label={t.emsOriginTitle}>
+        <table className="cr-events__table cr-ems__table" data-origin="">
           <thead>
             <tr>
-              <th scope="col">{t.emsColStrategy}</th>
-              <th scope="col" className="num-col">
-                {t.emsColGross}
-              </th>
-              <th scope="col" className="num-col">
-                {t.emsColNet}
-              </th>
-              <th scope="col" className="num-col">
-                {t.emsColDelta}
-              </th>
-              <th scope="col" className="num-col">
-                {t.emsColShiftedCycles}
-              </th>
+              <th scope="col">{t.emsOriginItem}</th>
+              {split.map(({ id, label }) => (
+                <th key={id} scope="col" className="num-col">
+                  {label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
-              const shiftedTxt =
-                r.displacedMwh === null || r.cycles === null
-                  ? "—"
-                  : `${q(r.displacedMwh, "MWh", 1)} · ${formatNumber(r.cycles, { digits: 2, locale })}`;
-              return (
-                <tr key={r.id}>
-                  <th scope="row">{r.label}</th>
-                  <td className="cr-events__mono num-col">{q(r.revenueEur, "€", 0)}</td>
-                  <td className="cr-events__mono num-col">{r.cycleCostEur === null ? "—" : q(r.netEur, "€", 0)}</td>
-                  <td className="cr-events__mono num-col">{delta(r)}</td>
-                  <td className="cr-events__mono num-col">{shiftedTxt}</td>
-                </tr>
-              );
-            })}
+            {items.map(([name, field]) => (
+              <tr key={field}>
+                <th scope="row">{name}</th>
+                {split.map(({ id, added }) => (
+                  <td key={id} className="cr-events__mono num-col">
+                    {formatQuantity(added[field], "€", { digits: 2, locale, signDisplay: "exceptZero" })}
+                  </td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
-      </div>
-      {idle.length > 0 ? (
-        <p className="cr-ems__note cr-ems__idle">
-          {t.emsIdleNote.replace("{strategies}", idle.map((s) => s.label).join(", "))}
-        </p>
-      ) : null}
-      <p className="cr-ems__note">{t.emsScopeNote}</p>
-      </details>
-    </section>
+      </ScrollBox>
+      <p className="cr-ems__origin-text">
+        {t.emsOriginNote}{" "}
+        <a className="hiw-link" href={ADR_ADDED_VALUE_HREF} rel="noreferrer" target="_blank">
+          ADR 0042
+        </a>
+      </p>
+    </>
   );
 }

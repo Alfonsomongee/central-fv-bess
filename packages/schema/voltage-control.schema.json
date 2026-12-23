@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/voltage-control.schema.json",
+  "title": "VoltageControl",
+  "description": "Voltage control on the published year: potential revenue under an illustrative setpoint, and P-Q curve (ADR 0031).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "label",
+    "disclaimer",
+    "period_start_local",
+    "period_end_local",
+    "installed_mw",
+    "q_obligatory_mvar",
+    "u_ref_kv",
+    "months",
+    "totals",
+    "sensitivity",
+    "pq_curve",
+    "assumptions",
+    "engine_version",
+    "registry_hash",
+    "parameters_sha256",
+    "weather_file",
+    "market_file",
+    "seed"
+  ],
+  "properties": {
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the figures are: potential, under an illustrative setpoint."
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Shown next to the figures: the plant does not exist."
+    },
+    "period_start_local": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "period_end_local": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "installed_mw": {
+      "type": "number",
+      "minimum": 0
+    },
+    "q_obligatory_mvar": {
+      "type": "number",
+      "minimum": 0
+    },
+    "u_ref_kv": {
+      "type": "number",
+      "minimum": 0
+    },
+    "months": {
+      "description": "One list per modality: real-time setpoint (tr) or fixed setpoint.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tr",
+        "fixed"
+      ],
+      "properties": {
+        "tr": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Month"
+          }
+        },
+        "fixed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Month"
+          }
+        }
+      }
+    },
+    "totals": {
+      "description": "Whole period, per modality.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tr",
+        "fixed"
+      ],
+      "properties": {
+        "tr": {
+          "$ref": "#/$defs/Settlement"
+        },
+        "fixed": {
+          "$ref": "#/$defs/Settlement"
+        }
+      }
+    },
+    "sensitivity": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SensitivityPoint"
+      },
+      "description": "Totals if the setpoint moves."
+    },
+    "pq_curve": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PqPoint"
+      },
+      "description": "Capability at the point of connection: the two reactive limits of each active power."
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "Must be read next to the figures."
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parameters_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Hash of the values of data/regulation."
+    },
+    "weather_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "market_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "null",
+      "description": "The run has no random part."
+    }
+  },
+  "$defs": {
+    "Month": {
+      "description": "Settlement of one month.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "month",
+        "q_mvarh",
+        "q_absorbed_mvarh",
+        "delivered_share_nonpositive",
+        "variable_eur",
+        "fixed_eur",
+        "penalty_eur",
+        "loss_cost_eur",
+        "net_eur"
+      ],
+      "properties": {
+        "month": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "q_mvarh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Reactive energy delivered under the setpoint, in absolute value."
+        },
+        "q_absorbed_mvarh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Part of q_mvarh that is absorbed."
+        },
+        "delivered_share_nonpositive": {
+          "type": "number",
+          "description": "Share of the required reactive energy that is delivered in the hours without export (active power <= 0)."
+        },
+        "variable_eur": {
+          "type": "number",
+          "description": "Paid for the reactive energy."
+        },
+        "fixed_eur": {
+          "type": "number",
+          "description": "Paid for the available band."
+        },
+        "penalty_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Penalty for not complying; 0 because compliance is assumed."
+        },
+        "loss_cost_eur": {
+          "type": "number",
+          "description": "Cost of the losses against unity power factor; negative when they go down."
+        },
+        "net_eur": {
+          "type": "number",
+          "description": "variable_eur + fixed_eur - penalty_eur - loss_cost_eur."
+        }
+      }
+    },
+    "Settlement": {
+      "description": "Settlement of the period.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "q_mvarh",
+        "q_absorbed_mvarh",
+        "variable_eur",
+        "fixed_eur",
+        "penalty_eur",
+        "loss_cost_eur",
+        "net_eur"
+      ],
+      "properties": {
+        "q_mvarh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Reactive energy delivered under the setpoint, in absolute value."
+        },
+        "q_absorbed_mvarh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Part of q_mvarh that is absorbed."
+        },
+        "variable_eur": {
+          "type": "number",
+          "description": "Paid for the reactive energy."
+        },
+        "fixed_eur": {
+          "type": "number",
+          "description": "Paid for the available band."
+        },
+        "penalty_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Penalty for not complying; 0 because compliance is assumed."
+        },
+        "loss_cost_eur": {
+          "type": "number",
+          "description": "Cost of the losses against unity power factor; negative when they go down."
+        },
+        "net_eur": {
+          "type": "number",
+          "description": "variable_eur + fixed_eur - penalty_eur - loss_cost_eur."
+        }
+      }
+    },
+    "SensitivityPoint": {
+      "description": "Period with another setpoint.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offset_pu",
+        "modality",
+        "q_mvarh",
+        "q_absorbed_mvarh",
+        "variable_eur",
+        "fixed_eur",
+        "penalty_eur",
+        "loss_cost_eur",
+        "net_eur"
+      ],
+      "properties": {
+        "offset_pu": {
+          "type": "number",
+          "description": "Added to the setpoint."
+        },
+        "modality": {
+          "type": "string",
+          "enum": [
+            "tr",
+            "fixed"
+          ]
+        },
+        "q_mvarh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Reactive energy delivered under the setpoint, in absolute value."
+        },
+        "q_absorbed_mvarh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Part of q_mvarh that is absorbed."
+        },
+        "variable_eur": {
+          "type": "number",
+          "description": "Paid for the reactive energy."
+        },
+        "fixed_eur": {
+          "type": "number",
+          "description": "Paid for the available band."
+        },
+        "penalty_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Penalty for not complying; 0 because compliance is assumed."
+        },
+        "loss_cost_eur": {
+          "type": "number",
+          "description": "Cost of the losses against unity power factor; negative when they go down."
+        },
+        "net_eur": {
+          "type": "number",
+          "description": "variable_eur + fixed_eur - penalty_eur - loss_cost_eur."
+        }
+      }
+    },
+    "PqPoint": {
+      "description": "One operating point on the limit.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "p_target_mw",
+        "p_conv_mw",
+        "q_conv_mvar",
+        "p_poi_mw",
+        "q_poi_mvar",
+        "u_poi_pu",
+        "u_bus_min_pu",
+        "u_bus_max_pu",
+        "trafo_loading_pct",
+        "trafo_s_ratio"
+      ],
+      "properties": {
+        "p_target_mw": {
+          "type": "number"
+        },
+        "p_conv_mw": {
+          "type": "number",
+          "description": "At the converters."
+        },
+        "q_conv_mvar": {
+          "type": "number"
+        },
+        "p_poi_mw": {
+          "type": "number",
+          "description": "At the point of connection, positive towards the grid."
+        },
+        "q_poi_mvar": {
+          "type": "number",
+          "description": "Positive when injected."
+        },
+        "u_poi_pu": {
+          "type": "number",
+          "minimum": 0
+        },
+        "u_bus_min_pu": {
+          "type": "number",
+          "minimum": 0
+        },
+        "u_bus_max_pu": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trafo_loading_pct": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trafo_s_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Apparent power of the main transformer over its rating."
+        }
+      }
+    }
+  }
+}

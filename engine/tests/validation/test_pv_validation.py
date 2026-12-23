@@ -20,15 +20,11 @@ import pvlib
 import pytest
 
 from vega.data.pvgis import load_pvgis_tmy_hourly
+from vega.defaults import DEFAULT_VALIDATION_JSON_PATH, REPO_ROOT
 from vega.pv import compute_pv_layout, disaggregate_hourly_weather_to_15min, simulate_pv
-from vega.pv.benchmark import (
-    DEFAULT_VALIDATION_JSON_PATH,
-    PvgisBenchmark,
-    benchmark_to_json,
-    run_pvgis_benchmark,
-)
+from vega.pv.benchmark import PvgisBenchmark, benchmark_to_json, run_pvgis_benchmark
 from vega.pv.model import low_irradiance_scaled
-from vega.registry.check import REPO_ROOT, Registry, load_registry
+from vega.registry.check import Registry, load_registry
 
 
 @pytest.fixture(scope="module")
@@ -36,12 +32,6 @@ def registry() -> Registry:
     reg = load_registry()
     assert reg.ok, [str(i) for i in reg.issues]
     return reg
-
-
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    assert isinstance(val, int | float) and not isinstance(val, bool), key
-    return float(val)
 
 
 def _analytical_ns_tracker_deg(
@@ -84,10 +74,10 @@ def test_tracker_angle_matches_analytical_on_solstices_and_equinoxes(
     check_day: date,
 ) -> None:
     """VALIDATION §2.1: pvlib.tracking.singleaxis vs analytical formula <= 0.1 deg."""
-    lat = _num(registry, "site.latitude_deg")
-    lon = _num(registry, "site.longitude_deg")
-    gcr = _num(registry, "pv.tracker_gcr_ratio")
-    max_tilt = _num(registry, "pv.tracker_max_tilt_deg")
+    lat = registry.number("site.latitude_deg")
+    lon = registry.number("site.longitude_deg")
+    gcr = registry.number("pv.tracker_gcr_ratio")
+    max_tilt = registry.number("pv.tracker_max_tilt_deg")
 
     times = pd.date_range(
         f"{check_day.isoformat()}T00:07:30Z",
@@ -129,18 +119,19 @@ def test_tracker_angle_matches_analytical_on_solstices_and_equinoxes(
 
 def test_pv_layout_derived_from_registry_matches_topology(registry: Registry) -> None:
     layout = compute_pv_layout(registry)
-    assert layout.mv_feeder_count == int(_num(registry, "pv.mv_feeder_count"))
-    assert layout.mv_stations_per_feeder == int(_num(registry, "pv.mv_stations_per_feeder_count"))
+    assert layout.mv_feeder_count == int(registry.number("pv.mv_feeder_count"))
+    assert layout.mv_stations_per_feeder == int(registry.number("pv.mv_stations_per_feeder_count"))
     assert layout.mv_station_count == layout.mv_feeder_count * layout.mv_stations_per_feeder
     assert layout.inverter_count == layout.mv_station_count * layout.inverters_per_station
-    assert layout.total_inverter_ac_mw == pytest.approx(_num(registry, "pv.ac_power_mw"), rel=1e-6)
-    assert layout.total_inverter_apparent_mva >= _num(registry, "pv.ac_power_mw") * _num(
-        registry, "pv.inverter_s_over_p_min_ratio"
+    p_ac_mw = registry.number("pv.ac_power_mw")
+    assert layout.total_inverter_ac_mw == pytest.approx(p_ac_mw, rel=1e-6)
+    assert layout.total_inverter_apparent_mva >= p_ac_mw * registry.number(
+        "pv.inverter_s_over_p_min_ratio"
     )
     # Installed DC power within 0.2 % of target 162 MWp with symmetric 1P tracker rows.
-    assert layout.installed_dc_mwp == pytest.approx(_num(registry, "pv.dc_power_mwp"), rel=2e-3)
+    assert layout.installed_dc_mwp == pytest.approx(registry.number("pv.dc_power_mwp"), rel=2e-3)
     assert layout.module_count == layout.string_count * int(
-        _num(registry, "pv.modules_per_string_count")
+        registry.number("pv.modules_per_string_count")
     )
     assert layout.tracker_count * layout.strings_per_tracker == layout.string_count
 
@@ -157,8 +148,8 @@ def test_hourly_to_15min_disaggregation_conserves_hourly_energy(registry: Regist
 
     weather_15 = disaggregate_hourly_weather_to_15min(
         weather_h,
-        latitude_deg=_num(registry, "site.latitude_deg"),
-        longitude_deg=_num(registry, "site.longitude_deg"),
+        latitude_deg=registry.number("site.latitude_deg"),
+        longitude_deg=registry.number("site.longitude_deg"),
         elevation_m=elev,
     )
     assert len(weather_15) == 96
@@ -184,8 +175,8 @@ def test_clear_day_2026_05_26_vs_ineichen_reference_and_invariants(registry: Reg
 
     df = sim_a.timeseries
     assert len(df) == 96
-    p_ac_limit = _num(registry, "pv.ac_power_mw")
-    max_tilt = _num(registry, "pv.tracker_max_tilt_deg")
+    p_ac_limit = registry.number("pv.ac_power_mw")
+    max_tilt = registry.number("pv.tracker_max_tilt_deg")
 
     # Exact power conservation and bounds at every 15-min step.
     assert np.allclose(
@@ -208,8 +199,8 @@ def test_clear_day_2026_05_26_vs_ineichen_reference_and_invariants(registry: Reg
     assert float(noon_row["temp_cell_c"]) > float(noon_row["temp_air_c"]) + 10.0
 
     # Compare against pure Ineichen clear-sky irradiance on the same day/temperatures.
-    lat = _num(registry, "site.latitude_deg")
-    lon = _num(registry, "site.longitude_deg")
+    lat = registry.number("site.latitude_deg")
+    lon = registry.number("site.longitude_deg")
     loc = pvlib.location.Location(lat, lon, tz="UTC", altitude=elev)
     cs_15 = loc.get_clearsky(
         sim_a.timeseries.index + pd.Timedelta(minutes=7, seconds=30), model="ineichen"

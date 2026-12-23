@@ -5,12 +5,12 @@ import re
 
 from vega.bibliography.check import load_bibliography
 from vega.bibliography.export import (
-    DEFAULT_BIBLIOGRAPHY_JSON_PATH,
     bibliography_to_json,
     names_a_brand,
 )
-from vega.registry.check import REPO_ROOT, load_registry
-from vega.trace import FIGURES, PUBLISHED_RUNS, RUNS_DIR, trace_to_json
+from vega.defaults import DEFAULT_BIBLIOGRAPHY_JSON_PATH, DEFAULT_RUNS_DIR, REPO_ROOT
+from vega.registry.check import load_registry
+from vega.trace import FIGURES, PUBLISHED_RUNS, trace_to_json
 
 COMMIT = "0" * 40
 
@@ -40,7 +40,7 @@ def test_permalinks_are_pinned_and_point_at_real_lines() -> None:
 def test_runs_carry_their_registry_hash() -> None:
     doc = trace_to_json(COMMIT)
     for run_id, run in doc["runs"].items():
-        assert (RUNS_DIR / PUBLISHED_RUNS[run_id]).exists()
+        assert (DEFAULT_RUNS_DIR / PUBLISHED_RUNS[run_id]).exists()
         assert isinstance(run["registry_hash"], str), run_id
 
 

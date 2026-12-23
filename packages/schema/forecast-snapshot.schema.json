@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/forecast-snapshot.schema.json",
+  "title": "ForecastSnapshot",
+  "description": "`history/forecasts/<date>.json`: day-ahead PV forecast of one day. The top level is the last issue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "date_local",
+    "timestamps_utc",
+    "registry_hash",
+    "p_pv_ac_available_mw"
+  ],
+  "properties": {
+    "date_local": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "timestamps_utc": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+      },
+      "minItems": 1,
+      "description": "Start of each quarter hour."
+    },
+    "issued_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "When the forecast was computed. Absent in files published before 2026-12-22."
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pv_model_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Hash of the parameters that shape the PV forecast."
+    },
+    "p_pv_ac_available_mw": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 1,
+      "description": "Available AC power of the PV plant (MW) at each timestamp."
+    },
+    "first_issue": {
+      "$ref": "#/$defs/ForecastIssue",
+      "description": "The first issue archived for that day. Absent in files published before 2026-12-22."
+    }
+  },
+  "$defs": {
+    "ForecastIssue": {
+      "description": "One issue of the forecast, on the timestamps of the file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issued_utc",
+        "registry_hash",
+        "p_pv_ac_available_mw"
+      ],
+      "properties": {
+        "issued_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "When the forecast was computed. Absent in files published before 2026-12-22."
+        },
+        "registry_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pv_model_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hash of the parameters that shape the PV forecast."
+        },
+        "p_pv_ac_available_mw": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "description": "Available AC power of the PV plant (MW) at each timestamp."
+        }
+      }
+    }
+  }
+}

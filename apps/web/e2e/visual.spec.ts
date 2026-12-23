@@ -293,7 +293,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.getByTestId("cr-day-note")).toContainText("Irradiancia observada por satélite");
     await expect(page.locator('.cr-day-tab[data-day="scheduled"]')).toBeDisabled();
     await page.locator('.cr-day-tab[data-day="extreme"]').click();
-    await expect(page).toHaveURL(/\?t=14:00$/);
+    await expect(page).toHaveURL(/\?t=14:00&day=extreme$/);
     await expect(page.getByTestId("cr-day-note")).toContainText("Día elegido por extremo");
 
     assertZeroErrors(errors);

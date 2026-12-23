@@ -7,13 +7,6 @@ from dataclasses import dataclass
 from vega.registry.check import Registry
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
 @dataclass(frozen=True)
 class PVLayout:
     """Derived integer counts and nameplate ratings of the PV field."""
@@ -41,18 +34,18 @@ class PVLayout:
 
 def compute_pv_layout(reg: Registry) -> PVLayout:
     """Derive modules, strings, 1P trackers, string inverters and MV stations from the registry."""
-    target_dc_mwp = _num(reg, "pv.dc_power_mwp")
-    target_ac_mw = _num(reg, "pv.ac_power_mw")
-    module_wp = _num(reg, "pv.module_power_wp")
-    module_length_m = _num(reg, "pv.module_length_m")
-    module_width_m = _num(reg, "pv.module_width_m")
-    modules_per_string = round(_num(reg, "pv.modules_per_string_count"))
-    gcr = _num(reg, "pv.tracker_gcr_ratio")
+    target_dc_mwp = reg.number("pv.dc_power_mwp")
+    target_ac_mw = reg.number("pv.ac_power_mw")
+    module_wp = reg.number("pv.module_power_wp")
+    module_length_m = reg.number("pv.module_length_m")
+    module_width_m = reg.number("pv.module_width_m")
+    modules_per_string = round(reg.number("pv.modules_per_string_count"))
+    gcr = reg.number("pv.tracker_gcr_ratio")
 
-    inv_ac_kw = _num(reg, "pv.inverter_ac_power_kw")
-    inv_s_kva = _num(reg, "pv.inverter_apparent_power_kva")
-    station_mva = _num(reg, "pv.mv_station_rating_mva")
-    mv_feeder_count = round(_num(reg, "pv.mv_feeder_count"))
+    inv_ac_kw = reg.number("pv.inverter_ac_power_kw")
+    inv_s_kva = reg.number("pv.inverter_apparent_power_kva")
+    station_mva = reg.number("pv.mv_station_rating_mva")
+    mv_feeder_count = round(reg.number("pv.mv_feeder_count"))
 
     inverter_count = round((target_ac_mw * 1000.0) / inv_ac_kw)
     inverters_per_station = round((station_mva * 1000.0) / inv_s_kva)

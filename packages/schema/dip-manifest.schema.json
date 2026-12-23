@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/dip-manifest.schema.json",
+  "title": "DipManifest",
+  "description": "Provenance, limits, checks and results of a published voltage dip run (ADR 0030, VALIDATION §2.10).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "case",
+    "model_scope",
+    "fictional_plant_disclaimer",
+    "not_modelled",
+    "gfm_published",
+    "gfm_exclusion_reason",
+    "gfl_model",
+    "engine_version",
+    "andes_version",
+    "registry_hash",
+    "parameters_file",
+    "parameters_sha256",
+    "scr_key",
+    "scr_ratio",
+    "fault",
+    "timestep_ms",
+    "export_step_ms",
+    "window_duration_s",
+    "steps",
+    "illustrative_parameters",
+    "validation_checks",
+    "kpis"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "case": {
+      "type": "string",
+      "enum": [
+        "voltage-dip"
+      ]
+    },
+    "model_scope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the model is and is not: phasor RMS, never EMT, no compliance claim."
+    },
+    "fictional_plant_disclaimer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Shown next to the figures: the plant does not exist."
+    },
+    "not_modelled": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "Limits that must be read next to the result."
+    },
+    "gfm_published": {
+      "type": "boolean",
+      "description": "Whether the grid-forming case is part of the run."
+    },
+    "gfm_exclusion_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the grid-forming case is not published."
+    },
+    "gfl_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "andes_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parameters_file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "File with the parameters of the test, relative to the repository."
+    },
+    "parameters_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Hash of the values of that file, computed as registry_hash."
+    },
+    "scr_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scr_ratio": {
+      "type": "number",
+      "description": "Short-circuit ratio of the external grid, illustrative."
+    },
+    "fault": {
+      "description": "Three-phase balanced fault.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_s",
+        "clear_s",
+        "reactance_pu"
+      ],
+      "properties": {
+        "time_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "clear_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reactance_pu": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Illustrative."
+        }
+      }
+    },
+    "timestep_ms": {
+      "type": "number"
+    },
+    "export_step_ms": {
+      "type": "number"
+    },
+    "window_duration_s": {
+      "type": "number"
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Rows of the Parquet."
+    },
+    "illustrative_parameters": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "validation_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "converged",
+        "step_halving_pass",
+        "step_halving_iq_diff_pct",
+        "settled_inside_band",
+        "response_time_within_limit",
+        "current_within_limit",
+        "inside_ride_through_profile",
+        "active_power_recovery_within_limit"
+      ],
+      "properties": {
+        "converged": {
+          "type": "boolean"
+        },
+        "step_halving_pass": {
+          "type": "boolean"
+        },
+        "step_halving_iq_diff_pct": {
+          "type": "number"
+        },
+        "settled_inside_band": {
+          "type": "boolean"
+        },
+        "response_time_within_limit": {
+          "type": "boolean"
+        },
+        "current_within_limit": {
+          "type": "boolean"
+        },
+        "inside_ride_through_profile": {
+          "type": "boolean"
+        },
+        "active_power_recovery_within_limit": {
+          "type": "boolean"
+        }
+      }
+    },
+    "kpis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "p_before_mw",
+        "v_poi_residual_pu",
+        "iq_during_fault_mean_pu",
+        "iq_response_time_ms",
+        "iq_settled_window_ms",
+        "iq_to_required_min_ratio",
+        "i_max_pu",
+        "p_recovery_after_voltage_s",
+        "v_poi_end_pu",
+        "v_poi_max_after_clear_pu",
+        "v_poi_above_v_max_ms"
+      ],
+      "properties": {
+        "p_before_mw": {
+          "type": "number",
+          "description": "Active power before the fault, positive towards the grid."
+        },
+        "v_poi_residual_pu": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Highest voltage at the point of connection while the fault lasts."
+        },
+        "iq_during_fault_mean_pu": {
+          "type": "number",
+          "description": "Mean reactive current of the battery once settled and until the fault clears; positive when it raises the voltage."
+        },
+        "iq_response_time_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Time to reach the required share of the reactive current; null if it is not reached."
+        },
+        "iq_settled_window_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Length of that settled window."
+        },
+        "iq_to_required_min_ratio": {
+          "type": "number",
+          "description": "Lowest ratio between the injected and the required reactive current in that window."
+        },
+        "i_max_pu": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Highest converter current, on its rating."
+        },
+        "p_recovery_after_voltage_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Time to recover the active power once the voltage is back; null if it is not recovered."
+        },
+        "v_poi_end_pu": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Voltage at the end of the window."
+        },
+        "v_poi_max_after_clear_pu": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Highest voltage after clearing. It comes from the generic model and is not validated."
+        },
+        "v_poi_above_v_max_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Time above the highest operating voltage after clearing."
+        }
+      }
+    }
+  }
+}

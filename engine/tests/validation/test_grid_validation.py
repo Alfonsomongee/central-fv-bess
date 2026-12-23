@@ -46,12 +46,6 @@ def plant_topology(registry: Registry):
     return result.topology
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    assert isinstance(val, int | float) and not isinstance(val, bool), key
-    return float(val)
-
-
 def _hand_trafo_lv_and_losses(
     *,
     v_hv_pu: float,
@@ -187,11 +181,11 @@ def test_main_transformer_voltage_drop_and_losses_vs_hand_calc(
         v_hv_pu=v_hv_pu,
         p_hv_mw=p_hv_export_mw,
         q_hv_mvar=q_hv_export_mvar,
-        sn_mva=_num(registry, "substation.transformer_rating_mva"),
-        vk_pct=_num(registry, "substation.transformer_vk_pct"),
-        vkr_pct=_num(registry, "substation.transformer_vkr_pct"),
-        pfe_kw=_num(registry, "substation.transformer_pfe_kw"),
-        i0_pct=_num(registry, "substation.transformer_i0_pct"),
+        sn_mva=registry.number("substation.transformer_rating_mva"),
+        vk_pct=registry.number("substation.transformer_vk_pct"),
+        vkr_pct=registry.number("substation.transformer_vkr_pct"),
+        pfe_kw=registry.number("substation.transformer_pfe_kw"),
+        i0_pct=registry.number("substation.transformer_i0_pct"),
     )
 
     voltage_err_pct = abs(v_lv_sim_pu - v_lv_hand_pu) / v_lv_hand_pu * 100.0
@@ -224,10 +218,10 @@ def test_iec_60909_short_circuit_poi_matches_scr(
     plant = build_plant_network(plant_topology, registry, grid_strength=strength)  # type: ignore[arg-type]
     sc_res = run_short_circuit_poi(plant, case="max", include_plant_infeed=False)
 
-    p_access_mw = _num(registry, "poi.access_capacity_mw")
-    v_poi_kv = _num(registry, "poi.voltage_kv")
-    scr = _num(registry, scr_key)
-    x_over_r = _num(registry, "grid.x_over_r_ratio")
+    p_access_mw = registry.number("poi.access_capacity_mw")
+    v_poi_kv = registry.number("poi.voltage_kv")
+    scr = registry.number(scr_key)
+    x_over_r = registry.number("grid.x_over_r_ratio")
 
     expected_skss_mva = scr * p_access_mw
     expected_ikss_ka = expected_skss_mva / (math.sqrt(3.0) * v_poi_kv)
@@ -285,13 +279,13 @@ def test_open_bus_coupler_isolates_bess_from_poi(plant_topology, registry: Regis
 
 def test_pv_meets_poi_reactive_requirement_autonomously(plant_topology, registry: Registry) -> None:
     """ADR 0005 Option A: PV alone meets Q/Pmax = ±0.3 at POI within installed 140 MVA."""
-    p_access_mw = _num(registry, "poi.access_capacity_mw")
-    q_ratio = _num(registry, "poi.reactive_q_over_p_min_ratio")
+    p_access_mw = registry.number("poi.access_capacity_mw")
+    q_ratio = registry.number("poi.reactive_q_over_p_min_ratio")
     q_req_mvar = p_access_mw * q_ratio
     pv_s_nom_mva = (
-        _num(registry, "pv.mv_feeder_count")
-        * _num(registry, "pv.mv_stations_per_feeder_count")
-        * _num(registry, "pv.mv_station_rating_mva")
+        registry.number("pv.mv_feeder_count")
+        * registry.number("pv.mv_stations_per_feeder_count")
+        * registry.number("pv.mv_station_rating_mva")
     )
 
     plant = build_plant_network(plant_topology, registry, grid_strength="normal")
@@ -411,10 +405,10 @@ def test_thevenin_poi_voltage_matches_analytic(
     v_hand = _analytic_poi_voltage_pu(
         p_mw=res.p_poi_mw,
         q_mvar=res.q_poi_mvar,
-        sk_mva=_num(registry, scr_key) * _num(registry, "poi.access_capacity_mw"),
-        c_max=_num(registry, "grid.sc_voltage_factor_cmax_ratio"),
-        x_over_r=_num(registry, "grid.x_over_r_ratio"),
-        v_src_pu=_num(registry, "grid.poi_voltage_setpoint_pu"),
+        sk_mva=registry.number(scr_key) * registry.number("poi.access_capacity_mw"),
+        c_max=registry.number("grid.sc_voltage_factor_cmax_ratio"),
+        x_over_r=registry.number("grid.x_over_r_ratio"),
+        v_src_pu=registry.number("grid.poi_voltage_setpoint_pu"),
     )
     err_pct = abs(res.v_poi_pu - v_hand) / v_hand * 100.0
     assert err_pct <= 0.5, f"{grid_strength} P={p_pv_mw} Q={q_pv_mvar}: {err_pct:.4f} %"

@@ -7,11 +7,13 @@ None of this is a conformity test.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import andes
 import numpy as np
 import pytest
+from shared_runs import SharedRuns
 
 from vega.cli import main
 from vega.dynamics.dip import (
@@ -27,6 +29,8 @@ from vega.dynamics.dip import (
 )
 from vega.dynamics.event import DynamicsConfig
 from vega.registry.check import load_registry
+
+pytestmark = pytest.mark.heavy
 
 #: Numerical slack on the current limit (VALIDATION §2.9).
 _CURRENT_SLACK_PU = 0.01
@@ -44,8 +48,17 @@ def dip() -> DipParams:
     return load_dip_parameters()
 
 
+@pytest.fixture(scope="module", autouse=True)
+def dip_case_once(shared_runs: SharedRuns) -> Iterator[Callable[..., DipTrace]]:
+    """``run_dip`` integrates each distinct case once, also when the CLI asks for it."""
+    once = shared_runs.once(run_dip_case)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("vega.dynamics.dip.run_dip_case", once)
+        yield once
+
+
 @pytest.fixture(scope="module")
-def outputs() -> dict[str, DipOutput]:
+def outputs(dip_case_once: Callable[..., DipTrace]) -> dict[str, DipOutput]:
     return {grid: run_dip(grid=grid) for grid in ("normal", "weak")}
 
 
@@ -193,9 +206,12 @@ def test_two_runs_give_the_same_traces(
 
 
 def test_halving_the_step_barely_changes_the_reactive_current(
-    cfg: DynamicsConfig, dip: DipParams, outputs: dict[str, DipOutput]
+    cfg: DynamicsConfig,
+    dip: DipParams,
+    outputs: dict[str, DipOutput],
+    dip_case_once: Callable[..., DipTrace],
 ) -> None:
-    half = run_dip_case(cfg, dip, scr=cfg.scr_normal, timestep_s=dip.timestep_s / 2.0)
+    half = dip_case_once(cfg, dip, scr=cfg.scr_normal, timestep_s=dip.timestep_s / 2.0)
 
     def mean_iq(trace: DipTrace) -> float:
         settled = _window(trace, dip.fault_time_s + dip.settling_time_max_s, dip.fault_clear_s)

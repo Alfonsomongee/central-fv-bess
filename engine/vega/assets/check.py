@@ -12,11 +12,9 @@ import yaml
 from pydantic import ValidationError
 
 from vega.assets.generated import EquipmentCatalogue
-from vega.registry.check import REPO_ROOT, Registry, load_yaml_unique
+from vega.defaults import DEFAULT_EQUIPMENT_PATH, DEFAULT_LEGACY_EQUIPMENT_PATH
+from vega.registry.check import Registry, load_yaml_unique
 from vega.topology.generated import PlantTopology
-
-DEFAULT_EQUIPMENT_PATH = REPO_ROOT / "data" / "assets" / "equipment.yaml"
-DEFAULT_LEGACY_EQUIPMENT_PATH = REPO_ROOT / "data" / "legacy" / "equipment.json"
 
 # Equipment text carries no figures: the sheet shows them from spec_refs (CLAUDE.md rule 1).
 # Names may include ordinal indices ("Bloque FV 03"), but never physical quantities with units.

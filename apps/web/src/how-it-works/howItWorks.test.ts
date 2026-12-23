@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parseEventManifest } from "../data/event";
 import { parseRegistry } from "../data/registry";
-import { parseManifest } from "../data/run";
+import { parseManifest } from "../data/runManifest";
 import {
   ADRS,
   buildRegistryRows,

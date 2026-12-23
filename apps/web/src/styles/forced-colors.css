@@ -1,0 +1,104 @@
+/* ============================================================================
+   High-contrast themes (forced colours). The browser drops backgrounds and shadows, which here say
+   which option is chosen, and paints the page with the reader's own colours, on which the greys of the
+   charts cannot be read. The chosen option takes the system's highlight; the charts keep their palette
+   on their own dark ground.
+   ============================================================================ */
+@media (forced-colors: active) {
+  .topbar__tab--active,
+  .topbar__meta--active,
+  .story__compare-btn[aria-pressed="true"],
+  .event-mode-btn--active,
+  .cr-day-tab[aria-pressed="true"],
+  .cr-prio-filter__btn[aria-pressed="true"],
+  .hiw-pill--active,
+  .history-tab[aria-selected="true"],
+  .event-mobile-tabs__btn[aria-pressed="true"],
+  .ruler__mark[aria-current="step"],
+  .timeline__event-mark[aria-current="step"],
+  .timeline__play[aria-pressed="true"],
+  .sheet__cutaway-btn--active,
+  .directory__item--active,
+  .cr-events__row--current > * {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .topbar__tab--active:focus-visible,
+  .topbar__meta--active:focus-visible,
+  .story__compare-btn[aria-pressed="true"]:focus-visible,
+  .event-mode-btn--active:focus-visible,
+  .cr-day-tab[aria-pressed="true"]:focus-visible,
+  .cr-prio-filter__btn[aria-pressed="true"]:focus-visible,
+  .hiw-pill--active:focus-visible,
+  .history-tab[aria-selected="true"]:focus-visible,
+  .event-mobile-tabs__btn[aria-pressed="true"]:focus-visible,
+  .ruler__mark[aria-current="step"]:focus-visible,
+  .timeline__event-mark[aria-current="step"]:focus-visible,
+  .timeline__play[aria-pressed="true"]:focus-visible,
+  .sheet__cutaway-btn--active:focus-visible,
+  .directory__item--active:focus-visible {
+    outline: 2px solid HighlightText;
+    outline-offset: -4px;
+  }
+
+  /* Buttons known only by their ground get an edge. */
+  .story__compare,
+  .timeline__button,
+  .sheet__close,
+  .sheet__cutaway-btn,
+  .year-btn,
+  .hiw-pill,
+  .hiw-back-link,
+  .run-error__btn,
+  .intro__enter,
+  .story__cta {
+    border: 1px solid ButtonBorder;
+  }
+
+  .uplot,
+  .ruler__track,
+  .year-bars svg,
+  .hiw-strip__svg,
+  .sld__svg,
+  .sheet__trend,
+  .cr-trend__legend,
+  .sld__legend,
+  .ruler__legend,
+  .year-chart__legend,
+  .year-bars__legend,
+  .hiw-strip-legend {
+    background: var(--color-bg);
+    forced-color-adjust: none;
+  }
+
+  .cr-trend__legend,
+  .sld__legend,
+  .ruler__legend,
+  .year-chart__legend,
+  .year-bars__legend,
+  .hiw-strip-legend {
+    padding: var(--space-half) var(--space-1);
+    color: var(--color-text);
+  }
+
+  /* Bars on the page itself: the length has to read against the reader's ground. */
+  .cr-ems__bar-track,
+  .balance__track,
+  .values__range {
+    background: Canvas;
+    outline: 1px solid GrayText;
+  }
+
+  .cr-ems__bar-fill,
+  .balance__bar,
+  .values__range-fill {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .cr-status-badge::before {
+    forced-color-adjust: none;
+  }
+}

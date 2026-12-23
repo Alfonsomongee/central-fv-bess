@@ -1,6 +1,6 @@
 /**
  * Startup rendering capability detection and 2-second frame-rate probe (ARCHITECTURE §7.4,
- * PRODUCT §9): chooses high-quality 3D, reduced-LOD 3D, or deterministic pre-rendered video
+ * PRODUCT §9): chooses high-quality 3D, reduced-quality 3D, or deterministic pre-rendered video
  * fallback so no device ever sees a blank screen or a "use a desktop" warning.
  */
 import { useEffect, useState } from "react";

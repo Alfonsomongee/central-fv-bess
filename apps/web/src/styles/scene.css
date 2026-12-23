@@ -1,0 +1,160 @@
+/* ============================================================================
+   2. 3D Scene / Video Fallback & Error Notice
+   ============================================================================ */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scene);
+}
+
+.scene__host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scene__host canvas {
+  display: block;
+}
+
+.scene__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--color-bg);
+}
+
+.run-error {
+  position: fixed;
+  top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-3));
+  left: var(--space-3);
+  z-index: var(--z-panel);
+  max-width: var(--measure-story);
+  margin: 0;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-alarm-p1);
+}
+
+.run-error--inline {
+  position: static;
+  margin: var(--space-3) auto;
+}
+
+.run-error__title {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.run-error__text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+
+.run-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.run-error__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: 1px solid var(--hairline);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.run-error__btn:hover {
+  border-color: var(--color-text-secondary);
+}
+
+.run-error__btn:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.error-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.error-main {
+  max-width: var(--measure-story);
+  padding-top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-4));
+}
+
+.error-code {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+}
+
+.error-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.view-loading {
+  min-height: 55vh;
+  margin: 0;
+  padding: var(--space-4) var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.cr-degraded-note {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-alarm-p2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+/* At the top right: the only edge of the scene that neither the text nor the readings cover. */
+.scene__note {
+  position: absolute;
+  top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-2));
+  right: var(--space-3);
+  max-width: calc(100% - 2 * var(--space-3));
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  /* A scene that is ready at once never shows it. */
+  animation: scene-note 0s var(--motion-notice-delay) both;
+}
+
+.scene__note--fallback {
+  border-left: 2px solid var(--color-alarm-p2);
+  animation: none;
+}
+
+@keyframes scene-note {
+  from {
+    visibility: hidden;
+  }
+}

@@ -6,12 +6,15 @@ import json
 
 import numpy as np
 import pandas as pd
+import pytest
 
-from vega.registry.check import REPO_ROOT, load_registry
-from vega.sim import DEFAULT_LAUNCH_DAY, DEFAULT_RUNS_DIR, run_launch_day
+from vega.defaults import DEFAULT_LAUNCH_DAY, DEFAULT_RUNS_DIR, REPO_ROOT
+from vega.registry.check import load_registry
+from vega.sim import run_launch_day
 from vega.topology import load_topology
 
 
+@pytest.mark.heavy
 def test_published_launch_day_artifacts_are_fresh_and_valid() -> None:
     """Published Parquet + manifest match fresh run_launch_day() and satisfy VALIDATION §1 & §4."""
     date_iso = DEFAULT_LAUNCH_DAY.isoformat()

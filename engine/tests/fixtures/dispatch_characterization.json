@@ -1,0 +1,373 @@
+{
+  "ems_negative_prices": {
+    "pv_only_revenue_eur": 12373.25,
+    "forecast_error_cost_eur": 0.0,
+    "strategies": {
+      "fixed_rules": {
+        "revenue_eur": 50596.15,
+        "cycle_cost_eur": 2701.68,
+        "net_after_cycle_cost_eur": 47894.47,
+        "bess_charged_mwh": 307.009,
+        "bess_discharged_mwh": 270.168,
+        "bess_equivalent_cycles": 0.7817,
+        "pv_curtailed_mwh": 538.991,
+        "final_soc_pct": 20.0
+      },
+      "predictive_mpc": {
+        "revenue_eur": 57568.51,
+        "cycle_cost_eur": 3242.02,
+        "net_after_cycle_cost_eur": 54326.49,
+        "bess_charged_mwh": 368.411,
+        "bess_discharged_mwh": 324.202,
+        "bess_equivalent_cycles": 0.9381,
+        "pv_curtailed_mwh": 381.589,
+        "final_soc_pct": 20.0
+      },
+      "perfect_foresight": {
+        "revenue_eur": 57568.51,
+        "cycle_cost_eur": 3242.02,
+        "net_after_cycle_cost_eur": 54326.49,
+        "bess_charged_mwh": 368.411,
+        "bess_discharged_mwh": 324.202,
+        "bess_equivalent_cycles": 0.9381,
+        "pv_curtailed_mwh": 381.589,
+        "final_soc_pct": 20.0
+      }
+    }
+  },
+  "ems_winter_day": {
+    "pv_only_revenue_eur": 23195.16,
+    "forecast_error_cost_eur": 246.45,
+    "strategies": {
+      "fixed_rules": {
+        "revenue_eur": 22699.39,
+        "cycle_cost_eur": 0.0,
+        "net_after_cycle_cost_eur": 22699.39,
+        "bess_charged_mwh": 0.0,
+        "bess_discharged_mwh": 0.0,
+        "bess_equivalent_cycles": 0.0,
+        "pv_curtailed_mwh": 0.0,
+        "final_soc_pct": 20.0
+      },
+      "predictive_mpc": {
+        "revenue_eur": 25420.35,
+        "cycle_cost_eur": 1723.08,
+        "net_after_cycle_cost_eur": 23697.26,
+        "bess_charged_mwh": 195.805,
+        "bess_discharged_mwh": 172.308,
+        "bess_equivalent_cycles": 0.4986,
+        "pv_curtailed_mwh": 0.0,
+        "final_soc_pct": 20.0
+      },
+      "perfect_foresight": {
+        "revenue_eur": 25666.8,
+        "cycle_cost_eur": 1954.66,
+        "net_after_cycle_cost_eur": 23712.14,
+        "bess_charged_mwh": 222.12,
+        "bess_discharged_mwh": 195.466,
+        "bess_equivalent_cycles": 0.5656,
+        "pv_curtailed_mwh": 0.0,
+        "final_soc_pct": 20.0
+      }
+    }
+  },
+  "ems_grid_charge": {
+    "pv_only_revenue_eur": 12373.25,
+    "forecast_error_cost_eur": 0.0,
+    "strategies": {
+      "fixed_rules": {
+        "revenue_eur": 50597.54,
+        "cycle_cost_eur": 2701.68,
+        "net_after_cycle_cost_eur": 47895.86,
+        "bess_charged_mwh": 307.009,
+        "bess_discharged_mwh": 270.168,
+        "bess_equivalent_cycles": 0.7817,
+        "pv_curtailed_mwh": 750.0,
+        "final_soc_pct": 20.0
+      },
+      "predictive_mpc": {
+        "revenue_eur": 58966.1,
+        "cycle_cost_eur": 4125.18,
+        "net_after_cycle_cost_eur": 54840.91,
+        "bess_charged_mwh": 468.771,
+        "bess_discharged_mwh": 412.518,
+        "bess_equivalent_cycles": 1.1936,
+        "pv_curtailed_mwh": 750.0,
+        "final_soc_pct": 20.0
+      },
+      "perfect_foresight": {
+        "revenue_eur": 58966.1,
+        "cycle_cost_eur": 4125.18,
+        "net_after_cycle_cost_eur": 54840.91,
+        "bess_charged_mwh": 468.771,
+        "bess_discharged_mwh": 412.518,
+        "bess_equivalent_cycles": 1.1936,
+        "pv_curtailed_mwh": 750.0,
+        "final_soc_pct": 20.0
+      }
+    }
+  },
+  "annual": {
+    "free": {
+      "columns": [
+        "pv_ac_available_mwh",
+        "pv_curtailed_mwh",
+        "poi_export_mwh",
+        "bess_charged_mwh",
+        "bess_discharged_mwh",
+        "bess_aux_mwh",
+        "bess_temp_cell_max_c",
+        "bess_thermal_alarm_quarters",
+        "soc_end_pct",
+        "soc_max_pct",
+        "revenue_eur",
+        "cycle_cost_eur",
+        "ems_rules_revenue_eur",
+        "pv_only_revenue_eur",
+        "pv_only_curtailed_mwh",
+        "price_mean_eur_per_mwh",
+        "price_min_eur_per_mwh",
+        "price_max_eur_per_mwh",
+        "negative_price_quarters",
+        "pv_recharge_possible_mwh"
+      ],
+      "index": [
+        "2026-05-25",
+        "2026-05-26",
+        "2026-05-27"
+      ],
+      "data": [
+        [
+          1347.038,
+          619.87,
+          582.226,
+          378.692,
+          244.932,
+          11.182,
+          32.031,
+          0.0,
+          44.517,
+          95.0,
+          31592.655,
+          2449.321,
+          43046.102,
+          7731.392,
+          988.281,
+          31.716,
+          -2.1,
+          110.0,
+          29.0,
+          1062.967
+        ],
+        [
+          1249.952,
+          381.589,
+          894.365,
+          368.411,
+          406.35,
+          11.938,
+          32.115,
+          0.0,
+          21.712,
+          95.0,
+          66379.061,
+          4063.504,
+          57844.41,
+          12373.25,
+          750.0,
+          60.367,
+          -0.39,
+          167.2,
+          18.0,
+          987.16
+        ],
+        [
+          1404.426,
+          141.589,
+          1267.001,
+          368.411,
+          384.403,
+          11.828,
+          32.216,
+          0.0,
+          5.0,
+          95.0,
+          77850.49,
+          3844.031,
+          61733.597,
+          27166.198,
+          510.0,
+          71.442,
+          -0.01,
+          146.0,
+          5.0,
+          1097.769
+        ]
+      ]
+    },
+    "limited": {
+      "columns": [
+        "pv_ac_available_mwh",
+        "pv_curtailed_mwh",
+        "poi_export_mwh",
+        "bess_charged_mwh",
+        "bess_discharged_mwh",
+        "bess_aux_mwh",
+        "bess_temp_cell_max_c",
+        "bess_thermal_alarm_quarters",
+        "soc_end_pct",
+        "soc_max_pct",
+        "revenue_eur",
+        "cycle_cost_eur",
+        "ems_rules_revenue_eur",
+        "pv_only_revenue_eur",
+        "pv_only_curtailed_mwh",
+        "price_mean_eur_per_mwh",
+        "price_min_eur_per_mwh",
+        "price_max_eur_per_mwh",
+        "negative_price_quarters",
+        "pv_recharge_possible_mwh"
+      ],
+      "index": [
+        "2026-05-25",
+        "2026-05-26",
+        "2026-05-27"
+      ],
+      "data": [
+        [
+          1347.038,
+          726.776,
+          465.843,
+          368.411,
+          225.023,
+          11.031,
+          31.917,
+          0.0,
+          47.533,
+          95.0,
+          28304.625,
+          2250.229,
+          null,
+          6849.27,
+          1095.187,
+          31.716,
+          -2.1,
+          110.0,
+          29.0,
+          1062.967
+        ],
+        [
+          1249.952,
+          546.602,
+          663.384,
+          368.411,
+          340.051,
+          11.606,
+          32.115,
+          0.0,
+          43.133,
+          95.0,
+          53450.654,
+          3400.511,
+          null,
+          10967.831,
+          915.013,
+          60.367,
+          -0.39,
+          167.2,
+          18.0,
+          987.16
+        ],
+        [
+          1404.426,
+          673.273,
+          831.138,
+          221.229,
+          332.044,
+          10.83,
+          31.533,
+          0.0,
+          5.0,
+          59.044,
+          62856.238,
+          3320.438,
+          null,
+          19832.043,
+          894.502,
+          71.442,
+          -0.01,
+          146.0,
+          5.0,
+          1097.769
+        ]
+      ]
+    }
+  },
+  "annual_series": {
+    "free": [
+      12848.048401,
+      8397.878334
+    ],
+    "limited": [
+      12360.662853,
+      8327.088843
+    ]
+  },
+  "capture": {
+    "period": "annual",
+    "quarters": 288,
+    "quarters_le_zero": 75,
+    "quarters_lt_zero": 52,
+    "baseload_eur_per_mwh": 54.51,
+    "pv_ac_available_mwh": 4001.417,
+    "pv_deliverable_mwh": 4001.417,
+    "pv_poi_clipped_mwh": 0.0,
+    "pv_only_exported_mwh": 1753.136,
+    "hybrid_poi_net_mwh": 2743.592,
+    "pv_deliverable_captured_eur_per_mwh": 11.5,
+    "pv_only_exported_captured_eur_per_mwh": 26.96,
+    "hybrid_net_captured_eur_per_mwh": 64.08,
+    "pv_capture_ratio_pct": 21.1,
+    "pv_only_capture_ratio_pct": 49.47,
+    "hybrid_capture_ratio_pct": 117.57,
+    "cannibalization_discount_eur_per_mwh": 43.01,
+    "capture_gain_vs_pv_only_eur_per_mwh": 37.12,
+    "capture_gain_vs_pv_deliverable_eur_per_mwh": 52.58,
+    "pv_only_revenue_eur": 47270.84,
+    "hybrid_revenue_eur": 175822.21,
+    "bess_added_revenue_eur": 128551.37
+  },
+  "sensitivity": [
+    {
+      "p_bess_mw": 60.0,
+      "duration_h": 2.0,
+      "e_nom_mwh": 120.0,
+      "usable_energy_mwh": 108.0,
+      "ratio_to_access": 0.5,
+      "is_reference": false,
+      "revenue_eur": 88983.11,
+      "added_revenue_eur": 41712.27,
+      "cycle_cost_eur": 3298.72,
+      "net_after_cycle_eur": 85684.39,
+      "added_revenue_per_mw_eur_yr": 695.2,
+      "added_revenue_per_mwh_eur_yr": 347.6,
+      "bess_discharged_gwh": 0.33,
+      "bess_equivalent_cycles": 3.1,
+      "pv_curtailed_gwh": 1.903,
+      "curtailment_avoided_gwh": 0.345,
+      "poi_export_gwh": 2.054,
+      "bess_aux_gwh": 0.019,
+      "soh_year_10_pct": 99.54,
+      "cumulative_efc_year_10": 28.5,
+      "projected_added_revenue_10yr_eur": 415839.55
+    },
+    {
+      "cycle_cost_eur_per_mwh": 20.0,
+      "is_reference": false,
+      "added_revenue_eur": 128551.37,
+      "bess_equivalent_cycles": 3.0,
+      "soh_year_10_pct": 99.51,
+      "projected_added_revenue_10yr_eur": 1281317.74
+    }
+  ]
+}

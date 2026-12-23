@@ -259,6 +259,9 @@ importers:
       '@types/three':
         specifier: ~0.187.0
         version: 0.187.0
+      '@vega/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
       '@vitejs/plugin-react':
         specifier: 5.2.0
         version: 5.2.0(vite@7.3.8(@types/node@26.6.11))

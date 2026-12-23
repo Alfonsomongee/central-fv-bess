@@ -10,7 +10,6 @@ import pytest
 
 from vega.data.pvgis_multiyear import (
     ANNUAL_CSV,
-    DEFAULT_INTERANNUAL_JSON_PATH,
     END_YEAR,
     START_YEAR,
     InterannualArtifact,
@@ -21,6 +20,7 @@ from vega.data.pvgis_multiyear import (
     seriescalc_requests,
     system_loss_pct,
 )
+from vega.defaults import DEFAULT_INTERANNUAL_JSON_PATH
 from vega.registry.check import load_registry
 
 

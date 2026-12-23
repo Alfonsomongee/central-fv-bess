@@ -122,7 +122,7 @@ Cada botón, pestaña y enlace usa cinco estados uniformes construidos únicamen
 - **Pulsado (`:active:not(:disabled)`):** baja a `bg` (o `surface` con opacidad `0,84` en botones sobre `bg`; opacidad `0,78` en CTA y enlaces) para devolver respuesta táctil inmediata.
 - **Deshabilitado (`:disabled`):** opacidad reducida (`0,36`–`0,40`) y `cursor: not-allowed`, sin efecto en hover ni pulsado.
 
-En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo mantiene un área táctil mínima de `44 px` de altura, con la única excepción documentada de la barra superior compacta de una fila (`40 px`, T19).
+En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo responde en `44 px` de altura como mínimo, también los enlaces sueltos, los plegables y la barra superior. Los que se ven más bajos conservan su tamaño y amplían solo la zona que responde. Quedan fuera las palabras del glosario y las referencias dentro de una frase, una tabla o una lista, que se leen como texto. Con colores forzados por el sistema, la opción elegida toma el color de resalte del lector y las gráficas conservan su paleta sobre fondo oscuro.
 
 ## 5. Movimiento
 - UI: 120–200 ms, ease-out, solo para cambios de estado o de vista.
@@ -172,10 +172,38 @@ En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo mantiene un áre
 | grid-following | grid-following | Mismo término técnico inglés en ES y EN en el anexo RMS |
 | flujos AC cuasiestáticos · sin EMT | quasi-static AC flow · no EMT | Límite de modelo visible en `/operacion` y `/como-esta-hecho`; el anexo usa dinámica fasorial RMS sin EMT |
 
+### 7.2 Siglas de `/operacion`
+
+La vista técnica usa las siglas del oficio, y cada una se escribe con todas sus letras donde sale por
+primera vez: en el título de su bloque («Potencia en el punto de conexión (POI)») o, las que solo están
+en el dibujo del unifilar, en la nota de debajo. Van siempre a la vista, sin ventanas, `title` ni
+botones, para que se lean igual con ratón, teclado, dedo o lector de pantalla. Lo comprueba
+`e2e/vocabulary.spec.ts` sobre la página.
+
+| Sigla | Español (`es`) | Inglés (`en`) | Dónde |
+|---|---|---|---|
+| EMS | gestor de energía | energy manager | título |
+| BESS | batería | battery | texto bajo el título del EMS y título de su curva |
+| MPC | control predictivo | predictive control | nombre de la estrategia |
+| POI | punto de conexión | grid connection | título de su curva |
+| SoC | estado de carga | state of charge | título de su curva |
+| PPC | control de planta | plant controller | evento en que actúa |
+| Q | potencia reactiva | reactive power | nota del unifilar |
+| pu | por unidad (1 es la nominal) | per unit (1 is nominal) | nota del unifilar |
+| SCR | relación de cortocircuito | short-circuit ratio | nota del unifilar |
+| OLTC | cambiador de tomas en carga | on-load tap changer | nota del unifilar |
+| GIS | aparamenta aislada en gas | gas-insulated switchgear | nota del unifilar |
+
 ## 8. Accesibilidad
 - Navegación completa por teclado en HMI (foco visible, orden lógico); la escena 3D tiene
-  alternativa: directorio de equipos navegable con la misma ficha técnica.
-- Tablas de valores con marcado semántico para lectores de pantalla.
+  alternativa: directorio de equipos navegable con la misma ficha técnica. La escena recibe el foco
+  solo donde las flechas la mueven, y su nombre lo dice.
+- El foco no queda nunca detrás de otra capa: en móvil, el tabulador no sale de la ficha abierta.
+- Tablas de valores con marcado semántico para lectores de pantalla: cada columna y cada fila con su
+  cabecera. La caja de una tabla dice siempre qué tabla es y recibe el foco solo mientras se desplaza
+  (`src/tables/ScrollBox.tsx`); si todo cabe, no es una parada del teclado.
+- Toda gráfica tiene al lado sus valores en una tabla o un resumen en texto. Dos curvas de una misma
+  leyenda se distinguen por el trazo, no solo por el tono.
 - Ningún estado comunicado solo por color (forma, texto o patrón redundante).
 - `prefers-reduced-motion` y `prefers-contrast` respetados.
 

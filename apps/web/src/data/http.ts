@@ -51,6 +51,8 @@ class RetryableNetworkError extends Error {
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_RETRIES = 2;
 const DEFAULT_BACKOFF_MS = 250;
+/** Turns of the event loop in which the timeout is counted. */
+const TIMEOUT_TICKS = 10;
 
 const inFlightJson = new Map<string, Promise<unknown>>();
 const inFlightBuffer = new Map<string, Promise<ArrayBuffer>>();
@@ -101,6 +103,24 @@ function raceWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T
   });
 }
 
+/**
+ * Calls `onTimeout` after `ms` of a page that attends to its events. Time in which the main thread is blocked
+ * (the first frames of the 3D scene without a graphics card take seconds) counts as one tick at most, so a
+ * response that arrived meanwhile is read before the request is given up. Returns the cancellation.
+ */
+function startTimeout(ms: number, onTimeout: () => void): () => void {
+  let left = TIMEOUT_TICKS;
+  const tick = () => {
+    left -= 1;
+    if (left <= 0) onTimeout();
+    else timer = setTimeout(tick, ms / TIMEOUT_TICKS);
+  };
+  let timer = setTimeout(tick, ms / TIMEOUT_TICKS);
+  return () => {
+    clearTimeout(timer);
+  };
+}
+
 function isRetryableError(err: unknown): boolean {
   if (err instanceof RetryableNetworkError) return true;
   if (err instanceof HttpError) return err.status >= 500 && err.status < 600;
@@ -123,10 +143,10 @@ async function runAttempt<T>(
   };
   callerSignal?.addEventListener("abort", onCallerAbort, { once: true });
 
-  const timeoutId = setTimeout(() => {
+  const cancelTimeout = startTimeout(timeoutMs, () => {
     timeoutState.fired = true;
     ctrl.abort();
-  }, timeoutMs);
+  });
 
   const init: RequestInit = { signal: ctrl.signal };
   if (options?.cache !== undefined) init.cache = options.cache;
@@ -149,7 +169,7 @@ async function runAttempt<T>(
     }
     throw err;
   } finally {
-    clearTimeout(timeoutId);
+    cancelTimeout();
     callerSignal?.removeEventListener("abort", onCallerAbort);
   }
 }

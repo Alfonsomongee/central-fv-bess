@@ -7,22 +7,28 @@ on:
 permissions:
   contents: read
 
+# Un push nuevo a una PR cancela la ejecución anterior; en `main` se comprueban todos los commits.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # La versión de pnpm sale de "packageManager" en package.json.
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm check:contrast
-      # Los tipos TS generados deben coincidir con packages/schema/registry.schema.json.
-      - run: pnpm --filter @vega/schema schema:gen && git diff --exit-code -- packages/schema/generated
+      # Los tipos TS generados deben coincidir con los JSON Schema; `status` ve también los ficheros nuevos.
+      - run: pnpm --filter @vega/schema schema:gen && git status --porcelain -- packages/schema docs/LIVE_DATA.md | tee drift.txt && test ! -s drift.txt
       # Solo cuando exista la web (semana 2).
       - if: hashFiles('apps/web/package.json') != ''
         run: pnpm build
@@ -35,10 +41,11 @@ jobs:
 
   visual:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
@@ -47,7 +54,7 @@ jobs:
         run: echo "version=$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
         id: pw-cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
@@ -71,7 +78,7 @@ jobs:
         run: pnpm --filter @vega/web test:a11y
       - name: Upload visual diffs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-test-results
           path: |
@@ -79,21 +86,22 @@ jobs:
             apps/web/playwright-report
           retention-days: 7
 
+  # Comprobaciones estáticas del motor y de lo publicado; las pruebas van aparte, en `engine-tests`.
   engine:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults: { run: { working-directory: engine } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { python-version: "3.12" }
       - run: uv sync --frozen --extra dynamics
       - run: uv run python -m ruff check .
       - run: uv run python -m ruff format --check .
       # Los modelos pydantic generados deben coincidir con los JSON Schema.
-      - run: uv run python ../scripts/generate-pydantic.py && git diff --exit-code -- vega/registry/generated.py vega/bibliography/generated.py vega/topology/generated.py vega/assets/generated.py
+      - run: uv run python ../scripts/generate-pydantic.py && git status --porcelain -- vega | tee drift.txt && test ! -s drift.txt
       - run: uv run python -m mypy vega
       - run: uv run python ../scripts/check_citations.py
-      - run: uv run python -m pytest -q
       # Solo cuando exista el registro (T3/T4).
       - if: hashFiles('data/registry/**') != ''
         run: uv run python -m vega registry check
@@ -102,24 +110,47 @@ jobs:
         run: uv run python -m vega topology check
       - name: Equipment check
         run: uv run python -m vega assets check
+      # Lo publicado en apps/web/public sigue siendo lo que sale de este registro y se entiende
+      # entre sí: contratos, hashes, Parquet y cifras compartidas.
+      - name: Published files check
+        run: uv run python -m vega verify
 
-  engine-windows:
-    # Reproducibilidad entre plataformas (VALIDATION §1): solo pytest.
-    runs-on: windows-latest
+  # pytest en Linux y en Windows (reproducibilidad entre plataformas, VALIDATION §1), repartido en
+  # lotes paralelos. `heavy` marca los días y años enteros y la dinámica RMS. Los lotes no se solapan
+  # ni dejan nada fuera: `engine/tests/test_ci_lots.py`.
+  engine-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        lot: [fast, dynamics, runs]
+        include:
+          - lot: fast
+            select: -m "not heavy"
+          - lot: dynamics
+            select: -m heavy tests/validation/test_dip_validation.py tests/validation/test_dynamics_validation.py
+          - lot: runs
+            select: -m heavy --ignore=tests/validation/test_dip_validation.py --ignore=tests/validation/test_dynamics_validation.py
+    name: engine-tests (${{ matrix.os }}, ${{ matrix.lot }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     defaults: { run: { working-directory: engine } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { python-version: "3.12" }
       - run: uv sync --frozen --extra dynamics
-      - run: uv run python -m pytest -q
+      - run: uv run python -m pytest -q --durations=10 ${{ matrix.select }}
 
   data:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc }
-      # Falla si hay literales de dominio ("120 MW", "220 kV"...) en apps/web/src.
-      # El registro (kind, fuente, verified) lo valida `vega registry check` en el job engine.
+      # Falla si hay literales de dominio ("120 MW", "220 kV"...) en la web y sus paquetes; antes,
+      # las pruebas del propio comprobador. El registro (kind, fuente, verified) lo valida
+      # `vega registry check` en el job engine.
+      - run: node --test "scripts/*.test.mjs"
       - run: node scripts/check-no-domain-literals.mjs

@@ -1,0 +1,658 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/run-manifest.schema.json",
+  "title": "RunManifest",
+  "description": "Metadata, provenance, checks and KPIs of one simulated day (`<name>.manifest.json`, next to its Parquet).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "date",
+    "steps",
+    "timestep_min",
+    "timezone_storage",
+    "timezone_display",
+    "fictional_plant_disclaimer",
+    "engine_version",
+    "registry_hash",
+    "topology_hash",
+    "illustrative_parameters",
+    "sources",
+    "assumptions",
+    "counterfactual_pv_only",
+    "ems",
+    "layout",
+    "validation_checks",
+    "kpis",
+    "chapters"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Local day (Europe/Madrid)."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Rows of the Parquet: 96, or 92 and 100 when the clock changes."
+    },
+    "timestep_min": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timezone_storage": {
+      "const": "UTC",
+      "type": "string"
+    },
+    "timezone_display": {
+      "type": "string",
+      "minLength": 1
+    },
+    "real_day_kind": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "today",
+        "scheduled"
+      ],
+      "description": "Only in real days (ADR 0014 and 0015)."
+    },
+    "observed_until_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "Only in `today`: end of the hours with observed irradiance."
+    },
+    "fictional_plant_disclaimer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "topology_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pv_model_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Hash of the registry parameters that shape the PV production. Real days only; absent in files published before 2026-12-22."
+    },
+    "illustrative_parameters": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Registry keys without a source that enter this run."
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weather",
+        "market"
+      ],
+      "properties": {
+        "weather": {
+          "$ref": "#/$defs/Source"
+        },
+        "market": {
+          "$ref": "#/$defs/Source"
+        }
+      }
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      },
+      "description": "Stated limits of the run, in words or as a number."
+    },
+    "counterfactual_pv_only": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "definition",
+        "columns",
+        "kpi_keys"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "kpi_keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "pv_forecast": {
+      "$ref": "#/$defs/PvForecastProvenance"
+    },
+    "ems": {
+      "$ref": "#/$defs/EmsComparison"
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Derived counts and ratings of the PV field."
+    },
+    "validation_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_power_balance_error_pu",
+        "max_p_poi_mw",
+        "min_soc_pct",
+        "max_soc_pct",
+        "final_soc_pct",
+        "all_power_flows_converged"
+      ],
+      "properties": {
+        "max_power_balance_error_pu": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_p_poi_mw": {
+          "type": "number"
+        },
+        "min_soc_pct": {
+          "type": "number"
+        },
+        "max_soc_pct": {
+          "type": "number"
+        },
+        "final_soc_pct": {
+          "type": "number"
+        },
+        "all_power_flows_converged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "kpis": {
+      "$ref": "#/$defs/RunKpis"
+    },
+    "chapters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^\\d{2}:\\d{2}$"
+      },
+      "description": "Local time of each step of the tour."
+    }
+  },
+  "$defs": {
+    "Source": {
+      "type": "object",
+      "required": [
+        "provider",
+        "license"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path in the repository; only for the published day."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "satellite_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "satellite_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forecast_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forecast_variables": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieved_utc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "observed_until_utc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where one input of the run comes from."
+    },
+    "PvForecastProvenance": {
+      "description": "Which PV forecast the predictive controller used. Absent in files published before 2026-12-22.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "issued_utc",
+        "first_issued_utc",
+        "missing_reason"
+      ],
+      "properties": {
+        "origin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "d_minus_1",
+            "same_day",
+            null
+          ],
+          "description": "`d_minus_1`: published the day before. `same_day`: issued on the day itself."
+        },
+        "issued_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "Issue the predictive controller planned with; null if the file did not record it."
+        },
+        "first_issued_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "First issue archived for that day."
+        },
+        "missing_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "no_snapshot",
+            "pv_model_changed",
+            "incomplete_snapshot",
+            null
+          ],
+          "description": "Why there is no D-1 forecast, when there is none."
+        }
+      }
+    },
+    "AddedValue": {
+      "description": "Signed contributions to revenue_eur minus ems.pv_only_revenue_eur; the four in EUR add up to total_eur to the cent (ADR 0042). Absent in files published before 2026-12-22.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discharge_sale_eur",
+        "charge_opportunity_eur",
+        "curtailment_avoided_eur",
+        "auxiliaries_eur",
+        "total_eur",
+        "curtailment_avoided_mwh",
+        "auxiliaries_mwh"
+      ],
+      "properties": {
+        "discharge_sale_eur": {
+          "type": "number",
+          "description": "Energy that the battery delivers, at the price of that moment."
+        },
+        "charge_opportunity_eur": {
+          "type": "number",
+          "description": "What the stored energy would have earned (or cost, if bought) when it was stored. PV at a price of zero or below would not have been sold: 0."
+        },
+        "curtailment_avoided_eur": {
+          "type": "number",
+          "description": "PV that PV alone would have lost for lack of access, at the price of that moment. At a price of zero or below it is worth 0 until it is sold."
+        },
+        "auxiliaries_eur": {
+          "type": "number",
+          "description": "Consumption of the battery auxiliaries, at the price of each moment."
+        },
+        "total_eur": {
+          "type": "number",
+          "description": "Sum of the four. Cycling is apart, in cycle_cost_eur."
+        },
+        "curtailment_avoided_mwh": {
+          "type": "number",
+          "description": "PV energy used that PV alone would have curtailed, at any price."
+        },
+        "auxiliaries_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Energy consumed by the battery auxiliaries."
+        }
+      }
+    },
+    "EmsStrategy": {
+      "description": "Result of one dispatch strategy over the day.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revenue_eur",
+        "cycle_cost_eur",
+        "net_after_cycle_cost_eur",
+        "bess_charged_mwh",
+        "bess_discharged_mwh",
+        "bess_equivalent_cycles",
+        "pv_curtailed_mwh"
+      ],
+      "properties": {
+        "revenue_eur": {
+          "type": "number",
+          "description": "Gross OMIE day-ahead revenue at the EMS boundary (no grid losses)."
+        },
+        "cycle_cost_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Discharged energy times the cycling cost of the registry."
+        },
+        "net_after_cycle_cost_eur": {
+          "type": "number",
+          "description": "revenue_eur minus cycle_cost_eur."
+        },
+        "bess_charged_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "AC energy taken from the PV plant."
+        },
+        "bess_discharged_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "AC energy delivered by the battery."
+        },
+        "bess_equivalent_cycles": {
+          "type": "number",
+          "minimum": 0,
+          "description": "bess_discharged_mwh over the usable energy (SoC window)."
+        },
+        "pv_curtailed_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Available PV energy that is neither exported nor stored."
+        },
+        "final_soc_pct": {
+          "type": "number",
+          "description": "State of charge at the end of the day. Absent in files published before 2026-12-22."
+        },
+        "added_value": {
+          "$ref": "#/$defs/AddedValue"
+        }
+      }
+    },
+    "EmsComparison": {
+      "description": "Shadow comparison of dispatch strategies (ADR 0024).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "pv_actual_mwh",
+        "pv_forecast_mwh",
+        "pv_only_revenue_eur",
+        "forecast_error_cost_eur",
+        "strategies"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pv_actual_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Available AC PV energy of the day, before curtailment."
+        },
+        "pv_forecast_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Forecast of the same quantity, or null."
+        },
+        "pv_only_revenue_eur": {
+          "type": "number",
+          "description": "Counterfactual without battery at the EMS boundary."
+        },
+        "forecast_error_cost_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Gross revenue of the optimum minus that of the predictive controller."
+        },
+        "forecast_error_net_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The same difference after each one pays its cycling. Absent in files published before 2026-12-22."
+        },
+        "strategies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fixed_rules",
+            "predictive_mpc",
+            "perfect_foresight"
+          ],
+          "properties": {
+            "fixed_rules": {
+              "$ref": "#/$defs/EmsStrategy"
+            },
+            "predictive_mpc": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EmsStrategy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null without a D-1 forecast."
+            },
+            "perfect_foresight": {
+              "$ref": "#/$defs/EmsStrategy"
+            }
+          }
+        }
+      }
+    },
+    "RunKpis": {
+      "description": "Totals of the day.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pv_available_mwh",
+        "pv_ac_generated_mwh",
+        "pv_clipped_inverter_mwh",
+        "pv_curtailed_market_mwh",
+        "pv_curtailed_ppc_mwh",
+        "bess_charged_mwh",
+        "bess_discharged_mwh",
+        "bess_equivalent_cycles",
+        "bess_avg_charge_price_eur_per_mwh",
+        "bess_avg_discharge_price_eur_per_mwh",
+        "bess_captured_spread_eur_per_mwh",
+        "plant_aux_mwh",
+        "grid_losses_mwh",
+        "poi_net_export_mwh",
+        "hybrid_revenue_eur",
+        "bess_cycle_cost_eur",
+        "hybrid_net_after_cycle_cost_eur",
+        "pv_only_revenue_eur",
+        "bess_added_revenue_eur",
+        "bess_added_revenue_pct",
+        "pv_only_curtailed_mwh",
+        "pv_only_poi_net_export_mwh",
+        "curtailment_avoided_by_bess_mwh",
+        "price_min_eur_per_mwh",
+        "price_max_eur_per_mwh"
+      ],
+      "properties": {
+        "pv_available_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "DC-limited PV energy available before inverter clipping and curtailment."
+        },
+        "pv_ac_generated_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "PV energy delivered to the plant network after clipping and curtailment."
+        },
+        "pv_clipped_inverter_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Energy lost to the AC limit of the inverters."
+        },
+        "pv_curtailed_market_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "PV energy curtailed by the dispatch (price or access limit)."
+        },
+        "pv_curtailed_ppc_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "PV energy curtailed by the plant controller at the point of connection."
+        },
+        "bess_charged_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "AC energy into the battery."
+        },
+        "bess_discharged_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "AC energy out of the battery."
+        },
+        "bess_equivalent_cycles": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Discharged energy over the nominal energy. Kept for old readers."
+        },
+        "bess_equivalent_cycles_usable": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Discharged energy over the usable energy: the definition of the engine. Absent in files published before 2026-12-22."
+        },
+        "bess_avg_charge_price_eur_per_mwh": {
+          "type": "number",
+          "description": "Energy-weighted OMIE price while charging."
+        },
+        "bess_avg_discharge_price_eur_per_mwh": {
+          "type": "number",
+          "description": "Energy-weighted OMIE price while discharging."
+        },
+        "bess_captured_spread_eur_per_mwh": {
+          "type": "number",
+          "description": "Discharge price minus charge price."
+        },
+        "plant_aux_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Auxiliary consumption of the plant."
+        },
+        "grid_losses_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Losses of the internal network and transformers."
+        },
+        "poi_net_export_mwh": {
+          "type": "number",
+          "description": "Net energy at the point of connection, positive to the grid."
+        },
+        "hybrid_revenue_eur": {
+          "type": "number",
+          "description": "Gross OMIE revenue of the plant with battery at the point of connection."
+        },
+        "bess_cycle_cost_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Discharged energy times the cycling cost of the registry."
+        },
+        "hybrid_net_after_cycle_cost_eur": {
+          "type": "number",
+          "description": "hybrid_revenue_eur minus bess_cycle_cost_eur."
+        },
+        "pv_only_revenue_eur": {
+          "type": "number",
+          "description": "Counterfactual: gross revenue with the battery stopped."
+        },
+        "bess_added_revenue_eur": {
+          "type": "number",
+          "description": "hybrid_revenue_eur minus pv_only_revenue_eur."
+        },
+        "bess_added_revenue_pct": {
+          "type": "number",
+          "description": "The same difference relative to the counterfactual."
+        },
+        "pv_only_curtailed_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Counterfactual: PV energy curtailed."
+        },
+        "pv_only_poi_net_export_mwh": {
+          "type": "number",
+          "description": "Counterfactual: net energy at the point of connection."
+        },
+        "curtailment_avoided_by_bess_mwh": {
+          "type": "number",
+          "description": "pv_only_curtailed_mwh minus pv_curtailed_market_mwh."
+        },
+        "price_min_eur_per_mwh": {
+          "type": "number",
+          "description": "Lowest OMIE price of the day."
+        },
+        "price_max_eur_per_mwh": {
+          "type": "number",
+          "description": "Highest OMIE price of the day."
+        }
+      }
+    }
+  }
+}

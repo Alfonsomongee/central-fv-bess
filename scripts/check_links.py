@@ -8,6 +8,8 @@ registry-format directories. For each url:
 
 Writes a Markdown report to stdout and exits 1 if any url is broken (status >= 400 other than
 401/403/429, or a network error). 401/403/429 usually mean bot protection: reported, not failed.
+Nor does a reference fail while the `archive_url` of its entry answers: some hosts answer 404 to
+any client they take for a bot (issue 147), and the reader still has a copy that works.
 Standard library only.
 
     python scripts/check_links.py [--out report.md]
@@ -16,13 +18,15 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +39,7 @@ SOURCES = [
 USER_AGENT = "vega-link-check/1.0"
 SOFT = {401, 403, 429}
 TIMEOUT_S = 30
+URL_LINE = re.compile(r"\s*(url|source_url|archive_url):\s*\"?(https?://[^\s\"#]+)")
 
 
 @dataclass(frozen=True)
@@ -42,9 +47,12 @@ class Result:
     url: str
     status: str
     files: tuple[str, ...]
+    live_copy: str | None = None  # archive_url of the same entry, when it answers
 
     @property
     def broken(self) -> bool:
+        if self.live_copy is not None:
+            return False
         if self.status in ("robots",):
             return False
         if self.status.isdigit():
@@ -53,19 +61,38 @@ class Result:
         return True
 
 
+def _entries(path: Path) -> Iterator[dict[str, str]]:
+    """field -> url of each top-level entry. A plain line scan, so no YAML parser is needed."""
+    entry: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line and not line[0].isspace() and entry:
+            yield entry
+            entry = {}
+        if match := URL_LINE.match(line):
+            entry[match[1]] = match[2]
+    if entry:
+        yield entry
+
+
 def collect_urls() -> dict[str, set[str]]:
-    """url -> files that use it. A plain line scan, so the script needs no YAML parser."""
+    """url -> files that use it."""
     found: dict[str, set[str]] = {}
     for path in SOURCES:
-        for line in path.read_text(encoding="utf-8").splitlines():
-            stripped = line.strip()
-            for field in ("url:", "source_url:", "archive_url:"):
-                if stripped.startswith(field):
-                    value = stripped[len(field) :].strip().strip('"')
-                    if value.startswith("http"):
-                        url = value.split("#", 1)[0]
-                        found.setdefault(url, set()).add(path.relative_to(ROOT).as_posix())
+        for entry in _entries(path):
+            for url in entry.values():
+                found.setdefault(url, set()).add(path.relative_to(ROOT).as_posix())
     return found
+
+
+def archived_copies() -> dict[str, str]:
+    """url -> archive_url of the same entry."""
+    return {
+        entry[field]: entry["archive_url"]
+        for path in SOURCES
+        for entry in _entries(path)
+        for field in ("url", "source_url")
+        if field in entry and "archive_url" in entry
+    }
 
 
 _robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
@@ -113,6 +140,24 @@ def probe(url: str) -> str:
     return "error: no answer"
 
 
+def check(
+    urls: Mapping[str, set[str]], archives: Mapping[str, str], probe_url: Callable[[str], str]
+) -> list[Result]:
+    first = {url: Result(url, probe_url(url), tuple(sorted(urls[url]))) for url in sorted(urls)}
+    return [
+        replace(r, live_copy=copy)
+        if r.broken and (copy := archives.get(url)) is not None and first[copy].status == "200"
+        else r
+        for url, r in first.items()
+    ]
+
+
+def _shown(result: Result) -> str:
+    if result.live_copy is None:
+        return result.url
+    return f"{result.url} (responde su copia: {result.live_copy})"
+
+
 def report(results: list[Result]) -> str:
     broken = [r for r in results if r.broken]
     soft = [r for r in results if not r.broken and r.status not in ("200",)]
@@ -122,10 +167,13 @@ def report(results: list[Result]) -> str:
         f"{len(results)} URL comprobadas: {len(broken)} rotas, {len(soft)} con aviso.",
         "",
     ]
-    for title, rows in (("Rotas", broken), ("Aviso (bloqueo de bots, robots.txt u otro 2xx/3xx)", soft)):
+    for title, rows in (
+        ("Rotas", broken),
+        ("Aviso (bloqueo de bots, robots.txt u otro 2xx/3xx)", soft),
+    ):
         if rows:
             lines += [f"## {title}", "", "| Estado | URL | Ficheros |", "|---|---|---|"]
-            lines += [f"| {r.status} | {r.url} | {', '.join(r.files)} |" for r in rows]
+            lines += [f"| {r.status} | {_shown(r)} | {', '.join(r.files)} |" for r in rows]
             lines.append("")
     return "\n".join(lines)
 
@@ -134,8 +182,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, help="also write the report to this file")
     args = parser.parse_args(argv)
-    urls = collect_urls()
-    results = [Result(u, probe(u), tuple(sorted(files))) for u, files in sorted(urls.items())]
+    results = check(collect_urls(), archived_copies(), probe)
     text = report(results)
     print(text)
     if args.out:

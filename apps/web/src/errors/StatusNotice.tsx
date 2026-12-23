@@ -5,12 +5,21 @@ export interface StatusNoticeProps {
   readonly message: string;
   readonly title?: string | undefined;
   readonly onRetry?: (() => void) | undefined;
+  /** Name of the main action when it is not to load again. */
+  readonly retryLabel?: string | undefined;
   readonly inline?: boolean | undefined;
   readonly showHome?: boolean | undefined;
 }
 
 /** Explicit error state with recovery actions (reload/retry + return home). */
-export function StatusNotice({ message, title, onRetry, inline = false, showHome = true }: StatusNoticeProps) {
+export function StatusNotice({
+  message,
+  title,
+  onRetry,
+  retryLabel,
+  inline = false,
+  showHome = true,
+}: StatusNoticeProps) {
   const t = useMessages();
   const locale = useLocale();
   const homeHref = locale === "en" ? "/en" : "/";
@@ -28,7 +37,7 @@ export function StatusNotice({ message, title, onRetry, inline = false, showHome
             else window.location.reload();
           }}
         >
-          {t.errorActionReload}
+          {retryLabel ?? t.errorActionReload}
         </button>
         {showHome && (
           <Link className="run-error__btn" href={homeHref}>

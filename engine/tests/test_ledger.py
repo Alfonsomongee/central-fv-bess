@@ -1,301 +1,278 @@
-"""Tests for daily ledger, D-1 forecast archive and Supabase sync (ADR 0025)."""
+"""The live pipeline from the provider responses to the files and the mirror (ADR 0025)."""
 
 from __future__ import annotations
 
-import csv
 import json
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from unittest.mock import Mock
 
-import numpy as np
-import pandas as pd
+import pytest
+import requests
+from live_fixtures import NOW, fake_fetch, fake_prices, fast_simulate_day
 
-from vega.data.live_weather import FORECAST_URL, SATELLITE_ARCHIVE_URL, local_day_bounds_utc
-from vega.data.omie import parse_marginalpdbc
-from vega.registry.check import load_registry
-from vega.sim.launch_day import LaunchDayOutput
-from vega.sim.ledger import (
-    LEDGER_COLUMNS,
-    build_ledger_row,
-    load_forecast_snapshot,
-    pv_model_hash,
-    save_forecast_snapshot,
-    update_daily_ledger,
-    upsert_ledger_supabase,
-)
-from vega.sim.real_day import run_real_days
+from vega.artifacts import sha256_file
+from vega.sim import live_publication, real_day, supabase_sync
+from vega.sim.forecasts import read_forecast_snapshot
+from vega.sim.history import HistoryCorruptError, read_history_manifest
+from vega.sim.ledger import build_ledger_row, load_daily_ledger_rows
+from vega.sim.live_publication import RealDaysReport, run_real_days
 
-FIXTURES = Path(__file__).parent / "fixtures" / "live"
+OBSERVED, TODAY, SCHEDULED = "2026-12-09", "2026-12-10", "2026-12-11"
 
 
-def _fake_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-    if url == SATELLITE_ARCHIVE_URL:
-        name = "satellite_2026-12-10.json"
-    elif url == FORECAST_URL and int(params["past_days"]) > 1:
-        name = "forecast_observed_2026-12-09.json"
-    elif url == FORECAST_URL and int(params["forecast_days"]) == 2:
-        name = "forecast_today_2026-12-10.json"
-    else:
-        name = "forecast_scheduled_2026-12-11.json"
-    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))  # type: ignore[no-any-return]
+@pytest.fixture(autouse=True)
+def _fast_days(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(real_day, "simulate_day", fast_simulate_day)
 
 
-def _fake_prices(day: date) -> pd.DataFrame:
-    raw = (FIXTURES / f"marginalpdbc_{day.strftime('%Y%m%d')}.1").read_text(encoding="latin-1")
-    return parse_marginalpdbc(raw)
-
-
-def _fast_simulate_day_stub(
-    *,
-    date_iso: str,
-    prices_df: pd.DataFrame,
-    sources: dict[str, Any],
-    run_id: str | None = None,
-    pv_forecast_ac_mw: np.ndarray | None = None,
-    manifest_overrides: dict[str, Any] | None = None,
-    **_kwargs: Any,
-) -> LaunchDayOutput:
-    """Fast deterministic stub avoiding 3 full pandapower loops during ledger tests."""
-    reg = load_registry()
-    t0, t1 = local_day_bounds_utc(date.fromisoformat(date_iso))
-    idx = pd.date_range(t0, t1, freq="15min", inclusive="left", name="timestamp_utc")
-    n = len(idx)
-    prices = prices_df.reindex(idx)["price_es_eur_per_mwh"].to_numpy(dtype=float)
-    df = pd.DataFrame(
-        {
-            "p_pv_ac_available_mw": np.full(n, 20.0),
-            "bess_temp_cell_c": np.full(n, 28.5),
-            "price_es_eur_per_mwh": prices,
-            "p_poi_mw": np.full(n, 18.0),
-        },
-        index=idx,
+def _run(tmp_path: Path, *, now: datetime = NOW, **changes: Any) -> RealDaysReport:
+    return run_real_days(
+        **{
+            "out_dir": tmp_path / "out",
+            "cache_dir": tmp_path / "cache",
+            "history_dir": tmp_path / "history",
+            "now_utc": now,
+            "fetch": fake_fetch,
+            "prices_for": fake_prices,
+            **changes,
+        }
     )
-    has_fc = pv_forecast_ac_mw is not None
-    manifest: dict[str, Any] = {
-        "run_id": run_id or f"vega-{date_iso}",
-        "date": date_iso,
-        "engine_version": "0.1.0",
-        "registry_hash": reg.registry_hash,
-        "topology_hash": "test-topo",
-        "sources": sources,
-        "kpis": {
-            "pv_ac_generated_mwh": 480.0,
-            "poi_net_export_mwh": 432.0,
-            "bess_charged_mwh": 80.0,
-            "bess_discharged_mwh": 70.4,
-            "bess_equivalent_cycles": 0.2037,
-            "plant_aux_mwh": 8.0,
-            "price_min_eur_per_mwh": float(np.min(prices)),
-            "price_max_eur_per_mwh": float(np.max(prices)),
-            "pv_only_revenue_eur": 12000.0,
-            "hybrid_revenue_eur": 15000.0,
-            "bess_cycle_cost_eur": 704.0,
-        },
-        "ems": {
-            "pv_forecast_mwh": float(np.sum(pv_forecast_ac_mw) * 0.25) if has_fc else None,
-            "forecast_error_cost_eur": 250.0 if has_fc else None,
-            # No grid losses, unlike kpis["pv_only_revenue_eur"]: same boundary as the strategies.
-            "pv_only_revenue_eur": 12500.0,
-            "strategies": {
-                "fixed_rules": {"revenue_eur": 13500.0},
-                "predictive_mpc": {"revenue_eur": 14750.0} if has_fc else None,
-                "perfect_foresight": {"revenue_eur": 15000.0},
-            },
-        },
+
+
+def _index(tmp_path: Path) -> dict[str, Any]:
+    doc: dict[str, Any] = json.loads((tmp_path / "out" / "index.json").read_text("utf-8"))
+    return doc
+
+
+def test_a_run_writes_the_ledger_the_archive_and_tomorrows_forecast(tmp_path: Path) -> None:
+    _run(tmp_path)
+    history = tmp_path / "history"
+    rows = load_daily_ledger_rows(history)
+    assert [(r["date_local"], r["day_kind"]) for r in rows] == [
+        (OBSERVED, "observed"),
+        (TODAY, "today"),
+    ]
+    assert (history / "days" / f"{OBSERVED}.parquet").is_file()
+    snapshot = read_forecast_snapshot(SCHEDULED, history)
+    assert snapshot is not None
+    assert snapshot.last.issued_utc == "2026-12-10T14:41:36Z"
+    # Without an archived forecast `today` plans with the one it downloads, and says so.
+    today = rows[1]
+    assert today["revenue_mpc_eur"] == 14750.0
+    assert today["forecast_origin"] == "same_day"
+    assert today["forecast_issued_utc"] == "2026-12-10T14:41:36Z"
+    observed = json.loads((tmp_path / "out" / "observed.manifest.json").read_text("utf-8"))
+    assert observed["pv_forecast"] == {
+        "origin": None,
+        "issued_utc": None,
+        "first_issued_utc": None,
+        "missing_reason": "no_snapshot",
     }
-    if manifest_overrides:
-        manifest.update(manifest_overrides)
-    return LaunchDayOutput(date_iso=date_iso, timeseries=df, manifest=manifest)
 
 
-def test_ledger_idempotent_merge_and_forecast_snapshot(tmp_path: Path, monkeypatch: Any) -> None:
-    monkeypatch.setattr("vega.sim.real_day.simulate_day", _fast_simulate_day_stub)
-    history_dir = tmp_path / "history"
-    out_dir = tmp_path / "out"
-    run_real_days(
-        out_dir=out_dir,
-        cache_dir=tmp_path / "cache",
-        history_dir=history_dir,
-        now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
-        fetch=_fake_fetch,
-        prices_for=_fake_prices,
+def test_the_issue_times_of_the_forecast_reach_the_ledger(tmp_path: Path) -> None:
+    """A10: the plan of tomorrow is archived twice, then used once tomorrow is today."""
+    first = NOW - timedelta(hours=3)
+    _run(tmp_path, now=first)
+    _run(tmp_path)
+
+    def one_day_later(url: str, params: dict[str, str | float]) -> dict[str, Any]:
+        # The recorded responses, moved one day ahead.
+        payload = fake_fetch(url, params)
+        times = payload["hourly"]["time"]
+        payload["hourly"]["time"] = [
+            (datetime.fromisoformat(t) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
+            for t in times
+        ]
+        return payload
+
+    _run(
+        tmp_path,
+        now=NOW + timedelta(days=1),
+        fetch=one_day_later,
+        prices_for=lambda day: fake_prices(date(2026, 12, 11)),
     )
-
-    ledger_json = json.loads((history_dir / "daily-ledger.json").read_text(encoding="utf-8"))
-    assert ledger_json["schema_version"] == 1
-    assert ledger_json["columns"] == list(LEDGER_COLUMNS)
-    dates = [r["date_local"] for r in ledger_json["rows"]]
-    assert dates == ["2026-12-09", "2026-12-10"]
-    assert ledger_json["rows"][0]["day_kind"] == "observed"
-    assert ledger_json["rows"][1]["day_kind"] == "today"
-    assert ledger_json["rows"][1]["revenue_mpc_eur"] == 14750.0
-    assert (history_dir / "days" / "2026-12-09.parquet").is_file()
-
-    # D-1 scheduled forecast was archived for 2026-12-11 and reloads cleanly.
-    fc_11 = load_forecast_snapshot("2026-12-11", history_dir)
-    assert fc_11 is not None and len(fc_11) == 96
-
-    # Trying to downgrade 2026-12-09 from observed -> today does not overwrite or duplicate.
-    downgrade = dict(ledger_json["rows"][0], day_kind="today", revenue_perfect_eur=999999.0)
-    _, csv_path = update_daily_ledger(history_dir, [downgrade])
-    after = json.loads((history_dir / "daily-ledger.json").read_text(encoding="utf-8"))
-    assert len(after["rows"]) == 2
-    assert after["rows"][0]["day_kind"] == "observed"
-    assert after["rows"][0]["revenue_perfect_eur"] != 999999.0
-
-    with csv_path.open("r", encoding="utf-8") as f:
-        csv_rows = list(csv.DictReader(f))
-    assert [r["date_local"] for r in csv_rows] == ["2026-12-09", "2026-12-10"]
+    row = load_daily_ledger_rows(tmp_path / "history")[-1]
+    assert (row["date_local"], row["day_kind"]) == (SCHEDULED, "today")
+    assert row["forecast_origin"] == "d_minus_1"
+    assert row["forecast_first_issued_utc"] == "2026-12-10T11:41:36Z"
+    assert row["forecast_issued_utc"] == "2026-12-10T14:41:36Z"
 
 
-def test_supabase_upsert_skips_without_secrets_and_posts_with_secrets(
-    monkeypatch: Any,
+def test_a_run_archives_the_manifest_the_index_and_the_forecast_skill(tmp_path: Path) -> None:
+    _run(tmp_path)
+    history = tmp_path / "history"
+    manifest = read_history_manifest(history, date.fromisoformat(OBSERVED))
+    published = json.loads((tmp_path / "out" / "observed.manifest.json").read_text("utf-8"))
+    assert manifest == published
+    assert len(published["pv_model_hash"]) == 64
+    index = json.loads((history / "index.json").read_text("utf-8"))
+    assert [d["date_local"] for d in index["days"]] == [OBSERVED]
+    skill = json.loads((history / "forecast-skill.json").read_text("utf-8"))
+    assert skill["updated_utc"] == "2026-12-10T14:41:36Z"
+    assert [d["excluded_reason"] for d in skill["days"]] == ["no_snapshot"]
+
+
+def test_a_second_run_of_the_same_hour_changes_nothing(tmp_path: Path) -> None:
+    _run(tmp_path)
+    files = sorted(p for p in (tmp_path / "history").rglob("*") if p.is_file())
+    before = {p: p.read_bytes() for p in files}
+    _run(tmp_path)
+    assert {p: p.read_bytes() for p in files} == before
+
+
+@pytest.mark.parametrize("error", [ValueError, RuntimeError, AssertionError, KeyError])
+@pytest.mark.parametrize("bad_day", [OBSERVED, TODAY, SCHEDULED])
+def test_one_bad_day_does_not_take_the_others_down(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: type[Exception], bad_day: str
 ) -> None:
-    monkeypatch.delenv("SUPABASE_URL", raising=False)
-    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
-    assert upsert_ledger_supabase([{"date_local": "2026-12-09"}]) is False
+    """A5: only provider errors were isolated; a solver or data error killed the whole run."""
 
-    mock_resp = Mock()
-    mock_post = Mock(return_value=mock_resp)
-    monkeypatch.setattr("vega.sim.ledger.requests.post", mock_post)
+    def simulate(**kwargs: Any) -> Any:
+        if kwargs["date_iso"] == bad_day:
+            raise error("the day does not add up")
+        return fast_simulate_day(**kwargs)
 
-    ok = upsert_ledger_supabase(
-        [{"date_local": "2026-12-09", "revenue_perfect_eur": 1234.5}],
-        supabase_url="https://example.supabase.co/",
-        service_role_key="secret-role-key",
-    )
-    assert ok is True
-    mock_post.assert_called_once()
-    args, kwargs = mock_post.call_args
-    assert args[0] == "https://example.supabase.co/rest/v1/daily_ledger?on_conflict=date_local"
-    assert kwargs["headers"]["Prefer"] == "resolution=merge-duplicates"
-    assert kwargs["headers"]["apikey"] == "secret-role-key"
-    mock_resp.raise_for_status.assert_called_once()
-    assert callable(build_ledger_row) and callable(save_forecast_snapshot)
+    monkeypatch.setattr(real_day, "simulate_day", simulate)
+    report = _run(tmp_path)
+    assert [d.output is not None for d in report.days] == [
+        d != bad_day for d in (OBSERVED, TODAY, SCHEDULED)
+    ]
+    entries = {e["date"]: e for e in _index(tmp_path)["runs"]}
+    assert [d for d, e in entries.items() if not e["available"]] == [bad_day]
+    assert entries[bad_day]["error_type"] == error.__name__
+    assert "does not add up" in entries[bad_day]["reason"]
+
+
+def test_a_day_that_fails_keeps_its_last_publication_of_the_same_date(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One bad download used to withdraw a day that was already published an hour before."""
+    _run(tmp_path)
+    before = {e["kind"]: e for e in _index(tmp_path)["runs"]}
+
+    def simulate(**kwargs: Any) -> Any:
+        raise requests.ReadTimeout("slow provider")
+
+    monkeypatch.setattr(real_day, "simulate_day", simulate)
+    report = _run(tmp_path, now=NOW + timedelta(hours=1))
+    # The run has nothing new to publish, and says so...
+    assert all(d.output is None for d in report.days)
+    after = {e["kind"]: e for e in _index(tmp_path)["runs"]}
+    # ...and the index still offers the files that are there, with the failed attempt next to them.
+    for kind, entry in after.items():
+        attempt = entry.pop("last_attempt")
+        assert attempt["failed_utc"] == "2026-12-10T15:41:36Z"
+        assert attempt["error_type"] == "ReadTimeout"
+        assert entry == before[kind]
+
+    # Another date is another day: yesterday's files are not tomorrow's.
+    _run(tmp_path, now=NOW + timedelta(days=1))
+    assert not any(e["available"] for e in _index(tmp_path)["runs"])
+
+
+def test_files_that_do_not_match_the_index_are_not_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _run(tmp_path)
+    (tmp_path / "out" / "today.manifest.json").write_text("{}", encoding="utf-8")
+
+    def simulate(**kwargs: Any) -> Any:
+        raise ValueError("no")
+
+    monkeypatch.setattr(real_day, "simulate_day", simulate)
+    _run(tmp_path)
+    available = {e["kind"]: e["available"] for e in _index(tmp_path)["runs"]}
+    assert available == {"observed": True, "today": False, "scheduled": True}
+
+
+def test_the_public_reason_has_no_secrets_paths_or_queries(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SOME_API_KEY", "abc123secret")
+
+    def simulate(**_kwargs: Any) -> Any:
+        raise ValueError(
+            "GET https://api.example.org/v1/data?key=abc123secret failed; see "
+            "/home/runner/work/_temp/cache/file.json and C:\\Users\\someone\\cache\\x.json "
+            "with abc123secret " + "x" * 500
+        )
+
+    monkeypatch.setattr(real_day, "simulate_day", simulate)
+    report = _run(tmp_path)
+    assert all(d.output is None for d in report.days)
+    text = (tmp_path / "out" / "index.json").read_text("utf-8")
+    for private in ("abc123secret", "runner", "someone", "?key", "/v1/data"):
+        assert private not in text
+    reason = _index(tmp_path)["runs"][0]["reason"]
+    assert "api.example.org" in reason and "file.json" in reason and len(reason) <= 300
+
+
+def test_an_unreadable_history_stops_the_run_before_writing(tmp_path: Path) -> None:
+    ledger = tmp_path / "history" / "daily-ledger.json"
+    ledger.parent.mkdir()
+    ledger.write_text('{"rows": [', encoding="utf-8")
+    with pytest.raises(HistoryCorruptError):
+        _run(tmp_path)
+    assert ledger.read_text("utf-8") == '{"rows": ['
+    assert not (tmp_path / "out").exists()
+
+
+def test_the_index_identifies_the_files_of_each_day(tmp_path: Path) -> None:
+    """A12: the web checks that manifest and Parquet come from the same publication."""
+    _run(tmp_path)
+    for entry in _index(tmp_path)["runs"]:
+        for role, name in (("parquet", ".parquet"), ("manifest", ".manifest.json")):
+            described = entry["files"][role]
+            path = tmp_path / "out" / f"{entry['kind']}{name}"
+            assert described == {
+                "path": path.name,
+                "sha256": sha256_file(path),
+                "bytes": path.stat().st_size,
+            }
+
+
+def test_supabase_down_does_not_stop_the_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A4: the upsert ran before `index.json` was written and its error propagated."""
+    monkeypatch.setenv("SUPABASE_URL", "https://project.supabase.example")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-role-secret-value")
+    written_first: list[bool] = []
+
+    def slow(*_args: Any, **_kwargs: Any) -> requests.Response:
+        written_first.append((tmp_path / "out" / "index.json").is_file())
+        raise requests.ReadTimeout("slow")
+
+    monkeypatch.setattr("vega.data.http.requests.request", slow)
+    monkeypatch.setattr("vega.data.http.time.sleep", lambda _s: None)
+    report = _run(tmp_path, sync_supabase=True)
+    assert all(d.output is not None for d in report.days)
+    assert report.sync.status == "failed"
+    assert written_first and all(written_first)
+    assert "service-role-secret-value" not in str(report.sync)
+
+
+def test_the_sync_offers_the_whole_ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A row missed by an earlier sync goes up later: the mirror is compared with the ledger."""
+    _run(tmp_path)
+    offered: list[list[str]] = []
+
+    def record(rows: Any, _history: Path) -> supabase_sync.SyncReport:
+        offered.append([r["date_local"] for r in rows])
+        return supabase_sync.SyncReport("synced", len(rows))
+
+    monkeypatch.setattr(live_publication, "sync_ledger", record)
+    _run(tmp_path, sync_supabase=True)
+    assert offered == [[OBSERVED, TODAY]]
 
 
 def test_ledger_row_compares_every_revenue_on_the_ems_boundary() -> None:
     """The no-BESS figure must be measured where the strategy figures are (ADR 0025)."""
-    output = _fast_simulate_day_stub(
-        date_iso="2026-12-09", prices_df=_fake_prices(date(2026, 12, 9)), sources={}
+    output = fast_simulate_day(
+        date_iso=OBSERVED, prices_df=fake_prices(date(2026, 12, 9)), sources={}
     )
-    row = build_ledger_row(output, day_kind="observed")
+    row = build_ledger_row(output, day_kind="observed", updated_utc="2026-12-10T00:00:00Z")
+    assert output.manifest["kpis"]["pv_only_revenue_eur"] == 12000.0
     assert row["pv_only_revenue_eur"] == 12500.0
-
-    # Without an EMS comparison every revenue falls back to the power-flow KPIs together.
-    del output.manifest["ems"]
-    fallback = build_ledger_row(output, day_kind="observed")
-    assert fallback["pv_only_revenue_eur"] == 12000.0
-    assert fallback["revenue_rules_eur"] == 12000.0
-
-
-def _write_snapshot(history_dir: Path, day: str, **hashes: str) -> None:
-    fc_dir = history_dir / "forecasts"
-    fc_dir.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "date_local": day,
-        **hashes,
-        "timestamps_utc": ["2026-12-15T07:00:00Z", "2026-12-15T07:15:00Z"],
-        "p_pv_ac_available_mw": [1.0, 2.0],
-    }
-    (fc_dir / f"{day}.json").write_text(json.dumps(payload), encoding="utf-8")
-
-
-def test_forecast_snapshot_survives_a_registry_edit_outside_the_pv_model(tmp_path: Path) -> None:
-    """Regression: 2026-12-15 lost its D-1 forecast when ADR 0033 only edited registry files."""
-    reg = load_registry()
-    pv_hash = pv_model_hash(reg)
-    day = "2026-12-15"
-
-    # Same PV model, different registry files: the forecast is kept.
-    _write_snapshot(tmp_path, day, registry_hash="old-files", pv_model_hash=pv_hash)
-    kept = load_forecast_snapshot(
-        day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
-    )
-    assert kept is not None and list(kept) == [1.0, 2.0]
-
-    # Different PV model: discarded even if the files hash happened to match.
-    _write_snapshot(tmp_path, day, registry_hash=reg.registry_hash, pv_model_hash="other-model")
-    assert (
-        load_forecast_snapshot(
-            day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
-        )
-        is None
-    )
-
-    # Snapshots written before this fix have no PV hash: they still compare registry_hash.
-    _write_snapshot(tmp_path, day, registry_hash="old-files")
-    assert (
-        load_forecast_snapshot(
-            day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
-        )
-        is None
-    )
-    _write_snapshot(tmp_path, day, registry_hash=reg.registry_hash)
-    assert (
-        load_forecast_snapshot(
-            day, tmp_path, registry_hash=reg.registry_hash, pv_model_hash=pv_hash
-        )
-        is not None
-    )
-
-
-def test_pv_model_hash_ignores_parameters_outside_the_pv_model() -> None:
-    reg = load_registry()
-    base = pv_model_hash(reg)
-    non_pv = next(k for k in reg.parameters if not k.startswith(("pv.", "site.", "layout.")))
-    pv_key = next(
-        k
-        for k in reg.parameters
-        if k.startswith("pv.") and isinstance(reg.parameters[k].value, float)
-    )
-    reg.parameters[non_pv] = reg.parameters[non_pv].model_copy(update={"source": "edited"})
-    assert pv_model_hash(reg) == base
-    reg.parameters[pv_key] = reg.parameters[pv_key].model_copy(
-        update={"value": float(reg.parameters[pv_key].value) + 1.0}  # literal-ok: test perturbation
-    )
-    assert pv_model_hash(reg) != base
-
-
-def test_supabase_sync_reconciles_existing_observed_rows(tmp_path: Path, monkeypatch: Any) -> None:
-    """Syncing full cumulative history self-heals stale 'today' rows after a missed upsert."""
-    monkeypatch.setattr("vega.sim.real_day.simulate_day", _fast_simulate_day_stub)
-    history_dir = tmp_path / "history"
-    history_dir.mkdir(parents=True, exist_ok=True)
-    seed_row = build_ledger_row(
-        _fast_simulate_day_stub(
-            date_iso="2026-12-08",
-            prices_df=_fake_prices(date(2026, 12, 9)),
-            sources={},
-        ),
-        day_kind="observed",
-    )
-    (history_dir / "daily-ledger.json").write_text(
-        json.dumps({"schema_version": 1, "rows": [seed_row]}),
-        encoding="utf-8",
-    )
-
-    captured: list[dict[str, Any]] = []
-
-    def _capture_upsert(rows: list[dict[str, Any]]) -> bool:
-        captured.extend(rows)
-        return True
-
-    monkeypatch.setattr("vega.sim.real_day.upsert_ledger_supabase", _capture_upsert)
-    run_real_days(
-        out_dir=tmp_path / "out",
-        cache_dir=tmp_path / "cache",
-        history_dir=history_dir,
-        now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
-        fetch=_fake_fetch,
-        prices_for=_fake_prices,
-        sync_supabase=True,
-    )
-
-    assert [(r["date_local"], r["day_kind"]) for r in captured] == [
-        ("2026-12-08", "observed"),
-        ("2026-12-09", "observed"),
-        ("2026-12-10", "today"),
-    ]

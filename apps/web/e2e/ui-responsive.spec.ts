@@ -2,10 +2,15 @@ import { expect, test } from "@playwright/test";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
 const VIEWPORTS = [
+  { width: 1920, height: 1080 },
   { width: 1440, height: 900 },
   { width: 1280, height: 720 },
   { width: 768, height: 1024 },
   { width: 390, height: 844 },
+  { width: 375, height: 812 },
+  { width: 320, height: 568 },
+  // What a 1280×720 window has left at 200 % zoom.
+  { width: 640, height: 360 },
 ] as const;
 
 const MATRIX_ROUTES = [
@@ -181,6 +186,155 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     await expect(page.locator(".sheet")).toBeVisible({ timeout: 30_000 });
     for (const h of await minHeightOf(".sheet__close")) {
       expect(h, ".sheet__close height").toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("on a phone, every control that is not part of a text answers in 44 px of height", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await stubLiveRuns(page);
+    await stubRedata(page);
+    const short: Record<string, string[]> = {};
+    for (const [url, ready] of [
+      ["/", ".intro__enter"],
+      ["/planta?paso=2&quality=video", ".story--active .story__headline"],
+      ["/planta?paso=cierre&quality=video", ".story--active .story__headline"],
+      ["/planta?paso=2&eq=PV-B03&quality=video", ".sheet"],
+      ["/planta?anexo=red&quality=video", ".event-panel"],
+      ["/operacion", '.cr-page[data-cr-status="ready"]'],
+      ["/historico", '.hiw-page[data-year-status="ready"]'],
+      ["/historico?tab=degradacion", '.hiw-page[data-year-status="ready"]'],
+      ["/historico?tab=diario", "#history-panel-diario"],
+      ["/como-esta-hecho", '.hiw-page[data-hiw-status="ready"]'],
+      ["/nada", ".error-page"],
+    ] as const) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(ready).first()).toBeVisible({ timeout: 30_000 });
+      await page.evaluate(() => document.fonts.ready);
+      const found = await page.evaluate(() => {
+        // A reference in a sentence, a table or a list is read as text (WCAG 2.5.8, inline exception).
+        const inText = (el: Element): boolean =>
+          el.matches(":is(td, th, dd, li) a, .glossary-term") ||
+          [...(el.parentElement?.childNodes ?? [])].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim() !== "");
+        const controls = document.querySelectorAll<HTMLElement>("button, a[href], summary, select, input[type=search]");
+        return [...controls]
+          .filter((el) => el.checkVisibility({ visibilityProperty: true }) && !el.closest("[inert]") && !inText(el))
+          .flatMap((el) => {
+            el.scrollIntoView({ block: "center", behavior: "instant" });
+            const box = el.getBoundingClientRect();
+            const x = box.left + Math.min(box.width / 2, 40);
+            const middle = box.top + box.height / 2;
+            const answers = (y: number): boolean => el.contains(document.elementFromPoint(x, y));
+            if (!answers(middle)) return [];
+            let top = middle;
+            let bottom = middle;
+            while (answers(top - 1)) top -= 1;
+            while (answers(bottom + 1)) bottom += 1;
+            return bottom - top < 42 ? [`${el.tagName} ${el.className} ${String(Math.round(bottom - top))} px: ${el.textContent.trim().slice(0, 30)}`] : [];
+          });
+      });
+      if (found.length > 0) short[url] = [...new Set(found)];
+    }
+    expect(short).toEqual({});
+  });
+
+  test("on a phone, the short list of events shows its rows whole", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubLiveRuns(page);
+    await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+    const list = page.locator(".cr-events__scroll--collapsed");
+    await expect(list.locator("tbody tr").first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await list.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  });
+
+  test("the equipment sheet keeps every label apart from its value on the narrowest phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await stubLiveRuns(page);
+    await page.goto("/planta?paso=2&eq=PV-B03&quality=video", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".sheet__fact").first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const touching = await page.locator(".sheet__fact").evaluateAll((facts) =>
+      facts
+        .filter((fact) => {
+          const label = fact.querySelector(".sheet__fact-label");
+          const value = fact.querySelector(".sheet__fact-value");
+          if (!label || !value) return true;
+          const text = document.createRange();
+          text.selectNodeContents(label);
+          return value.getBoundingClientRect().left - text.getBoundingClientRect().right < 8;
+        })
+        .map((fact) => fact.textContent),
+    );
+    expect(touching).toEqual([]);
+  });
+
+  test("with forced colours the chosen option stands out and the charts keep their own colours", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await stubLiveRuns(page);
+    await stubRedata(page);
+    for (const { url, chosen, other, chart } of [
+      {
+        url: "/planta?paso=2&quality=video",
+        chosen: '.story--active .story__compare-btn[aria-pressed="true"]',
+        other: '.story--active .story__compare-btn[aria-pressed="false"]',
+        chart: ".ruler__track",
+      },
+      {
+        url: "/planta?paso=2&quality=video",
+        chosen: '.ruler__mark[aria-current="step"]',
+        other: ".ruler__mark:not([aria-current])",
+        chart: ".ruler__track",
+      },
+      {
+        url: "/planta?anexo=red&quality=video",
+        chosen: ".event-mode-btn--active",
+        other: ".event-mode-btn:not(.event-mode-btn--active)",
+        chart: ".uplot",
+      },
+      {
+        url: "/operacion",
+        chosen: '.cr-day-tab[aria-pressed="true"]',
+        other: '.cr-day-tab[aria-pressed="false"]',
+        chart: ".uplot",
+      },
+      {
+        url: "/historico",
+        chosen: '.history-tab[aria-selected="true"]',
+        other: '.history-tab[aria-selected="false"]',
+        chart: ".year-bars svg",
+      },
+      {
+        url: "/como-esta-hecho",
+        chosen: ".topbar__meta--active",
+        other: ".topbar__tab",
+        chart: ".hiw-strip__svg",
+      },
+    ]) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(chart).first()).toBeVisible({ timeout: 30_000 });
+      const highlighted = (selector: string): Promise<boolean> =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((el) => {
+            const sample = document.createElement("i");
+            sample.style.cssText = "background: Highlight; forced-color-adjust: none";
+            document.body.append(sample);
+            const highlight = getComputedStyle(sample).backgroundColor;
+            sample.remove();
+            return getComputedStyle(el).backgroundColor === highlight;
+          });
+      expect(await highlighted(chosen), chosen).toBe(true);
+      expect(await highlighted(other), other).toBe(false);
+      const colours = await page
+        .locator(chart)
+        .first()
+        .evaluate((el) => {
+          const style = getComputedStyle(el);
+          return { adjust: style.getPropertyValue("forced-color-adjust"), background: style.backgroundColor };
+        });
+      expect(colours, chart).toEqual({ adjust: "none", background: "rgb(21, 25, 28)" });
     }
   });
 

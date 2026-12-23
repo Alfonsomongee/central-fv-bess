@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/daily-ledger.schema.json",
+  "title": "DailyLedger",
+  "description": "`history/daily-ledger.json`: one row per real day (ADR 0025). The CSV next to it has the same columns in the same order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "updated_utc",
+    "columns",
+    "rows"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "updated_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Columns of the CSV, in order."
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LedgerRow"
+      },
+      "description": "Ordered by date_local."
+    }
+  },
+  "$defs": {
+    "LedgerRow": {
+      "description": "One local day.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_local",
+        "day_kind",
+        "pv_forecast_mwh",
+        "pv_observed_mwh",
+        "poi_export_mwh",
+        "bess_charged_mwh",
+        "bess_discharged_mwh",
+        "bess_equivalent_cycles",
+        "bess_aux_mwh",
+        "bess_temp_cell_max_c",
+        "price_min_eur_per_mwh",
+        "price_mean_eur_per_mwh",
+        "price_max_eur_per_mwh",
+        "pv_only_revenue_eur",
+        "revenue_rules_eur",
+        "revenue_mpc_eur",
+        "revenue_perfect_eur",
+        "cycle_cost_eur",
+        "forecast_error_eur",
+        "registry_hash",
+        "engine_version",
+        "weather_source",
+        "updated_utc"
+      ],
+      "properties": {
+        "date_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Local day (Europe/Madrid). One row per day."
+        },
+        "day_kind": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "today"
+          ],
+          "description": "`observed`: closed day with observed weather. `today`: still partly forecast."
+        },
+        "pv_forecast_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Available PV energy forecast for the day. Compare it with pv_available_mwh."
+        },
+        "pv_observed_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "PV energy delivered after curtailment."
+        },
+        "poi_export_mwh": {
+          "type": "number",
+          "description": "Net energy at the point of connection, positive to the grid."
+        },
+        "bess_charged_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "AC energy into the battery."
+        },
+        "bess_discharged_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "AC energy out of the battery."
+        },
+        "bess_equivalent_cycles": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Discharged energy over the energy named by cycle_basis (nominal when it is null)."
+        },
+        "bess_aux_mwh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Auxiliary consumption of the plant, under its first name. Same value as plant_aux_mwh."
+        },
+        "bess_temp_cell_max_c": {
+          "type": "number",
+          "description": "Highest mean cell temperature of the day."
+        },
+        "price_min_eur_per_mwh": {
+          "type": "number",
+          "description": "Lowest OMIE day-ahead price."
+        },
+        "price_mean_eur_per_mwh": {
+          "type": "number",
+          "description": "Mean OMIE day-ahead price."
+        },
+        "price_max_eur_per_mwh": {
+          "type": "number",
+          "description": "Highest OMIE day-ahead price."
+        },
+        "pv_only_revenue_eur": {
+          "type": "number",
+          "description": "Gross revenue without battery, at the EMS boundary."
+        },
+        "revenue_rules_eur": {
+          "type": "number",
+          "description": "Gross revenue of the fixed rules."
+        },
+        "revenue_mpc_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Gross revenue of the predictive controller; null without a D-1 forecast."
+        },
+        "revenue_perfect_eur": {
+          "type": "number",
+          "description": "Gross revenue of the optimum that knows the day."
+        },
+        "cycle_cost_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Cycling cost of the optimum."
+        },
+        "forecast_error_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Optimum minus predictive controller, both of the run in forecast_run_kind. If day_kind is observed and that run is today, neither this nor revenue_mpc_eur can be compared with the other revenues of the row."
+        },
+        "registry_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Registry the row was computed with."
+        },
+        "engine_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Engine the row was computed with."
+        },
+        "weather_source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Provider of the weather data."
+        },
+        "updated_utc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "When the row was last written."
+        },
+        "cycle_basis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "usable",
+            null
+          ],
+          "description": "`usable`: cycles over the usable energy (SoC window). Absent in files published before 2026-12-22."
+        },
+        "pv_available_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Available PV energy before curtailment. Absent in files published before 2026-12-22."
+        },
+        "plant_aux_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Auxiliary consumption of the plant. Absent in files published before 2026-12-22."
+        },
+        "forecast_error_net_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "forecast_error_eur after each strategy pays its cycling. Absent in files published before 2026-12-22."
+        },
+        "forecast_origin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "d_minus_1",
+            "same_day",
+            null
+          ],
+          "description": "Whether the forecast was issued the day before or on the day itself. Absent in files published before 2026-12-22."
+        },
+        "forecast_issued_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "Issue the predictive controller planned with. Absent in files published before 2026-12-22."
+        },
+        "forecast_first_issued_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "First issue archived for that day. Absent in files published before 2026-12-22."
+        },
+        "forecast_run_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "observed",
+            "today",
+            null
+          ],
+          "description": "Kind of run that measured the forecast error. Absent in files published before 2026-12-22."
+        },
+        "forecast_run_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "When that run was computed. Absent in files published before 2026-12-22."
+        }
+      }
+    }
+  }
+}

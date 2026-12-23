@@ -19,6 +19,7 @@ import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
+import { HourlyValues } from "./HourlyValues";
 import { buildTrendsData } from "./trends";
 
 const CHART_HEIGHT = 156;
@@ -235,6 +236,7 @@ function xAxis(localTime: readonly string[]): uPlot.Axis {
   if (last > 0 && marks[marks.length - 1] !== last) marks.push(last);
 
   return {
+    size: 24,
     stroke: color.textSecondary,
     font: AXIS_FONT,
     grid: { stroke: GRID_STROKE, width: 1 },
@@ -419,7 +421,7 @@ export function TrendCharts({
         legend={[
           { label: t.trendPvActual, color: color.textPrimary },
           { label: t.trendPvAcAvail, color: color.textSecondary, dashed: true },
-          { label: t.trendPvDcAvail, color: color.controlRoomNormal, dashed: true },
+          { label: t.trendPvDcAvail, color: color.controlRoomNormal, dotted: true },
           { label: t.trendPvNotDelivered, color: color.trendShade, fill: true },
         ]}
         data={pvData}
@@ -490,6 +492,7 @@ export function TrendCharts({
         </p>
       )}
       {children}
+      <HourlyValues run={run} grid={grid} />
     </section>
   );
 }

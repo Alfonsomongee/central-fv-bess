@@ -18,20 +18,6 @@ from scipy.sparse import csc_matrix
 from vega.registry.check import Registry
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
-def _flag(reg: Registry, key: str) -> bool:
-    val = reg.parameters[key].value
-    if not isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be bool, got {type(val).__name__}")
-    return val
-
-
 @dataclass(frozen=True)
 class ArbitrageConfig:
     """Physical and market bounds for the hybrid arbitrage MILP."""
@@ -49,6 +35,10 @@ class ArbitrageConfig:
     charge_from_grid_allowed: bool
     cycle_cost_eur_per_mwh: float
 
+    @property
+    def usable_energy_mwh(self) -> float:
+        return self.e_max_mwh - self.e_min_mwh
+
     @classmethod
     def from_registry(
         cls,
@@ -56,27 +46,27 @@ class ArbitrageConfig:
         *,
         charge_from_grid_allowed: bool | None = None,
     ) -> ArbitrageConfig:
-        e_nom = _num(reg, "bess.energy_mwh")
-        rte = _num(reg, "bess.rte_ac_pct") / 100.0
+        e_nom = reg.number("bess.energy_mwh")
+        rte = reg.number("bess.rte_ac_pct") / 100.0
         eta = math.sqrt(rte)
         allow_grid = (
-            _flag(reg, "ppc.charge_from_grid_default_flag")
+            reg.flag("ppc.charge_from_grid_default_flag")
             if charge_from_grid_allowed is None
             else charge_from_grid_allowed
         )
         return cls(
-            dt_h=_num(reg, "market.timestep_min") / 60.0,
-            p_access_mw=_num(reg, "poi.access_capacity_mw"),
-            p_bess_max_mw=_num(reg, "bess.power_mw"),
+            dt_h=reg.number("market.timestep_min") / 60.0,
+            p_access_mw=reg.number("poi.access_capacity_mw"),
+            p_bess_max_mw=reg.number("bess.power_mw"),
             e_nom_mwh=e_nom,
-            e_min_mwh=e_nom * (_num(reg, "bess.soc_min_pct") / 100.0),
-            e_max_mwh=e_nom * (_num(reg, "bess.soc_max_pct") / 100.0),
-            e_init_mwh=e_nom * (_num(reg, "market.initial_soc_pct") / 100.0),
-            e_final_min_mwh=e_nom * (_num(reg, "market.final_soc_min_pct") / 100.0),
+            e_min_mwh=e_nom * (reg.number("bess.soc_min_pct") / 100.0),
+            e_max_mwh=e_nom * (reg.number("bess.soc_max_pct") / 100.0),
+            e_init_mwh=e_nom * (reg.number("market.initial_soc_pct") / 100.0),
+            e_final_min_mwh=e_nom * (reg.number("market.final_soc_min_pct") / 100.0),
             eta_ch=eta,
             eta_dis=eta,
             charge_from_grid_allowed=allow_grid,
-            cycle_cost_eur_per_mwh=_num(reg, "market.bess_cycle_cost_eur_per_mwh"),
+            cycle_cost_eur_per_mwh=reg.number("market.bess_cycle_cost_eur_per_mwh"),
         )
 
 
@@ -96,6 +86,13 @@ class ArbitrageResult:
     revenue_eur: float
     cycle_cost_eur: float
     net_objective_eur: float
+
+
+def pv_only_export_mw(
+    prices_eur_per_mwh: np.ndarray, pv_available_mw: np.ndarray, limit_mw: float | np.ndarray
+) -> np.ndarray:
+    """PV-only counterfactual: export up to the limit, nothing at zero or negative prices."""
+    return np.where(prices_eur_per_mwh > 0.0, np.minimum(pv_available_mw, limit_mw), 0.0)
 
 
 def optimize_arbitrage(

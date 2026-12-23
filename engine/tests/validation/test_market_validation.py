@@ -16,9 +16,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from vega.defaults import REPO_ROOT
 from vega.market import ArbitrageConfig, optimize_arbitrage
 from vega.pv import simulate_pv
-from vega.registry.check import REPO_ROOT, Registry, load_registry
+from vega.registry.check import Registry, load_registry
 
 
 @pytest.fixture(scope="module")
@@ -26,12 +27,6 @@ def registry() -> Registry:
     reg = load_registry()
     assert reg.ok, [str(i) for i in reg.issues]
     return reg
-
-
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    assert isinstance(val, int | float) and not isinstance(val, bool), key
-    return float(val)
 
 
 # ---------------------------------------------------------------------------

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useEventStore } from "./data/event";
+import { whenIdle } from "./data/idle";
 import type { Rect } from "./data/layout";
 import { registryNumber } from "./data/registry";
-import { PUBLISHED_RUN_DATE } from "./data/run";
+import { PUBLISHED_RUN_DATE, publishedRunSource } from "./data/run";
 import { useSceneData } from "./data/sceneData";
 import { useRunStore } from "./data/store";
 import { useYearStore } from "./data/yearStore";
@@ -100,7 +101,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, [loadScene]);
 
   useEffect(() => {
-    void loadRun(PUBLISHED_RUN_DATE);
+    void loadRun(publishedRunSource());
   }, [loadRun]);
 
   useEffect(() => {
@@ -112,6 +113,14 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     // never when jumping directly to the grid annex.
     if (!intro && chapter >= BALANCE_CHAPTER && chapter <= CLOSE_CHAPTER) void loadYear();
   }, [intro, chapter, loadYear]);
+
+  // The other areas share the time of the day: it stops when the tour is left while it plays.
+  useEffect(
+    () => () => {
+      useStoryStore.getState().pause();
+    },
+    [],
+  );
 
   // The old overview (`/planta?cap=0`) is now the intro (ADR 0032).
   useEffect(() => {
@@ -132,6 +141,12 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       m.preloadSceneAssets(includePiles);
     });
   }, [quality]);
+  // With the scene up, read the year ahead: the closing shows its figures without a wait. The annex does not use it.
+  const annexOnly = !intro && chapter === EVENT_CHAPTER;
+  useEffect(() => {
+    if (!frameReady || annexOnly) return undefined;
+    return whenIdle(() => void loadYear());
+  }, [frameReady, annexOnly, loadYear]);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("charts");
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -367,7 +382,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           className={
             intro ? "scene" : chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene scene--tour"
           }
-          role="img"
+          // Where the scene answers to the keyboard its canvas is inside, and an image has no inside.
+          role={intro || quality === "video" ? "img" : "group"}
           aria-label={t.sceneLabel}
           data-run-status={runStatus}
           data-scene-status={sceneStatus}
@@ -385,7 +401,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                   fallback={() => (
                     <>
                       <VideoFallback run={run} onFrameReady={handleFrameReady} />
-                      <p className="scene__fallback-note" role="status" data-testid="scene-render-fallback">
+                      <p className="scene__note scene__note--fallback" role="status" data-testid="scene-render-fallback">
                         {t.sceneRenderFallback}
                       </p>
                     </>
@@ -402,6 +418,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       isEventChapter={!intro && chapter === EVENT_CHAPTER}
                       cutawayBlockId={intro ? null : cutawayBlockId}
                       onPick={handlePick}
+                      keyboardLabel={intro ? null : t.sceneKeyboardLabel}
                       readyKey={quality}
                       onFrameReady={handleFrameReady}
                       onContextLost={forceVideo}
@@ -410,6 +427,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 </ErrorBoundary>
               )
             )
+          )}
+          {!cleanRender && !failed && !frameReady && quality !== "video" && (
+            <p className="scene__note" role="status" data-testid="scene-loading">
+              {t.sceneLoading}
+            </p>
           )}
         </div>
         {!cleanRender && ready && runMatches && intro && (
@@ -541,7 +563,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             onRetry={() => {
               if (registryMismatch) window.location.reload();
               else {
-                if (runStatus === "error") void loadRun(PUBLISHED_RUN_DATE);
+                if (runStatus === "error") void loadRun(publishedRunSource());
                 if (sceneStatus === "error") void loadScene();
               }
             }}

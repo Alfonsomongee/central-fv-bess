@@ -10,7 +10,6 @@ References:
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -21,6 +20,15 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
+from vega.artifacts import write_json, write_parquet
+from vega.contracts import DipManifest
+from vega.defaults import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_DIP_PARAMETERS_DIR,
+    DEFAULT_REGISTRY_DIR,
+    DEFAULT_RUNS_DIR,
+    REPO_ROOT,
+)
 from vega.dynamics.event import (
     EXPORT_STRIDE,
     SYSTEM_BASE_MVA,
@@ -28,19 +36,12 @@ from vega.dynamics.event import (
     GridStrength,
     build_system,
 )
-from vega.registry.check import (
-    DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    load_registry,
-)
+from vega.registry.check import ParameterSet, load_registry
 from vega.registry.generated import Kind, Parameter
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
-DEFAULT_PARAMETERS_DIR = REPO_ROOT / "data" / "dynamics"
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 DEFAULT_POST_DIR = REPO_ROOT / "docs" / "devlog" / "huecos-de-tension"
 
 _PREFIX = "dip_ted749."
@@ -87,98 +88,95 @@ _GFM_EXCLUSION = (
 
 
 @dataclass(frozen=True)
-class DipParams:
+class DipParams(ParameterSet):
     """Parameters of the dip case, each with its source (``data/dynamics/``)."""
 
     parameters: dict[str, Parameter]
     sha256: str
 
-    def _num(self, name: str) -> float:
-        return float(self.parameters[_PREFIX + name].value)
-
     @property
     def fault_time_s(self) -> float:
-        return self._num("fault_time_s")
+        return self.number(_PREFIX + "fault_time_s")
 
     @property
     def fault_clear_s(self) -> float:
-        return self.fault_time_s + self._num("fault_duration_ms") / 1000.0
+        return self.fault_time_s + self.number(_PREFIX + "fault_duration_ms") / 1000.0
 
     @property
     def fault_reactance_pu(self) -> float:
-        return self._num("fault_reactance_pu")
+        return self.number(_PREFIX + "fault_reactance_pu")
 
     @property
     def injection_gain_pu(self) -> float:
-        return self._num("injection_gain_pu")
+        return self.number(_PREFIX + "injection_gain_pu")
 
     @property
     def reactive_limit_pu(self) -> float:
-        return self._num("reactive_limit_pu")
+        return self.number(_PREFIX + "reactive_limit_pu")
 
     @property
     def current_limit_pu(self) -> float:
-        return self._num("current_limit_pu")
+        return self.number(_PREFIX + "current_limit_pu")
 
     @property
     def response_time_max_s(self) -> float:
-        return self._num("response_time_max_ms") / 1000.0
+        return self.number(_PREFIX + "response_time_max_ms") / 1000.0
 
     @property
     def settling_time_max_s(self) -> float:
-        return self._num("settling_time_max_ms") / 1000.0
+        return self.number(_PREFIX + "settling_time_max_ms") / 1000.0
 
     @property
     def band_low_ratio(self) -> float:
-        return self._num("band_low_ratio")
+        return self.number(_PREFIX + "band_low_ratio")
 
     @property
     def band_high_ratio(self) -> float:
-        return self._num("band_high_ratio")
+        return self.number(_PREFIX + "band_high_ratio")
 
     @property
     def v_min_pu(self) -> float:
-        return self._num("v_min_pu")
+        return self.number(_PREFIX + "v_min_pu")
 
     @property
     def v_max_pu(self) -> float:
-        return self._num("v_max_pu")
+        return self.number(_PREFIX + "v_max_pu")
 
     @property
     def deep_dip_threshold_pu(self) -> float:
-        return self._num("deep_dip_threshold_pu")
+        return self.number(_PREFIX + "deep_dip_threshold_pu")
 
     @property
     def p_recovery_ratio(self) -> float:
-        return self._num("p_recovery_ratio")
+        return self.number(_PREFIX + "p_recovery_ratio")
 
     @property
     def p_recovery_time_s(self) -> float:
-        return self._num("p_recovery_time_s")
+        return self.number(_PREFIX + "p_recovery_time_s")
 
     @property
     def p_full_recovery_extra_s(self) -> float:
-        return self._num("p_full_recovery_extra_s")
+        return self.number(_PREFIX + "p_full_recovery_extra_s")
 
     @property
     def voltage_filter_s(self) -> float:
-        return self._num("voltage_filter_s")
+        return self.number(_PREFIX + "voltage_filter_s")
 
     @property
     def window_duration_s(self) -> float:
-        return self._num("window_duration_s")
+        return self.number(_PREFIX + "window_duration_s")
 
     @property
     def timestep_s(self) -> float:
-        return self._num("timestep_ms") / 1000.0
+        return self.number(_PREFIX + "timestep_ms") / 1000.0
 
     @property
     def step_halving_max_diff_pct(self) -> float:
-        return self._num("step_halving_max_diff_pct")
+        return self.number(_PREFIX + "step_halving_max_diff_pct")
 
 
 def load_dip_parameters(
-    parameters_dir: Path = DEFAULT_PARAMETERS_DIR, adr_dir: Path = DEFAULT_ADR_DIR
+    parameters_dir: Path = DEFAULT_DIP_PARAMETERS_DIR, adr_dir: Path = DEFAULT_ADR_DIR
 ) -> DipParams:
     """Load the dip parameters with the same checks as the registry."""
     loaded = load_registry(parameters_dir, adr_dir)
@@ -191,8 +189,8 @@ def envelope_pu(t_since_fault_s: np.ndarray, dip: DipParams) -> np.ndarray:
     """Voltage-time profile of Figure 16: the module must stay connected above it."""
     profile = np.interp(
         t_since_fault_s,
-        [dip._num("envelope_floor_end_s"), dip._num("envelope_recovery_s")],
-        [dip._num("envelope_floor_pu"), dip._num("envelope_recovery_pu")],
+        [dip.number(_PREFIX + "envelope_floor_end_s"), dip.number(_PREFIX + "envelope_recovery_s")],
+        [dip.number(_PREFIX + "envelope_floor_pu"), dip.number(_PREFIX + "envelope_recovery_pu")],
     )
     return np.asarray(profile, dtype=float)
 
@@ -385,7 +383,7 @@ def run_dip(
     grid: GridStrength = "normal",
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
-    parameters_dir: Path = DEFAULT_PARAMETERS_DIR,
+    parameters_dir: Path = DEFAULT_DIP_PARAMETERS_DIR,
 ) -> DipOutput:
     """Grid-following dip case on the normal or weak grid, with its step-halving check."""
     reg = load_registry(registry_dir, adr_dir)
@@ -393,7 +391,7 @@ def run_dip(
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
     cfg = DynamicsConfig.from_registry(reg)
     dip = load_dip_parameters(parameters_dir, adr_dir)
-    scr = float(reg.parameters[_SCR_KEYS[grid]].value)
+    scr = reg.number(_SCR_KEYS[grid])
 
     trace = run_dip_case(cfg, dip, scr=scr)
     half = run_dip_case(cfg, dip, scr=scr, timestep_s=dip.timestep_s / 2.0)
@@ -503,16 +501,15 @@ def run_dip(
 
 def write_dip_artifacts(output: DipOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> list[Path]:
     """Write the Parquet timeseries and the JSON manifest of one case."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    parquet = out_dir / f"{output.event_id}.parquet"
-    manifest = out_dir / f"{output.event_id}.manifest.json"
-    output.timeseries.to_parquet(parquet, engine="pyarrow", compression="zstd", index=False)
-    manifest.write_text(
-        json.dumps(output.manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
-    return [parquet, manifest]
+    return [
+        write_parquet(out_dir / f"{output.event_id}.parquet", output.timeseries, index=False),
+        write_json(
+            out_dir / f"{output.event_id}.manifest.json",
+            output.manifest,
+            sort_keys=True,
+            contract=DipManifest,
+        ),
+    ]
 
 
 def _es(value: float, decimals: int) -> str:
@@ -663,7 +660,7 @@ def write_dip_post(
     outputs: Sequence[DipOutput],
     *,
     out_dir: Path = DEFAULT_POST_DIR,
-    parameters_dir: Path = DEFAULT_PARAMETERS_DIR,
+    parameters_dir: Path = DEFAULT_DIP_PARAMETERS_DIR,
 ) -> tuple[Path, Path]:
     """Write the figure and ``post-data.json`` used to write the post by hand."""
     dip = load_dip_parameters(parameters_dir)
@@ -695,7 +692,5 @@ def write_dip_post(
         "registry_hash": first["registry_hash"],
         "parameters_sha256": first["parameters_sha256"],
     }
-    post.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
-    )
+    write_json(post, data)
     return png, post

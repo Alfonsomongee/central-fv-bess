@@ -209,6 +209,8 @@ export const sceneSoil = {
 /** UI motion (DESIGN §5): 120–200 ms, ease-out, only for state or view changes. */
 export const motion = {
   baseMs: 160,
+  /** Wait before saying that something is loading, so that a quick load says nothing. */
+  noticeDelayMs: 400,
   easing: "cubic-bezier(0.2, 0, 0, 1)",
 } as const;
 
@@ -275,6 +277,7 @@ export function cssVariables(): Record<string, string> {
     "--story-w": `${String(layout.storyPanelPx)}px`,
     "--story-w-compact": `${String(layout.storyPanelCompactPx)}px`,
     "--motion-base": `${String(motion.baseMs)}ms`,
+    "--motion-notice-delay": `${String(motion.noticeDelayMs)}ms`,
     "--easing": motion.easing,
   };
 }

@@ -23,18 +23,28 @@ in Mérida (Spain), driven by real weather, real day-ahead prices and Spanish gr
 available in Spanish and English.*
 
 ## Qué se ve
-Un día real, el 26 de mayo de 2026, en cinco capítulos y un evento:
+**La portada** (`/`) hace la pregunta: qué gana una planta solar con una batería grande. **El recorrido**
+(`/planta`) la responde sobre un día real, el 26 de mayo de 2026, en cuatro pasos y un cierre:
 
-1. **Antes del amanecer.** La batería espera con carga baja; la energía todavía se paga.
-2. **Amanecer.** Los seguidores giran desde el este con backtracking para no sombrearse.
-3. **Mediodía.** El precio del mercado diario cae a valores negativos; la batería absorbe y se recorta el resto.
-4. **Atardecer.** La batería descarga hacia la red cuando la energía vuelve a pagarse.
-5. **El balance.** Energía desplazada y recorte evitado frente a un escenario sin batería (contrafactual, etiquetado).
-6. **El evento.** Pérdida brusca de generación en la red: grid-forming frente a grid-following, simulado en ANDES (RMS).
+1. **Mañana.** Sale el sol y la fotovoltaica entrega a la red; la batería ha vendido parte de lo que tenía.
+2. **Mediodía.** El precio cae por debajo de cero: la batería guarda lo que puede y el resto se recorta.
+   Un comparador enseña el mismo momento sin batería (contrafactual, etiquetado).
+3. **Noche.** Sin sol y con la energía más cara, la batería entrega lo que guardó.
+4. **El día.** Ingresos con batería y sin ella.
+5. **Cierre: un año entero.** El mismo cálculo repetido día a día con un año de precios y meteorología reales.
 
-La [sala de control](https://web-ekwi.vercel.app/sala-de-control) muestra el mismo día
-con criterios ISA-101, y [cómo está hecho](https://web-ekwi.vercel.app/como-esta-hecho)
-explica modelos, fuentes y validación.
+Un anexo (`/planta?anexo=red`) enseña la respuesta de la batería a una pérdida brusca de generación en
+la red, grid-forming frente a grid-following, simulada en ANDES (RMS).
+
+| Ruta | Qué hay |
+|---|---|
+| [`/operacion`](https://web-ekwi.vercel.app/operacion) | **Hoy**: ayer, hoy y mañana con datos reales, qué añade la batería con cada estrategia, unifilar, curvas y eventos, con criterios ISA-101 |
+| [`/historico`](https://web-ekwi.vercel.app/historico) | **El año**: año real de 365 días, registro diario y degradación de la batería a 10 años, con descargas en CSV y JSON |
+| [`/como-esta-hecho`](https://web-ekwi.vercel.app/como-esta-hecho) | Modelos, validación, servicios de red, fuentes, límites y registro de parámetros |
+
+Cada ruta tiene su versión en inglés bajo `/en`. Las direcciones antiguas `/sala-de-control` y `/un-ano`
+siguen funcionando y llevan a `/operacion` y `/historico`. Los datos de los días reales se pueden usar
+fuera de la web: [`docs/LIVE_DATA.md`](docs/LIVE_DATA.md) explica dónde están y qué significa cada columna.
 
 ## De dónde sale cada número
 ```mermaid
@@ -63,26 +73,61 @@ Resumen de [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md); los tests están en `engi
 | Mercado y EMS | MILP frente a enumeración exhaustiva (`cycle_cost` 0 y 10); EMS y recálculo del ingreso | coincidencia exacta; diferencia `< 0,5 %` (`56.653 €` el `2026-05-26`) | exacto / ≤ 0,5 % |
 
 ## Reproducir
-Requiere Node 22, pnpm y [uv](https://docs.astral.sh/uv/); sin permisos de administrador.
+Hacen falta Node 22, [pnpm](https://pnpm.io/) y [uv](https://docs.astral.sh/uv/), que descarga Python
+3.12 si falta. Todo se instala a nivel de usuario, sin permisos de administrador.
+
 ```bash
-pnpm install && uv sync --directory engine --extra dynamics     # dependencias
-uv run --directory engine python -m vega run launch-day --date 2026-05-26   # recalcula el día publicado
-pnpm dev                                        # web en http://localhost:5173
+pnpm install && uv sync --directory engine --extra dynamics
+pnpm dev                                              # web en http://localhost:5173
 ```
-`pnpm check` ejecuta tipos, lint, tests de TypeScript y Python, y la comprobación de literales.
-`pnpm test:visual` compara la escena con capturas de referencia.
+
+La web usa los resultados que ya están en el repositorio: no hay que calcular nada para verla. Para
+recalcular el día publicado y comprobar que lo publicado es coherente:
+
+```bash
+uv run --directory engine python -m vega doctor       # qué puede ejecutar esta máquina
+uv run --directory engine python -m vega run launch-day --date 2026-05-26
+uv run --directory engine python -m vega verify       # contratos, hashes y cifras que deben coincidir
+```
+
+El segundo tarda unos minutos y escribe en `apps/web/public/runs/`. El Parquet sale con los mismos
+valores; en el manifiesto solo cambia la versión del motor que lo ha calculado.
+
+```bash
+pnpm check:fast                                       # tipos, lint y tests, sin las simulaciones largas
+pnpm check                                            # lo mismo con todas; del orden de media hora
+pnpm build && pnpm test:visual                        # capturas de referencia (hechas en Linux)
+```
 
 ## Qué hay aquí
-- **Motor de simulación** (`engine/`): FV con pvlib, BESS, controlador de planta, red con
-  pandapower, dinámica RMS con ANDES y despacho contra precios de OMIE con HiGHS.
-- **Visor y SCADA** (`apps/web/`): escena 3D a escala real gobernada por la simulación y pantallas
-  de operación.
-- **Datos con fuente** (`data/`): cada parámetro indica de dónde sale y si está verificado.
-- **Decisiones** (`docs/adr/`): emplazamiento, dimensionado, modelos y arquitectura.
+```
+engine/         motor de simulación en Python (vega) y sus tests
+apps/web/       web: escena 3D, operación, año y página técnica
+packages/       esquemas y tipos generados, formato de magnitudes, tokens de diseño
+data/           registro de parámetros, topología, meteorología, precios y bibliografía, con su fuente
+assets-src/     generadores de los modelos 3D
+supabase/       migraciones SQL del registro diario (opcional: la web funciona sin él)
+scripts/        publicación y vigilancia de los datos diarios, y comprobaciones de CI
+docs/           decisiones (adr/), validación, ficha del modelo, diseño y diario de desarrollo
+```
 
-Estado y siguientes pasos: [`docs/ROADMAP.md`](docs/ROADMAP.md). Cambios:
-[`CHANGELOG.md`](CHANGELOG.md). Arquitectura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-Diseño: [`docs/DESIGN.md`](docs/DESIGN.md).
+Tres sitios por los que empezar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (cómo encaja todo),
+[`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) (qué se modela y con qué resultado) y
+[`docs/adr/`](docs/adr/) (por qué es así). Lo que falta, en [`docs/ROADMAP.md`](docs/ROADMAP.md) y
+[`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md); los cambios, en [`CHANGELOG.md`](CHANGELOG.md).
+
+## Límites
+- La planta es ficticia y no representa a ningún equipo comercial. 80 de los 259 parámetros del registro
+  son ilustrativos y la web los marca; los que influyen en cada resultado están en la ficha del modelo.
+- Los ingresos son brutos y solo del mercado diario: sin intradiario, servicios de ajuste ni peajes. En
+  el recorrido y en el año el despacho conoce los precios y el sol de antemano, así que son una cota
+  superior. La estrategia que solo usa la previsión del día anterior se compara en `/operacion`.
+- El rendimiento anual de la fotovoltaica queda un 3,57 % por encima de PVGIS, fuera de la tolerancia del
+  3 %. Se publica así, con su explicación.
+- La dinámica es fasorial (RMS). No sirve para armónicos, interacción de controles ni protecciones, y no
+  es un ensayo de conformidad.
+- No hay conexión con sistemas reales ni modo en vivo: los días reales se recalculan varias veces al día
+  con datos publicados.
 
 ## Licencia
 Código bajo [Apache-2.0](LICENSE). Documentación, datos propios y modelos 3D bajo

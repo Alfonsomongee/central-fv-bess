@@ -427,7 +427,7 @@ dobos2014:
   url: https://doi.org/10.2172/1158421
   accessed: 2026-12-15
   archive_url: https://www.osti.gov/biblio/1158421
-  notes: El DOI redirige a docs.nlr.gov, que devuelve 404 (2026-12-16); la ficha de OSTI sí responde.
+  notes: El DOI redirige a docs.nlr.gov, que sirve el PDF a unos clientes y responde 404 a otros según su agente de usuario (2026-12-22); la ficha de OSTI responde siempre.
   status: ok
   verified: true
   verified_against: Crossref

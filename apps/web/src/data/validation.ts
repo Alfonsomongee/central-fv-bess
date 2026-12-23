@@ -69,10 +69,9 @@ export function parsePvgisBenchmark(json: unknown): PvgisBenchmark {
   };
 }
 
-export async function loadPvgisBenchmark(
-  url = `${import.meta.env.BASE_URL}validation/pvgis.json`,
-): Promise<PvgisBenchmark> {
-  return parsePvgisBenchmark(await fetchJson(url, { label: "validation" }));
+export async function loadPvgisBenchmark(signal?: AbortSignal): Promise<PvgisBenchmark> {
+  const url = `${import.meta.env.BASE_URL}validation/pvgis.json`;
+  return parsePvgisBenchmark(await fetchJson(url, { signal, label: "validation" }));
 }
 
 /**
@@ -137,9 +136,7 @@ export function parsePvgisInterannual(json: unknown): PvgisInterannual {
   };
 }
 
-export async function loadPvgisInterannual(
-  url = `${import.meta.env.BASE_URL}validation/pvgis_interannual.json`,
-  signal?: AbortSignal,
-): Promise<PvgisInterannual> {
+export async function loadPvgisInterannual(signal?: AbortSignal): Promise<PvgisInterannual> {
+  const url = `${import.meta.env.BASE_URL}validation/pvgis_interannual.json`;
   return parsePvgisInterannual(await fetchJson(url, { signal, label: "pvgis_interannual" }));
 }

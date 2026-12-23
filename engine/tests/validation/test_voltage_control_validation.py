@@ -83,6 +83,7 @@ def test_reactive_tolerance(
     assert got == pytest.approx(expected)
 
 
+@pytest.mark.heavy
 def test_capability_respects_converter_and_transformer_ratings(
     params: vc.VoltageControlParams, plant: vc.VoltagePlant
 ) -> None:
@@ -121,7 +122,7 @@ def test_closed_loop_matches_power_flow(
     point = vc.solve_operating_point(plant, params, p_mw=50.0, u_src_pu=1.025)
     q_req = vc.q_required_mvar(
         params,
-        u_ref_kv=params.num("po74.u_ref_kv"),
+        u_ref_kv=params.number("po74.u_ref_kv"),
         u_kv=point.u_poi_kv,
         u_base_kv=plant.u_base_kv,
         q_max_mvar=plant.q_obligatory_mvar,

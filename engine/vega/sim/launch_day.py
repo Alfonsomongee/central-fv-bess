@@ -12,7 +12,6 @@ References:
 
 from __future__ import annotations
 
-import json
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
@@ -23,18 +22,26 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
-from vega.bess import BessModel
+from vega.artifacts import write_json, write_parquet
+from vega.bess import BessModel, equivalent_full_cycles
+from vega.contracts import RunManifest
+from vega.defaults import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_LAUNCH_DAY,
+    DEFAULT_REGISTRY_DIR,
+    DEFAULT_RUNS_DIR,
+    DEFAULT_TOPOLOGY_PATH,
+    REPO_ROOT,
+)
 from vega.grid import build_plant_network
 from vega.market import ArbitrageConfig, EmsRuleConfig, compare_ems_strategies, optimize_arbitrage
 from vega.ppc import HybridPPC, solve_voltage_droop
 from vega.pv import simulate_pv
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, REPO_ROOT, load_registry
+from vega.registry.check import load_registry
 from vega.registry.generated import Kind
-from vega.topology import DEFAULT_TOPOLOGY_PATH, load_topology
+from vega.topology import load_topology
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
-DEFAULT_LAUNCH_DAY = date(2026, 5, 26)
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 
 
 @dataclass(frozen=True)
@@ -139,15 +146,15 @@ def simulate_day(
     # 3. Full quasi-static physical step-by-step execution (BESS + PPC + pandapower AC grid).
     ppc = HybridPPC.from_registry(topo_res.topology, reg, grid_strength="normal")
     bess_model = BessModel.from_registry(reg)
-    init_soc_pct = float(reg.parameters["market.initial_soc_pct"].value)
+    init_soc_pct = reg.number("market.initial_soc_pct")
     state = bess_model.initial_state(soc_pct=init_soc_pct)
     dt_h = arb_cfg.dt_h
 
     records: list[dict[str, Any]] = []
     rev_cum_eur = 0.0
     max_balance_err_pu = 0.0
-    s_base_mva = float(reg.parameters["substation.transformer_rating_mva"].value)
-    p_access_mw = float(reg.parameters["poi.access_capacity_mw"].value)
+    s_base_mva = reg.number("substation.transformer_rating_mva")
+    p_access_mw = reg.number("poi.access_capacity_mw")
 
     for idx, ts_utc in enumerate(pv_ts.index):
         # Voluntary negative-price market curtailment from the MILP schedule.
@@ -348,6 +355,12 @@ def simulate_day(
                 "expected operating result."
             ),
             "bess_cycle_cost_eur_per_mwh": arb_cfg.cycle_cost_eur_per_mwh,
+            "bess_equivalent_cycles_basis": (
+                "kpis.bess_equivalent_cycles_usable divides the discharged energy by the usable "
+                "energy (SoC window), as the EMS, the annual run and the ledger do. "
+                "kpis.bess_equivalent_cycles divides it by the nominal energy and is kept only "
+                "for files already published."
+            ),
             "degradation": "Not modelled in this run (capacity at beginning of life).",
             "day_selection": (
                 "Day chosen by docs/DAY_SELECTION.md as the largest evening-midday spread among "
@@ -406,6 +419,9 @@ def simulate_day(
             "bess_charged_mwh": round(e_ch_mwh, 3),
             "bess_discharged_mwh": round(e_dis_mwh, 3),
             "bess_equivalent_cycles": round(e_dis_mwh / bess_model.e_nom_mwh, 4),
+            "bess_equivalent_cycles_usable": round(
+                equivalent_full_cycles(e_dis_mwh, bess_model.usable_energy_mwh), 4
+            ),
             "bess_avg_charge_price_eur_per_mwh": round(avg_chg_price, 2),
             "bess_avg_discharge_price_eur_per_mwh": round(avg_dis_price, 2),
             "bess_captured_spread_eur_per_mwh": round(avg_dis_price - avg_chg_price, 2),
@@ -455,14 +471,12 @@ def write_launch_day_artifacts(
     out_dir: Path = DEFAULT_RUNS_DIR,
 ) -> tuple[Path, Path]:
     """Write zstd-compressed Parquet timeseries and JSON manifest to ``out_dir``."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    parquet_path = out_dir / f"{output.date_iso}.parquet"
-    manifest_path = out_dir / f"{output.date_iso}.manifest.json"
-
-    output.timeseries.to_parquet(parquet_path, engine="pyarrow", compression="zstd")
-    manifest_path.write_text(
-        json.dumps(output.manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    return (
+        write_parquet(out_dir / f"{output.date_iso}.parquet", output.timeseries),
+        write_json(
+            out_dir / f"{output.date_iso}.manifest.json",
+            output.manifest,
+            sort_keys=True,
+            contract=RunManifest,
+        ),
     )
-    return parquet_path, manifest_path

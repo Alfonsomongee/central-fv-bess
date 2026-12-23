@@ -21,22 +21,21 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from vega.artifacts import write_json
 from vega.bess.model import BessModel
 from vega.data.omie import parse_marginalpdbc
+from vega.defaults import DEFAULT_RUNS_DIR, DEFAULT_TRACE_JSON_PATH, REPO_ROOT
 from vega.dynamics.event import run_gfm_vs_gfl_event
 from vega.grid.network import run_power_flow
 from vega.market.arbitrage import optimize_arbitrage
 from vega.ppc.controller import HybridPPC
 from vega.pv.model import simulate_pv
-from vega.registry.check import REPO_ROOT
 from vega.sim.annual import annual_kpis, simulate_days
 from vega.sim.launch_day import simulate_day
 
 REPO_URL = "https://github.com/Alfonsomongee/central-fv-bess"
-RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
-DEFAULT_TRACE_JSON_PATH = RUNS_DIR / "trace.json"
 
-#: Published artifacts the web reads, by run id (manifest or summary file under RUNS_DIR).
+#: Published artifacts the web reads, by run id (manifest or summary file under DEFAULT_RUNS_DIR).
 PUBLISHED_RUNS: dict[str, str] = {
     "launch-day": "2026-05-26.manifest.json",
     "year": "year.json",
@@ -153,7 +152,7 @@ def traced_files() -> set[str]:
 def trace_to_json(commit: str) -> dict[str, Any]:
     runs: dict[str, Any] = {}
     for run_id, name in PUBLISHED_RUNS.items():
-        doc = json.loads((RUNS_DIR / name).read_text(encoding="utf-8"))
+        doc = json.loads((DEFAULT_RUNS_DIR / name).read_text(encoding="utf-8"))
         manifest = doc.get("manifest", doc)
         runs[run_id] = {"artifact": f"runs/{name}", "registry_hash": manifest.get("registry_hash")}
     figures: dict[str, Any] = {}
@@ -186,7 +185,4 @@ def export_trace(out: Path = DEFAULT_TRACE_JSON_PATH) -> Path:
             "traced files differ from HEAD; commit them before exporting the trace: "
             + ", ".join(dirty)
         )
-    doc = trace_to_json(commit)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return out
+    return write_json(out, trace_to_json(commit), indent=1)

@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/forecast-skill.schema.json",
+  "title": "ForecastSkill",
+  "description": "`history/forecast-skill.json`: the day-ahead PV forecast against what the plant could produce (ADR 0043). Available power, before curtailment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "updated_utc",
+    "engine_version",
+    "min_days_count",
+    "summary",
+    "days"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "updated_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "min_days_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Below this many days the summary is a short sample and supports no conclusion (editorial choice, ADR 0043)."
+    },
+    "summary": {
+      "$ref": "#/$defs/SkillSummary"
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ForecastDay"
+      },
+      "description": "Every closed day of the ledger, oldest first."
+    }
+  },
+  "$defs": {
+    "SkillSummary": {
+      "description": "Statistics over the compared days. Null when there is nothing to compute them from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "days_count",
+        "excluded_count",
+        "bias_mwh",
+        "mae_mwh",
+        "rmse_mwh",
+        "mae_relative_pct",
+        "persistence_days_count",
+        "hourly_rmse_mw",
+        "persistence_hourly_rmse_mw",
+        "skill_vs_persistence",
+        "net_cost_eur",
+        "net_cost_days_count"
+      ],
+      "properties": {
+        "days_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Days with a day-ahead forecast and observed quarters."
+        },
+        "excluded_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Closed days left out; each one says why."
+        },
+        "bias_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Mean of forecast minus observed energy per day."
+        },
+        "mae_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Mean absolute error of the energy of the day."
+        },
+        "rmse_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Root mean square error of the energy of the day."
+        },
+        "mae_relative_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Sum of absolute errors over the sum of observed energy."
+        },
+        "persistence_days_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Compared days whose day before is archived too; the next three use only these."
+        },
+        "hourly_rmse_mw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Error of the hourly mean power of the forecast, in hours with sun."
+        },
+        "persistence_hourly_rmse_mw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Same error when repeating the observed profile of the day before."
+        },
+        "skill_vs_persistence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "maximum": 1,
+          "description": "1 minus the ratio of the two: 1 is perfect, 0 no better than repeating the day before, below 0 worse."
+        },
+        "net_cost_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Sum of forecast_error_net_eur of the ledger over the days that have it."
+        },
+        "net_cost_days_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Compared days with a net cost."
+        }
+      }
+    },
+    "HourlyPower": {
+      "description": "Mean power of each local hour, 0 to 23 h. Null for the hour that a clock change skips.",
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "minItems": 24,
+      "maxItems": 24
+    },
+    "ForecastDay": {
+      "description": "A compared day, or an excluded one with its reason and nulls.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_local",
+        "excluded_reason",
+        "forecast_issued_utc",
+        "forecast_mwh",
+        "observed_mwh",
+        "error_mwh",
+        "net_cost_eur",
+        "forecast_hourly_mw",
+        "observed_hourly_mw"
+      ],
+      "properties": {
+        "date_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "excluded_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "no_snapshot",
+                "pv_model_changed",
+                "incomplete_snapshot",
+                "no_quarters"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`pv_model_changed`: the forecast and the day cannot be shown to use the same PV parameters. `no_quarters`: the quarters of the day are not archived."
+        },
+        "forecast_issued_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "Null in forecasts archived before 2026-12-22."
+        },
+        "forecast_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "observed_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Available energy, before curtailment."
+        },
+        "error_mwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Forecast minus observed."
+        },
+        "net_cost_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "forecast_error_net_eur of the ledger."
+        },
+        "forecast_hourly_mw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HourlyPower"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_hourly_mw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HourlyPower"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

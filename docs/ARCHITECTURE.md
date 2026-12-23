@@ -2,34 +2,26 @@
 
 ## 1. Vista general
 
-```
-           ┌──────────────── data/ (git) ────────────────┐
-           │ registry/*.yaml  assets/  topology/  weather/│
-           └───────┬──────────────────────────┬──────────┘
-                   │ carga + valida            │ genera
-                   ▼                           ▼
-   ┌───────────────────────────┐     ┌──────────────────────┐
-   │ engine/ (Python, `vega`)  │     │ packages/schema      │
-   │  weather → pv → bess →    │     │  JSON Schema →       │
-   │  ppc → grid → dynamics    │     │  tipos TS + pydantic │
-   │  market (optimizador)     │     └──────────┬───────────┘
-   └───────┬───────────┬───────┘                │
-     batch │           │ en vivo                │
-           ▼           ▼                        ▼
-   ┌──────────────┐  ┌──────────────────┐  ┌──────────────────────────┐
-   │ Supabase     │◄─┤ apps/engine-api  │─►│ apps/web                 │
-   │ sim_run,     │  │ FastAPI + WS     │  │ escena 3D · HMI · cine   │
-   │ timeseries,  │  └──────────────────┘  │ (lee runs o stream WS)   │
-   │ events       │────────────────────────►                          │
-   └──────────────┘        REST/Realtime   └──────────────────────────┘
+```mermaid
+flowchart LR
+  DATA["data/ (git)<br/>registro · activos · topología · meteorología · precios"] --> ENGINE
+  SCHEMA["packages/schema<br/>JSON Schema → tipos TS y pydantic"] --> ENGINE
+  SCHEMA --> WEB
+  ENGINE["engine/ (Python, vega)<br/>FV → BESS → PPC → red → dinámica · mercado"] --> RUNS["apps/web/public/runs<br/>día, año, eventos y estudios (git)"]
+  ENGINE -->|daily-run.yml| LIVE["rama live-runs<br/>ayer, hoy, mañana e histórico"]
+  LIVE -->|opcional| SUPA["Supabase<br/>daily_ledger"]
+  RUNS --> WEB["apps/web<br/>escena 3D · operación · año"]
+  LIVE --> WEB
+  SUPA -.-> WEB
 ```
 
-Dos modos de funcionamiento:
-- **Replay** (por defecto, coste cero): el motor ejecuta runs en batch (un día, un año, un
-  escenario); se guardan en Supabase y como JSON/Parquet estático versionado para la web. La web
-  reproduce el run con su reloj de simulación. Es lo que se publica.
-- **Live** (actualización 6): el motor corre en Railway/Fly a paso fijo y emite estado por WebSocket. El
-  usuario puede mover consignas (P, Q, V, f del PPC; maniobras en la subestación) y ver la respuesta.
+El motor calcula por lotes y publica ficheros; la web los lee y los reproduce con su propio reloj de
+simulación. No hay ningún servidor propio en marcha. Dos orígenes:
+- **Publicado con la web**: el día de referencia, el año, los eventos y los estudios. Cambia con un commit.
+- **Días reales**: la rama `live-runs`, que se reescribe varias veces al día (§8 y `docs/LIVE_DATA.md`).
+
+El modo **en vivo** (motor a paso fijo con consignas del visitante por WebSocket) es la actualización 6
+de la hoja de ruta y no está empezado. Su diseño está en §4.4 y §6.
 
 ## 2. Planta de referencia
 
@@ -58,9 +50,9 @@ Diseño fijado en `docs/adr/0001-planta-de-referencia.md` y `docs/adr/0002-empla
   Q > 0 = inyección de reactiva (comportamiento capacitivo visto desde la red).
 - **Base por unidad**: S_base = 150 MVA (trafo principal) para el modelo de planta; V_base = tensión
   nominal del nudo. El equivalente de red usa su propia base, documentada.
-- **Tiempo**: UTC. Paso de simulación: 15 min (anual/mercado; coincide con la unidad de
-  programación de 15 min del mercado diario europeo desde el 01-10-2025), 1 s (operación cuasiestática),
-  10 ms (dinámica RMS). Cada run declara su paso.
+- **Tiempo**: UTC. Paso de simulación: 15 min en el día, el año y el mercado (coincide con la unidad de
+  programación del mercado diario europeo desde el 01-10-2025) y milisegundos en la dinámica RMS. Cada
+  run declara su paso.
 - **Unidades**: SI y unidades de sector (MW, MWh, Mvar, kV, pu, °C, €/MWh). Sufijo obligatorio.
 
 ## 4. Modelo de datos
@@ -112,16 +104,20 @@ con `vega.bibliography.ieee`. Su `verified` dice que los datos bibliográficos s
 
 ### 4.3 Dónde vive cada dato
 
-Regla de tamaño: una serie anual a 15 min tiene 35.040 instantes; con ~500 señales son ~17,5 M de
-valores por run. Eso no cabe en Postgres del plan gratuito de Supabase (500 MB por proyecto) ni
-tiene sentido allí. Por tanto:
-
 | Dato | Dónde | Formato |
 |---|---|---|
 | Registro, activos, topología | git (`data/`) | YAML validado por JSON Schema |
-| Metadatos de runs, KPIs, eventos, consignas | Postgres (Supabase) | tablas abajo |
-| Series temporales de cada run | Supabase Storage (o `apps/web/public/runs/` si es un run publicado) | Parquet, columnas por señal, compresión zstd |
-| Estado en vivo (actualización 6) | WebSocket / Supabase Realtime | mensajes efímeros, no se persisten salvo eventos |
+| Día de referencia, año, eventos y estudios | git (`apps/web/public/runs/`) | Parquet (zstd) con su manifiesto JSON, o JSON |
+| Días reales, su histórico, el registro diario y las previsiones archivadas | rama `live-runs` | igual, con índice; contrato en `docs/LIVE_DATA.md` |
+| Copia consultable del registro diario | Supabase, tabla `public.daily_ledger` (ADR 0025) | columnas de `supabase/migrations/`; la web cae al fichero de `live-runs` si no responde |
+
+El manifiesto de cada run lleva lo que hace falta para repetirlo: `engine_version`, `registry_hash`,
+`topology_hash`, `seed` y la procedencia de la meteorología y del precio. Las series no van a Postgres:
+un año a 15 min son 35.040 instantes por señal, y el plan gratuito de Supabase da 500 MB.
+
+### 4.4 Tablas del modo en vivo (diseño, sin crear)
+
+Solo harían falta con la actualización 6. Ninguna migración las crea.
 
 ```sql
 create table sim_run (
@@ -166,15 +162,16 @@ create table command (                 -- consignas y maniobras (modo live)
 );
 ```
 
-**Seguridad (obligatorio desde la primera migración)**: Row Level Security activada en todas las
-tablas; lectura anónima solo de `sim_run` y `event` con `published = true`; escritura solo con la
-clave de servicio desde el motor (nunca en el cliente). Bucket de Storage público solo para runs
-publicados. Claves en variables de entorno del proveedor; `.env` fuera de git.
+**Seguridad (obligatorio en toda migración)**: Row Level Security activada en todas las tablas.
+`daily_ledger` se lee sin identificarse y solo la escribe la clave de servicio, desde el motor (nunca en
+el cliente). Las tablas del modo en vivo solo darían lectura anónima de lo publicado. Claves en
+variables de entorno del proveedor; `.env` fuera de git.
 
 ## 5. Motor de simulación (`engine/vega`)
 
 ### 5.1 Meteorología
-- PVGIS TMY (JRC) para el año tipo; Open-Meteo histórico para días concretos (p. ej. 28-04-2025).
+- Open-Meteo para el día de referencia (ERA5) y para el año real (ERA5 e IFS); PVGIS (JRC) para los contrastes de la
+  parte fotovoltaica.
 - Guardar fichero, URL, fecha de descarga y licencia en `data/weather/`.
 - Días reales diarios (ADR 0014, `vega.data.live_weather`, `vega.sim.real_day`): ayer con
   irradiancia de la Satellite Radiation API de Open-Meteo y temperatura y viento del Forecast API;
@@ -183,52 +180,48 @@ publicados. Claves en variables de entorno del proveedor; `.env` fuera de git.
 ### 5.2 FV (pvlib)
 - Seguidor 1 eje con backtracking (`pvlib.tracking.singleaxis`, GCR del layout).
 - Irradiancia en plano: Perez; bifacial con `pvlib.bifacial.infinite_sheds`.
-- Temperatura de célula: Faiman o SAPM con parámetros de vidrio-vidrio.
-- DC: modelo PVWatts con coeficiente de temperatura y pérdidas DC desglosadas (mismatch, cableado,
-  suciedad, LID/LeTID, degradación anual).
-- Inversor: curva de rendimiento (CEC o ADR) + **clipping** a la potencia AC nominal.
-- Pérdidas en trafo MVPS, red de MT y trafo principal (cobre + hierro) a partir de la topología.
-- **Salida**: ángulo de cada seguidor (alimenta la escena 3D), P/Q por MVPS, potencia recortable.
+- Temperatura de célula: Faiman.
+- DC: modelo PVWatts con coeficiente de temperatura, término de baja irradiancia de Huld (ADR 0018) y
+  pérdidas desglosadas (suciedad, desajuste, cableado, disponibilidad).
+- Inversor: rendimiento PVWatts y **recorte** a la potencia AC nominal.
+- Pérdidas de transformadores y red de media tensión: las calcula pandapower con la topología (§5.5).
+- **Salida**: ángulo de los seguidores (alimenta la escena 3D), potencia disponible en AC y en DC.
 
 ### 5.3 BESS
-- Energía: `dE/dt = −p_dc`, con `η_ch`, `η_dis` separados (RTE AC-AC del registro), consumo
-  auxiliar (HVAC) dependiente de temperatura ambiente y potencia.
-- Límites: SoC_min/SoC_max, curva P(SoC) y derating térmico.
-- Térmica: modelo RC de primer orden por contenedor (celda ↔ refrigerante ↔ ambiente).
-- Degradación: modelo semiempírico LFP calendario + ciclo (conteo rainflow), con fuente citada.
-- BMS: estados (normal, derating, alarma, disparo), equilibrado entre bloques.
+- Energía: `dE/dt = −p_dc`, con `η_ch` y `η_dis` iguales a la raíz del rendimiento AC-AC del registro,
+  más un consumo de auxiliares en espera y otro proporcional a la potencia.
+- Límites de carga y de potencia. Avisa si la celda pasa de su temperatura de alarma, pero no baja la
+  potencia: en ningún cálculo publicado se acerca a ella.
+- Térmica: un nodo RC con coeficientes ilustrativos (OPEN_QUESTIONS).
+- Degradación: proyección a 10 años con el modelo LFP de NREL BLAST-Lite (ADR 0023), fuera del despacho.
 
 ### 5.4 PPC (Power Plant Controller)
-Jerarquía: TSO/REE → PPC (100 ms) → controladores de bloque (PCS/inversores) → equipos.
-- Restricción de acceso: `p_poi_mw ≤ 120` en régimen permanente (verificar RD 1183/2020).
-- Reparto FV/BESS por prioridad configurable (autoconsumo de excedentes, arbitraje, reserva).
-- Rampas: límite MW/min parametrizado.
-- Q: modos consigna Q, factor de potencia y control de tensión V-Q con estatismo (requisitos de
-  control de tensión vigentes: verificar referencia exacta del P.O. aplicable).
-- f: respuesta P-f con banda muerta y estatismo (FSM/LFSM), y emulación de inercia en GFM.
-- Implementación como sistema de bloques discretos con estados explícitos; testeable sin red.
+Régimen cuasiestático, un punto por paso; sin red también se puede probar.
+- Restricción de acceso: `p_poi_mw ≤ poi.access_capacity_mw` en régimen permanente.
+- La batería carga solo de la fotovoltaica por defecto y los convertidores no pasan de su potencia aparente.
+- Rampa de subida opcional en el punto de conexión.
+- Q: control de tensión V-Q con estatismo (ADR 0007), dentro de `±Q_max`.
+- La respuesta a la frecuencia no está aquí: pertenece a la dinámica (§5.6).
 
 ### 5.5 Red y subestación (pandapower)
 - Topología de planta desde `data/topology/plant.yaml`.
 - Red externa: equivalente Thevenin en 220 kV parametrizado por SCR y X/R (red normal / débil).
-- **Subestación vecina** (actualización 4): segundo nudo 220 kV con cargas y otra generación ficticias,
-  unido por línea; permite que el PPC reciba consignas de tensión y vea el efecto de maniobras.
+- **Subestación vecina** (actualización 4, sin empezar): segundo nudo de 220 kV con cargas y otra
+  generación ficticias, unido por línea, para que el PPC reciba consignas de tensión y vea maniobras.
 - Flujo de cargas por paso cuasiestático; cortocircuito IEC 60909 para dimensionado.
 
 ### 5.6 Dinámica RMS (`vega.dynamics`)
-No se escribe un simulador dinámico propio. Se usa **ANDES** (Python, código abierto), que implementa
-los modelos genéricos de segunda generación usados en estudios de conexión de renovables:
-- **FV**: `REGCA1` + `REECA1` (convertidor y control eléctrico), agregado por circuito de MT.
-- **PPC**: `REPCA1` (control de planta: P, Q/V, f) como base; la lógica de reparto FV/BESS y el
-  límite de 120 MW se implementan en `vega.ppc` y se acoplan como consignas.
-- **BESS grid-forming**: `REGF2` (VSM) o `REGCV1`; `REGF1` (droop) como variante de comparación.
-- **BESS grid-following** (contraste en M8/M9): `REGCP1` con PLL.
-- **Red**: equivalente de Thevenin en 220 kV con SCR y X/R del registro, más un sistema reducido
-  con un generador síncrono equivalente (`GENROU`) que fija inercia y frecuencia del sistema.
-- Topología generada desde `data/topology/plant.yaml` (la misma que usa pandapower).
+No se escribe un simulador dinámico propio. Se usa **ANDES** (Python, código abierto, extra `dynamics`
+por su licencia, ADR 0028), con los modelos genéricos que se emplean en estudios de conexión:
+- **BESS grid-forming**: `REGF2` (VSM) con `PLL2`.
+- **BESS grid-following** (contraste): `REGCP1` + `REECA1` con `PLL1`.
+- **Red**: un generador síncrono equivalente (`GENROU` + `TGOV1` + `SEXS`) que fija la inercia y la
+  frecuencia, detrás de la impedancia que da el SCR del registro.
+- **Eventos**: pérdida de generación con red fuerte y débil (ADR 0011 y 0019) y hueco de tensión, solo
+  con la batería que sigue a la red (ADR 0030).
 
-Trabajo propio que sí se hace: ajuste de parámetros a los rangos de la ET-GFM de REE (una vez
-verificados), escenarios, extracción de señales y tests de validación (VALIDATION §2.4).
+La fotovoltaica no participa en estos eventos. Trabajo propio que sí se hace: ajuste de parámetros a los
+rangos de la ET-GFM de REE, escenarios, extracción de señales y tests de validación (VALIDATION §2.4).
 
 Límites declarados en la UI: modelo RMS (fasorial), paso típico 1–10 ms en ANDES pero sin
 transitorios electromagnéticos; el salto de fase se representa como cambio de ángulo en el
@@ -236,20 +229,47 @@ equivalente de red y se observa la respuesta fasorial. Si ANDES no cubre algo, s
 ADR antes de escribir un modelo propio.
 
 ### 5.7 Mercado
-- Precios: OMIE (diario e intradiario, resolución de 15 min desde octubre de 2025; antes, horaria)
-  y e·sios (REE) para precios y servicios de ajuste. El motor debe manejar ambas resoluciones
-  según la fecha simulada.
-  Clave API de e·sios en variable de entorno, nunca en el repo.
-- Optimizador de arbitraje: MILP en HiGHS con horizonte 24–48 h, coste de degradación
-  incluido, restricción de POI compartido con la FV.
-- Resultados con precio real del día: ingresos, ciclos, energía recortada evitada.
+- Precios: mercado diario de OMIE, a 15 min desde octubre de 2025. Sin intradiario ni servicios de
+  ajuste: el cliente de e·sios está aplazado.
+- Optimizador de arbitraje (`vega.market.arbitrage`): MILP en HiGHS, a través de
+  `scipy.optimize.milp`, con horizonte de 24 h en un día y de 48 h en el año, coste de ciclado y el
+  acceso compartido con la FV.
+- Estrategias que se comparan (`vega.market.ems`, ADR 0024): solo FV, reglas fijas, predictiva con la
+  previsión del día anterior y óptimo con todo conocido. De cada una se da de dónde sale lo que añade
+  (ADR 0042).
+- Estudios sobre el año: precio capturado (ADR 0038), tamaño de la batería (ADR 0039), restricciones de
+  red (ADR 0029) y control de tensión (ADR 0031).
 
 ### 5.8 Escenarios
-Los 12 escenarios de la v0 (M1–M12) se reescriben como **configuraciones** del motor
-(fecha, meteorología, evento, parámetros de red), no como curvas guionizadas. Si un escenario
-no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta que pueda.
+Lo que se publica es un cálculo del motor con su fecha, su meteorología y sus parámetros, nunca una
+curva guionizada. De los 12 escenarios de la v0 (M1–M12) se han rehecho los que la web usa: el día
+extremo, los días reales, el año, la pérdida de generación (red fuerte y débil) y el hueco de tensión.
+Los demás no tienen comando ni fecha.
 
-## 6. API del motor (`apps/engine-api`)
+### 5.9 Línea de órdenes y comprobaciones
+
+`python -m vega <comando>` (`vega/cli/`, una familia por módulo). Cada comando carga sus dependencias
+al ejecutarse, y los valores por defecto (rutas y fechas) están en `vega/defaults.py`.
+
+| Comando | Qué hace | Salida |
+|---|---|---|
+| `registry check`, `topology check`, `assets check` | Validan los datos declarados | 0 bien · 1 con problemas |
+| `verify` | Comprueba `apps/web/public` sin escribir: contratos, hashes del registro, de la topología y de los parámetros de cada estudio, Parquet frente a manifiesto, y cifras que comparten `year`, `capture_prices` y `bess_sensitivity`. Los ficheros exportados se generan de nuevo en memoria y se comparan | 0 bien · 1 con problemas |
+| `verify --live-dir DIR` | Lo mismo con una copia de la rama `live-runs`, incluido su histórico | 0 bien · 1 con problemas |
+| `doctor` | Dice qué puede ejecutar esta máquina: Python, dependencias, HiGHS, extras y qué claves hay, sin enseñarlas | 0 si se puede simular · 1 si falta algo necesario |
+| `run launch-day`, `annual`, `run event`, `dip` | Día de referencia, año real, pérdida de generación y hueco de tensión | 0 · 1 si algo falla |
+| `capture`, `sensitivity`, `erni`, `volt` | Estudios sobre el año (§5.7) | 0 · 1 si algo falla |
+| `… export` | Regenera los JSON que lee la web a partir de `data/` | 0 · 1 si algo falla |
+| `run real-days` | Publica los días reales (§8) | 0 · 1 si no hay ningún día · 3 si no puede leer el histórico |
+| `run backfill` | Rellena días del histórico (ADR 0044) | 0 · 1 si algún día queda incompleto · 3 si no puede leer el histórico |
+
+Un argumento mal escrito sale siempre con 2. Los comandos `check`, `verify` y `doctor` aceptan
+`--json`: `ok` más la lista de problemas (en `doctor`, la de comprobaciones). Otra versión del motor en un fichero
+publicado es un aviso, no un error: publicar una versión no cambia las cifras por sí solo.
+
+## 6. API del motor (`apps/engine-api`): sin implementar
+
+La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la web no necesita servidor.
 
 - `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/signals?names=...&from=&to=&decimate=`
 - `POST /runs` (lanza run batch; protegido)
@@ -260,29 +280,25 @@ no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta q
 ## 7. Web (`apps/web`)
 
 ### 7.1 Escena 3D
-- Escala real (1 u = 1 m), origen en el POI, eje +Z al norte (documentado en `scene/README.md`).
-- Campo FV: `InstancedMesh` por tipo de pieza (módulo, tubo de torsión, poste, motor), LOD en
-  3 niveles e impostores a distancia. El número de módulos sale del registro (no se aproxima).
+- Escala real (1 u = 1 m), origen en el POI, eje +Z al norte y +X al oeste (`scene/frame.ts`, con test).
+- Campo FV: `InstancedMesh` por tipo de pieza. El número de seguidores sale de `layout.json`, que sale
+  del registro (no se aproxima).
 - Rotación de cada fila de seguidores = ángulo de backtracking del run en el instante actual.
-- Sol: dirección calculada (pvlib en el run o algoritmo SPA en cliente) para lat/long/hora; luz
-  direccional con sombras en cascada (CSM) y cielo físico (Preetham/Hosek o HDRI calibrado).
-- Postprocesado sobrio: SMAA o TAA, AO (N8AO/GTAO), bloom solo en emisores reales (indicadores),
-  tone mapping AgX o ACES, sin aberración cromática ni viñeteado exagerado.
-- Activos 3D producidos por agentes según `docs/adr/0003-activos-3d-con-agentes.md`: generadores
-  paramétricos en TypeScript por defecto; scripts `bpy` de Blender ejecutados sin interfaz para las
-  piezas protagonistas; MCP de Blender solo para inspección. Dimensiones siempre del registro,
-  texturas CC0, sin marcas comerciales, sin modelos de texto a 3D.
-- Interacción: selección por raycast → ficha técnica; despiece animado de equipos clave
-  (contenedor BESS: racks, HVAC, extinción; MVPS: inversor, trafo, celdas); capas por nivel de
-  tensión con el código de colores de DESIGN §2.
-- Modo cine: recorridos con curvas Catmull-Rom/Bezier, guion en JSON por escenario, sincronizado
-  con el reloj del run.
+- Sol: azimut y elevación del run (pvlib); luz direccional con un mapa de sombras que sigue a la cámara,
+  y cielo atmosférico físico del que salen también los reflejos (ADR 0012, ADR 0017).
+- Sin posprocesado: antialias del propio WebGL y tono ACES. Se dibuja bajo demanda, cero dibujos en reposo.
+- Activos 3D: generadores paramétricos en TypeScript (`assets-src/`, ADR 0003 y 0012) → glTF 2.0 con
+  Meshopt. Dimensiones siempre del registro, sin marcas comerciales, sin modelos de texto a 3D.
+- Interacción: selección por raycast → ficha técnica; cámara libre para arrastrar, girar y acercar. El
+  despiece del contenedor está oculto hasta tener fuente de su protección contra incendios (OPEN_QUESTIONS).
+- `?render=clean` deja la escena sin interfaz para generar el vídeo y la imagen de portada (§7.4).
 
 ### 7.2 HMI / SCADA
 - Una sola pantalla en el lanzamiento (PRODUCT §7): unifilar simplificado, 4 tendencias y lista de
   eventos, sincronizada con la línea de tiempo de la escena. Sin pantallas de detalle por área.
 - Unifilar generado desde la topología con símbolos IEC 60617; estado de interruptores y flujos.
-- Tendencias con uPlot; alarmas con prioridad, reconocimiento y lista cronológica.
+- Tendencias con uPlot y su tabla hora a hora; eventos con prioridad en lista cronológica. No hay
+  reconocimiento de alarmas: lo que se ve es un día ya calculado, no una sala en servicio.
 
 ### 7.3 Presupuesto de rendimiento
 - Objetivo: 60 fps a 1080p en GPU integrada reciente; ≥ 30 fps en móvil de gama media o caída a
@@ -293,12 +309,20 @@ no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta q
   Los fps en CI (GPU por software) no son fiables y no se usan como criterio.
 - Los fps se miden a mano en el portátil de referencia del autor antes de cada tag y se anotan en
   el devlog.
+- Arranque de la escena: el texto, las cifras y la gráfica salen en cuanto llega el día, sin esperar al
+  3D; mientras tanto la escena dice que se está cargando. Los sombreadores se compilan con
+  `compileAsync`, en los hilos del controlador gráfico, y la planta aparece cuando están listos. Tienen
+  que ser los mismos que luego se dibujan: por eso el tipo de sombra se fija al crear el lienzo y se
+  compila con los reflejos ya puestos. Con la caché de sombreadores vacía, en el portátil del autor, la
+  escena baja de 3,2 s a 1,8 s y el tramo más largo con la página parada, de 1,9 s a 0,7 s.
+- Con la escena ya en pantalla se lee por adelantado `year.json`, que usa el cierre, en un momento de
+  inactividad y nunca si el navegador pide ahorrar datos.
 
 ### 7.4 Relato, estado y móvil
 - Los capítulos son datos (`apps/web/src/story/chapters.<lang>.json`): título, texto ≤ 2 frases,
   clave del número protagonista (señal del run o del registro), hora, preset de cámara, capas.
   Cambiar el relato no exige tocar código.
-- Estado de la vista en la URL (`cap`, `t`, `eq`, idioma) con `history.replaceState`; cargar una URL
+- Estado de la vista en la URL (`paso`, `anexo`, `t`, `eq`, `day`, idioma) con `history.replaceState`; cargar una URL
   reconstruye exactamente esa vista.
 - Detección de capacidad al arrancar (WebGL2, prueba de 2 s): calidad alta, media o vídeo.
 - Vídeo del día y vídeo del post: captura determinista fotograma a fotograma con Playwright desde la
@@ -307,11 +331,21 @@ no puede calcularse con rigor todavía, se marca `illustrative` en la UI hasta q
 ## 8. Despliegue y entornos
 - `main` → Vercel producción (web estática con runs publicados).
 - PR → preview de Vercel.
-- `daily-run.yml` (13:20 UTC) → rama de datos `live-runs` (un solo commit, reescrito cada día):
-  `index.json`, `observed.*` y `scheduled.*`. La web los lee de `raw.githubusercontent.com` y
-  solo los ofrece si coinciden `registry_hash` y `topology_hash` (ADR 0014).
-- Motor live y Supabase: proyecto `vega-dev` y `vega-prod`; migraciones solo vía `supabase/migrations`.
-- Secretos (clave e·sios, Supabase service key) en variables de entorno del proveedor.
+- `daily-run.yml` → rama de datos `live-runs` (un solo commit, reescrito en cada publicación). Está
+  programado cada hora, pero GitHub Actions no garantiza los disparos y en la práctica publica entre
+  tres y cinco veces al día: la hora real está en `generated_utc` de `index.json`. Publica `index.json`,
+  `{observed,today,scheduled}.{parquet,manifest.json}` (ADR 0014 y 0015) e `history/` (ADR 0025 y
+  0037). `scripts/live_runs.py` recupera la publicación anterior y no publica un histórico menor.
+  La web los lee de `raw.githubusercontent.com` y solo los ofrece si coinciden `registry_hash` y
+  `topology_hash`.
+- `live-watch.yml` revisa esa rama cada seis horas (`scripts/live_watch.py`): antigüedad, contratos,
+  hashes, días cerrados que faltan e histórico que encoge respecto a la última copia completa que vio.
+  El límite de antigüedad es de 24 h: entre el 10 y el 22 de diciembre de 2026 (33 publicaciones) la
+  espera más larga fue de 21,6 h. Mantiene una sola incidencia y la cierra cuando se arregla, igual
+  que `link-check.yml` y `vigencia.yml` (`scripts/tracked_issue.py`).
+- Supabase: un proyecto, solo para `daily_ledger`; cambios solo con migraciones de `supabase/migrations`,
+  que aplica el autor. Es opcional: sin él, la web y la publicación siguen funcionando.
+- Secretos (clave de servicio de Supabase y claves de los clientes de contraste) en GitHub Secrets.
 
 ### 8.1 Cabeceras de seguridad y caché (`apps/web/vercel.json`)
 Las rutas conocidas de la SPA se reescriben explícitamente a `/index.html` y `trailingSlash` queda en `false`, de modo que cualquier ruta inexistente sirve el archivo estático `404.html` con código HTTP 404 real.
@@ -332,11 +366,11 @@ Las rutas conocidas de la SPA se reescriben explícitamente a `/index.html` y `t
 | Capa | Tecnología |
 |---|---|
 | Monorepo | pnpm workspaces (TS) + uv workspace (Python); Node 22 LTS (`.nvmrc`), Python 3.12 |
-| Web | Vite 7 (Rollup y esbuild en WASM; ADR 0008), React 19, TypeScript estricto, React Three Fiber + drei, pmndrs/postprocessing, Zustand, uPlot |
-| Assets | Generadores paramétricos en TS (three.js + gltf-transform) y scripts `bpy` de Blender (portable, sin interfaz) → glTF 2.0 (Meshopt + KTX2), `gltf-validator`; MCP de Blender opcional |
-| Motor | numpy, scipy, pvlib, pandapower, ANDES, pint, pydantic v2, HiGHS (`highspy`) |
-| API | FastAPI + WebSocket |
-| Datos | Supabase (Postgres + Storage), Parquet (pyarrow) |
+| Web | Vite 7 (Rollup y esbuild en WASM; ADR 0008), React 19, TypeScript estricto, React Three Fiber + drei, Zustand, uPlot |
+| Assets | Generadores paramétricos en TS (gltf-transform) → glTF 2.0 (Meshopt), `gltf-validator`; MCP de Blender opcional |
+| Motor | numpy, scipy (HiGHS a través de `scipy.optimize.milp`), pvlib, pandapower, pint, pydantic v2; ANDES como extra `dynamics` |
+| API | Ninguna; FastAPI + WebSocket para el modo en vivo (§6) |
+| Datos | Parquet (pyarrow) en git y en `live-runs`; Supabase (Postgres) opcional |
 | Calidad | Vitest, Playwright, pytest + hypothesis, ruff, mypy, ESLint |
 | CI/CD | GitHub Actions, Vercel |
 

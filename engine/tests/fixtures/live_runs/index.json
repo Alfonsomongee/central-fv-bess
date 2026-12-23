@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-22T16:58:11Z",
+  "engine_version": "0.1.0",
+  "timezone_display": "Europe/Madrid",
+  "runs": [
+    {
+      "kind": "observed",
+      "date": "2026-12-21",
+      "available": true,
+      "file": "observed",
+      "run_id": "vega-observed-2026-12-21",
+      "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c"
+    },
+    {
+      "kind": "today",
+      "date": "2026-12-22",
+      "available": true,
+      "file": "today",
+      "run_id": "vega-today-2026-12-22",
+      "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c"
+    },
+    {
+      "kind": "scheduled",
+      "date": "2026-12-23",
+      "available": true,
+      "file": "scheduled",
+      "run_id": "vega-scheduled-2026-12-23",
+      "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c"
+    }
+  ]
+}

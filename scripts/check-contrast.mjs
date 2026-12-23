@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 /**
  * Computes WCAG 2.1 contrast ratios for every text/surface and non-text UI colour pair in
- * `packages/ui-tokens/src/index.ts` plus attenuated text opacities in `apps/web/src/global.css`.
+ * `packages/ui-tokens/src/index.ts` plus attenuated text opacities in `apps/web/src/styles/`.
  * Fails with exit code 1 if any pair falls below WCAG AA (4.5:1 normal text, 3.0:1 UI graphics).
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tokensSrc = readFileSync(path.join(ROOT, "packages/ui-tokens/src/index.ts"), "utf8");
-const cssSrc = readFileSync(path.join(ROOT, "apps/web/src/global.css"), "utf8");
+const stylesDir = path.join(ROOT, "apps/web/src/styles");
+const cssSrc = readdirSync(stylesDir)
+  .map((file) => readFileSync(path.join(stylesDir, file), "utf8"))
+  .join("\n");
 
 function extractBlock(source, declPattern) {
   const match = declPattern.exec(source);
@@ -53,7 +56,7 @@ function contrastRatio(a, b) {
 
 function parseCssOpacity(selectorRegex, name) {
   const match = selectorRegex.exec(cssSrc);
-  if (!match || !match[1]) throw new Error(`Missing opacity for ${name} in global.css`);
+  if (!match || !match[1]) throw new Error(`Missing opacity for ${name} in apps/web/src/styles`);
   return Number(match[1]);
 }
 

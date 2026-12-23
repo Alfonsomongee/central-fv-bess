@@ -17,24 +17,38 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Callable, Iterator
 
 import andes
 import numpy as np
 import pandas as pd
 import pytest
+from shared_runs import SharedRuns
 
+from vega.contracts import EventManifest
+from vega.defaults import DEFAULT_RUNS_DIR
 from vega.dynamics import (
     DEFAULT_EVENT_ID,
-    DEFAULT_RUNS_DIR,
     WEAK_GRID_EVENT_ID,
+    CaseTrace,
     DynamicsConfig,
-    EventManifest,
     run_gfm_vs_gfl_event,
     run_single_case,
     total_xeff_at_poi_pu,
 )
 from vega.dynamics.event import SYSTEM_BASE_MVA
 from vega.registry.check import load_registry
+
+pytestmark = pytest.mark.heavy
+
+
+@pytest.fixture(scope="module", autouse=True)
+def single_case_once(shared_runs: SharedRuns) -> Iterator[Callable[..., CaseTrace]]:
+    """The published event is made of cases that the step-halving test integrates too."""
+    once = shared_runs.once(run_single_case)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("vega.dynamics.event.run_single_case", once)
+        yield once
 
 
 def test_andes_official_ieee14_solar_case_runs() -> None:
@@ -421,16 +435,18 @@ def test_gfm_parameters_within_ree_et_gfm_ranges() -> None:
     assert cfg.gfl_model_code == "REGCP1"
 
 
-def test_gfm_vs_gfl_contingency_step_halving_and_30s_stability() -> None:
+def test_gfm_vs_gfl_contingency_step_halving_and_30s_stability(
+    single_case_once: Callable[..., CaseTrace],
+) -> None:
     """VALIDATION §2.4 #5: dt/2 step-halving (<= 0.1 % on Δf_nadir) & 30 s stability."""
     reg = load_registry()
     assert reg.ok
     cfg = DynamicsConfig.from_registry(reg)
 
-    gfm_5ms = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s)
-    gfm_2p5ms = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s / 2.0)
-    gfl_5ms = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s)
-    gfl_2p5ms = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s / 2.0)
+    gfm_5ms = single_case_once(cfg, mode="gfm", timestep_s=cfg.timestep_s)
+    gfm_2p5ms = single_case_once(cfg, mode="gfm", timestep_s=cfg.timestep_s / 2.0)
+    gfl_5ms = single_case_once(cfg, mode="gfl", timestep_s=cfg.timestep_s)
+    gfl_2p5ms = single_case_once(cfg, mode="gfl", timestep_s=cfg.timestep_s / 2.0)
 
     assert gfm_5ms.converged and gfm_2p5ms.converged
     assert gfl_5ms.converged and gfl_2p5ms.converged
@@ -458,8 +474,8 @@ def test_gfm_vs_gfl_contingency_step_halving_and_30s_stability() -> None:
     assert abs(gfm_5ms.rocof_hz_per_s) < rocof_limit
 
     # Post-contingency 30 s stability (no voltage collapse) & analytical steady-state droop check.
-    gfm_30s = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s, window_duration_s=30.0)
-    gfl_30s = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s, window_duration_s=30.0)
+    gfm_30s = single_case_once(cfg, mode="gfm", timestep_s=cfg.timestep_s, window_duration_s=30.0)
+    gfl_30s = single_case_once(cfg, mode="gfl", timestep_s=cfg.timestep_s, window_duration_s=30.0)
     assert gfm_30s.converged and gfl_30s.converged
     assert float(np.min(gfm_30s.v_poi_pu)) >= 0.95 and float(np.max(gfm_30s.v_poi_pu)) <= 1.05
     assert float(np.min(gfl_30s.v_poi_pu)) >= 0.95 and float(np.max(gfl_30s.v_poi_pu)) <= 1.05

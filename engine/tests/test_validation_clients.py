@@ -222,7 +222,7 @@ def test_entsoe_errors_never_contain_the_token(monkeypatch: pytest.MonkeyPatch) 
     def boom(*args: object, **kwargs: object) -> object:
         raise requests.exceptions.InvalidURL(f"bad url ...?securityToken={token}")
 
-    monkeypatch.setattr(entsoe.requests, "get", boom)
+    monkeypatch.setattr(requests, "request", boom)
     with pytest.raises(entsoe.EntsoeError) as exc:
         entsoe._http_get(entsoe.BASE_URL, {"securityToken": token})
     assert token not in str(exc.value)

@@ -1,7 +1,6 @@
 """Field layout in scene coordinates and its layout.json export (ADR 0010)."""
 
 from vega.layout.geometry import (
-    DEFAULT_LAYOUT_JSON_PATH,
     BessBlock,
     FieldLayout,
     PVBlock,
@@ -11,7 +10,6 @@ from vega.layout.geometry import (
 )
 
 __all__ = [
-    "DEFAULT_LAYOUT_JSON_PATH",
     "BessBlock",
     "FieldLayout",
     "PVBlock",

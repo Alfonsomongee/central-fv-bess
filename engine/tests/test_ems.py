@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-import json
-from datetime import date
-from pathlib import Path
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
 import pandas as pd
+import pytest
+from live_fixtures import NOW, TODAY, fake_fetch, fake_prices
 
 from vega.bess import BessModel
-from vega.data.live_weather import FORECAST_URL, SATELLITE_ARCHIVE_URL, fetch_live_weather
-from vega.data.omie import parse_marginalpdbc
+from vega.data.live_weather import fetch_live_weather
+from vega.defaults import REPO_ROOT
 from vega.market import (
     ArbitrageConfig,
     EmsRuleConfig,
@@ -21,9 +21,7 @@ from vega.market import (
     simulate_predictive_mpc,
 )
 from vega.pv import simulate_pv
-from vega.registry.check import REPO_ROOT, load_registry
-
-FIXTURES = Path(__file__).parent / "fixtures" / "live"
+from vega.registry.check import load_registry
 
 
 def _assert_strategy_invariants(res: Any, cfg: ArbitrageConfig, pv_avail: np.ndarray) -> None:
@@ -104,28 +102,20 @@ def test_ems_determinism_and_live_fixture_consistency() -> None:
     cfg = ArbitrageConfig.from_registry(reg)
     rule_cfg = EmsRuleConfig.from_registry(reg)
     bess = BessModel.from_registry(reg)
-    today = date(2026, 12, 10)
     lat = float(reg.parameters["site.latitude_deg"].value)
     lon = float(reg.parameters["site.longitude_deg"].value)
 
-    def _fake_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-        if url == SATELLITE_ARCHIVE_URL:
-            name = "satellite_2026-12-10.json"
-        elif url == FORECAST_URL and int(params["past_days"]) > 1:
-            name = "forecast_observed_2026-12-09.json"
-        elif url == FORECAST_URL and int(params["forecast_days"]) == 2:
-            name = "forecast_today_2026-12-10.json"
-        else:
-            name = "forecast_scheduled_2026-12-11.json"
-        return json.loads((FIXTURES / name).read_text(encoding="utf-8"))  # type: ignore[no-any-return]
-
     w = fetch_live_weather(
-        today, "today", latitude_deg=lat, longitude_deg=lon, today=today, fetch=_fake_fetch
+        TODAY,
+        "today",
+        latitude_deg=lat,
+        longitude_deg=lon,
+        today=TODAY,
+        now_utc=NOW,
+        fetch=fake_fetch,
     )
     assert w.forecast_hourly is not None
-    prices_df = parse_marginalpdbc(
-        (FIXTURES / "marginalpdbc_20261210.1").read_text(encoding="latin-1")
-    )
+    prices_df = fake_prices(TODAY)
     pv_act_ts = simulate_pv(w.hourly, reg).timeseries
     pv_fc_ts = simulate_pv(w.forecast_hourly, reg).timeseries
 
@@ -157,3 +147,88 @@ def test_ems_determinism_and_live_fixture_consistency() -> None:
     _assert_strategy_invariants(cmp_a.predictive_mpc, cfg, pv_act)
     assert cmp_a.fixed_rules.revenue_eur <= cmp_a.perfect_foresight.revenue_eur + 5.0
     assert cmp_a.predictive_mpc.revenue_eur <= cmp_a.perfect_foresight.revenue_eur + 5.0
+
+
+def _toy_plant(**changes: Any) -> tuple[ArbitrageConfig, BessModel]:
+    """1 MW battery without losses, auxiliaries or thermal effects, on hourly steps."""
+    cfg = ArbitrageConfig(
+        dt_h=1.0,
+        p_access_mw=10.0,
+        p_bess_max_mw=1.0,
+        e_nom_mwh=4.0,
+        e_min_mwh=0.0,
+        e_max_mwh=4.0,
+        e_init_mwh=0.0,
+        e_final_min_mwh=0.0,
+        eta_ch=1.0,
+        eta_dis=1.0,
+        charge_from_grid_allowed=False,
+        cycle_cost_eur_per_mwh=5.0,
+    )
+    bess = BessModel(
+        p_nom_mw=1.0,
+        e_nom_mwh=4.0,
+        soc_min_pct=0.0,
+        soc_max_pct=100.0,
+        rte_ac_pct=100.0,
+        aux_standby_pct=0.0,
+        aux_active_pct=0.0,
+        temp_nom_c=25.0,
+        temp_alarm_c=60.0,
+        s_nom_mva=1.0,
+        thermal_tau_h=1.0,
+        thermal_rise_full_load_c=0.0,
+        thermal_load_exponent=2.0,
+        thermal_ambient_coupling=0.0,
+    )
+    return replace(cfg, **changes), bess
+
+
+def test_forecast_error_cost_net_of_cycling_solved_by_hand() -> None:
+    """A3: gross and net forecast error differ in the cycling the better plan also pays.
+
+    Prices 10, 20, 100, 100 EUR/MWh and 1 MW of PV in the first two hours. The forecast misses the
+    second hour, so the controller stores 1 MWh instead of 2:
+
+    - optimum: stores both hours, sells 2 MWh at 100 -> 200 EUR, 10 EUR of cycling;
+    - controller: stores one, sells the other at 20 -> 120 EUR, 5 EUR of cycling.
+
+    Gross error 80 EUR; net error (200 - 10) - (120 - 5) = 75 EUR.
+    """
+    cfg, bess = _toy_plant()
+    cmp = compare_ems_strategies(
+        prices_eur_per_mwh=np.array([10.0, 20.0, 100.0, 100.0]),
+        pv_actual_ac_mw=np.array([1.0, 1.0, 0.0, 0.0]),
+        pv_forecast_ac_mw=np.array([1.0, 0.0, 0.0, 0.0]),
+        temp_air_c=np.full(4, 25.0),
+        arb_cfg=cfg,
+        rule_cfg=EmsRuleConfig.from_registry(load_registry()),
+        bess_model=bess,
+    )
+    assert cmp.predictive_mpc is not None
+    assert cmp.perfect_foresight.revenue_eur == pytest.approx(200.0)
+    assert cmp.predictive_mpc.revenue_eur == pytest.approx(120.0)
+    assert cmp.forecast_error_cost_eur == pytest.approx(80.0)
+    assert cmp.forecast_error_net_eur == pytest.approx(75.0)
+
+    manifest = cmp.to_manifest()
+    assert manifest["forecast_error_cost_eur"] == 80.0
+    assert manifest["forecast_error_net_eur"] == 75.0
+    assert manifest["strategies"]["perfect_foresight"]["final_soc_pct"] == 0.0
+    assert manifest["strategies"]["predictive_mpc"]["final_soc_pct"] == 0.0
+
+
+def test_without_forecast_there_is_no_forecast_error() -> None:
+    cfg, bess = _toy_plant()
+    cmp = compare_ems_strategies(
+        prices_eur_per_mwh=np.array([10.0, 100.0]),
+        pv_actual_ac_mw=np.array([1.0, 0.0]),
+        temp_air_c=np.full(2, 25.0),
+        arb_cfg=cfg,
+        rule_cfg=EmsRuleConfig.from_registry(load_registry()),
+        bess_model=bess,
+    )
+    manifest = cmp.to_manifest()
+    assert manifest["forecast_error_cost_eur"] is None
+    assert manifest["forecast_error_net_eur"] is None
+    assert manifest["strategies"]["predictive_mpc"] is None

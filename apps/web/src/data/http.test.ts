@@ -43,6 +43,25 @@ describe("resilient HTTP layer", () => {
     }
   });
 
+  it("does not count the time in which the page was blocked: a response that arrived meanwhile is kept", async () => {
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) =>
+      new Promise<Response>((resolve, reject) => {
+        const arrival = setTimeout(() => {
+          resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+        }, 45);
+        init.signal?.addEventListener("abort", () => {
+          clearTimeout(arrival);
+          reject(new DOMException("Aborted", "AbortError"));
+        });
+      }),
+    );
+    const pending = fetchJson("/api/blocked", { timeoutMs: 40, dedupe: false });
+    // The 3D scene draws a first frame of several seconds on a computer without a graphics card.
+    const until = performance.now() + 80;
+    while (performance.now() < until);
+    await expect(pending).resolves.toEqual({ ok: true });
+  });
+
   it("aborts with TimeoutError when the server exceeds timeoutMs without retrying", async () => {
     const fetchMock = vi.fn<typeof fetch>(
       (_url, init) =>

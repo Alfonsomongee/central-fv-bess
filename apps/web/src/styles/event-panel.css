@@ -1,0 +1,178 @@
+/* ============================================================================
+   7. Chapter 6 · RMS Dynamic Event Panel (zero clipping at 1280x720, 2x2 KPIs)
+   ============================================================================ */
+.event-panel {
+  position: fixed;
+  top: var(--topbar-live-h, var(--topbar-h));
+  right: 0;
+  bottom: var(--hud-live-h, 112px);
+  z-index: var(--z-panel);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: min(392px, 34vw);
+  overflow: hidden auto;
+  padding: var(--space-1-5) var(--space-2);
+  background: var(--color-surface);
+}
+
+.event-panel__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.event-panel__scope {
+  margin: var(--space-half) 0 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-label);
+  font-size: var(--fs-xs);
+}
+
+.event-panel__note {
+  margin: var(--space-half) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+.event-panel__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.event-panel__control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.event-panel__control-label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+  white-space: nowrap;
+}
+
+.event-panel__modes {
+  display: inline-flex;
+  background: var(--color-bg);
+}
+
+.event-mode-btn {
+  gap: var(--space-half);
+  min-height: 30px;
+  padding: var(--space-half) var(--space-1);
+}
+
+/* The annex is a reading: the plant stays behind, dimmed, and the charts take the attention (T16). */
+.scene--annex canvas,
+.scene--annex .scene__video {
+  filter: brightness(0.5) saturate(0.6);
+}
+
+.event-panel__note-mark {
+  font-weight: 500;
+}
+
+.event-engineers {
+  padding: var(--space-1) 0;
+  font-size: var(--fs-xs);
+}
+
+.event-engineers summary {
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.event-engineers summary:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.event-kpis--engineers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--space-1);
+  padding: 0;
+  border: 0;
+}
+
+.cr-annex-link {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Two indicators of the annex, side by side. */
+.event-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0;
+}
+
+.event-kpi dt {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+}
+
+.event-kpi dd {
+  margin: var(--space-half) 0 0;
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.event-kpi__sub {
+  display: inline;
+  color: var(--color-text-secondary);
+  font-stretch: var(--stretch-label);
+}
+
+.event-plot {
+  padding-top: 0;
+}
+
+.event-plot__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half) var(--space-1);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-half);
+}
+
+.event-plot__title {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+}
+
+.event-plot__vals {
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.event-plot__gfm {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.event-plot__gfl {
+  color: var(--color-text-secondary);
+}
+
+.event-plot__canvas {
+  width: 100%;
+  min-height: 76px;
+}

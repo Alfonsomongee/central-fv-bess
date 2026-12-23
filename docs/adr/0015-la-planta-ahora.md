@@ -68,3 +68,14 @@ anterior.
   el texto lo explica con la hora de Mérida.
 - La rama `live-runs` cambia 24 veces al día. Su tamaño no crece, porque sigue teniendo un único
   commit.
+
+## Enmienda (2026-12-22): cada hora es la programación, no una promesa
+- GitHub no garantiza los disparos y en la práctica publica entre tres y cinco veces al día
+  (`docs/LIVE_DATA.md`). La web ya no dice «se recalcula cada hora»: dice que está programado así y
+  enseña la hora de la última publicación, con su día si no es de hoy.
+- `/operacion` se mantiene al día sola. Solo con la pestaña a la vista, vuelve a leer `index.json`
+  cada diez minutos, al regresar a ella (si ha pasado un minuto) y al cambiar el día local. Si hay
+  una publicación nueva, carga el manifiesto y el Parquet, los comprueba y los cambia de una vez,
+  sin mover la hora elegida ni la posición de la página.
+- Si la comprobación falla, siguen los datos que había y se reintenta en la siguiente. Si son de
+  otro día, un aviso lo dice; ese aviso depende del reloj, no de haber recargado.

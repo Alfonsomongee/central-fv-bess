@@ -22,7 +22,8 @@ import requests
 from vega.data.day_selection import compute_hourly_ineichen_ghi
 from vega.data.live_weather import _BOUNDS, check_plausible
 from vega.data.pvgis import load_pvgis_tmy_hourly
-from vega.registry.check import REPO_ROOT, load_registry
+from vega.defaults import REPO_ROOT
+from vega.registry.check import load_registry
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 HIST_FORECAST_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"

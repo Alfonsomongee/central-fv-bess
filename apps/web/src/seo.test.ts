@@ -1,10 +1,29 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CANONICAL_PATHS, DEFAULT_SITE_URL } from "./siteConfig";
+import { CANONICAL_PATHS, DEFAULT_SITE_URL, ROUTES } from "./siteConfig";
 
 const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
-const appTsx = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
+const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")) as {
+  rewrites: { source: string; destination: string }[];
+};
+
+describe("paths of the site", () => {
+  it("keeps the published addresses and their aliases, in both languages", () => {
+    expect(new Set(ROUTES.map((r) => r.path))).toEqual(
+      new Set([
+        ...["/", "/planta", "/operacion", "/sala-de-control", "/historico", "/un-ano", "/como-esta-hecho"],
+        ...["/en", "/en/planta", "/en/operacion", "/en/sala-de-control", "/en/historico", "/en/un-ano"],
+        "/en/como-esta-hecho",
+      ]),
+    );
+  });
+
+  it("opens each of them on a direct visit, not only from inside the site", () => {
+    const rewritten = vercel.rewrites.filter((r) => r.destination === "/index.html").map((r) => r.source);
+    expect(new Set(rewritten)).toEqual(new Set(ROUTES.map((r) => r.path).filter((path) => path !== "/")));
+  });
+});
 
 describe("generated sitemap.xml and robots.txt", () => {
   it("lists every canonical ES and EN route without aliases or query strings", () => {
@@ -20,13 +39,6 @@ describe("generated sitemap.xml and robots.txt", () => {
       expect(loc).not.toContain("?");
       expect(loc).not.toContain("sala-de-control");
       expect(loc).not.toContain("un-ano");
-    }
-
-    const appRoutes = new Set(
-      [...appTsx.matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => m[1] ?? ""),
-    );
-    for (const canonical of CANONICAL_PATHS) {
-      expect(appRoutes).toContain(canonical);
     }
 
     const alternateLinks = sitemap.match(/<xhtml:link\b[^>]+>/g) ?? [];

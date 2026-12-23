@@ -1,32 +1,20 @@
 """Offline tests for scripts/check_vigencia.py (phase 4.1); no network."""
 
 import copy
-import importlib.util
 import json
-import sys
 from datetime import date
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pytest
+from script_loader import load_script
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "scripts" / "check_vigencia.py"
 SCHEMA = json.loads((ROOT / "packages" / "schema" / "vigencia.v1.schema.json").read_text("utf-8"))
 TODAY = date(2026, 12, 16)
 
 
-def _load() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("check_vigencia", SCRIPT)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["check_vigencia"] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-cv = _load()
+cv = load_script("check_vigencia")
 
 
 def _norma(

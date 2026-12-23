@@ -61,6 +61,11 @@ export function formatNumber(value: number, options: FormatOptions): string {
     .replace("-", "−");
 }
 
+/** Sign of a value as printed with those decimals: a text must not say "charges" next to a 0,0. */
+export function printedSign(value: number, digits: number): number {
+  return Math.sign(Number(value.toFixed(digits)));
+}
+
 /** Formats a value with its unit, e.g. `formatQuantity(-31.2, "MW", …)` → "−31,2 MW" in Spanish. */
 export function formatQuantity(value: number, unit: Unit, options: FormatOptions): string {
   if (!Number.isFinite(value)) {

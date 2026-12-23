@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { parseRegistry } from "../data/registry";
+import { parseRegistry, registryNumber } from "../data/registry";
 import { parseRun, readRunParquet, stepFromLocalTime } from "../data/run";
 import { parseTopology } from "../data/topology";
-import { deriveRunEvents } from "./events";
+import { messages } from "../i18n";
+import { deriveRunEvents, eventText } from "./events";
 import { buildSingleLineSnapshot, flowDirection } from "./singleLine";
 import { buildTrendsData } from "./trends";
 
@@ -68,12 +69,36 @@ describe("control room day events (ISA-18.2)", () => {
     expect(codes.has("BESS_CHG_START")).toBe(true);
     expect(codes.has("BESS_DIS_START")).toBe(true);
     expect(codes.has("POI_PEAK")).toBe(true);
-    // Every event has both ES and EN descriptions and priority in 1..4
+    // Every event has its text in both languages, with every value in place, and priority in 1..4
     for (const ev of events) {
       expect([1, 2, 3, 4]).toContain(ev.priority);
-      expect(ev.summary.es.length).toBeGreaterThan(5);
-      expect(ev.summary.en.length).toBeGreaterThan(5);
+      for (const locale of ["es", "en"] as const) {
+        const text = eventText(ev, messages[locale], locale);
+        expect(text.length).toBeGreaterThan(5);
+        expect(text).not.toMatch(/[{}]/);
+      }
     }
+  });
+
+  /** The published day with another state of charge: `at` maps the step to the percentage. */
+  const withSoc = (at: (step: number) => number) => {
+    const soc = Float64Array.from({ length: run.steps }, (_, i) => at(i));
+    return deriveRunEvents({ ...run, numeric: { ...run.numeric, soc_pct: soc } }, registry);
+  };
+  const stepsOf = (events: ReturnType<typeof deriveRunEvents>, code: string) =>
+    events.filter((e) => e.code === code).map((e) => e.step);
+  const socMin = registryNumber(registry, "bess.soc_min_pct");
+  const socMax = registryNumber(registry, "bess.soc_max_pct");
+
+  it("a day that starts at a limit has not reached it (A18)", () => {
+    expect(stepsOf(withSoc(() => socMin), "BESS_SOC_MIN")).toEqual([]);
+    expect(stepsOf(withSoc(() => socMax), "BESS_SOC_MAX")).toEqual([]);
+  });
+
+  it("says when the battery comes back to the limit it started from", () => {
+    const events = withSoc((i) => (i < 10 ? socMin : i < 40 ? socMax : socMin));
+    expect(stepsOf(events, "BESS_SOC_MAX")).toEqual([10]);
+    expect(stepsOf(events, "BESS_SOC_MIN")).toEqual([40]);
   });
 });
 

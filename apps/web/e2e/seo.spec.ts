@@ -109,7 +109,8 @@ test.describe("Block C SEO metadata, semantic HTML landmarks and sitemaps", () =
       await expect(page.locator("main")).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
       // Wait for route view to finish loading so lazy routes settle headings and landmarks.
-      await expect(page.locator(".view-loading")).toHaveCount(0, { timeout: 10_000 });
+      // «Servicios de red» is not part of it: it loads when the reader comes near (ADR 0045).
+      await expect(page.locator(".view-loading:not(.grid-services *)")).toHaveCount(0, { timeout: 10_000 });
 
       const snapshot = await page.evaluate(() => {
         const metaContent = (selector: string) =>

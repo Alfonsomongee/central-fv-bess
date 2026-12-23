@@ -6,6 +6,13 @@ tolerancia. Si un caso falla, se arregla el modelo o se documenta por qué la re
 Las tolerancias son propuestas iniciales; ajustarlas exige ADR. Las que aplican hoy los tests, la
 interpretación de «exacto» y la regla para tolerancias nuevas están en ADR 0013.
 
+La marca `heavy` de pytest señala los casos que simulan días o años enteros o la dinámica RMS.
+`pnpm check:fast` los deja fuera mientras se desarrolla; `pnpm check` y el CI los ejecutan todos, en
+Linux y en Windows. El CI los reparte en tres lotes paralelos (`engine-tests`) y
+`engine/tests/test_ci_lots.py` comprueba que entre los tres no falta ni se repite ninguno. Dentro de
+una sesión, una simulación con las mismas entradas se calcula una sola vez y cada prueba recibe su
+copia (`engine/tests/shared_runs.py`); las de determinismo ejecutan siempre el modelo dos veces.
+
 ## 1. Invariantes (tests de propiedad, hypothesis)
 
 | Invariante | Tolerancia |
@@ -51,6 +58,9 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Tiempo de descarga a P nominal desde SoC_max hasta SoC_min = E_nom·(SoC_max − SoC_min)·η_dis / P_nom
   ± 1e-4 h (ADR 0013), coherente con 4 h y la ventana de SoC
   (comprobar que los 6,0 MWh del contenedor son energía nominal y no útil: abrir pregunta si no consta).
+- Ciclos equivalentes: un ciclo es la energía útil (`E_nom·(SoC_max − SoC_min)`) descargada en AC. El
+  mismo despacho da el mismo número en el modelo, el EMS y el año (igualdad exacta;
+  `test_bess_validation.py`).
 - Recarga diaria desde FV: contar los días del año en que la FV no puede recargar la energía útil
   de la batería; publicar el número, no ocultarlo (ADR 0002). Se hace sobre el año real de
   `/un-ano` (ADR 0020): un día cuenta cuando la FV, limitada a la potencia de carga y con el
@@ -99,6 +109,19 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Motor EMS en sombra (`test_ems.py`, ADR 0024): todas las estrategias (`fixed_rules`,
   `predictive_mpc`, `perfect_foresight`) respetan los invariantes §1 y cumplen `reglas ≤ óptimo` y
   `MPC ≤ óptimo` en `2026-05-26` y los fixtures reales grabados.
+- Propiedades del despacho (`test_dispatch_properties.py`): en siete días aleatorios y repetibles
+  (precios altos, muy negativos y casi planos, nubes y recorte), con y sin carga desde red, las tres
+  estrategias y el optimizador cumplen los invariantes §1 a `1e-6`, y ningún plan (reglas, MPC, al
+  azar, comprar barato y vender caro, parado) gana más que el óptimo con su mismo objetivo, sus
+  mismos límites y la misma energía final.
+- Coste del error de previsión bruto y neto de ciclado: caso de 4 h con batería sin pérdidas resuelto
+  a mano (`80 €` y `75 €`), igualdad a `1e-6 €` (`test_ems.py`).
+- Desglose del ingreso que añade la batería (ADR 0042, `test_added_value_validation.py`): cuatro
+  cuartos resueltos a mano, a `1e-9 €`; en días con precios negativos, recorte, sin ciclado y con
+  carga desde red, las partidas publicadas suman al céntimo la diferencia con «solo FV».
+- Bucles de la batería (`test_dispatch_characterization.py`): el EMS, el año, el precio capturado y la
+  matriz de sensibilidad dan los resultados redondeados congelados antes de compartir código
+  (igualdad exacta).
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
 ### 2.6 Activos 3D e implantación
@@ -186,6 +209,16 @@ las cifras publicadas por Red Eléctrica.
 - **CAMS solar radiation time-series** (satélite, Copernicus ADS, media horaria en horas con sol): `4.733` horas comparadas, media de referencia `394,061 W/m²`, sesgo **`−10,616 W/m²`**, RMSE **`70,356 W/m²`**, `r = 0,9745`; integral anual `1.814,8 kWh/m²` (ERA5 vía Open-Meteo) frente a `1.865,1 kWh/m²` (CAMS), ratio **`0,9731`**.
 - **AEMET OpenData** (estación `4410X` `MÉRIDA`, `228 m`): `364` días comparados, temperatura media de referencia `18,789 °C`, sesgo **`+0,081 °C`**, RMSE **`1,194 °C`**, `r = 0,9911` y `fields_missing_from_metadatos: []`.
 - **ENTSO-E 17.1.G** (`10YES-REE------0`): `69.935` filas a `15 min` (categoría `A04`: `34.946` filas, media `66,78 €/MWh`, `23,46 %` negativos; `A05`: `34.989` filas, media `101,65 €/MWh`, `9,17 %` negativos).
+
+### 2.12 Acierto de la previsión D−1 (ADR 0043)
+`engine/tests/validation/test_forecast_skill_validation.py`:
+- dos días resueltos a mano: sesgo, MAE, RMSE, MAE relativo, RMSE horario de previsión y persistencia,
+  mejora (`0,7`) y coste neto, a `1e-9`;
+- repetir el día anterior da mejora `0` y una previsión perfecta da `1`;
+- un día sin previsión, sin el día anterior o sin coste no se rellena: se excluye de su cifra y se
+  cuenta;
+- los días de 23 y 25 h se comparan por hora local;
+- 20 días aleatorios con semilla fija coinciden con las fórmulas aplicadas a los cuartos (`1e-9`).
 
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de

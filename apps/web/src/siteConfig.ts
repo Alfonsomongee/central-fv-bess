@@ -1,6 +1,7 @@
 /**
- * Single source of truth for the public site URL (canonical, Open Graph, Twitter Cards).
- * Overridable at build time via `VITE_SITE_URL` without touching source literals.
+ * Single source of truth for the paths of the site and its public URL (canonical, Open Graph, Twitter
+ * Cards). `App.tsx` and `scripts/gen-sitemap.mjs` read both from here; the URL can be overridden at
+ * build time with `VITE_SITE_URL`.
  */
 export const DEFAULT_SITE_URL = "https://web-ekwi.vercel.app";
 
@@ -8,21 +9,37 @@ export const CANONICAL_BASE_PATHS = [
   "/",
   "/planta",
   "/operacion",
-  "/historico",
   "/como-esta-hecho",
+  "/historico",
 ] as const;
 
-export const CANONICAL_PATHS: readonly string[] = [
-  ...CANONICAL_BASE_PATHS,
-  ...CANONICAL_BASE_PATHS.map((path) => (path === "/" ? "/en" : `/en${path}`)),
+export type BasePath = (typeof CANONICAL_BASE_PATHS)[number];
+
+/** Path of the English page: `/en/...` mirrors every Spanish one (PRODUCT §4). */
+export const inEnglish = (path: string): string => (path === "/" ? "/en" : `/en${path}`);
+
+export const CANONICAL_PATHS: readonly string[] = CANONICAL_BASE_PATHS.flatMap((path) => [path, inEnglish(path)]);
+
+const ALIASES: readonly (readonly [string, BasePath])[] = [
+  ["/sala-de-control", "/operacion"],
+  ["/un-ano", "/historico"],
 ];
 
-const ALIAS_TARGETS: Readonly<Record<string, string>> = {
-  "/sala-de-control": "/operacion",
-  "/en/sala-de-control": "/en/operacion",
-  "/un-ano": "/historico",
-  "/en/un-ano": "/en/historico",
-};
+const ALIAS_TARGETS: Readonly<Record<string, string>> = Object.fromEntries(
+  ALIASES.flatMap(([alias, base]) => [
+    [alias, base],
+    [inEnglish(alias), inEnglish(base)],
+  ]),
+);
+
+/** Every path the site answers, in both languages, with the area it opens (PRODUCT §4). */
+export const ROUTES: readonly { readonly path: string; readonly base: BasePath }[] = [
+  ...CANONICAL_BASE_PATHS.map((base) => [base, base] as const),
+  ...ALIASES,
+].flatMap(([path, base]) => [
+  { path, base },
+  { path: inEnglish(path), base },
+]);
 
 /** Trims whitespace and trailing slashes, falling back to `DEFAULT_SITE_URL`. */
 export function normalizeSiteUrl(raw?: string): string {

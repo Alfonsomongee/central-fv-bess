@@ -15,7 +15,6 @@ References:
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -25,36 +24,31 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.data.live_weather import MADRID_TZ, local_day_bounds_utc
-from vega.market import ArbitrageConfig
-from vega.pv import simulate_pv
-from vega.registry.check import (
+from vega.defaults import (
     DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    load_registry,
-)
-from vega.sim.annual import (
+    DEFAULT_ERNI_CSV,
+    DEFAULT_ERNI_DIR,
     DEFAULT_MARKET_CSV,
-    DEFAULT_RUNS_DIR,
+    DEFAULT_REGISTRY_DIR,
     DEFAULT_WEATHER_CSV,
-    DEFAULT_YEAR_END,
-    DEFAULT_YEAR_START,
-    pv_only_export_mw,
-    simulate_year_detailed,
+    REPO_ROOT,
 )
+from vega.market import ArbitrageConfig, pv_only_export_mw
+from vega.pv import simulate_pv
+from vega.registry.check import load_registry
+from vega.sim.annual import DEFAULT_YEAR_END, DEFAULT_YEAR_START, simulate_year_detailed
 
 __all__ = [
     "DEFAULT_ERNI_CSV",
     "ErniOutput",
     "calibrate_export_limit",
     "load_erni_series",
-    "pv_only_export_mw",
     "run_erni",
     "write_erni_artifact",
 ]
 
-DEFAULT_ERNI_CSV = REPO_ROOT / "data" / "market" / "esios_erni_merida220_2025-12_2026-11.csv"
 ERNI_ID = "year_erni"
 
 _NUMERIC_COLUMNS = ("pdbf_re_gwh", "erni_gwh", "erni_pct", "rank")
@@ -366,16 +360,10 @@ def _rounded(kpis: dict[str, float]) -> dict[str, float]:
     return {k: round(v, 2 if k.endswith("_eur") else 3) + 0.0 for k, v in kpis.items()}
 
 
-def write_erni_artifact(output: ErniOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
+def write_erni_artifact(output: ErniOutput, *, out_dir: Path = DEFAULT_ERNI_DIR) -> Path:
     """Write ``<out_dir>/year_erni.json``: manifest and monthly KPIs, apart from ``year.json``."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{ERNI_ID}.json"
-    path.write_text(
-        json.dumps(
-            {"manifest": output.manifest, "months": output.months},
-            ensure_ascii=False,
-            separators=(",", ":"),
-        ),
-        encoding="utf-8",
+    return write_json(
+        out_dir / f"{ERNI_ID}.json",
+        {"manifest": output.manifest, "months": output.months},
+        indent=None,
     )
-    return path

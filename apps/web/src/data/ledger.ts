@@ -1,247 +1,183 @@
 /**
- * Cumulative daily operating ledger reader and CSV/JSON export helpers (ADR 0025).
+ * Daily ledger of the real days and its CSV/JSON downloads (ADR 0025).
  *
- * When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured in the build environment,
- * the browser reads directly from Supabase PostgREST (`public.daily_ledger`). Otherwise — or on
- * fallback — it reads the static `history/daily-ledger.json` written by `.github/workflows/daily-run.yml`.
+ * With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the build, the browser reads the table
+ * `public.daily_ledger`. Without them, or when the table has nothing to give, it reads the file
+ * `history/daily-ledger.json` that the daily workflow publishes.
  */
+import type { LedgerRow } from "@vega/schema/daily-ledger";
 import { csvCredits, LEDGER_SOURCES, PLANT_NOTICE, YEAR_SOURCES } from "./attribution";
 import { fetchJson } from "./http";
 import { LIVE_RUNS_BASE_URL } from "./live";
 
-export interface DailyLedgerRow {
-  readonly date_local: string;
-  readonly day_kind: string;
-  readonly pv_forecast_mwh: number | null;
-  readonly pv_observed_mwh: number;
-  readonly poi_export_mwh: number;
-  readonly bess_charged_mwh: number;
-  readonly bess_discharged_mwh: number;
-  readonly bess_equivalent_cycles: number;
-  readonly bess_aux_mwh: number;
-  readonly bess_temp_cell_max_c: number;
-  readonly price_min_eur_per_mwh: number;
-  readonly price_mean_eur_per_mwh: number;
-  readonly price_max_eur_per_mwh: number;
-  readonly pv_only_revenue_eur: number;
-  readonly revenue_rules_eur: number;
-  readonly revenue_mpc_eur: number | null;
-  readonly revenue_perfect_eur: number;
-  readonly cycle_cost_eur: number;
-  readonly forecast_error_eur: number | null;
-  readonly registry_hash: string;
-  readonly engine_version: string;
-  readonly weather_source: string;
-  readonly updated_utc: string;
-}
+export type DailyLedgerRow = LedgerRow;
 
-export type LedgerSource = "supabase" | "live-runs" | "empty";
-
-export interface LedgerLoadResult {
-  readonly source: LedgerSource;
+export interface DailyLedger {
+  readonly source: "supabase" | "live-runs";
   readonly updatedUtc: string | null;
+  /** Oldest first. */
   readonly rows: readonly DailyLedgerRow[];
+  /** Rows that came but could not be read. */
+  readonly discarded: number;
 }
 
-export const LEDGER_CSV_COLUMNS: readonly (keyof DailyLedgerRow)[] = [
-  "date_local",
-  "day_kind",
-  "pv_forecast_mwh",
-  "pv_observed_mwh",
-  "poi_export_mwh",
-  "bess_charged_mwh",
-  "bess_discharged_mwh",
-  "bess_equivalent_cycles",
-  "bess_aux_mwh",
-  "bess_temp_cell_max_c",
-  "price_min_eur_per_mwh",
-  "price_mean_eur_per_mwh",
-  "price_max_eur_per_mwh",
-  "pv_only_revenue_eur",
-  "revenue_rules_eur",
-  "revenue_mpc_eur",
-  "revenue_perfect_eur",
-  "cycle_cost_eur",
-  "forecast_error_eur",
-  "registry_hash",
-  "engine_version",
-  "weather_source",
-  "updated_utc",
-];
+/**
+ * Income of the predictive strategy as far as it can be set beside the other figures of the row. A closed
+ * day without a usable forecast keeps the one of the run made while it was in progress, which mixed
+ * forecast and observation: that is another calculation.
+ */
+export function closedMpcRevenue(row: DailyLedgerRow): number | null {
+  return row.day_kind === "observed" && row.forecast_run_kind === "today" ? null : row.revenue_mpc_eur;
+}
+
+type ColumnType = "text" | "number" | "number or null" | "optional text" | "optional number";
+
+/** Every column in the order of the CSV that the engine publishes. */
+const COLUMNS = {
+  date_local: "text",
+  day_kind: "text",
+  pv_forecast_mwh: "number or null",
+  pv_observed_mwh: "number",
+  poi_export_mwh: "number",
+  bess_charged_mwh: "number",
+  bess_discharged_mwh: "number",
+  bess_equivalent_cycles: "number",
+  bess_aux_mwh: "number",
+  bess_temp_cell_max_c: "number",
+  price_min_eur_per_mwh: "number",
+  price_mean_eur_per_mwh: "number",
+  price_max_eur_per_mwh: "number",
+  pv_only_revenue_eur: "number",
+  revenue_rules_eur: "number",
+  revenue_mpc_eur: "number or null",
+  revenue_perfect_eur: "number",
+  cycle_cost_eur: "number",
+  forecast_error_eur: "number or null",
+  registry_hash: "text",
+  engine_version: "text",
+  weather_source: "text",
+  updated_utc: "text",
+  cycle_basis: "optional text",
+  pv_available_mwh: "optional number",
+  plant_aux_mwh: "optional number",
+  forecast_error_net_eur: "optional number",
+  forecast_origin: "optional text",
+  forecast_issued_utc: "optional text",
+  forecast_first_issued_utc: "optional text",
+  forecast_run_kind: "optional text",
+  forecast_run_utc: "optional text",
+} as const satisfies Readonly<Record<keyof DailyLedgerRow, ColumnType>>;
+
+const COLUMN_NAMES = Object.keys(COLUMNS) as (keyof DailyLedgerRow)[];
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-function asStr(v: unknown): string | null {
-  return typeof v === "string" && v !== "" ? v : null;
+function isValid(value: unknown, type: ColumnType): boolean {
+  if (value === undefined || value === null) return type.startsWith("optional") || type === "number or null";
+  return type.endsWith("text") ? typeof value === "string" && value !== "" : Number.isFinite(value);
 }
 
-function asNum(v: unknown): number | null {
-  return typeof v === "number" && Number.isFinite(v) ? v : null;
-}
-
-function asNullableNum(v: unknown): number | null {
-  if (v === null || v === undefined) return null;
-  return asNum(v);
-}
-
-export function parseLedgerRow(raw: unknown): DailyLedgerRow | null {
-  if (!isRecord(raw)) return null;
-  const dateLocal = asStr(raw.date_local);
-  const dayKind = asStr(raw.day_kind);
-  const pvObserved = asNum(raw.pv_observed_mwh);
-  const poiExport = asNum(raw.poi_export_mwh);
-  const bessCharged = asNum(raw.bess_charged_mwh);
-  const bessDischarged = asNum(raw.bess_discharged_mwh);
-  const bessCycles = asNum(raw.bess_equivalent_cycles);
-  const bessAux = asNum(raw.bess_aux_mwh);
-  const tempMax = asNum(raw.bess_temp_cell_max_c);
-  const pMin = asNum(raw.price_min_eur_per_mwh);
-  const pMean = asNum(raw.price_mean_eur_per_mwh);
-  const pMax = asNum(raw.price_max_eur_per_mwh);
-  const pvOnlyRev = asNum(raw.pv_only_revenue_eur);
-  const rulesRev = asNum(raw.revenue_rules_eur);
-  const perfectRev = asNum(raw.revenue_perfect_eur);
-  const cycleCost = asNum(raw.cycle_cost_eur);
-  const regHash = asStr(raw.registry_hash);
-  const engineVer = asStr(raw.engine_version);
-  const weatherSrc = asStr(raw.weather_source);
-  const updatedUtc = asStr(raw.updated_utc);
-  if (
-    !dateLocal ||
-    !dayKind ||
-    pvObserved === null ||
-    poiExport === null ||
-    bessCharged === null ||
-    bessDischarged === null ||
-    bessCycles === null ||
-    bessAux === null ||
-    tempMax === null ||
-    pMin === null ||
-    pMean === null ||
-    pMax === null ||
-    pvOnlyRev === null ||
-    rulesRev === null ||
-    perfectRev === null ||
-    cycleCost === null ||
-    !regHash ||
-    !engineVer ||
-    !weatherSrc ||
-    !updatedUtc
-  ) {
-    return null;
+/** A row with the known columns only, or `null` when one of them is not what it should be. */
+function parseLedgerRow(raw: unknown): DailyLedgerRow | null {
+  if (!isRecord(raw) || (raw.day_kind !== "observed" && raw.day_kind !== "today")) return null;
+  const row: Record<string, unknown> = {};
+  for (const name of COLUMN_NAMES) {
+    const value = raw[name];
+    if (!isValid(value, COLUMNS[name])) return null;
+    // An absent column stays absent: it is not the same as a figure that could not be computed.
+    if (value !== undefined) row[name] = value;
   }
+  return row as unknown as DailyLedgerRow;
+}
+
+export function parseLedgerRows(rawRows: readonly unknown[]): Pick<DailyLedger, "rows" | "discarded"> {
+  const rows = rawRows.map(parseLedgerRow).filter((row) => row !== null);
   return {
-    date_local: dateLocal,
-    day_kind: dayKind,
-    pv_forecast_mwh: asNullableNum(raw.pv_forecast_mwh),
-    pv_observed_mwh: pvObserved,
-    poi_export_mwh: poiExport,
-    bess_charged_mwh: bessCharged,
-    bess_discharged_mwh: bessDischarged,
-    bess_equivalent_cycles: bessCycles,
-    bess_aux_mwh: bessAux,
-    bess_temp_cell_max_c: tempMax,
-    price_min_eur_per_mwh: pMin,
-    price_mean_eur_per_mwh: pMean,
-    price_max_eur_per_mwh: pMax,
-    pv_only_revenue_eur: pvOnlyRev,
-    revenue_rules_eur: rulesRev,
-    revenue_mpc_eur: asNullableNum(raw.revenue_mpc_eur),
-    revenue_perfect_eur: perfectRev,
-    cycle_cost_eur: cycleCost,
-    forecast_error_eur: asNullableNum(raw.forecast_error_eur),
-    registry_hash: regHash,
-    engine_version: engineVer,
-    weather_source: weatherSrc,
-    updated_utc: updatedUtc,
+    rows: rows.sort((a, b) => a.date_local.localeCompare(b.date_local)),
+    discarded: rawRows.length - rows.length,
   };
 }
 
-export function parseLedgerRows(rawRows: unknown): DailyLedgerRow[] {
-  if (!Array.isArray(rawRows)) return [];
-  const rows: DailyLedgerRow[] = [];
-  for (const item of rawRows) {
-    const parsed = parseLedgerRow(item);
-    if (parsed) rows.push(parsed);
+/** Rows asked for at once. Supabase gives at most 1000, so a shorter page is the last one. */
+const PAGE_ROWS = 500;
+
+async function readTable(supabaseUrl: string, anonKey: string, signal?: AbortSignal): Promise<DailyLedger> {
+  const endpoint = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/daily_ledger?select=*&order=date_local.desc`;
+  const raw: unknown[] = [];
+  for (;;) {
+    const page = await fetchJson(`${endpoint}&limit=${String(PAGE_ROWS)}&offset=${String(raw.length)}`, {
+      cache: "no-cache",
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+      signal,
+      timeoutMs: 5_000,
+      retries: 0,
+      dedupe: false,
+      label: "supabase ledger",
+    });
+    if (!Array.isArray(page)) throw new Error("supabase ledger: malformed");
+    raw.push(...(page as unknown[]));
+    if (page.length < PAGE_ROWS) break;
   }
-  return rows.sort((a, b) => a.date_local.localeCompare(b.date_local));
+  const { rows, discarded } = parseLedgerRows(raw);
+  const updatedUtc = rows.reduce<string | null>(
+    (latest, r) => (latest === null || r.updated_utc > latest ? r.updated_utc : latest),
+    null,
+  );
+  return { source: "supabase", updatedUtc, rows, discarded };
 }
 
+async function readFile(baseUrl: string, signal?: AbortSignal): Promise<DailyLedger> {
+  const json = await fetchJson(`${baseUrl}history/daily-ledger.json`, {
+    cache: "no-cache",
+    signal,
+    timeoutMs: 6_000,
+    retries: 1,
+    label: "daily-ledger.json",
+  });
+  if (!isRecord(json) || !Array.isArray(json.rows)) throw new Error("daily-ledger.json: malformed");
+  const updatedUtc = typeof json.updated_utc === "string" ? json.updated_utc : null;
+  return { source: "live-runs", updatedUtc, ...parseLedgerRows(json.rows) };
+}
+
+/** Rejects when no source could be read; a ledger without days yet has no rows (A16). */
 export async function loadDailyLedger(
   signal?: AbortSignal,
   config?: { readonly supabaseUrl?: string; readonly supabaseAnonKey?: string; readonly liveRunsBaseUrl?: string },
-): Promise<LedgerLoadResult> {
+): Promise<DailyLedger> {
   const supabaseUrl = (config?.supabaseUrl ?? (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? "").trim();
   const supabaseAnonKey = (
     config?.supabaseAnonKey ??
     (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ??
     ""
   ).trim();
-  const baseUrl = config?.liveRunsBaseUrl ?? LIVE_RUNS_BASE_URL;
-
   if (supabaseUrl !== "" && supabaseAnonKey !== "") {
     try {
-      const endpoint = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/daily_ledger?select=*&order=date_local.asc`;
-      const raw = await fetchJson(endpoint, {
-        cache: "no-cache",
-        headers: {
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
-        },
-        signal,
-        timeoutMs: 5_000,
-        retries: 0,
-        dedupe: false,
-        label: "supabase ledger",
-      });
-      const rows = parseLedgerRows(raw);
-      const updatedUtc = rows.reduce<string | null>(
-        (latest, r) => (latest === null || r.updated_utc > latest ? r.updated_utc : latest),
-        null,
-      );
-      return { source: rows.length > 0 ? "supabase" : "empty", updatedUtc, rows };
-    } catch {
-      if (signal?.aborted) return { source: "empty", updatedUtc: null, rows: [] };
+      const table = await readTable(supabaseUrl, supabaseAnonKey, signal);
+      if (table.rows.length > 0) return table;
+    } catch (e) {
+      if (signal?.aborted) throw e;
     }
   }
-
-  try {
-    const json = await fetchJson(`${baseUrl}history/daily-ledger.json`, {
-      cache: "no-cache",
-      signal,
-      timeoutMs: 6_000,
-      retries: 1,
-      label: "daily-ledger.json",
-    });
-    if (isRecord(json)) {
-      const rows = parseLedgerRows(json.rows);
-      const updatedUtc = asStr(json.updated_utc);
-      return { source: rows.length > 0 ? "live-runs" : "empty", updatedUtc, rows };
-    }
-  } catch {
-    // Missing history file returns empty cleanly without failing the page.
-  }
-
-  return { source: "empty", updatedUtc: null, rows: [] };
+  return readFile(config?.liveRunsBaseUrl ?? LIVE_RUNS_BASE_URL, signal);
 }
 
-function csvCell(v: string | number | null): string {
-  if (v === null) return "";
+function csvCell(v: string | number | null | undefined): string {
+  if (v === null || v === undefined) return "";
   const s = String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function ledgerToCsv(rows: readonly DailyLedgerRow[]): string {
-  const lines = [...csvCredits(LEDGER_SOURCES), LEDGER_CSV_COLUMNS.join(",")];
+  const lines = [...csvCredits(LEDGER_SOURCES), COLUMN_NAMES.join(",")];
   for (const row of rows) {
-    lines.push(LEDGER_CSV_COLUMNS.map((col) => csvCell(row[col])).join(","));
+    lines.push(COLUMN_NAMES.map((col) => csvCell(row[col])).join(","));
   }
   return `${lines.join("\n")}\n`;
 }
 
-export function ledgerToJson(ledger: LedgerLoadResult): string {
+export function ledgerToJson(ledger: DailyLedger): string {
   return JSON.stringify(
     {
       notice: PLANT_NOTICE,

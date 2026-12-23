@@ -10,14 +10,15 @@ a no-redistribution clause, so they stay out.
 from __future__ import annotations
 
 import hashlib
-import json
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from vega import __version__
-from vega.registry.check import REPO_ROOT, Registry, load_registry
+from vega.artifacts import write_json, write_text
+from vega.defaults import REPO_ROOT
+from vega.registry.check import Registry, load_registry
 
 GENERATED = "generated"
 OMIE = "omie"
@@ -112,7 +113,7 @@ FORBIDDEN_FRAGMENTS: tuple[str, ...] = ("redata", "esios", "erni", ".env")
 
 
 def _fmt(reg: Registry, key: str) -> str:
-    return f"{float(reg.parameters[key].value):g}"
+    return f"{reg.number(key):g}"
 
 
 def _sha256(path: Path) -> str:
@@ -181,8 +182,6 @@ def export_dataset(out_dir: Path, *, root: Path = REPO_ROOT) -> Path:
         ],
         "resources": resources,
     }
-    (out_dir / "datapackage.json").write_text(
-        json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
-    )
-    (out_dir / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8", newline="\n")
+    write_json(out_dir / "datapackage.json", package)
+    write_text(out_dir / "SHA256SUMS", "\n".join(sums) + "\n")
     return out_dir

@@ -8,13 +8,9 @@ from pathlib import Path
 import pytest
 
 from vega.cli import main
+from vega.defaults import DEFAULT_TOPOLOGY_JSON_PATH, DEFAULT_TOPOLOGY_PATH
 from vega.registry.check import Registry, load_registry
-from vega.topology import (
-    DEFAULT_TOPOLOGY_JSON_PATH,
-    DEFAULT_TOPOLOGY_PATH,
-    load_topology,
-    topology_to_json,
-)
+from vega.topology import load_topology, topology_to_json
 
 
 @pytest.fixture(scope="module")

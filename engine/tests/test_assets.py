@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from vega.assets import DEFAULT_EQUIPMENT_PATH, load_equipment
+from vega.assets import load_equipment
 from vega.cli import main
+from vega.defaults import DEFAULT_EQUIPMENT_PATH
 from vega.registry.check import Registry, load_registry
 from vega.topology import load_topology
 from vega.topology.generated import PlantTopology
@@ -96,7 +97,8 @@ def test_published_equipment_json_matches_a_fresh_export(
     """apps/web/public/equipment/equipment.json is what the equipment sheet reads (W2-8)."""
     import json
 
-    from vega.assets.export import DEFAULT_EQUIPMENT_JSON_PATH, equipment_to_json
+    from vega.assets.export import equipment_to_json
+    from vega.defaults import DEFAULT_EQUIPMENT_JSON_PATH
 
     result = load_equipment(reg, topo)
     assert result.catalogue is not None

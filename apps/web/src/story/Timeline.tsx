@@ -143,7 +143,7 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
     t.timelineSummaryPrice.replace("{min}", q(sm.priceMin, "€/MWh", 2)).replace("{max}", q(sm.priceMax, "€/MWh", 2)),
     sm.nonPositiveFrom !== null && sm.nonPositiveTo !== null
       ? t.timelineSummaryNonPositive
-          .replace("{hours}", formatNumber(sm.nonPositiveHours, { digits: 1, locale }))
+          .replace("{hours}", q(sm.nonPositiveHours, "h", 1))
           .replace("{from}", sm.nonPositiveFrom)
           .replace("{to}", sm.nonPositiveTo)
       : "",

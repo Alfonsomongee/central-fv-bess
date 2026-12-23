@@ -1,6 +1,6 @@
 """Launch-day selection following the published criterion (docs/DAY_SELECTION.md).
 
-Exact criterion (docs/HANDOFF.md §2 & docs/DAY_SELECTION.md):
+Exact criterion (docs/DAY_SELECTION.md):
 - Period: 2026-03-21 to 2026-06-21 (inclusive).
 - Price: OMIE day-ahead, Spain zone, 15 min; all 16 quarters in 12:00-16:00 (local Europe/Madrid)
   <= 0 EUR/MWh.
@@ -25,11 +25,14 @@ import pvlib
 
 from vega.data.omie import MADRID_TZ, fetch_omie_range
 from vega.data.weather import fetch_open_meteo_hourly
-from vega.registry.check import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, REPO_ROOT, load_registry
-
-DEFAULT_START_DATE = date(2026, 3, 21)
-DEFAULT_END_DATE = date(2026, 6, 21)
-DEFAULT_CACHE_DIR = REPO_ROOT / "data" / "cache"
+from vega.defaults import (
+    DEFAULT_ADR_DIR,
+    DEFAULT_CACHE_DIR,
+    DEFAULT_END_DATE,
+    DEFAULT_REGISTRY_DIR,
+    DEFAULT_START_DATE,
+)
+from vega.registry.check import load_registry
 
 # Published selection criterion thresholds (docs/DAY_SELECTION.md).
 MIDDAY_START_HOUR = 12
@@ -246,12 +249,8 @@ def run_day_selection(
     if not reg.ok:
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
 
-    lat_val = reg.parameters["site.latitude_deg"].value
-    lon_val = reg.parameters["site.longitude_deg"].value
-    if not isinstance(lat_val, int | float) or not isinstance(lon_val, int | float):
-        raise ValueError("site.latitude_deg and site.longitude_deg must be numeric")
-    lat = float(lat_val)
-    lon = float(lon_val)
+    lat = reg.number("site.latitude_deg")
+    lon = reg.number("site.longitude_deg")
 
     prices_df = fetch_omie_range(start_date, end_date, cache_dir=cache_dir, refresh=refresh)
     weather_df, elevation_m = fetch_open_meteo_hourly(

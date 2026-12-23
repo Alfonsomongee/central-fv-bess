@@ -17,7 +17,9 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-import requests
+
+from vega.artifacts import write_json
+from vega.data.http import get_json
 
 OPEN_METEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 _HOURLY_VARS = (
@@ -27,7 +29,6 @@ _HOURLY_VARS = (
     "temperature_2m",
     "wind_speed_10m",
 )
-_USER_AGENT = "vega-del-guadiana-sim/0.0.0 (+https://github.com/Alfonsomongee/central-fv-bess)"
 
 
 def parse_open_meteo_hourly(payload: dict[str, Any]) -> tuple[pd.DataFrame, float]:
@@ -71,7 +72,6 @@ def fetch_open_meteo_hourly(
     end_date: date,
     cache_dir: Path,
     refresh: bool = False,
-    timeout_s: float = 30.0,  # literal-ok: HTTP timeout
 ) -> tuple[pd.DataFrame, float]:
     """Fetch (or read from local gitignored cache) UTC hourly weather for ``[start, end]``.
 
@@ -102,14 +102,7 @@ def fetch_open_meteo_hourly(
             "wind_speed_unit": "ms",
             "timezone": "UTC",
         }
-        resp = requests.get(
-            OPEN_METEO_ARCHIVE_URL,
-            params=params,
-            headers={"User-Agent": _USER_AGENT},
-            timeout=timeout_s,
-        )
-        resp.raise_for_status()
-        payload = resp.json()
-        cache_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        payload = get_json(OPEN_METEO_ARCHIVE_URL, params)
+        write_json(cache_file, payload)
 
     return parse_open_meteo_hourly(payload)

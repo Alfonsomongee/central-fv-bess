@@ -1,0 +1,300 @@
+/* ============================================================================
+   10. History Tabs & Vertical KPI Cards (zero text overlap at any viewport)
+   ============================================================================ */
+.history-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half);
+  margin-top: var(--space-3);
+  background: var(--color-bg);
+}
+
+.history-tab {
+  min-height: 40px;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--fs-xs);
+}
+
+/* Vertical KPI stack: label -> expanded tabular figure -> context (never collides). */
+.year-how,
+.year-more {
+  margin: var(--space-2) 0;
+  font-size: var(--fs-xs);
+}
+
+.year-how summary,
+.year-more summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}
+
+.year-how .hiw-notice__text {
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  background: var(--color-raised);
+  border-left: 2px solid var(--color-text-secondary);
+}
+
+.sizing-table caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.sizing-table__ref {
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.sizing-table__mark {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.year-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+}
+
+.year-hero__figure {
+  margin: 0;
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.year-hero__label {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.year-hero__sub,
+.year-hero__basis {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
+}
+
+.year-bars {
+  margin: 0;
+}
+
+.year-bars svg {
+  display: block;
+  max-width: 100%;
+}
+
+.year-bars__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.year-bars__key::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-1);
+  background: var(--color-text);
+}
+
+.year-bars__key--second::before {
+  background: var(--color-control-normal);
+}
+
+.year-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.year-kpis--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.year-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0;
+  padding: var(--space-1-5) var(--space-2);
+  background: var(--color-raised);
+}
+
+.year-kpi dt {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+  line-height: 1.3;
+}
+
+.year-kpi dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.year-kpi__sub {
+  display: block;
+  font-family: var(--font-sans);
+  font-stretch: var(--stretch-text);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.year-chart {
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.year-chart__title {
+  font-weight: 500;
+}
+
+.year-chart__unit {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.year-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half) var(--space-2);
+  margin: var(--space-half) 0 var(--space-1);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+
+.year-chart__swatch {
+  display: inline-block;
+  width: 16px;
+  margin-right: var(--space-1);
+  vertical-align: middle;
+  border-top: 2px solid;
+}
+
+.year-chart__plot {
+  width: 100%;
+  cursor: crosshair;
+}
+
+.year-chart__plot:focus-visible {
+  outline: 1px solid var(--color-text-secondary);
+  outline-offset: 4px;
+}
+
+.year-chart__plot .u-cursor-x {
+  border-right: 1px solid var(--color-text-secondary);
+}
+
+.year-chart__plot .u-select {
+  background: var(--color-raised);
+  opacity: 0.6;
+}
+
+/* One line, always present, so reading a point never shifts the page. */
+.year-chart__readout {
+  min-height: 1.5em;
+  margin: 0 0 var(--space-half);
+  color: var(--color-text);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.year-chart__hint {
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-stretch: var(--stretch-text);
+}
+
+.year-bars__pair {
+  cursor: default;
+  outline: none;
+}
+
+.year-bars__pair--dim {
+  opacity: 0.4;
+}
+
+.year-bars__pair:focus-visible .year-bars__hit {
+  stroke: var(--color-text-secondary);
+}
+
+.year-bars__hit {
+  fill: transparent;
+}
+
+.year-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.year-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+
+.year-btn {
+  min-height: 36px;
+  padding: 0 var(--space-1-5);
+  color: var(--color-text);
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-label);
+  font-size: var(--fs-xs);
+  background: var(--color-surface);
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--motion-base) var(--easing);
+}
+
+.year-btn:hover:not(:disabled),
+.year-btn:focus-visible:not(:disabled) {
+  background: var(--color-raised);
+}
+
+.year-btn:disabled {
+  color: var(--color-text-secondary);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.history-panel__meta,
+.history-panel__empty {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.history-panel__empty {
+  min-height: 120px;
+  padding: var(--space-2) 0;
+}

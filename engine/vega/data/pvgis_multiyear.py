@@ -30,18 +30,16 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import numpy as np
-import requests
 from pydantic import BaseModel, ConfigDict, Field
 
 from vega import __version__
-from vega.registry.check import REPO_ROOT, Registry
+from vega.artifacts import write_json
+from vega.data.http import RetryPolicy, get_json
+from vega.defaults import PVGIS_DIR
+from vega.registry.check import Registry
 
-PVGIS_DIR = REPO_ROOT / "data" / "weather" / "pvgis"
 ANNUAL_CSV = PVGIS_DIR / "pvgis_seriescalc_merida_annual.csv"
 REQUESTS_JSON = PVGIS_DIR / "pvgis_seriescalc_requests.json"
-DEFAULT_INTERANNUAL_JSON_PATH = (
-    REPO_ROOT / "apps" / "web" / "public" / "validation" / "pvgis_interannual.json"
-)
 SERIESCALC_URL = "https://re.jrc.ec.europa.eu/api/v5_3/seriescalc"
 #: PVGIS-SARAH3 coverage served by API 5.3 (``inputs.meteo_data.year_min/max`` of the response).
 START_YEAR = 2005
@@ -59,21 +57,14 @@ _W_TO_KW = 1e-3  # literal-ok: unit conversion W -> kW (hourly sums of W/m2 or W
 Fetch = Callable[[str, dict[str, str | float | int]], dict[str, Any]]
 
 
-def _pct(reg: Registry, key: str) -> float:
-    value = reg.parameters[key].value
-    if not isinstance(value, int | float) or isinstance(value, bool):
-        raise TypeError(f"{key} is not numeric")
-    return float(value) / 100.0
-
-
 def system_loss_pct(reg: Registry) -> float:
     """Lumped PVGIS ``loss`` equal to the registry DC losses and inverter efficiency (ADR 0007)."""
     chain = (
-        (1.0 - _pct(reg, "pv.dc_soiling_loss_pct"))
-        * (1.0 - _pct(reg, "pv.dc_mismatch_loss_pct"))
-        * (1.0 - _pct(reg, "pv.dc_wiring_loss_pct"))
-        * (1.0 - _pct(reg, "pv.dc_availability_loss_pct"))
-        * _pct(reg, "pv.inverter_efficiency_pct")
+        (1.0 - reg.fraction("pv.dc_soiling_loss_pct"))
+        * (1.0 - reg.fraction("pv.dc_mismatch_loss_pct"))
+        * (1.0 - reg.fraction("pv.dc_wiring_loss_pct"))
+        * (1.0 - reg.fraction("pv.dc_availability_loss_pct"))
+        * reg.fraction("pv.inverter_efficiency_pct")
     )
     return round((1.0 - chain) * 100.0, 2)
 
@@ -81,8 +72,8 @@ def system_loss_pct(reg: Registry) -> float:
 def seriescalc_requests(reg: Registry) -> dict[str, dict[str, str | float | int]]:
     """The three ``seriescalc`` queries, keyed by the annual column they feed."""
     base: dict[str, str | float | int] = {
-        "lat": float(reg.parameters["site.latitude_deg"].value),
-        "lon": float(reg.parameters["site.longitude_deg"].value),
+        "lat": reg.number("site.latitude_deg"),
+        "lon": reg.number("site.longitude_deg"),
         "startyear": START_YEAR,
         "endyear": END_YEAR,
         "outputformat": "json",
@@ -120,10 +111,8 @@ def annual_sums(payload: dict[str, Any], field: str) -> dict[int, tuple[int, flo
 
 
 def _default_fetch(url: str, params: dict[str, str | float | int]) -> dict[str, Any]:
-    response = requests.get(url, params=params, timeout=300)
-    response.raise_for_status()
-    data: dict[str, Any] = response.json()
-    return data
+    # 19 years of hourly data: PVGIS needs minutes, not seconds, to answer.
+    return get_json(url, params, policy=RetryPolicy(timeout_s=300.0))  # literal-ok: timeout (s)
 
 
 def prepare_annual_table(
@@ -175,18 +164,12 @@ def prepare_annual_table(
                     f"{sums['yield_no_horizon_kwh_per_kwp'][year][1]:.2f}",
                 ]
             )
-    requests_json.write_text(
-        json.dumps(
-            {
-                "retrieved_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "requests": record,
-            },
-            indent=2,
-            ensure_ascii=False,
-        )
-        + "\n",
-        encoding="utf-8",
-        newline="\n",
+    write_json(
+        requests_json,
+        {
+            "retrieved_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "requests": record,
+        },
     )
     return out_csv
 
@@ -350,11 +333,4 @@ def build_interannual(
 
 
 def write_interannual(artifact: InterannualArtifact, out: Path) -> Path:
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(artifact.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
-    InterannualArtifact.model_validate_json(out.read_text(encoding="utf-8"))
-    return out
+    return write_json(out, artifact.model_dump(mode="json"), contract=InterannualArtifact)

@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from vega.registry.check import REPO_ROOT, Registry
-
-DEFAULT_REGISTRY_JSON_PATH = REPO_ROOT / "apps" / "web" / "public" / "registry" / "registry.json"
+from vega.registry.check import Registry
 
 
 def registry_to_json(reg: Registry) -> dict[str, Any]:

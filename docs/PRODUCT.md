@@ -51,6 +51,7 @@ cualquier cifra.
 /operacion            Hoy: operación diaria y comparativa EMS (alias: /sala-de-control); prioriza los
                       días reales y recurre al día del recorrido si no hay run real válido
 /operacion?day=observed|today|scheduled|extreme   selección explícita de día (ADR 0014, 0015, 0026)
+/operacion?day=2026-12-21   un día cerrado del archivo (ADR 0044), al que se llega desde el registro diario
 /historico            El año: 1 año real (ADR 0020), registro diario (ADR 0025) y degradación LFP a
                       10 años (ADR 0023), con exportación CSV/JSON (alias: /un-ano)
 /como-esta-hecho      Metodología, validación, fuentes, límites, catálogo de ADRs y repo
@@ -141,12 +142,25 @@ anexo de red. Contiene:
   del día (con el día de hoy, el rótulo dice que mezcla observación y previsión).
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.
 - 4 tendencias del día: P en POI (con la serie contrafactual sin batería en trazo discontinuo y
-  etiquetada), FV vs disponible, P y SoC del BESS, precio.
+  etiquetada), FV vs disponible, P y SoC del BESS, precio. Debajo, plegada, la tabla «Valores de cada
+  hora» con las mismas magnitudes: es la alternativa en texto de las curvas, no una lectura nueva.
 - Lista de eventos del día (consignas del PPC, límites alcanzados).
 - Bloque EMS sombra (ADR 0024): compara para el mismo día **Solo FV**, **Reglas fijas** (tarifa horaria e irradiance forecast), **Predictivo D−1 (MPC)** y **Óptimo teórico (OMIE ex post)**, mostrando el coste en euros del error de previsión y aclarando explícitamente que actúa como modo sombra sobre precios publicados (OMIE, sin servicios de ajuste). Si una estrategia no carga ni descarga en el día, una línea bajo la tabla dice que su diferencia con solo FV es el consumo de los auxiliares de la batería.
 - Selector «Día», «Ayer · Hoy · Mañana · día del recorrido» (ADR 0014, ADR 0015, ADR 0026): sin parámetro `?day=` arranca automáticamente en el
   día real más reciente disponible (`today` → `observed` → `scheduled`); puede conmutarse a **hoy, en curso**, **ayer** (satélite), **mañana** (previsión + OMIE) o al **día extremo** de referencia.
-  Se recalculan cada hora; una nota dice qué es observación, qué es modelo y qué es previsión. El relato de `/planta` permanece siempre en el día extremo de referencia.
+  El cálculo se programa cada hora, pero GitHub puede saltarse ejecuciones: una nota dice la hora real de publicación y qué es observación, qué es modelo y qué es previsión. El relato de `/planta` permanece siempre en el día extremo de referencia.
+- Dentro de «Ver la tabla completa», **de dónde sale lo que añade la batería** (ADR 0042): una frase con
+  las cifras del día y una tabla de cuatro partidas por estrategia que suman lo añadido frente a solo FV.
+  El coste del error de previsión se da **tras el ciclado**; si el run es anterior a esa cifra, se da el
+  bruto y se dice. Un coste negativo no se oculta: se explica cuándo ocurre.
+- **Un día del archivo** (`?day=AAAA-MM-DD`, ADR 0044): se abre desde la fila del registro diario o con
+  el enlace. No añade otro selector: ocupa una casilla más, la primera, mientras está abierto, y las
+  demás casillas sacan de él. Una fecha imposible, futura, sin datos o calculada con otros parámetros
+  da un aviso con salida a «Hoy»; nunca se enseña otro día en su lugar.
+- **«Hoy» se mantiene al día sola**: con la pestaña a la vista, la página comprueba de vez en cuando,
+  al volver a ella y al cambiar el día local si hay una publicación nueva. La cambia entera de una
+  vez, sin perder la hora elegida ni la posición, y lo anuncia a los lectores de pantalla. Si la
+  comprobación falla, siguen los datos que había; si son de otro día, un aviso lo dice.
 - En los días reales, una quinta tendencia (ADR 0016): demanda peninsular real y prevista de Red
   Eléctrica (REData), leída por el navegador, con la parte que cubriría la planta y la fuente con
   fecha y hora completas de consulta.
@@ -158,16 +172,26 @@ Estilo ISA-101: gris, el color solo para lo anormal.
   por mes con y sin batería y tres cifras de apoyo; el resto en «Más cifras». Debajo, «Cuánto cobra
   cada MWh» (ADR 0038): precio capturado del año (media del mercado, solo FV y FV con batería) en tres
   cifras de lectura, sin controles nuevos, y la tabla mes a mes plegada. Tres horizontes en pestañas — año real de 365 días (ADR 0020 con arrastre 48 h, auxiliares y térmica), proyección de degradación LFP a 10 años (ADR 0023) y registro diario acumulado de mercado real (ADR 0025) con exportación CSV/JSON.
+- **Registro diario**: todos los días, sin corte; los acumulados suman solo días cerrados y «hoy» se
+  nombra aparte. Los ciclos van sobre la energía útil. La fecha enlaza con su día en `/operacion` si el
+  archivo lo conserva. Cada pestaña carga y falla por su cuenta: el registro no necesita el año.
+- **«¿Acierta la previsión del día anterior?»** (ADR 0043), bajo el registro: tres cifras con su número de
+  días, barras de energía prevista y disponible por día, y la tabla plegada. Sin controles nuevos. Con
+  menos días de los que pide el fichero no se saca ninguna conclusión, y se dice.
 - En la pestaña del año, una tabla estática «¿Por qué esta batería y no otra?» (ADR 0039): ingreso
   bruto añadido de 16 tamaños precalculados de batería, con la de la planta marcada. En la pestaña de
   degradación, la misma batería con siete costes de ciclado (ciclos, SoH al año diez, ingreso). Son
   tablas de lectura sin controles; no son el «comparador de configuraciones» del §11.
-- **`/como-esta-hecho`**: página de lectura, una columna: qué es y qué no es, diseño de la planta y por qué (ADR resumidas),
+- **`/como-esta-hecho`**: página de lectura, una columna: qué es y qué no es, quién lo ha hecho y por qué (solo lo que ya dicen `CITATION.cff` y el README), diseño de la planta y por qué (ADR resumidas),
   modelos y herramientas, resultados de validación (de MODEL_CARD), límites, fuentes, repo y devlog.
   Es la página que un ingeniero escéptico abre: tiene que resistir.
+- **«Servicios de red»** (ADR 0045), en la misma página y tras la validación: respuesta a un hueco de
+  tensión (tensión, P y Q con red normal y débil, y el perfil de la Orden) y control de tensión (ingreso
+  potencial bajo consigna ilustrativa por mes y curva P-Q). Lectura sin controles nuevos, con los límites
+  a la vista. No se suma a los ingresos de mercado ni se dice que la planta «cumple».
 
 ## 9. Móvil
-- Escena 3D con calidad reducida (LOD agresivo, sin AO, sombras simplificadas) si el dispositivo lo
+- Escena 3D con calidad reducida (menos resolución y sombras más sencillas) si el dispositivo lo
   aguanta; prueba de rendimiento en los 2 primeros segundos.
 - Si no lo aguanta o WebGL falla: **vídeo del día** renderizado desde la propia app, con los mismos
   pasos y textos encima. Nunca pantalla en blanco ni aviso de "usa un ordenador".

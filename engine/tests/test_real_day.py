@@ -1,10 +1,4 @@
-"""Real-day runs (ADR 0014) on recorded provider responses: no network in tests.
-
-Fixtures in ``tests/fixtures/live/`` are verbatim Open-Meteo and OMIE responses downloaded on
-2026-12-10 (Europe/Madrid) for yesterday (2026-12-09), today (2026-12-10, satellite published up
-to 15:00 UTC) and tomorrow (2026-12-11). One satellite response serves yesterday and today: the
-provider answers both with the same request window.
-"""
+"""Real-day runs (ADR 0014) on recorded provider responses (``live_fixtures``): no network."""
 
 from __future__ import annotations
 
@@ -16,6 +10,16 @@ from typing import Any
 import pandas as pd
 import pytest
 import requests
+from live_fixtures import (
+    LAT,
+    LON,
+    NOW,
+    TODAY,
+    fake_fetch,
+    fake_prices,
+    load_fixture,
+    synthetic_fetch,
+)
 
 from vega.bess.model import BessModel
 from vega.data.live_weather import (
@@ -28,37 +32,9 @@ from vega.data.live_weather import (
     local_day_bounds_utc,
     parse_hourly,
 )
-from vega.data.omie import parse_marginalpdbc
 from vega.registry.check import load_registry
-from vega.sim.real_day import madrid_today, run_real_day, run_real_days, target_day
-
-FIXTURES = Path(__file__).parent / "fixtures" / "live"
-TODAY = date(2026, 12, 10)
-LAT, LON = 38.92, -6.34
-
-
-def _load(name: str) -> dict[str, Any]:
-    data: dict[str, Any] = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
-    return data
-
-
-def fake_fetch(url: str, params: dict[str, str | float]) -> dict[str, Any]:
-    if url == SATELLITE_ARCHIVE_URL:
-        return _load("satellite_2026-12-10.json")
-    if url == FORECAST_URL:
-        if int(params["past_days"]) > 1:
-            return _load("forecast_observed_2026-12-09.json")
-        if int(params["forecast_days"]) == 2:
-            return _load("forecast_today_2026-12-10.json")
-        return _load("forecast_scheduled_2026-12-11.json")
-    raise AssertionError(f"unexpected URL {url}")
-
-
-def fake_prices(day: date) -> pd.DataFrame:
-    path = FIXTURES / f"marginalpdbc_{day.strftime('%Y%m%d')}.1"
-    if not path.is_file():
-        raise LiveDataUnavailableError(f"no OMIE file for {day}")
-    return parse_marginalpdbc(path.read_text(encoding="latin-1"))
+from vega.sim.live_publication import run_real_days
+from vega.sim.real_day import madrid_today, run_real_day, target_day
 
 
 def test_target_days_follow_madrid_calendar() -> None:
@@ -91,6 +67,7 @@ def test_live_weather_is_one_complete_local_day(day: date, kind: str) -> None:
         latitude_deg=LAT,
         longitude_deg=LON,
         today=TODAY,
+        now_utc=NOW,
         fetch=fake_fetch,  # type: ignore[arg-type]
     )
     start, end = local_day_bounds_utc(day)
@@ -119,10 +96,11 @@ def test_observed_radiation_is_the_satellite_series() -> None:
         latitude_deg=LAT,
         longitude_deg=LON,
         today=TODAY,
+        now_utc=NOW,
         fetch=fake_fetch,
     )
     sat, _ = parse_hourly(
-        _load("satellite_2026-12-10.json"),
+        load_fixture("satellite_2026-12-10.json"),
         ("shortwave_radiation", "direct_normal_irradiance", "diffuse_radiation"),
     )
     common = w.hourly.index.intersection(sat.index)
@@ -133,7 +111,7 @@ def test_observed_radiation_is_the_satellite_series() -> None:
 
 
 def test_missing_hours_mean_not_published() -> None:
-    payload = _load("satellite_2026-12-10.json")
+    payload = load_fixture("satellite_2026-12-10.json")
     noon = payload["hourly"]["time"].index("2026-12-09T12:00")
     payload["hourly"]["shortwave_radiation"][noon] = None
 
@@ -147,6 +125,7 @@ def test_missing_hours_mean_not_published() -> None:
             latitude_deg=LAT,
             longitude_deg=LON,
             today=TODAY,
+            now_utc=NOW,
             fetch=fetch,
         )
 
@@ -154,11 +133,23 @@ def test_missing_hours_mean_not_published() -> None:
 def test_wrong_direction_is_refused() -> None:
     with pytest.raises(ValueError, match="past day"):
         fetch_live_weather(
-            TODAY, "observed", latitude_deg=LAT, longitude_deg=LON, today=TODAY, fetch=fake_fetch
+            TODAY,
+            "observed",
+            latitude_deg=LAT,
+            longitude_deg=LON,
+            today=TODAY,
+            now_utc=NOW,
+            fetch=fake_fetch,
         )
     with pytest.raises(ValueError, match="future day"):
         fetch_live_weather(
-            TODAY, "scheduled", latitude_deg=LAT, longitude_deg=LON, today=TODAY, fetch=fake_fetch
+            TODAY,
+            "scheduled",
+            latitude_deg=LAT,
+            longitude_deg=LON,
+            today=TODAY,
+            now_utc=NOW,
+            fetch=fake_fetch,
         )
     with pytest.raises(ValueError, match="current day"):
         fetch_live_weather(
@@ -167,6 +158,7 @@ def test_wrong_direction_is_refused() -> None:
             latitude_deg=LAT,
             longitude_deg=LON,
             today=TODAY,
+            now_utc=NOW,
             fetch=fake_fetch,
         )
 
@@ -191,6 +183,8 @@ def test_implausible_values_are_refused() -> None:
 
 
 @pytest.mark.parametrize("kind", ["observed", "today", "scheduled"])
+@pytest.mark.heavy
+@pytest.mark.usefixtures("simulate_once")
 def test_real_day_run_keeps_the_run_invariants(kind: str, tmp_path: Path) -> None:
     """VALIDATION §1 invariants hold on a real day too (simulate_day asserts them per step)."""
     day = target_day(kind, TODAY)  # type: ignore[arg-type]
@@ -198,7 +192,7 @@ def test_real_day_run_keeps_the_run_invariants(kind: str, tmp_path: Path) -> Non
         kind,  # type: ignore[arg-type]
         today=TODAY,
         cache_dir=tmp_path,
-        retrieved_utc="2026-12-10T14:41:36Z",
+        now_utc=NOW,
         fetch=fake_fetch,
         prices=fake_prices(day),
     )
@@ -221,25 +215,32 @@ def test_real_day_run_keeps_the_run_invariants(kind: str, tmp_path: Path) -> Non
     assert ("Satellite" in weather["provider"]) == (kind != "scheduled")
     assert ("forecast" in weather["provider"].lower()) is True
     assert "ficticia" in m["fictional_plant_disclaimer"]
+    # A2: the day and its EMS table count the cycles of the same dispatch on the same energy.
+    assert m["kpis"]["bess_equivalent_cycles_usable"] == pytest.approx(
+        m["ems"]["strategies"]["perfect_foresight"]["bess_equivalent_cycles"], abs=1e-4
+    )
+    assert "usable" in m["assumptions"]["bess_equivalent_cycles_basis"]
     # Energy bookkeeping (VALIDATION §2.7 tolerance): revenue = sum of steps.
     ts = out.timeseries
     assert abs(ts["revenue_step_eur"].sum() - m["kpis"]["hybrid_revenue_eur"]) <= 1e-2
 
 
+@pytest.mark.heavy
+@pytest.mark.usefixtures("simulate_once")
 def test_index_lists_available_and_missing_days(tmp_path: Path) -> None:
     def prices_for(day: date) -> pd.DataFrame:
         if day == date(2026, 12, 11):
             raise LiveDataUnavailableError("OMIE has not published 2026-12-11 yet")
         return fake_prices(day)
 
-    results = run_real_days(
+    report = run_real_days(
         out_dir=tmp_path,
         cache_dir=tmp_path / "cache",
         now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
         fetch=fake_fetch,
         prices_for=prices_for,
     )
-    assert [r.kind for r in results] == ["observed", "today", "scheduled"]
+    assert [r.kind for r in report.days] == ["observed", "today", "scheduled"]
     index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     assert index["schema_version"] == 1
     assert index["generated_utc"] == "2026-12-10T14:41:36Z"
@@ -255,6 +256,7 @@ def test_index_lists_available_and_missing_days(tmp_path: Path) -> None:
         "run_id": "vega-observed-2026-12-09",
         "registry_hash": load_registry().registry_hash,
         "topology_hash": observed["topology_hash"],
+        "files": observed["files"],
     }
     assert scheduled["available"] is False
     assert "not published" in scheduled["reason"]
@@ -266,13 +268,19 @@ def test_index_lists_available_and_missing_days(tmp_path: Path) -> None:
 def test_today_is_satellite_then_forecast() -> None:
     """ADR 0015: observed radiation up to the last published hour, forecast after it."""
     w = fetch_live_weather(
-        TODAY, "today", latitude_deg=LAT, longitude_deg=LON, today=TODAY, fetch=fake_fetch
+        TODAY,
+        "today",
+        latitude_deg=LAT,
+        longitude_deg=LON,
+        today=TODAY,
+        now_utc=NOW,
+        fetch=fake_fetch,
     )
     until = pd.Timestamp(w.sources["observed_until_utc"])
     assert until == pd.Timestamp("2026-12-10T15:00:00Z")
     rad = ("shortwave_radiation", "direct_normal_irradiance", "diffuse_radiation")
-    sat, _ = parse_hourly(_load("satellite_2026-12-10.json"), rad)
-    fc, _ = parse_hourly(_load("forecast_today_2026-12-10.json"), (*rad, "temperature_2m"))
+    sat, _ = parse_hourly(load_fixture("satellite_2026-12-10.json"), rad)
+    fc, _ = parse_hourly(load_fixture("forecast_today_2026-12-10.json"), (*rad, "temperature_2m"))
     past = w.hourly.index[w.hourly.index < until]
     future = w.hourly.index[w.hourly.index >= until]
     assert len(past) + len(future) == 24
@@ -300,6 +308,8 @@ def test_today_before_any_satellite_hour_is_all_forecast() -> None:
     assert out["ghi_w_per_m2"].tolist()[:8] == [5.0, 5.0, 5.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 
 
+@pytest.mark.heavy
+@pytest.mark.usefixtures("simulate_once")
 def test_a_provider_that_does_not_answer_skips_only_that_day(tmp_path: Path) -> None:
     """The hourly workflow survives a timeout: that day is listed as unavailable."""
 
@@ -308,20 +318,22 @@ def test_a_provider_that_does_not_answer_skips_only_that_day(tmp_path: Path) -> 
             raise requests.ReadTimeout("read timed out")
         return fake_fetch(url, params)
 
-    results = run_real_days(
+    report = run_real_days(
         out_dir=tmp_path,
         cache_dir=tmp_path / "cache",
         now_utc=datetime(2026, 12, 10, 14, 41, 36, tzinfo=UTC),
         fetch=fetch,
         prices_for=fake_prices,
     )
-    assert [r.output is not None for r in results] == [True, True, False]
+    assert [r.output is not None for r in report.days] == [True, True, False]
     index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     assert index["runs"][2]["available"] is False
     assert "timed out" in index["runs"][2]["reason"]
 
 
 @pytest.mark.parametrize("kind", ["observed", "today", "scheduled"])
+@pytest.mark.heavy
+@pytest.mark.usefixtures("simulate_once")
 def test_idle_fixed_rules_trail_pv_only_by_the_auxiliary_consumption(
     kind: str, tmp_path: Path
 ) -> None:
@@ -336,7 +348,7 @@ def test_idle_fixed_rules_trail_pv_only_by_the_auxiliary_consumption(
         kind,  # type: ignore[arg-type]
         today=TODAY,
         cache_dir=tmp_path,
-        retrieved_utc="2026-12-10T14:41:36Z",
+        now_utc=NOW,
         fetch=fake_fetch,
         prices=fake_prices(day),
     )
@@ -352,3 +364,71 @@ def test_idle_fixed_rules_trail_pv_only_by_the_auxiliary_consumption(
     aux_cost_eur = float(out.timeseries["price_es_eur_per_mwh"].sum() * aux_idle_mw * dt_h)
     assert aux_cost_eur > 0.0
     assert ems["pv_only_revenue_eur"] - rules["revenue_eur"] == pytest.approx(aux_cost_eur, abs=1.0)
+
+
+def test_the_scheduled_forecast_keeps_the_site_elevation() -> None:
+    """A1: without ``elevation_m`` the forecast ran at sea level and invented a forecast error."""
+    w = fetch_live_weather(
+        date(2026, 12, 11),
+        "scheduled",
+        latitude_deg=LAT,
+        longitude_deg=LON,
+        today=TODAY,
+        now_utc=NOW,
+        fetch=fake_fetch,
+    )
+    assert w.forecast_hourly is not None
+    pd.testing.assert_frame_equal(w.forecast_hourly, w.hourly)
+    assert set(w.forecast_hourly["elevation_m"]) == {w.elevation_m}
+
+
+@pytest.mark.heavy
+@pytest.mark.usefixtures("simulate_once")
+def test_a_scheduled_day_has_no_forecast_error(tmp_path: Path) -> None:
+    """A1: the plan and its forecast are the same series, so the error is zero by construction."""
+    day = target_day("scheduled", TODAY)
+    out = run_real_day(
+        "scheduled",
+        today=TODAY,
+        cache_dir=tmp_path,
+        now_utc=NOW,
+        fetch=fake_fetch,
+        prices=fake_prices(day),
+    )
+    ems = out.manifest["ems"]
+    assert ems["pv_forecast_mwh"] == pytest.approx(ems["pv_actual_mwh"], abs=1e-3)
+    assert ems["forecast_error_cost_eur"] == pytest.approx(0.0, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("now", "day", "hours", "last_satellite_date"),
+    [
+        # 00:30 in Madrid: the UTC date is still the day before, and so is the archive's last date.
+        (datetime(2026, 12, 9, 23, 30, tzinfo=UTC), date(2026, 12, 10), 24, "2026-12-09"),
+        (datetime(2026, 12, 10, 0, 30, tzinfo=UTC), date(2026, 12, 10), 24, "2026-12-10"),
+        # Spring forward (23 h) and fall back (25 h).
+        (datetime(2026, 3, 29, 10, 0, tzinfo=UTC), date(2026, 3, 29), 23, "2026-03-29"),
+        (datetime(2026, 10, 25, 10, 0, tzinfo=UTC), date(2026, 10, 25), 25, "2026-10-25"),
+        # New Year's Eve just after the Madrid midnight.
+        (datetime(2026, 12, 31, 23, 5, tzinfo=UTC), date(2027, 1, 1), 24, "2026-12-31"),
+    ],
+    ids=["midnight", "utc-midnight", "92-quarters", "100-quarters", "new-year"],
+)
+def test_today_only_depends_on_the_injected_clock(
+    now: datetime, day: date, hours: int, last_satellite_date: str
+) -> None:
+    """A9: the archive window follows the run's instant, not the machine's."""
+    assert madrid_today(now) == day
+    seen: list[dict[str, Any]] = []
+    w = fetch_live_weather(
+        day,
+        "today",
+        latitude_deg=LAT,
+        longitude_deg=LON,
+        today=day,
+        now_utc=now,
+        fetch=synthetic_fetch(seen),
+    )
+    assert len(w.hourly) == hours
+    satellite = next(r for r in seen if r["url"] == SATELLITE_ARCHIVE_URL)
+    assert satellite["end_date"] == last_satellite_date

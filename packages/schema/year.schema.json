@@ -1,0 +1,482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/year.schema.json",
+  "title": "YearRun",
+  "description": "`year.json`: one simulated year with real weather and prices, by day (ADR 0020), and the ten-year ageing projection (ADR 0023).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest",
+    "dates",
+    "days",
+    "degradation_10y"
+  ],
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "year_id",
+        "period_start_local",
+        "period_end_local",
+        "engine_version",
+        "registry_hash",
+        "fictional_plant_disclaimer",
+        "model_scope",
+        "sources",
+        "assumptions",
+        "illustrative_parameters",
+        "columns",
+        "kpis"
+      ],
+      "properties": {
+        "year_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period_start_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "period_end_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "engine_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registry_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fictional_plant_disclaimer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "weather",
+            "market"
+          ],
+          "properties": {
+            "weather": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "provider",
+                "file",
+                "license"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "file": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "license": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "market": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "provider",
+                "file",
+                "license"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "file": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "license": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "assumptions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "illustrative_parameters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Keys of `days`, in order."
+        },
+        "kpis": {
+          "description": "Totals of the year.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "days",
+            "pv_ac_available_gwh",
+            "poi_export_gwh",
+            "pv_curtailed_mwh",
+            "pv_only_curtailed_mwh",
+            "bess_discharged_gwh",
+            "bess_equivalent_cycles",
+            "bess_aux_gwh",
+            "bess_temp_cell_max_c",
+            "bess_thermal_alarm_quarters",
+            "revenue_eur",
+            "cycle_cost_eur",
+            "ems_rules_revenue_eur",
+            "ems_rules_added_revenue_eur",
+            "pv_only_revenue_eur",
+            "bess_added_revenue_eur",
+            "days_pv_cannot_recharge",
+            "days_with_negative_prices",
+            "days_with_overnight_carryover",
+            "bess_usable_energy_mwh",
+            "soh_year_10_pct",
+            "usable_energy_year_10_mwh",
+            "cumulative_efc_year_10"
+          ],
+          "properties": {
+            "days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pv_ac_available_gwh": {
+              "type": "number"
+            },
+            "poi_export_gwh": {
+              "type": "number"
+            },
+            "pv_curtailed_mwh": {
+              "type": "number"
+            },
+            "pv_only_curtailed_mwh": {
+              "type": "number"
+            },
+            "bess_discharged_gwh": {
+              "type": "number"
+            },
+            "bess_equivalent_cycles": {
+              "type": "number"
+            },
+            "bess_aux_gwh": {
+              "type": "number"
+            },
+            "bess_temp_cell_max_c": {
+              "type": "number"
+            },
+            "bess_thermal_alarm_quarters": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "revenue_eur": {
+              "type": "number"
+            },
+            "cycle_cost_eur": {
+              "type": "number"
+            },
+            "ems_rules_revenue_eur": {
+              "type": "number"
+            },
+            "ems_rules_added_revenue_eur": {
+              "type": "number"
+            },
+            "pv_only_revenue_eur": {
+              "type": "number"
+            },
+            "bess_added_revenue_eur": {
+              "type": "number"
+            },
+            "days_pv_cannot_recharge": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "days_with_negative_prices": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "days_with_overnight_carryover": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bess_usable_energy_mwh": {
+              "type": "number"
+            },
+            "soh_year_10_pct": {
+              "type": "number"
+            },
+            "usable_energy_year_10_mwh": {
+              "type": "number"
+            },
+            "cumulative_efc_year_10": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "dates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "description": "Local days, in order."
+    },
+    "days": {
+      "description": "One value per date.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pv_ac_available_mwh",
+        "pv_curtailed_mwh",
+        "poi_export_mwh",
+        "bess_charged_mwh",
+        "bess_discharged_mwh",
+        "bess_aux_mwh",
+        "bess_temp_cell_max_c",
+        "bess_thermal_alarm_quarters",
+        "soc_end_pct",
+        "soc_max_pct",
+        "revenue_eur",
+        "cycle_cost_eur",
+        "ems_rules_revenue_eur",
+        "pv_only_revenue_eur",
+        "pv_only_curtailed_mwh",
+        "price_mean_eur_per_mwh",
+        "price_min_eur_per_mwh",
+        "price_max_eur_per_mwh",
+        "negative_price_quarters",
+        "pv_recharge_possible_mwh"
+      ],
+      "properties": {
+        "pv_ac_available_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Available AC PV energy."
+        },
+        "pv_curtailed_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "PV energy curtailed with battery."
+        },
+        "poi_export_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Energy delivered to the grid."
+        },
+        "bess_charged_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "AC energy into the battery."
+        },
+        "bess_discharged_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "AC energy out of the battery."
+        },
+        "bess_aux_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Auxiliary consumption."
+        },
+        "bess_temp_cell_max_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Highest mean cell temperature."
+        },
+        "bess_thermal_alarm_quarters": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Quarter hours with the thermal alarm active."
+        },
+        "soc_end_pct": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "State of charge at the end of the day."
+        },
+        "soc_max_pct": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Highest state of charge."
+        },
+        "revenue_eur": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gross OMIE revenue with battery."
+        },
+        "cycle_cost_eur": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Cycling cost."
+        },
+        "ems_rules_revenue_eur": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gross revenue of the fixed rules."
+        },
+        "pv_only_revenue_eur": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Counterfactual without battery."
+        },
+        "pv_only_curtailed_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Counterfactual: PV energy curtailed."
+        },
+        "price_mean_eur_per_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Mean OMIE price."
+        },
+        "price_min_eur_per_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Lowest OMIE price."
+        },
+        "price_max_eur_per_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Highest OMIE price."
+        },
+        "negative_price_quarters": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Quarter hours with a negative price."
+        },
+        "pv_recharge_possible_mwh": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Energy the PV could store that day within the power limit."
+        }
+      }
+    },
+    "degradation_10y": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AgeingYear"
+      },
+      "description": "Year 0 is the new battery."
+    }
+  },
+  "$defs": {
+    "AgeingYear": {
+      "description": "State of the battery at the end of one year.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "year",
+        "soh_pct",
+        "calendar_loss_pct",
+        "cycling_loss_pct",
+        "usable_energy_mwh",
+        "cumulative_efc",
+        "projected_shifted_mwh",
+        "projected_added_revenue_eur"
+      ],
+      "properties": {
+        "year": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "soh_pct": {
+          "type": "number",
+          "minimum": 0
+        },
+        "calendar_loss_pct": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cycling_loss_pct": {
+          "type": "number",
+          "minimum": 0
+        },
+        "usable_energy_mwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cumulative_efc": {
+          "type": "number",
+          "minimum": 0
+        },
+        "projected_shifted_mwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "projected_added_revenue_eur": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

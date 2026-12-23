@@ -15,17 +15,14 @@ import pandas as pd
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from shared_runs import SharedRuns
 
 from vega.cli import main
+from vega.defaults import DEFAULT_MARKET_CSV, DEFAULT_WEATHER_CSV
 from vega.market import ArbitrageConfig, optimize_arbitrage
 from vega.pv import simulate_pv
 from vega.registry.check import load_registry
-from vega.sim.annual import (
-    DAY_COLUMNS,
-    DEFAULT_MARKET_CSV,
-    DEFAULT_WEATHER_CSV,
-    simulate_year_detailed,
-)
+from vega.sim.annual import DAY_COLUMNS, simulate_year_detailed
 from vega.sim.erni import (
     calibrate_export_limit,
     load_erni_series,
@@ -34,6 +31,8 @@ from vega.sim.erni import (
     write_erni_artifact,
 )
 from vega.sim.erni_post import monthly_figure, post_data, write_erni_post
+
+pytestmark = pytest.mark.heavy
 
 _HEADER = "month,status,pdbf_re_gwh,erni_gwh,erni_pct,rank,source_url,document_date"
 _YEAR = ["2025-12"] + [f"2026-{m:02d}" for m in range(1, 12)]
@@ -46,6 +45,14 @@ _KPIS = (
     "recharged_from_curtailment_mwh",
     "extra_cycles",
 )
+
+
+@pytest.fixture(autouse=True)
+def _year_once(monkeypatch: pytest.MonkeyPatch, shared_runs: SharedRuns) -> None:
+    """The scenarios of these tests share the base days and often the limited ones too."""
+    monkeypatch.setattr(
+        "vega.sim.erni.simulate_year_detailed", shared_runs.once(simulate_year_detailed)
+    )
 
 
 def _row(month: str, pct: float | str | None) -> str:

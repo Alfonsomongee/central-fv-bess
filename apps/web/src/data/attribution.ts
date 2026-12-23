@@ -14,15 +14,17 @@ export interface DataSource {
 
 export const PLANT_NOTICE = "Planta Híbrida Vega del Guadiana: fictional plant; simulated results.";
 
-const OPEN_METEO: DataSource = {
+export const CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/";
+
+export const OPEN_METEO: DataSource = {
   name: "Open-Meteo",
   url: "https://open-meteo.com/",
   provides: "weather input, processed by this project",
-  license: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); free API, non-commercial use",
+  license: `CC BY 4.0 (${CC_BY_URL}); free API, non-commercial use`,
   attribution: "Weather data by Open-Meteo.com (https://open-meteo.com/)",
 };
 
-const OMIE: DataSource = {
+export const OMIE: DataSource = {
   name: "OMIE",
   url: "https://www.omie.es/",
   provides: "day-ahead prices (Spain); revenues are computed from them by this project",

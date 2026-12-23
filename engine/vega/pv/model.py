@@ -55,13 +55,6 @@ def low_irradiance_scaled(poa_w_per_m2: np.ndarray, model: str) -> np.ndarray:
     return np.where(g > 0.0, g * eta, 0.0)
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
 @dataclass(frozen=True)
 class PVSimulationSummary:
     """Aggregated energy and loss breakdown over the simulated horizon."""
@@ -169,8 +162,8 @@ def simulate_pv(
     so the rest of the chain can be compared; the plant itself is always simulated with rows.
     """
     layout = compute_pv_layout(reg)
-    lat = _num(reg, "site.latitude_deg")
-    lon = _num(reg, "site.longitude_deg")
+    lat = reg.number("site.latitude_deg")
+    lon = reg.number("site.longitude_deg")
     elev = elevation_m
     if elev is None:
         elev = float(weather["elevation_m"].iloc[0]) if "elevation_m" in weather.columns else 0.0
@@ -190,23 +183,23 @@ def simulate_pv(
     # not used by the model; published so the scene can show the cloudiness of real days.
     ghi_clear = loc.get_clearsky(midpoints, model="ineichen", solar_position=solar_pos)["ghi"]
 
-    gcr = _num(reg, "pv.tracker_gcr_ratio")
-    max_tilt = _num(reg, "pv.tracker_max_tilt_deg")
-    axis_height_m = _num(reg, "pv.tracker_axis_height_m")
-    albedo = _num(reg, "pv.albedo_ratio")
-    bifaciality_eff = _num(reg, "pv.bifaciality_effective_ratio")
-    iam_a_r = _num(reg, "pv.iam_martin_ruiz_ar_ratio")
-    u0 = _num(reg, "pv.faiman_u0_w_per_m2_k")
-    u1 = _num(reg, "pv.faiman_u1_w_per_m2_k_per_ms")
-    gamma_pdc_per_c = _num(reg, "pv.module_temp_coeff_pdc_pct_per_k") / 100.0
-    inv_eff = _num(reg, "pv.inverter_efficiency_pct") / 100.0
-    p_ac_limit_mw = _num(reg, "pv.ac_power_mw")
+    gcr = reg.number("pv.tracker_gcr_ratio")
+    max_tilt = reg.number("pv.tracker_max_tilt_deg")
+    axis_height_m = reg.number("pv.tracker_axis_height_m")
+    albedo = reg.number("pv.albedo_ratio")
+    bifaciality_eff = reg.number("pv.bifaciality_effective_ratio")
+    iam_a_r = reg.number("pv.iam_martin_ruiz_ar_ratio")
+    u0 = reg.number("pv.faiman_u0_w_per_m2_k")
+    u1 = reg.number("pv.faiman_u1_w_per_m2_k_per_ms")
+    gamma_pdc_per_c = reg.number("pv.module_temp_coeff_pdc_pct_per_k") / 100.0
+    inv_eff = reg.number("pv.inverter_efficiency_pct") / 100.0
+    p_ac_limit_mw = reg.number("pv.ac_power_mw")
 
     dc_derate = (
-        (1.0 - _num(reg, "pv.dc_soiling_loss_pct") / 100.0)
-        * (1.0 - _num(reg, "pv.dc_mismatch_loss_pct") / 100.0)
-        * (1.0 - _num(reg, "pv.dc_wiring_loss_pct") / 100.0)
-        * (1.0 - _num(reg, "pv.dc_availability_loss_pct") / 100.0)
+        (1.0 - reg.number("pv.dc_soiling_loss_pct") / 100.0)
+        * (1.0 - reg.number("pv.dc_mismatch_loss_pct") / 100.0)
+        * (1.0 - reg.number("pv.dc_wiring_loss_pct") / 100.0)
+        * (1.0 - reg.number("pv.dc_availability_loss_pct") / 100.0)
     )
 
     tracked = pvlib.tracking.singleaxis(
@@ -324,7 +317,7 @@ def simulate_pv(
     # ``huld_csi`` the effective irradiance is scaled by the relative efficiency of PVGIS's
     # c-Si Huld model at the 25 °C reference temperature, so only its irradiance terms apply
     # (the temperature effect stays in PVWatts with the registry coefficient).
-    low_irr_model = str(reg.parameters["pv.low_irradiance_model_code"].value)
+    low_irr_model = reg.text("pv.low_irradiance_model_code")
     poa_dc = low_irradiance_scaled(np.asarray(poa_eff, dtype=float), low_irr_model)
     p_dc_raw_mw = pvlib.pvsystem.pvwatts_dc(
         effective_irradiance=poa_dc,

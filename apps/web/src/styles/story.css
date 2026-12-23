@@ -1,0 +1,458 @@
+/* ============================================================================
+   4. Guided Story Panel (`/planta`) — flex bezel slab with pinned step nav
+   ============================================================================ */
+.story {
+  --story-pad-x: var(--space-3);
+  position: fixed;
+  top: var(--topbar-live-h, var(--topbar-h));
+  left: 0;
+  z-index: var(--z-chrome);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(392px, 34vw);
+  max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
+  overflow: hidden;
+  padding: 0;
+  background: var(--color-surface);
+  transition: opacity var(--motion-base) var(--easing);
+}
+
+/*
+ * The tour's text column (T15): from the top bar to the bottom bar, the same height in every step, so the
+ * Previous / Next buttons (pinned at its foot) never move. Text that does not fit scrolls inside it.
+ */
+@media (min-width: 768px) {
+  .story:not(.story--event) {
+    width: min(var(--story-w), 38vw);
+    height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
+    max-height: none;
+    /* Tone A (DESIGN §6): a veil instead of an opaque block, so the plant stays in view; it never
+       drops below the opacity that keeps the column's text legible over the brightest ground. */
+    background: linear-gradient(
+      90deg,
+      rgba(21, 25, 28, 0.9) 0%,
+      rgba(21, 25, 28, 0.82) 70%,
+      rgba(21, 25, 28, 0.6) 100%
+    );
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1365px) {
+  .story:not(.story--event) {
+    width: min(var(--story-w-compact), 38vw);
+  }
+}
+
+/* On short screens the longest sections (the balance and the closing) compact spacing so every
+   chapter fits within the column without clipping CTA or bottom links (A-17). */
+@media (min-width: 768px) and (max-height: 800px) {
+  .story:not(.story--event) .story__scroll {
+    padding: var(--space-1) var(--story-pad-x);
+  }
+
+  .story:not(.story--event) .story__step {
+    margin-bottom: 0;
+  }
+
+  .story:not(.story--event) .story__title {
+    margin-bottom: var(--space-1);
+    line-height: 1.2;
+  }
+
+  .story:not(.story--event) .story__body {
+    line-height: 1.38;
+  }
+
+  .story:not(.story--event) .story__headline {
+    gap: 0;
+    margin-top: var(--space-1);
+    padding: var(--space-half) var(--story-pad-x);
+  }
+
+  .story:not(.story--event) .story__headline-value {
+    line-height: 1.1;
+  }
+
+  .story:not(.story--event) .story__compare-wrap,
+  .story:not(.story--event) .story__hint,
+  .story:not(.story--event) .balance {
+    margin-top: var(--space-1);
+  }
+
+  .story:not(.story--event) .story__points {
+    gap: var(--space-half);
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+  }
+
+  .story:not(.story--event) .story__cta {
+    margin-top: var(--space-1);
+    padding: var(--space-half) var(--space-2);
+    font-size: var(--fs-xs);
+  }
+
+  .story:not(.story--event) .story__links {
+    gap: var(--space-half) var(--space-2);
+    margin-top: var(--space-1);
+  }
+}
+
+/* Name of the equipment the step looks at: the scene's only label (T15). */
+.scene-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  pointer-events: none;
+  padding: var(--space-half) var(--space-1);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+  white-space: nowrap;
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-text);
+  user-select: none;
+}
+
+/* Ultra-thin 2px progress hairline pinned across the top edge of the chapter slab. */
+.story__progress {
+  flex: 0 0 auto;
+  height: 2px;
+  background: var(--hairline);
+}
+
+.story__progress-fill {
+  height: 100%;
+  background: var(--color-text);
+  transition: width var(--motion-base) var(--easing);
+}
+
+/* Inner scrollable region of a standalone panel (the annex, the breadcrumb). */
+.story__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--space-3) var(--story-pad-x) var(--space-2);
+}
+
+.story__step {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-half);
+  margin: 0 0 var(--space-half);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+}
+
+.story__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.story__body {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.52;
+}
+
+/* Unified segmented selector (chapters 3 & 5 comparator). */
+.story__compare-wrap {
+  margin-top: var(--space-2);
+}
+
+.story__compare-heading {
+  display: block;
+  margin-bottom: var(--space-half);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+}
+
+.story__compare {
+  display: inline-flex;
+  flex-wrap: wrap;
+  background: var(--color-bg);
+}
+
+.story__headline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin: var(--space-2) calc(-1 * var(--story-pad-x)) 0;
+  padding: var(--space-2) var(--story-pad-x);
+}
+
+.story__headline-value {
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.story__headline-label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.story__hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.story__hint-link {
+  padding: 0;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-secondary);
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.story__hint-link:hover,
+.story__hint-link:focus-visible {
+  text-decoration-color: var(--color-text);
+}
+
+/* Flex container guarantees Chapter 5 / 6 source links never glue together. */
+.story__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* The closing's three ideas, its way out and the balance's two bars (ADR 0032). */
+.story__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  list-style: none;
+}
+
+.story__points li {
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--color-line);
+}
+
+.story__cta {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  text-decoration: none;
+  background: var(--color-bg);
+  border: 1px solid var(--color-text-secondary);
+  transition: border-color var(--motion-base) var(--easing);
+}
+
+.story__cta:hover,
+.story__cta:focus-visible {
+  border-color: var(--color-text);
+}
+
+.story__cta:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.story__source--button {
+  padding: 0;
+  font-family: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.story__source--button:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.balance__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-half) var(--space-1);
+  align-items: baseline;
+}
+
+.balance__label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.balance__value {
+  font-family: var(--font-data);
+  font-stretch: var(--stretch-data);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.balance__track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 10px;
+  background: var(--color-bg);
+}
+
+.balance__bar {
+  display: block;
+  height: 100%;
+  background: var(--color-text-secondary);
+}
+
+.balance__bar[data-with="true"] {
+  background: var(--color-text);
+}
+
+.story__source,
+.story__next-area {
+  display: inline-block;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 0.2em;
+  transition: color var(--motion-base) var(--easing), text-decoration-color var(--motion-base) var(--easing);
+}
+
+.story__next-area {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text-secondary);
+}
+
+.story__source:hover,
+.story__source:focus-visible,
+.story__next-area:hover,
+.story__next-area:focus-visible {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text);
+}
+
+/* Pinned chapter progression (`data-control="chapters"`) always reachable at slab bottom. */
+
+/* Dimmed breadcrumb when equipment sheet or directory is open (clickable to return). */
+.story--dimmed {
+  width: auto;
+  max-width: 36ch;
+  overflow: visible;
+}
+
+.story--dimmed .story__scroll {
+  padding: var(--space-1) var(--space-2);
+  overflow: visible;
+}
+
+.story--dimmed .story__progress,
+.story--dimmed .story__step,
+.story--dimmed .story__body,
+.story--dimmed .story__headline,
+.story--dimmed .story__compare-wrap,
+.story--dimmed .story__hint,
+.story--dimmed .story__links,
+.story--dimmed .story__rms-note,
+.story--dimmed .glossary-def {
+  display: none;
+}
+
+.story--dimmed .story__title {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+
+.story__breadcrumb-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-half) 0;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.story__breadcrumb-btn:hover,
+.story__breadcrumb-btn:focus-visible {
+  color: var(--color-text);
+}
+
+/* Chapter 6 compact left slab: update --story-pad-x so .story__headline stays flush (0px protrusion). */
+.story--event {
+  --story-pad-x: var(--space-2);
+  width: min(308px, 28vw);
+}
+
+.story--event .story__scroll {
+  padding: var(--space-2) var(--story-pad-x);
+}
+
+.story--event .story__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-md);
+}
+
+.story--event .story__body {
+  font-size: var(--fs-md);
+  line-height: 1.44;
+}
+
+.story--event .story__headline {
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--story-pad-x);
+}
+
+.story--event .story__headline-value {
+  font-size: var(--fs-lg);
+}
+
+.story__rms-note {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-half) var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.38;
+  border-left: 2px solid var(--color-line);
+}
+
+/* Mobile-only contextual tabs for Chapter 6 (hidden on desktop). */
+.event-mobile-tabs {
+  display: none;
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Illustrative values: dotted underline (.claude/rules/web.md). */
+.figure--illustrative {
+  text-decoration: underline dotted var(--color-text-secondary);
+  text-underline-offset: 0.2em;
+}

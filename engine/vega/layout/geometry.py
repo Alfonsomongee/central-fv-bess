@@ -13,24 +13,9 @@ from typing import Any
 
 from vega import __version__
 from vega.pv.layout import compute_pv_layout
-from vega.registry.check import REPO_ROOT, Registry
+from vega.registry.check import Registry
 
-DEFAULT_LAYOUT_JSON_PATH = REPO_ROOT / "apps" / "web" / "public" / "layout" / "layout.json"
 LAYOUT_SCHEMA_VERSION = "1"
-
-
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric, got {type(val).__name__}")
-    return float(val)
-
-
-def _int(reg: Registry, key: str) -> int:
-    val = _num(reg, key)
-    if not val.is_integer():
-        raise ValueError(f"Registry parameter {key!r} must be an integer, got {val}")
-    return int(val)
 
 
 @dataclass(frozen=True)
@@ -143,8 +128,8 @@ class FieldLayout:
 def compute_field_layout(reg: Registry) -> FieldLayout:
     """Place PV blocks, the substation, the BESS yard and the line (ADR 0010)."""
     pv = compute_pv_layout(reg)
-    columns = _int(reg, "layout.block_tracker_columns_count")
-    blocks_ew = _int(reg, "layout.blocks_east_west_count")
+    columns = reg.integer("layout.block_tracker_columns_count")
+    blocks_ew = reg.integer("layout.blocks_east_west_count")
     if pv.mv_station_count % blocks_ew != 0:
         raise ValueError("mv_station_count is not divisible by layout.blocks_east_west_count")
     blocks_ns = pv.mv_station_count // blocks_ew
@@ -155,13 +140,13 @@ def compute_field_layout(reg: Registry) -> FieldLayout:
         raise ValueError(f"{trackers_per_block} trackers per block do not fit {columns} columns")
     rows = trackers_per_block // columns
 
-    col_gap = _num(reg, "layout.tracker_column_gap_m")
-    road = _num(reg, "layout.internal_road_width_m")
-    setback = _num(reg, "layout.fence_setback_m")
-    sub_w = _num(reg, "layout.substation_width_m")
-    sub_d = _num(reg, "layout.substation_depth_m")
-    line_m = _num(reg, "grid.evacuation_line_length_km") * 1000.0
-    tracker_w = _num(reg, "pv.module_length_m")  # 1P: the module length spans east-west
+    col_gap = reg.number("layout.tracker_column_gap_m")
+    road = reg.number("layout.internal_road_width_m")
+    setback = reg.number("layout.fence_setback_m")
+    sub_w = reg.number("layout.substation_width_m")
+    sub_d = reg.number("layout.substation_depth_m")
+    line_m = reg.number("grid.evacuation_line_length_km") * 1000.0
+    tracker_w = reg.number("pv.module_length_m")  # 1P: the module length spans east-west
 
     block_w = rows * pv.row_pitch_m
     block_d = columns * pv.tracker_length_m + (columns - 1) * col_gap
@@ -204,14 +189,14 @@ def compute_field_layout(reg: Registry) -> FieldLayout:
 
 def _bess_yard(reg: Registry, substation: Rect, road_m: float) -> tuple[BessBlock, ...]:
     """BESS yard west of the substation: one east-west row of blocks per feeder."""
-    feeders = _int(reg, "bess.mv_feeder_count")
-    per_feeder = _int(reg, "bess.blocks_per_feeder_count")
-    if _int(reg, "bess.containers_per_block_count") != 4:
+    feeders = reg.integer("bess.mv_feeder_count")
+    per_feeder = reg.integer("bess.blocks_per_feeder_count")
+    if reg.integer("bess.containers_per_block_count") != 4:
         raise ValueError("ADR 0010 places the containers of a BESS block in 2 x 2")
-    c_len = _num(reg, "bess.container_length_m")
-    c_wid = _num(reg, "bess.container_width_m")
-    c_gap = _num(reg, "layout.bess_container_gap_m")
-    b_gap = _num(reg, "layout.bess_block_gap_m")
+    c_len = reg.number("bess.container_length_m")
+    c_wid = reg.number("bess.container_width_m")
+    c_gap = reg.number("layout.bess_container_gap_m")
+    b_gap = reg.number("layout.bess_block_gap_m")
 
     blk_w = 2 * c_len + c_gap
     blk_d = 2 * c_wid + c_gap

@@ -15,6 +15,15 @@ import type { PlantTopology, TopologySwitch } from "../data/topology";
 import { useLocale, useMessages } from "../i18n";
 import { buildSingleLineSnapshot, type FeederBranch, type FlowDirection } from "./singleLine";
 
+/** Acronyms that only the diagram uses (DESIGN §7.2); the others are spelled out in the titles. */
+const TERMS = [
+  ["Q", "termQ"],
+  ["pu", "termPu"],
+  ["SCR", "termScr"],
+  ["OLTC", "termOltc"],
+  ["GIS", "termGis"],
+] as const;
+
 function Breaker({ x, y, sw, labelX }: { x: number; y: number; sw: TopologySwitch | null; labelX?: number }) {
   const closed = sw?.closed ?? true;
   const code = sw?.ansiCode ?? "52";
@@ -222,7 +231,7 @@ export function SingleLineDiagram({
         </div>
       </header>
 
-      <svg className="sld__svg" viewBox="0 0 640 434" preserveAspectRatio="xMidYMin meet" role="img" aria-label={t.sldAriaLabel}>
+      <svg className="sld__svg" viewBox="0 0 640 434" preserveAspectRatio="xMidYMin meet" role="group" aria-label={t.sldAriaLabel}>
         {/* External Grid + POI HV bus */}
         <g
           className="sld__interactive"
@@ -379,6 +388,7 @@ export function SingleLineDiagram({
         <line x1={334} y1={402} x2={618} y2={402} stroke={color.line} strokeWidth={1} />
         <text x={334} y={420} className="sld__subval">
           {t.valueBess}: {q(snap.pBessMw, "MW", 1)} · Q {q(snap.qBessMvar, "Mvar", 1)} · SoC {q(snap.socPct, "%", 0)}
+          {snap.bessThermalAlarm ? " [P1]" : ""}
         </text>
       </svg>
 
@@ -410,6 +420,14 @@ export function SingleLineDiagram({
         {t.sldSymmetricNote.replace("{count}", String(feederCount))} · {t.sldMaxLoading}{" "}
         {q(snap.maxTrafoLoadingPct, "%", 0)} ({t.sldMaxLine} {q(snap.maxLineLoadingPct, "%", 0)})
       </p>
+      <dl className="sld__terms">
+        {TERMS.map(([term, text]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{t[text]}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

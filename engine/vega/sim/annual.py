@@ -17,9 +17,8 @@ References:
 
 from __future__ import annotations
 
-import json
-from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -27,30 +26,38 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
+from vega.artifacts import write_json
 from vega.bess import (
     BessModel,
     LfpDegradationParams,
     degradation_to_dicts,
+    equivalent_full_cycles,
     simulate_degradation_multiyear,
 )
+from vega.contracts import YearRun
 from vega.data.live_weather import local_day_bounds_utc
-from vega.market import ArbitrageConfig, EmsRuleConfig, optimize_arbitrage, simulate_fixed_rules
-from vega.pv import simulate_pv
-from vega.registry.check import (
+from vega.defaults import (
     DEFAULT_ADR_DIR,
+    DEFAULT_MARKET_CSV,
     DEFAULT_REGISTRY_DIR,
+    DEFAULT_RUNS_DIR,
+    DEFAULT_WEATHER_CSV,
     REPO_ROOT,
-    Registry,
-    load_registry,
 )
+from vega.market import (
+    ArbitrageConfig,
+    EmsRuleConfig,
+    pv_only_export_mw,
+    simulate_fixed_rules,
+)
+from vega.pv import simulate_pv
+from vega.registry.check import Registry, load_registry
 from vega.registry.generated import Kind
+from vega.sim.rolling import RollingWindow, dispatch_rolling, rolling_windows
 
 DEFAULT_YEAR_START = date(2025, 12, 1)
 DEFAULT_YEAR_END = date(2026, 11, 30)
 DEFAULT_YEAR_ID = "year"
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
-DEFAULT_WEATHER_CSV = REPO_ROOT / "data" / "weather" / "open_meteo_merida_year_2025-12_2026-11.csv"
-DEFAULT_MARKET_CSV = REPO_ROOT / "data" / "market" / "omie_year_2025-12_2026-11.csv"
 
 #: Registry keys the annual run reads (for its list of illustrative parameters).
 _ANNUAL_KEY_PREFIXES = ("pv.", "site.", "bess.", "market.", "poi.", "ppc.charge_from_grid")
@@ -105,18 +112,49 @@ class AnnualOutput:
     degradation_10y: list[dict[str, Any]]
 
 
-def _num(reg: Registry, key: str) -> float:
-    val = reg.parameters[key].value
-    if not isinstance(val, int | float) or isinstance(val, bool):
-        raise TypeError(f"Registry parameter {key!r} must be numeric")
-    return float(val)
+def _complete_days(pv_index: pd.DatetimeIndex, price_index: pd.DatetimeIndex) -> list[date]:
+    """Local days that both series cover quarter by quarter."""
+    common = pv_index.intersection(price_index)
+    days = []
+    for d in sorted(set(common.tz_convert("Europe/Madrid").date)):
+        t0, t1 = local_day_bounds_utc(d)
+        if pd.date_range(t0, t1, freq="15min", inclusive="left").isin(common).all():
+            days.append(d)
+    return days
 
 
-def pv_only_export_mw(
-    prices_eur_per_mwh: np.ndarray, pv_available_mw: np.ndarray, limit_mw: float | np.ndarray
-) -> np.ndarray:
-    """PV-only counterfactual: export up to the limit, nothing at zero or negative prices."""
-    return np.where(prices_eur_per_mwh > 0.0, np.minimum(pv_available_mw, limit_mw), 0.0)
+def period_windows(
+    *,
+    weather_csv: Path,
+    market_csv: Path,
+    start: date | None,
+    end: date | None,
+    cfg: ArbitrageConfig,
+    reg: Registry,
+) -> list[RollingWindow]:
+    """Rolling windows of a period read from weather and price files.
+
+    Without dates, the period is the published year for its own files, or the first and last
+    complete days that any other pair of files has in common.
+    """
+    weather_h = pd.read_csv(weather_csv, index_col="interval_start_utc", parse_dates=True)
+    prices_df = pd.read_csv(market_csv, index_col="timestamp_utc", parse_dates=True)
+    for frame in (weather_h, prices_df):
+        if frame.index.tz is None:
+            frame.index = frame.index.tz_localize("UTC")
+    pv_ts = simulate_pv(weather_h, reg).timeseries
+    price = prices_df["price_es_eur_per_mwh"]
+    if start is None or end is None:
+        first, last = DEFAULT_YEAR_START, DEFAULT_YEAR_END
+        if (weather_csv, market_csv) != (DEFAULT_WEATHER_CSV, DEFAULT_MARKET_CSV):
+            days = _complete_days(pv_ts.index, price.index)
+            if not days:
+                raise ValueError("The weather and price files have no complete local day in common")
+            first, last = days[0], days[-1]
+        start, end = start or first, end or last
+    if end < start:
+        raise ValueError(f"end {end} < start {start}")
+    return rolling_windows(pv_ts, price, start=start, end=end, cfg=cfg)
 
 
 def simulate_year_detailed(
@@ -139,95 +177,31 @@ def simulate_year_detailed(
     if end < start:
         raise ValueError(f"end {end} < start {start}")
     pv_ts = simulate_pv(weather_h, reg).timeseries
-    pv_ac = pv_ts["p_pv_ac_mw"]
-    temp_air = pv_ts["temp_air_c"]
-    price = prices_df["price_es_eur_per_mwh"]
-
     cfg = ArbitrageConfig.from_registry(reg)
     rule_cfg = EmsRuleConfig.from_registry(reg)
     dt_h = cfg.dt_h
-    freq = f"{round(dt_h * 60)}min"
     bess_model = BessModel.from_registry(reg)
-    bess_state = bess_model.initial_state(soc_pct=_num(reg, "market.initial_soc_pct"))
-    rules_state = bess_state
+    initial_state = bess_model.initial_state(soc_pct=reg.number("market.initial_soc_pct"))
+    rules_state = initial_state
+    windows = rolling_windows(
+        pv_ts,
+        prices_df["price_es_eur_per_mwh"],
+        start=start,
+        end=end,
+        cfg=cfg,
+        export_limit_mw=export_limit_mw,
+    )
 
     rows: list[dict[str, float]] = []
-    index: list[date] = []
     soc_chunks: list[np.ndarray] = []
     temp_chunks: list[np.ndarray] = []
     quarter_chunks: list[pd.DataFrame] = []
 
-    day = start
-    while day <= end:
-        t0, t1 = local_day_bounds_utc(day)
-        grid_day = pd.date_range(t0, t1, freq=freq, inclusive="left")
-        if day < end:
-            _, t2 = local_day_bounds_utc(day + timedelta(days=1))
-            grid_horizon = pd.date_range(t0, t2, freq=freq, inclusive="left")
-        else:
-            grid_horizon = grid_day
-
-        pv_win = pv_ac.reindex(grid_horizon)
-        price_win = price.reindex(grid_horizon)
-        temp_day = temp_air.reindex(grid_day)
-        if pv_win.isna().any() or price_win.isna().any() or temp_day.isna().any():
-            raise ValueError(f"{day}: weather or prices do not cover the rolling horizon")
-
-        avail_win = pv_win.to_numpy(dtype=float)
-        prices_win = price_win.to_numpy(dtype=float)
-        limit_win: np.ndarray | None = None
-        if export_limit_mw is not None:
-            limit_on_grid = export_limit_mw.reindex(grid_horizon)
-            if limit_on_grid.isna().any():
-                raise ValueError(f"{day}: export limit does not cover the rolling horizon")
-            limit_win = np.minimum(limit_on_grid.to_numpy(dtype=float), cfg.p_access_mw)
-        res = optimize_arbitrage(
-            prices_eur_per_mwh=prices_win,
-            pv_available_ac_mw=avail_win,
-            cfg=replace(
-                cfg,
-                e_init_mwh=bess_state.energy_mwh,
-                e_final_min_mwh=cfg.e_min_mwh,
-            ),
-            export_limit_mw=limit_win,
-        )
-        if not res.optimal:
-            raise RuntimeError(f"{day}: arbitrage MILP not optimal ({res.message})")
-
-        n_day = len(grid_day)
-        avail = avail_win[:n_day]
-        prices = prices_win[:n_day]
-        p_pv_d = res.p_pv_mw[:n_day]
-        p_bess_cmd_d = res.p_bess_mw[:n_day]
-        temp_d = temp_day.to_numpy(dtype=float)
-
-        p_bess_act = np.zeros(n_day, dtype=float)
-        p_aux_d = np.zeros(n_day, dtype=float)
-        soc_d = np.zeros(n_day, dtype=float)
-        temp_cell_d = np.zeros(n_day, dtype=float)
-        alarm_count = 0
-
-        for k in range(n_day):
-            step = bess_model.step(
-                bess_state,
-                p_cmd_mw=float(p_bess_cmd_d[k]),
-                dt_h=dt_h,
-                temp_air_c=float(temp_d[k]),
-            )
-            bess_state = step.next_state
-            p_bess_act[k] = step.p_bess_mw
-            p_aux_d[k] = step.p_aux_mw
-            soc_d[k] = bess_state.soc_pct
-            temp_cell_d[k] = bess_state.temp_cell_c
-            if step.thermal_alarm:
-                alarm_count += 1
-
-        soc_chunks.append(soc_d)
-        temp_chunks.append(temp_cell_d)
-
-        p_ch_d = np.maximum(0.0, -p_bess_act)
-        p_dis_d = np.maximum(0.0, p_bess_act)
-        p_net = p_pv_d + p_bess_act - p_aux_d
+    for d in dispatch_rolling(windows, cfg=cfg, bess_model=bess_model, initial_state=initial_state):
+        prices, avail = d.prices_eur_per_mwh, d.pv_available_mw
+        p_ch_d, p_dis_d, p_net = d.bess.p_charge_mw, d.bess.p_discharge_mw, d.p_net_mw
+        soc_chunks.append(d.bess.soc_pct)
+        temp_chunks.append(d.bess.temp_cell_c)
 
         # Causal fixed-rules EMS over the same day, carrying SoC across days.
         rules_day = simulate_fixed_rules(
@@ -236,7 +210,7 @@ def simulate_year_detailed(
             arb_cfg=cfg,
             rule_cfg=rule_cfg,
             bess_model=bess_model,
-            temp_air_c=temp_d,
+            temp_air_c=d.temp_air_c,
             initial_state=rules_state,
             preserve_final_soc=False,
         )
@@ -244,33 +218,37 @@ def simulate_year_detailed(
 
         # PV-only counterfactual, as in the published day: same POI limit, PV curtailed at
         # zero or negative prices, BESS stopped with zero auxiliary load.
-        limit_d = np.full(n_day, cfg.p_access_mw) if limit_win is None else limit_win[:n_day]
+        limit_d = (
+            np.full(len(prices), cfg.p_access_mw)
+            if d.export_limit_mw is None
+            else d.export_limit_mw
+        )
         p_cf = pv_only_export_mw(prices, avail, limit_d)
         limited = bool(limit_d.min() < cfg.p_access_mw)
         quarter_chunks.append(
             pd.DataFrame(
                 {
-                    "p_export_mw": p_pv_d + p_bess_act,
+                    "p_export_mw": d.p_pv_mw + d.bess.p_bess_mw,
                     "p_charge_mw": p_ch_d,
                     "export_limit_mw": limit_d,
                     "p_pv_only_mw": p_cf,
                     "p_pv_only_unlimited_mw": pv_only_export_mw(prices, avail, cfg.p_access_mw),
                 },
-                index=grid_day,
+                index=d.quarters,
             )
         )
         rows.append(
             {
                 "pv_ac_available_mwh": float(avail.sum() * dt_h),
-                "pv_curtailed_mwh": float((avail - p_pv_d).sum() * dt_h),
+                "pv_curtailed_mwh": float((avail - d.p_pv_mw).sum() * dt_h),
                 "poi_export_mwh": float(p_net.sum() * dt_h),
                 "bess_charged_mwh": float(p_ch_d.sum() * dt_h),
                 "bess_discharged_mwh": float(p_dis_d.sum() * dt_h),
-                "bess_aux_mwh": float(p_aux_d.sum() * dt_h),
-                "bess_temp_cell_max_c": float(temp_cell_d.max()),
-                "bess_thermal_alarm_quarters": float(alarm_count),
-                "soc_end_pct": float(soc_d[-1]),
-                "soc_max_pct": float(soc_d.max()),
+                "bess_aux_mwh": float(d.bess.p_aux_mw.sum() * dt_h),
+                "bess_temp_cell_max_c": float(d.bess.temp_cell_c.max()),
+                "bess_thermal_alarm_quarters": float(d.bess.thermal_alarm.sum()),
+                "soc_end_pct": float(d.bess.soc_pct[-1]),
+                "soc_max_pct": float(d.bess.soc_pct.max()),
                 "revenue_eur": float((prices * p_net).sum() * dt_h),
                 "cycle_cost_eur": float((p_dis_d * cfg.cycle_cost_eur_per_mwh).sum() * dt_h),
                 "ems_rules_revenue_eur": np.nan if limited else float(rules_day.revenue_eur),
@@ -287,10 +265,8 @@ def simulate_year_detailed(
                 ),
             }
         )
-        index.append(day)
-        day += timedelta(days=1)
 
-    df = pd.DataFrame(rows, index=pd.Index([d.isoformat() for d in index], name="date_local"))
+    df = pd.DataFrame(rows, index=pd.Index([w.day.isoformat() for w in windows], name="date_local"))
     return AnnualDetailedSimulation(
         days=df[list(DAY_COLUMNS)],
         soc_pct_series=np.concatenate(soc_chunks),
@@ -317,7 +293,7 @@ def simulate_days(
 def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
     """Totals of the year from the daily table."""
     cfg = ArbitrageConfig.from_registry(reg)
-    usable = cfg.e_max_mwh - cfg.e_min_mwh
+    usable = cfg.usable_energy_mwh
     soc_min_pct = 100.0 * cfg.e_min_mwh / cfg.e_nom_mwh
     discharged = float(days["bess_discharged_mwh"].sum())
     revenue = float(days["revenue_eur"].sum())
@@ -330,7 +306,7 @@ def annual_kpis(days: pd.DataFrame, reg: Registry) -> dict[str, float | int]:
         "pv_curtailed_mwh": round(float(days["pv_curtailed_mwh"].sum()), 1),
         "pv_only_curtailed_mwh": round(float(days["pv_only_curtailed_mwh"].sum()), 1),
         "bess_discharged_gwh": round(discharged / 1000.0, 3),
-        "bess_equivalent_cycles": round(discharged / usable, 1),
+        "bess_equivalent_cycles": round(equivalent_full_cycles(discharged, usable), 1),
         "bess_aux_gwh": round(float(days["bess_aux_mwh"].sum()) / 1000.0, 3),
         "bess_temp_cell_max_c": round(float(days["bess_temp_cell_max_c"].max()), 2),
         "bess_thermal_alarm_quarters": int(days["bess_thermal_alarm_quarters"].sum()),
@@ -370,16 +346,16 @@ def run_annual(
     days = sim.days
     kpis = annual_kpis(days, reg)
 
-    deg_years = int(_num(reg, "bess.deg_horizon_years_count"))
+    deg_years = int(reg.number("bess.deg_horizon_years_count"))
     deg_params = LfpDegradationParams.from_registry(reg)
     deg_points = simulate_degradation_multiyear(
         soc_pct_series=sim.soc_pct_series,
         temp_cell_c_series=sim.temp_cell_c_series,
         dt_h=sim.dt_h,
         params=deg_params,
-        e_nom_mwh=_num(reg, "bess.energy_mwh"),
-        soc_min_pct=_num(reg, "bess.soc_min_pct"),
-        soc_max_pct=_num(reg, "bess.soc_max_pct"),
+        e_nom_mwh=reg.number("bess.energy_mwh"),
+        soc_min_pct=reg.number("bess.soc_min_pct"),
+        soc_max_pct=reg.number("bess.soc_max_pct"),
         years=deg_years,
         annual_shifted_mwh_y1=float(days["bess_discharged_mwh"].sum()),
         annual_added_revenue_y1_eur=float(kpis["bess_added_revenue_eur"]),
@@ -458,18 +434,13 @@ def run_annual(
 
 def write_annual_artifact(output: AnnualOutput, *, out_dir: Path = DEFAULT_RUNS_DIR) -> Path:
     """Write ``<out_dir>/year.json``: manifest plus columnar daily table (small, for the web)."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{output.year_id}.json"
     payload = {
         "manifest": output.manifest,
         "dates": list(output.days.index),
         "days": {c: [round(float(v), 3) for v in output.days[c]] for c in DAY_COLUMNS},
         "degradation_10y": output.degradation_10y,
     }
-    path.write_text(
-        json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-    )
-    return path
+    return write_json(out_dir / f"{output.year_id}.json", payload, indent=None, contract=YearRun)
 
 
 def prepare_annual_inputs(
@@ -489,8 +460,8 @@ def prepare_annual_inputs(
 
     reg = load_registry(registry_dir, adr_dir)
     weather, elevation_m = fetch_open_meteo_hourly(
-        latitude_deg=_num(reg, "site.latitude_deg"),
-        longitude_deg=_num(reg, "site.longitude_deg"),
+        latitude_deg=reg.number("site.latitude_deg"),
+        longitude_deg=reg.number("site.longitude_deg"),
         start_date=start,
         end_date=end,
         cache_dir=cache_dir,

@@ -1,4 +1,5 @@
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -7,6 +8,37 @@ import path from "node:path";
 // run under the observed name to exercise the day selector.
 export const PUBLIC_RUNS = path.join(import.meta.dirname, "..", "public", "runs");
 export const PUBLISHED = "2026-05-26";
+
+/** What the engine writes in `history/` when no day has closed yet. */
+function emptyHistory(updatedUtc: string): Readonly<Record<string, object>> {
+  const common = { schema_version: 1, updated_utc: updatedUtc };
+  return {
+    "history/index.json": { ...common, files: {}, days: [] },
+    "history/daily-ledger.json": { ...common, columns: [], rows: [] },
+    "history/forecast-skill.json": {
+      ...common,
+      engine_version: "test",
+      min_days_count: 30,
+      summary: {
+        days_count: 0,
+        excluded_count: 0,
+        bias_mwh: null,
+        mae_mwh: null,
+        rmse_mwh: null,
+        mae_relative_pct: null,
+        persistence_days_count: 0,
+        hourly_rmse_mw: null,
+        persistence_hourly_rmse_mw: null,
+        skill_vs_persistence: null,
+        net_cost_eur: null,
+        net_cost_days_count: 0,
+      },
+      days: [],
+    },
+  };
+}
+
+const liveFile = (route: Route): string => new URL(route.request().url()).pathname.split("/live-runs/")[1] ?? "";
 
 export async function stubLiveRuns(page: Page, serveObserved = false): Promise<void> {
   const manifest = JSON.parse(readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8")) as {
@@ -34,11 +66,10 @@ export async function stubLiveRuns(page: Page, serveObserved = false): Promise<v
     ],
   };
   await page.route("**/live-runs/**", async (route) => {
-    const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    const name = liveFile(route);
     if (name === "index.json") return route.fulfill({ json: index });
-    if (name === "daily-ledger.json") {
-      return route.fulfill({ json: { schema_version: 1, updated_utc: "2026-12-10T07:05:00Z", columns: [], rows: [] } });
-    }
+    const history = emptyHistory("2026-12-10T07:05:00Z")[name];
+    if (history) return route.fulfill({ json: history });
     if (serveObserved && name === "observed.manifest.json") {
       return route.fulfill({ path: path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`) });
     }
@@ -100,15 +131,120 @@ export async function stubTodayRun(page: Page, nowUtc: string, observedUntilUtc:
   };
   await page.clock.setFixedTime(new Date(nowUtc));
   await page.route("**/live-runs/**", async (route) => {
-    const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+    const name = liveFile(route);
     if (name === "index.json") return route.fulfill({ json: index });
-    if (name === "daily-ledger.json") {
-      return route.fulfill({ json: { schema_version: 1, updated_utc: "2026-05-26T10:25:00Z", columns: [], rows: [] } });
-    }
+    const history = emptyHistory("2026-05-26T10:25:00Z")[name];
+    if (history) return route.fulfill({ json: history });
     if (name === "today.manifest.json") {
       return route.fulfill({ json: { ...manifest, real_day_kind: "today", observed_until_utc: observedUntilUtc } });
     }
     if (name === "today.parquet") return route.fulfill({ path: path.join(PUBLIC_RUNS, `${PUBLISHED}.parquet`) });
     return route.fulfill({ status: 404 });
   });
+}
+
+type RealDay = "observed" | "today" | "scheduled";
+
+interface Publication {
+  readonly generatedUtc: string;
+  readonly day: RealDay;
+  readonly date: string;
+  /** Changes to the manifest of the published run. */
+  readonly manifest?: Record<string, unknown>;
+}
+
+const ARCHIVE = path.join(import.meta.dirname, "fixtures", "live-archive");
+
+const digest = (body: Buffer) => ({
+  sha256: createHash("sha256").update(body).digest("hex"),
+  bytes: body.length,
+});
+const asJson = (value: unknown) => Buffer.from(JSON.stringify(value));
+
+/**
+ * A `live-runs` branch in memory (ADR 0014, 0044): the test publishes in it, the page reads it and
+ * `requested` keeps which files it asked for. The days carry the hashes of today's registry.
+ */
+export class LiveBranch {
+  readonly files = new Map<string, Buffer>();
+  readonly requested: string[] = [];
+  /** Set to make every request fail, as when the network goes down. */
+  down = false;
+  private readonly published = JSON.parse(
+    readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8"),
+  ) as Record<string, unknown>;
+
+  static async serve(page: Page): Promise<LiveBranch> {
+    const branch = new LiveBranch();
+    await page.route("**/live-runs/**", (route) => {
+      const file = liveFile(route);
+      branch.requested.push(file);
+      if (branch.down) return route.abort();
+      const body = branch.files.get(file);
+      return body ? route.fulfill({ body }) : route.fulfill({ status: 404 });
+    });
+    return branch;
+  }
+
+  /** Publishes one real day, with the digests of its files as the engine does since ADR 0044. */
+  publish({ generatedUtc, day, date, manifest = {} }: Publication): void {
+    const parquet = readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.parquet`));
+    const record = asJson({ ...this.published, date, real_day_kind: day, ...manifest });
+    this.files.set(`${day}.parquet`, parquet);
+    this.files.set(`${day}.manifest.json`, record);
+    this.files.set(
+      "index.json",
+      asJson({
+        schema_version: 1,
+        generated_utc: generatedUtc,
+        engine_version: "test",
+        timezone_display: "Europe/Madrid",
+        runs: [
+          {
+            kind: day,
+            date,
+            available: true,
+            file: day,
+            run_id: `test-${generatedUtc}`,
+            registry_hash: this.published.registry_hash,
+            topology_hash: this.published.topology_hash,
+            files: {
+              parquet: { path: `${day}.parquet`, ...digest(parquet) },
+              manifest: { path: `${day}.manifest.json`, ...digest(record) },
+            },
+          },
+        ],
+      }),
+    );
+  }
+
+  /** Serves the history that the engine wrote (`fixtures/make_live_archive.py`). */
+  publishArchive(change: (index: ArchiveIndexFile) => void = () => undefined): void {
+    const index = JSON.parse(readFileSync(path.join(ARCHIVE, "index.json"), "utf8")) as ArchiveIndexFile;
+    const { registry_hash, topology_hash } = this.published;
+    for (const [file, entry] of Object.entries(index.files)) {
+      let body = readFileSync(path.join(ARCHIVE, file));
+      if (file.endsWith(".json")) {
+        const record = JSON.parse(body.toString("utf8")) as { days?: Record<string, object> };
+        const current = { registry_hash, topology_hash };
+        const days = Object.entries(record.days ?? {}).map(([date, day]) => [date, { ...day, ...current }]);
+        body = asJson(record.days ? { ...record, days: Object.fromEntries(days) as object } : { ...record, ...current });
+      }
+      Object.assign(entry, digest(body));
+      this.files.set(`history/${file}`, body);
+    }
+    change(index);
+    this.files.set("history/index.json", asJson(index));
+    this.files.set("history/forecast-skill.json", readFileSync(path.join(ARCHIVE, "forecast-skill.json")));
+    const ledger = JSON.parse(readFileSync(path.join(ARCHIVE, "daily-ledger.json"), "utf8")) as { rows: object[] };
+    this.files.set(
+      "history/daily-ledger.json",
+      asJson({ ...ledger, rows: ledger.rows.map((row) => ({ ...row, registry_hash })) }),
+    );
+  }
+}
+
+interface ArchiveIndexFile {
+  files: Record<string, ReturnType<typeof digest>>;
+  days: { date_local: string; parquet: string; manifest: string | null }[];
 }

@@ -12,7 +12,6 @@ References:
 
 from __future__ import annotations
 
-import json
 import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
@@ -24,21 +23,16 @@ import numpy as np
 import pandas as pd
 
 from vega import __version__
-from vega.dynamics.generated import EventManifest
-from vega.registry.check import (
-    DEFAULT_ADR_DIR,
-    DEFAULT_REGISTRY_DIR,
-    REPO_ROOT,
-    Registry,
-    load_registry,
-)
+from vega.artifacts import write_json, write_parquet
+from vega.contracts import EventManifest
+from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_RUNS_DIR
+from vega.registry.check import Registry, load_registry
 from vega.registry.generated import Kind
 
 DEFAULT_EVENT_ID = "event-gfm-vs-gfl"
 #: Same contingency on the weak grid of the registry (ADR 0019).
 WEAK_GRID_EVENT_ID = "event-weak-grid"
 GridStrength = Literal["normal", "weak"]
-DEFAULT_RUNS_DIR = REPO_ROOT / "apps" / "web" / "public" / "runs"
 
 # Export stride relative to integration step: 5 ms * 2 = 10 ms (1 201 rows for 12 s).
 EXPORT_STRIDE = 2
@@ -138,97 +132,91 @@ class DynamicsConfig:
 
     @classmethod
     def from_registry(cls, reg: Registry) -> DynamicsConfig:
-        def num(key: str) -> float:
-            return float(reg.parameters[key].value)
-
-        def text(key: str) -> str:
-            return str(reg.parameters[key].value)
-
         xeff_range = reg.parameters["gfm.xeff_default_pu"].typical_range
         if xeff_range is None:
             raise ValueError("gfm.xeff_default_pu must declare typical_range in gfm.yaml")
 
-        bess_power_mw = num("bess.power_mw")
-        bess_s_nom_mva = num("bess.block_count") * num("bess.block_skid_rating_mva")
+        bess_power_mw = reg.number("bess.power_mw")
+        bess_s_nom_mva = reg.number("bess.block_count") * reg.number("bess.block_skid_rating_mva")
         return cls(
-            f_nom_hz=num("grid.nominal_frequency_hz"),
-            v_poi_kv=num("poi.voltage_kv"),
-            mv_voltage_kv=num("substation.mv_voltage_kv"),
-            scr_normal=num("grid.scr_normal_ratio"),
-            x_over_r=num("grid.x_over_r_ratio"),
-            c_max_ratio=num("grid.sc_voltage_factor_cmax_ratio"),
-            poi_access_mw=num("poi.access_capacity_mw"),
+            f_nom_hz=reg.number("grid.nominal_frequency_hz"),
+            v_poi_kv=reg.number("poi.voltage_kv"),
+            mv_voltage_kv=reg.number("substation.mv_voltage_kv"),
+            scr_normal=reg.number("grid.scr_normal_ratio"),
+            x_over_r=reg.number("grid.x_over_r_ratio"),
+            c_max_ratio=reg.number("grid.sc_voltage_factor_cmax_ratio"),
+            poi_access_mw=reg.number("poi.access_capacity_mw"),
             bess_power_mw=bess_power_mw,
             bess_s_nom_mva=bess_s_nom_mva,
             bess_p_max_pu=bess_power_mw / bess_s_nom_mva,
-            bess_initial_power_mw=num("dynamics.bess_initial_power_mw"),
-            bess_mv_feeder_count=num("bess.mv_feeder_count"),
-            bess_skid_vk_pct=num("bess.block_skid_trafo_vk_pct"),
-            bess_skid_vkr_pct=num("bess.block_skid_trafo_vkr_pct"),
-            mv_cable_r_ohm_per_km=num("substation.mv_cable_r_ohm_per_km"),
-            mv_cable_x_ohm_per_km=num("substation.mv_cable_x_ohm_per_km"),
-            mv_bess_feeder_length_km=num("substation.mv_bess_feeder_length_km"),
-            main_trafo_sn_mva=num("substation.transformer_rating_mva"),
-            main_trafo_vk_pct=num("substation.transformer_vk_pct"),
-            main_trafo_vkr_pct=num("substation.transformer_vkr_pct"),
-            evac_line_length_km=num("grid.evacuation_line_length_km"),
-            evac_line_r_ohm_per_km=num("grid.evacuation_line_r_ohm_per_km"),
-            evac_line_x_ohm_per_km=num("grid.evacuation_line_x_ohm_per_km"),
-            gfm_h_s=num("gfm.h_default_s"),
-            gfm_h_min_s=num("gfm.h_min_s"),
-            gfm_h_max_s=num("gfm.h_max_s"),
-            gfm_xeff_pu=num("gfm.xeff_default_pu"),
+            bess_initial_power_mw=reg.number("dynamics.bess_initial_power_mw"),
+            bess_mv_feeder_count=reg.number("bess.mv_feeder_count"),
+            bess_skid_vk_pct=reg.number("bess.block_skid_trafo_vk_pct"),
+            bess_skid_vkr_pct=reg.number("bess.block_skid_trafo_vkr_pct"),
+            mv_cable_r_ohm_per_km=reg.number("substation.mv_cable_r_ohm_per_km"),
+            mv_cable_x_ohm_per_km=reg.number("substation.mv_cable_x_ohm_per_km"),
+            mv_bess_feeder_length_km=reg.number("substation.mv_bess_feeder_length_km"),
+            main_trafo_sn_mva=reg.number("substation.transformer_rating_mva"),
+            main_trafo_vk_pct=reg.number("substation.transformer_vk_pct"),
+            main_trafo_vkr_pct=reg.number("substation.transformer_vkr_pct"),
+            evac_line_length_km=reg.number("grid.evacuation_line_length_km"),
+            evac_line_r_ohm_per_km=reg.number("grid.evacuation_line_r_ohm_per_km"),
+            evac_line_x_ohm_per_km=reg.number("grid.evacuation_line_x_ohm_per_km"),
+            gfm_h_s=reg.number("gfm.h_default_s"),
+            gfm_h_min_s=reg.number("gfm.h_min_s"),
+            gfm_h_max_s=reg.number("gfm.h_max_s"),
+            gfm_xeff_pu=reg.number("gfm.xeff_default_pu"),
             gfm_xeff_min_pu=float(xeff_range[0]),
-            gfm_xeff_max_uge_pu=num("gfm.xeff_max_uge_lv_pu"),
-            gfm_xeff_max_poc_hv_pu=num("gfm.xeff_max_poc_hv_pu"),
-            gfm_damping_bess_min_pct=num("gfm.damping_bess_min_pct"),
-            gfm_freq_droop_ratio=num("dynamics.gfm_freq_droop_ratio"),
-            gfm_damping_dd_pu=num("dynamics.gfm_damping_dd_pu"),
-            gfm_rf_pu=num("dynamics.gfm_rf_pu"),
-            gfm_plim_tpm_s=num("dynamics.gfm_plim_tpm_s"),
-            gfm_plim_kp_pu=num("dynamics.gfm_plim_kp_pu"),
-            gfm_plim_ki_pu=num("dynamics.gfm_plim_ki_pu"),
-            gfm_pll_kp_pu=num("dynamics.gfm_pll_kp_pu"),
-            gfm_pll_ki_pu=num("dynamics.gfm_pll_ki_pu"),
-            gfl_converter_lag_s=num("dynamics.gfl_converter_lag_s"),
-            gfl_pll_kp_pu=num("dynamics.gfl_pll_kp_pu"),
-            gfl_pll_ki_pu=num("dynamics.gfl_pll_ki_pu"),
-            gfl_reec_tp_s=num("dynamics.gfl_reec_tp_s"),
-            gfl_reec_imax_pu=num("dynamics.gfl_reec_imax_pu"),
-            gfm_model_code=text("dynamics.gfm_model_code"),
-            gfl_model_code=text("dynamics.gfl_model_code"),
-            sys_equiv_sn_mva=num("dynamics.sys_equiv_sn_mva"),
-            sys_equiv_h_s=num("dynamics.sys_equiv_h_s"),
-            sys_equiv_d_pu=num("dynamics.sys_equiv_d_pu"),
-            sys_equiv_droop_ratio=num("dynamics.sys_equiv_droop_ratio"),
-            sys_equiv_initial_load_mw=num("dynamics.sys_equiv_initial_load_mw"),
-            sys_equiv_xd_pu=num("dynamics.sys_equiv_xd_pu"),
-            sys_equiv_xq_pu=num("dynamics.sys_equiv_xq_pu"),
-            sys_equiv_xd1_pu=num("dynamics.sys_equiv_xd1_pu"),
-            sys_equiv_xq1_pu=num("dynamics.sys_equiv_xq1_pu"),
-            sys_equiv_xd2_pu=num("dynamics.sys_equiv_xd2_pu"),
-            sys_equiv_xq2_pu=num("dynamics.sys_equiv_xq2_pu"),
-            sys_equiv_xl_pu=num("dynamics.sys_equiv_xl_pu"),
-            sys_equiv_td10_s=num("dynamics.sys_equiv_td10_s"),
-            sys_equiv_tq10_s=num("dynamics.sys_equiv_tq10_s"),
-            sys_equiv_td20_s=num("dynamics.sys_equiv_td20_s"),
-            sys_equiv_tq20_s=num("dynamics.sys_equiv_tq20_s"),
-            sys_equiv_gov_vmax_pu=num("dynamics.sys_equiv_gov_vmax_pu"),
-            sys_equiv_gov_t1_s=num("dynamics.sys_equiv_gov_t1_s"),
-            sys_equiv_gov_t2_s=num("dynamics.sys_equiv_gov_t2_s"),
-            sys_equiv_gov_t3_s=num("dynamics.sys_equiv_gov_t3_s"),
-            sys_equiv_avr_tatb_ratio=num("dynamics.sys_equiv_avr_tatb_ratio"),
-            sys_equiv_avr_tb_s=num("dynamics.sys_equiv_avr_tb_s"),
-            sys_equiv_avr_gain_pu=num("dynamics.sys_equiv_avr_gain_pu"),
-            sys_equiv_avr_te_s=num("dynamics.sys_equiv_avr_te_s"),
-            sys_equiv_avr_emax_pu=num("dynamics.sys_equiv_avr_emax_pu"),
-            contingency_trip_mw=num("dynamics.contingency_trip_mw"),
-            contingency_time_s=num("dynamics.contingency_time_s"),
-            window_duration_s=num("dynamics.window_duration_s"),
-            timestep_s=num("dynamics.timestep_ms") / 1000.0,
-            rocof_start_offset_s=num("dynamics.rocof_window_start_offset_s"),
-            rocof_window_duration_s=num("dynamics.rocof_window_duration_s"),
-            step_halving_max_diff_pct=num("dynamics.step_halving_max_diff_pct"),
+            gfm_xeff_max_uge_pu=reg.number("gfm.xeff_max_uge_lv_pu"),
+            gfm_xeff_max_poc_hv_pu=reg.number("gfm.xeff_max_poc_hv_pu"),
+            gfm_damping_bess_min_pct=reg.number("gfm.damping_bess_min_pct"),
+            gfm_freq_droop_ratio=reg.number("dynamics.gfm_freq_droop_ratio"),
+            gfm_damping_dd_pu=reg.number("dynamics.gfm_damping_dd_pu"),
+            gfm_rf_pu=reg.number("dynamics.gfm_rf_pu"),
+            gfm_plim_tpm_s=reg.number("dynamics.gfm_plim_tpm_s"),
+            gfm_plim_kp_pu=reg.number("dynamics.gfm_plim_kp_pu"),
+            gfm_plim_ki_pu=reg.number("dynamics.gfm_plim_ki_pu"),
+            gfm_pll_kp_pu=reg.number("dynamics.gfm_pll_kp_pu"),
+            gfm_pll_ki_pu=reg.number("dynamics.gfm_pll_ki_pu"),
+            gfl_converter_lag_s=reg.number("dynamics.gfl_converter_lag_s"),
+            gfl_pll_kp_pu=reg.number("dynamics.gfl_pll_kp_pu"),
+            gfl_pll_ki_pu=reg.number("dynamics.gfl_pll_ki_pu"),
+            gfl_reec_tp_s=reg.number("dynamics.gfl_reec_tp_s"),
+            gfl_reec_imax_pu=reg.number("dynamics.gfl_reec_imax_pu"),
+            gfm_model_code=reg.text("dynamics.gfm_model_code"),
+            gfl_model_code=reg.text("dynamics.gfl_model_code"),
+            sys_equiv_sn_mva=reg.number("dynamics.sys_equiv_sn_mva"),
+            sys_equiv_h_s=reg.number("dynamics.sys_equiv_h_s"),
+            sys_equiv_d_pu=reg.number("dynamics.sys_equiv_d_pu"),
+            sys_equiv_droop_ratio=reg.number("dynamics.sys_equiv_droop_ratio"),
+            sys_equiv_initial_load_mw=reg.number("dynamics.sys_equiv_initial_load_mw"),
+            sys_equiv_xd_pu=reg.number("dynamics.sys_equiv_xd_pu"),
+            sys_equiv_xq_pu=reg.number("dynamics.sys_equiv_xq_pu"),
+            sys_equiv_xd1_pu=reg.number("dynamics.sys_equiv_xd1_pu"),
+            sys_equiv_xq1_pu=reg.number("dynamics.sys_equiv_xq1_pu"),
+            sys_equiv_xd2_pu=reg.number("dynamics.sys_equiv_xd2_pu"),
+            sys_equiv_xq2_pu=reg.number("dynamics.sys_equiv_xq2_pu"),
+            sys_equiv_xl_pu=reg.number("dynamics.sys_equiv_xl_pu"),
+            sys_equiv_td10_s=reg.number("dynamics.sys_equiv_td10_s"),
+            sys_equiv_tq10_s=reg.number("dynamics.sys_equiv_tq10_s"),
+            sys_equiv_td20_s=reg.number("dynamics.sys_equiv_td20_s"),
+            sys_equiv_tq20_s=reg.number("dynamics.sys_equiv_tq20_s"),
+            sys_equiv_gov_vmax_pu=reg.number("dynamics.sys_equiv_gov_vmax_pu"),
+            sys_equiv_gov_t1_s=reg.number("dynamics.sys_equiv_gov_t1_s"),
+            sys_equiv_gov_t2_s=reg.number("dynamics.sys_equiv_gov_t2_s"),
+            sys_equiv_gov_t3_s=reg.number("dynamics.sys_equiv_gov_t3_s"),
+            sys_equiv_avr_tatb_ratio=reg.number("dynamics.sys_equiv_avr_tatb_ratio"),
+            sys_equiv_avr_tb_s=reg.number("dynamics.sys_equiv_avr_tb_s"),
+            sys_equiv_avr_gain_pu=reg.number("dynamics.sys_equiv_avr_gain_pu"),
+            sys_equiv_avr_te_s=reg.number("dynamics.sys_equiv_avr_te_s"),
+            sys_equiv_avr_emax_pu=reg.number("dynamics.sys_equiv_avr_emax_pu"),
+            contingency_trip_mw=reg.number("dynamics.contingency_trip_mw"),
+            contingency_time_s=reg.number("dynamics.contingency_time_s"),
+            window_duration_s=reg.number("dynamics.window_duration_s"),
+            timestep_s=reg.number("dynamics.timestep_ms") / 1000.0,
+            rocof_start_offset_s=reg.number("dynamics.rocof_window_start_offset_s"),
+            rocof_window_duration_s=reg.number("dynamics.rocof_window_duration_s"),
+            step_halving_max_diff_pct=reg.number("dynamics.step_halving_max_diff_pct"),
         )
 
 
@@ -598,10 +586,7 @@ def run_gfm_vs_gfl_event(
     cfg = DynamicsConfig.from_registry(reg)
     scr_key = "grid.scr_weak_ratio" if grid == "weak" else "grid.scr_normal_ratio"
     if grid == "weak":
-        scr_weak = reg.parameters[scr_key].value
-        if not isinstance(scr_weak, int | float) or isinstance(scr_weak, bool):
-            raise TypeError(f"{scr_key} is not numeric")
-        cfg = replace(cfg, scr_normal=float(scr_weak))
+        cfg = replace(cfg, scr_normal=reg.number(scr_key))
     event_id = WEAK_GRID_EVENT_ID if grid == "weak" else DEFAULT_EVENT_ID
     gfm = run_single_case(cfg, mode="gfm", timestep_s=cfg.timestep_s)
     gfl = run_single_case(cfg, mode="gfl", timestep_s=cfg.timestep_s)
@@ -738,14 +723,12 @@ def write_event_artifacts(
     out_dir: Path = DEFAULT_RUNS_DIR,
 ) -> tuple[Path, Path]:
     """Write zstd-compressed Parquet timeseries and JSON manifest to ``out_dir``."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    parquet_path = out_dir / f"{output.event_id}.parquet"
-    manifest_path = out_dir / f"{output.event_id}.manifest.json"
-
-    output.timeseries.to_parquet(parquet_path, engine="pyarrow", compression="zstd", index=False)
-    manifest_path.write_text(
-        json.dumps(output.manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    return (
+        write_parquet(out_dir / f"{output.event_id}.parquet", output.timeseries, index=False),
+        write_json(
+            out_dir / f"{output.event_id}.manifest.json",
+            output.manifest,
+            sort_keys=True,
+            contract=EventManifest,
+        ),
     )
-    return parquet_path, manifest_path

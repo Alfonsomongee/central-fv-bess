@@ -11,62 +11,58 @@ def reg() -> Registry:
     return load_registry()
 
 
-def _num(reg: Registry, key: str) -> float:
-    value = reg.parameters[key].value
-    assert isinstance(value, int | float) and not isinstance(value, bool), key
-    return float(value)
-
-
 def test_registry_is_valid(reg: Registry) -> None:
     assert reg.issues == []
 
 
 def test_bess_containers_add_up(reg: Registry) -> None:
-    containers = _num(reg, "bess.container_count")
-    assert _num(reg, "bess.block_count") * _num(reg, "bess.containers_per_block_count") == (
+    containers = reg.number("bess.container_count")
+    assert reg.number("bess.block_count") * reg.number("bess.containers_per_block_count") == (
         containers
     )
-    assert containers * _num(reg, "bess.container_power_mw") == pytest.approx(
-        _num(reg, "bess.power_mw")
+    assert containers * reg.number("bess.container_power_mw") == pytest.approx(
+        reg.number("bess.power_mw")
     )
-    assert containers * _num(reg, "bess.container_energy_mwh") == pytest.approx(
-        _num(reg, "bess.energy_mwh")
+    assert containers * reg.number("bess.container_energy_mwh") == pytest.approx(
+        reg.number("bess.energy_mwh")
     )
 
 
 def test_bess_duration(reg: Registry) -> None:
-    assert _num(reg, "bess.energy_mwh") / _num(reg, "bess.power_mw") == pytest.approx(
-        _num(reg, "bess.duration_h")
+    assert reg.number("bess.energy_mwh") / reg.number("bess.power_mw") == pytest.approx(
+        reg.number("bess.duration_h")
     )
 
 
 def test_pv_dc_ac_ratio(reg: Registry) -> None:
-    ratio = _num(reg, "pv.dc_power_mwp") / _num(reg, "pv.ac_power_mw")
-    assert ratio == pytest.approx(_num(reg, "pv.dc_ac_ratio"), abs=0.005)
+    ratio = reg.number("pv.dc_power_mwp") / reg.number("pv.ac_power_mw")
+    assert ratio == pytest.approx(reg.number("pv.dc_ac_ratio"), abs=0.005)
 
 
 def test_pv_and_bess_fit_the_poi(reg: Registry) -> None:
-    access = _num(reg, "poi.access_capacity_mw")
-    assert _num(reg, "pv.ac_power_mw") <= access
-    assert _num(reg, "bess.power_mw") <= access
-    assert _num(reg, "substation.transformer_rating_mva") >= access
+    access = reg.number("poi.access_capacity_mw")
+    assert reg.number("pv.ac_power_mw") <= access
+    assert reg.number("bess.power_mw") <= access
+    assert reg.number("substation.transformer_rating_mva") >= access
 
 
 def test_block_skid_covers_block_power(reg: Registry) -> None:
-    block_mw = _num(reg, "bess.containers_per_block_count") * _num(reg, "bess.container_power_mw")
-    assert _num(reg, "bess.block_skid_rating_mva") >= block_mw
+    block_mw = reg.number("bess.containers_per_block_count") * reg.number("bess.container_power_mw")
+    assert reg.number("bess.block_skid_rating_mva") >= block_mw
 
 
 def test_mv_feeders_and_transformers_are_physically_consistent(reg: Registry) -> None:
-    assert _num(reg, "bess.mv_feeder_count") * _num(reg, "bess.blocks_per_feeder_count") == (
-        _num(reg, "bess.block_count")
+    assert reg.number("bess.mv_feeder_count") * reg.number("bess.blocks_per_feeder_count") == (
+        reg.number("bess.block_count")
     )
     pv_total_mva = (
-        _num(reg, "pv.mv_feeder_count")
-        * _num(reg, "pv.mv_stations_per_feeder_count")
-        * _num(reg, "pv.mv_station_rating_mva")
+        reg.number("pv.mv_feeder_count")
+        * reg.number("pv.mv_stations_per_feeder_count")
+        * reg.number("pv.mv_station_rating_mva")
     )
-    assert pv_total_mva >= _num(reg, "pv.ac_power_mw") * _num(reg, "pv.inverter_s_over_p_min_ratio")
+    assert pv_total_mva >= reg.number("pv.ac_power_mw") * reg.number(
+        "pv.inverter_s_over_p_min_ratio"
+    )
 
     # Physically realizable transformers: vkr < vk (X > 0) and no-load loss <= i0 (Bm real).
     for prefix, sn_key in (
@@ -74,9 +70,9 @@ def test_mv_feeders_and_transformers_are_physically_consistent(reg: Registry) ->
         ("pv.mv_station_trafo", "pv.mv_station_rating_mva"),
         ("bess.block_skid_trafo", "bess.block_skid_rating_mva"),
     ):
-        assert _num(reg, f"{prefix}_vkr_pct") < _num(reg, f"{prefix}_vk_pct"), prefix
-        pfe_pct = (_num(reg, f"{prefix}_pfe_kw") / (_num(reg, sn_key) * 1000.0)) * 100.0
-        assert pfe_pct <= _num(reg, f"{prefix}_i0_pct"), prefix
+        assert reg.number(f"{prefix}_vkr_pct") < reg.number(f"{prefix}_vk_pct"), prefix
+        pfe_pct = (reg.number(f"{prefix}_pfe_kw") / (reg.number(sn_key) * 1000.0)) * 100.0
+        assert pfe_pct <= reg.number(f"{prefix}_i0_pct"), prefix
 
 
 def test_design_values_are_decided_in_an_adr(reg: Registry) -> None:
@@ -112,25 +108,25 @@ def test_verified_sources_from_t6(reg: Registry) -> None:
 
 
 def test_gfm_parameters_are_internally_consistent(reg: Registry) -> None:
-    assert _num(reg, "gfm.tm_proposed_s") == pytest.approx(2.0 * _num(reg, "gfm.h_proposed_s"))
+    assert reg.number("gfm.tm_proposed_s") == pytest.approx(2.0 * reg.number("gfm.h_proposed_s"))
     assert (
-        _num(reg, "gfm.h_min_s")
-        <= _num(reg, "gfm.h_default_s")
-        <= _num(reg, "gfm.h_proposed_s")
-        <= _num(reg, "gfm.h_max_s")
+        reg.number("gfm.h_min_s")
+        <= reg.number("gfm.h_default_s")
+        <= reg.number("gfm.h_proposed_s")
+        <= reg.number("gfm.h_max_s")
     )
     assert (
-        _num(reg, "gfm.xeff_default_pu")
-        <= _num(reg, "gfm.xeff_max_uge_lv_pu")
-        <= _num(reg, "gfm.xeff_max_poc_hv_pu")
+        reg.number("gfm.xeff_default_pu")
+        <= reg.number("gfm.xeff_max_uge_lv_pu")
+        <= reg.number("gfm.xeff_max_poc_hv_pu")
     )
     assert (
-        _num(reg, "gfm.voltage_step_t90_inst_ms")
-        < _num(reg, "gfm.voltage_step_t90_posseq_ms")
-        <= _num(reg, "gfm.settling_time_ms")
+        reg.number("gfm.voltage_step_t90_inst_ms")
+        < reg.number("gfm.voltage_step_t90_posseq_ms")
+        <= reg.number("gfm.settling_time_ms")
     )
-    assert _num(reg, "gfm.island_response_max_ms") < _num(reg, "gfm.island_settling_max_ms")
-    assert _num(reg, "gfm.damping_mpe_min_pct") <= _num(reg, "gfm.damping_bess_min_pct")
+    assert reg.number("gfm.island_response_max_ms") < reg.number("gfm.island_settling_max_ms")
+    assert reg.number("gfm.damping_mpe_min_pct") <= reg.number("gfm.damping_bess_min_pct")
 
 
 def test_no_equipment_brand_names_in_registry_prose(reg: Registry) -> None:
@@ -157,16 +153,16 @@ def test_no_equipment_brand_names_in_registry_prose(reg: Registry) -> None:
 
 
 def test_adr_0005_design_parameters_are_coherent(reg: Registry) -> None:
-    assert _num(reg, "pv.bifaciality_effective_ratio") < _num(reg, "pv.bifaciality_nominal_ratio")
-    inv_s_over_p = _num(reg, "pv.inverter_apparent_power_kva") / _num(
-        reg, "pv.inverter_ac_power_kw"
+    assert reg.number("pv.bifaciality_effective_ratio") < reg.number("pv.bifaciality_nominal_ratio")
+    inv_s_over_p = reg.number("pv.inverter_apparent_power_kva") / reg.number(
+        "pv.inverter_ac_power_kw"
     )
-    assert inv_s_over_p >= _num(reg, "pv.inverter_s_over_p_min_ratio")
-    assert 0.0 < _num(reg, "bess.soc_min_pct") < _num(reg, "market.initial_soc_pct")
-    assert _num(reg, "market.initial_soc_pct") <= _num(reg, "market.final_soc_min_pct")
-    assert _num(reg, "market.final_soc_min_pct") <= _num(reg, "bess.soc_max_pct") < 100.0
-    assert _num(reg, "bess.cell_temp_nominal_c") < _num(reg, "bess.cell_temp_alarm_c")
-    assert 80.0 < _num(reg, "bess.rte_ac_pct") < 100.0
+    assert inv_s_over_p >= reg.number("pv.inverter_s_over_p_min_ratio")
+    assert 0.0 < reg.number("bess.soc_min_pct") < reg.number("market.initial_soc_pct")
+    assert reg.number("market.initial_soc_pct") <= reg.number("market.final_soc_min_pct")
+    assert reg.number("market.final_soc_min_pct") <= reg.number("bess.soc_max_pct") < 100.0
+    assert reg.number("bess.cell_temp_nominal_c") < reg.number("bess.cell_temp_alarm_c")
+    assert 80.0 < reg.number("bess.rte_ac_pct") < 100.0
     # After ADR 0005, T8, W2-5, ADR 0011 (revised W3-6) and ADR 0012: 3 external-grid parameters,
     # 4 BESS RC thermal coefficients, 7 scene-only layout values, 27 scene-only 3D asset geometry
     # values, and 39 RMS dynamics system-equivalent/controller/contingency parameters remain

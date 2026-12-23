@@ -22,7 +22,16 @@ function isOrbit(c: unknown): c is OrbitLike {
   return typeof c === "object" && c !== null && "target" in c && "update" in c;
 }
 
-export function EarthGestures({ limits, cancel }: { limits: PanLimits; cancel: { current: () => void } }) {
+export function EarthGestures({
+  limits,
+  cancel,
+  keyboardLabel,
+}: {
+  limits: PanLimits;
+  cancel: { current: () => void };
+  /** Name of the canvas where the arrow keys move the view; null where nothing answers to them. */
+  keyboardLabel: string | null;
+}) {
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls);
@@ -32,8 +41,6 @@ export function EarthGestures({ limits, cancel }: { limits: PanLimits; cancel: {
   useEffect(() => {
     if (!isOrbit(controls)) return;
     const el = gl.domElement;
-    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
-    controls.listenToKeyEvents?.(el);
     const raycaster = new Raycaster();
     const onDouble = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
@@ -52,9 +59,20 @@ export function EarthGestures({ limits, cancel }: { limits: PanLimits; cancel: {
     el.addEventListener("dblclick", onDouble);
     return () => {
       el.removeEventListener("dblclick", onDouble);
-      controls.stopListenToKeyEvents?.();
     };
   }, [gl, camera, controls, invalidate, limits, cancel]);
+
+  useEffect(() => {
+    if (!isOrbit(controls) || keyboardLabel === null) return;
+    const el = gl.domElement;
+    const attributes = { tabindex: "0", role: "application", "aria-label": keyboardLabel };
+    for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value);
+    controls.listenToKeyEvents?.(el);
+    return () => {
+      controls.stopListenToKeyEvents?.();
+      for (const name of Object.keys(attributes)) el.removeAttribute(name);
+    };
+  }, [gl, controls, keyboardLabel]);
 
   useFrame(() => {
     const f = flight.current;

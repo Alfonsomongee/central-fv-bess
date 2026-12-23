@@ -175,13 +175,13 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await extremeTab.focus();
     await page.keyboard.press("Enter");
     await expect(extremeTab).toHaveAttribute("aria-pressed", "true");
-    await expect(page).toHaveURL(/\?t=14:00$/);
+    await expect(page).toHaveURL(/\?t=14:00&day=extreme$/);
     await expect(trendPlots).toHaveCount(4);
 
     // Switch language via TopBar keyboard activation -> must keep extreme day active on /en/operacion.
     await page.locator(".topbar__lang").focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/en\/operacion\?t=14:00$/);
+    await expect(page).toHaveURL(/\/en\/operacion\?t=14:00&day=extreme$/);
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     await expect(page.locator('.cr-day-tab[data-day="extreme"]')).toHaveAttribute("aria-pressed", "true");
 
@@ -270,5 +270,32 @@ test.describe("A-25 wheel interrupts programmatic scroll lock immediately", () =
 
     await expect(page.locator(".story--active .story__title")).toContainText("Noche", { timeout: 500 });
     await expect(page).toHaveURL(/paso=3/);
+  });
+});
+
+test.describe("focus order of the plant view", () => {
+  test("on a phone, Tab stays in the equipment sheet while it covers the page", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/planta?paso=2&eq=PV-B03&quality=video", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".sheet")).toBeFocused();
+    const stops = await page.locator(".sheet :is(a, button)").count();
+    for (let i = 0; i <= stops; i++) {
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.closest(".sheet") !== null)).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".story--active .story__title")).toBeFocused();
+  });
+
+  test("the scene takes the focus only where the arrow keys move it, and says so", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const canvas = page.locator(".scene canvas");
+    await expect(page.getByTestId("scene-loading")).toHaveCount(0, { timeout: 60_000 });
+    await expect(canvas).not.toHaveAttribute("tabindex");
+    await page.locator(".intro__enter").click();
+    await expect(page.locator(".story--active .story__title")).toBeVisible();
+    await expect(canvas).toHaveAttribute("tabindex", "0");
+    await expect(page.getByRole("application", { name: "las flechas del teclado" })).toBeVisible();
   });
 });

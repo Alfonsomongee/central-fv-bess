@@ -1,41 +1,55 @@
 /**
- * Real-day runs (ADR 0014, ADR 0015): yesterday with observed weather, today recomputed every
- * hour (satellite up to the last published hour, forecast after it) and tomorrow as the day-ahead
- * schedule, written by `.github/workflows/daily-run.yml` to the `live-runs` data branch.
+ * Real-day runs (ADR 0014, ADR 0015): yesterday with observed weather, today recomputed several
+ * times a day (satellite up to the last published hour, forecast after it) and tomorrow as the
+ * day-ahead schedule, written by `.github/workflows/daily-run.yml` to the `live-runs` data branch.
+ * It is scheduled every hour, but GitHub skips runs: what counts is the time of the publication.
  * The web reads them at run time; when the index is missing, malformed or computed with another
  * registry, those days are simply not offered and the published extreme day stays.
  */
 import type { Locale } from "@vega/units";
 import { fetchJson } from "./http";
-import { PUBLISHED_RUN_DATE, type RunData } from "./run";
+import { localDate } from "./localDate";
+import { isSha256, versionedFile, type RunData, type RunSource } from "./run";
 
-/** Where the daily workflow publishes. Overridable for local tests (`VITE_LIVE_RUNS_URL`). */
+/**
+ * Where the daily workflow publishes. Overridable for local tests (`VITE_LIVE_RUNS_URL`); a variable
+ * that is declared but empty, as in an environment template, does not count.
+ */
 export const LIVE_RUNS_BASE_URL: string =
-  (import.meta.env.VITE_LIVE_RUNS_URL as string | undefined) ??
+  (import.meta.env.VITE_LIVE_RUNS_URL as string | undefined) ||
   "https://raw.githubusercontent.com/Alfonsomongee/central-fv-bess/live-runs/";
 
 export type RealDayKind = "observed" | "today" | "scheduled";
 export type DaySource = "extreme" | RealDayKind;
-export const DAY_SOURCES: readonly DaySource[] = ["extreme", "observed", "today", "scheduled"];
 
-function isRealDayKind(v: unknown): v is RealDayKind {
+export function isRealDayKind(v: unknown): v is RealDayKind {
   return v === "observed" || v === "today" || v === "scheduled";
 }
 
-export interface LiveRunEntry {
+interface UnavailableRun {
   readonly kind: RealDayKind;
   readonly date: string;
-  readonly available: boolean;
-  /** Basename of `<file>.parquet` / `<file>.manifest.json` when available. */
-  readonly file?: string;
-  readonly registryHash?: string;
-  readonly topologyHash?: string;
+  readonly available: false;
   readonly reason?: string;
+}
+
+export interface AvailableRun {
+  readonly kind: RealDayKind;
+  readonly date: string;
+  readonly available: true;
+  /** Basename of `<file>.parquet` / `<file>.manifest.json`. */
+  readonly file: string;
+  readonly registryHash: string;
+  readonly topologyHash: string;
+  /** SHA-256 of both files; absent in publications before 2026-12-22. */
+  readonly digests?: { readonly parquet: string; readonly manifest: string };
 }
 
 export interface LiveIndex {
   readonly generatedUtc: string;
-  readonly runs: readonly LiveRunEntry[];
+  /** Zone of the local days of the plant. */
+  readonly timeZone: string;
+  readonly runs: readonly (AvailableRun | UnavailableRun)[];
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -45,12 +59,23 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+function parseDigests(files: unknown): AvailableRun["digests"] {
+  if (files === undefined) return undefined;
+  const { parquet, manifest } = isRecord(files) ? files : {};
+  if (!isRecord(parquet) || !isRecord(manifest) || !isSha256(parquet.sha256) || !isSha256(manifest.sha256)) {
+    throw new Error("live index: malformed digests");
+  }
+  return { parquet: parquet.sha256, manifest: manifest.sha256 };
+}
+
 /** Parses `index.json` (schema_version 1). Throws on anything it does not understand. */
 export function parseLiveIndex(json: unknown): LiveIndex {
   if (!isRecord(json) || json.schema_version !== 1) throw new Error("live index: unsupported schema");
-  const { generated_utc: generatedUtc, runs } = json;
-  if (typeof generatedUtc !== "string" || !Array.isArray(runs)) throw new Error("live index: malformed");
-  const out: LiveRunEntry[] = [];
+  const { generated_utc: generatedUtc, timezone_display: timeZone, runs } = json;
+  if (typeof generatedUtc !== "string" || typeof timeZone !== "string" || !Array.isArray(runs)) {
+    throw new Error("live index: malformed");
+  }
+  const out: LiveIndex["runs"][number][] = [];
   for (const r of runs) {
     if (!isRecord(r)) throw new Error("live index: malformed run");
     const { kind, date, available, file, registry_hash: rh, topology_hash: th, reason } = r;
@@ -61,12 +86,13 @@ export function parseLiveIndex(json: unknown): LiveIndex {
       if (typeof file !== "string" || !FILE.test(file) || typeof rh !== "string" || typeof th !== "string") {
         throw new Error("live index: malformed available run");
       }
-      out.push({ kind, date, available: true, file, registryHash: rh, topologyHash: th });
+      const digests = parseDigests(r.files);
+      out.push({ kind, date, available: true, file, registryHash: rh, topologyHash: th, ...(digests ? { digests } : {}) });
     } else {
       out.push({ kind, date, available: false, ...(typeof reason === "string" ? { reason } : {}) });
     }
   }
-  return { generatedUtc, runs: out };
+  return { generatedUtc, timeZone, runs: out };
 }
 
 /** A real day the web can show: published and computed with the registry it has loaded. */
@@ -75,20 +101,25 @@ export function usableRealDay(
   kind: RealDayKind,
   registryHash: string | null,
   topologyHash: string | null,
-): LiveRunEntry | null {
+): AvailableRun | null {
   const entry = index?.runs.find((r) => r.kind === kind);
   if (!entry?.available || registryHash === null || topologyHash === null) return null;
   return entry.registryHash === registryHash && entry.topologyHash === topologyHash ? entry : null;
 }
 
-/** Run to load for a day source: `{ id, baseUrl }` as `loadRun` takes them. */
-export function runLocation(
-  source: DaySource,
-  entry: LiveRunEntry | null,
-  baseUrl = LIVE_RUNS_BASE_URL,
-): { id: string; baseUrl?: string } {
-  if (source === "extreme" || entry?.file === undefined) return { id: PUBLISHED_RUN_DATE };
-  return { id: entry.file, baseUrl };
+/**
+ * The files of a real day. Their address carries the version of the publication, so neither the
+ * browser nor the CDN can answer with those of an earlier one; with digests it is also checked.
+ */
+export function liveRunSource(entry: AvailableRun, index: LiveIndex, baseUrl = LIVE_RUNS_BASE_URL): RunSource {
+  const file = (name: string, sha256: string | undefined) =>
+    versionedFile(`${baseUrl}${name}`, sha256, index.generatedUtc);
+  return {
+    slot: `live/${entry.kind}`,
+    publishedUtc: index.generatedUtc,
+    manifest: file(`${entry.file}.manifest.json`, entry.digests?.manifest),
+    parquet: file(`${entry.file}.parquet`, entry.digests?.parquet),
+  };
 }
 
 export async function loadLiveIndex(baseUrl = LIVE_RUNS_BASE_URL, signal?: AbortSignal): Promise<LiveIndex> {
@@ -102,18 +133,6 @@ export async function loadLiveIndex(baseUrl = LIVE_RUNS_BASE_URL, signal?: Abort
   return parseLiveIndex(json);
 }
 
-/** `?day=observed|today|scheduled` of `/operacion`; anything else is the extreme day. */
-export function parseDaySource(search: string): DaySource {
-  const d = new URLSearchParams(search).get("day");
-  return isRealDayKind(d) ? d : "extreme";
-}
-
-/** Whether the query string explicitly requests a valid `?day=` value. */
-export function hasExplicitDayParam(search: string): boolean {
-  const d = new URLSearchParams(search).get("day");
-  return d === "extreme" || isRealDayKind(d);
-}
-
 /** Preferred real day for `/operacion` when the URL has no explicit `?day=` (ADR 0026). */
 export function pickPreferredRealDay(
   index: LiveIndex | null,
@@ -124,6 +143,18 @@ export function pickPreferredRealDay(
     if (usableRealDay(index, kind, registryHash, topologyHash) !== null) return kind;
   }
   return null;
+}
+
+const CHECK_EVERY_MS = 10 * 60_000;
+const CHECK_ON_RETURN_MS = 60_000;
+
+/** Whether to read the index again: now and then, on coming back to the tab and when the local day changes. */
+export function isCheckDue(last: Date, now: Date, returned: boolean, timeZone: string): boolean {
+  const elapsed = now.getTime() - last.getTime();
+  return (
+    elapsed >= (returned ? CHECK_ON_RETURN_MS : CHECK_EVERY_MS) ||
+    localDate(last, timeZone) !== localDate(now, timeZone)
+  );
 }
 
 /**
@@ -161,4 +192,18 @@ export function formatLocalTime(isoOrDate: string | Date, timeZone: string, loca
     hourCycle: "h23",
     timeZone,
   }).format(d);
+}
+
+/** Local time of a publication, with its day unless it is today; `null` when it cannot be read. */
+export function publicationTime(
+  isoUtc: string,
+  now: Date,
+  timeZone: string,
+  locale: Locale,
+): { readonly time: string; readonly day: string | null } | null {
+  const time = formatLocalTime(isoUtc, timeZone, locale);
+  if (time === null) return null;
+  const day = localDate(new Date(isoUtc), timeZone);
+  const [, month = "", date = ""] = day.split("-");
+  return { time, day: day === localDate(now, timeZone) ? null : `${date}/${month}` };
 }

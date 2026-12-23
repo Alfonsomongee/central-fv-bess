@@ -1,6 +1,7 @@
 {
   "assumptions": {
     "bess_cycle_cost_eur_per_mwh": 10.0,
+    "bess_equivalent_cycles_basis": "kpis.bess_equivalent_cycles_usable divides the discharged energy by the usable energy (SoC window), as the EMS, the annual run and the ledger do. kpis.bess_equivalent_cycles divides it by the nominal energy and is kept only for files already published.",
     "day_selection": "Day chosen by docs/DAY_SELECTION.md as the largest evening-midday spread among clear days with all 16 midday quarters <= 0 EUR/MWh between 2026-03-21 and 2026-06-21: an extreme, favourable day, not a typical one.",
     "degradation": "Not modelled in this run (capacity at beginning of life).",
     "dispatch": "Perfect foresight: the day-ahead MILP knows the full day of OMIE prices and PV production in advance. Revenues are an upper bound for this day, not an expected operating result.",
@@ -35,25 +36,46 @@
   "date": "2026-05-26",
   "ems": {
     "forecast_error_cost_eur": null,
+    "forecast_error_net_eur": null,
     "pv_actual_mwh": 1249.952,
     "pv_forecast_mwh": null,
     "pv_only_revenue_eur": 12373.25,
     "scope": "Shadow EMS on OMIE day-ahead prices only (no plant actuation, no aFRR/mFRR)",
     "strategies": {
       "fixed_rules": {
+        "added_value": {
+          "auxiliaries_eur": -682.85,
+          "auxiliaries_mwh": 10.95,
+          "charge_opportunity_eur": -153.12,
+          "curtailment_avoided_eur": 0.0,
+          "curtailment_avoided_mwh": 211.009,
+          "discharge_sale_eur": 39058.87,
+          "total_eur": 38222.9
+        },
         "bess_charged_mwh": 307.009,
         "bess_discharged_mwh": 270.168,
         "bess_equivalent_cycles": 0.7817,
         "cycle_cost_eur": 2701.68,
+        "final_soc_pct": 20.0,
         "net_after_cycle_cost_eur": 47894.47,
         "pv_curtailed_mwh": 538.991,
         "revenue_eur": 50596.15
       },
       "perfect_foresight": {
+        "added_value": {
+          "auxiliaries_eur": -716.21,
+          "auxiliaries_mwh": 11.527,
+          "charge_opportunity_eur": 0.0,
+          "curtailment_avoided_eur": 0.0,
+          "curtailment_avoided_mwh": 368.411,
+          "discharge_sale_eur": 45911.47,
+          "total_eur": 45195.26
+        },
         "bess_charged_mwh": 368.411,
         "bess_discharged_mwh": 324.202,
         "bess_equivalent_cycles": 0.9381,
         "cycle_cost_eur": 3242.02,
+        "final_soc_pct": 20.0,
         "net_after_cycle_cost_eur": 54326.49,
         "pv_curtailed_mwh": 381.589,
         "revenue_eur": 57568.51
@@ -82,6 +104,7 @@
     "bess_cycle_cost_eur": 3242.02,
     "bess_discharged_mwh": 324.202,
     "bess_equivalent_cycles": 0.8443,
+    "bess_equivalent_cycles_usable": 0.9381,
     "curtailment_avoided_by_bess_mwh": 368.411,
     "grid_losses_mwh": 20.033,
     "hybrid_net_after_cycle_cost_eur": 53411.27,
