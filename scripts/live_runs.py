@@ -39,6 +39,9 @@ BRANCH = "live-runs"
 REF = f"refs/heads/{BRANCH}"
 STATE = "state.json"
 PREVIOUS = "previous"
+# Los ficheros llevan su huella publicada: un `git clone` en Windows no puede cambiar sus finales de
+# línea.
+ATTRIBUTES = ".gitattributes"
 
 EXIT_HISTORY_LOSS = 3
 EXIT_RACE = 4
@@ -176,11 +179,12 @@ def publish(
 
     generated = str(index["generated_utc"])
     write_text(live / "README.md", README.format(source_sha=source_sha, generated_utc=generated))
+    write_text(live / ATTRIBUTES, "* -text\n")
     repo = work / "publish"
     _git_ok("init", "-q", "-b", BRANCH, str(repo), cwd=work)
     tree = ("--git-dir", str((repo / ".git").resolve()), "--work-tree", str(live.resolve()))
     files = [p.name for p in sorted(live.iterdir()) if p.suffix in {".json", ".parquet", ".md"}]
-    _git_ok(*tree, "add", "--", *files, "history", cwd=live)
+    _git_ok(*tree, "add", "--", ATTRIBUTES, *files, "history", cwd=live)
     _git_ok(
         *("-c", "user.name=github-actions[bot]"),
         *("-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"),

@@ -162,7 +162,8 @@ Una fila con `day_kind = today` todavía mezcla observación y previsión: no la
 ## Comprobar que los ficheros van juntos
 `index.json` y `history/index.json` dan el `sha256` y los `bytes` de cada fichero. Descarga primero el
 índice, después los ficheros, y compara. Si no coinciden, la rama cambió entre medias: vuelve a leer
-el índice y repite. Las publicaciones anteriores al 22 de diciembre de 2026 no llevan hashes.
+el índice y repite. Las publicaciones anteriores al 22 de diciembre de 2026 no llevan hashes. La rama lleva un
+`.gitattributes` que impide a git cambiar los finales de línea, así que un clon también conserva las huellas.
 
 ## Versiones
 - `schema_version` solo cambia si un lector antiguo deja de entender el fichero. Entretanto se pueden
