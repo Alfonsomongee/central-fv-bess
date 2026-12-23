@@ -17,6 +17,8 @@ nuevo se añade en campos opcionales, y la web sigue leyendo los datos que ya es
   dato vacío nunca sustituye a uno bueno. Un histórico ilegible para la ejecución en vez de empezar otro.
 - `live-runs` solo se publica si el histórico no encoge, y Supabase se sincroniza después, sin poder tumbar
   la ejecución. Migración `0002_daily_ledger_additive.sql`, pendiente de aplicar.
+- Un clon de `live-runs` en Windows conserva las huellas publicadas: la rama impide a git cambiar los finales de
+  línea.
 
 ### Datos y motor
 - **De dónde sale lo que añade la batería** (ADR 0042): venta desplazada, carga a su precio de oportunidad,
@@ -42,6 +44,7 @@ nuevo se añade en campos opcionales, y la web sigue leyendo los datos que ya es
 - La escena aparece antes (de 3,2 s a 1,8 s en el portátil de referencia, con los programas gráficos sin
   guardar) y dice que está cargando.
 - Todo lo que falla al cargar se puede volver a pedir en su sitio.
+- El día deja de correr al salir del recorrido con la reproducción en marcha.
 - Accesibilidad: 44 px para el dedo en móvil, colores forzados del sistema, foco siempre a la vista, tablas con
   cabecera de fila y desplazamiento por teclado, valores hora a hora de las curvas del día y alarmas escritas además de
   coloreadas.
