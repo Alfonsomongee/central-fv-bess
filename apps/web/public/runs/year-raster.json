@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "fictional_plant_disclaimer": "Planta ficticia: física, mercado y meteorología reales; la planta no existe.",
+  "engine_version": "1.2.0",
+  "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+  "year": {
+    "file": "year.json",
+    "table_sha256": "9a5de5c3d96352e2080e932a28ae886c9f6ed15216cadd1fdb72b5a3ddf9a5b4",
+    "period_start_local": "2025-12-01",
+    "period_end_local": "2026-11-30"
+  },
+  "binary": {
+    "file": "year-raster.bin",
+    "compression": "gzip",
+    "raw_sha256": "9898c75bcb52f9a001694256ebb38a3b9aa95f068af2f702d06299bb37d1e3cb",
+    "raw_bytes": 350400,
+    "dtype": "int16",
+    "byte_order": "little",
+    "nodata": -32768,
+    "order": [
+      "signal",
+      "day",
+      "quarter"
+    ],
+    "shape": [
+      5,
+      365,
+      96
+    ]
+  },
+  "time": {
+    "timezone": "Europe/Madrid",
+    "quarter_min": 15,
+    "columns": "Quarter of the local clock: column c starts 15 * c minutes after 00:00; row d is period_start_local + d days.",
+    "dst_days": [
+      {
+        "date_local": "2026-03-29",
+        "day_index": 118,
+        "quarters": 92,
+        "columns": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "second_pass": null
+      },
+      {
+        "date_local": "2026-10-25",
+        "day_index": 328,
+        "quarters": 100,
+        "columns": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "second_pass": {
+          "price_es_eur_per_mwh": [
+            14223,
+            13960,
+            13059,
+            12060
+          ],
+          "p_pv_mw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "p_bess_mw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "soc_pct": [
+            500,
+            500,
+            500,
+            500
+          ],
+          "p_pv_curtailed_mw": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "signals": [
+    {
+      "key": "price_es_eur_per_mwh",
+      "unit": "€/MWh",
+      "description": "Day-ahead price of OMIE, Spain.",
+      "scale": 0.01,
+      "offset": 0.0,
+      "min": -10.0,
+      "max": 326.49,
+      "max_error": 0.0
+    },
+    {
+      "key": "p_pv_mw",
+      "unit": "MW",
+      "description": "PV power delivered, after curtailment.",
+      "scale": 0.01,
+      "offset": 0.0,
+      "min": 0.0,
+      "max": 120.0,
+      "max_error": 0.005
+    },
+    {
+      "key": "p_bess_mw",
+      "unit": "MW",
+      "description": "Battery power: positive when it discharges, negative in charge.",
+      "scale": 0.01,
+      "offset": 0.0,
+      "min": -96.0,
+      "max": 96.0,
+      "max_error": 0.005
+    },
+    {
+      "key": "soc_pct",
+      "unit": "%",
+      "description": "State of charge at the end of the quarter.",
+      "scale": 0.01,
+      "offset": 0.0,
+      "min": 5.0,
+      "max": 95.0,
+      "max_error": 0.004996
+    },
+    {
+      "key": "p_pv_curtailed_mw",
+      "unit": "MW",
+      "description": "PV power available and not delivered.",
+      "scale": 0.01,
+      "offset": 0.0,
+      "min": 0.0,
+      "max": 120.0,
+      "max_error": 0.004999
+    }
+  ]
+}
