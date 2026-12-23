@@ -1,6 +1,6 @@
 /** All the equipment, each piece where the layout says and standing on the relief. */
 import { BoxGeometry, Group, MeshBasicNodeMaterial, type Camera, type Frustum } from "three/webgpu";
-import type { FieldLayout, Point } from "../../data/layout";
+import type { BessBlock, FieldLayout, Point } from "../../data/layout";
 import { registryNumber, type Registry } from "../../data/registry";
 import { flowRoutes } from "../../scene/flowRoutes";
 import { toScene } from "../../scene/frame";
@@ -11,10 +11,12 @@ import { Instances, PLACE } from "../instances";
 import { ENERGY } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
 import { Fn, attribute, float, fract, mix, positionGeometry, positionWorld, smoothstep, vec3, vector } from "../tsl";
+import { Cutaway, openContainer } from "./Cutaway";
 import { Dressing } from "./dressing";
 import type { Lamps } from "./lamps";
 import { Paints } from "./materials";
 import type { Model } from "./models";
+import { Selection } from "./Selection";
 import { Wires } from "./Wires";
 
 export const EQUIPMENT_MODELS = ["substation-ais", "ohl-tower-220kv", "tr-30-220", "bess-container", "substation-gis", "mv-station", "bess-skid", "meteo-station"] as const;
@@ -36,14 +38,22 @@ const RADIUS: Readonly<Record<EquipmentModel, number>> = { "substation-ais": 45,
 export class Plant {
   readonly group = new Group();
   readonly energy: Energy;
+  readonly selection: Selection;
+  private cutaway: Cutaway | null = null;
+  private readonly shell: Model;
+  private readonly registry: Registry;
+  private readonly relief: Relief;
   private readonly paints: Paints;
   private readonly pieces: Instances[] = [];
-  private readonly containers: { readonly blocks: readonly string[]; readonly bodies: Instances; readonly gauges: Instances };
+  private readonly containers: { readonly at: readonly Point[]; readonly bodies: Instances; readonly gauges: Instances };
   private readonly dressing: Dressing;
   private readonly wires: Wires;
 
   constructor(layout: FieldLayout, registry: Registry, relief: Relief, models: Readonly<Record<EquipmentModel, Model>>, sky: SkyLight, lamps: Lamps, energy: Energy, quality: "high" | "low") {
     this.energy = energy;
+    this.registry = registry;
+    this.relief = relief;
+    this.selection = new Selection(relief, energy.pixel);
     this.paints = new Paints(sky, lamps);
     const plan = substationPlan(layout, registry);
     const near = quality === "high" ? 1 : 0.4;
@@ -73,11 +83,12 @@ export class Plant {
     put("mv-station", layout.pvBlocks.map((b) => b.station), 0.05);
     put("bess-skid", layout.bessBlocks.map((b) => b.skid), slab);
     // From the substation outwards, so the battery fills like a street that lights up.
-    const boxes = layout.bessBlocks.flatMap((b) => b.containers.map((r) => ({ block: b.id, at: [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] as Point }))).sort((a, b) => b.at[0] - a.at[0] || a.at[1] - b.at[1]);
-    const bodies = put("bess-container", boxes.map((b) => b.at), slab);
-    const gauges = this.gauges(boxes.map((b) => b.at), relief, slab, registry, boxes.length);
+    const boxes = layout.bessBlocks.flatMap((b) => b.containers.map((r): Point => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2])).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    const bodies = put("bess-container", boxes, slab);
+    const gauges = this.gauges(boxes, relief, slab, registry, boxes.length);
     this.pieces.push(gauges);
-    this.containers = { blocks: boxes.map((b) => b.block), bodies, gauges };
+    this.containers = { at: boxes, bodies, gauges };
+    this.shell = models["bess-container"];
 
     this.dressing = new Dressing(layout, relief, this.paints, sky, { heightM: registryNumber(registry, "asset.fence_height_m"), spacingM: registryNumber(registry, "asset.fence_post_spacing_m") });
     this.pieces.push(...this.dressing.instances);
@@ -85,7 +96,7 @@ export class Plant {
     energy.bury(flowRoutes(layout, plan, registry), relief);
     const north = layout.pvBlocks.map((b) => b.rect);
     energy.setField(Math.min(...north.map((r) => r[1])), Math.max(...north.map((r) => r[3])));
-    this.group.add(...this.pieces.map((p) => p.group), ...this.dressing.meshes, ...this.wires.meshes, ...energy.meshes);
+    this.group.add(...this.pieces.map((p) => p.group), ...this.dressing.meshes, ...this.wires.meshes, ...energy.meshes, this.selection.group);
   }
 
   /** One line of light along each container: the battery fills them one after another. */
@@ -120,20 +131,39 @@ export class Plant {
     );
   }
 
-  /** The container that the open model replaces, or none. */
-  open(blockId: string | null): void {
-    const i = blockId === null ? -1 : this.containers.blocks.indexOf(blockId);
-    this.containers.bodies.hide(i < 0 ? null : i);
-    this.containers.gauges.hide(i < 0 ? null : i);
+  /** Opens a container of a block, or closes the one that is open. */
+  open(block: BessBlock | null, interior: Model | null): void {
+    if (this.cutaway) {
+      this.group.remove(this.cutaway.group);
+      this.cutaway.dispose();
+      this.cutaway = null;
+    }
+    let hidden: number | null = null;
+    if (block && interior) {
+      const [e, n] = openContainer(block);
+      hidden = this.containers.at.findIndex((p) => Math.hypot(p[0] - e, p[1] - n) < 0.1);
+      this.cutaway = new Cutaway(block, interior, this.shell, this.registry, this.relief, this.paints, this.energy);
+      this.group.add(this.cutaway.group);
+    }
+    this.containers.bodies.hide(hidden);
+    this.containers.gauges.hide(hidden);
+  }
+
+  /** Moves the shell of the open container. Returns whether it is still moving. */
+  advance(seconds: number, atOnce: boolean): boolean {
+    return this.cutaway?.advance(seconds, atOnce) ?? false;
   }
 
   update(camera: Camera, view: Frustum, pixel: number): void {
     for (const p of this.pieces) p.update(camera, view);
+    this.cutaway?.update(camera, view);
     this.wires.pixel.value = pixel;
     this.energy.pixel.value = pixel;
   }
 
   dispose(): void {
+    this.open(null, null);
+    this.selection.dispose();
     for (const p of this.pieces) p.dispose();
     this.dressing.dispose();
     this.wires.dispose();

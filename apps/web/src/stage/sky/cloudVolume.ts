@@ -103,8 +103,10 @@ export class CloudMaps {
   private readonly noise: Texture;
   private readonly clouds: Clouds;
   private next = 0;
-  private oldest = 0;
-  private finished = 0;
+  /** Index of the map being drawn, and of the two that the picture blends. */
+  private drawing = 0;
+  private start = 1;
+  private goal = 1;
 
   constructor(renderer: WebGPURenderer, clouds: Clouds, noise: Texture, size: CloudMapSize) {
     this.clouds = clouds;
@@ -167,18 +169,24 @@ export class CloudMaps {
   drawAll(renderer: WebGPURenderer, exposure: number): void {
     this.next = 0;
     for (let i = 0; i < this.size.strips; i++) this.step(renderer, exposure);
-    this.blend.value = 1;
-    this.next = 0;
+    this.start = this.goal;
+    this.show();
+  }
+
+  /** Strips left until the picture is only what the clouds are now: what is half drawn, a whole map, and its blend. */
+  get stripsToSettle(): number {
+    const { strips } = this.size;
+    return ((strips - this.next) % strips) + 2 * strips;
   }
 
   /** Draws one strip of the next map. Returns whether a map was completed. */
   step(renderer: WebGPURenderer, exposure: number): boolean {
-    const target = this.maps[this.oldest];
+    const target = this.maps[this.drawing];
     if (!target) return false;
     const { width, height, strips } = this.size;
     const rows = height / strips;
     if (this.next === 0) {
-      this.exposures[this.oldest] = exposure;
+      this.exposures[this.drawing] = exposure;
       this.turn.value = (this.turn.value + 0.618) % 1;
       this.drawShadow(renderer);
     }
@@ -198,20 +206,23 @@ export class CloudMaps {
     if (this.next < strips) return false;
     this.next = 0;
     // The map just drawn becomes the goal of the blend; the one that was the goal, its start.
-    (this.from as unknown as { value: Texture }).value = this.maps[this.finished]?.texture as Texture;
-    (this.to as unknown as { value: Texture }).value = target.texture;
-    const [start, goal] = [this.finished, this.oldest];
-    this.finished = goal;
-    this.oldest = [0, 1, 2].find((i) => i !== start && i !== goal) ?? 0;
-    this.blend.value = 0;
+    this.start = this.goal;
+    this.goal = this.drawing;
+    this.drawing = [0, 1, 2].find((i) => i !== this.start && i !== this.goal) ?? 0;
+    this.show();
     return true;
+  }
+
+  private show(): void {
+    (this.from as unknown as { value: Texture }).value = this.maps[this.start]?.texture as Texture;
+    (this.to as unknown as { value: Texture }).value = this.maps[this.goal]?.texture as Texture;
+    this.blend.value = 0;
   }
 
   /** Colours keep the exposure they were drawn with; the picture asks for the one of now. */
   expose(exposure: number): void {
-    const start = [0, 1, 2].find((i) => i !== this.finished && i !== this.oldest) ?? this.finished;
-    this.gainFrom.value = exposure / (this.exposures[start] ?? exposure);
-    this.gainTo.value = exposure / (this.exposures[this.finished] ?? exposure);
+    this.gainFrom.value = exposure / (this.exposures[this.start] ?? exposure);
+    this.gainTo.value = exposure / (this.exposures[this.goal] ?? exposure);
   }
 
   dispose(): void {

@@ -1,27 +1,20 @@
 /**
  * Cloudiness of the scene from the run (ADR 0017). Real days carry observed or forecast
  * irradiance; the ratio of GHI to clear-sky GHI (clear-sky index) says how much of the sky is
- * shading the site. The scene turns it into a cloud cover for the sky, drifting cloud shadows
- * on the ground and a dimmer, more diffuse sun. Pure functions; the shared uniform is read by
- * the sky shader and the ground material.
+ * shading the site. The stage turns it into clouds when the weather layers of the day are not published.
  */
-import { Vector4 } from "three";
 import type { RunData } from "../data/run";
-import { smoothstep } from "./atmosphere";
 
 /** Below this clear-sky GHI (low sun) the index is too noisy; the day's mean is used instead. */
 const MIN_CLEAR_GHI_W_PER_M2 = 80;
 /** Render thresholds (not physics): clear-sky index read as clear sky / as fully overcast. */
 const KC_CLEAR = 0.92;
 const KC_OVERCAST = 0.3;
-/** Drift of the cloud field, in ground tiles per run step (deterministic, for visual tests). */
-const DRIFT_PER_STEP = 0.11;
 
-/**
- * Shared by the sky dome and the ground: x, y = drift offset (tiles), z = cover 0..1,
- * w = shadow strength 0..1 (no shadows without direct sun).
- */
-export const cloudUniform = { value: new Vector4(0, 0, 0, 0) };
+function smoothstep(from: number, to: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
 
 /** Cover 0..1 from a clear-sky index (1 = clear). */
 export function coverFromIndex(kc: number): number {
@@ -67,18 +60,4 @@ export function coverAt(cover: Float64Array | null, position: number): number {
   const a = cover[i] ?? 0;
   const b = cover[Math.min(cover.length - 1, i + 1)] ?? a;
   return a + (b - a) * (p - i);
-}
-
-/** Updates the shared uniform for a playhead, cover and solar elevation. */
-export function applyCloudUniform(position: number, cover: number, elevationDeg: number): void {
-  const drift = position * DRIFT_PER_STEP;
-  cloudUniform.value.set(drift, drift * 0.37, cover, cover * smoothstep(2, 15, elevationDeg));
-}
-
-/**
- * Render choice, not physics: dims the scene's direct light with cover so overcast reads as
- * overcast. The energy figures come from the run, never from this factor.
- */
-export function directSunFactor(cover: number): number {
-  return 1 - 0.8 * cover;
 }

@@ -1,5 +1,5 @@
 /** The stage: renderer, sky, ground, field and the last pass of the picture. Knows nothing of React. */
-import { AgXToneMapping, NoToneMapping, PCFShadowMap, PerspectiveCamera, RenderPipeline, Scene, SRGBColorSpace, Vector3, WebGPURenderer } from "three/webgpu";
+import { AgXToneMapping, NoToneMapping, PCFShadowMap, PerspectiveCamera, RenderPipeline, Scene, SRGBColorSpace, Vector3, WebGPURenderer, type PassNode } from "three/webgpu";
 import { pass } from "three/tsl";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import type { FieldLayout } from "../data/layout";
@@ -47,6 +47,7 @@ export class Stage {
   private stars: Stars | null = null;
   readonly renderer: WebGPURenderer;
   private readonly pipeline: RenderPipeline;
+  private readonly scenePass: PassNode;
   private readonly noise: ReturnType<typeof createNoise>;
   private readonly lens = uniform(1);
   private readonly dark = uniform(0);
@@ -96,6 +97,7 @@ export class Stage {
     this.scene.fogNode = this.sky.haze;
 
     const scenePass = pass(this.scene, this.camera, { samples: quality === "high" ? POST.samples : 0 });
+    this.scenePass = scenePass;
     const colour = scenePass.getTextureNode() as unknown as N;
     const glow = bloom(colour as never, POST.bloom, POST.bloomRadius, POST.bloomThreshold) as unknown as N;
     this.pipeline = new RenderPipeline(renderer);
@@ -112,6 +114,16 @@ export class Stage {
       const graded = max(mix(vec3(grey), c, POST.saturation), 0).div(0.18).pow(POST.contrast).mul(0.18);
       return renderOutput(vec4(graded, 1), AgXToneMapping, SRGBColorSpace);
     })();
+  }
+
+  /** Compiles every shader of the first picture without holding the page. */
+  async prepare(): Promise<void> {
+    await this.scenePass.compileAsync(this.renderer);
+  }
+
+  /** Share of the resolution at which the scene is drawn; the last pass always fills the screen. */
+  setResolutionScale(scale: number): void {
+    this.scenePass.setResolutionScale(scale);
   }
 
   resize(width: number, height: number, pixelRatio: number): void {
@@ -139,8 +151,9 @@ export class Stage {
     this.rows.state.value.w = Math.sin(angle);
   }
 
-  setSky(state: SkyState): void {
-    this.sky.apply(this.renderer, this.scene, this.camera, state);
+  /** `cut`: a jump to another moment, drawn whole; otherwise the clouds follow over the next frames. */
+  setSky(state: SkyState, cut = true): void {
+    if (!this.sky.apply(this.renderer, this.scene, this.camera, state, cut)) return;
     const night = Math.log(this.sky.state.exposure / DARK_VISION.from) / Math.log(DARK_VISION.to / DARK_VISION.from);
     this.night = Math.min(1, Math.max(0, night));
     this.dark.value = DARK_VISION.strength * this.night;
@@ -156,6 +169,11 @@ export class Stage {
     const { x, y, z } = this.sky.source;
     this.rows.state.value.x = x / y;
     this.rows.state.value.y = z / y;
+  }
+
+  /** Carries on with the clouds of the last `setSky`. Returns whether they are still changing. */
+  advance(): boolean {
+    return this.sky.advance(this.renderer, this.scene);
   }
 
   setEnergy(state: EnergyState): void {

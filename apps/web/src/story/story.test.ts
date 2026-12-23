@@ -19,7 +19,6 @@ import {
   DEFAULT_CHAPTER,
   EVENT_CHAPTER,
   fillChapterText,
-  flowsVisible,
   hasCounterfactual,
   formatResolved,
   LAST_CHAPTER,
@@ -324,14 +323,6 @@ describe("playback", () => {
     const azMid = sampleAzimuthDeg(run, s + 0.5);
     expect(azMid).toBeGreaterThanOrEqual(0);
     expect(azMid).toBeLessThan(360);
-  });
-});
-
-describe("power-flow layer visibility (PRODUCT §3.3, PRE_LAUNCH_AUDIT 1.2)", () => {
-  it("is on in every chapter, including chapter 1 where «Entrar en la planta» lands", () => {
-    expect(CHAPTERS.every((c) => flowsVisible(c.id, false))).toBe(true);
-    expect(CHAPTERS.every((c) => flowsVisible(c.id, true))).toBe(true);
-    expect(flowsVisible(99, false)).toBe(false);
   });
 });
 

@@ -20,6 +20,8 @@ export default defineConfig({
       },
     },
   ],
+  // One copy of three: its add-ons ask for "three", and the scene runs on the WebGPU build.
+  resolve: { alias: [{ find: /^three$/, replacement: "three/webgpu" }] },
   server: { port: 5173, strictPort: true },
   build: {
     target: "es2022",
@@ -28,7 +30,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // three.js changes rarely: its own chunk keeps it cached across app deploys.
-        manualChunks: { three: ["three"] },
+        manualChunks: { three: ["three/webgpu", "three/tsl"] },
       },
     },
   },

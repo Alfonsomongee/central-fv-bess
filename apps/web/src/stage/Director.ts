@@ -1,0 +1,304 @@
+/**
+ * Runs the stage: one canvas for the whole visit, moved from page to page, that draws only while something
+ * changes. The page says what instant and what shot it wants; the director decides when to draw.
+ */
+import { Raycaster, Vector2, Vector3 } from "three/webgpu";
+import type { BessBlock, FieldLayout, Rect } from "../data/layout";
+import { registryNumber, type Registry } from "../data/registry";
+import { panLimits } from "../scene/panLimits";
+import { loadInterior, loadStageAssets } from "./assets";
+import { Rig, type Shot } from "./camera/Rig";
+import type { Vec3 } from "./camera/path";
+import { Governor } from "./Governor";
+import { LIFE } from "./look";
+import { hitGround, pickAt, pickBoxes, type PickBox } from "./pick";
+import { Stage } from "./Stage";
+import type { StageView } from "./view";
+
+export type StageQuality = "high" | "low";
+
+export interface DirectorEvents {
+  readonly onReady: () => void;
+  readonly onPick: (id: string | null) => void;
+  readonly onLost: () => void;
+  /** After each picture, for what the page draws over it. */
+  readonly onFrame: (rig: Rig) => void;
+}
+
+/** A jump of the clock longer than this between two frames is a cut. */
+const CUT_MINUTES = 40;
+/** Pixels that a finger may move and still be a tap. */
+const TAP_PX = 6;
+const CLEARANCE_M = 7;
+
+export class Director {
+  readonly canvas: HTMLCanvasElement;
+  readonly quality: StageQuality;
+  readonly stage: Stage;
+  readonly rig: Rig;
+  private readonly layout: FieldLayout;
+  private readonly boxes: readonly PickBox[];
+  private readonly governor: Governor;
+  private readonly calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private events: DirectorEvents | null = null;
+  private view: (() => StageView) | null = null;
+  private dirty = true;
+  private shown: Date | null = null;
+  private opening = false;
+  private lifeLeft = 0;
+  private handle = 0;
+  private last = 0;
+  private drawnAt = 0;
+  private crisp = true;
+  private lost = false;
+  /** Nothing is drawn until the shaders of the first picture are ready. */
+  private preparing = true;
+  private readonly observer: ResizeObserver;
+  private down: readonly [number, number] | null = null;
+
+  static async create(options: { readonly layout: FieldLayout; readonly registry: Registry; readonly quality: StageQuality; readonly forceWebGL: boolean }): Promise<Director> {
+    const canvas = document.createElement("canvas");
+    const assets = await loadStageAssets();
+    const stage = await Stage.create({ canvas, layout: options.layout, registry: options.registry, quality: options.quality, assets, forceWebGL: options.forceWebGL });
+    return new Director(canvas, stage, options.layout, options.registry, options.quality);
+  }
+
+  private constructor(canvas: HTMLCanvasElement, stage: Stage, layout: FieldLayout, registry: Registry, quality: StageQuality) {
+    this.canvas = canvas;
+    this.stage = stage;
+    this.layout = layout;
+    this.quality = quality;
+    this.boxes = pickBoxes(layout, registry, stage.relief);
+    this.governor = new Governor({ budgetMs: quality === "high" ? 1000 / 60 : 1000 / 45, least: quality === "high" ? 0.55 : 0.5 });
+    const axis = registryNumber(registry, "pv.tracker_axis_height_m");
+    this.rig = new Rig({
+      camera: stage.camera,
+      element: canvas,
+      limits: panLimits(layout.fence),
+      farthestM: Math.abs(layout.fence[2] - layout.fence[0]) * 2.6,
+      ground: stage.relief,
+      floor: (x, z) => {
+        const over = this.boxes.reduce((top, b) => (x > b.min[0] - 6 && x < b.max[0] + 6 && z > b.min[2] - 6 && z < b.max[2] + 6 ? Math.max(top, b.max[1]) : top), stage.relief(x, z) + axis * 2);
+        return over + CLEARANCE_M;
+      },
+      onMove: () => {
+        this.live();
+      },
+    });
+    this.observer = new ResizeObserver(() => {
+      this.fit();
+    });
+    stage.renderer.onDeviceLost = () => {
+      this.lose();
+    };
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      this.lose();
+    });
+    this.listen();
+  }
+
+  /** Puts the canvas in a page. */
+  attach(host: HTMLElement, events: DirectorEvents, view: () => StageView): void {
+    this.events = events;
+    this.view = view;
+    this.preparing = true;
+    host.prepend(this.canvas);
+    this.observer.observe(host);
+    this.fit();
+    this.dirty = true;
+  }
+
+  detach(): void {
+    cancelAnimationFrame(this.handle);
+    this.handle = 0;
+    this.observer.disconnect();
+    this.canvas.remove();
+    this.events = null;
+    this.view = null;
+  }
+
+  /** Compiles what the first picture needs and draws it. */
+  async start(): Promise<void> {
+    this.look();
+    // While shaders compile the renderer points at the target of the scene: nothing else may draw.
+    await this.stage.prepare();
+    this.preparing = false;
+    if (!this.events) return;
+    this.draw(0);
+    this.events.onReady();
+    this.live();
+    void this.stage.addStars(`${import.meta.env.BASE_URL}place/`).then(() => {
+      this.dirty = true;
+      this.wake();
+    }, () => undefined);
+  }
+
+  /** The instant changed: look at the page again on the next frame. */
+  refresh(): void {
+    this.dirty = true;
+    this.wake();
+  }
+
+  /** Something happened: the pulses run for a while. */
+  live(seconds: number = LIFE.seconds): void {
+    this.lifeLeft = this.calm.matches ? 0 : Math.max(this.lifeLeft, seconds);
+    this.wake();
+  }
+
+  show(shot: Shot, fly: boolean): void {
+    if (fly) this.rig.fly(shot);
+    else this.rig.cut(this.calm.matches ? { from: shot.from } : shot);
+  }
+
+  select(rects: readonly Rect[]): void {
+    this.stage.plant.selection.set(rects);
+    this.wake();
+  }
+
+  async open(block: BessBlock | null): Promise<void> {
+    this.wanted = block;
+    const interior = block ? await loadInterior() : null;
+    // Another container may have been asked for meanwhile.
+    if (this.wanted !== block) return;
+    this.stage.plant.open(block, interior);
+    this.opening = block !== null;
+    this.wake();
+  }
+  private wanted: BessBlock | null = null;
+
+  dispose(): void {
+    this.detach();
+    this.rig.dispose();
+    this.stage.dispose();
+  }
+
+  private lose(): void {
+    if (this.lost) return;
+    this.lost = true;
+    cancelAnimationFrame(this.handle);
+    this.events?.onLost();
+  }
+
+  get isLost(): boolean {
+    return this.lost;
+  }
+
+  private wake(): void {
+    if (this.handle !== 0 || this.lost || this.preparing || !this.events) return;
+    this.last = 0;
+    this.handle = requestAnimationFrame(this.frame);
+  }
+
+  private readonly frame = (now: number): void => {
+    this.handle = 0;
+    if (!this.events) return;
+    const elapsed = this.last === 0 ? 0 : now - this.last;
+    const moving = this.rig.moving || this.dirty || this.opening;
+    // Faster screens than sixty frames per second gain nothing here, and the pulses alone need fewer.
+    const pace = moving ? 1000 / 75 : 1000 / LIFE.framesPerSecond - 4;
+    if (this.last !== 0 && now - this.drawnAt < pace) {
+      this.handle = requestAnimationFrame(this.frame);
+      return;
+    }
+    const more = this.draw(Math.min(elapsed, 60) / 1000);
+    if (this.last !== 0 && moving && this.governor.frame(elapsed)) this.stage.setResolutionScale(this.governor.scale);
+    this.last = now;
+    this.drawnAt = now;
+    if (more) {
+      this.handle = requestAnimationFrame(this.frame);
+      return;
+    }
+    this.governor.rest();
+    // At rest, one last picture with all its pixels.
+    if (!this.crisp) {
+      this.stage.setResolutionScale(1);
+      this.stage.render();
+      this.stage.setResolutionScale(this.governor.scale);
+      this.crisp = true;
+    }
+  };
+
+  /** Draws one picture. Returns whether the next one will be different. */
+  private draw(seconds: number): boolean {
+    const moved = this.rig.update(seconds);
+    this.look();
+    const clouds = this.stage.advance();
+    if (this.opening) this.opening = this.stage.plant.advance(seconds, this.calm.matches);
+    this.lifeLeft = Math.max(0, this.lifeLeft - seconds);
+    this.stage.energy.tick(seconds * Math.min(1, this.lifeLeft / LIFE.fade));
+    this.stage.render();
+    this.crisp = this.governor.scale === 1;
+    this.events?.onFrame(this.rig);
+    return moved || clouds || this.opening || this.dirty || this.lifeLeft > 0;
+  }
+
+  /** Takes the instant that the page shows. */
+  private look(): void {
+    if (!this.dirty || !this.view) return;
+    this.dirty = false;
+    const v = this.view();
+    const cut = this.shown === null || Math.abs(v.time.getTime() - this.shown.getTime()) > CUT_MINUTES * 60000;
+    this.shown = v.time;
+    this.stage.setTilt(v.tiltDeg);
+    this.stage.setSky(v.sky, cut);
+    this.stage.setEnergy(v.energy);
+    this.stage.aimStars(v.time, ...v.place);
+  }
+
+  private fit(): void {
+    const host = this.canvas.parentElement;
+    if (!host) return;
+    const { clientWidth: w, clientHeight: h } = host;
+    if (w === 0 || h === 0) return;
+    const ratio = Math.min(window.devicePixelRatio, this.quality === "high" ? 1.5 : 1);
+    this.stage.resize(w, h, ratio);
+    this.canvas.style.width = `${String(w)}px`;
+    this.canvas.style.height = `${String(h)}px`;
+    this.rig.resize(w, h);
+    this.wake();
+  }
+
+  private ray(e: MouseEvent): { readonly o: Vec3; readonly d: Vec3 } {
+    const r = this.canvas.getBoundingClientRect();
+    const caster = new Raycaster();
+    caster.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.stage.camera);
+    const list = (v: Vector3): Vec3 => [v.x, v.y, v.z];
+    return { o: list(caster.ray.origin), d: list(caster.ray.direction) };
+  }
+
+  private listen(): void {
+    const { canvas } = this;
+    canvas.addEventListener("pointerdown", (e) => {
+      this.down = e.isPrimary ? [e.clientX, e.clientY] : null;
+    });
+    canvas.addEventListener("click", (e) => {
+      if (this.down && Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > TAP_PX) return;
+      const { o, d } = this.ray(e);
+      this.events?.onPick(pickAt(o, d, this.boxes, this.layout, this.stage.relief));
+    });
+    canvas.addEventListener("dblclick", (e) => {
+      const { o, d } = this.ray(e);
+      const point = hitGround(o, d, this.stage.relief);
+      if (point) this.rig.goTo(point);
+    });
+  }
+}
+
+let director: Director | null = null;
+let making: Promise<Director> | null = null;
+
+/** The director of this visit. A change of quality, or a lost device, makes a new one. */
+export async function theDirector(options: Parameters<typeof Director.create>[0]): Promise<Director> {
+  if (making) await making.catch(() => undefined);
+  if (director && director.quality === options.quality && !director.isLost) return director;
+  director?.dispose();
+  director = null;
+  making = Director.create(options);
+  try {
+    director = await making;
+    return director;
+  } finally {
+    making = null;
+  }
+}

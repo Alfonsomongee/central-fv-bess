@@ -133,3 +133,23 @@ export const ENERGY = {
   speedM: { row: 9, trench: 24, line: 46 },
   gain: { row: 1.1, trench: 2.3, line: 6.5, store: 3.2 },
 } as const;
+
+/** Air of a day whose weather layers are not published: a light westerly and the usual haze of the region. */
+export const AIR = { windKmPerHour: [-14, 5], aod: 0.11 } as const;
+
+/** What the scene does by itself while someone looks at it, before it comes to rest. */
+export const LIFE = {
+  /** Seconds that the pulses go on after the last thing that happened. */
+  seconds: 26,
+  coverSeconds: 120,
+  /** Seconds that they take to stop. */
+  fade: 3,
+  /** Frames per second when nothing but the pulses moves. */
+  framesPerSecond: 30,
+} as const;
+
+/** Outline of the selected equipment. */
+export const SELECTION = { colour: [0.95, 0.93, 0.88] } as const;
+
+/** Opening of a container: how high its shell goes, how much of it is left to see and how long it takes. */
+export const OPENING = { liftM: 3.1, ghost: 0.16, seconds: 1.1 } as const;

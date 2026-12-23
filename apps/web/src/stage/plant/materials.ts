@@ -37,11 +37,25 @@ export class Paints {
     return material;
   }
 
+  /** The same paint on a shell that rises and fades. One per opening: the caller gives its movement. */
+  lifted(name: string, tinted: boolean, lift: N, ghost: N): Material {
+    const paint = paintName(name);
+    const key = `lifted:${paint}:${String(tinted)}`;
+    this.made.get(key)?.dispose();
+    const material = this.make(paint, tinted);
+    material.positionNode = vector(positionGeometry.add(attribute(PLACE, "vec4").xyz).add(vec3(0, lift, 0)));
+    material.opacityNode = scalar(ghost);
+    material.transparent = true;
+    material.depthWrite = false;
+    this.made.set(key, material);
+    return material;
+  }
+
   dispose(): void {
     for (const m of this.made.values()) m.dispose();
   }
 
-  private make(name: PaintName, tinted: boolean): Material {
+  private make(name: PaintName, tinted: boolean): MeshStandardNodeMaterial {
     const look = PAINT[name];
     const { sky, lamps } = this;
     const m = new MeshStandardNodeMaterial();

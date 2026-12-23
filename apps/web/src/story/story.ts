@@ -244,15 +244,6 @@ export function hasCounterfactual(id: number): boolean {
   return CHAPTERS[id]?.counterfactualHeadline !== undefined;
 }
 
-/**
- * Whether the 3D power-flow layer is shown. Every chapter of the day needs it (the visitor enters
- * at chapter 1 and should see where the power goes); with no power the routes stay as a still,
- * faint trace, so an idle circuit reads as idle rather than hidden.
- */
-export function flowsVisible(id: number, playing: boolean): boolean {
-  return playing || CHAPTERS[id] !== undefined;
-}
-
 /** First step with the sun above the horizon (the intro's "flight at sunrise"). */
 export function sunriseStep(run: RunData): number {
   const el = run.numeric.solar_elevation_deg;

@@ -55,6 +55,8 @@ export class SkyLight {
   private sunVector: Vec3 = [0, 1, 0];
   private moonVector: Vec3 = [0, -1, 0];
   private moonPower = 0;
+  private toSettle = 0;
+  private environmentExposure = 1;
 
   constructor(renderer: WebGPURenderer, noise: Texture, quality: "high" | "low") {
     this.noise = noise;
@@ -123,7 +125,8 @@ export class SkyLight {
     return this.maps.shadow(position);
   }
 
-  apply(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, s: SkyState): boolean {
+  /** `cut` draws the clouds of the new instant at once; otherwise they follow strip by strip in `advance`. */
+  apply(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, s: SkyState, cut: boolean): boolean {
     if (Math.abs(s.aod - this.tables.aod) > 0.004) {
       this.tables = buildTables(s.aod);
       this.skyView.setTables(this.tables);
@@ -169,10 +172,27 @@ export class SkyLight {
     this.clouds.bounce.value.set(...SOIL.dryGrass).multiply(this.sunlight.value.clone().multiplyScalar(up).add(this.clouds.ambient.value));
     this.clouds.air.value = 0.014 + 0.12 * s.aod;
     this.skyView.render(renderer);
-    this.maps.drawAll(renderer, exposure);
+    if (cut) {
+      this.maps.drawAll(renderer, exposure);
+      this.toSettle = 0;
+    } else {
+      this.toSettle = this.maps.stripsToSettle;
+    }
     this.maps.expose(exposure);
-    this.refreshEnvironment(scene);
+    if (cut) this.refreshEnvironment(scene);
+    // The reflections keep the exposure they were taken with until the next ones.
+    scene.environmentIntensity = exposure / this.environmentExposure;
     return true;
+  }
+
+  /** One more strip of the clouds. Returns whether there is still something to draw. */
+  advance(renderer: WebGPURenderer, scene: Scene): boolean {
+    if (this.toSettle === 0) return false;
+    this.toSettle -= 1;
+    const { exposure } = this.state;
+    if (this.maps.step(renderer, exposure)) this.refreshEnvironment(scene);
+    this.maps.expose(exposure);
+    return this.toSettle > 0;
   }
 
   /** Mean brightness of the sky that the camera faces, on the scale of the picture. */
@@ -209,6 +229,8 @@ export class SkyLight {
     const next = this.pmrem.fromScene(this.environmentScene, 0, 0.1, 100, { size: 64, renderTarget: this.environment });
     this.environment = next;
     scene.environment = next.texture;
+    this.environmentExposure = this.state.exposure;
+    scene.environmentIntensity = 1;
   }
 
   private picture(): N {

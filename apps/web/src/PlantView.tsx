@@ -31,10 +31,11 @@ import {
   previousChapterId,
   type SubjectKey,
 } from "./story/story";
+import { shotOf } from "./stage/camera/shots";
 import { StoryPanel } from "./story/StoryPanel";
 import { isReelChapter, StoryReel } from "./story/StoryReel";
 import { StoryValues } from "./story/StoryValues";
-import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
+import { useStoryStore } from "./story/storyStore";
 import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
 import { parseStoryQuery } from "./story/urlState";
@@ -50,8 +51,8 @@ const SUBJECT_KEYS = {
   substation: "subjectSubstation",
 } as const satisfies Record<SubjectKey, "subjectTrackers" | "subjectBattery" | "subjectSubstation">;
 
-const loadPlantSceneModule = () => import("./scene/PlantScene");
-const PlantScene = lazy(() => loadPlantSceneModule().then((m) => ({ default: m.PlantScene })));
+const loadStageModule = () => import("./stage/PlantStage");
+const PlantStage = lazy(() => loadStageModule().then((m) => ({ default: m.PlantStage })));
 const EquipmentDirectory = lazy(() =>
   import("./equipment/EquipmentDirectory").then((m) => ({ default: m.EquipmentDirectory })),
 );
@@ -136,9 +137,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   // Start downloading the 3D bundle and parallel glTF scene assets with run/layout/registry on WebGL devices.
   useEffect(() => {
     if (quality === "video") return;
-    const includePiles = quality === "high";
-    void loadPlantSceneModule().then((m) => {
-      m.preloadSceneAssets(includePiles);
+    void loadStageModule().then((m) => {
+      m.preloadStage();
     });
   }, [quality]);
   // With the scene up, read the year ahead: the closing shows its figures without a wait. The annex does not use it.
@@ -198,7 +198,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     !(framedEquipment !== null && framedEquipment === selected?.id);
   const insets = useFreeAreaInsets(tourFraming && run !== null, chapter);
   const subjectKey = chapterSpec(enteredChapter).subject ?? null;
-  const autoRotate = intro && !prefersReducedMotion();
   const cameraConfig = useMemo(() => {
     if (!layout) return null;
     const subj =
@@ -217,10 +216,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     return {
       insets: tourFraming ? insets : NO_INSETS,
       subject: subj,
-      pose,
+      shot: shotOf(pose),
       entry: intro ? 0 : chapterEntry,
       fly: !intro && entryAnimated,
-      autoRotate,
+      living: intro,
     };
   }, [
     layout,
@@ -236,7 +235,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     insets,
     chapterEntry,
     entryAnimated,
-    autoRotate,
   ]);
 
   const sidePanelOpenerRef = useRef<HTMLElement | null>(null);
@@ -408,7 +406,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                   )}
                 >
                   <Suspense fallback={null}>
-                    <PlantScene
+                    <PlantStage
                       layout={layout}
                       registry={registry}
                       run={run}
@@ -419,7 +417,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       cutawayBlockId={intro ? null : cutawayBlockId}
                       onPick={handlePick}
                       keyboardLabel={intro ? null : t.sceneKeyboardLabel}
-                      readyKey={quality}
                       onFrameReady={handleFrameReady}
                       onContextLost={forceVideo}
                     />

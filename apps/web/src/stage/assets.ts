@@ -37,6 +37,9 @@ export function loadStageAssets(base = import.meta.env.BASE_URL): Promise<StageA
   return pending;
 }
 
+/** Inside of a container; asked for when someone opens one. */
+export const loadInterior = (base = import.meta.env.BASE_URL): Promise<Model> => loadModel(`${base}assets/bess-cutaway.glb`);
+
 export interface TrackerSize {
   readonly axisHeight: number;
   readonly moduleWidth: number;
