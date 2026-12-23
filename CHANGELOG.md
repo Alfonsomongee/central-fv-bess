@@ -45,6 +45,8 @@ nuevo se añade en campos opcionales, y la web sigue leyendo los datos que ya es
   guardar) y dice que está cargando.
 - Todo lo que falla al cargar se puede volver a pedir en su sitio.
 - El día deja de correr al salir del recorrido con la reproducción en marcha.
+- El estado de la planta en `/operacion` se nombra con las mismas cifras que se leen al lado: ya no
+  dice que solo exporta o que espera cuando la batería carga o descarga con poca potencia.
 - Accesibilidad: 44 px para el dedo en móvil, colores forzados del sistema, foco siempre a la vista, tablas con
   cabecera de fila y desplazamiento por teclado, valores hora a hora de las curvas del día y alarmas escritas además de
   coloreadas.

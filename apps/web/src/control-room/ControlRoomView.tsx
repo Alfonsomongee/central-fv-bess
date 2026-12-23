@@ -8,6 +8,7 @@ import { DataCredits } from "../DataCredits";
 import { loadArchiveIndex } from "../data/archive";
 import { nowPosition, observedUntil, formatLocalTime, publicationTime, usableRealDay, type DaySource, type RealDayKind } from "../data/live";
 import { formatDay } from "../data/localDate";
+import { plantStatus } from "../data/plantState";
 import { PUBLISHED_RUN_DATE, RunIntegrityError, type RunData, type RunSource } from "../data/run";
 import { useSceneData } from "../data/sceneData";
 import { useRunStore, valueAt } from "../data/store";
@@ -85,18 +86,10 @@ function useRefreshed(run: RunData | null, source: RunSource | null): boolean {
   return refreshed;
 }
 
-function PlantStatus({ run }: { readonly run: RunData }) {
+function StatusBadge({ run }: { readonly run: RunData }) {
   const t = useMessages();
   const step = useRunStore((s) => s.step);
-  const pBess = valueAt(run, "p_bess_mw", step);
-  const tone =
-    pBess < -0.5
-      ? "charging"
-      : pBess > 0.5
-        ? "discharging"
-        : valueAt(run, "p_pv_mw", step) > 0.5
-          ? "exporting"
-          : "idle";
+  const tone = plantStatus(valueAt(run, "p_pv_mw", step), valueAt(run, "p_bess_mw", step));
   const text = {
     charging: t.crStatusCharging,
     discharging: t.crStatusDischarging,
@@ -272,7 +265,7 @@ export function ControlRoomView() {
           <div className="cr-strip__status">
             {problem === null &&
               (arrived || !loaded ? (
-                run && <PlantStatus run={run} />
+                run && <StatusBadge run={run} />
               ) : (
                 <span role="status">{t.crDayLoading}</span>
               ))}

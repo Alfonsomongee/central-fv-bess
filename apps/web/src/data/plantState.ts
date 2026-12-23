@@ -13,6 +13,15 @@ export function bessState(pBessMw: number): BessState {
   return sign > 0 ? "discharge" : "charge";
 }
 
+export type PlantStatus = "charging" | "discharging" | "exporting" | "idle";
+
+/** What the plant is doing: the battery comes first, as the PV of the hour may be going into it. */
+export function plantStatus(pPvMw: number, pBessMw: number): PlantStatus {
+  const battery = bessState(pBessMw);
+  if (battery !== "idle") return battery === "charge" ? "charging" : "discharging";
+  return printedSign(pPvMw, 1) > 0 ? "exporting" : "idle";
+}
+
 /** Context shown next to the PV value: the AC power available when part of it is not used. */
 export function pvUnusedMw(pPvMw: number, pAvailableMw: number): number {
   const unused = pAvailableMw - pPvMw;
