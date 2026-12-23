@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "node generators/build.ts",
+    "build": "node blender/build.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
@@ -13,6 +13,8 @@
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
-    "gltf-validator": "2.0.0-dev.3.10"
+    "@gltf-transform/extensions": "4.5.1",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "meshoptimizer": "1.1.1"
   }
 }

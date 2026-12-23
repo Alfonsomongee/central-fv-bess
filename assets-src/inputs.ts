@@ -4,7 +4,7 @@
  */
 import { readFile } from "node:fs/promises";
 
-export const REPO_ROOT = new URL("../../", import.meta.url);
+export const REPO_ROOT = new URL("../", import.meta.url);
 
 interface RegistryParameter {
   readonly value: number | string | boolean;
