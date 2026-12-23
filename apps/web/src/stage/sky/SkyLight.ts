@@ -4,12 +4,12 @@
  */
 import { BackSide, Color, DirectionalLight, Mesh, MeshBasicNodeMaterial, Object3D, PMREMGenerator, Scene, SphereGeometry, Vector3, type PerspectiveCamera, type CubeRenderTarget, type Texture, type WebGPURenderer } from "three/webgpu";
 import { Fn, acos, cameraPosition, cameraViewMatrix, dot, exp, float, max, mix, normalize, output, positionWorld, smoothstep, sqrt, texture, uniform, vec3, vec4, vector, type N } from "../tsl";
-import { NIGHT } from "../look";
+import { CLOUDS, NIGHT, SOIL } from "../look";
 import { Clouds, type LayerName } from "./clouds";
+import { CloudMaps } from "./cloudVolume";
 import { lightAt, moonBrightness, type LightState } from "./light";
 import { MIE_SCALE_KM, RAYLEIGH, buildTables, luminance, skyRadiance, type AtmosphereTables, type Vec3 } from "./model";
 import { SkyView } from "./skyView";
-import { CLOUD_LAYERS } from "../look";
 
 export interface SkyState {
   /** Unit vectors of the scene (+X west, +Y up, +Z north). */
@@ -25,9 +25,11 @@ export interface SkyState {
 }
 
 const SUN_RADIUS = 0.00465;
+const CLOUD_HEIGHT_KM: Readonly<Record<LayerName, number>> = { low: (CLOUDS.low.baseKm + CLOUDS.low.topKm) / 2, mid: CLOUDS.mid.topKm, high: CLOUDS.high.heightKm };
 
 export class SkyLight {
-  readonly clouds: Clouds;
+  readonly clouds = new Clouds();
+  private readonly maps: CloudMaps;
   readonly view = cameraViewMatrix;
   readonly noise: Texture;
   readonly light = new DirectionalLight(0xffffff, 1);
@@ -42,6 +44,7 @@ export class SkyLight {
   private readonly moonDisc = uniform(new Vector3());
   private readonly airglow = uniform(new Vector3());
   private readonly beta = uniform(new Vector3());
+  private readonly sunlight = uniform(new Vector3());
   private readonly groundGlow = uniform(new Color());
   private readonly skyView: SkyView;
   private tables: AtmosphereTables;
@@ -53,11 +56,11 @@ export class SkyLight {
   private moonVector: Vec3 = [0, -1, 0];
   private moonPower = 0;
 
-  constructor(renderer: WebGPURenderer, noise: Texture) {
+  constructor(renderer: WebGPURenderer, noise: Texture, quality: "high" | "low") {
     this.noise = noise;
     this.tables = buildTables(0.1);
     this.skyView = new SkyView(this.tables);
-    this.clouds = new Clouds(noise);
+    this.maps = new CloudMaps(renderer, this.clouds, noise, CLOUDS.map[quality]);
     this.pmrem = new PMREMGenerator(renderer);
     this.state = lightAt(this.tables, [0, 1, 0], [0, -1, 0], 0, 0);
     this.light.target = this.target;
@@ -82,24 +85,42 @@ export class SkyLight {
 
   /** Clear sky and clouds as a mirror sees them. */
   reflected(dir: N): N {
-    return this.clouds.along(dir, this.skyView.radiance(dir), false).add(this.airglow);
+    return this.behindClouds(this.maps.along(dir), this.skyView.radiance(dir).add(this.airglow));
+  }
+
+  private behindClouds(clouds: N, clear: N): N {
+    const cloud = clouds.toVar();
+    return clear.mul(cloud.a).add(cloud.rgb);
+  }
+
+  /** Share of the light of the stars that the clouds let through. */
+  clear(dir: N): N {
+    return this.maps.along(dir).a.pow(3);
   }
 
   /** Aerial perspective: air dims what is far, more in blue, and adds the light of the sky behind it. */
-  readonly haze: N = Fn(() => {
-    const ray = positionWorld.sub(cameraPosition).toVar();
+  throughAir(colour: N, position: N): N {
+    const ray = position.sub(cameraPosition).toVar();
     const km = ray.length().mul(0.001).toVar();
     const dir = ray.div(km.mul(1000).add(1e-4));
     // Mean density of the aerosol along the ray, from its mean height.
-    const height = positionWorld.y.add(cameraPosition.y).mul(0.0005);
+    const height = position.y.add(cameraPosition.y).mul(0.0005);
     const through = exp(this.beta.mul(km).mul(exp(height.div(-MIE_SCALE_KM))).negate());
     const behind = this.skyView.radiance(normalize(vec3(dir.x, max(dir.y, 0.006), dir.z)));
-    return vec4(output.rgb.mul(through).add(behind.add(this.airglow).mul(through.oneMinus())), output.a);
-  })();
+    return colour.mul(through).add(behind.add(this.airglow).mul(through.oneMinus()));
+  }
+
+  readonly haze: N = Fn(() => vec4(this.throughAir(output.rgb, positionWorld), output.a))();
+
+  /** Light that a matt surface of a normal gives back per unit of reflectance, without shadows. */
+  diffuse(normal: N): N {
+    const direct = this.sunlight.mul(max(normal.dot(this.clouds.source), 0)).mul(1 / Math.PI);
+    return direct.add(this.clouds.ambient.mul(normal.y.mul(0.42).add(0.58)).mul(1 / Math.PI));
+  }
 
   /** Direct light that the clouds leave at a point of the ground. */
   shadow(position: N): N {
-    return this.clouds.shadow(position);
+    return this.maps.shadow(position);
   }
 
   apply(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera, s: SkyState): boolean {
@@ -113,7 +134,7 @@ export class SkyLight {
     this.lastKey = key;
 
     const overall = 1 - (1 - s.cover.low) * (1 - 0.8 * s.cover.mid) * (1 - 0.3 * s.cover.high);
-    this.state = lightAt(this.tables, s.sun, s.moon, s.moonLit, overall * 0.6);
+    this.state = lightAt(this.tables, s.sun, s.moon, s.moonLit, overall * 0.35);
     const { exposure, sun, moon, ambient } = this.state;
     this.exposure.value = exposure;
     this.skyView.sunDirection.value.set(...s.sun);
@@ -135,15 +156,21 @@ export class SkyLight {
     this.source.set(dir[0], Math.max(dir[1], 0.02), dir[2]).normalize();
     this.light.color.setRGB(power[0], power[1], power[2]);
     this.light.intensity = exposure;
+    this.sunlight.value.set(...power).multiplyScalar(exposure);
     this.clouds.source.value.copy(this.source);
     this.clouds.ambient.value.set(...ambient).multiplyScalar(exposure);
     for (const layer of this.clouds.layers) {
       layer.cover.value = s.cover[layer.name];
-      const speed = CLOUD_LAYERS[layer.name].drift;
+      const speed = CLOUDS[layer.name].drift;
       layer.drift.value.set(-s.drift[0] * speed, -s.drift[1] * speed);
-      layer.light.value.set(...this.state.at(CLOUD_LAYERS[layer.name].heightKm)).multiplyScalar(exposure);
+      layer.light.value.set(...this.state.at(CLOUD_HEIGHT_KM[layer.name])).multiplyScalar(exposure);
     }
+    const up = Math.max(0, dir[1]);
+    this.clouds.bounce.value.set(...SOIL.dryGrass).multiply(this.sunlight.value.clone().multiplyScalar(up).add(this.clouds.ambient.value));
+    this.clouds.air.value = 0.014 + 0.12 * s.aod;
     this.skyView.render(renderer);
+    this.maps.drawAll(renderer, exposure);
+    this.maps.expose(exposure);
     this.refreshEnvironment(scene);
     return true;
   }
@@ -171,6 +198,7 @@ export class SkyLight {
 
   dispose(): void {
     this.skyView.dispose();
+    this.maps.dispose();
     this.pmrem.dispose();
     this.environment?.dispose();
     (this.dome.material as MeshBasicNodeMaterial).dispose();
@@ -199,7 +227,7 @@ export class SkyLight {
       const maria = texture(this.noise, side.xy.mul(0.11).add(0.31)).r;
       const face = smoothstep(-0.02, 0.12, dot(normal, toSun)).mul(maria.mul(0.9).add(0.45));
       clear.addAssign(this.moonDisc.mul(face).mul(smoothstep(1.05, 0.97, off)));
-      return this.clouds.along(dir, clear);
+      return this.behindClouds(this.maps.detailed(dir), clear);
     })();
   }
 }

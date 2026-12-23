@@ -1,10 +1,12 @@
 /**
- * Gentle relief of the fictional site, in metres of the scene. It is invented: the plant stands on no real
- * parcel. Everything that touches the ground asks here for its height, so nothing floats.
+ * Relief of the scene, in metres. The gentle waves of the site are invented, because the plant stands on no
+ * real parcel; the plains and sierras around it are the real ones, seen from a levelled centre. Everything
+ * that touches the ground asks here for its height, so nothing floats.
  */
 import type { FieldLayout } from "../../data/layout";
 import { toScene } from "../../scene/frame";
 import { RELIEF } from "../look";
+import type { Terrain } from "./terrain";
 
 export type Relief = (x: number, z: number) => number;
 
@@ -26,7 +28,7 @@ function outside(x: number, z: number, [x0, z0, x1, z1]: readonly [number, numbe
   return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
 }
 
-export function createRelief(layout: FieldLayout): Relief {
+export function createRelief(layout: FieldLayout, terrain: Pick<Terrain, "at"> | null = null): Relief {
   const flat = [layout.substation, ...layout.bessBlocks.map((b) => b.rect)].map((r) => {
     const [xa, za] = toScene(r[0], r[1]);
     const [xb, zb] = toScene(r[2], r[3]);
@@ -38,5 +40,10 @@ export function createRelief(layout: FieldLayout): Relief {
     Math.max(...flat.map((r) => r[2])) + 14,
     Math.max(...flat.map((r) => r[3])) + 6,
   ] as const;
-  return (x, z) => RELIEF.amplitudeM * waves(x, z) * smooth(0, 230, outside(x, z, platform));
+  const f = layout.fence;
+  const [cx, cz] = toScene((f[0] + f[2]) / 2, (f[1] + f[3]) / 2);
+  return (x, z) => {
+    const site = RELIEF.amplitudeM * waves(x, z) * smooth(0, 230, outside(x, z, platform));
+    return terrain ? site + terrain.at(x - cx, z - cz) : site;
+  };
 }

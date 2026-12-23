@@ -1,15 +1,24 @@
 /** The stage: renderer, sky, ground, field and the last pass of the picture. Knows nothing of React. */
-import { AgXToneMapping, NoToneMapping, PCFShadowMap, PerspectiveCamera, RenderPipeline, Scene, SRGBColorSpace, Vector3, WebGPURenderer, type Node } from "three/webgpu";
+import { AgXToneMapping, NoToneMapping, PCFShadowMap, PerspectiveCamera, RenderPipeline, Scene, SRGBColorSpace, Vector3, WebGPURenderer } from "three/webgpu";
 import { pass } from "three/tsl";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import type { FieldLayout } from "../data/layout";
+import { registryNumber, type Registry } from "../data/registry";
+import { trackerLevels, type StageAssets } from "./assets";
+import { Energy, type EnergyState } from "./energy/Energy";
 import { RowLight, fieldGrid } from "./field/rows";
-import { Trackers, type TrackerLevels } from "./field/Trackers";
+import { FarField } from "./field/FarField";
+import { Trackers } from "./field/Trackers";
 import { Ground } from "./ground/Ground";
 import { createRelief, type Relief } from "./ground/relief";
-import { DARK_VISION, EXPOSURE, POST } from "./look";
+import { DARK_VISION, EXPOSURE, LAMP, NIGHT, POST } from "./look";
 import { createNoise } from "./noise";
 import { SkyLight, type SkyState } from "./sky/SkyLight";
+import { viewFrustum } from "./instances";
+import { lampPlaces } from "./plant/dressing";
+import { Lamps } from "./plant/lamps";
+import { Plant } from "./plant/Plant";
+import { loadStars, type Stars } from "./sky/stars";
 import { Fn, float, luminance, max, mix, renderOutput, screenUV, smoothstep, uniform, vec3, vec4, type N } from "./tsl";
 
 export interface StageOptions {
@@ -17,8 +26,8 @@ export interface StageOptions {
   readonly layout: FieldLayout;
   readonly quality: "high" | "low";
   readonly forceWebGL?: boolean;
-  readonly trackers: TrackerLevels;
-  readonly size: { readonly axisHeight: number; readonly moduleWidth: number; readonly moduleLength: number };
+  readonly registry: Registry;
+  readonly assets: StageAssets;
 }
 
 const FAR_M = 60000;
@@ -31,11 +40,21 @@ export class Stage {
   readonly rows: RowLight;
   readonly trackers: Trackers;
   readonly ground: Ground;
+  readonly energy: Energy;
+  readonly lamps: Lamps;
+  readonly plant: Plant;
+  private readonly farField: FarField;
+  private stars: Stars | null = null;
   readonly renderer: WebGPURenderer;
   private readonly pipeline: RenderPipeline;
   private readonly noise: ReturnType<typeof createNoise>;
   private readonly lens = uniform(1);
   private readonly dark = uniform(0);
+  private readonly balance = uniform(new Vector3(1, 1, 1));
+  /** 0 by day, 1 when only the moon and the stars light the scene. */
+  private night = 0;
+  /** Brightness that the lens seeks by day: lower with the sun on the horizon. */
+  private daySky: number = EXPOSURE.skyDay;
   private readonly forward = new Vector3();
   private readonly seen = new Vector3(Infinity, 0, 0);
 
@@ -45,26 +64,36 @@ export class Stage {
     return new Stage(renderer, options);
   }
 
-  private constructor(renderer: WebGPURenderer, { layout, quality, trackers, size }: StageOptions) {
+  private constructor(renderer: WebGPURenderer, { layout, quality, registry, assets }: StageOptions) {
     this.renderer = renderer;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = NoToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     this.noise = createNoise(renderer);
-    this.relief = createRelief(layout);
-    this.sky = new SkyLight(renderer, this.noise.texture);
+    this.relief = createRelief(layout, assets.terrain);
+    this.sky = new SkyLight(renderer, this.noise.texture, quality);
+    const size = {
+      axisHeight: registryNumber(registry, "pv.tracker_axis_height_m"),
+      moduleWidth: registryNumber(registry, "pv.module_width_m"),
+      moduleLength: registryNumber(registry, "pv.module_length_m"),
+      length: layout.pvBlocks[0]?.trackerLengthM ?? 0,
+    };
     this.rows = new RowLight(fieldGrid(layout), size.axisHeight);
-    this.trackers = new Trackers(layout, this.relief, trackers, this.sky, size, quality);
-    this.ground = new Ground(layout, this.relief, this.rows, this.sky, 45000);
+    this.energy = new Energy();
+    this.lamps = new Lamps(lampPlaces(layout, this.relief));
+    this.trackers = new Trackers(layout, this.relief, trackerLevels(assets, size, registry), this.sky, this.energy, size, quality);
+    this.ground = new Ground(layout, this.relief, this.rows, this.sky, this.lamps, 44000, quality === "high");
+    this.farField = new FarField(layout, this.relief, this.rows, this.sky, this.energy, size.axisHeight);
+    this.plant = new Plant(layout, registry, this.relief, assets.models, this.sky, this.lamps, this.energy, quality);
 
     const light = this.sky.light;
     light.castShadow = true;
     light.shadow.mapSize.set(2048, 2048);
     light.shadow.bias = -0.0004;
     light.shadow.normalBias = 0.05;
-    this.scene.add(this.sky.dome, this.ground.mesh, this.trackers.group, light, this.sky.target);
-    this.scene.fogNode = this.sky.haze as unknown as Node;
+    this.scene.add(this.sky.dome, this.ground.group, this.trackers.group, this.farField.mesh, this.plant.group, light, this.sky.target);
+    this.scene.fogNode = this.sky.haze;
 
     const scenePass = pass(this.scene, this.camera, { samples: quality === "high" ? POST.samples : 0 });
     const colour = scenePass.getTextureNode() as unknown as N;
@@ -73,15 +102,16 @@ export class Stage {
     this.pipeline.outputColorTransform = false;
     this.pipeline.outputNode = Fn(() => {
       const c = max(colour.rgb.add(glow.rgb), 0).mul(this.lens).toVar();
+      c.mulAssign(this.balance);
       const centre = screenUV.sub(0.5);
       c.mulAssign(float(1).sub(centre.dot(centre).mul(2 * POST.vignette)));
       const seen = c.dot(vec3(...DARK_VISION.weights));
-      const rods = this.dark.mul(smoothstep(0.9, 0.16, seen));
+      const rods = this.dark.mul(smoothstep(0.3, 0.09, seen));
       c.assign(mix(c, vec3(...DARK_VISION.tint).mul(seen), rods));
       const grey = luminance(c);
       const graded = max(mix(vec3(grey), c, POST.saturation), 0).div(0.18).pow(POST.contrast).mul(0.18);
       return renderOutput(vec4(graded, 1), AgXToneMapping, SRGBColorSpace);
-    })() as unknown as Node;
+    })();
   }
 
   resize(width: number, height: number, pixelRatio: number): void {
@@ -89,6 +119,16 @@ export class Stage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** The stars arrive after the first frame: they are only seen at night. */
+  async addStars(base: string): Promise<void> {
+    this.stars = await loadStars(base, this.sky);
+    this.scene.add(this.stars.mesh);
+  }
+
+  aimStars(date: Date, latitudeDeg: number, longitudeDeg: number): void {
+    this.stars?.aim(date, latitudeDeg, longitudeDeg);
   }
 
   /** Tilt in degrees, positive to the west, as the engine publishes it. */
@@ -102,10 +142,24 @@ export class Stage {
   setSky(state: SkyState): void {
     this.sky.apply(this.renderer, this.scene, this.camera, state);
     const night = Math.log(this.sky.state.exposure / DARK_VISION.from) / Math.log(DARK_VISION.to / DARK_VISION.from);
-    this.dark.value = DARK_VISION.strength * Math.min(1, Math.max(0, night));
+    this.night = Math.min(1, Math.max(0, night));
+    this.dark.value = DARK_VISION.strength * this.night;
+    const golden = Math.min(1, Math.max(0, (18 - (Math.asin(state.sun[1]) * 180) / Math.PI) / 15));
+    this.daySky = EXPOSURE.skyDay + (EXPOSURE.skyGolden - EXPOSURE.skyDay) * golden * golden * (3 - 2 * golden);
+    const warm = golden * (1 - this.night);
+    this.balance.value.set(...POST.goldenBalance).subScalar(1).multiplyScalar(warm).addScalar(1);
+    // A photocell: the yard lights up as the sun goes down.
+    const below = (Math.asin(state.sun[1]) * 180) / Math.PI;
+    this.lamps.power.value = Math.min(1, Math.max(0, (LAMP.onBelowDeg - below) / (LAMP.onBelowDeg - LAMP.fullBelowDeg)));
+    // By day the pulses have to be seen against sunlit ground.
+    this.energy.gain.value = 1 + 0.9 * (1 - this.night);
     const { x, y, z } = this.sky.source;
     this.rows.state.value.x = x / y;
     this.rows.state.value.y = z / y;
+  }
+
+  setEnergy(state: EnergyState): void {
+    this.energy.set(state);
   }
 
   render(): void {
@@ -115,9 +169,16 @@ export class Stage {
     camera.updateMatrixWorld();
     this.sky.dome.position.copy(camera.position);
     camera.getWorldDirection(this.forward);
-    const bright = Math.max(this.sky.brightness(this.forward), 0.02);
-    this.lens.value = Math.min(1.5, Math.max(0.16, (0.2 / bright) ** EXPOSURE.lens));
-    this.trackers.update(camera);
+    const bright = Math.max(this.sky.brightness(this.forward), 0.004);
+    if (this.stars) {
+      // Starlight against the exposure of the night: gone in civil twilight.
+      this.stars.power.value = NIGHT.star * this.sky.state.exposure;
+      this.stars.mesh.visible = this.stars.power.value > 0.002;
+    }
+    this.lens.value = Math.min(1.4, Math.max(0.16, (this.daySky ** (1 - this.night) * EXPOSURE.skyNight ** this.night / bright) ** EXPOSURE.lens));
+    const view = viewFrustum(camera);
+    this.trackers.update(camera, view);
+    this.plant.update(camera, view, (2 * Math.tan((camera.fov * Math.PI) / 360)) / this.renderer.domElement.height);
     this.aimShadows();
     this.pipeline.render();
   }
@@ -141,10 +202,13 @@ export class Stage {
 
   dispose(): void {
     this.trackers.dispose();
+    this.plant.dispose();
     this.ground.dispose();
+    this.farField.dispose();
+    this.stars?.dispose();
     this.sky.dispose();
     this.noise.dispose();
     this.pipeline.dispose();
-    this.renderer.dispose();
+    void this.renderer.dispose();
   }
 }

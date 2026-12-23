@@ -3,7 +3,7 @@
  * operator chains across functions; these cover what the scene uses, without giving up the strict compiler.
  */
 import * as TSL from "three/tsl";
-import type { Node } from "three/webgpu";
+import type { Node, Vector4 } from "three/webgpu";
 
 export type Arg = N | number | string | boolean | object;
 type Op = (...args: readonly Arg[]) => N;
@@ -191,6 +191,7 @@ export const luminance = /*#__PURE__*/ op(TSL.luminance);
 export const attribute = /*#__PURE__*/ op(TSL.attribute);
 export const varying = /*#__PURE__*/ op(TSL.varying);
 export const texture = /*#__PURE__*/ op(TSL.texture);
+export const texture3D = /*#__PURE__*/ op(TSL.texture3D);
 export const instancedBufferAttribute = /*#__PURE__*/ op(TSL.instancedBufferAttribute);
 export const rotateUV = /*#__PURE__*/ op(TSL.rotateUV);
 export const triNoise3D = /*#__PURE__*/ op(TSL.triNoise3D);
@@ -215,6 +216,7 @@ export const positionView = /*#__PURE__*/ node(TSL.positionView);
 export const positionGeometry = /*#__PURE__*/ node(TSL.positionGeometry);
 export const normalLocal = /*#__PURE__*/ node(TSL.normalLocal);
 export const normalWorld = /*#__PURE__*/ node(TSL.normalWorld);
+export const normalWorldGeometry = /*#__PURE__*/ node(TSL.normalWorldGeometry);
 export const normalView = /*#__PURE__*/ node(TSL.normalView);
 export const normalGeometry = /*#__PURE__*/ node(TSL.normalGeometry);
 export const tangentView = /*#__PURE__*/ node(TSL.tangentView);
@@ -242,6 +244,9 @@ export const vertexColor = /*#__PURE__*/ op(TSL.vertexColor);
 
 export const uniform = <T>(value: T): U<T> => TSL.uniform(value as never) as unknown as U<T>;
 
+/** A list of vectors read in the shader by index. */
+export const vectorList = (values: readonly Vector4[]): N => TSL.uniformArray(values as never, "vec4") as unknown as N;
+
 /** A function of the shader. Called without parameters it is an inline block of statements. */
 export function Fn<A extends readonly N[]>(body: (args: A) => N | undefined): (...args: { [K in keyof A]: Arg }) => N {
   return TSL.Fn(body as never) as never;
@@ -251,10 +256,10 @@ interface Branch {
   Else: (body: () => void) => void;
   ElseIf: (condition: N, body: () => void) => Branch;
 }
-export const If = (condition: N, body: () => void): Branch => TSL.If(condition as never, body) as unknown as Branch;
+export const If = (condition: N, body: () => void): Branch => TSL.If(condition, body);
 export const Loop = (count: number, body: LoopBody): void => {
   TSL.Loop(count as never, body as never);
 };
 export const Discard = (condition: N): void => {
-  TSL.Discard(condition as never);
+  TSL.Discard(condition);
 };

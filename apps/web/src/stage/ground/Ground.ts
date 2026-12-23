@@ -2,48 +2,39 @@
  * Ground of the site and of the plain around it: one sheet of rings, dense where the plant is. Its colour
  * is earth, pasture and gravel mixed by noise at several scales, plus the light that the rows take away.
  */
-import { BufferAttribute, BufferGeometry, CanvasTexture, LinearMipmapLinearFilter, Mesh, MeshStandardNodeMaterial } from "three/webgpu";
+import { BufferAttribute, BufferGeometry, CanvasTexture, Group, LinearMipmapLinearFilter, Mesh, MeshStandardNodeMaterial } from "three/webgpu";
 import { toScene } from "../../scene/frame";
 import type { FieldLayout, Rect } from "../../data/layout";
 import type { RowLight } from "../field/rows";
 import { SOIL } from "../look";
+import type { Lamps } from "../plant/lamps";
 import type { SkyLight } from "../sky/SkyLight";
-import { Fn, abs, cameraPosition, float, mix, normalize, positionWorld, scalar, smoothstep, texture, uniform, vec2, vec3, vector, type N } from "../tsl";
+import { Fn, abs, cameraPosition, float, floor, hash, mix, normalWorldGeometry, normalize, positionWorld, scalar, smoothstep, step, texture, uniform, vec2, vec3, vector, type N } from "../tsl";
 import type { Relief } from "./relief";
 
-const SECTORS = 288;
+/** The near sheet is fine enough to walk on; the far one has narrow sectors, so the sierras keep their outline. */
+const NEAR = { sectors: 288, untilM: 1500, step: () => 9 } as const;
+const FAR = { sectors: 1152, step: (r: number) => r * 0.024 } as const;
 
-function rings(farM: number): number[] {
-  const out: number[] = [];
-  let r = 0;
-  while (r < farM) {
-    out.push(r);
-    r += r < 1500 ? 9 : r * 0.028;
-  }
-  out.push(farM);
-  return out;
-}
-
-export function groundGeometry(relief: Relief, centre: readonly [number, number], farM: number): BufferGeometry {
-  const radii = rings(farM);
-  const position = new Float32Array(radii.length * (SECTORS + 1) * 3);
+function ringSheet(relief: Relief, centre: readonly [number, number], radii: readonly number[], sectors: number, skirtM: number): BufferGeometry {
+  const position = new Float32Array(radii.length * (sectors + 1) * 3);
   let o = 0;
-  for (const r of radii) {
-    for (let s = 0; s <= SECTORS; s++) {
-      const a = (s / SECTORS) * 2 * Math.PI;
+  for (const [i, r] of radii.entries()) {
+    for (let s = 0; s <= sectors; s++) {
+      const a = (s / sectors) * 2 * Math.PI;
       const x = centre[0] + Math.cos(a) * r;
       const z = centre[1] + Math.sin(a) * r;
       position[o++] = x;
-      position[o++] = relief(x, z);
+      position[o++] = relief(x, z) - (i === 0 ? skirtM : 0);
       position[o++] = z;
     }
   }
-  const index = new Uint32Array((radii.length - 1) * SECTORS * 6);
+  const index = new Uint32Array((radii.length - 1) * sectors * 6);
   o = 0;
   for (let i = 0; i < radii.length - 1; i++) {
-    for (let s = 0; s < SECTORS; s++) {
-      const a = i * (SECTORS + 1) + s;
-      const b = a + SECTORS + 1;
+    for (let s = 0; s < sectors; s++) {
+      const a = i * (sectors + 1) + s;
+      const b = a + sectors + 1;
       index.set([a, a + 1, b, b, a + 1, b + 1], o);
       o += 6;
     }
@@ -53,6 +44,20 @@ export function groundGeometry(relief: Relief, centre: readonly [number, number]
   g.setIndex(new BufferAttribute(index, 1));
   g.computeVertexNormals();
   return g;
+}
+
+function radii(fromM: number, toM: number, step: (r: number) => number): number[] {
+  const out: number[] = [];
+  for (let r = fromM; r < toM; r += step(r)) out.push(r);
+  return [...out, toM];
+}
+
+export function groundSheets(relief: Relief, centre: readonly [number, number], farM: number, fine: boolean): BufferGeometry[] {
+  return [
+    ringSheet(relief, centre, radii(0, NEAR.untilM, NEAR.step), NEAR.sectors, 0),
+    // It starts inside the near sheet and a little lower, so no gap can open between them.
+    ringSheet(relief, centre, radii(NEAR.untilM * 0.97, farM, FAR.step), fine ? FAR.sectors : FAR.sectors / 2, 4),
+  ];
 }
 
 const MARGIN = 60;
@@ -95,13 +100,13 @@ function paintWorks(layout: FieldLayout, area: Rect): CanvasTexture {
 }
 
 export class Ground {
-  readonly mesh: Mesh;
+  readonly group = new Group();
   /** 0 in high summer, 1 after the winter rains. */
   readonly green = uniform(0.35);
   private readonly works: CanvasTexture;
   private readonly material: MeshStandardNodeMaterial;
 
-  constructor(layout: FieldLayout, relief: Relief, rows: RowLight, sky: SkyLight, farM: number) {
+  constructor(layout: FieldLayout, relief: Relief, rows: RowLight, sky: SkyLight, lamps: Lamps, farM: number, fine: boolean) {
     const f = layout.fence;
     const area: Rect = [f[0] - MARGIN, layout.substation[1] - 90, f[2] + MARGIN, f[3] + MARGIN];
     this.works = paintWorks(layout, area);
@@ -139,9 +144,27 @@ export class Ground {
       const earth = mix(vec3(...SOIL.earth), vec3(...SOIL.earthPale), patch.b.mul(0.5).add(field.g.mul(0.5)));
       const base = mix(earth, grass, grassCover.mul(0.92)).toVar();
 
-      // Open country: dark dots of scrub and oak that merge into texture with the distance.
-      const wood = smoothstep(0.58, 0.72, n(620, 2).r).mul(smoothstep(0.5, 0.75, n(95, 0.7).g)).mul(insideArea.oneMinus());
-      base.assign(mix(base, vec3(...SOIL.scrub), wood.mul(smoothstep(500, 2200, far)).mul(0.8)));
+      // Open country: tilled plots on the plain, holm oak and scrub on the slopes, bare quartzite on the crests.
+      const country = insideArea.oneMinus().mul(smoothstep(900, 2600, at.distance(vec3(centre[0], 0, centre[1])))).toVar();
+      const bend = vec2(field.r, n(730, 2.3).r).sub(0.5).mul(170);
+      const plot = (w: number, l: number, turn: number, seed: number): N => {
+        const p = at.xz.add(bend);
+        const c = Math.cos(turn);
+        const s = Math.sin(turn);
+        const q = vec2(p.x.mul(c).sub(p.y.mul(s)).div(w), p.x.mul(s).add(p.y.mul(c)).div(l));
+        const id = floor(q);
+        return hash(id.x.mul(12.9898).add(id.y.mul(78.233)).add(seed));
+      };
+      const region = smoothstep(0.44, 0.56, n(5200, 1.3).r);
+      const crop = mix(plot(210, 460, 0.5, 3), plot(360, 230, -0.25, 11), step(0.5, region)).toVar();
+      const slope = normalWorldGeometry.y.oneMinus();
+      const high = at.y.add(broad.r.sub(0.5).mul(90)).toVar();
+      const plain = smoothstep(95, 30, high).mul(smoothstep(0.02, 0.004, slope)).toVar();
+      const tilled = mix(mix(vec3(...SOIL.dryGrass), vec3(...SOIL.earth), smoothstep(0.3, 0.42, crop)), vec3(...SOIL.greenGrass).mul(1.5), smoothstep(0.7, 0.76, crop));
+      base.assign(mix(base, tilled.mul(crop.mul(37).fract().mul(0.4).add(0.72)), country.mul(plain).mul(0.75)));
+      const trees = smoothstep(0.34, 0.62, n(95, 0.7).g.mul(0.5).add(field.g.mul(0.5)).add(smoothstep(40, 170, high).mul(0.2))).mul(plain.mul(-0.92).add(1));
+      base.assign(mix(base, vec3(...SOIL.scrub), trees.mul(country).mul(0.86)));
+      base.assign(mix(base, vec3(...SOIL.rock), smoothstep(0.05, 0.16, slope).mul(smoothstep(150, 330, high)).mul(country).mul(0.6)));
 
       // Two wheel tracks between rows, where the cleaning tractor goes.
       const lane = abs(abs(light.across).sub(0.5));
@@ -172,17 +195,21 @@ export class Ground {
         return vec2(texture(sky.noise, uvAt.add(vec2(e, 0))).g.sub(h), texture(sky.noise, uvAt.add(vec2(0, e))).g.sub(h)).div(e * period).mul(height);
       };
       const near = smoothstep(120, 10, far);
-      const d = slope(9, 0.5).mul(smoothstep(500, 60, far)).add(slope(1.3, 0.09).mul(near));
-      return normalize(vec3(d.x.negate(), 1, d.y.negate())).transformDirection(sky.view);
+      const d = slope(3.1, 0.07).mul(smoothstep(220, 40, far)).add(slope(0.62, 0.035).mul(near));
+      return normalize(normalWorldGeometry.add(vec3(d.x.negate(), 0, d.y.negate()))).transformDirection(sky.view);
     })();
     material.normalNode = vector(bumps);
-    this.mesh = new Mesh(groundGeometry(relief, centre, farM), material);
-    this.mesh.receiveShadow = true;
-    this.mesh.frustumCulled = false;
+    material.emissiveNode = vector(lamps.at(at, vec3(0, 1, 0)).mul(surface).mul(1 / Math.PI));
+    for (const geometry of groundSheets(relief, centre, farM, fine)) {
+      const mesh = new Mesh(geometry, material);
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      this.group.add(mesh);
+    }
   }
 
   dispose(): void {
-    this.mesh.geometry.dispose();
+    for (const mesh of this.group.children) if (mesh instanceof Mesh) (mesh.geometry as BufferGeometry).dispose();
     this.material.dispose();
     this.works.dispose();
   }

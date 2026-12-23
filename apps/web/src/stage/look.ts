@@ -3,13 +3,17 @@
  * shown as a figure. Dimensions of the plant come from the layout and the registry; colours of the
  * interface from `@vega/ui-tokens`. Reflectances are linear RGB.
  */
-export const CLOUD_LAYERS = {
-  /** Cumulus: billows of a few kilometres. */
-  low: { heightKm: 1.6, periodKm: 21, stretch: 1, opacity: 5.5, softness: 0.2, drift: 1 },
-  /** Altocumulus: ripples of a few hundred metres. */
-  mid: { heightKm: 4.2, periodKm: 26, stretch: 1.6, opacity: 2.2, softness: 0.3, drift: 1.6 },
-  /** Cirrus: long fibres, thin enough to let the sun through. */
-  high: { heightKm: 9.5, periodKm: 90, stretch: 5, opacity: 0.6, softness: 0.55, drift: 2.6 },
+export const CLOUDS = {
+  /** Light scattered many times inside a thick cloud, over what the three lobes of the march add up to. */
+  multiple: 2.3,
+  /** Cumulus: `gatherKm` is the size of the groups, `billowKm` that of the repeating volume. */
+  low: { baseKm: 1.15, topKm: 2.75, gatherKm: 44, billowKm: 5.2, extinction: 26, reachKm: 11, drift: 1 },
+  /** Altocumulus. */
+  mid: { baseKm: 4, topKm: 4.55, gatherKm: 72, billowKm: 4.4, extinction: 7, reachKm: 9, drift: 1.6 },
+  /** Cirrus: a sheet of ice fibres, thin enough to let the sun through. */
+  high: { heightKm: 9.5, thickness: 0.75, drift: 2.6 },
+  /** Rows of the map of the sky drawn each frame while it changes. */
+  map: { high: { width: 4096, height: 512, strips: 8, steps: 44 }, low: { width: 2048, height: 256, strips: 8, steps: 22 } },
 } as const;
 
 /** Chroma that two narrow bands of the sky model lose against the broad primaries of a screen. */
@@ -21,7 +25,12 @@ export const EXPOSURE = {
   /** Below 1 the night stays darker than the day, as the eye remembers it. */
   adaptation: 0.87,
   /** How much the lens closes when it looks at a bright sky, 0 to 1. */
-  lens: 0.62,
+  lens: 0.72,
+  /** Brightness that the lens seeks for the sky it faces, by day and by moonlight. */
+  skyDay: 0.23,
+  /** The same with the sun on the horizon: underexposed, so that the colour of the sky survives. */
+  skyGolden: 0.1,
+  skyNight: 0.024,
 } as const;
 
 /** Irradiances with the sun above the atmosphere = 1. */
@@ -30,6 +39,8 @@ export const NIGHT = {
   fullMoon: 2.5e-6,
   /** Airglow and starlight of a rural sky. */
   airglow: [0.55e-9, 0.75e-9, 1.25e-9],
+  /** Radiance of the disc in which a star of magnitude 0 is drawn. */
+  star: 9e-6,
 } as const;
 
 /**
@@ -51,12 +62,13 @@ export const RELIEF = {
 } as const;
 
 export const SOIL = {
-  earth: [0.3, 0.185, 0.1],
-  earthPale: [0.43, 0.31, 0.19],
-  dryGrass: [0.43, 0.335, 0.165],
-  greenGrass: [0.105, 0.135, 0.04],
-  gravel: [0.36, 0.315, 0.255],
-  scrub: [0.06, 0.066, 0.032],
+  earth: [0.205, 0.128, 0.078],
+  earthPale: [0.31, 0.232, 0.16],
+  dryGrass: [0.285, 0.23, 0.125],
+  greenGrass: [0.075, 0.1, 0.034],
+  gravel: [0.275, 0.255, 0.225],
+  scrub: [0.045, 0.052, 0.027],
+  rock: [0.225, 0.2, 0.175],
 } as const;
 
 export const GLASS = {
@@ -74,4 +86,50 @@ export const GLASS = {
   trackerTilt: 0.008,
 } as const;
 
-export const POST = { samples: 4, bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.2, contrast: 1.22, vignette: 0.16 } as const;
+/** `goldenBalance`: white balance with the sun on the horizon; it takes out the olive that AgX leaves in deep oranges. */
+export const POST = { goldenBalance: [1.1, 0.9, 1.16], samples: 4, bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.26, contrast: 1.16, vignette: 0.16 } as const;
+
+/** Yard luminaires: neutral white, so that gold stays the colour of the energy. */
+export const LAMP = { colour: [1, 0.93, 0.82], intensity: 260, reachM: 34, heightM: 8, everyM: 32, onBelowDeg: -1.5, fullBelowDeg: -4 } as const;
+
+interface Paint {
+  readonly colour: readonly [number, number, number];
+  readonly metalness: number;
+  readonly roughness: number;
+  /** How much dust it takes. */
+  readonly dust: number;
+  /** Own light, on the scale of the picture. */
+  readonly glow: number;
+}
+const paint = (colour: readonly [number, number, number], metalness: number, roughness: number, dust = 1, glow = 0): Paint => ({ colour, metalness, roughness, dust, glow });
+
+/** By the material names of the models. Colours are linear reflectances. */
+export const PAINT = {
+  "module-glass": paint([0.007, 0.01, 0.02], 0, 0.18, 0.5),
+  "module-back": paint([0.17, 0.18, 0.19], 0, 0.6, 0.3),
+  "module-frame": paint([0.42, 0.43, 0.44], 0.75, 0.42, 0.4),
+  "galvanised-steel": paint([0.42, 0.435, 0.45], 0.75, 0.46, 0.5),
+  "painted-steel": paint([0.64, 0.63, 0.59], 0, 0.42),
+  "painted-dark": paint([0.17, 0.19, 0.19], 0, 0.45),
+  "dark-metal": paint([0.055, 0.058, 0.062], 0.35, 0.5, 0.7),
+  concrete: paint([0.4, 0.375, 0.33], 0, 0.9),
+  porcelain: paint([0.23, 0.095, 0.055], 0, 0.22, 0.4),
+  copper: paint([0.62, 0.31, 0.17], 0.9, 0.38, 0.6),
+  rubber: paint([0.022, 0.022, 0.024], 0, 0.75, 0.8),
+  "window-glass": paint([0.02, 0.026, 0.03], 0, 0.08, 0.2, 0.75),
+  lamp: paint([0.8, 0.8, 0.78], 0, 0.4, 0, 9),
+  "pilot-green": paint([0.08, 0.8, 0.28], 0, 0.4, 0, 3),
+  "pilot-amber": paint([1, 0.5, 0.06], 0, 0.4, 0, 3),
+  label: paint([0.78, 0.77, 0.73], 0, 0.55, 0.6),
+} as const satisfies Record<string, Paint>;
+export type PaintName = keyof typeof PAINT;
+
+/** Energy drawn as stored sunlight. The colour never changes: what changes is how many pulses pass. */
+export const ENERGY = {
+  colour: [1, 0.66, 0.2],
+  /** Metres between two pulses at rated power. */
+  spacingM: { row: 26, trench: 30, line: 58 },
+  /** Metres per second of the pulses. */
+  speedM: { row: 9, trench: 24, line: 46 },
+  gain: { row: 1.1, trench: 2.3, line: 6.5, store: 3.2 },
+} as const;
