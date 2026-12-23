@@ -113,3 +113,18 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-23 — Claude Code — motor fiable, archivo de días y web más clara (`feat/max-level`)
+- Rama / PR / commit: rama local `feat/max-level`, sin subir ni PR, por encargo del autor. Un commit por bloque.
+- Hecho: lo que resume `CHANGELOG.md` en «Sin publicar». Ninguna cifra física publicada cambia.
+- No hecho o a medias: **falta parte de la verificación final**. Sobre el último commit no se han pasado la
+  batería completa de pytest, `pnpm check:fast` de una vez ni las suites de Playwright `seo`, `perf`, `ui`,
+  `a11y` y `visual`. Faltan las dos revisiones (`independent-reviewer`, `design-critic`) y abrir en la web, la
+  nueva y la publicada, los datos que genera el motor nuevo.
+- Decisiones tomadas: ADR 0042 a 0045 y enmiendas a la 0015 y la 0025.
+- Desviaciones de CLAUDE.md o del plan: ninguna fusión ni subida, por encargo.
+- Preguntas abiertas para el autor: las de §1, «Espera al autor».
+- Salida de las comprobaciones: tipos, lint, contraste, literales, citas, `ruff`, `registry`, `topology`, `assets` y
+  `vega verify` en verde sobre `a3bcbfc`; vitest de la web, 385 pasados. Última batería completa de pytest, en
+  `9de9124`: 699 pasados y 2 xfail conocidos. Suite `resilience`, en `d99d6f7`: 56 pasados. Una ejecución real de
+  `run real-days`, sin Supabase, publicó 2 días, rellenó 2 y pasó `vega verify --live-dir`.
