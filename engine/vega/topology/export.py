@@ -1,7 +1,6 @@
 """Publish the resolved plant electrical topology as JSON for the control room SLD (W3-1).
 
 Single source of truth (ARCHITECTURE §4.2): both pandapower and the SVG single-line diagram read
-from vega.defaults import REPO_ROOT
 from ``data/topology/plant.yaml`` resolved against ``data/registry/``.
 """
 
