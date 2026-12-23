@@ -149,6 +149,24 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
 
     expect(requestedGlbs.some((p) => p.endsWith("/tracker-pile.glb"))).toBe(false);
     expect(requestedGlbs).toHaveLength(9);
+  test("the shaders compiled before the plant is shown are the ones that draw it", async ({ page }) => {
+    await page.addInitScript(() => {
+      const kinds = new Set<string>();
+      const original = Reflect.get(WebGL2RenderingContext.prototype, "shaderSource") as (...args: unknown[]) => void;
+      Reflect.set(WebGL2RenderingContext.prototype, "shaderSource", function (this: unknown, ...args: unknown[]) {
+        for (const [, kind] of String(args[1]).matchAll(/#define (SHADOWMAP_TYPE_\w+)/g)) if (kind) kinds.add(kind);
+        original.apply(this, args);
+      });
+      Object.assign(window, { shadowKinds: kinds });
+    });
+    await stubLiveRuns(page);
+    await page.goto("/planta?paso=2");
+    await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 90_000 });
+    // Two kinds of shadow mean two sets of shaders: one compiled for nothing and one while the page waits.
+    const kinds = await page.evaluate(() => [...(window as unknown as { shadowKinds: Set<string> }).shadowKinds]);
+    expect(kinds).toHaveLength(1);
+  });
+
 
     const glbTimings = await page.evaluate(() =>
       performance

@@ -7,7 +7,17 @@
 import { Line, OrbitControls } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { color, sceneMaterial } from "@vega/ui-tokens";
-import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import {
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   ACESFilmicToneMapping,
   Euler,
@@ -401,24 +411,25 @@ function SceneContent({
       <PlayheadDriver />
       <SkyAndLighting run={run} layout={layout} width={width} quality={quality} />
       <Suspense fallback={null}>
-        <PlantInfrastructure layout={layout} registry={registry} textures={textures} onPick={onPick} />
-        <Field
-          layout={layout}
-          registry={registry}
-          run={run}
-          showPiles={quality === "high"}
-          textures={textures}
-          onPick={onPick}
-        />
-        <BessYard layout={layout} cutawayBlockId={cutawayBlockId} onPick={onPick} />
-        <EnergyFlows
-          layout={layout}
-          registry={registry}
-          run={run}
-          isEventChapter={isEventChapter}
-          cutawayBlockId={cutawayBlockId}
-        />
-        {onFrameReady && <FrameReadySignal readyKey={readyKey} precompile={quality === "high"} onReady={onFrameReady} />}
+        <ShownOnceCompiled readyKey={readyKey} onReady={onFrameReady}>
+          <PlantInfrastructure layout={layout} registry={registry} textures={textures} onPick={onPick} />
+          <Field
+            layout={layout}
+            registry={registry}
+            run={run}
+            showPiles={quality === "high"}
+            textures={textures}
+            onPick={onPick}
+          />
+          <BessYard layout={layout} cutawayBlockId={cutawayBlockId} onPick={onPick} />
+          <EnergyFlows
+            layout={layout}
+            registry={registry}
+            run={run}
+            isEventChapter={isEventChapter}
+            cutawayBlockId={cutawayBlockId}
+          />
+        </ShownOnceCompiled>
       </Suspense>
       {cutawayBlock && (
         <Suspense fallback={null}>
@@ -622,43 +633,58 @@ function SubjectLabel({ point, text }: { point: Vec3; text: string }) {
 
 const READY_FRAMES = 2;
 
-function FrameReadySignal({
+/**
+ * Shows its children once their shaders are compiled, and says when they have been drawn. The graphics driver
+ * compiles on its own threads: drawing the plant at once would hold the whole page until it finished.
+ */
+function ShownOnceCompiled({
   readyKey,
-  precompile,
   onReady,
+  children,
 }: {
-  readyKey: string;
-  precompile: boolean;
-  onReady: () => void;
+  readonly readyKey: string;
+  readonly onReady: (() => void) | undefined;
+  readonly children: ReactNode;
 }) {
   const gl = useThree((st) => st.gl);
   const scene = useThree((st) => st.scene);
   const camera = useThree((st) => st.camera);
   const invalidate = useThree((st) => st.invalidate);
-  const frames = useRef(0);
-  const fired = useRef(false);
-  const compiledRef = useRef(false);
+  const [compiled, setCompiled] = useState(false);
+  const stage = useRef<"compile" | "compiling" | "draw" | "done">("compile");
+  const framesLeft = useRef(READY_FRAMES);
+  const current = useRef(0);
   useEffect(() => {
-    frames.current = 0;
-    fired.current = false;
+    stage.current = "compile";
     invalidate();
+    return () => {
+      current.current += 1;
+    };
   }, [readyKey, invalidate]);
   useFrame(() => {
-    if (fired.current) return;
-    // Compile off-screen glTF shaders before signalling frame-ready on desktop so chapter 1→2 flights never hitch.
-    if (precompile && !compiledRef.current) {
-      gl.compile(scene, camera);
-      compiledRef.current = true;
-    }
-    frames.current += 1;
-    if (frames.current < READY_FRAMES) {
-      invalidate();
-    } else {
-      fired.current = true;
-      onReady();
+    if (stage.current === "compile") {
+      stage.current = "compiling";
+      const asked = current.current;
+      // From a frame, once the sky has set the reflections and the sun: a shader depends on both. It covers the
+      // equipment out of view too, so that no flight between steps stops to compile it.
+      void gl.compileAsync(scene, camera).then(() => {
+        if (asked !== current.current) return;
+        setCompiled(true);
+        stage.current = "draw";
+        framesLeft.current = READY_FRAMES;
+        invalidate();
+      });
+    } else if (stage.current === "draw") {
+      framesLeft.current -= 1;
+      if (framesLeft.current > 0) {
+        invalidate();
+      } else {
+        stage.current = "done";
+        onReady?.();
+      }
     }
   });
-  return null;
+  return <group visible={compiled}>{children}</group>;
 }
 
 export interface SceneCamera {
@@ -736,7 +762,7 @@ export const PlantScene = memo(function PlantScene({
   return (
     <SceneCanvas
       frameloop="demand"
-      shadows
+      shadows="percentage"
       gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
       camera={{ position: [...camera.pose.position], fov: 42, near: 0.5, far: width * 10 }}
       dpr={quality === "low" ? 1 : [1, 1.5]}
