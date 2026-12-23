@@ -79,6 +79,65 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     expect(errors).toEqual([]);
   });
 
+  for (const part of [
+    {
+      name: "the sources of a step",
+      url: "/planta?paso=2&quality=video",
+      files: ["**/runs/trace.json"],
+      open: "Fuentes de estas cifras",
+      failed: ".story--active .sources",
+      loaded: ".story--active .sources__link",
+    },
+    {
+      name: "the year of the closing",
+      url: "/planta?paso=cierre&quality=video",
+      files: ["**/runs/year.json"],
+      failed: ".story--active .story__body",
+      loaded: ".story--active .story__headline",
+    },
+    {
+      name: "the bibliography",
+      url: "/como-esta-hecho",
+      files: ["**/bibliography/bibliography.json"],
+      failed: 'section[aria-labelledby="hiw-bibliography"]',
+      loaded: ".hiw-bib li",
+    },
+    {
+      name: "the captured price",
+      url: "/historico",
+      files: ["**/runs/capture_prices.json"],
+      failed: 'section[aria-labelledby="year-capture-unavailable"]',
+      loaded: "#year-capture",
+    },
+    {
+      name: "the sizing of the battery",
+      url: "/historico",
+      files: ["**/runs/bess_sensitivity.json"],
+      failed: 'section[aria-labelledby="year-sizing-unavailable"]',
+      loaded: "#year-sizing",
+    },
+  ]) {
+    test(`${part.name} can be asked for again without loading the page again`, async ({ page }) => {
+      // A reader who saves data gets nothing read ahead: only the button can ask again.
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+      });
+      await stubLiveRuns(page);
+      for (const file of part.files) await page.route(file, (route) => route.fulfill({ status: 404 }));
+      await page.goto(part.url, { waitUntil: "domcontentloaded" });
+      if (part.open !== undefined) {
+        await page.locator(".story--active").getByRole("button", { name: part.open }).click();
+      }
+      const retry = page.locator(part.failed).getByRole("button", { name: "Volver a cargar" });
+      await expect(retry).toBeVisible();
+      await page.evaluate(() => Object.assign(window, { samePage: true }));
+      for (const file of part.files) await page.unroute(file);
+      await retry.click();
+      await expect(page.locator(part.loaded).first()).toBeVisible();
+      expect(await page.evaluate(() => "samePage" in window)).toBe(true);
+    });
+  }
+
   test("missing registry.json on every view shows explicit error with recovery actions and disclaimer", async ({
     page,
   }) => {

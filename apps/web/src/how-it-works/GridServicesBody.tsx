@@ -2,6 +2,7 @@
 import { useCallback, type ReactNode } from "react";
 import { loadDips, loadVoltageControl } from "../data/gridServices";
 import { useRemote } from "../data/useRemote";
+import { RetryNote } from "../errors/RetryNote";
 import { useMessages } from "../i18n";
 import { DipFigures } from "./DipFigures";
 import { VoltageControlFigures } from "./VoltageControlFigures";
@@ -43,14 +44,7 @@ function Service<T>({
           {t.gsLoading}
         </p>
       )}
-      {remote.status === "error" && (
-        <p className="hiw-p" role="alert">
-          {error}{" "}
-          <button type="button" className="year-btn" onClick={remote.retry}>
-            {t.errorActionReload}
-          </button>
-        </p>
-      )}
+      {remote.status === "error" && <RetryNote message={error} onRetry={remote.retry} />}
       {remote.status === "ready" && children(remote.data)}
     </>
   );

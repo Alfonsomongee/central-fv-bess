@@ -18,15 +18,16 @@ import { YearChart, type Line } from "./YearChart";
 export function AnnualPanel({
   year,
   cap,
-  captureFailed,
+  onRetryCapture,
   size,
-  sizingFailed,
+  onRetrySizing,
 }: {
   readonly year: YearData;
   readonly cap: CaptureData | null;
-  readonly captureFailed: boolean;
+  /** Given only when the study could not be read. */
+  readonly onRetryCapture: (() => void) | undefined;
   readonly size: SensitivityData | null;
-  readonly sizingFailed: boolean;
+  readonly onRetrySizing: (() => void) | undefined;
 }) {
   const t = useMessages();
   const locale = useLocale();
@@ -214,7 +215,9 @@ export function AnnualPanel({
         </details>
       </section>
 
-      {!cap && captureFailed && <UnavailableSection id="year-capture-unavailable" title={t.captureTitle} />}
+      {!cap && onRetryCapture && (
+        <UnavailableSection id="year-capture-unavailable" title={t.captureTitle} onRetry={onRetryCapture} />
+      )}
       {cap && <CaptureSection cap={cap} />}
 
       <section className="hiw-section" aria-labelledby="year-days">
@@ -275,7 +278,9 @@ export function AnnualPanel({
         />
       </section>
 
-      {!size && sizingFailed && <UnavailableSection id="year-sizing-unavailable" title={t.sizingTitle} />}
+      {!size && onRetrySizing && (
+        <UnavailableSection id="year-sizing-unavailable" title={t.sizingTitle} onRetry={onRetrySizing} />
+      )}
       {size && <SizingSection size={size} />}
 
       <section className="hiw-section" aria-labelledby="year-months">

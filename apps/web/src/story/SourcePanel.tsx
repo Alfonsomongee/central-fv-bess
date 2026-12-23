@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { Link } from "wouter";
 import type { Registry } from "../data/registry";
 import { useSources, type BibReference, type Trace } from "../data/sources";
+import { RetryNote } from "../errors/RetryNote";
 import { useLocale, useMessages } from "../i18n";
 import type { ChapterSpec, ValueSource } from "./story";
 
@@ -88,7 +89,13 @@ export function SourcePanel({ spec, registry, id }: { spec: ChapterSpec; registr
     void load();
   }, [load]);
 
-  if (status === "error") return <p id={id} className="sources">{t.sourcesError}</p>;
+  if (status === "error") {
+    return (
+      <div id={id} className="sources">
+        <RetryNote message={t.sourcesError} onRetry={() => void load()} />
+      </div>
+    );
+  }
   if (!bibliography || !trace) return <p id={id} className="sources">{t.sourcesLoading}</p>;
 
   const prefix = locale === "en" ? "/en" : "";

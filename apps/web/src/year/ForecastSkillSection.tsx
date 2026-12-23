@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { comparedDays, exclusions, loadForecastSkill, type ExclusionReason, type ForecastSkill } from "../data/forecastSkill";
 import { formatDay } from "../data/localDate";
 import { useRemote } from "../data/useRemote";
+import { RetryNote } from "../errors/RetryNote";
 import { useLocale, useMessages, type Messages } from "../i18n";
 import { ADR_SKILL_HREF } from "./adrLinks";
 import { shortDay } from "./format";
@@ -31,12 +32,7 @@ export function ForecastSkillSection() {
         </p>
       )}
       {skill.status === "error" && (
-        <p className="hiw-p history-panel__meta" role="alert">
-          {t.skillError}{" "}
-          <button type="button" className="year-btn" onClick={skill.retry}>
-            {t.errorActionReload}
-          </button>
-        </p>
+        <RetryNote className="hiw-p history-panel__meta" message={t.skillError} onRetry={skill.retry} />
       )}
       {skill.status === "ready" &&
         (skill.data === null ? (

@@ -1,6 +1,7 @@
 /** Heading of the grid services (ADR 0045). The calculations and their charts are fetched on approach. */
 import { useEffect, useRef, useState } from "react";
 import { useRemote } from "../data/useRemote";
+import { RetryNote } from "../errors/RetryNote";
 import { useMessages } from "../i18n";
 
 /** Distance to the viewport at which the section starts to load. */
@@ -54,18 +55,12 @@ function Loaded({ registryHash }: { readonly registryHash: string }) {
   if (body.status === "error") {
     // The browser remembers a module that failed: only a new page asks for it again.
     return (
-      <p className="hiw-p" role="alert">
-        {t.gsError}{" "}
-        <button
-          type="button"
-          className="year-btn"
-          onClick={() => {
-            window.location.reload();
-          }}
-        >
-          {t.errorActionReload}
-        </button>
-      </p>
+      <RetryNote
+        message={t.gsError}
+        onRetry={() => {
+          window.location.reload();
+        }}
+      />
     );
   }
   const { GridServicesBody } = body.data;

@@ -4,6 +4,8 @@ import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import type { YearData } from "../data/year";
+import { useYearStore } from "../data/yearStore";
+import { RetryNote } from "../errors/RetryNote";
 import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
 import { BalanceBars } from "./BalanceBars";
@@ -94,6 +96,7 @@ export function StoryPanel({
   const counterfactual = useStoryStore(counterfactualActive);
   const setCounterfactual = useStoryStore((s) => s.setCounterfactual);
   const goToChapter = useStoryStore((s) => s.goToChapter);
+  const loadYear = useYearStore((s) => s.load);
 
   useEffect(() => {
     setActiveTerm(null);
@@ -224,23 +227,27 @@ export function StoryPanel({
           </>
         )}
 
-        <p className="story__body">
-          {yearPending && (yearStatus === "error" ? t.yearLoadError : t.storyYearLoading)}
-          {parts.map((p, i) =>
-            "text" in p ? (
-              <GlossaryRuns
-                key={i}
-                text={p.text}
-                locale={locale}
-                seen={seen}
-                activeId={activeTerm?.id ?? null}
-                onToggle={toggleTerm}
-              />
-            ) : (
-              <Figure key={i} value={p.value} />
-            ),
-          )}
-        </p>
+        {yearPending && yearStatus === "error" ? (
+          <RetryNote className="story__body" message={t.storyYearError} onRetry={() => void loadYear()} />
+        ) : (
+          <p className="story__body">
+            {yearPending && t.storyYearLoading}
+            {parts.map((p, i) =>
+              "text" in p ? (
+                <GlossaryRuns
+                  key={i}
+                  text={p.text}
+                  locale={locale}
+                  seen={seen}
+                  activeId={activeTerm?.id ?? null}
+                  onToggle={toggleTerm}
+                />
+              ) : (
+                <Figure key={i} value={p.value} />
+              ),
+            )}
+          </p>
+        )}
 
         {!dimmed && balanceRows && (
           <BalanceBars

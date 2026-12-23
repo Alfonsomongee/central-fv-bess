@@ -128,9 +128,9 @@ export function YearView() {
             <AnnualPanel
               year={data}
               cap={cap}
-              captureFailed={capture.status === "error"}
+              onRetryCapture={capture.status === "error" ? capture.retry : undefined}
               size={size}
-              sizingFailed={sizing.status === "error"}
+              onRetrySizing={sizing.status === "error" ? sizing.retry : undefined}
             />
           ))}
         </HistoryTabPanel>

@@ -1,6 +1,7 @@
 /** Bibliography with its coverage (ADR 0033). */
 import { useState } from "react";
 import { filterReferences, useSources } from "../data/sources";
+import { RetryNote } from "../errors/RetryNote";
 import { useLocale, useMessages } from "../i18n";
 import { ReferenceText } from "../story/SourcePanel";
 
@@ -10,6 +11,7 @@ export function BibliographySection() {
   const [bibQuery, setBibQuery] = useState("");
   const sourcesStatus = useSources((s) => s.status);
   const bibliography = useSources((s) => s.bibliography);
+  const loadSources = useSources((s) => s.load);
   const filteredRefs = bibliography ? filterReferences(bibliography.references, bibQuery, locale) : [];
   return (
     <section className="hiw-section" aria-labelledby="hiw-bibliography">
@@ -18,7 +20,12 @@ export function BibliographySection() {
         {bibliography && ` (${String(bibliography.coverage.references)})`}
       </h2>
       <p className="hiw-p">{t.hiwBibliographyIntro}</p>
-      {sourcesStatus === "error" && <p className="hiw-p">{t.sourcesError}</p>}
+      {sourcesStatus === "loading" && (
+        <p className="hiw-p" role="status">
+          {t.sourcesLoading}
+        </p>
+      )}
+      {sourcesStatus === "error" && <RetryNote message={t.bibliographyError} onRetry={() => void loadSources()} />}
       {bibliography && (
         <>
           <p className="hiw-p" data-testid="hiw-coverage">
