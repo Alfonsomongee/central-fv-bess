@@ -109,6 +109,11 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Motor EMS en sombra (`test_ems.py`, ADR 0024): todas las estrategias (`fixed_rules`,
   `predictive_mpc`, `perfect_foresight`) respetan los invariantes §1 y cumplen `reglas ≤ óptimo` y
   `MPC ≤ óptimo` en `2026-05-26` y los fixtures reales grabados.
+- Propiedades del despacho (`test_dispatch_properties.py`): en siete días aleatorios y repetibles
+  (precios altos, muy negativos y casi planos, nubes y recorte), con y sin carga desde red, las tres
+  estrategias y el optimizador cumplen los invariantes §1 a `1e-6`, y ningún plan (reglas, MPC, al
+  azar, comprar barato y vender caro, parado) gana más que el óptimo con su mismo objetivo, sus
+  mismos límites y la misma energía final.
 - Coste del error de previsión bruto y neto de ciclado: caso de 4 h con batería sin pérdidas resuelto
   a mano (`80 €` y `75 €`), igualdad a `1e-6 €` (`test_ems.py`).
 - Desglose del ingreso que añade la batería (ADR 0042, `test_added_value_validation.py`): cuatro

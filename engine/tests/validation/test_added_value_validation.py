@@ -6,6 +6,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from synthetic_days import synthetic_day
 
 from vega.bess import BessModel
 from vega.market import (
@@ -86,25 +87,6 @@ def test_discharging_while_the_sun_fills_the_access_costs_curtailment() -> None:
     assert got.total_eur == pytest.approx(0.0, abs=1e-9)
 
 
-def _day(
-    rng: np.random.Generator, *, price_low: float, price_high: float, sun: float
-) -> dict[str, np.ndarray]:
-    quarters = np.arange(96)
-    price = np.repeat(rng.uniform(price_low, price_high, 24), 4)
-    bell = (
-        np.clip(np.sin((quarters - 28) / 40 * np.pi), 0.0, None)
-        * (quarters >= 28)
-        * (quarters < 68)
-    )
-    available = np.minimum(sun * bell * rng.uniform(0.6, 1.0, 96), 135.0)
-    return {
-        "prices_eur_per_mwh": price,
-        "pv_actual_ac_mw": available,
-        "pv_forecast_ac_mw": available * rng.uniform(0.5, 1.5, 96),
-        "temp_air_c": rng.uniform(5.0, 38.0, 96),
-    }
-
-
 def _compare(cfg: ArbitrageConfig, day: dict[str, np.ndarray]) -> EmsComparison:
     return compare_ems_strategies(
         **day,
@@ -129,7 +111,9 @@ def test_the_sources_add_up_to_the_published_difference(
     seed: int, price_low: float, price_high: float, sun: float, grid: bool
 ) -> None:
     """No residual: the parts of the manifest add up to the cent, whatever the day."""
-    day = _day(np.random.default_rng(seed), price_low=price_low, price_high=price_high, sun=sun)
+    day = synthetic_day(
+        np.random.default_rng(seed), price_low=price_low, price_high=price_high, sun=sun
+    )
     manifest = _compare(replace(CFG, charge_from_grid_allowed=grid), day).to_manifest()
     pv_only = manifest["pv_only_revenue_eur"]
     for name, strategy in manifest["strategies"].items():
@@ -141,7 +125,7 @@ def test_the_sources_add_up_to_the_published_difference(
 
 
 def test_a_day_without_cycling_only_pays_the_auxiliaries() -> None:
-    day = _day(np.random.default_rng(4), price_low=50.0, price_high=50.5, sun=80.0)
+    day = synthetic_day(np.random.default_rng(4), price_low=50.0, price_high=50.5, sun=80.0)
     optimum = _compare(CFG, day).to_manifest()["strategies"]["perfect_foresight"]
     assert optimum["bess_discharged_mwh"] == 0.0
     value = optimum["added_value"]
