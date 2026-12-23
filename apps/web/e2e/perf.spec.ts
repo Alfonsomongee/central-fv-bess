@@ -67,6 +67,26 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
     expect(requested.some((p) => p.endsWith("/year.json"))).toBe(false);
   });
 
+  test("the year of the closing is read ahead once the scene is up, but not when saving data", async ({ browser }) => {
+    for (const saveData of [false, true]) {
+      const page = await browser.newPage({ viewport: DESKTOP_VIEWPORT });
+      await page.addInitScript((value) => {
+        Object.defineProperty(navigator, "connection", { value: { saveData: value } });
+      }, saveData);
+      await stubLiveRuns(page);
+      await stubRedata(page);
+      const years: string[] = [];
+      page.on("request", (request) => {
+        if (request.url().endsWith("/year.json")) years.push(request.url());
+      });
+      await page.goto("/planta?paso=1&quality=low");
+      await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 60_000 });
+      if (saveData) await page.waitForLoadState("networkidle");
+      await expect.poll(() => years.length, { message: `saveData ${String(saveData)}` }).toBe(saveData ? 0 : 1);
+      await page.close();
+    }
+  });
+
   test("primary variable font is preloaded in head and downloaded only once", async ({ page }) => {
     const fontRequests: string[] = [];
     page.on("request", (req) => {
@@ -129,6 +149,24 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
     expect(idleCounts).toEqual({ draws: 0, clears: 0 });
   });
 
+  test("the shaders compiled before the plant is shown are the ones that draw it", async ({ page }) => {
+    await page.addInitScript(() => {
+      const kinds = new Set<string>();
+      const original = Reflect.get(WebGL2RenderingContext.prototype, "shaderSource") as (...args: unknown[]) => void;
+      Reflect.set(WebGL2RenderingContext.prototype, "shaderSource", function (this: unknown, ...args: unknown[]) {
+        for (const [, kind] of String(args[1]).matchAll(/#define (SHADOWMAP_TYPE_\w+)/g)) if (kind) kinds.add(kind);
+        original.apply(this, args);
+      });
+      Object.assign(window, { shadowKinds: kinds });
+    });
+    await stubLiveRuns(page);
+    await page.goto("/planta?paso=2");
+    await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 90_000 });
+    // Two kinds of shadow mean two sets of shaders: one compiled for nothing and one while the page waits.
+    const kinds = await page.evaluate(() => [...(window as unknown as { shadowKinds: Set<string> }).shadowKinds]);
+    expect(kinds).toHaveLength(1);
+  });
+
   test("mobile (390x844, quality=low) preloads the 9 base GLBs in parallel and skips tracker-pile.glb", async ({
     page,
   }) => {
@@ -149,24 +187,6 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
 
     expect(requestedGlbs.some((p) => p.endsWith("/tracker-pile.glb"))).toBe(false);
     expect(requestedGlbs).toHaveLength(9);
-  test("the shaders compiled before the plant is shown are the ones that draw it", async ({ page }) => {
-    await page.addInitScript(() => {
-      const kinds = new Set<string>();
-      const original = Reflect.get(WebGL2RenderingContext.prototype, "shaderSource") as (...args: unknown[]) => void;
-      Reflect.set(WebGL2RenderingContext.prototype, "shaderSource", function (this: unknown, ...args: unknown[]) {
-        for (const [, kind] of String(args[1]).matchAll(/#define (SHADOWMAP_TYPE_\w+)/g)) if (kind) kinds.add(kind);
-        original.apply(this, args);
-      });
-      Object.assign(window, { shadowKinds: kinds });
-    });
-    await stubLiveRuns(page);
-    await page.goto("/planta?paso=2");
-    await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 90_000 });
-    // Two kinds of shadow mean two sets of shaders: one compiled for nothing and one while the page waits.
-    const kinds = await page.evaluate(() => [...(window as unknown as { shadowKinds: Set<string> }).shadowKinds]);
-    expect(kinds).toHaveLength(1);
-  });
-
 
     const glbTimings = await page.evaluate(() =>
       performance

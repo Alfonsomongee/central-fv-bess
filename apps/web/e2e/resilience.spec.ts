@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
@@ -20,6 +20,14 @@ function readVercelCsp(): string {
 }
 
 test.use({ reducedMotion: "reduce" });
+
+/** Whether the middle of the element is what the reader sees there, and not a panel drawn over it. */
+async function isUncovered(element: Locator): Promise<boolean> {
+  return element.evaluate((el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return document.elementsFromPoint(left + width / 2, top + height / 2)[0] === el;
+  });
+}
 
 function trackConsoleErrors(page: Page, ignoreNetworkResource = false): string[] {
   const errors: string[] = [];
@@ -275,9 +283,34 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
       await stubLiveRuns(page);
       await breakScene(page);
       await page.goto("/planta?paso=2&quality=low", { waitUntil: "domcontentloaded" });
-      await expect(page.getByTestId("scene-render-fallback")).toBeVisible({ timeout: 60_000 });
+      const note = page.getByTestId("scene-render-fallback");
+      await expect(note).toBeVisible({ timeout: 60_000 });
+      expect(await isUncovered(note), "the note can be read").toBe(true);
       await expect(page.locator(".scene__video")).toBeVisible();
       await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    });
+  }
+
+  for (const [device, viewport] of [
+    ["a desktop", { width: 1280, height: 720 }],
+    ["a phone", { width: 390, height: 844 }],
+  ] as const) {
+    test(`while the 3D scene is on its way, the tour on ${device} says so and can already be read`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await stubLiveRuns(page);
+      const held: Route[] = [];
+      await page.route("**/assets/*.glb", (route) => {
+        held.push(route);
+      });
+      await page.goto("/planta?paso=2&quality=low", { waitUntil: "domcontentloaded" });
+      const status = page.getByTestId("scene-loading");
+      await expect(status).toBeVisible();
+      expect(await isUncovered(status), "the status can be read").toBe(true);
+      await expect(page.locator(".story--active .story__headline")).toBeVisible();
+      await page.unroute("**/assets/*.glb");
+      await Promise.all(held.map((route) => route.continue()));
+      await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 60_000 });
+      await expect(status).toHaveCount(0);
     });
   }
 

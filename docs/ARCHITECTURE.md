@@ -311,6 +311,14 @@ publicado es un aviso, no un error: publicar una versión no cambia las cifras p
   Los fps en CI (GPU por software) no son fiables y no se usan como criterio.
 - Los fps se miden a mano en el portátil de referencia del autor antes de cada tag y se anotan en
   el devlog.
+- Arranque de la escena: el texto, las cifras y la gráfica salen en cuanto llega el día, sin esperar al
+  3D; mientras tanto la escena dice que se está cargando. Los sombreadores se compilan con
+  `compileAsync`, en los hilos del controlador gráfico, y la planta aparece cuando están listos. Tienen
+  que ser los mismos que luego se dibujan: por eso el tipo de sombra se fija al crear el lienzo y se
+  compila con los reflejos ya puestos. Con la caché de sombreadores vacía, en el portátil del autor, la
+  escena baja de 3,2 s a 1,8 s y el tramo más largo con la página parada, de 1,9 s a 0,7 s.
+- Con la escena ya en pantalla se lee por adelantado `year.json`, que usa el cierre, en un momento de
+  inactividad y nunca si el navegador pide ahorrar datos.
 
 ### 7.4 Relato, estado y móvil
 - Los capítulos son datos (`apps/web/src/story/chapters.<lang>.json`): título, texto ≤ 2 frases,

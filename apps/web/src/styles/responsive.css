@@ -242,6 +242,12 @@
     height: 42dvh;
   }
 
+  /* The scene of the tour already starts under the bar. */
+  .scene--tour .scene__note {
+    top: var(--space-1);
+    right: var(--space-2);
+  }
+
   .hud.hud--tour {
     inset: calc(var(--topbar-live-h, 40px) + 42dvh) 0 auto 0;
     padding: 0 var(--space-2) var(--space-1);

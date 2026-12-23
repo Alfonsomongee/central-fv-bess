@@ -698,6 +698,7 @@
   "errorActionReload": "Volver a cargar",
   "errorActionHome": "Ir al inicio",
   "sceneRenderFallback": "Escena 3D no disponible en este dispositivo; se muestra el vídeo de respaldo.",
+  "sceneLoading": "Cargando la escena 3D…",
   "registryMismatchError": "Los datos cargados no coinciden con la versión del registro de la planta. No se muestran cifras mezcladas.",
   "viewLoadingControlRoom": "Cargando datos de operación…",
   "viewLoadingYear": "Cargando simulación anual…",

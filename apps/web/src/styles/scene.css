@@ -133,15 +133,28 @@
   line-height: 1.4;
 }
 
-.scene__fallback-note {
+/* At the top right: the only edge of the scene that neither the text nor the readings cover. */
+.scene__note {
   position: absolute;
-  left: var(--space-3);
-  bottom: var(--space-2);
-  z-index: var(--z-chrome);
+  top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--space-2));
+  right: var(--space-3);
+  max-width: calc(100% - 2 * var(--space-3));
   margin: 0;
-  padding: 6px var(--space-2);
-  background: var(--color-veil);
-  border-left: 2px solid var(--color-alarm-p2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
+  /* A scene that is ready at once never shows it. */
+  animation: scene-note 0s var(--motion-chapter) both;
+}
+
+.scene__note--fallback {
+  border-left: 2px solid var(--color-alarm-p2);
+  animation: none;
+}
+
+@keyframes scene-note {
+  from {
+    visibility: hidden;
+  }
 }

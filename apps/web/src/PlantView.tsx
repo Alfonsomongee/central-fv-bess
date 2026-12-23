@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useEventStore } from "./data/event";
+import { whenIdle } from "./data/idle";
 import type { Rect } from "./data/layout";
 import { registryNumber } from "./data/registry";
 import { PUBLISHED_RUN_DATE, publishedRunSource } from "./data/run";
@@ -132,6 +133,12 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       m.preloadSceneAssets(includePiles);
     });
   }, [quality]);
+  // With the scene up, read the year ahead: the closing shows its figures without a wait. The annex does not use it.
+  const annexOnly = !intro && chapter === EVENT_CHAPTER;
+  useEffect(() => {
+    if (!frameReady || annexOnly) return undefined;
+    return whenIdle(() => void loadYear());
+  }, [frameReady, annexOnly, loadYear]);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("charts");
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -385,7 +392,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                   fallback={() => (
                     <>
                       <VideoFallback run={run} onFrameReady={handleFrameReady} />
-                      <p className="scene__fallback-note" role="status" data-testid="scene-render-fallback">
+                      <p className="scene__note scene__note--fallback" role="status" data-testid="scene-render-fallback">
                         {t.sceneRenderFallback}
                       </p>
                     </>
@@ -410,6 +417,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 </ErrorBoundary>
               )
             )
+          )}
+          {!cleanRender && !failed && !frameReady && quality !== "video" && (
+            <p className="scene__note" role="status" data-testid="scene-loading">
+              {t.sceneLoading}
+            </p>
           )}
         </div>
         {!cleanRender && ready && runMatches && intro && (

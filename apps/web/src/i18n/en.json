@@ -698,6 +698,7 @@
   "errorActionReload": "Reload",
   "errorActionHome": "Go to start",
   "sceneRenderFallback": "3D scene unavailable on this device; showing the fallback video.",
+  "sceneLoading": "Loading the 3D scene…",
   "registryMismatchError": "The loaded data does not match the plant registry version. Mixed figures are not shown.",
   "viewLoadingControlRoom": "Loading operation data…",
   "viewLoadingYear": "Loading annual simulation…",
