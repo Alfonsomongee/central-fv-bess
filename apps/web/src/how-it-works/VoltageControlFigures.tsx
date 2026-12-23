@@ -73,7 +73,7 @@ function MonthlyIncome({ control: { months, totals } }: { readonly control: Volt
   const cells = (m: VoltageControl["totals"]["tr"]) => [m.variable_eur, m.fixed_eur, -m.loss_cost_eur, m.net_eur];
   return (
     <>
-      <PairedBars pairs={pairs} firstLabel={t.gsVcTr} secondLabel={t.gsVcFixed} hint={t.yearBarsHint} label={t.gsVcChart} />
+      <PairedBars pairs={pairs} format={eur} firstLabel={t.gsVcTr} secondLabel={t.gsVcFixed} hint={t.yearBarsHint} label={t.gsVcChart} />
       <details className="year-more">
         <summary>{t.gsVcTable}</summary>
         {([["tr", t.gsVcTr], ["fixed", t.gsVcFixed]] as const).map(([modality, name]) => (

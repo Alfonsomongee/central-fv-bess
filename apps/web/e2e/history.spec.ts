@@ -223,6 +223,7 @@ test.describe("does the forecast hit? (C1, ADR 0043)", () => {
     const section = page.locator("[data-forecast-skill]");
     await expect(section.locator(".year-kpi dd")).toHaveText([/75,0\sMWh/, /−25,0\sMWh/, /40\s%/]);
     await expect(section.getByRole("img")).toHaveCount(2);
+    await expect(section.getByTestId("bars-scale")).toHaveText(/^450,0\sMWh$/);
     await expect(section.getByTestId("skill-verdict")).toContainText("Muestra corta: 2 días");
     await expect(section.getByTestId("skill-excluded")).toContainText("1");
     await section.getByRole("img").last().focus();

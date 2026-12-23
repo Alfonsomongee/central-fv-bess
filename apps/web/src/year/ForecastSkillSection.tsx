@@ -114,6 +114,7 @@ function SkillFigures({ skill }: { readonly skill: ForecastSkill }) {
         <>
           <PairedBars
             pairs={pairs}
+            format={(v) => q(v, "MWh", 1)}
             firstLabel={t.skillObserved}
             secondLabel={t.skillForecast}
             hint={t.skillBarsHint}

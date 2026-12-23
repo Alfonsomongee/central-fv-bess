@@ -15,16 +15,17 @@ export interface BarPair {
 }
 
 const FIRST_WIDTH = 720;
-const HEIGHT = 200;
-const PAD = { top: 8, right: 8, bottom: 26, left: 8 };
+const HEIGHT = 212;
+const PAD = { top: 20, right: 8, bottom: 26, left: 8 };
 /** Room that a name under the axis needs so as not to touch the next one. */
 const TICK_WIDTH = 44;
 const MAX_BAR_WIDTH = 24;
 
 /**
  * Grouped bars, one pair per period, drawn at the width they have on screen so that the names under the axis
- * keep their size on a phone. The table next to the chart stays as the exact source. Pointing at a pair, or moving to it with the arrow keys, lights it and gives its
- * figures in the line under the chart.
+ * keep their size on a phone. A line at the height of the tallest bar, with its value, gives the scale; the
+ * table next to the chart stays as the exact source. Pointing at a pair, or moving to it with the arrow
+ * keys, lights it and gives its figures in the line under the chart.
  */
 export function PairedBars({
   pairs,
@@ -32,12 +33,15 @@ export function PairedBars({
   secondLabel,
   hint,
   label,
+  format,
 }: {
   pairs: readonly BarPair[];
   firstLabel: string;
   secondLabel: string;
   hint: string;
   label: string;
+  /** Writes a value with its unit, for the scale. */
+  format: (value: number) => string;
 }) {
   const [active, setActive] = useState<number | null>(null);
   const groups = useRef(new Map<number, SVGGElement>());
@@ -69,6 +73,10 @@ export function PairedBars({
     <figure className="year-bars" ref={figureRef}>
       <svg width={width} height={HEIGHT} role="group" aria-label={label}>
         <line x1={PAD.left} x2={width - PAD.right} y1={baseline} y2={baseline} stroke={color.line} />
+        <line x1={PAD.left} x2={width - PAD.right} y1={PAD.top} y2={PAD.top} stroke={color.line} strokeDasharray="4 4" />
+        <text x={PAD.left} y={PAD.top - 6} fontSize="12" fill={color.textSecondary} fontFamily={fontFamily.sans} data-testid="bars-scale">
+          {format(max)}
+        </text>
         {pairs.map((pair, i) => {
           const x0 = PAD.left + i * slot + (slot - 2 * barW - 2) / 2;
           const dim = active !== null && active !== i;

@@ -119,6 +119,7 @@ export function AnnualPanel({
         </h2>
         <PairedBars
           pairs={bars}
+          format={(v) => q(v, "€", 0)}
           firstLabel={t.yearSeriesRevenue}
           secondLabel={t.yearSeriesPvOnly}
           hint={t.yearBarsHint}
