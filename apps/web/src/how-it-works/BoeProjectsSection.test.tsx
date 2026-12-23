@@ -93,4 +93,14 @@ describe("BoeProjectsSection", () => {
     expect(html).toContain(messages.en.hiwBoeProxyNote);
     expect(html).toContain("Rows checked against the notice PDF by: Reviewer (2026-01-03).");
   });
+
+  it("says what the sample is: between which dates, and that nothing is built yet", () => {
+    const rows = [row({ published_on: "2026-01-09" }), row({ id: "b", published_on: "2026-01-02" })];
+    const html = (locale: "es" | "en") =>
+      renderToStaticMarkup(<BoeProjectsSection data={doc(rows)} registry={registry} locale={locale} t={messages[locale]} />);
+    expect(html("es")).toContain("anuncios publicados entre el 02/01/2026 y el 09/01/2026");
+    expect(html("es")).toContain("no plantas construidas");
+    expect(html("en")).toContain("notices published between 2026-01-02 and 2026-01-09");
+    expect(html("en")).toContain("not built plants");
+  });
 });

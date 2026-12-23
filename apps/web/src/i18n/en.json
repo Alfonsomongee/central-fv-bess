@@ -671,6 +671,7 @@
   "hiwBoeIntro": "BOE-B notices for battery modules added to existing PV plants. The fictitious plant is compared with them on two measures: battery power over access capacity, and hours at rated power. Every row is checked against the notice PDF before it is published; the table says who checked it.",
   "hiwBoePending": "{candidates} projects read from BOE notices; none has been checked yet, so the table and chart are not published.",
   "hiwBoeCount": "{verified} of {candidates} projects checked against the PDF.",
+  "hiwBoeSample": "Sample: notices published between {from} and {to}. They are projects seeking approval, not built plants, and do not represent the whole sector.",
   "hiwBoeRatioAxis": "Battery MW / access MW",
   "hiwBoeDurationAxis": "Hours at rated power (MWh / MW)",
   "hiwBoePlant": "Vega del Guadiana (fictitious)",

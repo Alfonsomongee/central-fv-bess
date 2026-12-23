@@ -12,6 +12,7 @@ import {
   type EnergyBasis,
   type HybridMetrics,
 } from "../data/boeProjects";
+import { formatDay } from "../data/localDate";
 import type { Registry } from "../data/registry";
 import type { Messages } from "../i18n";
 import { ScrollBox } from "../tables/ScrollBox";
@@ -135,6 +136,10 @@ export function BoeProjectsSection({ data, registry, locale, t }: Props) {
 
   const ratioMax = Math.max(1, plant.bessOverAccess, ...rows.map((r) => r.m.bessOverAccess));
   const durationMax = Math.ceil(Math.max(plant.durationH, ...rows.map((r) => r.m.durationH)) + 1);
+  const published = rows.map((r) => r.p.published_on).sort();
+  const sample = t.hiwBoeSample
+    .replace("{from}", formatDay(published[0] ?? "", locale))
+    .replace("{to}", formatDay(published.at(-1) ?? "", locale));
   const anyProxy = rows.some((r) => r.m.accessIsPvProxy);
 
   return (
@@ -144,7 +149,7 @@ export function BoeProjectsSection({ data, registry, locale, t }: Props) {
       </h3>
       <p className="hiw-p">{t.hiwBoeIntro}</p>
       <p className="hiw-p" data-testid="hiw-boe-count">
-        {count}
+        {count} {sample}
       </p>
       <div className="hiw-strip-legend">
         <span className="hiw-strip-legend__item">

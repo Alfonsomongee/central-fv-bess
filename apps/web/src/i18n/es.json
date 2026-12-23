@@ -671,6 +671,7 @@
   "hiwBoeIntro": "Anuncios BOE-B de módulos de baterías que se añaden a plantas fotovoltaicas. La planta ficticia se compara con ellos en dos medidas: potencia de baterías sobre potencia de acceso, y horas a potencia nominal. Cada fila se revisa contra el PDF del anuncio antes de publicarse; la tabla dice quién la revisó.",
   "hiwBoePending": "Leídos {candidates} proyectos en anuncios del BOE; ninguno está revisado todavía, así que la tabla y la gráfica no se publican.",
   "hiwBoeCount": "{verified} de {candidates} proyectos revisados contra el PDF.",
+  "hiwBoeSample": "Muestra: anuncios publicados entre el {from} y el {to}. Son proyectos en tramitación, no plantas construidas, y no representan a todo el sector.",
   "hiwBoeRatioAxis": "MW de baterías / MW de acceso",
   "hiwBoeDurationAxis": "Horas a potencia nominal (MWh / MW)",
   "hiwBoePlant": "Vega del Guadiana (ficticia)",
