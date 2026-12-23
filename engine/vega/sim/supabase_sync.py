@@ -15,6 +15,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 import requests
 
@@ -91,6 +92,11 @@ def sync_ledger(
     if not url or not key:
         return SyncReport("disabled")
 
+    try:
+        urlsplit(url)
+    except ValueError:
+        return SyncReport("failed", detail="SUPABASE_URL is not a valid address")
+
     state_path = history_dir / SYNC_STATE
     had_all_columns, confirmed = _read_state(state_path)
     digests = {str(row["date_local"]): _digest(row) for row in rows}
@@ -129,8 +135,8 @@ def sync_ledger(
             if changed:
                 upsert(changed, BASE_COLUMNS)
     except requests.RequestException as exc:
-        # `request` names the host only; the key travels in a header and never in a message.
-        return SyncReport("failed", detail=str(exc))
+        # `request` names the host only, and the log is public; the key never travels in a message.
+        return SyncReport("failed", detail=str(exc).replace(urlsplit(url).netloc, "Supabase"))
     write_json(
         state_path,
         {"columns": "all" if status == "synced" else "base", "rows": digests},

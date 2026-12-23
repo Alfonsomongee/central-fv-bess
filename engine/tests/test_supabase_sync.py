@@ -105,7 +105,17 @@ def test_a_provider_error_is_reported_without_the_key(tmp_path: Path, status: in
     assert report.status == "failed"
     assert str(status) in str(report)
     assert KEY not in str(report)
+    # The log of the workflow is public and GitHub only masks the whole address.
+    assert URL.removeprefix("https://") not in str(report)
     assert not (tmp_path / SYNC_STATE).exists()
+
+
+def test_a_malformed_address_does_not_stop_the_publication(tmp_path: Path) -> None:
+    report = sync_ledger(
+        _rows("2026-12-09"), tmp_path, supabase_url="https://[bad", service_role_key=KEY
+    )
+    assert report.status == "failed"
+    assert "[bad" not in str(report)
 
 
 def test_a_transient_error_is_retried(tmp_path: Path) -> None:
