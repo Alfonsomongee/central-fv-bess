@@ -1,0 +1,60 @@
+{
+ "format": "vega-place-terrain/1",
+ "file": "terrain.bin",
+ "encoding": "gzip member; per grid: low bytes then high bytes of zigzag(uint16) residuals of h[r][c]-h[r][c-1]-h[r-1][c]+h[r-1][c-1] modulo 65536; row 0 south, column 0 west",
+ "height_m": "scale_m * q + offset_m: height over the plane of the plant (scene +Y)",
+ "origin": {
+  "latitude_deg": 38.92,
+  "longitude_deg": -6.34,
+  "note": "Municipality reference of data/registry/site.yaml, not a plot."
+ },
+ "projection": "azimuthal equidistant at the origin, GRS80; metres east and north (true)",
+ "vertical": {
+  "zero_level_orthometric_m": 230.6,
+  "zero_level_rule": "median of the MDT25 within 3 km of the origin",
+  "curvature_baked": true,
+  "refraction_k": 0.13,
+  "earth_radius_m": 6371000.0,
+  "undo": "elevation = height + zero_level + (1-k)*d^2/(2R), for d > blend_radius_m"
+ },
+ "centre": {
+  "flat_radius_m": 1500.0,
+  "blend_radius_m": 4000.0,
+  "note": "Level plane, not the real ground: the plant is fictional."
+ },
+ "peak_weight": 0.5,
+ "grids": [
+  {
+   "name": "outer",
+   "size": 385,
+   "half_extent_m": 45000.0,
+   "spacing_m": 234.375,
+   "scale_m": 0.5,
+   "offset_m": -203.0,
+   "quantisation_error_max_m": 0.25,
+   "vs_mdt25_at_nodes_rms_m": 6.86,
+   "byte_offset": 0,
+   "byte_length": 296450
+  },
+  {
+   "name": "inner",
+   "size": 257,
+   "half_extent_m": 15000.0,
+   "spacing_m": 117.1875,
+   "scale_m": 0.25,
+   "offset_m": -55.0,
+   "quantisation_error_max_m": 0.125,
+   "vs_mdt25_at_nodes_rms_m": 3.56,
+   "byte_offset": 296450,
+   "byte_length": 132098
+  }
+ ],
+ "source": {
+  "product": "MDT25 (coverage Elevacion4258_25), WCS https://servicios.idee.es/wcs-inspire/mdt",
+  "accessed": "2026-12-23",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Obra derivada de MDT25 CC-BY 4.0 scne.es",
+  "changes": "Resampled, ridges raised, centre levelled, Earth curvature subtracted."
+ }
+}

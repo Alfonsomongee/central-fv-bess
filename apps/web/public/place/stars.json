@@ -1,0 +1,45 @@
+{
+ "format": "vega-place-stars/1",
+ "file": "stars.bin",
+ "count": 1605,
+ "record_bytes": 6,
+ "fields": [
+  {
+   "name": "ra_deg",
+   "type": "uint16le",
+   "scale": 0.0054931640625,
+   "offset": 0
+  },
+  {
+   "name": "dec_deg",
+   "type": "int16le",
+   "scale": 0.0027466658528397473,
+   "offset": 0
+  },
+  {
+   "name": "v_mag",
+   "type": "uint8",
+   "scale": 0.03,
+   "offset": -1.5
+  },
+  {
+   "name": "b_v_mag",
+   "type": "uint8",
+   "scale": 0.012,
+   "offset": -0.4,
+   "unknown": 255
+  }
+ ],
+ "frame": "ICRS (J2000.0); sorted from brightest to faintest",
+ "magnitude_limit": 5.0,
+ "colour_unknown": 31,
+ "v_estimated_from_other_bands": 32,
+ "source": {
+  "name": "Wikidata, items with a Bright Star Catalogue code (P528/P972 = Q499138)",
+  "url": "https://query.wikidata.org/",
+  "accessed": "2026-12-23",
+  "licence": "CC0 1.0",
+  "licence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+  "credit": "Stars: Wikidata (CC0)"
+ }
+}
