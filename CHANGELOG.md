@@ -4,6 +4,59 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
+Ninguna cifra física publicada cambia: el día de referencia, el año y los eventos RMS son los mismos. Lo
+nuevo se añade en campos opcionales, y la web sigue leyendo los datos que ya estaban publicados.
+
+### Correcciones de los días reales
+- La previsión de mañana se calculaba a nivel del mar: perdía la altitud del emplazamiento y el plan
+  tenía un error de previsión contra sí mismo.
+- Los ciclos de la batería tenían dos definiciones (sobre energía nominal y sobre útil). Queda una, sobre la
+  útil; la cifra nominal ya publicada se conserva con su nombre.
+- El coste del error de previsión se da también tras el ciclado (`forecast_error_net_eur`).
+- Un día que falla no detiene a los demás ni borra lo que ya se sabía: lo observado manda sobre lo previsto y un
+  dato vacío nunca sustituye a uno bueno. Un histórico ilegible para la ejecución en vez de empezar otro.
+- `live-runs` solo se publica si el histórico no encoge, y Supabase se sincroniza después, sin poder tumbar
+  la ejecución. Migración `0002_daily_ledger_additive.sql`, pendiente de aplicar.
+
+### Datos y motor
+- **De dónde sale lo que añade la batería** (ADR 0042): venta desplazada, carga a su precio de oportunidad,
+  recorte evitado y auxiliares, que suman al céntimo.
+- **Acierto de la previsión del día anterior** (ADR 0043): sesgo, error medio, RMSE y mejora frente a repetir el
+  día anterior, con el número de días que lo sostienen.
+- **Archivo de días cerrados** (ADR 0044): cada día guarda su fila, sus cuartos de hora y su manifiesto. Los
+  huecos recientes se rellenan solos; los demás, con `vega run backfill`.
+- Contratos JSON Schema de los ficheros publicados, comprobados al escribirlos y al leerlos.
+- `vega verify` comprueba lo publicado y `vega doctor` dice qué puede ejecutar la máquina, sin mostrar claves.
+- Guía de `live-runs` (`docs/LIVE_DATA.md`), con las columnas generadas desde el contrato y ejemplos que se
+  ejecutan en los tests.
+- Una sola forma de leer el registro, de escribir ficheros, de pedir por HTTP y de seguir un plan con la
+  batería, en lugar de copias. La línea de órdenes arranca en 1,8 s en vez de 6,7 s.
+
+### Web
+- «Hoy» abre cualquier día cerrado del archivo (`/operacion?day=AAAA-MM-DD`), se actualiza sola cuando hay
+  una publicación nueva y nunca enseña un día distinto del que se pide.
+- «El año»: cada pestaña carga y falla por su cuenta, el registro diario se lee entero y las pestañas se manejan
+  con el teclado.
+- «Servicios de red» en la página técnica (ADR 0045): respuesta a un hueco de tensión y control de tensión.
+- Autoría y motivo del proyecto en la página técnica, y siglas explicadas donde se leen por primera vez.
+- La escena aparece antes (de 3,2 s a 1,8 s en el portátil de referencia, con los programas gráficos sin
+  guardar) y dice que está cargando.
+- Todo lo que falla al cargar se puede volver a pedir en su sitio.
+- Accesibilidad: 44 px para el dedo en móvil, colores forzados del sistema, foco siempre a la vista, tablas con
+  cabecera de fila y desplazamiento por teclado, valores hora a hora de las curvas del día y alarmas escritas además de
+  coloreadas.
+- La tabla de proyectos del BOE dice de qué fechas es su muestra y que son proyectos en tramitación.
+- El conjunto de rutas pesa menos aunque hay más contenido: la escena solo registra los elementos que dibuja.
+
+### Proyecto
+- Una sola versión, la del motor, atada por un test a `CITATION.cff` y a este fichero.
+- CI: acciones fijadas a su commit, simulaciones largas en lotes paralelos en Linux y Windows, vigilancia de la
+  publicación cada seis horas y avisos en una sola incidencia que se cierra al recuperarse.
+- El control de literales de dominio ve también ejes, argumentos de formato y valores con nombre.
+- `pnpm dev` funciona desde la raíz. README, arquitectura, hoja de ruta y relevo dicen lo que hay hoy, y un test
+  comprueba que los comandos documentados existen.
+
+### Antes, en `main`
 - **Corrección de estado activo en portada y conciliación del ledger diario:**
   - En `TopBar.tsx`, el enlace «El día» / «The day» deja de marcarse activo (`topbar__tab--active` / `aria-current="page"`) en `/` y `/en` manteniendo la barra transparente de portada (`topbar--tour`).
   - Conciliada la fila `2026-12-13` en Supabase (`public.daily_ledger`) a `observed` (`109.914,3 €`, `updated_utc = 2026-12-14T17:42:33Z`), blindada la interfaz en `dayKindLabel` (filas pasadas aún en `today` se muestran como «parcial (sin cerrar)» / «partial (unclosed)») y ampliada la sincronización `sync_supabase` de `real_day.py` para enviar el histórico completo de `daily-ledger.json` y autorreparar fallos puntuales de upsert.

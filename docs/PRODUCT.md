@@ -191,7 +191,7 @@ Estilo ISA-101: gris, el color solo para lo anormal.
   a la vista. No se suma a los ingresos de mercado ni se dice que la planta «cumple».
 
 ## 9. Móvil
-- Escena 3D con calidad reducida (LOD agresivo, sin AO, sombras simplificadas) si el dispositivo lo
+- Escena 3D con calidad reducida (menos resolución y sombras más sencillas) si el dispositivo lo
   aguanta; prueba de rendimiento en los 2 primeros segundos.
 - Si no lo aguanta o WebGL falla: **vídeo del día** renderizado desde la propia app, con los mismos
   pasos y textos encima. Nunca pantalla en blanco ni aviso de "usa un ordenador".

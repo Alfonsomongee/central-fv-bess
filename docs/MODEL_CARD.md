@@ -8,7 +8,7 @@ Simulador de una planta híbrida FV + BESS **ficticia** (ADR 0001) con meteorolo
 normativa reales. Pensado para divulgación técnica y como demostración de ingeniería.
 
 ## Para qué sirve
-Implementado y validado (`v1.2`):
+Implementado y validado:
 - Producción FV diaria a 15 min, pérdidas desglosadas (incluida baja irradiancia de Huld para c-Si a 25 °C, ADR 0018) y recorte por límite de acceso.
 - Operación del BESS (SoC, auxiliares, térmica RC ilustrativa, degradación a 10 años NREL BLAST-Lite según ADR 0023) y del PPC en régimen cuasiestático.
 - Despacho de arbitraje con coste de ciclado (`10,0 €/MWh` descargado, ADR 0022) y comparativa de EMS en sombra (*reglas fijas causales frente a MPC predictivo D−1 y óptimo teórico*, ADR 0024), en el día extremo (`2026-05-26`), en los días reales diarios (`/operacion`, ADR 0014/0015/0025) y en un año real continuo con horizonte deslizante de 48 h y auxiliares/térmica (`/historico`, ADR 0020 enmendada).
@@ -144,10 +144,13 @@ ambos — y `34` solo en la escena 3D e implantación; `7 + 41 − 2 + 34 = 80`)
 - **Contrafactual solo FV**: escenario no simulado como operación de la planta; misma red, BESS
   parado (sin P, sin Q y sin consumo de auxiliares) con sus transformadores energizados, y recorte
   total en cuartos con precio ≤ 0 (definición en el manifiesto). Se publica por paso (columnas
-  `pv_only_*` del Parquet) y la web lo muestra en el comparador de los capítulos 3 y 5 y en la
-  tendencia P POI de la sala de control. Los ingresos de ambos escenarios son brutos del mercado
+  `pv_only_*` del Parquet) y la web lo muestra en el comparador del paso 2 del recorrido y en la
+  tendencia P POI de «Hoy». Los ingresos de ambos escenarios son brutos del mercado
   diario.
 - **Energía desplazada frente a recorte evitado**: la batería carga `368,4 MWh`, que coinciden con los `368,4 MWh` de recorte evitado al desaparecer la micro-carga de `12,4 MWh` con precio positivo gracias al coste de ciclado de `10 €/MWh` (ADR 0022).
+- **Carga «solo desde FV»**: se cumple en bornes de los convertidores, no en el punto de conexión. Cuando
+  la batería se lleva toda la producción, las pérdidas de la red interna y los auxiliares se toman de la
+  red: el `2026-05-26`, entre `0,60` y `2,60 MW` en los 54 cuartos con `p_poi_mw` negativa, noche incluida.
 - **Solo mercado diario** de OMIE: sin intradiario, servicios de balance ni mecanismo de capacidad.
 - La bifacialidad nominal sobrestima la ganancia real; se usa un factor efectivo (ADR 0001).
 - Red débil en el evento (ADR 0019): con SCR 1,6 el nadir apenas cambia (`49,530` frente a

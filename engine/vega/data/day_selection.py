@@ -1,6 +1,6 @@
 """Launch-day selection following the published criterion (docs/DAY_SELECTION.md).
 
-Exact criterion (docs/HANDOFF.md §2 & docs/DAY_SELECTION.md):
+Exact criterion (docs/DAY_SELECTION.md):
 - Period: 2026-03-21 to 2026-06-21 (inclusive).
 - Price: OMIE day-ahead, Spain zone, 15 min; all 16 quarters in 12:00-16:00 (local Europe/Madrid)
   <= 0 EUR/MWh.
