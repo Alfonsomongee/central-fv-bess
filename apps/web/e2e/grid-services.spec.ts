@@ -44,7 +44,7 @@ test("asks for its data only when the reader comes near", async ({ page }) => {
 
 test("every figure is the one of its artifact, and the limits are in sight", async ({ page }) => {
   await show(page);
-  const table = section(page).getByRole("region", { name: "Cifras del hueco de tensión con cada red" });
+  const table = section(page).getByRole("group", { name: "Cifras del hueco de tensión con cada red" });
   for (const [key, unit, digits] of [
     ["v_poi_residual_pu", "pu", 3],
     ["iq_response_time_ms", "ms", 1],
@@ -115,7 +115,7 @@ test("has the same content in English and fits a narrow phone", async ({ page })
   await page.setViewportSize({ width: 320, height: 640 });
   await show(page, "/en/como-esta-hecho#hiw-grid-services");
   await expect(section(page).locator(".year-chart")).toHaveCount(4);
-  await expect(section(page).getByRole("region", { name: "Voltage dip figures on each grid" })).toBeVisible();
+  await expect(section(page).getByRole("group", { name: "Voltage dip figures on each grid" })).toBeVisible();
   await expect(section(page)).toContainText("Potential income under an illustrative voltage setpoint");
   await expect(section(page)).not.toContainText(/Red normal|hueco|consigna/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

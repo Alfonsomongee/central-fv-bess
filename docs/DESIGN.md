@@ -200,7 +200,7 @@ botones, para que se lean igual con ratón, teclado, dedo o lector de pantalla. 
   solo donde las flechas la mueven, y su nombre lo dice.
 - El foco no queda nunca detrás de otra capa: en móvil, el tabulador no sale de la ficha abierta.
 - Tablas de valores con marcado semántico para lectores de pantalla: cada columna y cada fila con su
-  cabecera. La caja de una tabla recibe el foco y un nombre solo mientras se desplaza
+  cabecera. La caja de una tabla dice siempre qué tabla es y recibe el foco solo mientras se desplaza
   (`src/tables/ScrollBox.tsx`); si todo cabe, no es una parada del teclado.
 - Toda gráfica tiene al lado sus valores en una tabla o un resumen en texto. Dos curvas de una misma
   leyenda se distinguen por el trazo, no solo por el tono.

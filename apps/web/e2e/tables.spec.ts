@@ -29,11 +29,11 @@ test.describe("tables and charts for the keyboard and the screen reader", () => 
               return (can(overflowX) && el.scrollWidth > el.clientWidth) || (can(overflowY) && el.scrollHeight > el.clientHeight);
             };
             const named = (el: HTMLElement): boolean =>
-              el.tabIndex === 0 && el.getAttribute("role") === "region" && Boolean(el.getAttribute("aria-label"));
+              el.tabIndex === 0 && el.getAttribute("role") === "group" && Boolean(el.getAttribute("aria-label"));
             return [
               ...visible.filter((el) => scrolls(el) && !named(el)).map((el) => `no stop: ${el.className}`),
               ...visible
-                .filter((el) => el.matches('[role="region"][tabindex="0"]') && !scrolls(el))
+                .filter((el) => el.matches('[role="group"][tabindex="0"]:has(table)') && !scrolls(el))
                 .map((el) => `idle stop: ${el.className}`),
             ];
           });
@@ -42,13 +42,14 @@ test.describe("tables and charts for the keyboard and the screen reader", () => 
     });
   }
 
-  test("every table names its columns and its rows", async ({ page }) => {
+  test("every table says what it is, its columns and its rows", async ({ page }) => {
     await stubLiveRuns(page);
     await stubRedata(page);
     for (const url of PAGES) {
       await page.goto(url, { waitUntil: "networkidle" });
       const wrong = await page.locator("table").evaluateAll((tables) =>
         tables.flatMap((table) => [
+          ...(table.closest('[role="group"][aria-label]') ? [] : [`name: ${table.getAttribute("class") ?? "table"}`]),
           ...[...table.querySelectorAll('thead th:not([scope="col"]), thead td')].map((cell) => `column: ${cell.outerHTML}`),
           ...[...table.querySelectorAll("tbody tr")]
             .filter((row) => row.querySelectorAll('th[scope="row"]').length !== 1)

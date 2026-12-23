@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 /**
- * Box of a table that may be wider or taller than its place. While it scrolls it is a named stop of
- * the keyboard, so that the arrow keys reach what is cut; otherwise it is no stop at all.
+ * Box of a table that may be wider or taller than its place; it says what the table is. While it
+ * scrolls it is a stop of the keyboard, so that the arrow keys reach what is cut; otherwise it is not.
  */
 export function ScrollBox({
   label,
@@ -34,7 +34,7 @@ export function ScrollBox({
   }, [ref]);
 
   return (
-    <div ref={ref} className={className} {...(scrolls ? { role: "region", "aria-label": label, tabIndex: 0 } : {})}>
+    <div ref={ref} className={className} role="group" aria-label={label} tabIndex={scrolls ? 0 : undefined}>
       {children}
     </div>
   );
