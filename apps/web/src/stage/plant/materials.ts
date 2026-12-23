@@ -1,19 +1,14 @@
 /** One paint per material name of the models, shared by every piece of equipment. */
-import { DoubleSide, MeshStandardNodeMaterial, type Material } from "three/webgpu";
+import { MeshStandardNodeMaterial, type Material } from "three/webgpu";
 import { LAMP, PAINT, SOIL, type PaintName } from "../look";
 import { PLACE } from "../instances";
 import type { SkyLight } from "../sky/SkyLight";
 import { attribute, float, max, mix, normalWorld, positionGeometry, positionWorld, scalar, smoothstep, texture, vec2, vec3, vector, vertexColor, type N } from "../tsl";
 import type { Lamps } from "./lamps";
 
-/** Names used by the first models, before the ones of the second contract. */
-const ALIASES: Readonly<Record<string, PaintName>> = { "container-shell": "painted-steel", "transformer-tank": "painted-dark", "rack-body": "painted-dark", coolant: "copper" };
-
 export function paintName(name: string): PaintName {
   if (name in PAINT) return name as PaintName;
-  const alias = ALIASES[name];
-  if (!alias) throw new Error(`The model uses an unknown material: ${name}`);
-  return alias;
+  throw new Error(`The model uses an unknown material: ${name}`);
 }
 
 export class Paints {
@@ -78,7 +73,6 @@ export class Paints {
     const lamplight = lamps.at(at, normalWorld).mul(colour).mul(vertex ? vertex.a : float(1)).mul(1 / Math.PI);
     m.emissiveNode = vector(look.glow > 0 ? lamplight.add(vec3(...(name === "lamp" || name === "window-glass" ? LAMP.colour : look.colour)).mul(look.glow).mul(name.startsWith("pilot") ? lamps.power.mul(0.85).add(0.15) : lamps.power)) : lamplight);
     if (name === "window-glass") m.envMapIntensity = 1.4;
-    m.side = DoubleSide;
     return m;
   }
 }

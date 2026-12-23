@@ -104,6 +104,8 @@ export interface EvacuationConductors {
   readonly jumpers: readonly ConductorSpan[];
   /** AIS south portal → first tower, one per phase. */
   readonly slack: readonly ConductorSpan[];
+  /** Through the switchgear of the yard, from the north portal to the south one, one per phase. */
+  readonly bay: readonly (readonly PlanPoint3[])[];
   /** Tower-to-tower spans towards the POI, `main[phase][span]`. */
   readonly main: readonly (readonly ConductorSpan[])[];
   /** Earth wire on the tower peaks. */
@@ -111,6 +113,14 @@ export interface EvacuationConductors {
   /** Height of the AIS portal conductors (the busbar across the yard runs at this height). */
   readonly aisConductorY: number;
 }
+
+/**
+ * Way of each phase through the apparatus of `substation-ais.glb`: metres north of the centre of the yard and
+ * height. It goes in and out of the breaker; the arrangement of the bay is illustrative (ADR 0003).
+ */
+const BAY_PATH: readonly (readonly [north: number, y: number])[] = [
+  [10.2, 5.17], [6.35, 5.12], [3.65, 5.12], [1.56, 6.86], [1.2, 6.86], [1.2, 4.72], [0.86, 4.72], [-1.2, 5.12], [-4.15, 5.12], [-6.85, 5.12], [-10.3, 5.17],
+];
 
 /**
  * Attachment points of every 220 kV conductor, shared by the catenaries the scene draws and the
@@ -144,6 +154,7 @@ export function evacuationConductors(plan: SubstationPlan, registry: Registry): 
 
   const jumpers: ConductorSpan[] = [];
   const slack: ConductorSpan[] = [];
+  const bay: PlanPoint3[][] = [];
   const main: ConductorSpan[][] = [];
   for (let ph = 0; ph < 3; ph++) {
     const [ox, oy] = phaseOffsets[ph] ?? [0, upperY];
@@ -153,6 +164,7 @@ export function evacuationConductors(plan: SubstationPlan, registry: Registry): 
       b: [aisX, aisY, aisNorthZ],
       sagM: 0.75,
     });
+    bay.push([[aisX, aisY, aisNorthZ], ...BAY_PATH.map(([n, y]): PlanPoint3 => [aisX, y, plan.aisCenter[1] + n]), [aisX, aisY, aisSouthZ]]);
     if (first) slack.push({ a: [aisX, aisY, aisSouthZ], b: [first[0] + ox, oy, first[1]], sagM: 1.4 });
     const spans: ConductorSpan[] = [];
     for (let i = 0; i < towers.length - 1; i++) {
@@ -170,7 +182,7 @@ export function evacuationConductors(plan: SubstationPlan, registry: Registry): 
     if (!tA || !tB) continue;
     earth.push({ a: [tA[0], towerH - 0.15, tA[1]], b: [tB[0], towerH - 0.15, tB[1]], sagM: 5.2 });
   }
-  return { jumpers, slack, main, earth, aisConductorY: aisY };
+  return { jumpers, slack, bay, main, earth, aisConductorY: aisY };
 }
 
 /** Points along a sagging span, `steps + 1` of them, ends included. */

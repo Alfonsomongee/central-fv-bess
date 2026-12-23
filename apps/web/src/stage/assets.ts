@@ -16,9 +16,7 @@ export interface StageAssets {
   readonly terrain: Terrain | null;
 }
 
-/** Models of the second contract live apart until every piece has been redrawn. */
-const REDRAWN: ReadonlySet<string> = new Set(["tracker-1p", "tracker-pile", "tracker-drive", "bess-container"]);
-const modelUrl = (base: string, name: string) => `${base}assets/${REDRAWN.has(name) ? "v2/" : ""}${name}.glb`;
+const modelUrl = (base: string, name: string) => `${base}assets/equipment/${name}.glb`;
 
 let pending: Promise<StageAssets> | null = null;
 
@@ -38,7 +36,7 @@ export function loadStageAssets(base = import.meta.env.BASE_URL): Promise<StageA
 }
 
 /** Inside of a container; asked for when someone opens one. */
-export const loadInterior = (base = import.meta.env.BASE_URL): Promise<Model> => loadModel(`${base}assets/bess-cutaway.glb`);
+export const loadInterior = (base = import.meta.env.BASE_URL): Promise<Model> => loadModel(modelUrl(base, "bess-cutaway"));
 
 export interface TrackerSize {
   readonly axisHeight: number;

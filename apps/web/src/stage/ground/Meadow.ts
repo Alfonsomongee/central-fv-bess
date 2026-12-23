@@ -86,7 +86,7 @@ export class Meadow {
     const spin = (v: N): N => vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s)));
     const foot = place.xyz;
     // Grass thins out where the ground is bare, and shrinks into the ground at the edge of the meadow.
-    const cover = grass ? smoothstep(0.32, 0.72, ground.pasture(foot)) : smoothstep(0.9, 0.35, ground.pasture(foot));
+    const cover = grass ? smoothstep(0.32, 0.72, ground.pasture(foot)) : smoothstep(0.9, 0.35, ground.pasture(foot)).mul(ground.cleared(foot).oneMinus());
     const size = place.w.mul(grass ? 1 : FLORA.stones.size).mul(cover).mul(smoothstep(radius, radius * 0.72, foot.distance(cameraPosition)));
     let local = spin(positionGeometry).mul(size);
     if (grass) {

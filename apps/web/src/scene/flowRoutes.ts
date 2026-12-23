@@ -107,7 +107,7 @@ export function flowRoutes(layout: FieldLayout, plan: SubstationPlan, registry: 
     ],
   ];
 
-  // --- 220 kV: jumper TR → AIS north portal, busbar across the yard, slack span, line spans.
+  // --- 220 kV: jumper TR → AIS north portal, the apparatus of the yard, slack span, line spans.
   const wires = evacuationConductors(plan, registry);
   const hv: PlanPoint3[][] = [];
   for (let ph = 0; ph < 3; ph++) {
@@ -115,7 +115,7 @@ export function flowRoutes(layout: FieldLayout, plan: SubstationPlan, registry: 
     const slack = wires.slack[ph];
     if (!jumper || !slack) continue;
     const pts: PlanPoint3[] = [...sampleSpan(jumper, 8)];
-    pts.push(...sampleSpan(slack, 8));
+    pts.push(...(wires.bay[ph] ?? []), ...sampleSpan(slack, 8));
     for (const span of wires.main[ph] ?? []) pts.push(...sampleSpan(span, 12).slice(1));
     hv.push(pts);
   }

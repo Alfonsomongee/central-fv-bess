@@ -113,6 +113,8 @@ export class Ground {
   readonly lamps: Lamps;
   /** 0 to 1: how much of the ground is under grass. The same for the colour and for the tufts that stand on it. */
   readonly pasture: (at: N) => N;
+  /** 0 to 1: roads, pads and yards, where neither grass nor loose stones are left. */
+  readonly cleared: (at: N) => N;
 
   constructor(layout: FieldLayout, registry: Registry, relief: Relief, rows: RowLight, sky: SkyLight, lamps: Lamps, surfaces: Surfaces, farM: number, fine: boolean) {
     const f = layout.fence;
@@ -127,11 +129,12 @@ export class Ground {
     this.lamps = lamps;
     const wildness = (field: N, patch: N): N => smoothstep(0.24, 0.5, field.mul(0.55).add(patch.mul(0.45)));
     const flat = (p: N, period: number, turn: number): N => texture(sky.noise, vec2(p.x.mul(Math.cos(turn)).sub(p.z.mul(Math.sin(turn))), p.x.mul(Math.sin(turn)).add(p.z.mul(Math.cos(turn)))).div(period)).level(0);
-    this.pasture = (p) => {
+    this.cleared = (p) => {
       const q = vec2(p.x.negate().sub(area[0]).div(area[2] - area[0]), p.z.sub(area[1]).div(area[3] - area[1])).clamp(0, 1);
       const works = texture(this.works, q).level(0);
-      return wildness(flat(p, 310, 1.1).r, flat(p, 47, 0.2).r).mul(smoothstep(0.12, 0.4, works.r.max(works.g)).oneMinus());
+      return smoothstep(0.12, 0.4, works.r.max(works.g));
     };
+    this.pasture = (p) => wildness(flat(p, 310, 1.1).r, flat(p, 47, 0.2).r).mul(this.cleared(p).oneMinus());
     const at = positionWorld;
     const far = at.distance(cameraPosition);
     const n = (period: number, turn = 0): N => {

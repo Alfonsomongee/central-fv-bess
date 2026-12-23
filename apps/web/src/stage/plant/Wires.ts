@@ -75,14 +75,14 @@ export class Wires {
         return [q[0], q[1] + dy[0] + (dy[1] - dy[0]) * u, q[2]];
       });
     };
-    const phases = wires.jumpers.map((jumper, ph) => [
-      ...hang(jumper, 10),
-      ...(wires.slack[ph] ? hang(wires.slack[ph], 12) : []),
-      ...(wires.main[ph] ?? []).flatMap((s) => hang(s, 40).slice(1)),
-    ]);
+    const jumpers = wires.jumpers.map((jumper) => hang(jumper, 10));
+    const lines = wires.main.map((spans, ph) => [...(wires.slack[ph] ? hang(wires.slack[ph], 12) : []), ...spans.flatMap((s) => hang(s, 40).slice(1))]);
+    // In the yard the current goes through the apparatus, which is part of the model: there is only light there.
+    const phases = jumpers.map((jumper, ph) => [...jumper, ...(wires.bay[ph] ?? []).map((p) => lift(place(p))), ...(lines[ph] ?? [])]);
     const earth = wires.earth.map((s) => hang(s, 28));
     const longest = Math.max(...phases.map(length));
-    const conductors = ribbon([...phases, ...earth], [...phases.map((p) => longest - length(p)), ...earth.map(() => -1e6)]);
+    const conductors = ribbon([...jumpers, ...lines, ...earth]);
+    const paths = ribbon(phases, phases.map((p) => longest - length(p)));
 
     const side = (half: (distance: N) => N) => {
       const toCamera = cameraPosition.sub(positionGeometry);
@@ -113,12 +113,11 @@ export class Wires {
         const core = max(float(0.07), d.mul(this.pixel).mul(0.8));
         const shape = exp(off.div(core).pow(2).negate()).add(exp(off.div(core.mul(3.4)).pow(2).negate()).mul(0.16));
         const passing = energy.pulses(run.x, energy.export, ENERGY.spacingM.line, energy.clocks.line);
-        const real = run.x.greaterThan(-1).select(1, 0);
-        return vec4(vec3(...ENERGY.colour).mul(shape).mul(passing).mul(real).mul(energy.gain).mul(ENERGY.gain.line), 1);
+        return vec4(vec3(...ENERGY.colour).mul(shape).mul(passing).mul(energy.gain).mul(ENERGY.gain.line).mul(energy.distant(d)), 1);
       })(),
     );
     light.fog = false;
-    this.meshes = [new Mesh(conductors, metal), new Mesh(conductors, light)];
+    this.meshes = [new Mesh(conductors, metal), new Mesh(paths, light)];
     for (const [i, mesh] of this.meshes.entries()) {
       mesh.frustumCulled = false;
       mesh.renderOrder = 6 + i;
