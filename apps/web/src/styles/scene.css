@@ -145,7 +145,7 @@
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   /* A scene that is ready at once never shows it. */
-  animation: scene-note 0s var(--motion-chapter) both;
+  animation: scene-note 0s var(--motion-notice-delay) both;
 }
 
 .scene__note--fallback {
