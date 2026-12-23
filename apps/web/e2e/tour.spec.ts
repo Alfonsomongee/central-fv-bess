@@ -11,6 +11,9 @@ test.beforeEach(async ({ page }) => {
   await stubLiveRuns(page);
 });
 
+/** What a quarter of an hour lasts while the day plays (×600). */
+const STEP_MS = 1500;
+
 /** Scrolls the tour's column to the next chapter's section, as a reader does (ADR 0041). */
 const scrollNext = async (page: import("@playwright/test").Page, back = false): Promise<void> => {
   await page.locator(".story-reel").evaluate((el, up) => {
@@ -112,6 +115,19 @@ test("the balance draws two bars and a text alternative", async ({ page }) => {
   const aria = (await balance.getAttribute("aria-label")) ?? "";
   expect(aria).toContain("Con batería");
   expect(aria).toContain("Sin batería");
+});
+
+test("the day stops when the reader leaves the tour while it plays", async ({ page }) => {
+  await page.goto("/planta?paso=1&t=08:00&quality=video", { waitUntil: "domcontentloaded" });
+  await page.locator(".timeline__play").click();
+  // The link to «Hoy» carries the time on screen: it moves with the day.
+  const today = page.locator('.topbar a[href*="/operacion"]');
+  await expect(today).not.toHaveAttribute("href", /t=08(:|%3A)00$/);
+  await page.locator('.topbar a[href="/historico"]').click();
+  await expect(page).toHaveURL(/\/historico/);
+  const left = await today.getAttribute("href");
+  await page.waitForTimeout(2 * STEP_MS);
+  expect(await today.getAttribute("href")).toBe(left);
 });
 
 test("the annex is reached from the closing and goes back to it", async ({ page }) => {

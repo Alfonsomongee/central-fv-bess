@@ -114,6 +114,14 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     if (!intro && chapter >= BALANCE_CHAPTER && chapter <= CLOSE_CHAPTER) void loadYear();
   }, [intro, chapter, loadYear]);
 
+  // The other areas share the time of the day: it stops when the tour is left while it plays.
+  useEffect(
+    () => () => {
+      useStoryStore.getState().pause();
+    },
+    [],
+  );
+
   // The old overview (`/planta?cap=0`) is now the intro (ADR 0032).
   useEffect(() => {
     if (intro || !parseStoryQuery(window.location.search).toIntro) return;
