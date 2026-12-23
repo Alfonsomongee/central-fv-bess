@@ -374,7 +374,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           className={
             intro ? "scene" : chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene scene--tour"
           }
-          role="img"
+          // Where the scene answers to the keyboard its canvas is inside, and an image has no inside.
+          role={intro || quality === "video" ? "img" : "group"}
           aria-label={t.sceneLabel}
           data-run-status={runStatus}
           data-scene-status={sceneStatus}

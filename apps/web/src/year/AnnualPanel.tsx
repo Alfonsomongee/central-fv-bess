@@ -11,6 +11,7 @@ import { CaptureSection } from "./CaptureSection";
 import type { XRange } from "../charts/CursorPlot";
 import { dayX, longDate, monthLabel } from "./format";
 import { PairedBars, type BarPair } from "../charts/PairedBars";
+import { ScrollBox } from "../tables/ScrollBox";
 import { SizingSection } from "./SizingSection";
 import { UnavailableSection } from "./UnavailableSection";
 import { YearChart, type Line } from "./YearChart";
@@ -163,7 +164,7 @@ export function AnnualPanel({
         </dl>
         <details className="year-more">
           <summary>{t.yearMoreTitle}</summary>
-          <div className="hiw-table-wrap">
+          <ScrollBox className="hiw-table-wrap" label={t.yearMoreTitle}>
             <table className="hiw-table">
               <thead>
                 <tr>
@@ -211,7 +212,7 @@ export function AnnualPanel({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
         </details>
       </section>
 
@@ -309,7 +310,7 @@ export function AnnualPanel({
             </button>
           </div>
         </div>
-        <div className="hiw-table-wrap hiw-table-wrap--scroll">
+        <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.yearMonthsTable}>
           <table className="hiw-table">
             <thead>
               <tr>
@@ -340,7 +341,7 @@ export function AnnualPanel({
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       </section>
     </>
   );

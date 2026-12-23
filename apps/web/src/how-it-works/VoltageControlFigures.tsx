@@ -7,6 +7,7 @@ import { LineChart, type ChartLine } from "../charts/LineChart";
 import { PairedBars, type BarPair } from "../charts/PairedBars";
 import { pqLimits, revenueRange } from "../data/gridServices";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { Limits } from "./Limits";
 
 export function VoltageControlFigures({ control }: { readonly control: VoltageControl }) {
@@ -76,7 +77,7 @@ function MonthlyIncome({ control: { months, totals } }: { readonly control: Volt
       <details className="year-more">
         <summary>{t.gsVcTable}</summary>
         {([["tr", t.gsVcTr], ["fixed", t.gsVcFixed]] as const).map(([modality, name]) => (
-          <div key={modality} className="hiw-table-wrap" role="region" aria-label={name} tabIndex={0}>
+          <ScrollBox key={modality} className="hiw-table-wrap" label={name}>
             <table className="hiw-table">
               <caption className="grid-services__caption">{name}</caption>
               <thead>
@@ -96,7 +97,7 @@ function MonthlyIncome({ control: { months, totals } }: { readonly control: Volt
                 <Row name={t.gsVcYear} cells={cells(totals[modality]).map(exact)} />
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
         ))}
       </details>
     </>
@@ -135,7 +136,7 @@ function ReactiveRange({ control }: { readonly control: VoltageControl }) {
       <LineChart title={t.gsPqChart} unit="Mvar" digits={1} x={x} lines={lines} levels={levels} height={220} hint={t.gsPqHint} locale={locale} />
       <details className="year-more">
         <summary>{t.gsPqTable}</summary>
-        <div className="hiw-table-wrap" role="region" aria-label={t.gsPqTable} tabIndex={0}>
+        <ScrollBox className="hiw-table-wrap" label={t.gsPqTable}>
           <table className="hiw-table">
             <thead>
               <tr>
@@ -150,7 +151,7 @@ function ReactiveRange({ control }: { readonly control: VoltageControl }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       </details>
     </>
   );

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { LineChart, type ChartLine } from "../charts/LineChart";
 import type { DipPair, DipRun } from "../data/gridServices";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { Limits } from "./Limits";
 
 const SYNC_KEY = "vega-dip";
@@ -124,7 +125,7 @@ function DipTable({ normal, weak }: DipPair) {
   const cell = (value: number | null, unit: Unit, digits: number) =>
     value === null ? "—" : formatQuantity(value, unit, { digits, locale });
   return (
-    <div className="hiw-table-wrap" role="region" aria-label={t.gsDipTableLabel} tabIndex={0}>
+    <ScrollBox className="hiw-table-wrap" label={t.gsDipTableLabel}>
       <table className="hiw-table">
         <thead>
           <tr>
@@ -145,6 +146,6 @@ function DipTable({ normal, weak }: DipPair) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollBox>
   );
 }

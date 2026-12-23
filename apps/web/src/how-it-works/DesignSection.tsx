@@ -2,6 +2,7 @@
 import { useBoeProjects } from "../data/boeProjects";
 import type { Registry } from "../data/registry";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { BoeProjectsSection } from "./BoeProjectsSection";
 import { ADRS, PLANT_SUMMARY_KEYS, type RegistryRow } from "./howItWorks";
 import { kindLabel } from "./kindLabel";
@@ -18,7 +19,7 @@ export function DesignSection({ rows, registry }: { readonly rows: readonly Regi
         {t.hiwDesignHeading}
       </h2>
       <p className="hiw-p">{t.hiwDesignIntro}</p>
-      <div className="hiw-table-wrap">
+      <ScrollBox className="hiw-table-wrap" label={t.hiwDesignHeading}>
         <table className="hiw-table">
           <thead>
             <tr>
@@ -31,10 +32,10 @@ export function DesignSection({ rows, registry }: { readonly rows: readonly Regi
           <tbody>
             {summaryRows.map((r) => (
               <tr key={r.key}>
-                <td>
+                <th scope="row">
                   {r.label && <span className="hiw-param-label">{r.label}</span>}
                   <span className="hiw-mono hiw-param-key">{r.key}</span>
-                </td>
+                </th>
                 <td className="hiw-mono">{r.valueText}</td>
                 <td>{kindLabel(r.kind, t)}</td>
                 <td>
@@ -46,7 +47,7 @@ export function DesignSection({ rows, registry }: { readonly rows: readonly Regi
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
 
       <h3 className="hiw-h3">{t.hiwAdrHeading}</h3>
       <ul className="hiw-list">

@@ -4,6 +4,7 @@ import { runCycles } from "../data/cycles";
 import type { Registry } from "../data/registry";
 import type { RunManifest } from "../data/runManifest";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 
 export function DaySection({ runManifest, registry }: { readonly runManifest: RunManifest; readonly registry: Registry }) {
   const t = useMessages();
@@ -17,7 +18,7 @@ export function DaySection({ runManifest, registry }: { readonly runManifest: Ru
         {t.hiwDayHeading} ({runManifest.date})
       </h2>
       <p className="hiw-p">{t.hiwDayIntro}</p>
-      <div className="hiw-table-wrap">
+      <ScrollBox className="hiw-table-wrap" label={t.hiwDayHeading}>
         <table className="hiw-table">
           <thead>
             <tr>
@@ -28,19 +29,19 @@ export function DaySection({ runManifest, registry }: { readonly runManifest: Ru
           </thead>
           <tbody>
             <tr>
-              <td>{t.hiwKpiExport}</td>
+              <th scope="row">{t.hiwKpiExport}</th>
               <td className="hiw-mono">{q(runManifest.kpis.poi_net_export_mwh, "MWh", 1)}</td>
               <td>{t.hiwKpiExportNote}</td>
             </tr>
             <tr>
-              <td>{t.hiwKpiBessShifted}</td>
+              <th scope="row">{t.hiwKpiBessShifted}</th>
               <td className="hiw-mono">{q(runManifest.kpis.bess_discharged_mwh, "MWh", 1)}</td>
               <td>
                 {t.hiwKpiCycles}: {cycles === null ? "—" : formatNumber(cycles, { digits: 2, locale })}
               </td>
             </tr>
             <tr>
-              <td>{t.hiwKpiSpread}</td>
+              <th scope="row">{t.hiwKpiSpread}</th>
               <td className="hiw-mono">{q(runManifest.kpis.bess_captured_spread_eur_per_mwh, "€/MWh", 2)}</td>
               <td>
                 {q(runManifest.kpis.bess_avg_charge_price_eur_per_mwh, "€/MWh", 2)} →{" "}
@@ -48,23 +49,23 @@ export function DaySection({ runManifest, registry }: { readonly runManifest: Ru
               </td>
             </tr>
             <tr>
-              <td>{t.hiwKpiHybridRev}</td>
+              <th scope="row">{t.hiwKpiHybridRev}</th>
               <td className="hiw-mono">{q(runManifest.kpis.hybrid_revenue_eur, "€", 0)}</td>
               <td>{t.hiwKpiUpperBoundNote}</td>
             </tr>
             <tr>
-              <td>{t.hiwKpiPvOnlyRev}</td>
+              <th scope="row">{t.hiwKpiPvOnlyRev}</th>
               <td className="hiw-mono">{q(runManifest.kpis.pv_only_revenue_eur, "€", 0)}</td>
               <td>{t.hiwKpiCounterfactualNote}</td>
             </tr>
             <tr>
-              <td>{t.hiwKpiAvoidedCurt}</td>
+              <th scope="row">{t.hiwKpiAvoidedCurt}</th>
               <td className="hiw-mono">{q(runManifest.kpis.curtailment_avoided_by_bess_mwh, "MWh", 1)}</td>
               <td>{t.hiwKpiCounterfactualNote}</td>
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
 
       <h3 className="hiw-h3">{t.hiwLimitsHeading}</h3>
       <ul className="hiw-list">

@@ -2,6 +2,7 @@
 import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import type { CaptureData } from "../data/capture";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_CAPTURE_HREF } from "./adrLinks";
 import { monthLabel } from "./format";
 
@@ -62,7 +63,7 @@ export function CaptureSection({ cap }: { readonly cap: CaptureData }) {
       </p>
       <details className="year-more">
         <summary>{t.captureMonthsTitle}</summary>
-        <div className="hiw-table-wrap hiw-table-wrap--scroll">
+        <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.captureMonthsTitle}>
           <table className="hiw-table">
             <thead>
               <tr>
@@ -97,7 +98,7 @@ export function CaptureSection({ cap }: { readonly cap: CaptureData }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       </details>
     </section>
   );

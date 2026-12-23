@@ -142,7 +142,8 @@ anexo de red. Contiene:
   del día (con el día de hoy, el rótulo dice que mezcla observación y previsión).
 - Unifilar simplificado (POI, trafo, barras de 30 kV, 4 grupos FV, 4 grupos BESS) con flujos.
 - 4 tendencias del día: P en POI (con la serie contrafactual sin batería en trazo discontinuo y
-  etiquetada), FV vs disponible, P y SoC del BESS, precio.
+  etiquetada), FV vs disponible, P y SoC del BESS, precio. Debajo, plegada, la tabla «Valores de cada
+  hora» con las mismas magnitudes: es la alternativa en texto de las curvas, no una lectura nueva.
 - Lista de eventos del día (consignas del PPC, límites alcanzados).
 - Bloque EMS sombra (ADR 0024): compara para el mismo día **Solo FV**, **Reglas fijas** (tarifa horaria e irradiance forecast), **Predictivo D−1 (MPC)** y **Óptimo teórico (OMIE ex post)**, mostrando el coste en euros del error de previsión y aclarando explícitamente que actúa como modo sombra sobre precios publicados (OMIE, sin servicios de ajuste). Si una estrategia no carga ni descarga en el día, una línea bajo la tabla dice que su diferencia con solo FV es el consumo de los auxiliares de la batería.
 - Selector «Día», «Ayer · Hoy · Mañana · día del recorrido» (ADR 0014, ADR 0015, ADR 0026): sin parámetro `?day=` arranca automáticamente en el

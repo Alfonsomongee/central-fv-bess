@@ -582,7 +582,7 @@
     max-height: none;
   }
 
-  .cr-events__table td {
+  .cr-events__row :is(th, td) {
     padding-block: 0;
     vertical-align: middle;
   }

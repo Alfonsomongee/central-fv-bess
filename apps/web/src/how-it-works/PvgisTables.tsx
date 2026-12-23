@@ -2,6 +2,7 @@
 import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import type { BenchmarkKey, PvgisBenchmark, PvgisInterannual } from "../data/validation";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 
 export function PvgisComparison({ benchmark }: { readonly benchmark: PvgisBenchmark }) {
   const t = useMessages();
@@ -19,7 +20,7 @@ export function PvgisComparison({ benchmark }: { readonly benchmark: PvgisBenchm
         {t.hiwPvgisHeading} · {benchmark.reference}
       </h3>
       <p className="hiw-p">{t.hiwPvgisIntro}</p>
-      <div className="hiw-table-wrap">
+      <ScrollBox className="hiw-table-wrap" label={t.hiwPvgisHeading}>
         <table className="hiw-table">
           <thead>
             <tr>
@@ -44,7 +45,7 @@ export function PvgisComparison({ benchmark }: { readonly benchmark: PvgisBenchm
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
       <p className="hiw-attribution">{t.hiwPvgisAttribution}</p>
     </>
   );
@@ -92,7 +93,7 @@ export function PvgisYears({ interannual }: { readonly interannual: PvgisInteran
       </p>
       <details className="year-more">
         <summary>{t.hiwYearsTable}</summary>
-        <div className="hiw-table-wrap hiw-table-wrap--scroll">
+        <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.hiwYearsTable}>
           <table className="hiw-table">
             <thead>
               <tr>
@@ -115,7 +116,7 @@ export function PvgisYears({ interannual }: { readonly interannual: PvgisInteran
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       </details>
       <p className="hiw-attribution">{t.hiwPvgisAttribution}</p>
     </>

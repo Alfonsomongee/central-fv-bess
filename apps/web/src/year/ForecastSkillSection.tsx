@@ -9,6 +9,7 @@ import { useLocale, useMessages, type Messages } from "../i18n";
 import { ADR_SKILL_HREF } from "./adrLinks";
 import { shortDay } from "./format";
 import { PairedBars, type BarPair } from "../charts/PairedBars";
+import { ScrollBox } from "../tables/ScrollBox";
 
 const REASON_KEYS: Readonly<Record<ExclusionReason, keyof Messages>> = {
   no_snapshot: "skillReasonNoSnapshot",
@@ -120,7 +121,7 @@ function SkillFigures({ skill }: { readonly skill: ForecastSkill }) {
           />
           <details className="year-more">
             <summary>{t.skillTable}</summary>
-            <div className="hiw-table-wrap">
+            <ScrollBox className="hiw-table-wrap" label={t.skillTable}>
               <table className="hiw-table">
                 <thead>
                   <tr>
@@ -146,7 +147,7 @@ function SkillFigures({ skill }: { readonly skill: ForecastSkill }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollBox>
           </details>
         </>
       )}

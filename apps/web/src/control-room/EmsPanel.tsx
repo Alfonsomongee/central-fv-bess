@@ -3,6 +3,7 @@ import { formatNumber, formatQuantity, printedSign, type Unit } from "@vega/unit
 import type { AddedValue, EmsComparison, EmsStrategy } from "@vega/schema/run-manifest";
 import { REPO_URL } from "../equipment/sheet";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 
 const ADR_EMS_HREF = `${REPO_URL}/blob/main/docs/adr/0024-motor-ems-reglas-mpc-optimo.md`;
 const ADR_ADDED_VALUE_HREF = `${REPO_URL}/blob/main/docs/adr/0042-de-donde-sale-el-ingreso-de-la-bateria.md`;
@@ -92,7 +93,7 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
       </ul>
       <details className="cr-ems__more">
         <summary>{t.emsTableSummary}</summary>
-        <div className="cr-ems__scroll" role="region" aria-label={t.emsBarsLabel} tabIndex={0}>
+        <ScrollBox className="cr-ems__scroll" label={t.emsBarsLabel}>
           <table className="cr-events__table cr-ems__table">
             <thead>
               <tr>
@@ -132,7 +133,7 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
         <AddedValueOrigin rows={rows} lead={lead} />
         {idle.length > 0 && (
           <p className="cr-ems__note cr-ems__idle">
@@ -175,7 +176,7 @@ function AddedValueOrigin({ rows, lead }: { readonly rows: readonly StrategyRow[
             ` ${t.emsOriginStoryCurtailment.replace("{energy}", q(told.curtailment_avoided_mwh, "MWh", 1))}`}
         </p>
       )}
-      <div className="cr-ems__scroll" role="region" aria-label={t.emsOriginTitle} tabIndex={0}>
+      <ScrollBox className="cr-ems__scroll" label={t.emsOriginTitle}>
         <table className="cr-events__table cr-ems__table" data-origin="">
           <thead>
             <tr>
@@ -200,7 +201,7 @@ function AddedValueOrigin({ rows, lead }: { readonly rows: readonly StrategyRow[
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
       <p className="cr-ems__origin-text">
         {t.emsOriginNote}{" "}
         <a className="hiw-link" href={ADR_ADDED_VALUE_HREF} rel="noreferrer" target="_blank">

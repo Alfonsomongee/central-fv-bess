@@ -644,9 +644,10 @@
   white-space: nowrap;
 }
 
+/* Wide enough for a dashed line to show its dashes. */
 .cr-trend__swatch {
   display: inline-block;
-  width: 10px;
+  width: 18px;
   height: 0;
   border-top: 2px solid currentColor;
 }
@@ -719,6 +720,11 @@
 
 .cr-ems__scroll {
   overflow-x: auto;
+}
+
+.cr-hours__scroll {
+  max-height: 320px;
+  overflow: auto;
 }
 
 .cr-ems__table th,

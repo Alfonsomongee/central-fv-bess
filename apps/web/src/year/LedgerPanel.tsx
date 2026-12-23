@@ -10,6 +10,7 @@ import { useRemote, type Remote } from "../data/useRemote";
 import { DataCredits } from "../DataCredits";
 import { StatusNotice } from "../errors/StatusNotice";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_LEDGER_HREF } from "./adrLinks";
 import { dayKindLabel } from "./dayKind";
 import { ForecastSkillSection } from "./ForecastSkillSection";
@@ -151,7 +152,7 @@ function LedgerDays({
               {t.ledgerOpenDays.replace("{dates}", open.map((r) => formatDay(r.date_local, locale)).join(", "))}
             </p>
           )}
-          <div className="hiw-table-wrap hiw-table-wrap--scroll" role="region" aria-label={t.ledgerTableLabel} tabIndex={0}>
+          <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.ledgerTableLabel}>
             <table className="hiw-table ledger-table">
               <thead>
                 <tr>
@@ -210,7 +211,7 @@ function LedgerDays({
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
         </>
       )}
       <p className="hiw-attribution">

@@ -6,6 +6,7 @@ import type { RunManifest } from "../data/runManifest";
 import { useRemote } from "../data/useRemote";
 import { loadPvgisBenchmark, loadPvgisInterannual } from "../data/validation";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { PvgisComparison, PvgisYears } from "./PvgisTables";
 
 export function ValidationSection({
@@ -28,7 +29,7 @@ export function ValidationSection({
         {t.hiwValHeading}
       </h2>
       <p className="hiw-p">{t.hiwValIntro}</p>
-      <div className="hiw-table-wrap">
+      <ScrollBox className="hiw-table-wrap" label={t.hiwValHeading}>
         <table className="hiw-table">
           <thead>
             <tr>
@@ -39,38 +40,38 @@ export function ValidationSection({
           </thead>
           <tbody>
             <tr>
-              <td>{t.valuePv}</td>
+              <th scope="row">{t.valuePv}</th>
               <td className="hiw-mono">pvlib (singleaxis, Perez, infinite_sheds, Martin-Ruiz, Faiman, PVWatts)</td>
               <td>{t.hiwValPvStatus}</td>
             </tr>
             <tr>
-              <td>{t.valueBess}</td>
+              <th scope="row">{t.valueBess}</th>
               <td className="hiw-mono">vega.bess (SoC, AC-AC RTE, aux, RC thermal)</td>
               <td>{t.hiwValBessStatus}</td>
             </tr>
             <tr>
-              <td>PPC + AC Grid</td>
+              <th scope="row">PPC + AC Grid</th>
               <td className="hiw-mono">vega.ppc + pandapower (Newton-Raphson, Thevenin, Q/V droop, IEC 60909)</td>
               <td>{t.hiwValGridStatus}</td>
             </tr>
             <tr>
-              <td>{t.hiwBlockMarket}</td>
+              <th scope="row">{t.hiwBlockMarket}</th>
               <td className="hiw-mono">HiGHS (scipy.optimize.milp)</td>
               <td>{t.hiwValMarketStatus}</td>
             </tr>
             <tr>
-              <td>{t.hiwBlockDynamics}</td>
+              <th scope="row">{t.hiwBlockDynamics}</th>
               <td className="hiw-mono">ANDES (WECC REGF2 / REGCP1 / GENROU — RMS)</td>
               <td>{t.hiwValDynamicsStatus}</td>
             </tr>
             <tr>
-              <td>{t.hiwBlockAssets}</td>
+              <th scope="row">{t.hiwBlockAssets}</th>
               <td className="hiw-mono">@gltf-transform + gltf-validator + vega.layout</td>
               <td>{t.hiwValAssetsStatus}</td>
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
 
       <p className="hiw-p">
         <Link className="hiw-link touch-area" href={`${plantHref}?anexo=red`}>

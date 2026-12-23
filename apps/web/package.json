@@ -14,7 +14,7 @@
     "test:seo": "playwright test e2e/seo.spec.ts",
     "test:perf": "playwright test e2e/perf.spec.ts",
     "test:ui": "playwright test e2e/ui-responsive.spec.ts",
-    "test:a11y": "playwright test e2e/a11y-keyboard.spec.ts e2e/vocabulary.spec.ts",
+    "test:a11y": "playwright test e2e/a11y-keyboard.spec.ts e2e/tables.spec.ts e2e/vocabulary.spec.ts",
     "test:fps": "playwright test e2e/fps.spec.ts --headed",
     "check:budget": "node scripts/check-budget.mjs"
   },

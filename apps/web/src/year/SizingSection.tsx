@@ -2,6 +2,7 @@
 import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import { cellAt, type SensitivityData } from "../data/sensitivity";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_SIZING_HREF } from "./adrLinks";
 
 export function SizingSection({ size }: { readonly size: SensitivityData }) {
@@ -20,7 +21,7 @@ export function SizingSection({ size }: { readonly size: SensitivityData }) {
           .replace("{power}", q(sizeRef.pBessMw, "MW", 0))
           .replace("{energy}", q(sizeRef.eNomMwh, "MWh", 0))}
       </p>
-      <div className="hiw-table-wrap hiw-table-wrap--scroll">
+      <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.sizingTitle}>
         <table className="hiw-table sizing-table">
           <caption>{t.sizingCaption}</caption>
           <thead>
@@ -54,7 +55,7 @@ export function SizingSection({ size }: { readonly size: SensitivityData }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
       <p className="year-hero__basis">
         {t.sizingBasis}{" "}
         <a className="hiw-link" href={ADR_SIZING_HREF} target="_blank" rel="noreferrer">
@@ -63,7 +64,7 @@ export function SizingSection({ size }: { readonly size: SensitivityData }) {
       </p>
       <details className="year-more">
         <summary>{t.sizingMoreTitle}</summary>
-        <div className="hiw-table-wrap hiw-table-wrap--scroll">
+        <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.sizingMoreTitle}>
           <table className="hiw-table">
             <thead>
               <tr>
@@ -98,7 +99,7 @@ export function SizingSection({ size }: { readonly size: SensitivityData }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       </details>
     </section>
   );

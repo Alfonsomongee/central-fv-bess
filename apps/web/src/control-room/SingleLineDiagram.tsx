@@ -231,7 +231,7 @@ export function SingleLineDiagram({
         </div>
       </header>
 
-      <svg className="sld__svg" viewBox="0 0 640 434" preserveAspectRatio="xMidYMin meet" role="img" aria-label={t.sldAriaLabel}>
+      <svg className="sld__svg" viewBox="0 0 640 434" preserveAspectRatio="xMidYMin meet" role="group" aria-label={t.sldAriaLabel}>
         {/* External Grid + POI HV bus */}
         <g
           className="sld__interactive"
@@ -388,6 +388,7 @@ export function SingleLineDiagram({
         <line x1={334} y1={402} x2={618} y2={402} stroke={color.line} strokeWidth={1} />
         <text x={334} y={420} className="sld__subval">
           {t.valueBess}: {q(snap.pBessMw, "MW", 1)} · Q {q(snap.qBessMvar, "Mvar", 1)} · SoC {q(snap.socPct, "%", 0)}
+          {snap.bessThermalAlarm ? " [P1]" : ""}
         </text>
       </svg>
 

@@ -5,6 +5,7 @@
 import type { AlarmPriority } from "@vega/ui-tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { eventText, type PlantEvent } from "./events";
 
 const PRIORITIES: readonly AlarmPriority[] = [1, 2, 3, 4];
@@ -107,7 +108,11 @@ export function EventList({
           </span>
         </div>
       </header>
-      <div className={collapsed ? "cr-events__scroll cr-events__scroll--collapsed" : "cr-events__scroll"} ref={scrollRef}>
+      <ScrollBox
+        className={collapsed ? "cr-events__scroll cr-events__scroll--collapsed" : "cr-events__scroll"}
+        label={t.eventsTitle}
+        boxRef={scrollRef}
+      >
         <table className="cr-events__table">
           <thead>
             <tr>
@@ -139,7 +144,7 @@ export function EventList({
                       <span>P{ev.priority}</span>
                     </span>
                   </td>
-                  <td className="cr-events__mono">
+                  <th scope="row" className="cr-events__mono">
                     <button
                       type="button"
                       className="cr-events__jump"
@@ -149,7 +154,7 @@ export function EventList({
                     >
                       {ev.localTime}
                     </button>
-                  </td>
+                  </th>
                   <td className="cr-events__mono">{ev.assetId}</td>
                   <td>{eventText(ev, t, locale)}</td>
                 </tr>
@@ -157,7 +162,7 @@ export function EventList({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
       {canCollapse && (
         <button
           type="button"

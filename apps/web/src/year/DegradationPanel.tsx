@@ -3,6 +3,7 @@ import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import type { SensitivityData } from "../data/sensitivity";
 import type { YearData } from "../data/year";
 import { useLocale, useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_DEG_HREF } from "./adrLinks";
 import { DegradationChart } from "./DegradationChart";
 
@@ -51,7 +52,7 @@ export function DegradationPanel({ year, size }: { readonly year: YearData; read
             hint={t.degChartHint}
             labels={{ year: t.degColYear, soh: t.degColSoh, usable: t.degColUsable }}
           />
-          <div className="hiw-table-wrap hiw-table-wrap--scroll">
+          <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.degChartTitle}>
             <table className="hiw-table deg-table">
               <thead>
                 <tr>
@@ -92,7 +93,7 @@ export function DegradationPanel({ year, size }: { readonly year: YearData; read
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
         </section>
       )}
 
@@ -102,7 +103,7 @@ export function DegradationPanel({ year, size }: { readonly year: YearData; read
             {t.cycleTitle}
           </h2>
           <p className="hiw-p">{t.cycleLead}</p>
-          <div className="hiw-table-wrap hiw-table-wrap--scroll">
+          <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.cycleTitle}>
             <table className="hiw-table">
               <thead>
                 <tr>
@@ -138,7 +139,7 @@ export function DegradationPanel({ year, size }: { readonly year: YearData; read
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
           <p className="year-hero__basis">
             {t.cycleBasis}{" "}
             <a className="hiw-link" href={ADR_DEG_HREF} target="_blank" rel="noreferrer">

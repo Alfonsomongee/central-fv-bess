@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Registry } from "../data/registry";
 import { useMessages } from "../i18n";
+import { ScrollBox } from "../tables/ScrollBox";
 import {
   adrHref,
   filterRegistryRows,
@@ -21,7 +22,7 @@ export function IllustrativeSection({ rows, counts }: { readonly rows: readonly 
         {t.hiwIllustrativeHeading} ({counts.illustrative})
       </h2>
       <p className="hiw-p">{t.hiwIllustrativeIntro}</p>
-      <div className="hiw-table-wrap hiw-table-wrap--scroll">
+      <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.hiwIllustrativeHeading}>
         <table className="hiw-table">
           <thead>
             <tr>
@@ -34,7 +35,7 @@ export function IllustrativeSection({ rows, counts }: { readonly rows: readonly 
           <tbody>
             {illustrativeRows.map((r) => (
               <tr key={r.key}>
-                <td className="hiw-mono">{r.key}</td>
+                <th scope="row" className="hiw-mono">{r.key}</th>
                 <td className="hiw-mono figure--illustrative">{r.valueText}</td>
                 <td>
                   {r.inPublishedRun && r.inEventRun
@@ -50,7 +51,7 @@ export function IllustrativeSection({ rows, counts }: { readonly rows: readonly 
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </section>
   );
 }
@@ -106,7 +107,7 @@ export function RegistrySection({
         />
       </div>
 
-      <div className="hiw-table-wrap hiw-table-wrap--scroll">
+      <ScrollBox className="hiw-table-wrap hiw-table-wrap--scroll" label={t.hiwRegistryHeading}>
         <table className="hiw-table">
           <thead>
             <tr>
@@ -122,7 +123,7 @@ export function RegistrySection({
               const adrUrl = adrHref(r.decidedIn);
               return (
                 <tr key={r.key}>
-                  <td className="hiw-mono">{r.key}</td>
+                  <th scope="row" className="hiw-mono">{r.key}</th>
                   <td className={r.kind === "illustrative" ? "hiw-mono figure--illustrative" : "hiw-mono"}>{r.valueText}</td>
                   <td>{kindLabel(r.kind, t)}</td>
                   <td className="hiw-mono">{r.verified ? t.yes : t.no}</td>
@@ -153,7 +154,7 @@ export function RegistrySection({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </section>
   );
 }
