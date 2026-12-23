@@ -183,7 +183,6 @@ export const saturate = /*#__PURE__*/ op(TSL.saturate);
 export const select = /*#__PURE__*/ op(TSL.select);
 export const sign = /*#__PURE__*/ op(TSL.sign);
 export const sin = /*#__PURE__*/ op(TSL.sin);
-export const smoothstep = /*#__PURE__*/ op(TSL.smoothstep);
 export const sqrt = /*#__PURE__*/ op(TSL.sqrt);
 export const step = /*#__PURE__*/ op(TSL.step);
 export const tan = /*#__PURE__*/ op(TSL.tan);
@@ -262,4 +261,16 @@ export const Loop = (count: number, body: LoopBody): void => {
 };
 export const Discard = (condition: N): void => {
   TSL.Discard(condition);
+};
+
+type Scalar = N | number;
+/**
+ * The formula and not the built-in one, which leaves its result undefined when the first edge is the larger:
+ * some drivers then return zero, and here falling edges are as common as rising ones.
+ */
+export const smoothstep = (from: Scalar, to: Scalar, x: Scalar): N => {
+  const node = (v: Scalar): N => (typeof v === "number" ? float(v) : v);
+  const span = typeof from === "number" && typeof to === "number" ? float(to - from) : node(to).sub(from);
+  const t = node(x).sub(from).div(span).clamp(0, 1);
+  return t.mul(t).mul(t.mul(-2).add(3));
 };

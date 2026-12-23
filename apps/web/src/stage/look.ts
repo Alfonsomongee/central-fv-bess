@@ -117,7 +117,7 @@ export const GLASS = {
 export const POST = { goldenBalance: [1.1, 0.9, 1.16], samples: 4, bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.26, contrast: 1.16, vignette: 0.16 } as const;
 
 /** Yard luminaires: neutral white, so that gold stays the colour of the energy. */
-export const LAMP = { colour: [1, 0.96, 0.88], intensity: 260, reachM: 34, heightM: 8, everyM: 32, onBelowDeg: -1.5, fullBelowDeg: -4 } as const;
+export const LAMP = { colour: [1, 0.96, 0.88], intensity: 620, reachM: 34, heightM: 8, everyM: 32, onBelowDeg: -1.5, fullBelowDeg: -4 } as const;
 
 interface Paint {
   readonly colour: readonly [number, number, number];
@@ -143,7 +143,7 @@ export const PAINT = {
   porcelain: paint([0.23, 0.095, 0.055], 0, 0.22, 0.4),
   copper: paint([0.62, 0.31, 0.17], 0.9, 0.38, 0.6),
   rubber: paint([0.022, 0.022, 0.024], 0, 0.75, 0.8),
-  "window-glass": paint([0.02, 0.026, 0.03], 0, 0.08, 0.2, 0.75),
+  "window-glass": paint([0.02, 0.026, 0.03], 0, 0.08, 0.2, 1.3),
   lamp: paint([0.8, 0.8, 0.78], 0, 0.4, 0, 9),
   "pilot-green": paint([0.08, 0.8, 0.28], 0, 0.4, 0, 3),
   "pilot-amber": paint([1, 0.5, 0.06], 0, 0.4, 0, 3),
@@ -158,7 +158,11 @@ export const ENERGY = {
   spacingM: { row: 26, trench: 30, line: 58 },
   /** Metres per second of the pulses. */
   speedM: { row: 9, trench: 24, line: 46 },
-  gain: { row: 1.1, trench: 2.3, line: 6.5, store: 3.2 },
+  /** What is left of a pulse on a row seen from afar. */
+  glimmer: 0.1,
+  /** Red oxide over the modules whose energy nobody takes. The interface uses the same pigment for what is lost. */
+  lost: [0.33, 0.032, 0.012],
+  gain: { row: 1.1, trench: 1.7, line: 6.5, store: 3.2 },
 } as const;
 
 /** Air of a day whose weather layers are not published: a light westerly and the usual haze of the region. */

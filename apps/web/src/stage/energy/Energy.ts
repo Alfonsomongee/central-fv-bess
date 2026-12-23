@@ -70,6 +70,11 @@ export class Energy {
     return mix(shape.mul(carries), power.mul(0.16), smoothstep(0.25, 0.8, w));
   }
 
+  /** From afar the ribbon is wider than the light it stands for, so it shines less. */
+  distant(d: N): N {
+    return mix(float(1), float(0.3), smoothstep(50, 380, d));
+  }
+
   /** Buried circuits: light that seeps through the ground over the trench. */
   bury(routes: FlowRoutes, relief: Relief): void {
     const lay = (points: readonly PlanPoint3[]): [number, number, number][] => {
@@ -88,7 +93,7 @@ export class Energy {
     const trench = (paths: readonly (readonly PlanPoint3[])[], power: N, clock: U<number>): Mesh => {
       const material = new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false, blending: AdditiveBlending });
       const run = varying(attribute("run", "vec2"));
-      const half = (d: N): N => max(float(1.9), d.mul(this.pixel).mul(4));
+      const half = (d: N): N => max(float(1.3), d.mul(this.pixel).mul(4));
       const along = attribute("along", "vec3");
       const toCamera = cameraPosition.sub(positionGeometry).length();
       material.positionNode = vector(positionGeometry.add(normalize(vec3(along.z, 0, along.x.negate())).mul(run.y).mul(half(toCamera))));
@@ -96,11 +101,11 @@ export class Energy {
         Fn(() => {
           const d = positionGeometry.distance(cameraPosition);
           const off = abs(run.y).mul(half(d));
-          const core = max(float(0.16), d.mul(this.pixel).mul(0.75));
+          const core = max(float(0.11), d.mul(this.pixel).mul(0.75));
           const shape = exp(off.div(core).pow(2).negate()).add(exp(off.div(core.mul(4)).pow(2).negate()).mul(0.2));
           const lane = floor(run.x.div(5000));
           const passing = this.pulses(run.x.mod(5000), power, ENERGY.spacingM.trench, clock, lane);
-          return vec4(vec3(...ENERGY.colour).mul(shape).mul(passing).mul(this.gain).mul(ENERGY.gain.trench), 1);
+          return vec4(vec3(...ENERGY.colour).mul(shape).mul(passing).mul(this.gain).mul(ENERGY.gain.trench).mul(this.distant(d)), 1);
         })(),
       );
       material.fog = false;

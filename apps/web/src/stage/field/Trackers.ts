@@ -136,8 +136,8 @@ export class Trackers {
       return mix(back, top, front);
     })();
     const { light, wasted } = energy.onRow(positionWorld, seed);
-    // What the market throws away goes dull: that glass no longer gives anything.
-    m.colorNode = vector(face.mul(wasted.mul(front).mul(-0.55).add(1)));
+    // What the market throws away turns to red oxide: that glass gives nothing to anyone.
+    m.colorNode = vector(mix(face, vec3(...ENERGY.lost), wasted.mul(front).mul(0.92)));
     m.metalness = 0;
     m.roughnessNode = scalar(mix(float(0.55), mix(float(0.17), float(0.45), frame), front));
     m.envMapIntensity = 0.6;
@@ -150,10 +150,13 @@ export class Trackers {
       const fresnel = float(GLASS.f0).add(float(1 - GLASS.f0).mul(facing.oneMinus().pow(5)));
       const mirrored = view.reflect(n).toVar();
       const lifted = normalize(vec3(mirrored.x, max(abs(mirrored.y), 0.012), mirrored.z));
-      return sky.reflected(lifted).mul(min(fresnel, 0.92)).mul(frame.mul(0.6).oneMinus()).mul(front).mul(wasted.mul(-0.82).add(1));
+      return sky.reflected(lifted).mul(min(fresnel, 0.92)).mul(frame.mul(0.6).oneMinus()).mul(front).mul(wasted.mul(-0.72).add(1));
     })();
-    // The pulse runs under the cells and gathers on the edge of the row.
-    const glow = vec3(...ENERGY.colour).mul(light).mul(edge.mul(3).add(frame.oneMinus().mul(0.075))).mul(wasted.oneMinus());
+    // Close by, the pulse runs under the cells and gathers on the edge of the row; from afar that edge is a
+    // small part of a pixel and what is left is a glimmer on the glass, the same as on the sheet of the far field.
+    const close = smoothstep(190, 25, positionWorld.distance(cameraPosition));
+    const gathered = edge.mul(3).add(frame.oneMinus().mul(0.075));
+    const glow = vec3(...ENERGY.colour).mul(light).mul(mix(float(ENERGY.glimmer), gathered, close)).mul(wasted.oneMinus());
     m.emissiveNode = vector(mirror.add(glow));
   }
 }

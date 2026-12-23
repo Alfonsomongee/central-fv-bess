@@ -32,7 +32,7 @@ export class FarField {
           position.push(x, relief(x, z) + axisHeight, z);
           if (i < steps && j < steps) {
             const a = first + j * (steps + 1) + i;
-            index.push(a, a + steps + 1, a + 1, a + 1, a + steps + 1, a + steps + 2);
+            index.push(a, a + 1, a + steps + 1, a + 1, a + steps + 2, a + steps + 1);
           }
         }
       }
@@ -50,10 +50,12 @@ export class FarField {
         const fresnel = float(GLASS.f0).add(float(1 - GLASS.f0).mul(max(facing, 0.001).oneMinus().pow(5)));
         const mirrored = view.reflect(normal);
         const sheen = sky.reflected(normalize(vec3(mirrored.x, max(abs(mirrored.y), 0.012), mirrored.z))).mul(min(fresnel, 0.92));
-        const body = vec3(...GLASS.cell).mul(0.92).add(vec3(...GLASS.frame).mul(0.065)).add(vec3(...GLASS.dust).mul(sky.dust.mul(GLASS.dustCover)));
+        const body = vec3(...GLASS.cell).mul(0.92).add(vec3(...GLASS.frame).mul(0.21)).add(vec3(...GLASS.dust).mul(sky.dust.mul(GLASS.dustCover)));
         const { light, wasted } = energy.onRow(positionWorld, float(0.5));
-        const front = body.mul(sky.diffuse(normal)).mul(wasted.mul(-0.55).add(1)).add(sheen.mul(wasted.mul(-0.82).add(1))).add(vec3(...ENERGY.colour).mul(light).mul(0.13).mul(wasted.oneMinus()));
-        const back = vec3(...GLASS.back).mul(sky.diffuse(normal.negate()));
+        const front = mix(body, vec3(...ENERGY.lost), wasted.mul(0.92)).mul(sky.diffuse(normal)).add(sheen.mul(wasted.mul(-0.72).add(1))).add(vec3(...ENERGY.colour).mul(light).mul(ENERGY.glimmer).mul(wasted.oneMinus()));
+        // The back faces the ground, which gives it part of the light that it receives; the frames shine among the cells.
+        const bounced = sky.diffuse(vec3(0, 1, 0)).mul(vec3(...GLASS.dust)).mul(0.5);
+        const back = mix(vec3(...GLASS.back), vec3(...GLASS.frame), 0.35).mul(sky.diffuse(normal.negate()).add(bounced));
         const colour = mix(back, front, smoothstep(-0.01, 0.01, facing));
         const far = smoothstep(FAR_FIELD.from, FAR_FIELD.to, positionWorld.distance(cameraPosition));
         return vec4(sky.throughAir(colour, positionWorld), cover.mul(far));
