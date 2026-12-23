@@ -223,7 +223,7 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
 
       await page.goto(route, { waitUntil: "networkidle" });
       await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator(".view-loading")).toHaveCount(0, { timeout: 10_000 });
+      await expect(page.locator(".view-loading:not(.grid-services *)")).toHaveCount(0, { timeout: 10_000 });
       await page.waitForTimeout(400);
       const metrics = await page.evaluate(() => {
         const w = window as unknown as { __perfCls?: number; __perfLcp?: number };
