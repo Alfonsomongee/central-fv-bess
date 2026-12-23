@@ -11,10 +11,10 @@
  */
 
 const D = Math.PI / 180;
-const EARTH_RADIUS_KM = 6378.137;
+const EARTH_RADIUS_KM = 6378.137; // check-no-domain-literals: allow (constante astronómica)
 const EARTH_FLATTENING = 1 / 298.257223563;
-const MOON_RADIUS_KM = 1737.4;
-const AU_KM = 149597870.7;
+const MOON_RADIUS_KM = 1737.4; // check-no-domain-literals: allow (constante astronómica)
+const AU_KM = 149597870.7; // check-no-domain-literals: allow (constante astronómica)
 /** TT - UTC, seconds: 32.184 + 37 leap seconds (constant since 2017; 0.1 s moves the Moon 0.05"). */
 const TT_MINUS_UTC_S = 69.184;
 

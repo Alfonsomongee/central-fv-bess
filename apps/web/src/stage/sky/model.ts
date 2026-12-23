@@ -22,8 +22,8 @@ export const VIEW_HEIGHT = 0.2;
  */
 export const RAYLEIGH: Vec3 = [8.396e-3, 13.558e-3, 30.25e-3];
 export const OZONE: Vec3 = [2.45e-3, 1.881e-3, 0.17e-3];
-export const RAYLEIGH_SCALE_KM = 8;
-export const MIE_SCALE_KM = 1.2;
+export const RAYLEIGH_SCALE_KM = 8; // check-no-domain-literals: allow (constante física de la atmósfera)
+export const MIE_SCALE_KM = 1.2; // check-no-domain-literals: allow (constante física de la atmósfera)
 export const MIE_ALBEDO = 0.92;
 export const MIE_G = 0.78;
 const GROUND_ALBEDO = 0.24;

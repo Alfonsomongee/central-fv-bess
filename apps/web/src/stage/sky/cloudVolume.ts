@@ -12,7 +12,7 @@ import { PLANET_RADIUS } from "./model";
 
 const VOLUME = 64;
 /** Kilometres covered by the map of shadows, centred on the plant. */
-export const SHADOW_SPAN_KM = 56;
+export const SHADOW_SPAN_KM = 56; // check-no-domain-literals: allow (tamaño del mapa de sombras)
 
 const hash3 = (p: N): N => {
   const q = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));

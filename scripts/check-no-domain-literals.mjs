@@ -8,12 +8,14 @@
 // El cero no es una cifra de dominio, ni lo es la escala de un porcentaje. Los datos grabados de las
 // pruebas quedan fuera de las tres últimas. Una excepción se justifica en su línea:
 // `check-no-domain-literals: allow (motivo)`.
+// `apps/web/src/stage/look.ts` reúne los parámetros puramente visuales de la escena (ADR 0046): ninguno
+// se enseña como cifra, así que solo se le busca la primera forma, la del número con su unidad.
 // Uso: node scripts/check-no-domain-literals.mjs [dir...]
 import { readdir, readFile, stat } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOTS = ["apps/web/src", "apps/web/e2e", "assets-src/generators", "packages/ui-tokens/src", "packages/units/src"];
+const ROOTS = ["apps/web/src", "apps/web/e2e", "assets-src", "packages/ui-tokens/src", "packages/units/src"];
 const EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".json"]);
 const ALLOW = /check-no-domain-literals:\s*allow \([^)]+\)/;
 const COMMENT = /^\s*(\/\/|\/\*|\*)/;
@@ -36,7 +38,7 @@ const SCALES = new Set(["0,1", "0,100"]);
 /** Los literales de dominio de `text`, con su línea. */
 export function domainLiterals(text, file) {
   const path = file.replaceAll("\\", "/");
-  const recorded = path.includes("/e2e/") || /\.test\.\w+$/.test(path);
+  const recorded = path.includes("/e2e/") || /\.test\.\w+$/.test(path) || path.includes("/fixtures/") || path.endsWith("/stage/look.ts");
   const hits = [];
   text.split("\n").forEach((line, i) => {
     if (ALLOW.test(line) || COMMENT.test(line)) return;
