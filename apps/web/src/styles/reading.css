@@ -366,8 +366,8 @@ b {
 }
 
 .hiw-search:focus-visible {
-  outline: none;
-  border-bottom-color: var(--color-text);
+  outline: 1px solid var(--color-text);
+  outline-offset: -1px;
 }
 
 .hiw-back-nav {

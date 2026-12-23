@@ -709,6 +709,7 @@ export const PlantScene = memo(function PlantScene({
   isEventChapter = false,
   cutawayBlockId = null,
   onPick,
+  keyboardLabel,
   readyKey,
   quality = "high",
   onFrameReady,
@@ -722,6 +723,8 @@ export const PlantScene = memo(function PlantScene({
   isEventChapter?: boolean;
   cutawayBlockId?: string | null;
   onPick: Pick;
+  /** Name of the scene for the keyboard; null on the cover, where the camera moves by itself. */
+  keyboardLabel: string | null;
   readyKey: string;
   quality?: "high" | "low";
   onFrameReady?: () => void;
@@ -810,7 +813,7 @@ export const PlantScene = memo(function PlantScene({
         autoRotateSpeed={0.28}
         onStart={handleControlsStart}
       />
-      <EarthGestures limits={limits} cancel={cancelFlight} />
+      <EarthGestures limits={limits} cancel={cancelFlight} keyboardLabel={keyboardLabel} />
       <FreeAreaOffset insets={camera.insets} />
       {camera.subject && <SubjectLabel point={camera.subject.point} text={camera.subject.text} />}
       <CameraRig pose={camera.pose} entry={camera.entry} fly={camera.fly} autoRotate={camera.autoRotate} cancel={cancelFlight} />

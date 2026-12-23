@@ -235,6 +235,7 @@ function xAxis(localTime: readonly string[]): uPlot.Axis {
   if (last > 0 && marks[marks.length - 1] !== last) marks.push(last);
 
   return {
+    size: 24,
     stroke: color.textSecondary,
     font: AXIS_FONT,
     grid: { stroke: GRID_STROKE, width: 1 },

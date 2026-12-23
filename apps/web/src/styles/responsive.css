@@ -168,13 +168,13 @@
   }
 
   /*
-   * One row of 40 px (T19): name, «planta ficticia» and the views side by side. In the tour only the name,
+   * One row of 44 px (T19): name, «planta ficticia» and the views side by side. In the tour only the name,
    * the notice and the language stay: the views are reached from the cover and the closing.
    */
   .topbar {
     flex-wrap: nowrap;
-    height: 40px;
-    min-height: 40px;
+    height: 44px;
+    min-height: 44px;
     padding: 0 var(--space-2);
     gap: var(--space-1);
     font-size: var(--fs-xs);
@@ -237,7 +237,7 @@
    * live (`--topbar-live-h`, `--hud-live-h`), the text takes what is left down to the bottom edge.
    */
   .scene--tour {
-    top: var(--topbar-live-h, 40px);
+    top: var(--topbar-live-h, 44px);
     bottom: auto;
     height: 42dvh;
   }
@@ -249,13 +249,13 @@
   }
 
   .hud.hud--tour {
-    inset: calc(var(--topbar-live-h, 40px) + 42dvh) 0 auto 0;
+    inset: calc(var(--topbar-live-h, 44px) + 42dvh) 0 auto 0;
     padding: 0 var(--space-2) var(--space-1);
     border-top: 0;
   }
 
   .story.story--tour {
-    top: calc(var(--topbar-live-h, 40px) + 42dvh + var(--hud-live-h, 120px));
+    top: calc(var(--topbar-live-h, 44px) + 42dvh + var(--hud-live-h, 120px));
     bottom: 0;
     max-height: none;
     border-bottom: 0;
@@ -537,6 +537,62 @@
     min-height: 44px;
   }
 
+  /* Short controls keep their size and their place and answer in 44 px around their text. */
+  .topbar__name,
+  .intro__how,
+  .sheet__dir-btn,
+  .touch-area,
+  summary {
+    position: relative;
+  }
+
+  .topbar__name::after,
+  .intro__how::after,
+  .sheet__dir-btn::after,
+  .touch-area::after,
+  summary::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  /* Links in rows: each row is 44 px, so that no area takes from the next one. */
+  .story__links,
+  .hiw-doclinks,
+  .hiw-toc {
+    row-gap: 0;
+  }
+
+  .story__links > *,
+  .hiw-doclinks > *,
+  .hiw-toc__link {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+
+  .hiw-search {
+    min-height: 44px;
+  }
+
+  .cr-events__scroll--collapsed {
+    max-height: none;
+  }
+
+  .cr-events__table td {
+    padding-block: 0;
+    vertical-align: middle;
+  }
+
+  .cr-events__jump {
+    min-width: 44px;
+    min-height: 44px;
+    text-align: left;
+  }
+
   .event-mode-btn,
   .cr-prio-filter__btn {
     padding: var(--space-1) var(--space-1-5);
@@ -570,11 +626,11 @@
     display: none;
   }
 
-  /* T17 budget: four plots at 84 px keep today's page within 2200 px on a 390 px phone. */
+  /* T17 budget: four plots at 72 px keep today's page within 2200 px on a 390 px phone. */
   .cr-trend__plot {
     flex: none;
-    height: 84px;
-    min-height: 84px;
+    height: 72px;
+    min-height: 72px;
   }
 
   .cr-panel__subtitle,

@@ -36,7 +36,7 @@
   opacity: 0.82;
 }
 
-/* Short name only on phones, outside the tour (the bar is then one 40 px row). */
+/* Short name only on phones, outside the tour (the bar is then one 44 px row). */
 .topbar__name-short {
   display: none;
 }

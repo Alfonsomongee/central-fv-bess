@@ -2,6 +2,7 @@
   "plantName": "Vega del Guadiana",
   "fictionalPlant": "planta ficticia",
   "sceneLabel": "Escena 3D de la planta",
+  "sceneKeyboardLabel": "Vista de la planta; se mueve con las flechas del teclado",
   "runLoadError": "No se han podido cargar los datos del día. Vuelve a cargar la página o vuelve al inicio.",
   "runMixedError": "Los datos de este día se están renovando y han llegado de dos publicaciones distintas. Vuelve a cargar la página en un momento.",
   "eventLoadError": "No se han podido cargar los datos del evento dinámico; el resto del recorrido sigue disponible.",

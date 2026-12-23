@@ -153,13 +153,11 @@
 
 .sheet__fact {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* A long value wraps before it takes the room of its label. */
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, auto);
   gap: var(--space-2);
   align-items: baseline;
   padding: var(--space-1) 0;
-}
-
-.sheet__fact:last-child {
 }
 
 .sheet__fact-label {

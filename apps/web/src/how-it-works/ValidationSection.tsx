@@ -73,7 +73,7 @@ export function ValidationSection({
       </div>
 
       <p className="hiw-p">
-        <Link className="hiw-link" href={`${plantHref}?anexo=red`}>
+        <Link className="hiw-link touch-area" href={`${plantHref}?anexo=red`}>
           {t.eventAnnexFromHow}
         </Link>
       </p>

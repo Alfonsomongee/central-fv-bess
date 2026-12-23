@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "../a11y/useDialogFocus";
+import { usePhone } from "../layout/usePhone";
 import { color } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity } from "@vega/units";
 import type { Equipment } from "../data/equipment";
@@ -53,8 +54,10 @@ export function EquipmentSheet({
   const storeStep = useRunStore((s) => s.step);
   const activeStep = step ?? storeStep;
   const rootRef = useRef<HTMLElement>(null);
-  // Non-modal side panel: focus moves into it on open and back to the opener on close (DESIGN §8).
-  useDialogFocus(rootRef);
+  // Focus moves into it on open and back to the opener on close (DESIGN §8). On a phone it covers the
+  // page, so Tab stays inside: the controls behind would take the focus out of sight.
+  const trap = usePhone();
+  useDialogFocus(rootRef, { trap });
   const t = useMessages();
   const locale = useLocale();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);

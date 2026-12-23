@@ -2,6 +2,7 @@
   "plantName": "Vega del Guadiana",
   "fictionalPlant": "fictional plant",
   "sceneLabel": "3D scene of the plant",
+  "sceneKeyboardLabel": "View of the plant; the arrow keys move it",
   "runLoadError": "The data for the day could not be loaded. Reload the page or return to the start.",
   "runMixedError": "The data of this day is being renewed and arrived from two different publications. Reload the page in a moment.",
   "eventLoadError": "The dynamic event data could not be loaded; the rest of the tour remains available.",

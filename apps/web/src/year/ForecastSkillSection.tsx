@@ -161,7 +161,7 @@ function SkillFigures({ skill }: { readonly skill: ForecastSkill }) {
         </p>
       )}
       <p className="hiw-p history-panel__meta">
-        <a className="hiw-link" href={ADR_SKILL_HREF} rel="noreferrer" target="_blank">
+        <a className="hiw-link touch-area" href={ADR_SKILL_HREF} rel="noreferrer" target="_blank">
           {t.skillMethod}
         </a>
       </p>

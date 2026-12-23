@@ -409,6 +409,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       isEventChapter={!intro && chapter === EVENT_CHAPTER}
                       cutawayBlockId={intro ? null : cutawayBlockId}
                       onPick={handlePick}
+                      keyboardLabel={intro ? null : t.sceneKeyboardLabel}
                       readyKey={quality}
                       onFrameReady={handleFrameReady}
                       onContextLost={forceVideo}

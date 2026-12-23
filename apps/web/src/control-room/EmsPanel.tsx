@@ -60,7 +60,7 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
               ·{" "}
             </>
           )}
-          <a className="hiw-link" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
+          <a className="hiw-link touch-area" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
             ADR 0024
           </a>
         </div>

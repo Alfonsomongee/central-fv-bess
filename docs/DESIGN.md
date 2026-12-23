@@ -122,7 +122,7 @@ Cada botón, pestaña y enlace usa cinco estados uniformes construidos únicamen
 - **Pulsado (`:active:not(:disabled)`):** baja a `bg` (o `surface` con opacidad `0,84` en botones sobre `bg`; opacidad `0,78` en CTA y enlaces) para devolver respuesta táctil inmediata.
 - **Deshabilitado (`:disabled`):** opacidad reducida (`0,36`–`0,40`) y `cursor: not-allowed`, sin efecto en hover ni pulsado.
 
-En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo mantiene un área táctil mínima de `44 px` de altura, con la única excepción documentada de la barra superior compacta de una fila (`40 px`, T19).
+En móvil (`≤ 767 px`, PRODUCT §9), todo control interactivo responde en `44 px` de altura como mínimo, también los enlaces sueltos, los plegables y la barra superior. Los que se ven más bajos conservan su tamaño y amplían solo la zona que responde. Quedan fuera las palabras del glosario y las referencias dentro de una frase, una tabla o una lista, que se leen como texto. Con colores forzados por el sistema, la opción elegida toma el color de resalte del lector y las gráficas conservan su paleta sobre fondo oscuro.
 
 ## 5. Movimiento
 - UI: 120–200 ms, ease-out, solo para cambios de estado o de vista.
@@ -196,7 +196,9 @@ botones, para que se lean igual con ratón, teclado, dedo o lector de pantalla. 
 
 ## 8. Accesibilidad
 - Navegación completa por teclado en HMI (foco visible, orden lógico); la escena 3D tiene
-  alternativa: directorio de equipos navegable con la misma ficha técnica.
+  alternativa: directorio de equipos navegable con la misma ficha técnica. La escena recibe el foco
+  solo donde las flechas la mueven, y su nombre lo dice.
+- El foco no queda nunca detrás de otra capa: en móvil, el tabulador no sale de la ficha abierta.
 - Tablas de valores con marcado semántico para lectores de pantalla.
 - Ningún estado comunicado solo por color (forma, texto o patrón redundante).
 - `prefers-reduced-motion` y `prefers-contrast` respetados.

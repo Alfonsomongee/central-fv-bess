@@ -164,7 +164,7 @@ export function DayPanels({
         <EventList events={events} step={step} onSelectStep={handleSelectStep} />
       </section>
       <p className="cr-annex-link">
-        <Link className="hiw-link" href={`${locale === "en" ? "/en" : ""}/planta?anexo=red`}>
+        <Link className="hiw-link touch-area" href={`${locale === "en" ? "/en" : ""}/planta?anexo=red`}>
           {t.eventAnnexFromToday}
         </Link>
       </p>
