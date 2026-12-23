@@ -8,6 +8,7 @@
   },
   "type": "module",
   "scripts": {
+    "dev": "pnpm --filter @vega/web dev",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint .",
     "test": "pnpm -r --if-present test",

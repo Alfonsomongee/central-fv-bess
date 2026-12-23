@@ -53,13 +53,13 @@ compilada, comprueba que importa en esta máquina.
 
 ## Estructura
 ```
-apps/web          visor 3D + HMI + modo cine        apps/engine-api   FastAPI + WebSocket
+apps/web          visor 3D + HMI + modo cine        apps/engine-api   no existe aún (ARCHITECTURE §6)
 engine/vega       motor de simulación (Python)     packages/schema   JSON Schema → tipos TS + pydantic
 packages/units    formato de magnitudes            packages/ui-tokens  tokens de diseño
 data/registry     parámetros con fuente            data/topology     unifilar + red pandapower/ANDES
 data/assets       equipos (IEC 81346)              data/legacy       v0 extraída (solo lectura)
 data/weather      meteorología + SOURCE.md         data/market       precios de mercado + SOURCE.md
-assets-src/       generadores TS y scripts bpy     .mcp.json         MCP de Blender (opcional)
+assets-src/       generadores TS de modelos      .mcp.json         MCP de Blender (opcional)
 supabase/         migraciones SQL                  docs/             arquitectura, validación, ADRs, devlog
 ```
 
@@ -69,14 +69,17 @@ pnpm install && uv sync --directory engine --extra dynamics   # instalación
 pnpm dev                                             # web en :5173
 pnpm check                                           # typecheck + lint + test (TS y Python)
 pnpm check:fast                                      # lo mismo sin las simulaciones largas de pytest
-pnpm test:visual                                     # regresión visual (Playwright)
-uv run --directory engine vega registry check        # valida registro, unidades y fuentes
-uv run --directory engine vega run --scenario M1 --date 2025-06-21
-uv run --directory engine vega annual --year tmy     # 8760 h a 15 min
+pnpm build && pnpm test:visual                       # regresión visual (Playwright); más suites en apps/web/package.json
+uv run --directory engine python -m vega registry check   # valida registro, unidades y fuentes
+uv run --directory engine python -m vega verify      # contratos, hashes y cifras de lo publicado
+uv run --directory engine python -m vega doctor      # qué puede ejecutar esta máquina
+uv run --directory engine python -m vega run launch-day --date 2026-05-26   # día de referencia
+uv run --directory engine python -m vega annual      # año real a 15 min
 node scripts/extract-legacy.mjs                      # regenera data/legacy/
 pnpm schema:gen                                      # regenera tipos desde JSON Schema
 ```
-Si un comando aún no existe, créalo cuando toque con ese nombre exacto.
+Todos los comandos del motor, en `docs/ARCHITECTURE.md` §5.9. Un test comprueba que los comandos
+escritos aquí y en el README existen: si añades uno, créalo con ese nombre exacto.
 
 ## Convenciones
 - Código, identificadores y commits en inglés (Conventional Commits). Docs en español. UI en ES y EN.
@@ -111,13 +114,7 @@ Si un comando aún no existe, créalo cuando toque con ese nombre exacto.
 
 ## Estado y siguiente tarea
 Otros agentes (p. ej. Antigravity) trabajan este repo por turnos (`AGENTS.md`). **Al empezar una
-sesión, lee `docs/HANDOFF.md` y retoma desde su bitácora; al acabar, actualízala.**
-La v0 (`central-fv-bess.vercel.app`) es material de referencia, no base de código. Objetivo actual:
-**lanzamiento v1.0 "Un día en la planta"**, semana 1 (ver `docs/ROADMAP.md`). Orden:
-1. Monorepo y CI (`.github/workflows/ci.yml` ya existe como punto de partida).
-2. `node scripts/extract-legacy.mjs` → commit de `data/legacy/`.
-3. `packages/schema/registry.schema.json` + migración a `data/registry/` con los valores de las ADR 0001 y 0002.
-4. `data/topology/plant.yaml` como única fuente de unifilar y modelos de red.
-5. Cerrar con evidencia las verificaciones pendientes de la ADR 0001.
-6. Script de selección del día (PRODUCT §6) con OMIE y meteorología; descargar sus datos con `SOURCE.md`.
-No empieces la escena hasta tener registro, topología y el run del día publicado.
+sesión, lee `docs/HANDOFF.md` y retoma desde su estado y su bitácora; al acabar, actualízala.**
+La v0 (`central-fv-bess.vercel.app`) es material de referencia, no base de código. El lanzamiento
+«Un día en la planta» y la versión `v1.2` están publicados. Qué hay hecho, qué espera al autor y qué
+toca ahora está solo en `docs/HANDOFF.md` §1: aquí no se repite, para que no se quede viejo.
