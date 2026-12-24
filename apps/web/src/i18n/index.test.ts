@@ -81,8 +81,6 @@ describe("i18n", () => {
 
   it("keeps no unexpected identical strings between ES and EN (A-26)", () => {
     const allowedIdentical = [
-      "crReactivePoi",
-      "crVoltagePoi",
       "degColSoh",
       "eventGflLabel",
       "eventGfmLabel",

@@ -4,6 +4,8 @@ import { parseLayout, type Rect } from "../../data/layout";
 import { parseRegistry, registryNumber } from "../../data/registry";
 import { toScene } from "../../scene/frame";
 import { substationPlan } from "../../scene/substationLayout";
+import { filmCues, openingCues } from "../../cinema/script";
+import type { RunData } from "../../data/run";
 import { beatCount, CHAPTERS, neighbourBeat, type Place } from "../../story/story";
 import { buildFilm, type FilmShot } from "./film";
 import { clearingLift, Flight, flightSeconds, still, toPose, type Pose } from "./path";
@@ -19,10 +21,23 @@ const film = buildFilm(layout, plan, registryNumber(registry, "pv.tracker_axis_h
 const flat = (): number => 0;
 const floor = clearance(pickBoxes(layout, registry, flat), flat, registryNumber(registry, "pv.tracker_axis_height_m"));
 
-/** Volumes that a camera may never be inside of. */
+// Only what the reels read of a run: the clock, the sun and the times of the chapters.
+const localTime = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
+const RUN = {
+  steps: 96,
+  manifest: await read("runs/2026-05-26.manifest.json"),
+  localTime,
+  numeric: { solar_elevation_deg: localTime.map((t) => (t >= "07:00" && t < "21:30" ? 10 : -10)) },
+} as unknown as RunData;
+
+/** Volumes that a camera may never be inside of: the machines, not the yard with its gantries, which has air. */
 const containerH = registryNumber(registry, "bess.container_height_m");
+const around = ([e, n]: readonly [number, number], half: number): Rect => [e - half, n - half, e + half, n + half];
 const solids: readonly (readonly [Rect, number])[] = [
   ...layout.bessBlocks.flatMap((b) => b.containers.map((c) => [c, containerH] as const)),
+  ...layout.bessBlocks.map((b) => [around(b.skid, 1.5), containerH] as const),
+  ...layout.pvBlocks.map((b) => [around(b.station, 2), 3] as const),
+  ...plan.towerPoints.map((p) => [around(p, 3), registryNumber(registry, "asset.ohl_tower_height_m")] as const),
   [plan.trafoRect, registryNumber(registry, "asset.main_trafo_height_m")],
   [plan.gisRect, registryNumber(registry, "asset.gis_building_height_m")],
 ];
@@ -40,6 +55,7 @@ const shotAt = ({ chapter, beat }: Place): FilmShot => {
   return s;
 };
 const end = (s: FilmShot): Pose => toPose(s.to ?? s.from);
+const everyShot = [...film.opening, film.cover, ...Object.values(film.chapters).flat(), film.now, film.year];
 
 describe("shot script", () => {
   it("has one shot for each beat of the story", () => {
@@ -47,7 +63,7 @@ describe("shot script", () => {
   });
 
   it("keeps every framing over the ground and out of the equipment", () => {
-    for (const s of Object.values(film.chapters).flat()) {
+    for (const s of everyShot) {
       for (const f of [s.from, s.to ?? s.from]) {
         expect(f.position[1], s.name).toBeGreaterThan(0.3);
         expect(f.focalMm, s.name).toBeGreaterThanOrEqual(18);
@@ -70,6 +86,24 @@ describe("shot script", () => {
         const flight = new Flight(from, to, seconds, { lift: clearingLift(from, to, seconds, floor) });
         for (let t = 0; t <= seconds; t += 0.04) expect(inside(flight.at(t).map((m) => m[0])), `${a.name} to ${b.name} at ${t.toFixed(2)}`).toBe(false);
       }
+    }
+  });
+
+  it("flies between pages and along the two reels without crossing the equipment", () => {
+    const cues = [...openingCues(film, RUN), ...filmCues(film, RUN)];
+    const flown = cues.flatMap((cue, i) => {
+      const before = cues[i - 1];
+      return cue.flight > 0 && before ? [[before.shot, cue.shot, cue.flight] as const] : [];
+    });
+    expect(flown.length).toBeGreaterThanOrEqual(5);
+    const pages = [film.cover, film.now, film.year, shotAt({ chapter: 1, beat: 0 })];
+    const turned = pages.flatMap((a) => pages.filter((b) => b !== a).map((b) => [a, b, null] as const));
+    for (const [a, b, asked] of [...flown, ...turned]) {
+      const from = still(end(a));
+      const to = toPose(b.from);
+      const seconds = asked ?? flightSeconds(from, to);
+      const flight = new Flight(from, to, seconds, { lift: clearingLift(from, to, seconds, floor) });
+      for (let t = 0; t <= seconds; t += 0.04) expect(inside(flight.at(t).map((m) => m[0])), `${a.name} to ${b.name} at ${t.toFixed(2)}`).toBe(false);
     }
   });
 });

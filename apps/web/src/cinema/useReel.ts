@@ -74,9 +74,10 @@ export function useReel({ film, run, intro, playable, frameReady }: { film: Film
 
   const start = useCallback(() => {
     if (!run || !reelOfDay) return;
-    document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => undefined);
     load("film", reelOfDay, run);
     roll();
+    // A phone or the browser inside another app may not have it: the film goes on in the page.
+    if ("requestFullscreen" in document.documentElement) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => undefined);
   }, [run, reelOfDay, load, roll]);
 
   const cue = cues[index];

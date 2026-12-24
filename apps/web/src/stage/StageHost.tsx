@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { FieldLayout } from "../data/layout";
 import type { Registry } from "../data/registry";
+import { useMessages } from "../i18n";
 import type { FreeAreaInsets } from "../scene/viewOffset";
+import { prefersReducedMotion } from "../story/storyStore";
 import type { Shot } from "./camera/Rig";
 import { theDirector, type Director, type DirectorEvents } from "./Director";
 import type { StageQuality } from "./levels";
@@ -16,7 +18,7 @@ export interface StageCamera {
   readonly fly: boolean;
   /** Seconds of the flight, where the film sets them. */
   readonly flightS?: number;
-  /** On the cover the scene stays alive for longer. */
+  /** On the cover and in «Hoy» the scene stays alive for longer, and there is a button to stop it. */
   readonly living: boolean;
   readonly insets: FreeAreaInsets;
 }
@@ -30,8 +32,13 @@ export interface StageHostProps extends DirectorEvents {
   readonly view: () => StageView;
   /** Name of the scene for the keyboard; null where the arrows do not move it. */
   readonly keyboardLabel: string | null;
+  /** The film has its own button to stop. */
+  readonly filming?: boolean;
   readonly onDirector: (director: Director | null) => void;
 }
+
+/** Times that the graphics device has gone away in this visit: the first one the scene starts again. */
+let losses = 0;
 
 const wantsWebGL = (): boolean => new URLSearchParams(window.location.search).get("gpu") === "webgl";
 
@@ -41,9 +48,11 @@ export function StageHost(props: StageHostProps) {
   const latest = useRef(props);
   latest.current = props;
   const [director, setDirector] = useState<Director | null>(null);
-  /** Times that the graphics device has gone away: the first one the scene starts again. */
-  const [losses, setLosses] = useState(0);
+  /** Changes to ask for another director after a loss. */
+  const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<unknown>(null);
+  const [still, setStill] = useState(false);
+  const t = useMessages();
 
   useEffect(() => {
     let gone = false;
@@ -66,7 +75,8 @@ export function StageHost(props: StageHostProps) {
               latest.current.onPick(id);
             },
             onLost: () => {
-              if (losses === 0) setLosses(1);
+              losses += 1;
+              if (losses === 1) setAttempt((n) => n + 1);
               else latest.current.onLost();
             },
             onSlow: () => {
@@ -81,7 +91,9 @@ export function StageHost(props: StageHostProps) {
         d.rig.setInsets(latest.current.camera.insets);
         d.show(latest.current.camera.shot, false);
         await d.start();
-        if (!left()) setDirector(d);
+        if (left()) return;
+        setStill(d.still);
+        setDirector(d);
       })
       .catch((e: unknown) => {
         if (!left()) setFailure(e);
@@ -91,7 +103,7 @@ export function StageHost(props: StageHostProps) {
       setDirector(null);
       mine?.detach();
     };
-  }, [layout, registry, quality, losses]);
+  }, [layout, registry, quality, attempt]);
 
   useEffect(() => {
     onDirector(director);
@@ -116,6 +128,14 @@ export function StageHost(props: StageHostProps) {
     director.live(latest.current.camera.living ? LIFE.coverSeconds : LIFE.seconds);
   }, [director, entryKey]);
 
+  // Who asks for the film wants to see it move.
+  const filming = props.filming === true;
+  useEffect(() => {
+    if (!director || !filming) return;
+    director.still = false;
+    setStill(false);
+  }, [director, filming]);
+
   useEffect(() => {
     if (!director || keyboardLabel === null) return undefined;
     const el = director.canvas;
@@ -129,5 +149,21 @@ export function StageHost(props: StageHostProps) {
   }, [director, keyboardLabel]);
 
   if (failure !== null) throw failure instanceof Error ? failure : new Error("The scene could not start");
-  return <div className="scene__host" ref={host} />;
+  return (
+    <>
+      <div className="scene__host" ref={host} />
+      {director && (camera.living || still) && !filming && !prefersReducedMotion() && (
+        <button
+          type="button"
+          className="scene__still"
+          onClick={() => {
+            director.still = !still;
+            setStill(!still);
+          }}
+        >
+          {still ? t.sceneMove : t.sceneStill}
+        </button>
+      )}
+    </>
+  );
 }

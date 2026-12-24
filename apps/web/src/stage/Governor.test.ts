@@ -59,4 +59,25 @@ describe("Governor", () => {
     feed(g, 4000, 50);
     expect(g.scale).toBe(1);
   });
+
+  it("keeps every pixel on the screens whose refresh does not fit the budget", () => {
+    // Hertz of the screen and refreshes that each frame takes.
+    for (const [hz, each] of [[60, 1], [75, 1], [90, 1], [90, 2], [100, 1], [100, 2], [120, 2], [144, 2], [165, 2], [240, 3]] as const) {
+      const g = new Governor({ budgetMs: 1000 / 60, least: 0.55 });
+      for (let i = 0; i < 300; i++) {
+        for (let r = 0; r < each; r++) g.refresh(1000 / hz);
+        g.frame((1000 / hz) * each);
+      }
+      expect(g.scale, `${String(hz)} Hz`).toBe(1);
+    }
+  });
+
+  it("still gives pixels up when a fast screen gets half the frames that it should", () => {
+    const g = new Governor({ budgetMs: 1000 / 60, least: 0.55 });
+    for (let i = 0; i < 14; i++) {
+      for (let r = 0; r < 4; r++) g.refresh(1000 / 120);
+      g.frame(1000 / 30);
+    }
+    expect(g.scale).toBeLessThan(0.85);
+  });
 });

@@ -14,8 +14,6 @@ type Plan = readonly [east: number, height: number, north: number];
 /** What each shot is for; the caption that goes with it is in the chapter texts. */
 export interface FilmShot extends Shot {
   readonly name: string;
-  /** Distance in metres at which the lens is focused; without it everything is sharp. */
-  readonly focusM?: number;
 }
 
 export interface Film {
@@ -37,13 +35,12 @@ const at = ([e, h, n]: Plan): Vec3 => {
   return [x, h, z];
 };
 
-function shot(name: string, focalMm: number, from: readonly [Plan, Plan], to: readonly [Plan, Plan], seconds: number, extra: { readonly focalTo?: number; readonly focusM?: number } = {}): FilmShot {
+function shot(name: string, focalMm: number, from: readonly [Plan, Plan], to: readonly [Plan, Plan], seconds: number, extra: { readonly focalTo?: number } = {}): FilmShot {
   return {
     name,
     from: { position: at(from[0]), target: at(from[1]), focalMm },
     to: { position: at(to[0]), target: at(to[1]), focalMm: extra.focalTo ?? focalMm },
     seconds,
-    ...(extra.focusM === undefined ? {} : { focusM: extra.focusM }),
   };
 }
 

@@ -31,6 +31,7 @@ export interface PlantStageProps {
   readonly onScroll: (e: WheelEvent) => boolean;
   /** The page scrolls with the wheel and the camera belongs to it. */
   readonly fixed?: boolean;
+  readonly filming?: boolean;
   readonly keyboardLabel: string | null;
   readonly onFrameReady: () => void;
   readonly onFurnished: () => void;
@@ -96,6 +97,7 @@ export function PlantStage(props: PlantStageProps) {
       camera={props.camera}
       view={view}
       {...(props.fixed ? { fixed: true } : {})}
+      {...(props.filming ? { filming: true } : {})}
       keyboardLabel={props.keyboardLabel}
       onDirector={setDirector}
       onReady={props.onFrameReady}

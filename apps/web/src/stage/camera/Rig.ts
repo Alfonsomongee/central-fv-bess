@@ -100,6 +100,12 @@ export class Rig {
     this.o.onMove();
   }
 
+  /** Stops where it is. */
+  rest(): void {
+    this.legs = [];
+    this.state = still(this.pose());
+  }
+
   /** Moves the camera and what it looks at together, for a double click on the ground. */
   goTo(point: Vec3): void {
     const now = this.pose();

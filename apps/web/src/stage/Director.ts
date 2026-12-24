@@ -40,6 +40,13 @@ export interface DirectorEvents {
 const CUT_MINUTES = 40;
 /** Pixels that a finger may move and still be a tap. */
 const TAP_PX = 6;
+/** Least time between two pictures of a movement: faster screens than sixty frames per second gain nothing. */
+const MOVING_MS = 1000 / 75;
+/** A refresh can come this much before its time. */
+const SLACK_MS = 4;
+
+/** The visitor has stopped the scene; it holds for every page of the visit. */
+let stilled = false;
 
 export class Director {
   readonly canvas: HTMLCanvasElement;
@@ -60,11 +67,15 @@ export class Director {
   private lifeLeft = 0;
   private handle = 0;
   private last = 0;
-  private drawnAt = 0;
+  private refreshedAt = 0;
   private crisp = true;
   private lost = false;
-  /** Nothing is drawn until the shaders of the first picture are ready. */
-  private preparing = true;
+  /** Nothing is drawn until the first picture of this page is ready, nor while shaders compile. */
+  private started = false;
+  private compiling = 0;
+  private compiled: Promise<void> = Promise.resolve();
+  /** Pages that have had the canvas: what one of them left half done does not go on in the next. */
+  private visit = 0;
   private readonly observer: ResizeObserver;
   private down: readonly [number, number] | null = null;
 
@@ -112,7 +123,8 @@ export class Director {
   attach(host: HTMLElement, events: DirectorEvents, view: () => StageView): void {
     this.events = events;
     this.view = view;
-    this.preparing = true;
+    this.visit += 1;
+    this.started = false;
     this.rig.controls.enabled = !events.fixed;
     this.canvas.style.touchAction = events.fixed ? "pan-y" : "none";
     host.prepend(this.canvas);
@@ -132,15 +144,30 @@ export class Director {
 
   /** Compiles what the first picture needs and draws it. */
   async start(): Promise<void> {
+    const { visit } = this;
     this.look();
-    // While shaders compile the renderer points at the target of the scene: nothing else may draw.
-    await this.stage.prepare();
-    this.preparing = false;
-    if (!this.events) return;
+    await this.prepare();
+    if (visit !== this.visit || !this.events) return;
+    this.started = true;
     this.draw(0);
     this.events.onReady();
     this.live();
     void this.furnish();
+  }
+
+  /** While shaders compile the renderer points at the target of the scene: nothing else may draw, nor compile. */
+  private async prepare(): Promise<void> {
+    this.compiling += 1;
+    this.compiled = this.compiled.catch(() => undefined).then(() => this.stage.prepare());
+    try {
+      await this.compiled;
+    } finally {
+      this.compiling -= 1;
+    }
+  }
+
+  private get preparing(): boolean {
+    return !this.started || this.compiling > 0;
   }
 
   /** What the first picture does without: stars, the grain of the ground, and then grass and trees. */
@@ -164,9 +191,7 @@ export class Director {
       this.finish();
       return;
     }
-    this.preparing = true;
-    await stage.prepare();
-    this.preparing = false;
+    await this.prepare();
     redraw();
     this.finish();
   }
@@ -186,14 +211,35 @@ export class Director {
 
   /** Something happened: the pulses run for a while. */
   live(seconds: number = LIFE.seconds): void {
-    this.lifeLeft = this.calm.matches ? 0 : Math.max(this.lifeLeft, seconds);
+    this.lifeLeft = this.quiet ? 0 : Math.max(this.lifeLeft, seconds);
+    this.wake();
+  }
+
+  /** Nothing moves unless the visitor moves it. */
+  private get quiet(): boolean {
+    return stilled || this.calm.matches;
+  }
+
+  get still(): boolean {
+    return stilled;
+  }
+
+  /** Stops what moves by itself, or lets it go on. */
+  set still(on: boolean) {
+    stilled = on;
+    if (on) {
+      this.lifeLeft = 0;
+      this.rig.rest();
+    } else this.live(LIFE.coverSeconds);
     this.wake();
   }
 
   /** `seconds` is what the flight takes; without it, what its length asks for. */
   show(shot: Shot, fly: boolean, seconds?: number): void {
-    if (fly) this.rig.fly(shot, seconds);
-    else this.rig.cut(this.calm.matches ? { from: shot.from } : shot);
+    // Without the drift, the framing in which it ends.
+    const told = this.quiet ? { from: shot.to ?? shot.from } : shot;
+    if (fly) this.rig.fly(told, seconds);
+    else this.rig.cut(told);
   }
 
   select(rects: readonly Rect[]): void {
@@ -238,18 +284,19 @@ export class Director {
   private readonly frame = (now: number): void => {
     this.handle = 0;
     if (!this.events || this.preparing) return;
+    if (this.last !== 0) this.governor.refresh(now - this.refreshedAt);
+    this.refreshedAt = now;
     const elapsed = this.last === 0 ? 0 : now - this.last;
     const moving = this.rig.moving || this.dirty || this.opening;
-    // Faster screens than sixty frames per second gain nothing here, and the pulses alone need fewer.
-    const pace = moving ? 1000 / 75 : 1000 / LIFE.framesPerSecond - 4;
-    if (this.last !== 0 && now - this.drawnAt < pace) {
+    // The pulses alone need fewer pictures than a flight.
+    const pace = (moving ? MOVING_MS : 1000 / LIFE.framesPerSecond) - SLACK_MS;
+    if (this.last !== 0 && elapsed < pace) {
       this.handle = requestAnimationFrame(this.frame);
       return;
     }
     const more = this.draw(Math.min(elapsed, 60) / 1000);
     if (this.last !== 0 && moving) this.keepPace(elapsed);
     this.last = now;
-    this.drawnAt = now;
     if (more) {
       this.handle = requestAnimationFrame(this.frame);
       return;

@@ -230,7 +230,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   });
   const introRef = useRef(intro);
   introRef.current = intro;
+  const filmingRef = useRef(false);
+  filmingRef.current = reel.filming;
   const handleScroll = useCallback((e: WheelEvent): boolean => {
+    // The film goes at its own pace: the wheel neither moves its camera nor leaves it.
+    if (filmingRef.current) return true;
     // With an equipment in front the wheel comes closer to it.
     if (sidePanelOpenRef.current || useStoryStore.getState().chapter === EVENT_CHAPTER) return false;
     push.current?.(e);
@@ -323,8 +327,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         )}
         <div
           className="scene"
-          // Where the scene answers to the keyboard its canvas is inside, and an image has no inside.
-          role={intro || quality === "video" ? "img" : "group"}
+          // Its controls are inside, and an image has no inside.
+          role={quality === "video" ? "img" : "group"}
           aria-label={t.sceneLabel}
           data-run-status={runStatus}
           data-scene-status={sceneStatus}
@@ -360,6 +364,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       isEventChapter={!intro && chapter === EVENT_CHAPTER}
                       cutawayBlockId={intro ? null : cutawayBlockId}
                       withoutBattery={reel.filming ? reel.without : !intro && counterfactual}
+                      filming={reel.filming || reel.opening}
                       onPick={handlePick}
                       onScroll={handleScroll}
                       keyboardLabel={intro ? null : t.sceneKeyboardLabel}

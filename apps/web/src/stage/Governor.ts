@@ -26,8 +26,18 @@ const PAUSE = 1200;
  */
 const HEAVY = { floor: 1.3, acquitted: 2.5 } as const;
 
+/** Refreshes of the screen that are looked at to know its pace, and the one that is taken: the late ones are longer. */
+const REFRESHES = 24;
+const QUICK = 0.25;
+/**
+ * A screen of 90 or 100 Hz cannot show a frame every 16.7 ms: only every 11 or 22, or every 10 or 20. Up to this
+ * many times the budget, the next refresh after it is on time too.
+ */
+const NEXT_REFRESH = 1.35;
+
 export class Governor {
   scale = 1;
+  private readonly refreshes: number[] = [];
   private pace: Pace;
   private readonly window: number[] = [];
   private ceiling = 1;
@@ -42,6 +52,21 @@ export class Governor {
     this.pace = pace;
   }
 
+  /** Takes the time between two refreshes of the screen, whether or not something was drawn in them. */
+  refresh(ms: number): void {
+    this.refreshes.push(ms);
+    if (this.refreshes.length > REFRESHES) this.refreshes.shift();
+  }
+
+  /** Longest frame that this screen can show and still be on time. */
+  private get onTimeMs(): number {
+    const { budgetMs } = this.pace;
+    if (this.refreshes.length < REFRESHES) return budgetMs;
+    const refresh = [...this.refreshes].sort((a, b) => a - b)[Math.floor(REFRESHES * QUICK)] ?? budgetMs;
+    const next = Math.ceil(budgetMs / refresh - 0.1) * refresh;
+    return next <= budgetMs * NEXT_REFRESH ? Math.max(budgetMs, next) : budgetMs;
+  }
+
   /** Takes the time since the previous frame of a movement. Returns whether the scale changed. */
   frame(ms: number): boolean {
     this.sinceDrop += ms / 1000;
@@ -51,17 +76,18 @@ export class Governor {
     if (ms > PAUSE) return false;
     this.window.push(ms);
     if (this.window.length < SAMPLES) return false;
+    const onTime = this.onTimeMs;
     const mean = this.window.reduce((a, b) => a + b, 0) / this.window.length;
     const sorted = [...this.window].sort((a, b) => a - b);
     const typical = sorted[Math.floor(sorted.length * 0.7)] ?? mean;
     this.window.length = 0;
     if (this.acquitted > 0) {
-      this.heavy = typical > this.pace.budgetMs * HEAVY.acquitted;
+      this.heavy = typical > onTime * HEAVY.acquitted;
       return false;
     }
-    this.heavy = this.scale === this.pace.least && typical > this.pace.budgetMs * HEAVY.floor;
+    this.heavy = this.scale === this.pace.least && typical > onTime * HEAVY.floor;
     const before = this.scale;
-    if (typical > this.pace.budgetMs * 1.12) {
+    if (typical > onTime * 1.12) {
       this.start ??= [this.scale, typical];
       const [from, slow] = this.start;
       if ((this.scale / from) ** 2 <= PROOF && typical > slow * GAIN) {
@@ -74,12 +100,12 @@ export class Governor {
       this.ceiling = Math.max(this.pace.least, this.scale - 0.04);
       this.sinceDrop = 0;
       // The cost follows the number of pixels, the square of the scale.
-      const wanted = this.scale * Math.max(0.7, Math.sqrt(this.pace.budgetMs / typical));
+      const wanted = this.scale * Math.max(0.7, Math.sqrt(onTime / typical));
       this.scale = Math.max(this.pace.least, wanted);
     } else {
       this.start = null;
     }
-    if (typical < this.pace.budgetMs * 1.03 && this.scale < this.ceiling) {
+    if (typical < onTime * 1.03 && this.scale < this.ceiling) {
       this.scale = Math.min(this.ceiling, this.scale + 0.06);
     }
     this.scale = Math.round(this.scale * 50) / 50;

@@ -53,6 +53,30 @@
   animation: scene-note 0s var(--motion-notice-delay) both;
 }
 
+/* What moves by itself for longer than a glance can be stopped (DESIGN §2). */
+.scene__still {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: var(--color-bg);
+  border: 0;
+  cursor: pointer;
+}
+
+.scene__still:hover {
+  text-decoration: underline;
+}
+
+.scene__still:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: -5px;
+}
+
 .scene__note--fallback {
   animation: none;
 }
