@@ -35,6 +35,7 @@ from vega.sim.history import (
 from vega.sim.ledger import (
     build_ledger_row,
     load_daily_ledger_rows,
+    refuse_coarser,
     satellite_resolution_for,
     update_daily_ledger,
 )
@@ -121,6 +122,7 @@ def backfill_days(
                 adr_dir=adr_dir,
                 topology_path=topology_path,
             )
+            refuse_coarser(history_dir, day, out.manifest)
             row = build_ledger_row(out, day_kind="observed", updated_utc=stamp)
             write_history_day(history_dir, day, quarters=out.timeseries, manifest=out.manifest)
         except Exception as exc:

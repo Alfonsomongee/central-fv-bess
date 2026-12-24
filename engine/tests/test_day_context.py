@@ -32,7 +32,7 @@ from vega.sim.backfill import backfill_days
 from vega.sim.day_context import build_day_context, missing_sections
 from vega.sim.history import compact_months, read_history_manifest, write_history_index
 from vega.sim.history_guard import lost_history
-from vega.sim.ledger import satellite_resolution_for
+from vega.sim.ledger import load_daily_ledger_rows, satellite_resolution_for
 from vega.verify import verify_live_runs
 
 DAY = date(2026, 12, 22)
@@ -226,6 +226,19 @@ def test_a_source_that_fails_later_does_not_erase_what_there_was(tmp_path: Path)
     assert _json(archived) == before == _json(tmp_path / "out" / "observed.context.json")
 
 
+def test_an_auction_that_fails_later_keeps_its_earlier_price(tmp_path: Path) -> None:
+    publish_offline(tmp_path)
+    archived = tmp_path / "history" / "context" / f"{YESTERDAY}.json"
+    before = _json(archived)["intraday"]["auctions"]
+    assert all(a["available"] for a in before)
+
+    def only_the_first(url: str) -> str:
+        return synthetic_auctions(url) if url == before[0]["url"] else _not_found(url)
+
+    publish_offline(tmp_path, NOW + timedelta(hours=1), fetch_text=only_the_first)
+    assert _json(archived)["intraday"]["auctions"] == before
+
+
 def test_the_compaction_of_the_month_leaves_the_context(tmp_path: Path) -> None:
     publish_offline(tmp_path)
     history = tmp_path / "history"
@@ -295,6 +308,35 @@ def test_a_day_closed_with_hourly_radiation_is_repeated_with_it(tmp_path: Path) 
     # Without its manifest (days archived before 2026-12-22) the closed row is enough.
     (history / "days" / f"{YESTERDAY}.manifest.json").unlink()
     assert satellite_resolution_for(history, YESTERDAY) == "hourly"
+
+
+def test_a_closed_day_does_not_go_from_ten_minutes_back_to_hours(tmp_path: Path) -> None:
+    publish_offline(tmp_path)
+    history, out = tmp_path / "history", tmp_path / "out"
+    # The synthetic satellite answers by hours: the archived day says that it had ten minutes.
+    archived = history / "days" / f"{YESTERDAY}.manifest.json"
+    manifest = _json(archived)
+    assert manifest["sources"]["weather"]["satellite_resolution_min"] == 60
+    manifest["sources"]["weather"]["satellite_resolution_min"] = 10
+    write_json(archived, manifest)
+    kept = [
+        archived,
+        history / "days" / f"{YESTERDAY}.parquet",
+        out / "observed.parquet",
+        out / "observed.manifest.json",
+    ]
+    before = [sha256_file(p) for p in kept]
+    row = load_daily_ledger_rows(history)[0]
+
+    publish_offline(tmp_path, NOW + timedelta(hours=1))
+    assert [sha256_file(p) for p in kept] == before
+    assert load_daily_ledger_rows(history)[0] == row
+    observed, today, _ = _json(out / "index.json")["runs"]
+    assert observed["available"]
+    assert "stays as it was" in observed["last_attempt"]["reason"]
+    # The day in progress has nothing to protect: it goes on with what there is.
+    assert today["available"]
+    assert "last_attempt" not in today
 
 
 def test_a_day_filled_afterwards_gets_its_context(tmp_path: Path) -> None:

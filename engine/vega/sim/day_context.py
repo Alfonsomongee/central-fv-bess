@@ -293,7 +293,8 @@ def write_context(path: Path, context: dict[str, Any]) -> Path:
 def archive_context(history_dir: Path, context: dict[str, Any]) -> dict[str, Any]:
     """Archive the context of a closed day and return what was archived.
 
-    A section that arrived in an earlier run is not lost because its source fails in this one.
+    What arrived in an earlier run is not lost because its source fails in this one: neither a
+    section nor one of the intraday auctions.
     """
     path = history_dir / CONTEXT_DIR / f"{context['date_local']}.json"
     earlier = read_json_object(path)
@@ -304,5 +305,15 @@ def archive_context(history_dir: Path, context: dict[str, Any]) -> dict[str, Any
             if not context[name]["available"] and earlier.get(name, {}).get("available")
         }
         context = context | kept
+        if "intraday" not in kept:
+            context["intraday"] = _keep_auctions(earlier.get("intraday", {}), context["intraday"])
     write_context(path, context)
     return context
+
+
+def _keep_auctions(earlier: dict[str, Any], section: dict[str, Any]) -> dict[str, Any]:
+    if not section["available"] or not earlier.get("available"):
+        return section
+    had = {a["auction"]: a for a in earlier["auctions"] if a["available"]}
+    auctions = [a if a["available"] else had.get(a["auction"], a) for a in section["auctions"]]
+    return section | {"auctions": auctions}

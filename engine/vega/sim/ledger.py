@@ -106,6 +106,31 @@ def satellite_resolution_for(history_dir: Path, day: date) -> SatelliteResolutio
     return "native" if "satellite_resolution_min" in weather else "hourly"
 
 
+class CoarserRadiationError(RuntimeError):
+    """A closed day was repeated with radiation of a longer step than the one it has."""
+
+
+def refuse_coarser(history_dir: Path, day: date, manifest: dict[str, Any]) -> None:
+    """Stop before a closed ``day`` is replaced by a worse one (ADR 0047).
+
+    Its radiation of 10 minutes can fail to arrive when the day is repeated. What is published
+    then stays as it is, instead of moving to the hourly figures.
+    """
+    archived = read_history_manifest(history_dir, day) or {}
+    had = _radiation_step_min(archived)
+    has = _radiation_step_min(manifest)
+    if had is not None and has is not None and has > had:
+        raise CoarserRadiationError(
+            f"{day.isoformat()} is closed with radiation every {had} min and only {has} min "
+            "arrived: it stays as it was"
+        )
+
+
+def _radiation_step_min(manifest: dict[str, Any]) -> int | None:
+    step = manifest.get("sources", {}).get("weather", {}).get("satellite_resolution_min")
+    return None if step is None else int(step)
+
+
 def build_ledger_row(output: LaunchDayOutput, *, day_kind: str, updated_utc: str) -> dict[str, Any]:
     """Build one idempotent daily summary row from a simulated ``observed`` or ``today`` run."""
     mf = output.manifest

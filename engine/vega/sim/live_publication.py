@@ -36,6 +36,7 @@ from vega.sim.launch_day import LaunchDayOutput, write_launch_day_artifacts
 from vega.sim.ledger import (
     build_ledger_row,
     load_daily_ledger_rows,
+    refuse_coarser,
     satellite_resolution_for,
     update_daily_ledger,
 )
@@ -135,6 +136,8 @@ def run_real_days(
             topology_path=topology_path,
         )
         row = None
+        if history_dir is not None and kind == "observed":
+            refuse_coarser(history_dir, day, out.manifest)
         if history_dir is not None:
             if kind == "scheduled":
                 save_forecast_snapshot(out, history_dir, issued_utc=stamp, pv_model_hash=pv_hash)

@@ -129,8 +129,6 @@ Formato de cada entrada:
     `dist/media/`, fuera de git.
 - No hecho o a medias: sonido y balance diario por tecnología de REData (ver §1 de la PR). El despiece del contenedor sigue oculto
   (OPEN_QUESTIONS). Los letreros de los equipos no llevan texto legible.
-- Un riesgo conocido: si un día cerrado con irradiancia de 10 minutos se recalcula mientras esa petición falla, vuelve al
-  modo horario y sus cifras cambian.
 - Desviaciones de CLAUDE.md o del plan: ninguna.
 
 ### 2026-12-23 — Claude Code — motor fiable, archivo de días y web más clara (`feat/max-level`)
