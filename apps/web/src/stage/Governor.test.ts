@@ -16,8 +16,17 @@ describe("Governor", () => {
     const g = new Governor({ budgetMs: 16.7, least: 0.5 });
     feed(g, 33, 14);
     expect(g.scale).toBeLessThan(0.8);
-    feed(g, 60, 400);
+    // A picture so dear that even its floor is late, though each cut helps.
+    for (let i = 0; i < 400; i++) g.frame(120 * g.scale ** 2);
     expect(g.scale).toBe(0.5);
+  });
+
+  it("keeps every pixel when the browser itself halves the frames", () => {
+    const g = new Governor({ budgetMs: 16.7, least: 0.5 });
+    feed(g, 33.3, 28);
+    expect(g.scale).toBe(1);
+    feed(g, 33.3, 600);
+    expect(g.scale).toBe(1);
   });
 
   it("does not go straight back to a resolution that was too much", () => {
