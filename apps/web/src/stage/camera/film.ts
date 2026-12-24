@@ -93,7 +93,7 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
         shot("Out to the grid", 30, [[ae + 15, 4.5, an + 27], [tower[0] - 2, 14, tower[1]]], [[ae + 12, 6, an + 20], [tower[0] - 2, 16, tower[1]]], 15),
       ],
       4: [shot("The whole day", 28, [[fe + 60, 120, fn + 250], [se - 30, 0, sn]], [[fe + 40, 112, fn + 210], [se - 30, 0, sn]], 24)],
-      5: [shot("A year of nights like this", 24, [[fe + 700, 330, fn - 1500], [fe, 0, fn]], [[fe + 640, 320, fn - 1460], [fe, 0, fn]], 30)],
+      5: [shot("A year of nights like this", 22, [[be - 79, 15, bn - 89], [be + 71, 22, bn + 11]], [[be - 70, 13, bn - 93], [be + 73, 21, bn + 11]], 30)],
       6: [shot("Where the grid is held", 28, [[se - 110, 40, sn - 118], [se - 44, 0, sn - 2]], [[se - 100, 37, sn - 122], [se - 44, 0, sn - 2]], 20)],
     },
   };

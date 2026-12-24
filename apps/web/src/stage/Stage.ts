@@ -61,6 +61,7 @@ export class Stage {
   private readonly closeUp: RenderPipeline;
   private readonly scenePass: PassNode;
   private readonly focus = uniform(1);
+  private readonly punch = uniform(1);
   private readonly near = uniform(1);
   private readonly blurPx = uniform(0);
   private readonly noise: ReturnType<typeof createNoise>;
@@ -130,7 +131,7 @@ export class Stage {
       const rods = this.dark.mul(smoothstep(0.3, 0.09, seen));
       c.assign(mix(c, vec3(...DARK_VISION.tint).mul(seen), rods));
       const grey = luminance(c);
-      const graded = max(mix(vec3(grey), c, POST.saturation), 0).div(0.18).pow(POST.contrast).mul(0.18);
+      const graded = max(mix(vec3(grey), c, POST.saturation), 0).div(0.18).pow(this.punch).mul(0.18);
       return renderOutput(vec4(graded, 1), AgXToneMapping, SRGBColorSpace);
     })();
     this.pipeline.outputNode = develop(colour.rgb);
@@ -199,6 +200,7 @@ export class Stage {
     const golden = Math.min(1, Math.max(0, (18 - (Math.asin(state.sun[1]) * 180) / Math.PI) / 15));
     this.daySky = EXPOSURE.skyDay + (EXPOSURE.skyGolden - EXPOSURE.skyDay) * golden * golden * (3 - 2 * golden);
     this.warm = golden * (1 - this.night);
+    this.punch.value = POST.contrast + POST.noonContrast * (1 - golden) * (1 - this.night);
     this.balance.value.set(...POST.goldenBalance).subScalar(1).multiplyScalar(this.warm).addScalar(1);
     // A photocell: the yard lights up as the sun goes down.
     const below = (Math.asin(state.sun[1]) * 180) / Math.PI;

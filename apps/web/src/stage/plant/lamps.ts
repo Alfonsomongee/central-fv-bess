@@ -32,7 +32,8 @@ export class Lamps {
       If(this.power.greaterThan(0.001).and(near), () => {
         Loop(this.places.length, ({ i }) => {
           const to = this.list.element(int(i)).xyz.sub(position).toVar();
-          const d2 = max(to.dot(to), 7).toVar();
+          // No closer than the arm: the post of the lamp would burn white.
+          const d2 = max(to.dot(to), 42).toVar();
           const dir = to.div(d2.sqrt()).toVar();
           const down = max(dir.y, 0);
           // Street luminaire: wide beam cut at its edge, so each lamp draws its pool.
