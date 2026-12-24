@@ -8,14 +8,8 @@ import { useLocale, useMessages } from "../i18n";
 
 const SIDE_LEFT = 3 as unknown as uPlot.Axis.Side;
 
-function eventAreaFill(u: uPlot): CanvasGradient | string {
-  const { top, height } = u.bbox;
-  if (!(height > 0)) return color.trendFill;
-  const g = u.ctx.createLinearGradient(0, top, 0, top + height);
-  g.addColorStop(0, color.trendFill);
-  g.addColorStop(1, `${color.surface}00`);
-  return g;
-}
+/** Height of the plot: with the ruler under the scene, the two magnitudes of the event have one chart each. */
+const PLOT_H = 168;
 
 function EventMiniPlot({
   title,
@@ -59,7 +53,7 @@ function EventMiniPlot({
     const host = hostRef.current;
     if (!host) return;
     const width = Math.max(240, Math.floor(host.clientWidth));
-    const height = 76;
+    const height = PLOT_H;
 
     const opts: uPlot.Options = {
       width,
@@ -80,8 +74,8 @@ function EventMiniPlot({
           stroke: color.textSecondary,
           grid: { stroke: color.trendGrid, width: 1 },
           ticks: { stroke: color.line, width: 1, size: 3 },
-          font: `11px ${fontFamily.data}`,
-          size: 20,
+          font: `13px ${fontFamily.data}`,
+          size: 24,
           splits: (_u, _axisIdx, scaleMin, scaleMax) => {
             const span = scaleMax - scaleMin;
             const step = span / 4;
@@ -94,11 +88,11 @@ function EventMiniPlot({
           stroke: color.textSecondary,
           grid: { stroke: color.trendGrid, width: 1 },
           ticks: { stroke: color.line, width: 1, size: 3 },
-          font: `11px ${fontFamily.data}`,
+          font: `13px ${fontFamily.data}`,
           size: 50,
           label: unit,
-          labelSize: 11,
-          labelFont: `11px ${fontFamily.data}`,
+          labelSize: 14,
+          labelFont: `13px ${fontFamily.data}`,
           values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: unit === "Hz" ? 2 : 0, locale })),
         },
       ],
@@ -108,14 +102,14 @@ function EventMiniPlot({
           label: gfmLabel,
           stroke: activeMode === "gfm" ? color.textPrimary : color.textSecondary,
           width: activeMode === "gfm" ? 2.2 : 1.3,
-          ...(activeMode === "gfm" ? { fill: eventAreaFill } : { dash: [4, 3] }),
+          ...(activeMode === "gfm" ? {} : { dash: [4, 3] }),
           points: { show: false },
         },
         {
           label: gflLabel,
           stroke: activeMode === "gfl" ? color.textPrimary : color.textSecondary,
           width: activeMode === "gfl" ? 2.2 : 1.3,
-          ...(activeMode === "gfl" ? { fill: eventAreaFill } : { dash: [4, 3] }),
+          ...(activeMode === "gfl" ? {} : { dash: [4, 3] }),
           points: { show: false },
         },
       ],
@@ -264,8 +258,6 @@ export function EventChartPanel({
   );
 
   const tArr = useMemo(() => Array.from(numeric.t_s), [numeric.t_s]);
-  const fGfm = useMemo(() => Array.from(numeric.f_gfm_hz), [numeric.f_gfm_hz]);
-  const fGfl = useMemo(() => Array.from(numeric.f_gfl_hz), [numeric.f_gfl_hz]);
   const pGfm = useMemo(() => Array.from(numeric.p_bess_gfm_mw), [numeric.p_bess_gfm_mw]);
   const pGfl = useMemo(() => Array.from(numeric.p_bess_gfl_mw), [numeric.p_bess_gfl_mw]);
 
@@ -279,7 +271,7 @@ export function EventChartPanel({
           {t.eventPanelTitle}
         </h2>
         <p className="event-panel__scope">
-          ANDES {manifest.andes_version} — {manifest.gfm_model} {t.eventVs} {manifest.gfl_model} ({t.eventNoEmtBadge})
+          ANDES {manifest.andes_version}, {manifest.gfm_model} {t.eventVs} {manifest.gfl_model} ({t.eventNoEmtBadge})
         </p>
         <p className="event-panel__note">
           <strong className="event-panel__note-mark">{t.eventIllustrativeMark}</strong> {t.eventIllustrativeNote}
@@ -358,23 +350,6 @@ export function EventChartPanel({
           </div>
         </dl>
       </details>
-
-      <EventMiniPlot
-        title={t.eventPlotFreq}
-        unit="Hz"
-        digits={2}
-        tArr={tArr}
-        gfmArr={fGfm}
-        gflArr={fGfl}
-        tripSec={manifest.contingency_time_s}
-        cursorIdx={cursorIdx}
-        activeMode={mode}
-        gfmLabel={t.eventGfmLabel}
-        gflLabel={t.eventGflLabel}
-        illustrativeTitle={t.illustrative}
-        locale={locale}
-        onSelectIdx={setCursorIdx}
-      />
 
       <EventMiniPlot
         title={t.eventPlotBess}

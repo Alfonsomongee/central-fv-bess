@@ -16,7 +16,7 @@ import { DESTINATION_COLOUR, type Destination } from "./yearPaint";
 
 const YearStage = lazy(() => import("../stage/YearStage").then((m) => ({ default: m.YearStage })));
 
-const DESTINATIONS: readonly Destination[] = ["grid", "store", "deliver", "lost"];
+const DESTINATIONS: readonly Destination[] = ["grid", "store", "deliver", "lost", "rest"];
 const READING_ID = "year-reading";
 
 function Reading({ chosen, reading }: { readonly chosen: boolean; readonly reading: CellReading | null }) {

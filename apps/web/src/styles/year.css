@@ -76,6 +76,8 @@
   margin-right: var(--space-1);
   vertical-align: -1px;
   background: var(--swatch);
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
 }
 
 .landscape__legend li[data-on] {
@@ -137,6 +139,14 @@
   background: var(--color-surface);
   transform: translateY(50%);
   pointer-events: none;
+}
+
+.tapestry__tick[data-edge="foot"] {
+  transform: none;
+}
+
+.tapestry__tick[data-edge="top"] {
+  transform: translateY(100%);
 }
 
 .tapestry__months {

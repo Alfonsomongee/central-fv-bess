@@ -6,7 +6,7 @@ import { monthLabel } from "./format";
 import { cellForKey, monthStarts, type YearCell } from "./yearCells";
 import { paintYear } from "./yearPaint";
 
-const HOURS = [6, 12, 18];
+const HOURS = [0, 6, 12, 18, 24];
 /** Where the keys start when nothing is chosen: noon of the middle of the year. */
 const START_SHARE = 0.5;
 
@@ -84,7 +84,7 @@ export function Tapestry({
           </>
         )}
         {HOURS.map((h) => (
-          <span key={h} className="tapestry__tick" style={{ bottom: pct(h / 24) }} aria-hidden="true">
+          <span key={h} className="tapestry__tick" data-edge={h === 0 ? "foot" : h === 24 ? "top" : undefined} style={{ bottom: pct(h / 24) }} aria-hidden="true">
             {`${String(h)} h`}
           </span>
         ))}

@@ -19,20 +19,22 @@ export function HeroHeader({
   return (
     <header className="hiw-hero">
       <h1 className="hiw-title">{t.hiwTitle}</h1>
-      <p className="hiw-lead">{t.hiwLead}</p>
-      <div className="hiw-notice" role="note">
-        <p className="hiw-notice__text">{t.hiwScopeNotFor}</p>
-        <p className="hiw-notice__text">{t.hiwModelBoundary}</p>
+      <div className="hiw-hero__text">
+        <p className="hiw-lead">{t.hiwLead}</p>
+        <div role="note">
+          <p className="hiw-notice__text">{t.hiwScopeNotFor}</p>
+          <p className="hiw-notice__text">{t.hiwModelBoundary}</p>
+        </div>
+        <AuthorSection />
+        <p className="hiw-doclinks">
+          <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/MODEL_CARD.md`} target="_blank" rel="noreferrer">
+            {t.hiwLinkModelCard}
+          </a>
+          <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/VALIDATION.md`} target="_blank" rel="noreferrer">
+            {t.hiwLinkValidation}
+          </a>
+        </p>
       </div>
-      <AuthorSection />
-      <p className="hiw-doclinks">
-        <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/MODEL_CARD.md`} target="_blank" rel="noreferrer">
-          {t.hiwLinkModelCard}
-        </a>
-        <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/VALIDATION.md`} target="_blank" rel="noreferrer">
-          {t.hiwLinkValidation}
-        </a>
-      </p>
       <nav className="hiw-toc" aria-label={t.hiwTocLabel}>
         <a className="hiw-toc__link" href="#hiw-design">
           {t.hiwTocDesign}

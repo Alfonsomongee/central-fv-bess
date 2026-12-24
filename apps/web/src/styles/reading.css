@@ -48,15 +48,8 @@ b {
   line-height: 1.6;
 }
 
-.hiw-notice {
-  max-width: var(--measure-reading);
-  margin: var(--space-2) 0;
-  padding: var(--space-2);
-  background: var(--color-raised);
-  border-left: 2px solid var(--color-text-secondary);
-}
-
 .hiw-notice__text {
+  max-width: var(--measure-reading);
   margin: 0;
   font-size: var(--fs-md);
   line-height: 1.5;
@@ -75,29 +68,40 @@ b {
   font-size: var(--fs-xs);
 }
 
-/* Quick section index for /como-esta-hecho */
+/* What it is on the left and where to go on the right; on a phone, one after the other. */
+.hiw-hero:not(.hiw-hero--tabs) {
+  display: grid;
+  grid-template-columns: minmax(0, var(--measure-reading)) minmax(0, 1fr);
+  column-gap: var(--space-8);
+}
+
+.hiw-hero > .hiw-title,
+.hiw-hero > .hiw-meta {
+  grid-column: 1 / -1;
+}
+
 .hiw-toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
+  display: grid;
+  align-content: start;
+  justify-items: start;
 }
 
 .hiw-toc__link {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  font-size: var(--fs-lg);
+  font-stretch: 84%;
+  font-weight: 620;
   text-decoration: none;
-  padding: var(--space-half) 0;
-  border-bottom: 1px solid transparent;
-  transition: color var(--motion-base) var(--easing), border-color var(--motion-base) var(--easing);
 }
 
 .hiw-toc__link:hover,
 .hiw-toc__link:focus-visible {
-  color: var(--color-text);
-  border-bottom-color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 .hiw-meta,

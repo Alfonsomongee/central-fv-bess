@@ -22,6 +22,11 @@
     padding: 0 var(--space-2);
   }
 
+  /* The words are the other tab. */
+  .hud--charts .plinth {
+    display: none;
+  }
+
   .event-panel {
     top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--event-tabs-h));
     left: 0;
@@ -88,14 +93,20 @@
     transform: translateY(-50%);
   }
 
-  /* Links in rows: each row is 44 px, so that no area takes from the next one. */
-  .hiw-doclinks,
+  .hiw-hero:not(.hiw-hero--tabs) {
+    display: block;
+  }
+
   .hiw-toc {
+    margin-top: var(--space-3);
+  }
+
+  /* Links in rows: each row is 44 px, so that no area takes from the next one. */
+  .hiw-doclinks {
     row-gap: 0;
   }
 
-  .hiw-doclinks > *,
-  .hiw-toc__link {
+  .hiw-doclinks > * {
     display: inline-flex;
     align-items: center;
     box-sizing: border-box;

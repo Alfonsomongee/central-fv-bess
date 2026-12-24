@@ -53,39 +53,48 @@ function Breaker({ x, y, sw, labelX }: { x: number; y: number; sw: TopologySwitc
 const ACCESS_PX = 40;
 /** Bends of the way from the medium-voltage busbar up to the grid. */
 const TRUNK = { busX: 286, busY: 246, bendY: 206, lineX: 320, topY: 32 } as const;
+/** Ends of the two busbars, on each side of the coupler. */
+const COUPLER = [308, 332] as const;
 const PV_XS = [56, 128, 200, 272] as const;
 const BESS_XS = [368, 440, 512, 584] as const;
 const STORING = mix(color.battery, color.surface, 0.55);
 
+const box = (x0: number, y0: number, x1: number, y1: number): string => `M${String(x0)} ${String(y0)}H${String(x1)}V${String(y1)}H${String(x0)}z`;
+
 /**
- * The power under the symbols, in the pigments of the plant and as thick as its megawatts: the sun comes down
- * from its four circuits to the busbar, and there it goes to the grid or crosses the coupler to the battery.
+ * The power under the symbols, in the pigments of the plant and as thick as its megawatts. The strand of each
+ * circuit climbs to its busbar and lies under it beside those that come from further away; at the end of the
+ * bar the sun goes up to the grid or crosses the coupler to the battery.
  */
 function Flows({ snap }: { readonly snap: SingleLineSnapshot }) {
   const px = (mw: number) => (Math.max(0, mw) / snap.poiAccessMw) * ACCESS_PX;
-  const store = Math.max(0, -snap.pBessMw);
-  const deliver = px(snap.pBessMw);
-  const direct = px(snap.pPvMw - store);
   const { busX, busY, bendY, lineX, topY } = TRUNK;
-  // The two pigments climb side by side; which one is on the left does not change at the bends.
-  const climb = (off: number) => `M${String(busX + off)} ${String(busY)}V${String(bendY + off)}H${String(lineX + off)}V${String(topY)}`;
-  const last = PV_XS.length;
+  const store = px(-snap.pBessMw);
+  const deliver = px(snap.pBessMw);
+  const direct = Math.max(0, px(snap.pPvMw) - store);
+  const pvStrand = px(snap.pPvMw) / PV_XS.length;
+  const bessStrand = (store + deliver) / BESS_XS.length;
+  // The sun is on the left all the way up and the battery on the right.
+  const left = -(direct + deliver) / 2;
+  const seam = left + direct;
+  const right = -left;
+  const climb = (from: number, to: number) =>
+    [box(busX + from, bendY + from, busX + to, busY + to - from), box(busX + from, bendY + from, lineX + to, bendY + to), box(lineX + from, topY, lineX + to, bendY + to)].join("");
+  const [endA, startB] = COUPLER;
+  const middle = (endA + startB) / 2;
+  const bessEnd = deliver > 0 ? busX + seam : startB;
   return (
-    <g className="sld__flows" fill="none" aria-hidden="true">
-      {PV_XS.map((x, i) => (
-        <g key={x} stroke={color.sun}>
-          <path d={`M${String(x)} 340V${String(busY)}`} strokeWidth={px(snap.pPvMw / last)} />
-          <path d={`M${String(x)} ${String(busY)}H${String(PV_XS[i + 1] ?? busX)}`} strokeWidth={px((snap.pPvMw * (i + 1)) / last)} />
-        </g>
-      ))}
-      {BESS_XS.map((x, i) => (
-        <g key={x} stroke={store > 0 ? STORING : color.battery}>
-          <path d={`M${String(x)} 342V${String(busY)}`} strokeWidth={px(Math.abs(snap.pBessMw) / last)} />
-          <path d={`M${String(x)} ${String(busY)}H${String(BESS_XS[i - 1] ?? busX)}`} strokeWidth={px((Math.abs(snap.pBessMw) * (last - i)) / last)} />
-        </g>
-      ))}
-      <path d={climb(-deliver / 2)} stroke={color.sun} strokeWidth={direct} />
-      <path d={climb(direct / 2)} stroke={color.battery} strokeWidth={deliver} />
+    <g className="sld__flows" aria-hidden="true">
+      <g fill={color.sun}>
+        {pvStrand > 0 && PV_XS.map((x, i) => <path key={x} d={box(x - pvStrand / 2, busY, x + pvStrand / 2, 340) + box(x - pvStrand / 2, busY, store > 0 ? endA : busX + seam, busY + (i + 1) * pvStrand)} />)}
+        {direct > 0 && <path d={climb(left, seam)} />}
+        {store > 0 && <path d={`M${String(endA)} ${String(busY + direct)}L${String(middle)} ${String(busY + direct / 2)}v${String(store)}L${String(endA)} ${String(busY + direct + store)}z`} />}
+      </g>
+      <g fill={store > 0 ? STORING : color.battery}>
+        {bessStrand > 0 && BESS_XS.map((x, i) => <path key={x} d={box(x - bessStrand / 2, busY, x + bessStrand / 2, 342) + box(bessEnd, busY, x + bessStrand / 2, busY + (BESS_XS.length - i) * bessStrand)} />)}
+        {deliver > 0 && <path d={climb(seam, right)} />}
+        {store > 0 && <path d={`M${String(middle)} ${String(busY + direct / 2)}L${String(startB)} ${String(busY)}v${String(store)}L${String(middle)} ${String(busY + direct / 2 + store)}z`} />}
+      </g>
     </g>
   );
 }
@@ -239,7 +248,7 @@ export function SingleLineDiagram({
 
   const renderFeeder = (b: FeederBranch, x: number, idx: number, kind: "pv" | "bess") => {
     // Normal-state flow arrows use ISA-101 neutrals only (never voltage-level or alarm hues).
-    const arrowColor = b.flow === "down" ? color.textSecondary : color.textPrimary;
+    const arrowColor = b.flow === "down" ? color.textSecondary : kind === "bess" ? color.surface : color.textPrimary;
     return (
       <Part key={b.injection.id} id={b.equipmentId} area={[x - 30, 258, 60, 136]} label={`${b.equipmentId}: ${q(b.pMw, "MW", 1)}`} {...part}>
         <title>{`${b.injection.name[locale]} (${b.injection.rds}): ${t.sldOpenSheet}`}</title>
@@ -304,7 +313,7 @@ export function SingleLineDiagram({
         </div>
       </header>
 
-      <svg className="sld__svg" viewBox="0 0 640 434" preserveAspectRatio="xMidYMid meet" role="group" aria-label={t.sldAriaLabel}>
+      <svg className="sld__svg" viewBox="16 2 608 424" preserveAspectRatio="xMidYMid meet" role="group" aria-label={t.sldAriaLabel}>
         <Flows snap={snap} />
         {/* External Grid + POI HV bus */}
         <Part id="POI-REE" area={[150, 4, 410, 68]} label={`POI-REE: ${q(snap.pPoiMw, "MW", 1)}`} {...part}>
@@ -341,10 +350,10 @@ export function SingleLineDiagram({
             x={320}
             y={72}
             dir={snap.poiFlow}
-            stroke={snap.poiFlow === "down" ? color.controlRoomNormal : color.textPrimary}
+            stroke={snap.poiFlow === "down" ? color.controlRoomNormal : snap.pBessMw > snap.pPvMw ? color.surface : color.textPrimary}
           />
-          <Breaker x={320} y={96} sw={snap.cbLine} labelX={334} />
-          <text x={306} y={78} className="sld__micro" textAnchor="end">
+          <Breaker x={320} y={96} sw={snap.cbLine} labelX={346} />
+          <text x={294} y={78} className="sld__micro" textAnchor="end">
             {snap.evacLine.id}, {q(snap.evacLine.lengthKm, "km", 1)}
           </text>
         </Part>
@@ -359,7 +368,7 @@ export function SingleLineDiagram({
         <Part id="TR-30-220" area={[270, 122, 230, 112]} label={`TR-30-220 (${q(snap.mainTrafo.snMva, "MVA", 0)})`} {...part}>
           <title>{`${snap.mainTrafo.name[locale]}: ${t.sldOpenSheet}`}</title>
           <line x1={320} y1={114} x2={320} y2={156} stroke={color.textPrimary} strokeWidth={1} />
-          <Breaker x={320} y={134} sw={snap.cbTrafoHv} labelX={334} />
+          <Breaker x={320} y={134} sw={snap.cbTrafoHv} labelX={346} />
           <TrafoSymbol cx={320} cy={173} r={14} hvColor={voltageLevel.hv220} lvColor={voltageLevel.mv30} oltc={snap.mainTrafo.hasOltc} />
           <text x={346} y={168} className="sld__label">
             {snap.mainTrafo.id}, {q(snap.mainTrafo.snMva, "MVA", 0)}
@@ -375,7 +384,7 @@ export function SingleLineDiagram({
             stroke={color.textPrimary}
             strokeWidth={1}
           />
-          <Breaker x={286} y={222} sw={snap.cbTrafoMv} labelX={300} />
+          <Breaker x={286} y={222} sw={snap.cbTrafoMv} labelX={260} />
         </Part>
 
         {/* GIS MV Busbars A (PV) and B (BESS) + Coupler */}

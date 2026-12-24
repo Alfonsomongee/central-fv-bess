@@ -303,6 +303,9 @@
 }
 
 .sld__svg {
+  /* In units of the drawing, which the panel shows a little smaller. */
+  --sld-fs: 14px;
+
   display: block;
   flex: 1 1 0;
   width: 100%;
@@ -316,8 +319,6 @@
 }
 
 .sld__flows {
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
   pointer-events: none;
 }
 
@@ -406,7 +407,7 @@
   fill: var(--color-text-secondary);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
-  font-size: var(--fs-xs);
+  font-size: var(--sld-fs);
 }
 
 .sld__label {
@@ -428,7 +429,7 @@
   fill: var(--color-text);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
-  font-size: var(--fs-xs);
+  font-size: var(--sld-fs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -436,7 +437,7 @@
   fill: var(--color-text-secondary);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
-  font-size: var(--fs-xs);
+  font-size: var(--sld-fs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -444,7 +445,7 @@
   fill: var(--color-text);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
-  font-size: var(--fs-xs);
+  font-size: var(--sld-fs);
   font-weight: 500;
 }
 
@@ -452,7 +453,7 @@
   fill: var(--color-text-secondary);
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
-  font-size: var(--fs-xs);
+  font-size: var(--sld-fs);
 }
 
 .sld__illustrative {
@@ -972,6 +973,11 @@
   .now__readings {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-1) var(--space-2);
+  }
+
+  .now__context {
+    display: block;
+    margin-left: 0;
   }
 
   .now__chart {
