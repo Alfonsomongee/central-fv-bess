@@ -43,3 +43,34 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* --- From one page to another --- */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--easing);
+}
+
+/* What was there goes first, so that two texts are never read one over the other. */
+::view-transition-old(root) {
+  animation-duration: 120ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-delay: 100ms;
+  animation-fill-mode: both;
+}
+
+/* The scene keeps its proportions while its frame changes. */
+::view-transition-old(scene),
+::view-transition-new(scene) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The title takes the focus when a page arrives; it is not a control and wears no ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}

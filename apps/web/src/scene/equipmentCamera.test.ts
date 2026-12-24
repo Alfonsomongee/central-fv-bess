@@ -28,4 +28,19 @@ describe("equipment framing (DESIGN §8: directory → camera)", () => {
     if (!block || !circuit) throw new Error("expected poses");
     expect(circuit.position[1]).toBeLessThan(block.position[1] * 1.1);
   });
+
+  it("stands by a machine lower than over a block, for its size", () => {
+    const machine = equipmentCameraPose([[0, 0, 30, 30]]);
+    const block = equipmentCameraPose([[0, 0, 300, 300]]);
+    if (!machine || !block) throw new Error("expected poses");
+    expect(machine.position[1] / 30).toBeLessThan((block.position[1] / 300) * 0.6);
+  });
+
+  it("follows the line from its far end, near the ground", () => {
+    const line = equipmentCameraPose([[-12, 0, 12, 2000]]);
+    if (!line) throw new Error("expected a pose");
+    expect(line.position[2]).toBeLessThan(0);
+    expect(line.target[2]).toBeGreaterThan(line.position[2]);
+    expect(line.position[1]).toBeLessThan(30);
+  });
 });

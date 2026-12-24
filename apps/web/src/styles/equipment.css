@@ -40,8 +40,10 @@
 .sheet__title,
 .directory__title {
   margin: 0;
-  font-size: var(--fs-lg);
-  font-weight: 500;
+  font-size: var(--fs-xl);
+  font-stretch: 84%;
+  font-weight: 620;
+  line-height: 1.1;
 }
 
 .sheet__ids,
@@ -102,16 +104,23 @@
 
 .sheet__now-value {
   margin: var(--space-half) 0 var(--space-1);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-display);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sheet__now-value .sheet__now-time {
+  font-size: var(--fs-md);
+  font-stretch: var(--stretch-data);
+  font-weight: 400;
 }
 
 .sheet__trend-wrap {
   position: relative;
   width: 100%;
-  height: calc(5 * var(--space-1));
+  height: calc(7 * var(--space-1));
 }
 
 .sheet__trend {

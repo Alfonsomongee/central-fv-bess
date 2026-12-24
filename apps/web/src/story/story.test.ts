@@ -16,6 +16,7 @@ import {
   chapterAtStep,
   chapterHeadline,
   chapterStep,
+  headlineHour,
   chapterTexts,
   CLOSE_CHAPTER,
   counterfactualBeat,
@@ -183,6 +184,12 @@ describe("chapter times and headlines", () => {
     const h = chapterHeadline(3, run, registry);
     expect(h?.value).toBe(valueAt(run, "p_bess_mw", chapterStep(run, 3)));
     expect(h?.value ?? 0).toBeGreaterThan(0);
+  });
+
+  it("knows the hour of a figure that is a reading, and none for a size or a sum", () => {
+    expect(headlineHour(2, run)).toBe(run.localTime[chapterStep(run, 2)]);
+    expect(headlineHour(3, run, false, 1)).toBeNull();
+    expect(headlineHour(BALANCE_CHAPTER, run)).toBeNull();
   });
 
   it("takes the balance headline from the manifest and the closing one from the year", () => {

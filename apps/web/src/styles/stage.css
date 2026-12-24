@@ -9,6 +9,8 @@
 
 .scene {
   position: relative;
+  /* From one page to another the scene is the same one: it moves to its new place while the rest fades. */
+  view-transition-name: scene;
   z-index: var(--z-scene);
   min-height: 0;
   background: var(--color-raised);

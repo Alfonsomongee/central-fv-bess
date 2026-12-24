@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import type { EventData } from "../data/event";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
+import { useRunStore } from "../data/store";
 import type { YearData } from "../data/year";
 import { useYearStore } from "../data/yearStore";
 import { RetryNote } from "../errors/RetryNote";
@@ -13,6 +14,7 @@ import {
   BALANCE_CHAPTER,
   beatText,
   chapterHeadline,
+  headlineHour,
   chapterSpec,
   chapterTexts,
   CLOSE_CHAPTER,
@@ -64,11 +66,14 @@ export function Beat({
   const loadYear = useYearStore((s) => s.load);
 
   const spec = chapterSpec(chapter);
+  const comparator = hasCounterfactual(chapter) && beat === counterfactualBeat(chapter);
+  const without = comparator && active && counterfactual;
+  // Once the visitor moves the clock, the figure says which hour it belongs to.
+  const hour = headlineHour(chapter, run, without, beat);
+  const moved = useRunStore((s) => active && hour !== null && run.localTime[s.step] !== hour);
   if (spec.isEvent && !event) return null;
   const text = beatText(chapter, beat, locale);
   const chapterText = chapterTexts[locale][chapter];
-  const comparator = hasCounterfactual(chapter) && beat === counterfactualBeat(chapter);
-  const without = comparator && active && counterfactual;
   // The closing needs the year: until it has been read, the plinth says so instead of guessing.
   const yearPending = chapter === CLOSE_CHAPTER && year === null;
   const body = without ? (chapterText?.bodyCounterfactual ?? text.body) : text.body;
@@ -110,7 +115,10 @@ export function Beat({
             >
               {figure}
             </span>
-            <span className="beat__label">{label}</span>
+            <span className="beat__label">
+              {label}
+              {moved && hour !== null && ` ${t.beatAtHour.replace("{hour}", hour)}`}
+            </span>
           </p>
         )
       )}

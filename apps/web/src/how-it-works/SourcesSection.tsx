@@ -84,7 +84,7 @@ export function SourcesSection({ rows, runManifest }: { readonly rows: readonly 
           {t.navHistory}
         </Link>
         <Link className="hiw-back-link" href={controlHref}>
-          {t.navControlRoom} →
+          {t.navControlRoom}
         </Link>
       </nav>
     </section>

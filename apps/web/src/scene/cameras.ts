@@ -42,10 +42,16 @@ export function cutawayCameraPose(block: BessBlock): CameraPose {
   };
 }
 
-/** Shortest framed span (m), so a single container or trafo is not filmed from a few metres. */
-const MIN_FRAMED_SPAN_M = 60;
-/** Spans between which the view goes from over the shoulder to along the ground. */
+/** Shortest framed span (m): a mast of a few centimetres is still seen with its surroundings. */
+const MIN_FRAMED_SPAN_M = 26;
+/** Spans between which the view climbs from the height of the machine to over its shoulder. */
+const NEAR_M = [40, 160] as const;
+/** Spans between which it comes down again, to look along the ground. */
 const LONG_M = [500, 1500] as const;
+/** Height (m) of what is looked at in a machine; a field is looked at on the ground. */
+const MACHINE_EYE_M = 2.2;
+
+const between = (v: number, [from, to]: readonly [number, number]): number => Math.min(1, Math.max(0, (v - from) / (to - from)));
 
 /**
  * Framing of an equipment chosen from the directory or a shared link (DESIGN §8): a south-west
@@ -56,12 +62,21 @@ export function equipmentCameraPose(rects: readonly Rect[]): CameraPose | null {
   const box = union(rects);
   const [cx, cz] = centre(box);
   const span = Math.max(MIN_FRAMED_SPAN_M, box[2] - box[0], box[3] - box[1]);
-  // Machines are seen from above their shoulder. A circuit is hundreds of metres long: from there it would be a
-  // stamp on the plain, so the camera comes down to its near corner and looks along it.
-  const long = Math.min(1, Math.max(0, (span - LONG_M[0]) / (LONG_M[1] - LONG_M[0])));
-  const blend = (near: number, far: number) => near + (far - near) * long;
+  // A machine is visited: the camera stands by it, as high as a ladder. A block is seen from above its shoulder.
+  // A circuit is hundreds of metres long: from there it would be a stamp on the plain, so the camera comes down
+  // to its near corner and looks along it.
+  if (box[3] - box[1] > LONG_M[1]) {
+    // The line runs north: from its far end one follows the conductors to the plant.
+    return { target: at(cx, span * 0.004, box[1] + span * 0.2), position: at(cx - span * 0.022, span * 0.009, box[1] - span * 0.03) };
+  }
+  const wide = between(span, NEAR_M);
+  const long = between(span, LONG_M);
+  const blend = (machine: number, block: number, circuit: number) => {
+    const near = machine + (block - machine) * wide;
+    return near + (circuit - near) * long;
+  };
   return {
-    target: at(cx - span * blend(0, 0.14), 0, cz),
-    position: at(cx - span * blend(0.7, 0.56), span * blend(0.55, 0.085), cz - span * blend(0.95, 0.2)),
+    target: at(cx - span * blend(0, 0, 0.14), blend(MACHINE_EYE_M, 0, 0), cz),
+    position: at(cx - span * blend(0.62, 0.7, 0.56), span * blend(0.27, 0.55, 0.085), cz - span * blend(0.86, 0.95, 0.2)),
   };
 }

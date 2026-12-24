@@ -431,3 +431,12 @@ export function chapterHeadline(
   if (!vs) throw new RangeError(`chapter ${String(id)}: headline ${name} is not defined`);
   return resolveValue(vs, run, registry, chapterStep(run, id), event, year);
 }
+
+/** Hour of a headline that is a reading of the day, or null when it holds for any hour (a size, a sum of the day). */
+export function headlineHour(id: number, run: RunData, counterfactual = false, beat = 0): string | null {
+  const spec = chapterSpec(id);
+  const own = beat === 0 ? spec.headline : (spec.beats?.[beat - 1] ?? null);
+  const name = counterfactual && spec.counterfactualHeadline !== undefined ? spec.counterfactualHeadline : own;
+  const kind = name === null ? undefined : spec.values[name]?.source.kind;
+  return kind === "signal" ? (run.localTime[chapterStep(run, id)] ?? null) : null;
+}

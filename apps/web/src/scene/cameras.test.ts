@@ -23,7 +23,7 @@ describe("cameras of the equipment", () => {
     const large = equipmentCameraPose([[10, 20, 210, 320]]);
     if (!small || !large) throw new Error("no pose");
     const [x, z] = toScene(12, 23);
-    expect(small.target).toEqual([x, 0, z]);
+    expect([small.target[0], small.target[2]]).toEqual([x, z]);
     expect(large.position[1]).toBeGreaterThan(small.position[1]);
   });
 });
