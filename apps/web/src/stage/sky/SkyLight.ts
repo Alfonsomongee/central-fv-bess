@@ -60,7 +60,9 @@ export class SkyLight {
   private moonVector: Vec3 = [0, -1, 0];
   private moonPower = 0;
   private toSettle = 0;
-  private environmentExposure = 1;
+  /** Light of the sky on the scale of the picture, now and when the reflections were taken. */
+  private lit = 1;
+  private environmentLit = 1;
 
   constructor(renderer: WebGPURenderer, noise: Texture, quality: "high" | "low") {
     this.noise = noise;
@@ -178,16 +180,18 @@ export class SkyLight {
     this.clouds.bounce.value.set(...SOIL.dryGrass).multiply(this.sunlight.value.clone().multiplyScalar(up).add(this.clouds.ambient.value));
     this.clouds.air.value = 0.014 + 0.12 * s.aod;
     this.skyView.render(renderer);
+    this.lit = exposure * luminance(ambient);
     if (cut) {
-      this.maps.drawAll(renderer, exposure);
+      this.maps.drawAll(renderer, this.lit);
       this.toSettle = 0;
     } else {
       this.toSettle = this.maps.stripsToSettle;
     }
-    this.maps.expose(exposure);
+    this.maps.expose(this.lit);
     if (cut) this.refreshEnvironment(scene);
-    // The reflections keep the exposure they were taken with until the next ones.
-    scene.environmentIntensity = exposure / this.environmentExposure;
+    // The reflections keep the light they were taken with until the next ones. The exposure alone would not do:
+    // at dusk it goes up ten times in a quarter of an hour because the sky goes down as much.
+    scene.environmentIntensity = this.lit / this.environmentLit;
     return true;
   }
 
@@ -195,9 +199,8 @@ export class SkyLight {
   advance(renderer: WebGPURenderer, scene: Scene): boolean {
     if (this.toSettle === 0) return false;
     this.toSettle -= 1;
-    const { exposure } = this.state;
-    if (this.maps.step(renderer, exposure)) this.refreshEnvironment(scene);
-    this.maps.expose(exposure);
+    if (this.maps.step(renderer, this.lit)) this.refreshEnvironment(scene);
+    this.maps.expose(this.lit);
     return this.toSettle > 0;
   }
 
@@ -235,7 +238,7 @@ export class SkyLight {
     const next = this.pmrem.fromScene(this.environmentScene, 0, 0.1, 100, { size: 64, renderTarget: this.environment });
     this.environment = next;
     scene.environment = next.texture;
-    this.environmentExposure = this.state.exposure;
+    this.environmentLit = this.lit;
     scene.environmentIntensity = 1;
   }
 

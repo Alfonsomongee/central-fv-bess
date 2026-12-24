@@ -98,7 +98,7 @@ export class CloudMaps {
   private readonly gainTo = uniform(1);
   private readonly strip = uniform(0);
   private readonly turn = uniform(0);
-  private readonly exposures = [1, 1, 1];
+  private readonly lights = [1, 1, 1];
   private readonly size: CloudMapSize;
   private readonly noise: Texture;
   private readonly clouds: Clouds;
@@ -166,9 +166,9 @@ export class CloudMaps {
   }
 
   /** Draws the whole sky at once: for the first frame, and for a cut to another moment. */
-  drawAll(renderer: WebGPURenderer, exposure: number): void {
+  drawAll(renderer: WebGPURenderer, lit: number): void {
     this.next = 0;
-    for (let i = 0; i < this.size.strips; i++) this.step(renderer, exposure);
+    for (let i = 0; i < this.size.strips; i++) this.step(renderer, lit);
     this.start = this.goal;
     this.show();
   }
@@ -180,13 +180,13 @@ export class CloudMaps {
   }
 
   /** Draws one strip of the next map. Returns whether a map was completed. */
-  step(renderer: WebGPURenderer, exposure: number): boolean {
+  step(renderer: WebGPURenderer, lit: number): boolean {
     const target = this.maps[this.drawing];
     if (!target) return false;
     const { width, height, strips } = this.size;
     const rows = height / strips;
     if (this.next === 0) {
-      this.exposures[this.drawing] = exposure;
+      this.lights[this.drawing] = lit;
       this.turn.value = (this.turn.value + 0.618) % 1;
       this.drawShadow(renderer);
     }
@@ -219,10 +219,10 @@ export class CloudMaps {
     this.blend.value = 0;
   }
 
-  /** Colours keep the exposure they were drawn with; the picture asks for the one of now. */
-  expose(exposure: number): void {
-    this.gainFrom.value = exposure / (this.exposures[this.start] ?? exposure);
-    this.gainTo.value = exposure / (this.exposures[this.goal] ?? exposure);
+  /** Colours keep the light of the sky they were drawn with; the picture asks for the one of now. */
+  expose(lit: number): void {
+    this.gainFrom.value = lit / (this.lights[this.start] ?? lit);
+    this.gainTo.value = lit / (this.lights[this.goal] ?? lit);
   }
 
   dispose(): void {

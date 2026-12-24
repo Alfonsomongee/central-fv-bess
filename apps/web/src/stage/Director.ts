@@ -145,11 +145,11 @@ export class Director {
 
   /** What the first picture does without: stars, the grain of the ground, and then grass and trees. */
   private async furnish(): Promise<void> {
-    if (this.furnished) {
-      this.events?.onFurnished();
+    if (this.furnishing !== "not yet") {
+      if (this.furnishing === "done") this.events?.onFurnished();
       return;
     }
-    this.furnished = true;
+    this.furnishing = "under way";
     const base = import.meta.env.BASE_URL;
     const { stage } = this;
     const redraw = () => {
@@ -161,16 +161,22 @@ export class Director {
     try {
       await stage.plant(base);
     } catch {
-      this.events?.onFurnished();
+      this.finish();
       return;
     }
     this.preparing = true;
     await stage.prepare();
     this.preparing = false;
     redraw();
+    this.finish();
+  }
+
+  private finish(): void {
+    this.furnishing = "done";
+    this.canvas.dataset.furnished = "true";
     this.events?.onFurnished();
   }
-  private furnished = false;
+  private furnishing: "not yet" | "under way" | "done" = "not yet";
 
   /** The instant changed: look at the page again on the next frame. */
   refresh(): void {
@@ -260,7 +266,8 @@ export class Director {
 
   private keepPace(ms: number): void {
     if (this.governor.frame(ms)) this.stage.setResolutionScale(this.governor.scale);
-    if (!this.governor.heavy || !this.furnished) return;
+    // While the place arrives, slow frames are its own.
+    if (!this.governor.heavy || this.furnishing !== "done") return;
     const lower = levelBelow(this.level);
     if (lower === null) {
       this.events?.onSlow();
