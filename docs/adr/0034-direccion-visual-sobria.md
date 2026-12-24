@@ -2,6 +2,7 @@
 
 - Estado: **propuesta** (2026-12-16). La decide el autor al revisar el PR; hasta entonces no se
   fusiona.
+- Sustituida por: ADR 0046 (2026-12-24)
 - Fecha: 2026-12-16
 - Origen: encargo «Trazabilidad de fuentes y revisión estética», fase 3. Medidas de partida en
   `docs/AUDIT_TRAZABILIDAD_Y_ESTILO.md` §2, tomadas con `scripts/audit/audit_style.mjs`.

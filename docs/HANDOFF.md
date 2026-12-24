@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-23, Claude Code.
+Última actualización: 2026-12-24, Claude Code.
 
 **Publicado:** versión `v1.2` (2026-12-19, con DOI) en <https://web-ekwi.vercel.app>, y en `main` la
 campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y con su PR, está en el
@@ -15,14 +15,14 @@ campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y
 
 | Qué | Estado | Dónde |
 |---|---|---|
-| Motor fiable, días reales que no se pierden, web más clara y accesible | se fusiona con el PR #150 | resumen en `CHANGELOG.md` y entrada de hoy en §5 |
-| Rótulo del óptimo de la comparativa EMS | PR abierta | PR #149 (`fix/ems-optimum-label`) |
+| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR abierta; **no fusionar sin el autor** | rama `feat/cinematic`; ADR 0046 a 0048; entrada de hoy en §5 |
+| Rótulo del óptimo de la comparativa EMS | incluido en `feat/cinematic`; el PR #149 se puede cerrar | PR #149 (`fix/ems-optimum-label`) |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
 **Espera al autor:**
 1. Dar fuente a `vigencia.yml`: la web del radar no está desplegada, así que o se despliega y se define
    `VIGENCIA_URL`, o se crea el secreto `RADAR_READ_TOKEN`. El 2026-12-23 se comprobó a mano: sin cambios.
-2. PR #149 choca con el PR #150 en `es.json`, `en.json` y este fichero: hay que ponerlo al día.
+2. Ver la preview de `feat/cinematic` y decidir si se fusiona. Su cambio de rótulo sustituye al PR #149.
 3. Respuestas de Open-Meteo y de Red Eléctrica sobre el uso no comercial (ADR 0028); 8 boletines ERNI y
    el contraste de los 12 con su PDF (ADR 0029).
 4. Medición de visitas (T22): elegir herramienta y crear la cuenta.
@@ -111,6 +111,27 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-24 — Claude Code — web cinematográfica (`feat/cinematic`)
+- Rama / PR / commit: `feat/cinematic`.
+- Hecho: lo que resume `CHANGELOG.md` en «La planta, a la vista».
+- Decisiones tomadas: ADR 0046 (dirección y motor), 0047 (datos) y 0048 (dependencias). Guion en `docs/GUION_PLANOS.md`.
+- Cómo está hecho, para quien siga:
+  - La escena vive en `apps/web/src/stage/`; `Director.ts` es la entrada. Las constantes visuales están en `look.ts`.
+  - En TSL, una variable `.toVar()` creada fuera de `Fn` y asignada dentro no se ve en otra ranura del material, y una textura
+    leída dentro de un `If` necesita `.level()`.
+  - Lo que se dibuja por partes (nubes, reflejos) guarda la luz con la que se hizo y se reescala por la **luz del cielo**, no por la
+    exposición: al anochecer la exposición se multiplica por diez en un cuarto de hora.
+  - Medir fps siempre con el portátil enchufado y nada más en marcha: con batería el navegador baja a la mitad.
+  - Los modelos se rehacen con `BLENDER_BIN=… pnpm assets:build` (unos 5 min). El CI solo comprueba huellas.
+  - Tras `vega annual` hay que ejecutar `vega raster`.
+  - Vídeos e imagen para enlaces: `pnpm build && pnpm render:video --gpu [--only=og|fallback|film|post]`. Las películas van a
+    `dist/media/`, fuera de git.
+- No hecho o a medias: sonido y balance diario por tecnología de REData (ver §1 de la PR). El despiece del contenedor sigue oculto
+  (OPEN_QUESTIONS). Los letreros de los equipos no llevan texto legible.
+- Un riesgo conocido: si un día cerrado con irradiancia de 10 minutos se recalcula mientras esa petición falla, vuelve al
+  modo horario y sus cifras cambian.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
 
 ### 2026-12-23 — Claude Code — motor fiable, archivo de días y web más clara (`feat/max-level`)
 - Rama / PR / commit: `feat/max-level`, PR #150.

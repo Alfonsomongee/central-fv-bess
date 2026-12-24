@@ -125,11 +125,15 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
 ### 2.6 Activos 3D e implantación
-- Activos paramétricos (ADR 0003, `assets-src/generators/assets.test.ts`). Cada `.glb` de
+- Activos (ADR 0003, `assets-src/blender/assets.test.ts`), hechos con scripts de Blender versionados y con las
+  dimensiones del registro exportadas a `dimensions.json`. Cada `.glb` de
   `apps/web/public/assets/`:
   - pasa `gltf-validator` sin errores;
   - tiene la caja envolvente del registro con un error ≤ 1 % por eje;
-  - es idéntico byte a byte a una construcción nueva (`pnpm assets:build`).
+  - coincide con `manifest.json`: huella SHA-256 del modelo, de su script, del código común y de las dimensiones. Así el
+    CI, que no tiene Blender, detecta un modelo sin regenerar (`pnpm assets:build` lo rehace donde lo hay);
+  - respeta el presupuesto de triángulos de cada nivel de detalle, y entre todos pesan ≤ 2,5 MB.
+  El detalle que no está en el registro es ilustrativo.
 - Implantación (ADR 0010, `engine/tests/test_layout_geometry.py`):
   - el número de seguidores y de bloques es el de `vega.pv.layout`, y el de contenedores el del registro;
   - ningún seguidor, contenedor ni huella se solapa con otro;

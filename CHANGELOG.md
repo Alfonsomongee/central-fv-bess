@@ -5,6 +5,29 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
+
+### La planta, a la vista (ADR 0046, 0047 y 0048)
+Todo lo espectacular que se ve es un dato. Ninguna cifra publicada cambia.
+
+- **Escena nueva.** Cielo por dispersión física con la luna y las estrellas de esa fecha, nubes volumétricas, sombras exactas
+  entre filas, relieve real alrededor de un centro nivelado, encinas, pasto movido por el viento y equipos rehechos en
+  Blender con las medidas del registro. La noche es azul.
+- **El recorte se ve.** Los seguidores que sobran se pintan de almagra: sin batería, el campo entero.
+- **La energía es luz guardada**: pulsos en los cables con la cadencia de su potencia y una línea en cada contenedor con su carga.
+- **Película.** Apertura desde el polvo de un módulo hasta los 162 MWp, tres planos por capítulo y un modo cine de minuto y
+  medio (`/?cine=1`). Con movimiento reducido, planos fijos.
+- **«Hoy» es la planta ahora**: la escena de esta hora, un unifilar con líneas tan gruesas como sus megavatios que lleva la
+  cámara a cada equipo, las subastas intradiarias y el aire del día.
+- **«El año» es una imagen**: 35.040 cuartos de hora pintados sobre el campo y en un tapiz, con un cursor común y descarga en CSV.
+- **Dirección «Cal y zócalo»** en todas las páginas: paredes de cal, un zócalo pintado y un pigmento por entidad.
+- La escena funciona con WebGPU y con WebGL2, en cuatro niveles de calidad, y se recupera una vez si el navegador pierde la
+  tarjeta gráfica. Sin 3D, el vídeo del día.
+- **Datos nuevos de los días reales**: irradiancia de 10 minutos, aire del día y subastas intradiarias (ADR 0047). Los días
+  cerrados conservan su resultado. Un día nublado, 2026-12-22, da un 1,5 % menos de energía disponible con el paso de
+  10 minutos que con el horario.
+- La página técnica enlaza todas las decisiones de diseño, no solo hasta la 0026.
+
+### El resto
 Ninguna cifra física publicada cambia: el día de referencia, el año y los eventos RMS son los mismos. Lo
 nuevo se añade en campos opcionales, y la web sigue leyendo los datos que ya estaban publicados.
 

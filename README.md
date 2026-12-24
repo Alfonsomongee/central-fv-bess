@@ -12,7 +12,7 @@ Extremadura ([ADR 0002](docs/adr/0002-emplazamiento-y-dimensionado.md)).
 
 **Demo:** <https://web-ekwi.vercel.app>
 
-![La planta al amanecer del 26 de mayo de 2026, con los seguidores inclinados hacia el este](apps/web/public/og.png)
+![La planta al amanecer y, debajo, lo que ingresó el 26 de mayo de 2026 con batería, 56.653 €, y sin ella, 11.918 €](apps/web/public/og.png)
 
 > La planta no existe. Los resultados no sirven para estudios de conexión ni decisiones de inversión.
 > La dinámica es fasorial (RMS), no electromagnética (EMT). Límites del modelo:
@@ -33,13 +33,18 @@ available in Spanish and English.*
 4. **El día.** Ingresos con batería y sin ella.
 5. **Cierre: un año entero.** El mismo cálculo repetido día a día con un año de precios y meteorología reales.
 
+[La película del día](https://web-ekwi.vercel.app/?cine=1) cuenta lo mismo en minuto y medio. Todo lo que se ve en la escena es
+un dato: el sol y las nubes, el ángulo de cada fila, la luz que recorre los cables (potencia), la línea de cada
+contenedor (carga) y el rojo de los seguidores (energía que se pierde). La dirección visual está en la
+[ADR 0046](docs/adr/0046-cal-y-zocalo-y-motor-grafico.md) y los planos, en el [guion](docs/GUION_PLANOS.md).
+
 Un anexo (`/planta?anexo=red`) enseña la respuesta de la batería a una pérdida brusca de generación en
 la red, grid-forming frente a grid-following, simulada en ANDES (RMS).
 
 | Ruta | Qué hay |
 |---|---|
-| [`/operacion`](https://web-ekwi.vercel.app/operacion) | **Hoy**: ayer, hoy y mañana con datos reales, qué añade la batería con cada estrategia, unifilar, curvas y eventos, con criterios ISA-101 |
-| [`/historico`](https://web-ekwi.vercel.app/historico) | **El año**: año real de 365 días, registro diario y degradación de la batería a 10 años, con descargas en CSV y JSON |
+| [`/operacion`](https://web-ekwi.vercel.app/operacion) | **Hoy**: la planta en este momento, con el sol, las nubes y el viento del día; unifilar con líneas tan gruesas como sus megavatios, estrategias de la batería, subastas y eventos |
+| [`/historico`](https://web-ekwi.vercel.app/historico) | **El año**: 35.040 cuartos de hora pintados sobre el campo, registro diario y degradación de la batería a 10 años, con descargas en CSV y JSON |
 | [`/como-esta-hecho`](https://web-ekwi.vercel.app/como-esta-hecho) | Modelos, validación, servicios de red, fuentes, límites y registro de parámetros |
 
 Cada ruta tiene su versión en inglés bajo `/en`. Las direcciones antiguas `/sala-de-control` y `/un-ano`
@@ -54,7 +59,7 @@ flowchart LR
   MET["data/weather<br/>meteorología"] --> ENG
   OMIE["data/market<br/>precios OMIE"] --> ENG
   ENG["engine/vega<br/>pvlib · pandapower · HiGHS · ANDES"] --> RUN["runs publicados<br/>Parquet + manifiesto"]
-  RUN --> WEB["apps/web<br/>escena 3D · sala de control"]
+  RUN --> WEB["apps/web<br/>escena 3D · operación · año"]
   REG --> WEB
 ```
 Ningún valor de dominio está escrito en la web: sale del registro (`kind`, fuente y `verified` en
@@ -105,7 +110,7 @@ engine/         motor de simulación en Python (vega) y sus tests
 apps/web/       web: escena 3D, operación, año y página técnica
 packages/       esquemas y tipos generados, formato de magnitudes, tokens de diseño
 data/           registro de parámetros, topología, meteorología, precios y bibliografía, con su fuente
-assets-src/     generadores de los modelos 3D
+assets-src/     scripts de Blender de los modelos 3D
 supabase/       migraciones SQL del registro diario (opcional: la web funciona sin él)
 scripts/        publicación y vigilancia de los datos diarios, y comprobaciones de CI
 docs/           decisiones (adr/), validación, ficha del modelo, diseño y diario de desarrollo

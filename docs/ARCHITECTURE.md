@@ -287,23 +287,27 @@ La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la 
 
 ## 7. Web (`apps/web`)
 
-### 7.1 Escena 3D
+### 7.1 Escena 3D (ADR 0046)
 - Escala real (1 u = 1 m), origen en el POI, eje +Z al norte y +X al oeste (`scene/frame.ts`, con test).
-- Campo FV: `InstancedMesh` por tipo de pieza. El número de seguidores sale de `layout.json`, que sale
-  del registro (no se aproxima).
-- Rotación de cada fila de seguidores = ángulo de backtracking del run en el instante actual.
-- Sol: azimut y elevación del run (pvlib); luz direccional con un mapa de sombras que sigue a la cámara,
-  y cielo atmosférico físico del que salen también los reflejos (ADR 0012, ADR 0017).
-- Sin posprocesado: antialias del propio WebGL y tono ACES. Se dibuja bajo demanda, cero dibujos en reposo.
-- Activos 3D: generadores paramétricos en TypeScript (`assets-src/`, ADR 0003 y 0012) → glTF 2.0 con
-  Meshopt. Dimensiones siempre del registro, sin marcas comerciales, sin modelos de texto a 3D.
-- Interacción: selección por raycast → ficha técnica; cámara libre para arrastrar, girar y acercar. El
-  despiece del contenedor está oculto hasta tener fuente de su protección contra incendios (OPEN_QUESTIONS).
-- `?render=clean` deja la escena sin interfaz para generar el vídeo y la imagen de portada (§7.4).
+- `src/stage/` es un escenario imperativo de three.js (`three/webgpu`, sombreadores en TSL), sin React Three Fiber. Con WebGPU
+  o, si no lo hay, WebGL2, con el mismo código. El alias `three` → `three/webgpu` de `vite.config.ts` evita dos copias.
+- `Director.ts` tiene **un lienzo para toda la visita**: las páginas lo adoptan y lo sueltan. Dibuja solo si algo cambia y se
+  para con la pestaña oculta. Lo que la escena sabe del día le llega de los datos; ella no calcula dominio.
+- **Campo**: instancias de cuatro números por seguidor, con tres niveles de detalle, y a lo lejos una lámina con la cobertura
+  exacta de las filas. El número y el sitio de los seguidores salen de `layout.json`; el ángulo, del run.
+- **Luz**: tablas de dispersión calculadas al arrancar, sol del run, luna y estrellas de `stage/sky/`. Las nubes son
+  volumétricas y se dibujan por franjas en un mapa del cielo. Las sombras entre filas se calculan en forma cerrada; las
+  de los equipos, con un mapa de sombras.
+- **Lugar** (`public/place/`, `docs/place/README.md`): relieve, texturas, encinas y estrellas.
+- **Equipos** (`public/assets/`): Blender con scripts versionados (ADR 0003), glTF 2.0 con Meshopt.
+- **Final**: desenfoque solo en el primer plano de la apertura, halo, corrección nocturna del ojo (Purkinje), AgX.
+- **Cámara**: `stage/camera/` guarda el guion, las trayectorias de quinto grado y la altura libre sobre los equipos.
+- `?render=clean` deja la escena sin interfaz para los vídeos de campaña (`scripts/campaign/`).
 
 ### 7.2 HMI / SCADA
 - Una sola pantalla en el lanzamiento (PRODUCT §7): unifilar simplificado, 4 tendencias y lista de
   eventos, sincronizada con la línea de tiempo de la escena. Sin pantallas de detalle por área.
+- La primera pantalla lleva la escena de esa hora y el unifilar; las subastas y el aire salen de `<día>.context.json`.
 - Unifilar generado desde la topología con símbolos IEC 60617; estado de interruptores y flujos.
 - Tendencias con uPlot y su tabla hora a hora; eventos con prioridad en lista cronológica. No hay
   reconocimiento de alarmas: lo que se ve es un día ya calculado, no una sala en servicio.
@@ -317,12 +321,10 @@ La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la 
   Los fps en CI (GPU por software) no son fiables y no se usan como criterio.
 - Los fps se miden a mano en el portátil de referencia del autor antes de cada tag y se anotan en
   el devlog.
-- Arranque de la escena: el texto, las cifras y la gráfica salen en cuanto llega el día, sin esperar al
-  3D; mientras tanto la escena dice que se está cargando. Los sombreadores se compilan con
-  `compileAsync`, en los hilos del controlador gráfico, y la planta aparece cuando están listos. Tienen
-  que ser los mismos que luego se dibujan: por eso el tipo de sombra se fija al crear el lienzo y se
-  compila con los reflejos ya puestos. Con la caché de sombreadores vacía, en el portátil del autor, la
-  escena baja de 3,2 s a 1,8 s y el tramo más largo con la página parada, de 1,9 s a 0,7 s.
+- Arranque: el texto, las cifras y la gráfica salen en cuanto llega el día, sin esperar al 3D. La escena aparece con el campo, el
+  cielo y los equipos; las encinas, la hierba y las texturas finas llegan después sin parar el dibujo.
+- Calidad: cuatro niveles (`stage/levels.ts`). `Governor.ts` mide el tiempo de fotograma, adapta la resolución y, si no
+  basta, pide al `Director` un nivel menos; por debajo del último, vídeo. Con la tarjeta gráfica perdida, la escena se rehace una vez.
 - Con la escena ya en pantalla se lee por adelantado `year.json`, que usa el cierre, en un momento de
   inactividad y nunca si el navegador pide ahorrar datos.
 
@@ -332,7 +334,10 @@ La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la 
   Cambiar el relato no exige tocar código.
 - Estado de la vista en la URL (`paso`, `anexo`, `t`, `eq`, `day`, idioma) con `history.replaceState`; cargar una URL
   reconstruye exactamente esa vista.
-- Detección de capacidad al arrancar (WebGL2, prueba de 2 s): calidad alta, media o vídeo.
+- Capacidad al arrancar (`scene/capability.ts`): sin WebGL2 o con un renderizador por software, vídeo; si no, el nivel sale de
+  la tarjeta y la memoria que declara el navegador. `?quality=` y `?gpu=webgl` lo fuerzan.
+- Cambio de página con View Transitions (`pageTurn.ts`): la escena se queda y el foco va al título.
+- Película (`src/cinema/`): el guion ata plano, hora, cifra y subtítulo (`docs/GUION_PLANOS.md`).
 - Vídeo del día y vídeo del post: captura determinista fotograma a fotograma con Playwright desde la
   propia app y montaje con ffmpeg (`pnpm render:video`). El mismo pipeline genera la imagen OG.
 
@@ -374,8 +379,8 @@ Las rutas conocidas de la SPA se reescriben explícitamente a `/index.html` y `t
 | Capa | Tecnología |
 |---|---|
 | Monorepo | pnpm workspaces (TS) + uv workspace (Python); Node 22 LTS (`.nvmrc`), Python 3.12 |
-| Web | Vite 7 (Rollup y esbuild en WASM; ADR 0008), React 19, TypeScript estricto, React Three Fiber + drei, Zustand, uPlot |
-| Assets | Generadores paramétricos en TS (gltf-transform) → glTF 2.0 (Meshopt), `gltf-validator`; MCP de Blender opcional |
+| Web | Vite 7 (Rollup y esbuild en WASM; ADR 0008), React 19, TypeScript estricto, three.js (WebGPU y WebGL2, TSL; ADR 0046), Zustand, uPlot |
+| Assets | Blender con scripts versionados y gltf-transform → glTF 2.0 (Meshopt), `gltf-validator` (ADR 0003 y 0048) |
 | Motor | numpy, scipy (HiGHS a través de `scipy.optimize.milp`), pvlib, pandapower, pint, pydantic v2; ANDES como extra `dynamics` |
 | API | Ninguna; FastAPI + WebSocket para el modo en vivo (§6) |
 | Datos | Parquet (pyarrow) en git y en `live-runs`; Supabase (Postgres) opcional |
@@ -383,5 +388,4 @@ Las rutas conocidas de la SPA se reescriben explícitamente a `/index.html` y `t
 | CI/CD | GitHub Actions, Vercel |
 
 Versiones exactas solo en los lockfiles (`pnpm-lock.yaml`, `uv.lock`); nunca en la documentación.
-Renderizado WebGL2; WebGPU se evaluará en un ADR cuando three.js y los navegadores objetivo lo
-permitan sin perder compatibilidad.
+Renderizado WebGPU con respaldo WebGL2 desde el mismo código (ADR 0046).
