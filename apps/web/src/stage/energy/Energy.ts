@@ -11,6 +11,7 @@ import type { PlanPoint3 } from "../../scene/substationLayout";
 import type { Relief } from "../ground/relief";
 import { ENERGY } from "../look";
 import { ribbon } from "../plant/Wires";
+import type { YearField } from "./YearField";
 import { Fn, abs, attribute, cameraPosition, exp, float, floor, fract, fwidth, hash, max, mix, normalize, positionGeometry, smoothstep, uniform, varying, vec3, vec4, vector, type N, type U } from "../tsl";
 
 /** What the energy layer shows at one instant, as fractions of the rated power of each path. */
@@ -37,6 +38,11 @@ export class Energy {
   readonly pixel = uniform(0.001);
   readonly clocks = { row: uniform(0), trench: uniform(0), battery: uniform(0), line: uniform(0) } as const;
   meshes: readonly Mesh[] = [];
+  readonly year: YearField;
+
+  constructor(year: YearField) {
+    this.year = year;
+  }
 
   set(s: EnergyState): void {
     this.pv.value = s.pv;
@@ -136,6 +142,7 @@ export class Energy {
   }
 
   dispose(): void {
+    this.year.dispose();
     for (const mesh of this.meshes) {
       mesh.geometry.dispose();
       (mesh.material as MeshBasicNodeMaterial).dispose();

@@ -353,6 +353,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       layout={layout}
                       registry={registry}
                       run={run}
+                      air={null}
                       quality={quality}
                       camera={cameraConfig}
                       selection={intro ? EMPTY_SELECTION : selection}

@@ -179,8 +179,14 @@ export const ENERGY = {
   gain: { row: 1.1, trench: 1.7, line: 4.6, store: 3.2 },
 } as const;
 
+/** The year painted on the field: days over which its front fades in, light left to the days not pointed at,
+ * and the exponent that deepens the pigments, which share each distant pixel with the ground between the rows. */
+export const YEAR_FIELD = { frontDays: 9, rest: 0.42, sheen: 0.12, lift: 0.05, ink: 1.35 } as const;
+
 /** Air of a day whose weather layers are not published: a light westerly and the usual haze of the region. */
-export const AIR = { windKmPerHour: [-14, 5], aod: 0.11 } as const;
+export const AIR = { windKmPerHour: [-14, 5], aod: 0.11,
+  /** How much faster the wind goes at the height of the clouds than at 10 m, the only one published. */
+  aloft: 2.4 } as const;
 
 /** What the scene does by itself while someone looks at it, before it comes to rest. */
 export const LIFE = {

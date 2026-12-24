@@ -6,6 +6,7 @@ import type { FieldLayout } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
 import { trackerLevels, type StageAssets } from "./assets";
 import { Energy, type EnergyState } from "./energy/Energy";
+import { DAY_QUARTERS, yearGrid, YEAR_DAYS, YearField } from "./energy/YearField";
 import { RowLight, fieldGrid } from "./field/rows";
 import { FarField } from "./field/FarField";
 import { Trackers } from "./field/Trackers";
@@ -101,7 +102,7 @@ export class Stage {
       length: layout.pvBlocks[0]?.trackerLengthM ?? 0,
     };
     this.rows = new RowLight(fieldGrid(layout), size.axisHeight);
-    this.energy = new Energy();
+    this.energy = new Energy(new YearField(yearGrid(layout, YEAR_DAYS, DAY_QUARTERS)));
     this.lamps = new Lamps(lampPlaces(layout, this.relief));
     this.trackers = new Trackers(layout, this.relief, trackerLevels(assets, size, registry), this.sky, this.energy, size, quality);
     this.ground = new Ground(layout, registry, this.relief, this.rows, this.sky, this.lamps, this.surfaces, 44000, quality === "high");

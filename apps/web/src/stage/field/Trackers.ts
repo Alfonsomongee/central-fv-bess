@@ -8,7 +8,7 @@ import type { FieldLayout } from "../../data/layout";
 import type { Energy } from "../energy/Energy";
 import type { Relief } from "../ground/relief";
 import { Instances, PLACE } from "../instances";
-import { ENERGY, GLASS, GRIME } from "../look";
+import { ENERGY, GLASS, GRIME, YEAR_FIELD } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
 import { Fn, If, abs, attribute, cameraPosition, cos, float, floor, fract, frontFacing, fwidth, hash, max, min, mix, normalize, positionGeometry, positionWorld, normalGeometry, sin, smoothstep, texture, uniform, varying, vec2, vec3, scalar, vector, type N } from "../tsl";
 import { FAR_FIELD } from "./FarField";
@@ -170,8 +170,9 @@ export class Trackers {
       return out;
     })();
     const { light, wasted } = energy.onRow(positionWorld, seed);
+    const year = energy.year.at(positionWorld).toVar();
     // What the market throws away turns to red oxide: that glass gives nothing to anyone.
-    m.colorNode = vector(mix(mix(face, vec3(...GLASS.dust), grime.x.mul(GRIME.veil).add(grime.y.mul(0.5)).mul(front)), vec3(...ENERGY.lost), wasted.mul(front).mul(0.92)));
+    m.colorNode = vector(mix(mix(mix(face, vec3(...GLASS.dust), grime.x.mul(GRIME.veil).add(grime.y.mul(0.5)).mul(front)), vec3(...ENERGY.lost), wasted.mul(front).mul(0.92)), year.rgb, year.a.mul(front)));
     m.metalness = 0;
     m.roughnessNode = scalar(mix(float(0.55), mix(float(0.17), float(0.45), frame), front));
     m.envMapIntensity = 0.6;
@@ -184,7 +185,7 @@ export class Trackers {
       const fresnel = float(GLASS.f0).add(float(1 - GLASS.f0).mul(facing.oneMinus().pow(5)));
       const mirrored = view.reflect(n).toVar();
       const lifted = normalize(vec3(mirrored.x, max(abs(mirrored.y), 0.012), mirrored.z));
-      return sky.reflected(lifted).mul(min(fresnel, 0.92)).mul(frame.mul(0.6).oneMinus()).mul(front).mul(wasted.mul(-0.72).add(1)).mul(grime.x.mul(GRIME.dull).add(grime.y.mul(0.85)).clamp(0, 0.96).oneMinus());
+      return sky.reflected(lifted).mul(min(fresnel, 0.92)).mul(frame.mul(0.6).oneMinus()).mul(front).mul(wasted.mul(-0.72).add(1)).mul(year.a.mul(YEAR_FIELD.sheen - 1).add(1)).mul(grime.x.mul(GRIME.dull).add(grime.y.mul(0.85)).clamp(0, 0.96).oneMinus());
     })();
     // Close by, the pulse runs under the cells and gathers on the edge of the row; from afar that edge is a
     // small part of a pixel and what is left is a glimmer on the glass, the same as on the sheet of the far field.
@@ -197,6 +198,6 @@ export class Trackers {
       const towards = max(view.dot(sky.clouds.source), 0).pow(5);
       return sky.diffuse(sky.clouds.source).mul(vec3(...GLASS.dust)).mul(towards).mul(grime.x.mul(GRIME.veil).add(grime.y)).mul(GRIME.glow);
     })();
-    m.emissiveNode = vector(mirror.add(glow).add(against));
+    m.emissiveNode = vector(mirror.add(glow).add(against).add(year.rgb.mul(year.a).mul(front).mul(YEAR_FIELD.lift)));
   }
 }

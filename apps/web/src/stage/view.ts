@@ -7,6 +7,7 @@ import { sampleAzimuthDeg, sampleSignal } from "../data/store";
 import { cloudCover, coverAt } from "../scene/clouds";
 import { sunDirection } from "../scene/frame";
 import type { EnergyState } from "./energy/Energy";
+import type { YearFieldState } from "./energy/YearField";
 import { AIR } from "./look";
 import { moonState, refractionDeg } from "./sky/moon";
 import type { SkyState } from "./sky/SkyLight";
@@ -38,6 +39,8 @@ export interface StageView {
   readonly tiltDeg: number;
   readonly sky: SkyState;
   readonly energy: EnergyState;
+  /** The year on the field, where the page shows it. */
+  readonly year?: YearFieldState;
   /** Metres per second towards west and north. */
   readonly wind: readonly [number, number];
 }

@@ -14,6 +14,7 @@ import { Governor } from "./Governor";
 import { LIFE } from "./look";
 import { hitGround, pickAt, pickBoxes, type PickBox } from "./pick";
 import { Stage } from "./Stage";
+import { NO_YEAR } from "./energy/YearField";
 import type { StageView } from "./view";
 
 export type StageQuality = "high" | "low";
@@ -268,6 +269,7 @@ export class Director {
     this.stage.setTilt(v.tiltDeg);
     this.stage.setSky(v.sky, cut);
     this.stage.setEnergy(v.energy);
+    this.stage.energy.year.set(v.year ?? NO_YEAR);
     this.stage.setSeason(v.time, v.wind);
     this.stage.aimStars(v.time, ...v.place);
   }

@@ -8,7 +8,7 @@ import { toScene } from "../../scene/frame";
 import type { FieldLayout } from "../../data/layout";
 import type { Relief } from "../ground/relief";
 import type { Energy } from "../energy/Energy";
-import { ENERGY, GLASS } from "../look";
+import { ENERGY, GLASS, YEAR_FIELD } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
 import { Fn, abs, cameraPosition, float, max, min, mix, normalize, positionWorld, smoothstep, vec3, vec4, vector } from "../tsl";
 import type { RowLight } from "./rows";
@@ -52,7 +52,8 @@ export class FarField {
         const sheen = sky.reflected(normalize(vec3(mirrored.x, max(abs(mirrored.y), 0.012), mirrored.z))).mul(min(fresnel, 0.92));
         const body = vec3(...GLASS.cell).mul(0.92).add(vec3(...GLASS.frame).mul(0.21)).add(vec3(...GLASS.dust).mul(sky.dust.mul(GLASS.dustCover)));
         const { light, wasted } = energy.onRow(positionWorld, float(0.5));
-        const front = mix(body, vec3(...ENERGY.lost), wasted.mul(0.92)).mul(sky.diffuse(normal)).add(sheen.mul(wasted.mul(-0.72).add(1))).add(vec3(...ENERGY.colour).mul(light).mul(ENERGY.glimmer).mul(wasted.oneMinus()));
+        const year = energy.year.at(positionWorld).toVar();
+        const front = mix(mix(body, vec3(...ENERGY.lost), wasted.mul(0.92)), year.rgb, year.a).mul(sky.diffuse(normal)).add(sheen.mul(wasted.mul(-0.72).add(1)).mul(year.a.mul(YEAR_FIELD.sheen - 1).add(1))).add(vec3(...ENERGY.colour).mul(light).mul(ENERGY.glimmer).mul(wasted.oneMinus())).add(year.rgb.mul(year.a).mul(YEAR_FIELD.lift));
         // The back faces the ground, which gives it part of the light that it receives; the frames shine among the cells.
         const bounced = sky.diffuse(vec3(0, 1, 0)).mul(vec3(...GLASS.dust)).mul(0.5);
         const back = mix(vec3(...GLASS.back), vec3(...GLASS.frame), 0.35).mul(sky.diffuse(normal.negate()).add(bounced));
