@@ -129,15 +129,15 @@ export class Energy {
     return { light: light.mul(this.gain).mul(ENERGY.gain.row), wasted: this.wasted(position) };
   }
 
-  /** The curtailed share of the field, swept from the north: that part of its area is the part thrown away. */
+  /** The curtailed share of the field, swept from the south, where the plant is seen from: that part of its area is the part thrown away. */
   private readonly extent = uniform(0);
   private readonly start = uniform(0);
   setField(southM: number, northM: number): void {
-    this.start.value = northM;
+    this.start.value = southM;
     this.extent.value = northM - southM;
   }
   wasted(position: N): N {
-    const share = this.start.sub(position.z).div(this.extent);
+    const share = position.z.sub(this.start).div(this.extent);
     return smoothstep(this.curtailed.add(0.006), this.curtailed.sub(0.006), share).mul(smoothstep(0.001, 0.01, this.curtailed));
   }
 

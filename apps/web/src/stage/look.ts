@@ -149,7 +149,7 @@ export const PAINT = {
   "module-glass": paint([0.007, 0.01, 0.02], 0, 0.18, 0.5),
   "module-back": paint([0.17, 0.18, 0.19], 0, 0.6, 0.3),
   "module-frame": paint([0.42, 0.43, 0.44], 0.75, 0.42, 0.4),
-  "galvanised-steel": paint([0.42, 0.435, 0.45], 0.75, 0.46, 0.5),
+  "galvanised-steel": paint([0.46, 0.46, 0.455], 0.45, 0.5, 0.5),
   "painted-steel": paint([0.64, 0.63, 0.59], 0, 0.42),
   "painted-dark": paint([0.17, 0.19, 0.19], 0, 0.45),
   "dark-metal": paint([0.055, 0.058, 0.062], 0.35, 0.5, 0.7),
@@ -176,7 +176,7 @@ export const ENERGY = {
   glimmer: 0.1,
   /** Red oxide over the modules whose energy nobody takes. The interface uses the same pigment for what is lost. */
   lost: [0.33, 0.032, 0.012],
-  gain: { row: 1.1, trench: 1.7, line: 4.6, store: 3.2 },
+  gain: { row: 1.1, trench: 0.75, line: 4.6, store: 3.2 },
 } as const;
 
 /** The year painted on the field: days over which its front fades in, light left to the days not pointed at and

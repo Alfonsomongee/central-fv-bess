@@ -8,7 +8,7 @@ import { toScene } from "../../scene/frame";
 import { InstancePool } from "../instances";
 import { FLORA } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
-import { Fn, atan, attribute, cameraPosition, cos, cross, float, floor, fract, normalGeometry, max, normalize, positionGeometry, positionWorld, scalar, sin, smoothstep, step, uniform, uv, varying, vec2, vec3, vector, vertexColor, type N } from "../tsl";
+import { Fn, abs, atan, attribute, cameraPosition, cos, cross, float, floor, fract, normalGeometry, max, mix, normalize, positionGeometry, positionWorld, scalar, sin, smoothstep, step, uniform, uv, varying, vec2, vec3, vector, vertexColor, type N } from "../tsl";
 import type { Flora } from "./flora";
 import { cellHash } from "./Meadow";
 import type { Relief } from "./relief";
@@ -76,7 +76,7 @@ export class Oaks {
   detail = 1;
   private readonly until: readonly number[];
   private readonly materials: readonly (MeshStandardNodeMaterial | MeshBasicNodeMaterial)[];
-  /** Shade of the trees that stand beyond the shadow map: one soft patch each, laid away from the light. */
+  /** Shade of each tree on the ground: where it touches it, its trunk, and beyond the shadow map also its crown. */
   private readonly shade: InstancePool;
   private readonly sky: SkyLight;
   private readonly source = uniform(new Vector3(0, 1, 0));
@@ -148,13 +148,21 @@ export class Oaks {
     const along = flat.div(max(reach, 0.001));
     const crown = place.w.mul(4.6);
     const q = positionGeometry;
-    const length = crown.add(reach.mul(place.w).mul(2.2));
-    const middle = flat.mul(place.w).mul(3.6);
-    const p = along.mul(q.x.mul(length)).add(vec2(along.y.negate(), along.x).mul(q.z.mul(crown))).add(middle);
+    const thrown = reach.mul(place.w).toVar();
+    // Metres from the foot of the tree: away from the light and across.
+    const s = mix(crown.negate(), crown.add(thrown.mul(5.8)), q.x.mul(0.5).add(0.5));
+    const w = q.z.mul(crown);
+    const p = along.mul(s).add(vec2(along.y.negate(), along.x).mul(w));
     m.positionNode = vector(place.xyz.add(vec3(p.x, 0.25, p.y)));
-    const d = uv().sub(0.5).length().mul(2);
+    const on = varying(vec2(s, w));
+    const size = varying(crown);
+    const reached = varying(thrown);
+    const d = vec2(on.x.sub(reached.mul(3.6)).div(size.add(reached.mul(2.2))), on.y.div(size)).length();
+    const foot = smoothstep(size.mul(0.75), 0, on.length()).mul(0.5);
+    const trunk = smoothstep(size.mul(0.13), size.mul(0.05), abs(on.y)).mul(step(0, on.x)).mul(smoothstep(reached.mul(2.6), reached.mul(1.4), on.x));
     const far = smoothstep(sky.shadowReach.mul(0.8), sky.shadowReach, positionWorld.distance(cameraPosition));
-    m.opacityNode = scalar(smoothstep(1, 0.45, d).mul(0.5).mul(smoothstep(0.02, 0.12, source.y)).mul(sky.shadow(positionWorld)).mul(far));
+    const lit = smoothstep(0.02, 0.12, source.y).mul(sky.shadow(positionWorld));
+    m.opacityNode = scalar(max(foot, max(smoothstep(1, 0.45, d).mul(far), trunk).mul(0.5).mul(lit)));
     return m;
   }
 
@@ -207,7 +215,7 @@ export class Oaks {
     for (const { x, y, z, size, kind } of this.places) {
       const d = Math.hypot(x - cx, y - cy, z - cz);
       if (d > 40 && !InstancePool.seen(view, x, y + 4, z, 9)) continue;
-      if (d > 60) this.shade.add(x, y, z, size);
+      if (d > 12) this.shade.add(x, y, z, size);
       const level = this.until.findIndex((u) => d < u * this.detail);
       if (level < 0) this.cards[kind]?.add(x, y, z, size);
       else for (const p of this.trees[kind]?.[level] ?? []) p.add(x, y, z, size);

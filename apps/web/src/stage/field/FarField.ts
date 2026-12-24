@@ -10,15 +10,28 @@ import type { Relief } from "../ground/relief";
 import type { Energy } from "../energy/Energy";
 import { ENERGY, GLASS, YEAR_FIELD } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
-import { Fn, abs, cameraPosition, float, max, min, mix, normalize, positionWorld, smoothstep, vec3, vec4, vector } from "../tsl";
+import { Fn, abs, cameraPosition, float, max, min, mix, normalize, positionWorld, smoothstep, uniform, vec3, vec4, vector } from "../tsl";
 import type { RowLight } from "./rows";
 
 /** Metres over which the sheet takes over from the trackers. */
 export const FAR_FIELD = { from: 430, to: 640 } as const;
 
+/**
+ * Share of those metres for a camera at a height over the ground. From the height of a mast the rows close up
+ * much nearer than from the air, and they would break into arcs; at eye level the sheet would be seen from below.
+ */
+export function farFieldShare(heightM: number): number {
+  const ease = (from: number, to: number) => {
+    const u = Math.min(1, Math.max(0, (heightM - from) / (to - from)));
+    return u * u * (3 - 2 * u);
+  };
+  return 1 - 0.45 * ease(6, 16) * (1 - ease(45, 90));
+}
+
 export class FarField {
   readonly mesh: Mesh;
   private readonly material: MeshBasicNodeMaterial;
+  readonly share = uniform(1);
 
   constructor(layout: FieldLayout, relief: Relief, rows: RowLight, sky: SkyLight, energy: Energy, axisHeight: number) {
     const position: number[] = [];
@@ -58,7 +71,7 @@ export class FarField {
         const bounced = sky.diffuse(vec3(0, 1, 0)).mul(vec3(...GLASS.dust)).mul(0.5);
         const back = mix(vec3(...GLASS.back), vec3(...GLASS.frame), 0.35).mul(sky.diffuse(normal.negate()).add(bounced));
         const colour = mix(back, front, smoothstep(-0.01, 0.01, facing));
-        const far = smoothstep(FAR_FIELD.from, FAR_FIELD.to, positionWorld.distance(cameraPosition));
+        const far = smoothstep(this.share.mul(FAR_FIELD.from), this.share.mul(FAR_FIELD.to), positionWorld.distance(cameraPosition));
         return vec4(sky.throughAir(colour, positionWorld), cover.mul(far));
       })(),
     );

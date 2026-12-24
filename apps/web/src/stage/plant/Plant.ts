@@ -81,10 +81,9 @@ export class Plant {
     put("ohl-tower-220kv", plan.towerPoints);
     put("mv-station", layout.pvBlocks.map((b) => b.station), 0.05);
     put("bess-skid", layout.bessBlocks.map((b) => b.skid), slab);
-    // From the substation outwards, so the battery fills like a street that lights up.
-    const boxes = layout.bessBlocks.flatMap((b) => b.containers.map((r): Point => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2])).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    const boxes = layout.bessBlocks.flatMap((b) => b.containers.map((r): Point => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]));
     const bodies = put("bess-container", boxes, slab);
-    const gauges = this.gauges(boxes, relief, slab, registry, boxes.length);
+    const gauges = this.gauges(boxes, relief, slab, registry);
     this.pieces.push(gauges);
     this.containers = { at: boxes, bodies, gauges };
     this.shell = models["bess-container"];
@@ -103,8 +102,8 @@ export class Plant {
     for (const p of this.pieces) p.detail = share;
   }
 
-  /** One line of light along each container: the battery fills them one after another. */
-  private gauges(at: readonly Point[], relief: Relief, lift: number, registry: Registry, count: number): Instances {
+  /** One line of light along each container, as long as the battery is charged: the model has one state of charge for all. */
+  private gauges(at: readonly Point[], relief: Relief, lift: number, registry: Registry): Instances {
     const length = registryNumber(registry, "bess.container_length_m");
     const width = registryNumber(registry, "bess.container_width_m");
     const height = registryNumber(registry, "bess.container_height_m");
@@ -115,20 +114,19 @@ export class Plant {
     material.positionNode = vector(positionGeometry.add(place.xyz));
     material.outputNode = vector(
       Fn(() => {
-        const share = energy.soc.mul(count).sub(place.w.mul(count)).clamp(0, 1);
         const u = positionGeometry.x.negate().div(run).add(0.5);
-        const lit = smoothstep(share.add(0.004), share.sub(0.004), u).mul(energy.present);
+        const lit = smoothstep(energy.soc.add(0.004), energy.soc.sub(0.004), u).mul(energy.present);
         // Light flows along the lines that are full while power goes in or out.
         const wave = fract(positionWorld.x.negate().sub(energy.clocks.battery.mul(0.35)).div(9)).pow(3).mul(energy.bess);
         const colour = vec3(...ENERGY.colour).mul(energy.gain).mul(ENERGY.gain.store).mul(wave.mul(1.3).add(0.55));
-        return mix(vec3(0.02, 0.02, 0.022), colour, lit).toVec4(float(1));
+        return mix(vec3(0.012, 0.012, 0.014), colour, lit).toVec4(float(1));
       })(),
     );
     const sides = [-1, 1].map((s) => new BoxGeometry(run, 0.055, 0.03).translate(0, height - 0.32, s * (width / 2 + 0.012)));
     return new Instances(
-      new Float32Array(at.flatMap(([e, n], i) => {
+      new Float32Array(at.flatMap(([e, n]) => {
         const [x, z] = toScene(e, n);
-        return [x, relief(x, z) + lift, z, i / count];
+        return [x, relief(x, z) + lift, z, 0];
       })),
       [{ until: 2600, parts: sides.map((geometry) => ({ geometry, material })) }],
       { radius: 5 },

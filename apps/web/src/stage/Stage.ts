@@ -8,7 +8,7 @@ import { trackerLevels, type StageAssets } from "./assets";
 import { Energy, type EnergyState } from "./energy/Energy";
 import { DAY_QUARTERS, yearGrid, YEAR_DAYS, YearField } from "./energy/YearField";
 import { RowLight, fieldGrid } from "./field/rows";
-import { FarField } from "./field/FarField";
+import { FarField, farFieldShare } from "./field/FarField";
 import { Trackers } from "./field/Trackers";
 import { Ground } from "./ground/Ground";
 import { loadFlora } from "./ground/flora";
@@ -283,6 +283,9 @@ export class Stage {
     this.lens.value *= 1 - (1 - EXPOSURE.closeStop) * over * this.warm;
     this.sky.burn.value = EXPOSURE.burn * this.warm * this.lens.value;
     const view = viewFrustum(camera);
+    const share = farFieldShare(camera.position.y - this.relief(camera.position.x, camera.position.z));
+    this.farField.share.value = share;
+    this.trackers.instances.reach = share;
     this.trackers.update(camera, view);
     this.equipment.update(camera, view, (2 * Math.tan((camera.fov * Math.PI) / 360)) / this.renderer.domElement.height);
     this.meadow?.update(camera, view);

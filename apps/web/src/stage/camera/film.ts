@@ -69,6 +69,8 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
   // The row nearest to the way in; its modules are nearly flat when the sun comes up.
   const first = layout.pvBlocks.filter((b) => b.rect[1] === near.rect[1]).sort((a, b) => Math.abs(a.rect[0] - be + 190) - Math.abs(b.rect[0] - be + 190))[0] ?? near;
   const [oe, on] = [first.rect[0] + first.trackerWidthM / 2, first.rect[1]];
+  // Middle of the aisle nearest to the station.
+  const lane = ne + near.trackerWidthM / 2 + (Math.round(38 / near.rowPitchM) + 0.5) * near.rowPitchM;
   const glass = trackerAxisM + 0.1;
   const wake = shot("The plant wakes", 30, [[be - 318, 92, sn - 295], [be + 252, 0, fn - 266]], [[be - 300, 86, sn - 276], [be + 252, 0, fn - 262]], 60);
 
@@ -82,7 +84,7 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
     chapters: {
       0: [wake],
       1: [
-        shot("Between two rows", 24, [[ne + 38, 1.15, nn - 5], [ne + 41, 1.7, nn + 40]], [[ne + 38, 1.5, nn + 6], [ne + 41, 1.9, nn + 60]], 13),
+        shot("Between two rows", 24, [[lane, 1.5, nn - 7], [lane, 1.95, nn + 40]], [[lane, 1.75, nn + 4], [lane, 2.1, nn + 60]], 13),
         shot("Trackers to the horizon", 40, [[ne + 210, 9, nn - 30], [ne + 60, 0, nn + 70]], [[ne + 190, 12, nn - 28], [ne + 50, 0, nn + 80]], 15),
         shot("Down to the substation", 32, [[near.station[0] + 24, 3.2, near.station[1] - 15], [near.station[0] + 1, 1.7, near.station[1] + 3]], [[near.station[0] + 27, 4.6, near.station[1] - 17], [near.station[0] + 2, 1.7, near.station[1] + 1]], 13),
       ],
@@ -96,7 +98,7 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
         shot("The transformer", 32, [[te - 24, 3.2, tn - 23], [te + 4, 6.6, tn - 7]], [[te - 20, 2.8, tn - 25], [te + 5, 7, tn - 8]], 13),
         shot("Out to the grid", 30, [[ae + 15, 4.5, an + 27], [tower[0] - 2, 14, tower[1]]], [[ae + 12, 6, an + 20], [tower[0] - 2, 16, tower[1]]], 15),
       ],
-      4: [shot("The whole day", 28, [[fe + 60, 120, fn + 250], [se - 30, 0, sn]], [[fe + 40, 112, fn + 210], [se - 30, 0, sn]], 24)],
+      4: [shot("The whole day", 32, [[be - 150, 58, bn + 150], [be + 40, 0, sn + 40]], [[be - 132, 52, bn + 138], [be + 42, 0, sn + 40]], 24)],
       5: [shot("A year of nights like this", 22, [[be - 79, 15, bn - 89], [be + 71, 22, bn + 11]], [[be - 70, 13, bn - 93], [be + 73, 21, bn + 11]], 30)],
       6: [shot("Where the grid is held", 28, [[se - 110, 40, sn - 118], [se - 44, 0, sn - 2]], [[se - 100, 37, sn - 122], [se - 44, 0, sn - 2]], 20)],
     },

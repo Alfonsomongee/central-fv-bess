@@ -10,7 +10,7 @@ import type { Energy } from "../energy/Energy";
 import type { Relief } from "../ground/relief";
 import { ENERGY } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
-import { Fn, abs, attribute, cameraPosition, exp, float, max, min, normalize, positionGeometry, uniform, varying, vec3, vec4, vector, type N } from "../tsl";
+import { Fn, abs, attribute, cameraPosition, exp, float, max, min, normalize, positionGeometry, smoothstep, uniform, varying, vec3, vec4, vector, type N } from "../tsl";
 
 export interface Path {
   readonly points: readonly PlanPoint3[];
@@ -113,7 +113,7 @@ export class Wires {
         const core = max(float(0.07), d.mul(this.pixel).mul(0.8));
         const shape = exp(off.div(core).pow(2).negate()).add(exp(off.div(core.mul(3.4)).pow(2).negate()).mul(0.16));
         const passing = energy.pulses(run.x, energy.export, ENERGY.spacingM.line, energy.clocks.line);
-        return vec4(vec3(...ENERGY.colour).mul(shape).mul(passing).mul(energy.gain).mul(ENERGY.gain.line).mul(energy.distant(d)), 1);
+        return vec4(vec3(...ENERGY.colour).mul(shape).mul(passing).mul(energy.gain).mul(ENERGY.gain.line).mul(energy.distant(d)).mul(smoothstep(420, 220, d)), 1);
       })(),
     );
     light.fog = false;

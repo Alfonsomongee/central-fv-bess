@@ -37,7 +37,7 @@ export class Lamps {
           const dir = to.div(d2.sqrt()).toVar();
           const down = max(dir.y, 0);
           // Street luminaire: wide beam cut at its edge, so each lamp draws its pool.
-          const beam = smoothstep(0.24, 0.62, down);
+          const beam = smoothstep(0.12, 0.8, down);
           const fade = smoothstep(LAMP.reachM * LAMP.reachM, 0, d2);
           sum.addAssign(max(normal.dot(dir), 0).mul(0.85).add(0.15).mul(beam).mul(fade).div(d2));
         });

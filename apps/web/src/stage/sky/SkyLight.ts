@@ -103,7 +103,7 @@ export class SkyLight {
 
   /** Share of the light of the stars that the clouds let through. */
   clear(dir: N): N {
-    return this.maps.along(dir).a.pow(3);
+    return this.maps.along(dir).a.pow(6);
   }
 
   /** Aerial perspective: air dims what is far, more in blue, and adds the light of the sky behind it. */
@@ -158,7 +158,6 @@ export class SkyLight {
     this.airglow.value.set(...NIGHT.airglow).multiplyScalar(exposure);
     this.sunDisc.value.set(...sun).multiplyScalar(exposure / (Math.PI * SUN_RADIUS ** 2) / 90);
     this.moonDisc.value.set(...moon).multiplyScalar(exposure / (Math.PI * SUN_RADIUS ** 2));
-    this.groundGlow.value.setRGB(...ambient).multiplyScalar((0.16 * exposure) / Math.PI);
     this.beta.value.set(...RAYLEIGH).addScalar(this.tables.mieExtinction);
 
     // One source casts shadows. They swap while both are far weaker than the twilight.
@@ -178,6 +177,8 @@ export class SkyLight {
     }
     const up = Math.max(0, dir[1]);
     this.clouds.bounce.value.set(...SOIL.dryGrass).multiply(this.sunlight.value.clone().multiplyScalar(up).add(this.clouds.ambient.value));
+    // What stands on the ground is lit from below by it, less the part that lies in the shade of the rows.
+    this.groundGlow.value.setRGB(...this.clouds.bounce.value.toArray()).multiplyScalar(0.7 / Math.PI);
     this.clouds.air.value = 0.014 + 0.12 * s.aod;
     this.skyView.render(renderer);
     this.lit = exposure * luminance(ambient);
@@ -258,8 +259,11 @@ export class SkyLight {
       const maria = texture(this.noise, side.xy.mul(0.11).add(0.31)).r;
       const face = smoothstep(-0.02, 0.12, dot(normal, toSun)).mul(maria.mul(0.9).add(0.45));
       clear.addAssign(this.moonDisc.mul(face).mul(smoothstep(1.05, 0.97, off)));
-      const seen = this.behindClouds(this.maps.detailed(dir), clear).toVar();
-      return seen.div(seen.dot(vec3(0.2126, 0.7152, 0.0722)).mul(this.burn).mul(smoothstep(0, 0.14, dir.y)).add(1));
+      const clouds = this.maps.detailed(dir).toVar();
+      const seen = this.behindClouds(clouds, clear).toVar();
+      // The glare of the lens, brightest where the sun is: without it the disc would float in an even glow.
+      const glare = this.sunlight.mul(exp(angle.div(-0.03)).mul(3.2).add(exp(angle.div(-0.11)).mul(0.75))).mul(clouds.a);
+      return seen.div(seen.dot(vec3(0.2126, 0.7152, 0.0722)).mul(this.burn).mul(smoothstep(0, 0.14, dir.y)).add(1)).add(glare);
     })();
   }
 }

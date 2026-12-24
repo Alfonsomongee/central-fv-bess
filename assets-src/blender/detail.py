@@ -23,7 +23,7 @@ def _linear(hex_color: str) -> list[float]:
 
 
 # Material contract with the web: the names are fixed, the web may replace the response.
-# Colours follow `sceneMaterial` of @vega/ui-tokens where the token exists. `dirt` scales the dust.
+# `dirt` scales the dust.
 MATERIALS: dict[str, dict] = {
     "module-glass": {"color": "#232E3B", "metallic": 0.05, "roughness": 0.14, "dirt": 0.25},
     "module-back": {"color": "#D9DBDC", "metallic": 0.0, "roughness": 0.55, "dirt": 0.5},

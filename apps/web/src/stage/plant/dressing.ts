@@ -38,6 +38,9 @@ export function poles(layout: FieldLayout): Pole[] {
       out.push({ at: [x, z0 + 1.2], into: [0, 1] }, { at: [x, z1 - 1.2], into: [0, -1] });
     }
   }
+  // One more beside the transformer, in the middle of its yard and out of reach of those around it.
+  const [x0, z0, x1, z1] = layout.substation;
+  out.push({ at: [(x0 + x1) / 2 - LAMP.everyM / 2, (z0 + z1) / 2], into: [0, 1] });
   return out;
 }
 

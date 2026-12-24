@@ -21,7 +21,8 @@ function starColour(bv: number): Vec3 {
   const k = (t - 6500) / 6500;
   const c: Vec3 = [Math.max(0.5, 1 - 0.55 * k), 1, Math.max(0.35, 1 + 0.75 * k)];
   const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  return [c[0] / l, c[1] / l, c[2] / l];
+  // At night the eye hardly sees colour: half of it is left.
+  return [(c[0] / l + 1) / 2, (c[1] / l + 1) / 2, (c[2] / l + 1) / 2];
 }
 
 /** What stands between the stars and the eye. */
@@ -51,8 +52,8 @@ export class Stars {
       Fn(() => {
         const view = cameraViewMatrix.mul(vec4(scene.mul(40000), 0));
         const clip = cameraProjectionMatrix.mul(vec4(view.xyz, 1)).toVar();
-        // A disc of a few pixels, the same on any screen; the light spreads as a small gaussian.
-        const size = vec2(2.2).div(screenSize).mul(2).mul(clip.w);
+        // A small gaussian, wider for a brighter star, as the eye and any lens spread it.
+        const size = vec2(colour.g.sqrt().mul(1.5).add(0.85).min(2.6)).div(screenSize).mul(2).mul(clip.w);
         return vec4(clip.xy.add(positionGeometry.xy.mul(size)), clip.w.mul(0.999999), clip.w);
       })(),
     );
@@ -61,7 +62,7 @@ export class Stars {
         const up = normalize(scene).y;
         const spot = exp(corner.dot(corner).mul(-4.2));
         // The air near the horizon dims and reddens them.
-        const air = exp(vec3(0.09, 0.16, 0.31).negate().div(max(up, 0.03).add(0.02)).mul(0.92));
+        const air = exp(vec3(0.12, 0.16, 0.2).negate().div(max(up, 0.03).add(0.02)).mul(0.92));
         return vec4(colour.mul(air).mul(spot).mul(this.power).mul(smoothstep(0, 0.03, up)).mul(sky.clear(normalize(scene))), 1);
       })(),
     );
@@ -95,8 +96,8 @@ export function decodeStars(spec: StarSpec, data: ArrayBuffer): { readonly direc
     const magnitude = view.getUint8(o + 4) * 0.03 - 1.5;
     const index = view.getUint8(o + 5);
     directions.set([Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)], i * 3);
-    // The eye sees the range of the sky compressed: 0.62 instead of the physical exponent of 1.
-    const light = 10 ** (-0.4 * magnitude * 0.62);
+    // The eye sees the range of the sky compressed: 0.8 instead of the physical exponent of 1.
+    const light = 10 ** (-0.4 * magnitude * 0.8);
     colours.set(starColour(index === 255 ? 0.6 : index * 0.012 - 0.4).map((c) => c * light), i * 3);
   }
   return { directions, colours };

@@ -1,6 +1,6 @@
 /**
  * Many copies of one thing, each at the level of detail that its distance asks for. The place of a copy is
- * one vec4: its position and one free number (slope of a tracker, rank of a container…).
+ * one vec4: its position and one free number (the slope of a tracker).
  */
 import { DynamicDrawUsage, Frustum, Group, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, Sphere, Vector3, type BufferGeometry, type Camera, type Material } from "three/webgpu";
 
@@ -41,8 +41,9 @@ export class Instances {
   private readonly halfLengthZ: number;
   private readonly sphere: Sphere;
   private readonly hidden = new Set<number>();
-  /** Share of the distances at which one level gives way to the next; the last one keeps its own. */
+  /** Share of the distances at which one level gives way to the next; the last one ends at its own share. */
   detail = 1;
+  reach = 1;
 
   constructor(places: Float32Array, levels: readonly InstanceLevel[], reach: { readonly radius: number; readonly halfLengthZ?: number }) {
     this.places = places;
@@ -87,7 +88,7 @@ export class Instances {
       const y = this.places[o + 1] ?? 0;
       const z = this.places[o + 2] ?? 0;
       const d = Math.hypot(x - cx, y - cy, Math.max(0, Math.abs(z - cz) - this.halfLengthZ));
-      const k = this.levels.findIndex((l, i) => d < (i === last ? l.until : l.until * this.detail));
+      const k = this.levels.findIndex((l, i) => d < l.until * (i === last ? this.reach : this.detail));
       this.sphere.center.set(x, y, z);
       // The nearest ones stay even out of view: their shadows can enter it.
       if (d > 60 && !view.intersectsSphere(this.sphere)) continue;
