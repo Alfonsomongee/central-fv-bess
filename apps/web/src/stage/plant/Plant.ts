@@ -49,14 +49,13 @@ export class Plant {
   private readonly dressing: Dressing;
   private readonly wires: Wires;
 
-  constructor(layout: FieldLayout, registry: Registry, relief: Relief, models: Readonly<Record<EquipmentModel, Model>>, sky: SkyLight, lamps: Lamps, energy: Energy, quality: "high" | "low") {
+  constructor(layout: FieldLayout, registry: Registry, relief: Relief, models: Readonly<Record<EquipmentModel, Model>>, sky: SkyLight, lamps: Lamps, energy: Energy, near: number) {
     this.energy = energy;
     this.registry = registry;
     this.relief = relief;
     this.selection = new Selection(relief, energy.pixel);
     this.paints = new Paints(sky, lamps);
     const plan = substationPlan(layout, registry);
-    const near = quality === "high" ? 1 : 0.4;
     const put = (name: EquipmentModel, at: readonly Point[], lift = 0): Instances => {
       const places = at.flatMap(([e, n], i) => {
         const [x, z] = toScene(e, n);
@@ -97,6 +96,11 @@ export class Plant {
     const north = layout.pvBlocks.map((b) => b.rect);
     energy.setField(Math.min(...north.map((r) => r[1])), Math.max(...north.map((r) => r[3])));
     this.group.add(...this.pieces.map((p) => p.group), ...this.dressing.meshes, ...this.wires.meshes, ...energy.meshes, this.selection.group);
+  }
+
+  /** Share of the distances at which a machine changes model. */
+  setDetail(share: number): void {
+    for (const p of this.pieces) p.detail = share;
   }
 
   /** One line of light along each container: the battery fills them one after another. */

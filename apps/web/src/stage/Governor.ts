@@ -18,16 +18,25 @@ const ACQUITTED = 30;
 /** Share of the pixels under which their cost must have shown, and what the frame must have gained by then. */
 const PROOF = 0.56;
 const GAIN = 0.92;
+/** Milliseconds from which the page was stopped, and not slow. */
+const PAUSE = 1200;
+/**
+ * Times the budget from which the scene asks for too much: with the least resolution, and when the pixels are not
+ * the cause. A browser that saves battery doubles the time of every frame, and that is not a reason to come down.
+ */
+const HEAVY = { floor: 1.3, acquitted: 2.5 } as const;
 
 export class Governor {
   scale = 1;
-  private readonly pace: Pace;
+  private pace: Pace;
   private readonly window: number[] = [];
   private ceiling = 1;
   private sinceDrop = Infinity;
   /** Scale and typical frame when the descent began. */
   private start: readonly [number, number] | null = null;
   private acquitted = 0;
+  /** Frames are late and fewer pixels do not help, or there are none left to give. */
+  heavy = false;
 
   constructor(pace: Pace) {
     this.pace = pace;
@@ -38,15 +47,19 @@ export class Governor {
     this.sinceDrop += ms / 1000;
     if (this.sinceDrop > PATIENCE) this.ceiling = 1;
     this.acquitted -= ms / 1000;
-    if (this.acquitted > 0) return false;
     // A pause of the page is not a slow frame.
-    if (ms > 250) return false;
+    if (ms > PAUSE) return false;
     this.window.push(ms);
     if (this.window.length < SAMPLES) return false;
     const mean = this.window.reduce((a, b) => a + b, 0) / this.window.length;
     const sorted = [...this.window].sort((a, b) => a - b);
     const typical = sorted[Math.floor(sorted.length * 0.7)] ?? mean;
     this.window.length = 0;
+    if (this.acquitted > 0) {
+      this.heavy = typical > this.pace.budgetMs * HEAVY.acquitted;
+      return false;
+    }
+    this.heavy = this.scale === this.pace.least && typical > this.pace.budgetMs * HEAVY.floor;
     const before = this.scale;
     if (typical > this.pace.budgetMs * 1.12) {
       this.start ??= [this.scale, typical];
@@ -71,6 +84,15 @@ export class Governor {
     }
     this.scale = Math.round(this.scale * 50) / 50;
     return this.scale !== before;
+  }
+
+  /** Starts again with what a lighter scene can keep. */
+  retry(pace: Pace): void {
+    this.pace = pace;
+    this.heavy = false;
+    this.acquitted = 0;
+    this.start = null;
+    this.window.length = 0;
   }
 
   /** Forgets the frames before a stop. */

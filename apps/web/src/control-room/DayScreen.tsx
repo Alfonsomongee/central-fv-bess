@@ -145,7 +145,7 @@ export function DayScreen({
   const layout = useSceneData((s) => s.layout);
   const catalogue = useSceneData((s) => s.equipment);
   const [ready, setReady] = useState(false);
-  const { quality, forceVideo } = useSceneQuality(ready);
+  const { quality, forceVideo } = useSceneQuality();
   /** Equipment that the camera has gone to, and the one under the pointer or the focus. */
   const [chosen, setChosen] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
@@ -222,7 +222,7 @@ export function DayScreen({
                       setReady(true);
                     }}
                     onFurnished={nothing}
-                    onContextLost={forceVideo}
+                    onGiveUp={forceVideo}
                   />
                 </Suspense>
               </ErrorBoundary>

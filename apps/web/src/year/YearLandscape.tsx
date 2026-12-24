@@ -82,7 +82,7 @@ export function YearLandscape({
   const locale = useLocale();
   const [cell, setCell] = useState<YearCell | null>(null);
   const [ready, setReady] = useState(false);
-  const { quality, forceVideo } = useSceneQuality(ready);
+  const { quality, forceVideo } = useSceneQuality();
   const phone = usePhone();
   const ratedMw = registry && registryNumber(registry, "poi.access_capacity_mw");
   const legend: Readonly<Record<Destination, string>> = { grid: t.yearDestGrid, store: t.yearDestStore, deliver: t.yearDestDeliver, lost: t.yearDestLost, rest: t.yearDestRest };
@@ -107,7 +107,7 @@ export function YearLandscape({
                   onReady={() => {
                     setReady(true);
                   }}
-                  onLost={forceVideo}
+                  onGiveUp={forceVideo}
                 />
               </Suspense>
             </ErrorBoundary>

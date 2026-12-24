@@ -121,7 +121,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const urlReady = useStoryUrl(intro || !runMatches ? null : run);
   const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
   const [frameReady, setFrameReady] = useState(false);
-  const { quality, forceVideo } = useSceneQuality(frameReady);
+  const { quality, forceVideo } = useSceneQuality();
   // Start downloading the 3D bundle and parallel glTF scene assets with run/layout/registry on WebGL devices.
   useEffect(() => {
     if (quality === "video") return;
@@ -365,7 +365,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       keyboardLabel={intro ? null : t.sceneKeyboardLabel}
                       onFrameReady={handleFrameReady}
                       onFurnished={reel.markPlaceReady}
-                      onContextLost={forceVideo}
+                      onGiveUp={forceVideo}
                     />
                   </Suspense>
                 </ErrorBoundary>

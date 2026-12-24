@@ -6,6 +6,7 @@
  * (`?cap=`) are redirected to their new step (ADR 0032).
  */
 import type { RunData } from "../data/run";
+import { parseQualityOverride } from "../scene/capability";
 import { BALANCE_CHAPTER, beatCount, CLOSE_CHAPTER, counterfactualBeat, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story";
 
 export interface StoryQuery {
@@ -29,7 +30,7 @@ export interface StoryQuery {
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const EQUIPMENT_ID = /^[A-Z0-9][A-Z0-9_-]{0,31}$/;
-const ALLOWED_KEYS = new Set(["paso", "plano", "anexo", "t", "eq", "cf", "cap", "quality", "render"]);
+const ALLOWED_KEYS = new Set(["paso", "plano", "anexo", "t", "eq", "cf", "cap", "quality", "gpu", "render"]);
 
 /** Old chapter of `?cap=` → chapter of the tour now. The old event is the annex. */
 const LEGACY_CAP: Readonly<Record<number, number>> = {
@@ -53,7 +54,8 @@ function isValidParamValue(key: string, val: string): boolean {
   if (key === "eq") return EQUIPMENT_ID.test(val);
   if (key === "cf") return val === "1";
   if (key === "cap") return /^\d+$/.test(val) && (val === "0" || LEGACY_CAP[Number(val)] !== undefined);
-  if (key === "quality") return val === "high" || val === "low" || val === "video";
+  if (key === "gpu") return val === "webgl";
+  if (key === "quality") return parseQualityOverride(`?quality=${val}`) !== null;
   if (key === "render") return val === "clean";
   return false;
 }

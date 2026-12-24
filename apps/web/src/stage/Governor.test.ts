@@ -40,6 +40,20 @@ describe("Governor", () => {
     expect(g.scale).toBe(1);
   });
 
+  it("says when the scene asks for too much, and not for a browser that saves battery", () => {
+    const slow = new Governor({ budgetMs: 16.7, least: 0.5 });
+    for (let i = 0; i < 400; i++) slow.frame(120 * slow.scale ** 2);
+    expect(slow.heavy).toBe(true);
+    slow.retry({ budgetMs: 22, least: 0.5 });
+    expect(slow.heavy).toBe(false);
+    const saver = new Governor({ budgetMs: 16.7, least: 0.5 });
+    feed(saver, 33.3, 600);
+    expect(saver.heavy).toBe(false);
+    const busy = new Governor({ budgetMs: 16.7, least: 0.5 });
+    feed(busy, 60, 600);
+    expect(busy.heavy).toBe(true);
+  });
+
   it("does not take a pause of the page for a slow frame", () => {
     const g = new Governor({ budgetMs: 16.7, least: 0.5 });
     feed(g, 4000, 50);

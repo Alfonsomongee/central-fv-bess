@@ -17,6 +17,7 @@ import { Oaks } from "./ground/Oaks";
 import { createRelief, type Relief } from "./ground/relief";
 import { Surfaces } from "./ground/Surfaces";
 import { BLUR, DARK_VISION, EXPOSURE, FLORA, LAMP, NIGHT, POST } from "./look";
+import { detailOf, LEVELS, type StageQuality } from "./levels";
 import { blurAtInfinity, lensBlur } from "./lensBlur";
 import { createNoise } from "./noise";
 import { SkyLight, type SkyState } from "./sky/SkyLight";
@@ -30,7 +31,7 @@ import { Fn, float, luminance, max, mix, renderOutput, screenSize, screenUV, smo
 export interface StageOptions {
   readonly canvas: HTMLCanvasElement;
   readonly layout: FieldLayout;
-  readonly quality: "high" | "low";
+  readonly quality: StageQuality;
   readonly forceWebGL?: boolean;
   readonly registry: Registry;
   readonly assets: StageAssets;
@@ -56,7 +57,8 @@ export class Stage {
   private meadow: Meadow | null = null;
   private oaks: Oaks | null = null;
   private readonly layout: FieldLayout;
-  private readonly quality: "high" | "low";
+  private readonly quality: StageQuality;
+  private detail = detailOf("low", "low");
   private readonly pipeline: RenderPipeline;
   /** The same picture through a lens with a short depth of field, for the close shots alone. */
   private readonly closeUp: RenderPipeline;
@@ -88,13 +90,14 @@ export class Stage {
     this.renderer = renderer;
     this.layout = layout;
     this.quality = quality;
+    const level = LEVELS[quality];
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = NoToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     this.noise = createNoise(renderer);
     this.relief = createRelief(layout, assets.terrain);
-    this.sky = new SkyLight(renderer, this.noise.texture, quality);
+    this.sky = new SkyLight(renderer, this.noise.texture, level.sky);
     const size = {
       axisHeight: registryNumber(registry, "pv.tracker_axis_height_m"),
       moduleWidth: registryNumber(registry, "pv.module_width_m"),
@@ -104,20 +107,20 @@ export class Stage {
     this.rows = new RowLight(fieldGrid(layout), size.axisHeight);
     this.energy = new Energy(new YearField(yearGrid(layout, YEAR_DAYS, DAY_QUARTERS)));
     this.lamps = new Lamps(lampPlaces(layout, this.relief));
-    this.trackers = new Trackers(layout, this.relief, trackerLevels(assets, size, registry), this.sky, this.energy, size, quality);
-    this.ground = new Ground(layout, registry, this.relief, this.rows, this.sky, this.lamps, this.surfaces, 44000, quality === "high");
+    this.trackers = new Trackers(layout, this.relief, trackerLevels(assets, size, registry), this.sky, this.energy, size, level.trackersM);
+    this.ground = new Ground(layout, registry, this.relief, this.rows, this.sky, this.lamps, this.surfaces, 44000, level.grain);
     this.farField = new FarField(layout, this.relief, this.rows, this.sky, this.energy, size.axisHeight);
-    this.equipment = new Plant(layout, registry, this.relief, assets.models, this.sky, this.lamps, this.energy, quality);
+    this.equipment = new Plant(layout, registry, this.relief, assets.models, this.sky, this.lamps, this.energy, level.machines);
 
     const light = this.sky.light;
     light.castShadow = true;
-    light.shadow.mapSize.set(2048, 2048);
+    light.shadow.mapSize.set(level.shadowPx, level.shadowPx);
     light.shadow.bias = -0.0004;
     light.shadow.normalBias = 0.05;
     this.scene.add(this.sky.dome, this.ground.group, this.trackers.group, this.farField.mesh, this.equipment.group, light, this.sky.target);
     this.scene.fogNode = this.sky.haze;
 
-    const scenePass = pass(this.scene, this.camera, { samples: quality === "high" ? POST.samples : 0 });
+    const scenePass = pass(this.scene, this.camera, { samples: level.samples });
     this.scenePass = scenePass;
     const colour = scenePass.getTextureNode() as unknown as N;
     const glow = bloom(colour as never, POST.bloom, POST.bloomRadius, POST.bloomThreshold) as unknown as N;
@@ -149,6 +152,19 @@ export class Stage {
     await this.scenePass.compileAsync(this.renderer);
   }
 
+  /** Runs as a lower level: things lose their detail nearer, and nothing is made again. */
+  runAs(level: StageQuality): void {
+    this.detail = detailOf(this.quality, level);
+    this.applyDetail();
+  }
+
+  private applyDetail(): void {
+    this.trackers.instances.detail = this.detail.trackers;
+    this.equipment.setDetail(this.detail.machines);
+    if (this.oaks) this.oaks.detail = this.detail.oaks;
+    if (this.meadow) this.meadow.detail.value = this.detail.grass;
+  }
+
   /** Share of the resolution at which the scene is drawn; the last pass always fills the screen. */
   setResolutionScale(scale: number): void {
     this.scenePass.setResolutionScale(scale);
@@ -169,8 +185,9 @@ export class Stage {
   /** Grass, stones and trees, once the place can already be seen. */
   async plant(base: string): Promise<void> {
     const [flora] = await Promise.all([loadFlora(base), this.surfaces.load(this.renderer, base, "trees")]);
-    this.meadow = new Meadow(this.layout, this.relief, flora, this.ground, this.sky, this.quality);
-    this.oaks = new Oaks(this.layout, this.relief, flora, this.surfaces, this.sky, this.quality);
+    this.meadow = new Meadow(this.layout, this.relief, flora, this.ground, this.sky, LEVELS[this.quality].grass);
+    this.oaks = new Oaks(this.layout, this.relief, flora, this.surfaces, this.sky, LEVELS[this.quality].oaks);
+    this.applyDetail();
     this.scene.add(this.meadow.group, this.oaks.group);
   }
 

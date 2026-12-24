@@ -12,13 +12,12 @@ import { Rig, type Shot } from "./camera/Rig";
 import { clearance } from "./camera/clearance";
 import type { Vec3 } from "./camera/path";
 import { Governor } from "./Governor";
+import { levelBelow, LEVELS, type StageQuality } from "./levels";
 import { LIFE } from "./look";
 import { hitGround, pickAt, pickBoxes, type PickBox } from "./pick";
 import { Stage } from "./Stage";
 import { NO_YEAR } from "./energy/YearField";
 import type { StageView } from "./view";
-
-export type StageQuality = "high" | "low";
 
 export interface DirectorEvents {
   readonly onReady: () => void;
@@ -27,7 +26,10 @@ export interface DirectorEvents {
   readonly onPick: (id: string | null) => void;
   /** The wheel over the scene, while the visitor has not taken the camera; false leaves it to the zoom. */
   readonly onScroll: (e: WheelEvent) => boolean;
+  /** The graphics device went away: whoever holds the scene may ask for another director. */
   readonly onLost: () => void;
+  /** Not even the last level keeps a pace worth watching. */
+  readonly onSlow: () => void;
   /** Metres of the plan (east, north) under the pointer, or null when it leaves the ground or the scene. */
   readonly onHover?: (point: readonly [number, number] | null) => void;
   /** The scene is a picture inside a page that scrolls: neither the wheel nor a finger moves its camera. */
@@ -41,7 +43,9 @@ const TAP_PX = 6;
 
 export class Director {
   readonly canvas: HTMLCanvasElement;
+  /** Level it was made for, and the one it runs at. */
   readonly quality: StageQuality;
+  private level: StageQuality;
   readonly stage: Stage;
   readonly rig: Rig;
   private readonly layout: FieldLayout;
@@ -76,8 +80,10 @@ export class Director {
     this.stage = stage;
     this.layout = layout;
     this.quality = quality;
+    this.level = quality;
+    canvas.dataset.level = quality;
     this.boxes = pickBoxes(layout, registry, stage.relief);
-    this.governor = new Governor({ budgetMs: quality === "high" ? 1000 / 60 : 1000 / 45, least: quality === "high" ? 0.55 : 0.5 });
+    this.governor = new Governor(LEVELS[quality]);
     this.rig = new Rig({
       camera: stage.camera,
       element: canvas,
@@ -235,7 +241,7 @@ export class Director {
       return;
     }
     const more = this.draw(Math.min(elapsed, 60) / 1000);
-    if (this.last !== 0 && moving && this.governor.frame(elapsed)) this.stage.setResolutionScale(this.governor.scale);
+    if (this.last !== 0 && moving) this.keepPace(elapsed);
     this.last = now;
     this.drawnAt = now;
     if (more) {
@@ -251,6 +257,21 @@ export class Director {
       this.crisp = true;
     }
   };
+
+  private keepPace(ms: number): void {
+    if (this.governor.frame(ms)) this.stage.setResolutionScale(this.governor.scale);
+    if (!this.governor.heavy || !this.furnished) return;
+    const lower = levelBelow(this.level);
+    if (lower === null) {
+      this.events?.onSlow();
+      return;
+    }
+    this.level = lower;
+    this.canvas.dataset.level = lower;
+    this.stage.runAs(lower);
+    this.governor.retry(LEVELS[lower]);
+    this.fit();
+  }
 
   /** Draws one picture. Returns whether the next one will be different. */
   private draw(seconds: number): boolean {
@@ -286,7 +307,7 @@ export class Director {
     if (!host) return;
     const { clientWidth: w, clientHeight: h } = host;
     if (w === 0 || h === 0) return;
-    const ratio = Math.min(window.devicePixelRatio, this.quality === "high" ? 1.5 : 1);
+    const ratio = Math.min(window.devicePixelRatio, LEVELS[this.level].pixelRatio);
     this.stage.resize(w, h, ratio);
     this.canvas.style.width = `${String(w)}px`;
     this.canvas.style.height = `${String(h)}px`;

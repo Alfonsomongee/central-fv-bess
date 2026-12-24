@@ -72,6 +72,8 @@ export class Oaks {
   private readonly places: readonly (OakPlace & { readonly y: number })[];
   private readonly trees: readonly (readonly InstancePool[])[][];
   private readonly cards: readonly InstancePool[];
+  /** Share of the distances at which a tree changes model. */
+  detail = 1;
   private readonly until: readonly number[];
   private readonly materials: readonly (MeshStandardNodeMaterial | MeshBasicNodeMaterial)[];
   /** Shade of the trees that stand beyond the shadow map: one soft patch each, laid away from the light. */
@@ -79,9 +81,8 @@ export class Oaks {
   private readonly sky: SkyLight;
   private readonly source = uniform(new Vector3(0, 1, 0));
 
-  constructor(layout: FieldLayout, relief: Relief, flora: Flora, surfaces: Surfaces, sky: SkyLight, quality: "high" | "low") {
+  constructor(layout: FieldLayout, relief: Relief, flora: Flora, surfaces: Surfaces, sky: SkyLight, near: number) {
     this.places = oakPlaces(layout, flora.oaks.length).map((p) => ({ ...p, y: relief(p.x, p.z) }));
-    const near = quality === "high" ? 1 : 0.4;
     this.until = [FLORA.oaks.treesM[0] * near, FLORA.oaks.treesM[1] * near, 520 * near];
     const bark = this.solid(surfaces, sky, false);
     const leaves = this.solid(surfaces, sky, true);
@@ -207,7 +208,7 @@ export class Oaks {
       const d = Math.hypot(x - cx, y - cy, z - cz);
       if (d > 40 && !InstancePool.seen(view, x, y + 4, z, 9)) continue;
       if (d > 60) this.shade.add(x, y, z, size);
-      const level = this.until.findIndex((u) => d < u);
+      const level = this.until.findIndex((u) => d < u * this.detail);
       if (level < 0) this.cards[kind]?.add(x, y, z, size);
       else for (const p of this.trees[kind]?.[level] ?? []) p.add(x, y, z, size);
     }

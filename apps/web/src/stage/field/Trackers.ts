@@ -21,9 +21,6 @@ export interface TrackerPart {
 }
 export type TrackerLevels = readonly [near: readonly TrackerPart[], middle: readonly TrackerPart[], far: readonly TrackerPart[]];
 
-/** Metres from the camera at which each level gives way to the next. */
-const REACH = { high: [70, 420, FAR_FIELD.to], low: [28, 190, FAR_FIELD.to] } as const;
-
 interface Size {
   readonly axisHeight: number;
   readonly moduleWidth: number;
@@ -32,10 +29,10 @@ interface Size {
 
 export class Trackers {
   readonly tilt = uniform(0);
-  private readonly instances: Instances;
+  readonly instances: Instances;
   private readonly materials: Material[] = [];
 
-  constructor(layout: FieldLayout, relief: Relief, parts: TrackerLevels, sky: SkyLight, energy: Energy, size: Size, quality: keyof typeof REACH) {
+  constructor(layout: FieldLayout, relief: Relief, parts: TrackerLevels, sky: SkyLight, energy: Energy, size: Size, changesM: readonly [number, number]) {
     const places: number[] = [];
     for (const b of layout.pvBlocks) {
       for (let c = 0; c < b.columns; c++) {
@@ -48,7 +45,7 @@ export class Trackers {
         }
       }
     }
-    const reach = REACH[quality];
+    const reach = [...changesM, FAR_FIELD.to] as const;
     const levels = parts.map((level, i) => ({
       until: reach[i as 0 | 1 | 2],
       parts: level.map((part) => ({ geometry: part.geometry, material: this.material(part, sky, energy, size, i), castShadow: i === 0, receiveShadow: i === 0 && part.material !== "glass" })),

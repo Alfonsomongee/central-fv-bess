@@ -8,7 +8,8 @@ import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead } from "../data/store";
 import { airOfDay } from "./air";
 import { loadStageAssets } from "./assets";
-import type { Director, StageQuality } from "./Director";
+import type { Director } from "./Director";
+import type { StageQuality } from "./levels";
 import { eventEnergy } from "./eventEnergy";
 import { StageHost, type StageCamera } from "./StageHost";
 import { stageView, type PlantRatings, type StageView } from "./view";
@@ -33,7 +34,8 @@ export interface PlantStageProps {
   readonly keyboardLabel: string | null;
   readonly onFrameReady: () => void;
   readonly onFurnished: () => void;
-  readonly onContextLost: () => void;
+  /** The scene cannot go on here. */
+  readonly onGiveUp: () => void;
 }
 
 /** Starts the downloads of the scene before there is a page to put it in. */
@@ -100,7 +102,8 @@ export function PlantStage(props: PlantStageProps) {
       onFurnished={props.onFurnished}
       onPick={props.onPick}
       onScroll={props.onScroll}
-      onLost={props.onContextLost}
+      onLost={props.onGiveUp}
+      onSlow={props.onGiveUp}
     />
   );
 }

@@ -10,7 +10,8 @@ import { prefersReducedMotion } from "../story/storyStore";
 import { paintYear } from "../year/yearPaint";
 import type { YearCell } from "../year/yearCells";
 import { buildFilm } from "./camera/film";
-import type { Director, StageQuality } from "./Director";
+import type { Director } from "./Director";
+import type { StageQuality } from "./levels";
 import { cellAt } from "./energy/YearField";
 import { AIR, YEAR_FIELD } from "./look";
 import { plantRatings } from "./PlantStage";
@@ -26,7 +27,8 @@ export interface YearStageProps {
   readonly cell: YearCell | null;
   readonly onCell: (cell: YearCell | null) => void;
   readonly onReady: () => void;
-  readonly onLost: () => void;
+  /** The scene cannot go on here. */
+  readonly onGiveUp: () => void;
 }
 
 const nothing = (): void => undefined;
@@ -39,7 +41,7 @@ function highNoon(raster: YearRasterData, longitudeDeg: number): Date {
   return new Date(Date.UTC(solstice, 5, 21, 12) - (longitudeDeg / 15) * 3_600_000);
 }
 
-export function YearStage({ raster, layout, registry, quality, cell, onCell, onReady, onLost }: YearStageProps) {
+export function YearStage({ raster, layout, registry, quality, cell, onCell, onReady, onGiveUp }: YearStageProps) {
   const director = useRef<Director | null>(null);
   const until = useRef(0);
   const day = useRef<number | null>(null);
@@ -114,7 +116,8 @@ export function YearStage({ raster, layout, registry, quality, cell, onCell, onR
       onFurnished={nothing}
       onPick={nothing}
       onScroll={never}
-      onLost={onLost}
+      onLost={onGiveUp}
+      onSlow={onGiveUp}
     />
   );
 }

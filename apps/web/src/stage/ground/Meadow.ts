@@ -42,14 +42,15 @@ export class Meadow {
   readonly clock = uniform(0);
   /** Share of green tufts: the season. */
   green = 0;
+  /** Share of its reach that the meadow keeps. */
+  readonly detail = uniform(1);
   private readonly kinds: readonly Kind[];
   private readonly relief: Relief;
   private readonly blocked: (x: number, z: number) => boolean;
   private readonly materials: MeshStandardNodeMaterial[] = [];
 
-  constructor(layout: FieldLayout, relief: Relief, flora: Flora, ground: Ground, sky: SkyLight, quality: "high" | "low") {
+  constructor(layout: FieldLayout, relief: Relief, flora: Flora, ground: Ground, sky: SkyLight, reach: number) {
     this.relief = relief;
-    const reach = quality === "high" ? 1 : 0.55;
     const pads = [layout.substation, ...layout.bessBlocks.map((b) => b.rect), ...layout.pvBlocks.map((b) => [b.station[0] - 5, b.station[1] - 3, b.station[0] + 5, b.station[1] + 3] as const)].map((r) => {
       const [xa, za] = toScene(r[0], r[1]);
       const [xb, zb] = toScene(r[2], r[3]);
@@ -87,7 +88,7 @@ export class Meadow {
     const foot = place.xyz;
     // Grass thins out where the ground is bare, and shrinks into the ground at the edge of the meadow.
     const cover = grass ? smoothstep(0.32, 0.72, ground.pasture(foot)) : smoothstep(0.9, 0.35, ground.pasture(foot)).mul(ground.cleared(foot).oneMinus());
-    const size = place.w.mul(grass ? 1 : FLORA.stones.size).mul(cover).mul(smoothstep(radius, radius * 0.72, foot.distance(cameraPosition)));
+    const size = place.w.mul(grass ? 1 : FLORA.stones.size).mul(cover).mul(smoothstep(this.detail.mul(radius), this.detail.mul(radius * 0.72), foot.distance(cameraPosition)));
     let local = spin(positionGeometry).mul(size);
     if (grass) {
       const bend = attribute("uv1", "vec2").x;
@@ -127,7 +128,9 @@ export class Meadow {
         p.fine.clear();
         p.coarse.clear();
       }
-      const { cellM, radiusM, fineM, salt } = kind;
+      const { cellM, salt } = kind;
+      const radiusM = kind.radiusM * this.detail.value;
+      const fineM = kind.fineM * this.detail.value;
       const n = Math.ceil(radiusM / cellM);
       const ci = Math.round(cx / cellM);
       const cj = Math.round(cz / cellM);

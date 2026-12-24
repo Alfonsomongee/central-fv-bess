@@ -41,6 +41,8 @@ export class Instances {
   private readonly halfLengthZ: number;
   private readonly sphere: Sphere;
   private readonly hidden = new Set<number>();
+  /** Share of the distances at which one level gives way to the next; the last one keeps its own. */
+  detail = 1;
 
   constructor(places: Float32Array, levels: readonly InstanceLevel[], reach: { readonly radius: number; readonly halfLengthZ?: number }) {
     this.places = places;
@@ -76,6 +78,7 @@ export class Instances {
   /** Sorts the copies into levels and drops those out of view. */
   update(camera: Camera, view: Frustum): void {
     const counts = this.levels.map(() => 0);
+    const last = this.levels.length - 1;
     const { x: cx, y: cy, z: cz } = camera.position;
     for (let i = 0; i < this.count; i++) {
       if (this.hidden.has(i)) continue;
@@ -84,7 +87,7 @@ export class Instances {
       const y = this.places[o + 1] ?? 0;
       const z = this.places[o + 2] ?? 0;
       const d = Math.hypot(x - cx, y - cy, Math.max(0, Math.abs(z - cz) - this.halfLengthZ));
-      const k = this.levels.findIndex((l) => d < l.until);
+      const k = this.levels.findIndex((l, i) => d < (i === last ? l.until : l.until * this.detail));
       this.sphere.center.set(x, y, z);
       // The nearest ones stay even out of view: their shadows can enter it.
       if (d > 60 && !view.intersectsSphere(this.sphere)) continue;

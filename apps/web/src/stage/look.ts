@@ -122,7 +122,7 @@ export const GLASS = {
 } as const;
 
 /** `noonContrast`: what a high sun adds, for its shadows are short and the haze is bright. `goldenBalance`: white balance with the sun on the horizon; it takes out the olive that AgX leaves in deep oranges. */
-export const POST = { goldenBalance: [1.1, 0.9, 1.16], samples: 4, bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.26, contrast: 1.3, noonContrast: 0.35, vignette: 0.16 } as const;
+export const POST = { goldenBalance: [1.1, 0.9, 1.16], bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.26, contrast: 1.3, noonContrast: 0.35, vignette: 0.16 } as const;
 
 /** Yard luminaires: neutral white, so that gold stays the colour of the energy. */
 export const LAMP = { colour: [1, 0.96, 0.88], intensity: 620, reachM: 34, heightM: 8, everyM: 32, onBelowDeg: -1.5, fullBelowDeg: -4 } as const;

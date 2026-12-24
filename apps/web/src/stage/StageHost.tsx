@@ -4,7 +4,8 @@ import type { FieldLayout } from "../data/layout";
 import type { Registry } from "../data/registry";
 import type { FreeAreaInsets } from "../scene/viewOffset";
 import type { Shot } from "./camera/Rig";
-import { theDirector, type Director, type DirectorEvents, type StageQuality } from "./Director";
+import { theDirector, type Director, type DirectorEvents } from "./Director";
+import type { StageQuality } from "./levels";
 import { LIFE } from "./look";
 import type { StageView } from "./view";
 
@@ -40,6 +41,8 @@ export function StageHost(props: StageHostProps) {
   const latest = useRef(props);
   latest.current = props;
   const [director, setDirector] = useState<Director | null>(null);
+  /** Times that the graphics device has gone away: the first one the scene starts again. */
+  const [losses, setLosses] = useState(0);
   const [failure, setFailure] = useState<unknown>(null);
 
   useEffect(() => {
@@ -63,7 +66,11 @@ export function StageHost(props: StageHostProps) {
               latest.current.onPick(id);
             },
             onLost: () => {
-              latest.current.onLost();
+              if (losses === 0) setLosses(1);
+              else latest.current.onLost();
+            },
+            onSlow: () => {
+              latest.current.onSlow();
             },
             onScroll: (e) => latest.current.onScroll(e),
             ...(latest.current.onHover ? { onHover: (p) => latest.current.onHover?.(p) } : {}),
@@ -84,7 +91,7 @@ export function StageHost(props: StageHostProps) {
       setDirector(null);
       mine?.detach();
     };
-  }, [layout, registry, quality]);
+  }, [layout, registry, quality, losses]);
 
   useEffect(() => {
     onDirector(director);
