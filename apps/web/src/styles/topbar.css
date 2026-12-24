@@ -1,122 +1,120 @@
-/* ============================================================================
-   1. TopBar (fixed instrument bezel — always above every scrolling/side layer)
-   ============================================================================ */
+/* The top bar: the name of the plant, that it is fictional, and the ways in. */
 .topbar {
   position: fixed;
-  inset: 0 0 auto 0;
+  inset: 0 0 auto;
   z-index: var(--z-topbar);
   display: flex;
-  align-items: center;
-  min-height: var(--topbar-h);
+  align-items: stretch;
+  gap: var(--space-2);
+  box-sizing: border-box;
   height: var(--topbar-h);
   padding: 0 var(--space-3);
   background: var(--color-bg);
-  font-size: var(--fs-xs);
-  box-sizing: border-box;
 }
 
 .topbar__brand {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
+  align-self: center;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .topbar__name {
-  display: inline-flex;
   color: var(--color-text);
-  font-weight: 500;
-  font-stretch: var(--stretch-data);
+  font-size: var(--fs-lg);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
   text-decoration: none;
   white-space: nowrap;
-  transition: opacity var(--motion-base) var(--easing);
 }
 
-.topbar__name:hover,
-.topbar__name:focus-visible {
-  opacity: 0.82;
-}
-
-/* Short name only on phones, outside the tour (the bar is then one 44 px row). */
 .topbar__name-short {
   display: none;
 }
 
-/* Fictional-plant disclaimer: always visible, separated by a crisp 1px x 12px vertical hairline. */
+/* Always visible: the plant does not exist. */
 .topbar__disclaimer {
-  display: inline-flex;
-  align-items: center;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
-  letter-spacing: 0.02em;
   white-space: nowrap;
-}
-
-.topbar__disclaimer::before {
-  content: "";
-  display: inline-block;
-  width: 1px;
-  height: 12px;
-  margin: 0 var(--space-1);
-  background: var(--color-line);
 }
 
 .topbar__actions {
   display: flex;
-  gap: var(--space-2);
   align-items: stretch;
-  align-self: stretch;
+  gap: var(--space-3);
   margin-left: auto;
 }
 
 .topbar__switch {
   display: flex;
   align-items: stretch;
-  background: var(--color-surface);
+  gap: var(--space-2);
 }
 
-.topbar__tab {
-  height: 100%;
-  padding: 0 var(--space-2);
-}
-
-.topbar__meta {
-  display: inline-flex;
-  align-items: center;
-  height: 100%;
-  padding: 0 var(--space-1);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color var(--motion-base) var(--easing), box-shadow var(--motion-base) var(--easing);
-}
-
-.topbar__meta:hover,
-.topbar__meta:focus-visible,
-.topbar__meta--active {
-  color: var(--color-text);
-}
-
-.topbar__meta--active {
-  font-weight: 500;
-  box-shadow: inset 0 -2px 0 var(--color-text);
-}
-
+.topbar__tab,
+.topbar__meta,
 .topbar__lang {
   display: inline-flex;
   align-items: center;
-  height: 100%;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-half);
   color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-size: var(--fs-md);
   text-decoration: none;
-  transition: color var(--motion-base) var(--easing), box-shadow var(--motion-base) var(--easing);
+  white-space: nowrap;
 }
 
-.topbar__lang:hover,
-.topbar__lang:focus-visible {
+.topbar__tab:hover,
+.topbar__meta:hover,
+.topbar__lang:hover {
   color: var(--color-text);
-  box-shadow: inset 0 -2px 0 var(--color-text-secondary);
+}
+
+.topbar__tab--active,
+.topbar__meta--active {
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: inset 0 -4px 0 var(--color-text);
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    padding: 0 var(--space-2);
+  }
+
+  .topbar__actions {
+    gap: var(--space-1);
+  }
+
+  .topbar__switch {
+    gap: var(--space-1);
+  }
+
+  .topbar__tab,
+  .topbar__meta,
+  .topbar__lang {
+    font-size: var(--fs-xs);
+  }
+}
+
+@media (max-width: 767px) {
+  .topbar {
+    gap: var(--space-1);
+  }
+
+  .topbar__name-long,
+  .topbar__meta {
+    display: none;
+  }
+
+  .topbar__name-short {
+    display: inline;
+  }
+
+  .topbar__tab,
+  .topbar__lang {
+    justify-content: center;
+    min-width: 36px;
+  }
 }

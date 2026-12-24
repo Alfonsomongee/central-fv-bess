@@ -14,18 +14,14 @@ import type { YearData, YearKpi } from "../data/year";
 import chaptersEn from "./chapters.en.json";
 import chaptersEs from "./chapters.es.json";
 
-/** Camera framings of the scene (scene/cameras.ts). */
-export type CameraPreset = "overview" | "field" | "bess" | "substation" | "plant" | "event";
-
-/** What a step's camera looks at; its name is the only label drawn in the scene (T15). */
-export type SubjectKey = "trackers" | "battery" | "substation";
-
 /** Where a figure of a chapter comes from. Signals are read at the chapter's own step. */
 export type ValueSource =
   | {
       readonly kind: "signal";
       readonly signal: NumericSignal;
       readonly negate?: boolean;
+      /** The figure is a size: its direction is said in words. */
+      readonly size?: boolean;
       /** Key of `manifest.chapters` to read at, instead of the chapter's own time. */
       readonly atKey?: string;
     }
@@ -52,14 +48,13 @@ export interface ChapterSpec {
   readonly sameStepAs?: number;
   /** True for the annex (slow-motion RMS dynamic event, outside the 24 h timeline). */
   readonly isEvent?: boolean;
-  readonly camera: CameraPreset;
-  /** Equipment the camera is on, named in the scene with one label and no figures; none for the wide shots. */
-  readonly subject?: SubjectKey;
-  /** Name of the value shown as the chapter's headline number, if any. */
+  /** Name of the value painted on the plinth in the chapter's first beat, if any. */
   readonly headline: string | null;
+  /** The same for the beats that follow; the film has one shot for each (stage/camera/film.ts). */
+  readonly beats?: readonly string[];
   /**
-   * Headline of the counterfactual reading (PRODUCT §5: comparator «Con batería / Sin batería»).
-   * Only chapters that define it offer the comparator.
+   * Headline of the counterfactual reading (PRODUCT §5: comparator «Con batería / Sin batería»). Only the
+   * last beat of the chapters that define it offers the comparator.
    */
   readonly counterfactualHeadline?: string;
   readonly values: Readonly<Record<string, ValueSpec>>;
@@ -69,14 +64,19 @@ export interface ChapterSpec {
   readonly dates?: Readonly<Record<string, "start" | "end">>;
 }
 
-export interface ChapterText {
+export interface BeatText {
   readonly title: string;
   readonly body: string;
   readonly headlineLabel: string;
-  /** Text and headline label of the counterfactual day without BESS (chapters with a comparator). */
+}
+
+export interface ChapterText extends BeatText {
+  /** The beats after the first one. */
+  readonly beats?: readonly BeatText[];
+  /** Text and headline label of the counterfactual day without BESS, told in the last beat. */
   readonly bodyCounterfactual?: string;
   readonly headlineLabelCounterfactual?: string;
-  /** The closing's three ideas, without figures. */
+  /** The line of the cover that says what the plant is. */
   readonly points?: readonly string[];
 }
 
@@ -87,6 +87,11 @@ const sig = (signal: NumericSignal, unit: Unit, digits = 0, negate = false): Val
 });
 const sigAt = (signal: NumericSignal, unit: Unit, atKey: string, digits = 0): ValueSpec => ({
   source: { kind: "signal", signal, atKey },
+  unit,
+  digits,
+});
+const size = (signal: NumericSignal, unit: Unit, digits = 0): ValueSpec => ({
+  source: { kind: "signal", signal, size: true },
   unit,
   digits,
 });
@@ -105,7 +110,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 0,
     slug: "intro",
     manifestKey: null,
-    camera: "overview",
     headline: null,
     values: {
       revenue: kpi("hybrid_revenue_eur", "€"),
@@ -119,10 +123,11 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 1,
     slug: "morning",
     manifestKey: "2_sunrise_plus_2h_local",
-    camera: "field",
-    subject: "trackers",
     headline: "poiExport",
+    beats: ["tilt", "mvVoltage"],
     values: {
+      tilt: size("tracker_angle_deg", "°"),
+      mvVoltage: reg("substation.mv_voltage_kv", "kV"),
       poiExport: sig("p_poi_mw", "MW"),
       socStart: sigAt("soc_pct", "%", "1_pre_dawn_local"),
       socNow: sig("soc_pct", "%"),
@@ -132,11 +137,11 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 2,
     slug: "noon",
     manifestKey: "3_midday_charge_local",
-    camera: "bess",
-    subject: "battery",
     headline: "charge",
+    beats: ["soc", "curtailed"],
     counterfactualHeadline: "cfCurtailed",
     values: {
+      soc: sig("soc_pct", "%"),
       price: sig("price_es_eur_per_mwh", "€/MWh", 2),
       pvAcAvailable: sig("p_pv_ac_available_mw", "MW"),
       charge: sig("p_bess_mw", "MW", 0, true),
@@ -148,10 +153,11 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 3,
     slug: "night",
     manifestKey: "4_evening_discharge_local",
-    camera: "substation",
-    subject: "substation",
     headline: "discharge",
+    beats: ["hvVoltage", "export"],
     values: {
+      hvVoltage: reg("poi.voltage_kv", "kV"),
+      export: sig("p_poi_mw", "MW"),
       price: sig("price_es_eur_per_mwh", "€/MWh"),
       discharge: sig("p_bess_mw", "MW"),
       sellPrice: kpi("bess_avg_discharge_price_eur_per_mwh", "€/MWh"),
@@ -162,7 +168,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     id: 4,
     slug: "balance",
     manifestKey: "5_daily_balance_local",
-    camera: "plant",
     headline: "gain",
     values: {
       gain: diff("hybrid_revenue_eur", "pv_only_revenue_eur", "€"),
@@ -178,7 +183,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     slug: "close",
     manifestKey: null,
     sameStepAs: 4,
-    camera: "plant",
     headline: "yearGain",
     values: {
       yearGain: yr("bess_added_revenue_eur", "€"),
@@ -193,7 +197,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     manifestKey: null,
     sameStepAs: 3,
     isEvent: true,
-    camera: "event",
     headline: "bessSurge",
     values: {
       trip: evKpi("contingency_trip_mw", "MW", 0),
@@ -228,6 +231,30 @@ export function previousChapterId(id: number): number {
   return id === EVENT_CHAPTER ? CLOSE_CHAPTER : Math.max(DEFAULT_CHAPTER, id - 1);
 }
 
+/** Beats of a chapter: how many screens it takes to tell it. */
+export function beatCount(id: number): number {
+  return 1 + (chapterSpec(id).beats?.length ?? 0);
+}
+
+/** Beat of the comparator «Con batería / Sin batería»: the last one, over the whole field. */
+export function counterfactualBeat(id: number): number {
+  return beatCount(id) - 1;
+}
+
+export interface Place {
+  readonly chapter: number;
+  readonly beat: number;
+}
+
+/** The beat after or before one, walking through the chapters; null at both ends of the tour. */
+export function neighbourBeat({ chapter, beat }: Place, direction: 1 | -1): Place | null {
+  const within = beat + direction;
+  if (within >= 0 && within < beatCount(chapter)) return { chapter, beat: within };
+  const next = direction > 0 ? nextChapterId(chapter) : previousChapterId(chapter);
+  if (next === chapter) return null;
+  return { chapter: next, beat: direction > 0 ? 0 : beatCount(next) - 1 };
+}
+
 export const chapterTexts: Record<Locale, readonly ChapterText[]> = {
   es: chaptersEs.chapters,
   en: chaptersEn.chapters,
@@ -237,6 +264,14 @@ export function chapterSpec(id: number): ChapterSpec {
   const spec = CHAPTERS[id];
   if (!spec) throw new RangeError(`no chapter ${String(id)}`);
   return spec;
+}
+
+/** Text of one beat of a chapter. */
+export function beatText(id: number, beat: number, locale: Locale): BeatText {
+  const text = chapterTexts[locale][id];
+  const found = beat === 0 ? text : text?.beats?.[beat - 1];
+  if (!found) throw new RangeError(`chapter ${String(id)} has no text for beat ${String(beat)}`);
+  return found;
 }
 
 /** Whether a chapter offers the «Con batería / Sin batería» comparator (PRODUCT §5). */
@@ -301,6 +336,7 @@ export function resolveValue(
       if (at < 0) throw new RangeError(`manifest has no chapter time ${s.atKey}`);
     }
     value = valueAt(run, s.signal, at) * (s.negate === true ? -1 : 1);
+    if (s.size === true) value = Math.abs(value);
   } else if (s.kind === "kpiDiff") {
     const plus = run.manifest.kpis[s.plus];
     const minus = run.manifest.kpis[s.minus];
@@ -383,9 +419,11 @@ export function chapterHeadline(
   event?: EventData | null,
   counterfactual = false,
   year?: YearData | null,
+  beat = 0,
 ): ResolvedValue | null {
   const spec = chapterSpec(id);
-  const name = counterfactual && spec.counterfactualHeadline !== undefined ? spec.counterfactualHeadline : spec.headline;
+  const own = beat === 0 ? spec.headline : (spec.beats?.[beat - 1] ?? null);
+  const name = counterfactual && spec.counterfactualHeadline !== undefined ? spec.counterfactualHeadline : own;
   if (name === null) return null;
   const vs = spec.values[name];
   if (!vs) throw new RangeError(`chapter ${String(id)}: headline ${name} is not defined`);

@@ -4,84 +4,72 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#15191C" />
+    <meta name="theme-color" content="#F2F4F1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>404 · Vega del Guadiana · planta ficticia</title>
     <style>
       :root {
-        color-scheme: dark;
+        color-scheme: light;
       }
       body {
         margin: 0;
-        min-height: 100vh;
-        background: #15191c;
-        color: #e6ecf0;
-        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: #f2f4f1;
+        color: #1b2140;
+        font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       }
       .bar {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 8px;
         height: 44px;
         padding: 0 24px;
-        border-bottom: 1px solid #2d353c;
-        font-size: 12px;
       }
       .bar__name {
-        color: #e6ecf0;
-        font-weight: 500;
+        color: inherit;
+        font-weight: 700;
         text-decoration: none;
       }
       .bar__note {
-        color: #a6b1b9;
+        color: #4c5468;
+        font-size: 13px;
       }
       main {
-        max-width: 680px;
-        margin: 0 auto;
-        padding: 56px 24px;
+        padding: 48px 24px;
+        background: #a63a24;
+        color: #ffffff;
       }
       .code {
-        margin: 0 0 8px;
-        color: #a6b1b9;
-        font-size: 12px;
-        letter-spacing: 0.08em;
+        margin: 0;
+        font-size: 96px;
+        font-weight: 700;
+        line-height: 1;
       }
       h1 {
-        margin: 0 0 12px;
-        font-size: 24px;
-        font-weight: 500;
+        margin: 16px 0 8px;
+        font-size: 28px;
+        line-height: 1.2;
       }
       p {
-        margin: 0 0 16px;
-        color: #a6b1b9;
-        line-height: 1.5;
+        max-width: 60ch;
+        margin: 0;
       }
       nav {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 0 24px;
         margin-top: 24px;
       }
       nav a {
         display: inline-flex;
         align-items: center;
-        min-height: 36px;
-        padding: 0 14px;
-        background: #1e2429;
-        border: 1px solid #2d353c;
-        color: #e6ecf0;
-        font-size: 12px;
-        text-decoration: none;
+        min-height: 44px;
+        color: inherit;
+        text-underline-offset: 0.25em;
       }
-      @media (max-width: 768px) {
-        nav a {
-          min-height: 44px;
-        }
-      }
-      nav a:hover,
-      nav a:focus-visible {
-        border-color: #a6b1b9;
+      a:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 2px;
       }
     </style>
   </head>
@@ -91,7 +79,7 @@
       <span class="bar__note">planta ficticia · fictional plant</span>
     </header>
     <main>
-      <p class="code">HTTP 404</p>
+      <p class="code">404</p>
       <h1>Página no encontrada · Page not found</h1>
       <p>
         Esta dirección no corresponde a ninguna vista de la planta ficticia Vega del Guadiana. / This address

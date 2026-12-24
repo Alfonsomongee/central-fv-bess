@@ -1,0 +1,178 @@
+/* The cover: the answer painted on the wall, two bands to the same scale from the same zero (PRODUCT §4). */
+.cover {
+  display: grid;
+  grid-template-columns: var(--short) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr);
+  height: calc(var(--chart-h) + var(--plinth-h));
+  background: var(--color-bg);
+}
+
+.cover__with,
+.cover__without {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 0 0 var(--space-3);
+}
+
+.cover__with {
+  grid-column: 1 / -1;
+  color: var(--ink-on-battery);
+  background: var(--color-battery);
+}
+
+.cover__without {
+  color: var(--ink-on-sun);
+  background: var(--color-sun);
+}
+
+.cover__label {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.cover__amount {
+  margin: 0;
+  font-size: var(--fs-wall);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.cover__without .cover__amount {
+  font-size: calc(var(--fs-wall) * 0.56);
+  line-height: 0.95;
+}
+
+.cover__wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: var(--space-half) var(--space-4);
+  padding: 0 var(--space-3) 0 var(--space-4);
+}
+
+.cover__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-stretch: 84%;
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.cover__about {
+  grid-column: 1;
+  max-width: 68ch;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.42;
+}
+
+.cover__enter {
+  display: inline-flex;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  color: var(--color-bg);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--color-text);
+}
+
+.cover__enter:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.cover__enter:focus-visible {
+  outline: 3px solid var(--color-battery);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) and (max-width: 1180px) {
+  .cover__wall {
+    padding-left: var(--space-3);
+    column-gap: var(--space-2);
+  }
+
+  .cover__title {
+    font-size: var(--fs-lg);
+  }
+
+  .cover__enter {
+    padding: 0 var(--space-2);
+  }
+
+  .cover__without {
+    padding-left: var(--space-2);
+  }
+}
+
+@media (max-width: 767px) {
+  .cover {
+    grid-template-rows: 124px 84px auto;
+    height: auto;
+  }
+
+  .cover__with {
+    padding-left: var(--space-2);
+  }
+
+  .cover__label {
+    font-size: var(--fs-xs);
+  }
+
+  .cover__amount {
+    font-size: 88px;
+  }
+
+  /* The band is too short to write on it: the amount stands beside it, on the bare wall. */
+  .cover__without {
+    position: relative;
+    grid-column: 1 / -1;
+    padding-left: calc(var(--short) + var(--space-2));
+    color: var(--color-text);
+    background: none;
+  }
+
+  .cover__without::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--short);
+    background: var(--color-sun);
+  }
+
+  .cover__without .cover__amount {
+    font-size: 56px;
+  }
+
+  .cover__wall {
+    grid-template-columns: minmax(0, 1fr);
+    grid-column: 1 / -1;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cover__title {
+    font-size: var(--fs-lg);
+  }
+
+  .cover__enter {
+    grid-row: auto;
+    grid-column: 1;
+    justify-content: center;
+    margin-top: var(--space-1);
+  }
+}

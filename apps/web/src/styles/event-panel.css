@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  width: min(392px, 34vw);
+  width: var(--side-w);
   overflow: hidden auto;
   padding: var(--space-1-5) var(--space-2);
   background: var(--color-surface);
@@ -70,11 +70,6 @@
 }
 
 /* The annex is a reading: the plant stays behind, dimmed, and the charts take the attention (T16). */
-.scene--annex canvas,
-.scene--annex .scene__video {
-  filter: brightness(0.5) saturate(0.6);
-}
-
 .event-panel__note-mark {
   font-weight: 500;
 }

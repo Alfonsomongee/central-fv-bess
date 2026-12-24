@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   areaPath,
-  bandPath,
-  powerLaneScale,
   profileSummary,
   fractionOf,
   hourTicks,
@@ -56,37 +54,6 @@ describe("timeline ruler geometry", () => {
     expect(nearestIndex([0, 0.5, 1, 1.5], 1.1)).toBe(2);
     expect(fractionOf(48, 97)).toBe(0.5);
     expect(fractionOf(5, 1)).toBe(0);
-  });
-});
-
-describe("power lane of the two-lane ruler (T14)", () => {
-  const sun = [0, 10, 20];
-  const bess = [0, -20, 10];
-
-  it("puts the zero line where the largest upward and downward values leave room for both", () => {
-    const scale = powerLaneScale(sun, bess, 40);
-    expect(scale.up).toBe(20);
-    expect(scale.down).toBe(10);
-    expect(scale.zeroY).toBeCloseTo((20 / 30) * 40, 6);
-    expect(scale.unitPx).toBeCloseTo(40 / 30, 6);
-  });
-
-  it("draws an area up from the zero line, and one down from it", () => {
-    const scale = { zeroY: 20, unitPx: 1, up: 20, down: 10 };
-    expect(bandPath([0, 5, 0], scale, "up")).toBe("M0 20L0 20L1 15L2 20L2 20Z");
-    expect(bandPath([0, 5, 0], scale, "down")).toBe("M0 20L0 20L1 25L2 20L2 20Z");
-    expect(bandPath([], scale, "up")).toBe("");
-  });
-
-  it("ignores negative magnitudes instead of drawing them on the wrong side", () => {
-    const scale = { zeroY: 20, unitPx: 1, up: 20, down: 10 };
-    expect(bandPath([-5, 5], scale, "up")).toBe("M0 20L0 20L1 15L1 20Z");
-  });
-
-  it("copes with a day of zeros (nothing to scale)", () => {
-    const scale = powerLaneScale([0, 0], [0, 0], 40);
-    expect(Number.isFinite(scale.zeroY)).toBe(true);
-    expect(Number.isFinite(scale.unitPx)).toBe(true);
   });
 });
 
@@ -166,10 +133,8 @@ describe("DST transition timelines (92 and 100 quarters)", () => {
       expect(fractionOf(count - 1, count)).toBe(1);
 
       const values = Array.from({ length: count }, (_, i) => Math.sin((i / count) * Math.PI) * 50);
-      const scale = powerLaneScale(values, values, 40);
       expect(areaPath(values, 60, 20)).not.toContain("NaN");
       expect(stepLinePath(values, -10, 60, 20)).not.toContain("NaN");
-      expect(bandPath(values, scale, "up")).not.toContain("NaN");
     }
   });
 });

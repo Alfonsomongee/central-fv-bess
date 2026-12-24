@@ -166,16 +166,6 @@ export function blockAt(layout: FieldLayout, xEastM: number, zNorthM: number): s
   return null;
 }
 
-/** Owner block of instance `index` when instances are laid out block after block. */
-export function blockOfInstance(blockIds: readonly string[], counts: readonly number[], index: number): string | null {
-  let end = 0;
-  for (let b = 0; b < counts.length; b++) {
-    end += counts[b] ?? 0;
-    if (index < end) return blockIds[b] ?? null;
-  }
-  return null;
-}
-
 /** SVG polyline points of a day series in a `width` × `height` box (y up = larger value). */
 export function sparklinePoints(values: ArrayLike<number>, width: number, height: number): string {
   const n = values.length;

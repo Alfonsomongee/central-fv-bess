@@ -8,6 +8,7 @@ import { registryNumber, type Registry } from "../data/registry";
 import { panLimits } from "../scene/panLimits";
 import { loadInterior, loadStageAssets } from "./assets";
 import { Rig, type Shot } from "./camera/Rig";
+import { clearance } from "./camera/clearance";
 import type { Vec3 } from "./camera/path";
 import { Governor } from "./Governor";
 import { LIFE } from "./look";
@@ -20,16 +21,15 @@ export type StageQuality = "high" | "low";
 export interface DirectorEvents {
   readonly onReady: () => void;
   readonly onPick: (id: string | null) => void;
+  /** The wheel over the scene, while the visitor has not taken the camera; false leaves it to the zoom. */
+  readonly onScroll: (e: WheelEvent) => boolean;
   readonly onLost: () => void;
-  /** After each picture, for what the page draws over it. */
-  readonly onFrame: (rig: Rig) => void;
 }
 
 /** A jump of the clock longer than this between two frames is a cut. */
 const CUT_MINUTES = 40;
 /** Pixels that a finger may move and still be a tap. */
 const TAP_PX = 6;
-const CLEARANCE_M = 7;
 
 export class Director {
   readonly canvas: HTMLCanvasElement;
@@ -70,17 +70,13 @@ export class Director {
     this.quality = quality;
     this.boxes = pickBoxes(layout, registry, stage.relief);
     this.governor = new Governor({ budgetMs: quality === "high" ? 1000 / 60 : 1000 / 45, least: quality === "high" ? 0.55 : 0.5 });
-    const axis = registryNumber(registry, "pv.tracker_axis_height_m");
     this.rig = new Rig({
       camera: stage.camera,
       element: canvas,
       limits: panLimits(layout.fence),
       farthestM: Math.abs(layout.fence[2] - layout.fence[0]) * 2.6,
       ground: stage.relief,
-      floor: (x, z) => {
-        const over = this.boxes.reduce((top, b) => (x > b.min[0] - 6 && x < b.max[0] + 6 && z > b.min[2] - 6 && z < b.max[2] + 6 ? Math.max(top, b.max[1]) : top), stage.relief(x, z) + axis * 2);
-        return over + CLEARANCE_M;
-      },
+      floor: clearance(this.boxes, stage.relief, registryNumber(registry, "pv.tracker_axis_height_m")),
       onMove: () => {
         this.live();
       },
@@ -250,7 +246,6 @@ export class Director {
     this.stage.tick(seconds * Math.min(1, this.lifeLeft / LIFE.fade));
     this.stage.render();
     this.crisp = this.governor.scale === 1;
-    this.events?.onFrame(this.rig);
     return moved || clouds || this.opening || this.dirty || this.lifeLeft > 0;
   }
 
@@ -294,6 +289,12 @@ export class Director {
     canvas.addEventListener("pointerdown", (e) => {
       this.down = e.isPrimary ? [e.clientX, e.clientY] : null;
     });
+    // Until the visitor takes the camera the wheel tells the story; then it moves the camera, as in any map.
+    canvas.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || this.rig.taken || !this.events?.onScroll(e)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, { capture: true, passive: false });
     canvas.addEventListener("click", (e) => {
       if (this.down && Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > TAP_PX) return;
       const { o, d } = this.ray(e);

@@ -4,12 +4,11 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseEquipment } from "../data/equipment";
-import { parseLayout, trackerCentres } from "../data/layout";
+import { parseLayout } from "../data/layout";
 import { parseRegistry } from "../data/registry";
 import { NUMERIC_SIGNALS } from "../data/run";
 import {
   blockAt,
-  blockOfInstance,
   codeLabels,
   equipmentRects,
   formatRegistryValue,
@@ -142,16 +141,6 @@ describe("value now", () => {
 });
 
 describe("scene picking", () => {
-  it("maps every tracker instance back to its block", () => {
-    const ids = layout.pvBlocks.map((b) => b.id);
-    const counts = layout.pvBlocks.map((b) => trackerCentres(b).length);
-    let i = 0;
-    layout.pvBlocks.forEach((b, bi) => {
-      for (let k = 0; k < (counts[bi] ?? 0); k++) expect(blockOfInstance(ids, counts, i++)).toBe(b.id);
-    });
-    expect(blockOfInstance(ids, counts, i)).toBeNull();
-  });
-
   it("selects the block a ground tap lands in, and nothing outside the blocks", () => {
     for (const b of [...layout.pvBlocks, ...layout.bessBlocks]) {
       expect(blockAt(layout, (b.rect[0] + b.rect[2]) / 2, (b.rect[1] + b.rect[3]) / 2)).toBe(b.id);

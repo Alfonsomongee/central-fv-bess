@@ -3,8 +3,6 @@
    ============================================================================ */
 
 /* Unified segmented selector grammar (track + primary text + 2px bottom rule on active). */
-.topbar__tab,
-.story__compare-btn,
 .event-mode-btn,
 .cr-day-tab,
 .cr-prio-filter__btn,
@@ -27,10 +25,6 @@
   transition: color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
 }
 
-.topbar__tab:hover:not(:disabled),
-.topbar__tab:focus-visible:not(:disabled),
-.story__compare-btn:hover:not(:disabled),
-.story__compare-btn:focus-visible:not(:disabled),
 .event-mode-btn:hover:not(:disabled),
 .event-mode-btn:focus-visible:not(:disabled),
 .cr-day-tab:hover:not(:disabled),
@@ -47,8 +41,6 @@
   background: var(--color-raised);
 }
 
-.topbar__tab--active,
-.story__compare-btn[aria-pressed="true"],
 .event-mode-btn--active,
 .cr-day-tab[aria-pressed="true"],
 .cr-prio-filter__btn[aria-pressed="true"],
@@ -61,8 +53,6 @@
   box-shadow: inset 0 -2px 0 var(--color-text);
 }
 
-.topbar__tab:active:not(:disabled),
-.story__compare-btn:active:not(:disabled),
 .event-mode-btn:active:not(:disabled),
 .cr-day-tab:active:not(:disabled),
 .cr-prio-filter__btn:active:not(:disabled),
@@ -73,8 +63,6 @@
   background: var(--color-bg);
 }
 
-.topbar__tab:disabled,
-.story__compare-btn:disabled,
 .event-mode-btn:disabled,
 .cr-day-tab:disabled,
 .cr-prio-filter__btn:disabled,
@@ -86,10 +74,6 @@
 }
 
 /* Complete keyboard focus grammar across every interactive instrument control. */
-.topbar__tab:focus-visible,
-.topbar__meta:focus-visible,
-.topbar__lang:focus-visible,
-.story__compare-btn:focus-visible,
 .event-mode-btn:focus-visible,
 .cr-day-tab:focus-visible,
 .cr-prio-filter__btn:focus-visible,
@@ -107,11 +91,6 @@
   outline-offset: -1px;
 }
 
-.topbar__name:focus-visible,
-.story__breadcrumb-btn:focus-visible,
-.story__hint-link:focus-visible,
-.story__source:focus-visible,
-.story__next-area:focus-visible,
 .sheet__source:focus-visible,
 .sheet__dir-btn:focus-visible,
 .glossary-term:focus-visible,
@@ -136,25 +115,12 @@
 }
 
 .sheet__close:active,
-.sheet__cutaway-btn:active,
-.story__cta:active {
+.sheet__cutaway-btn:active {
   color: var(--color-text);
   background: var(--color-surface);
   opacity: 0.84;
 }
 
-.intro__enter:active {
-  opacity: 0.78;
-}
-
-.topbar__name:active,
-.topbar__meta:active,
-.topbar__lang:active,
-.intro__how:active,
-.story__breadcrumb-btn:active,
-.story__hint-link:active,
-.story__source:active,
-.story__next-area:active,
 .sheet__source:active,
 .sheet__dir-btn:active,
 .glossary-term:active,
@@ -168,10 +134,7 @@
   opacity: 0.78;
 }
 
-/* Contained scrolling + subtle dark scrollbars on all internally scrollable surfaces. */
-.intro__panel,
-.story,
-.story__scroll,
+/* Contained scrolling + quiet scrollbars on all internally scrollable surfaces. */
 .sheet,
 .directory,
 .directory__list,

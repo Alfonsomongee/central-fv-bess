@@ -1,16 +1,18 @@
 /**
  * Shareable state of the main view (PRODUCT §3.7, §4):
- * `?paso=2&t=13:15&eq=BESS-B07&cf=1`, `?paso=cierre` or `?anexo=red`.
- * Step, local time of the run and selected equipment. Anything malformed is ignored rather
+ * `?paso=2&plano=3&t=13:15&eq=BESS-B07&cf=1`, `?paso=cierre` or `?anexo=red`.
+ * Step, shot of the step, local time of the run and selected equipment. Anything malformed is ignored rather
  * than shown as an error: a bad link still opens the plant. Links of the six-chapter tour
  * (`?cap=`) are redirected to their new step (ADR 0032).
  */
 import type { RunData } from "../data/run";
-import { BALANCE_CHAPTER, CLOSE_CHAPTER, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story";
+import { BALANCE_CHAPTER, beatCount, CLOSE_CHAPTER, counterfactualBeat, DEFAULT_CHAPTER, EVENT_CHAPTER } from "./story";
 
 export interface StoryQuery {
   /** Chapter id of the tour (story.ts): 1–4 steps, 5 closing, 6 annex; null when the link names none. */
   readonly chapter: number | null;
+  /** Beat of the chapter, from 0; written as `plano=2` and up. */
+  readonly beat?: number;
   /** Local time "HH:MM" of the run's day. */
   readonly t: string | null;
   /** Equipment id of data/assets/equipment.yaml (W2-8). */
@@ -27,7 +29,7 @@ export interface StoryQuery {
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const EQUIPMENT_ID = /^[A-Z0-9][A-Z0-9_-]{0,31}$/;
-const ALLOWED_KEYS = new Set(["paso", "anexo", "t", "eq", "cf", "cap", "quality", "render"]);
+const ALLOWED_KEYS = new Set(["paso", "plano", "anexo", "t", "eq", "cf", "cap", "quality", "render"]);
 
 /** Old chapter of `?cap=` → chapter of the tour now. The old event is the annex. */
 const LEGACY_CAP: Readonly<Record<number, number>> = {
@@ -38,11 +40,14 @@ const LEGACY_CAP: Readonly<Record<number, number>> = {
   5: BALANCE_CHAPTER,
   6: EVENT_CHAPTER,
 };
+/** Chapter of the tour with the comparator. */
+const COMPARATOR_CHAPTER = 2;
 /** The comparator only existed at the old midday (`cap=3`). */
 const LEGACY_COMPARATOR_CAP = 3;
 
 function isValidParamValue(key: string, val: string): boolean {
   if (key === "paso") return val === "cierre" || /^[1-4]$/.test(val);
+  if (key === "plano") return /^[2-9]$/.test(val);
   if (key === "anexo") return val === "red";
   if (key === "t") return HHMM.test(val);
   if (key === "eq") return EQUIPMENT_ID.test(val);
@@ -75,8 +80,14 @@ export function parseStoryQuery(search: string): StoryQuery {
   else if (paso !== null && /^[1-4]$/.test(paso)) chapter = Number(paso);
   if (chapter !== null) {
     const t = q.get("t");
+    const plano = q.get("plano");
+    const asked = plano !== null && /^[2-9]$/.test(plano) ? Number(plano) - 1 : 0;
+    // The comparator lives in one shot of its chapter: a link with it opens that shot.
+    const beat = cf && chapter === COMPARATOR_CHAPTER ? counterfactualBeat(chapter) : asked;
+    if (beat >= beatCount(chapter)) dirty = true;
     return {
       chapter,
+      ...(beat > 0 && beat < beatCount(chapter) ? { beat } : {}),
       t: t !== null && HHMM.test(t) ? t : null,
       eq,
       ...(cf ? { cf: true } : {}),
@@ -94,7 +105,7 @@ export function parseStoryQuery(search: string): StoryQuery {
       chapter: mapped,
       t: null,
       eq,
-      ...(cf && cap === LEGACY_COMPARATOR_CAP ? { cf: true } : {}),
+      ...(cf && cap === LEGACY_COMPARATOR_CAP ? { cf: true, beat: counterfactualBeat(mapped) } : {}),
       legacy: true,
       ...(dirty ? { dirty: true } : {}),
     };
@@ -118,6 +129,7 @@ export function serializeStoryQuery(s: StoryQuery): string {
   else if (s.chapter !== null && s.chapter >= DEFAULT_CHAPTER && s.chapter <= BALANCE_CHAPTER) {
     parts.push(`paso=${String(s.chapter)}`);
   }
+  if (s.beat !== undefined && s.beat > 0) parts.push(`plano=${String(s.beat + 1)}`);
   if (s.t !== null) parts.push(`t=${s.t}`);
   if (s.eq !== null) parts.push(`eq=${encodeURIComponent(s.eq)}`);
   if (s.cf === true) parts.push("cf=1");

@@ -16,6 +16,7 @@ export const UNITS = [
   "mHz",
   "Hz/s",
   "°C",
+  "°",
   "%",
   "€/MWh",
   "kWh/m²",
@@ -71,5 +72,6 @@ export function formatQuantity(value: number, unit: Unit, options: FormatOptions
   if (!Number.isFinite(value)) {
     throw new RangeError(`formatQuantity: non-finite value ${String(value)}`);
   }
-  return `${formatNumber(value, options)}${THIN_NBSP}${unit}`;
+  // The degree of an angle goes next to its figure; every other unit keeps a thin space.
+  return `${formatNumber(value, options)}${unit === "°" ? "" : THIN_NBSP}${unit}`;
 }

@@ -9,7 +9,6 @@ import type { FreeAreaInsets } from "../scene/viewOffset";
 import { counterfactualActive, useStoryStore } from "../story/storyStore";
 import { loadStageAssets } from "./assets";
 import type { Shot } from "./camera/Rig";
-import type { Vec3 } from "./camera/path";
 import { theDirector, type Director, type StageQuality } from "./Director";
 import { eventEnergy } from "./eventEnergy";
 import { LIFE } from "./look";
@@ -23,7 +22,6 @@ export interface StageCamera {
   /** On the cover the scene stays alive for longer. */
   readonly living: boolean;
   readonly insets: FreeAreaInsets;
-  readonly subject: { readonly point: Vec3; readonly text: string } | null;
 }
 
 export interface PlantStageProps {
@@ -36,6 +34,7 @@ export interface PlantStageProps {
   readonly isEventChapter: boolean;
   readonly cutawayBlockId: string | null;
   readonly onPick: (id: string | null) => void;
+  readonly onScroll: (e: WheelEvent) => boolean;
   /** Name of the scene for the keyboard; null where the arrows do not move it. */
   readonly keyboardLabel: string | null;
   readonly onFrameReady: () => void;
@@ -62,7 +61,6 @@ const wantsWebGL = (): boolean => new URLSearchParams(window.location.search).ge
 export function PlantStage(props: PlantStageProps) {
   const { layout, registry, run, quality, camera, selection, isEventChapter, cutawayBlockId, keyboardLabel } = props;
   const host = useRef<HTMLDivElement>(null);
-  const label = useRef<HTMLSpanElement>(null);
   const latest = useRef(props);
   latest.current = props;
   const [director, setDirector] = useState<Director | null>(null);
@@ -98,14 +96,7 @@ export function PlantStage(props: PlantStageProps) {
             onLost: () => {
               latest.current.onContextLost();
             },
-            onFrame: (rig) => {
-              const el = label.current;
-              const subject = latest.current.camera.subject;
-              if (!el) return;
-              const at = subject ? rig.toScreen(subject.point) : null;
-              el.style.visibility = at ? "visible" : "hidden";
-              if (at) el.style.transform = `translate(${String(Math.round(at[0]))}px, ${String(Math.round(at[1]))}px) translate(-50%, -100%)`;
-            },
+            onScroll: (e) => latest.current.onScroll(e),
           },
           () => view.current(),
         );
@@ -176,13 +167,5 @@ export function PlantStage(props: PlantStageProps) {
   }, [director, keyboardLabel]);
 
   if (failure !== null) throw failure instanceof Error ? failure : new Error("The scene could not start");
-  return (
-    <div className="scene__host" ref={host}>
-      {camera.subject && (
-        <span className="scene-label" data-testid="subject-label" ref={label} style={{ visibility: "hidden" }}>
-          {camera.subject.text}
-        </span>
-      )}
-    </div>
-  );
+  return <div className="scene__host" ref={host} />;
 }

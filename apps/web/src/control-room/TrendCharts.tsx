@@ -53,7 +53,7 @@ function verticalAreaFill(u: uPlot): CanvasGradient | string {
   if (!(height > 0)) return color.trendFill;
   const g = u.ctx.createLinearGradient(0, top, 0, top + height);
   g.addColorStop(0, color.trendFill);
-  g.addColorStop(1, "rgba(236, 238, 240, 0)");
+  g.addColorStop(1, `${color.surface}00`);
   return g;
 }
 
@@ -84,7 +84,7 @@ function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlo
           const idx = stepRef.current;
           const x = u.valToPos(idx, "x", true);
           if (Number.isFinite(x)) {
-            ctx.strokeStyle = "rgba(236, 238, 240, 0.55)";
+            ctx.strokeStyle = color.textSecondary;
             ctx.lineWidth = 1;
             ctx.setLineDash([]);
             ctx.beginPath();

@@ -9,39 +9,70 @@
       ]
     },
     {
-      "title": "Mañana",
-      "body": "Ya ha salido el sol y la fotovoltaica entrega a la red. La batería, que de madrugada tenía {socStart} de carga, ha vendido parte de ella y ahora le queda {socNow}.",
-      "headlineLabel": "entrega la planta a la red"
+      "title": "El sol ya da para vender",
+      "body": "La fotovoltaica entrega a la red. La batería, que de madrugada tenía {socStart} de carga, ha vendido parte de ella y ahora le queda {socNow}.",
+      "headlineLabel": "entrega la planta a la red",
+      "beats": [
+        {
+          "title": "Cada fila gira para mirar al sol",
+          "body": "Los seguidores siguen al sol de este a oeste. A primera hora se inclinan algo menos de lo que pediría para no darse sombra entre filas, y a mediodía quedan casi planos.",
+          "headlineLabel": "de inclinación a esta hora"
+        },
+        {
+          "title": "Y baja por zanjas a la subestación",
+          "body": "Cada bloque del campo pasa la corriente a alterna y le sube la tensión. El resto del camino va enterrada. La luz que recorre las zanjas es una representación de esa energía.",
+          "headlineLabel": "en los cables enterrados"
+        }
+      ]
     },
     {
-      "title": "Mediodía",
-      "body": "Ahora la energía se paga a {price}: verterla a la red no compensa. De los {pvAcAvailable} que la fotovoltaica podría entregar, la batería guarda todo lo que puede y se recortan {curtailed} por mercado.",
-      "headlineLabel": "que guarda la batería",
-      "bodyCounterfactual": "Sin batería (contrafactual) no hay dónde guardar la energía y a {price} no compensa verter, así que la fotovoltaica recorta todo lo que podría entregar. Es la misma planta y la misma red con la batería parada y sin consumo de auxiliares.",
-      "headlineLabelCounterfactual": "recortados sin batería"
+      "title": "A mediodía sobra sol y se guarda",
+      "body": "Ahora la energía se paga a {price}: verterla a la red no compensa. De los {pvAcAvailable} que la fotovoltaica podría entregar, la batería se lleva todo lo que puede.",
+      "headlineLabel": "guarda la batería",
+      "bodyCounterfactual": "Sin batería (contrafactual) no hay dónde guardar la energía y a {price} no compensa verterla: el campo entero se para. Es la misma planta y la misma red, con la batería parada y sin consumo de auxiliares.",
+      "headlineLabelCounterfactual": "recortados sin batería",
+      "beats": [
+        {
+          "title": "La línea de luz es la carga",
+          "body": "Los contenedores se llenan a la vez y cada uno lleva su nivel pintado con luz. Es el mismo dato en todos: el estado de carga de la batería a esta hora.",
+          "headlineLabel": "de carga en la batería"
+        },
+        {
+          "title": "Lo rojo es sol que nadie paga",
+          "body": "La batería ya carga a toda su potencia y el resto se recorta. Los módulos en rojo son la parte del campo que se pierde: la proporción es el dato, las filas concretas no.",
+          "headlineLabel": "se recortan por mercado"
+        }
+      ]
     },
     {
-      "title": "Noche",
+      "title": "De noche sale lo que se guardó",
       "body": "Ya no hay sol y la energía se paga a {price}. La batería entrega a la red lo que guardó al mediodía: de media lo vende a {sellPrice} y le costó {buyPrice}.",
-      "headlineLabel": "que entrega la batería"
+      "headlineLabel": "entrega la batería",
+      "beats": [
+        {
+          "title": "El transformador le sube la tensión",
+          "body": "Con más tensión hace falta menos corriente para la misma potencia y se pierde menos por el camino. A esta hora el transformador solo trabaja para la batería.",
+          "headlineLabel": "hacia la línea"
+        },
+        {
+          "title": "Y se va por la línea",
+          "body": "La diferencia con lo que entrega la batería son las pérdidas y el consumo de la propia planta. La luna y las estrellas están donde estaban esa noche en Mérida.",
+          "headlineLabel": "llegan a la red"
+        }
+      ]
     },
     {
-      "title": "El día",
+      "title": "Lo que gana en un día",
       "body": "En el día, la batería mueve {discharged} de horas baratas a horas caras y evita recortar {avoided}. Son ingresos brutos del mercado diario, sin coste de ciclado ni degradación y con previsión perfecta en un día extremo.",
       "headlineLabel": "más ingresa la planta con batería"
     },
     {
-      "title": "Un año entero",
+      "title": "Y en un año entero",
       "body": "El mismo cálculo, repetido día a día entre el {yearStart} y el {yearEnd}, da {yearRevenue} con batería frente a {yearCfRevenue} sin ella. Son ingresos brutos del mercado diario, sin coste de ciclado ni degradación y con previsión perfecta.",
-      "headlineLabel": "más ingresa la planta con batería en el año",
-      "points": [
-        "La batería guarda la energía que a mediodía casi no vale.",
-        "La vende por la noche, cuando el precio sube.",
-        "La planta es ficticia; los precios y la meteorología son reales."
-      ]
+      "headlineLabel": "más ingresa la planta con batería en el año"
     },
     {
-      "title": "El evento",
+      "title": "La red pierde una central de golpe",
       "body": "Se pierde de golpe {trip} de generación en la red y la frecuencia cae. La batería, que impone su propia tensión y frecuencia (grid-forming), responde al instante y frena la caída en {fGfm}; una batería que solo sigue a la red (grid-following) la deja en {fGfl}. Es una simulación fasorial (RMS), sin transitorios electromagnéticos (EMT).",
       "headlineLabel": "que aporta de más la batería en los primeros segundos"
     }

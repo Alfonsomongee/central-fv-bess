@@ -7,7 +7,7 @@
 @media (forced-colors: active) {
   .topbar__tab--active,
   .topbar__meta--active,
-  .story__compare-btn[aria-pressed="true"],
+  .beat__compare-btn[aria-pressed="true"],
   .event-mode-btn--active,
   .cr-day-tab[aria-pressed="true"],
   .cr-prio-filter__btn[aria-pressed="true"],
@@ -15,7 +15,6 @@
   .history-tab[aria-selected="true"],
   .event-mobile-tabs__btn[aria-pressed="true"],
   .ruler__mark[aria-current="step"],
-  .timeline__event-mark[aria-current="step"],
   .timeline__play[aria-pressed="true"],
   .sheet__cutaway-btn--active,
   .directory__item--active,
@@ -27,7 +26,7 @@
 
   .topbar__tab--active:focus-visible,
   .topbar__meta--active:focus-visible,
-  .story__compare-btn[aria-pressed="true"]:focus-visible,
+  .beat__compare-btn[aria-pressed="true"]:focus-visible,
   .event-mode-btn--active:focus-visible,
   .cr-day-tab[aria-pressed="true"]:focus-visible,
   .cr-prio-filter__btn[aria-pressed="true"]:focus-visible,
@@ -35,7 +34,6 @@
   .history-tab[aria-selected="true"]:focus-visible,
   .event-mobile-tabs__btn[aria-pressed="true"]:focus-visible,
   .ruler__mark[aria-current="step"]:focus-visible,
-  .timeline__event-mark[aria-current="step"]:focus-visible,
   .timeline__play[aria-pressed="true"]:focus-visible,
   .sheet__cutaway-btn--active:focus-visible,
   .directory__item--active:focus-visible {
@@ -44,7 +42,7 @@
   }
 
   /* Buttons known only by their ground get an edge. */
-  .story__compare,
+  .beat__compare,
   .timeline__button,
   .sheet__close,
   .sheet__cutaway-btn,
@@ -52,8 +50,8 @@
   .hiw-pill,
   .hiw-back-link,
   .run-error__btn,
-  .intro__enter,
-  .story__cta {
+  .cover__enter,
+  .plinth__next {
     border: 1px solid ButtonBorder;
   }
 
@@ -85,15 +83,13 @@
 
   /* Bars on the page itself: the length has to read against the reader's ground. */
   .cr-ems__bar-track,
-  .balance__track,
-  .values__range {
+  .soc {
     background: Canvas;
     outline: 1px solid GrayText;
   }
 
   .cr-ems__bar-fill,
-  .balance__bar,
-  .values__range-fill {
+  .soc__fill {
     background: CanvasText;
     forced-color-adjust: none;
   }

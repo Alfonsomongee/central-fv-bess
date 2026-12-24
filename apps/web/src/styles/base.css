@@ -6,7 +6,7 @@
   --z-skip: 40;
 
   /* One quiet rule, kept only where ISA-101 asks for lines instead of boxes (ADR 0034) */
-  --hairline: rgba(236, 238, 240, 0.12);
+  --hairline: var(--color-hairline);
 
   /* Half and 1.5x steps derived strictly from --space-1 */
   --space-half: calc(var(--space-1) / 2);
@@ -42,9 +42,4 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-.plant-main {
-  display: block;
-  min-height: 100%;
 }

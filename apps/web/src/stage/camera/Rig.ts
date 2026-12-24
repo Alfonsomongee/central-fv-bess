@@ -1,5 +1,5 @@
 /** Who moves the camera: the flights of the film while they last, and the visitor's hand as soon as it touches. */
-import { MOUSE, TOUCH, Vector3, type PerspectiveCamera } from "three/webgpu";
+import { MOUSE, TOUCH, type PerspectiveCamera } from "three/webgpu";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { clampPanTarget, type PanLimits } from "../../scene/panLimits";
 import { applyFreeArea, NO_INSETS, type FreeAreaInsets } from "../../scene/viewOffset";
@@ -60,6 +60,11 @@ export class Rig {
     options.element.addEventListener("keydown", (e) => {
       if (e.key.startsWith("Arrow")) this.take();
     }, { capture: true });
+  }
+
+  /** Whether the visitor has the camera in hand. */
+  get taken(): boolean {
+    return this.touched;
   }
 
   /** Whether the next picture will be seen from another place. */
@@ -176,13 +181,6 @@ export class Rig {
     camera.aspect = w / h;
     camera.fov = verticalFovDeg(Math.exp(this.state[6]?.[0] ?? Math.log(28)), camera.aspect);
     applyFreeArea(camera, w, h, this.insets);
-  }
-
-  /** Point of the screen where something of the scene falls, in pixels, or null behind the camera. */
-  toScreen(point: Vec3, out = new Vector3()): readonly [number, number] | null {
-    out.set(...point).project(this.o.camera);
-    if (out.z > 1) return null;
-    return [((out.x + 1) / 2) * this.size[0], ((1 - out.y) / 2) * this.size[1]];
   }
 
   dispose(): void {
