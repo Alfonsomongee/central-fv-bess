@@ -10,6 +10,6 @@
   "dusk": "se pagan cuando ya no hay sol.",
   "night": "de sol del mediodía, a las diez de la noche.",
   "transformer": "para salir de viaje: con más tensión se pierde menos por el camino.",
-  "line": "entran en la red. La luna y las estrellas están donde estaban esa noche.",
+  "line": "entran en la red, descontadas las pérdidas y el consumo de la planta.",
   "money": "más en un solo día: {revenue} con batería y {cfRevenue} sin ella. Ingreso bruto del mercado diario, con previsión perfecta."
 }

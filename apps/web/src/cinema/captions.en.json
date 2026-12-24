@@ -10,6 +10,6 @@
   "dusk": "is what energy is paid once the sun is gone.",
   "night": "of midday sun, at ten at night.",
   "transformer": "for the journey: with a higher voltage, less is lost on the way.",
-  "line": "enter the grid. The moon and the stars are where they were that night.",
+  "line": "enter the grid, after losses and the plant's own consumption.",
   "money": "more in a single day: {revenue} with the battery and {cfRevenue} without it. Gross day-ahead income, with perfect foresight."
 }

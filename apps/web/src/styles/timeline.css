@@ -66,9 +66,13 @@
   --ruler-h: 28px;
 }
 
+.timeline--event .ruler {
+  --ruler-h: 48px;
+}
+
 /* The day in two lanes (DESIGN §2.4): names on the left, plot on the right. */
 .ruler--lanes {
-  --price-h: 26px;
+  --price-h: 32px;
   --power-h: 48px;
   --ruler-gutter: 104px;
   grid-template-columns: var(--ruler-gutter) minmax(0, 1fr);
@@ -151,10 +155,11 @@
 .ruler__zero-label {
   position: absolute;
   left: 2px;
+  z-index: 1;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: 1;
-  transform: translateY(-110%);
+  transform: translateY(20%);
 }
 
 .ruler--lanes > .ruler__footer {
@@ -220,6 +225,29 @@
   font-weight: 500;
   background: var(--color-raised);
   box-shadow: inset 0 -3px 0 var(--color-text);
+}
+
+.ruler__range {
+  display: block;
+}
+
+/* The two ends of the frequency, where the curves have not started to fall. */
+.ruler__scale {
+  position: absolute;
+  left: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.ruler__scale--top {
+  top: 4px;
+}
+
+.ruler__scale--foot {
+  bottom: 3px;
 }
 
 .ruler__event-caption {
@@ -433,7 +461,7 @@
     display: none;
   }
 
-  /* The names of the lanes and pigments need a width that a phone has not: they are in the text of the chart. */
+  /* The names of the pigments go under the hours; the unit of the price stands by its zero. */
   .ruler--lanes {
     --price-h: 22px;
     --power-h: 34px;
@@ -447,7 +475,22 @@
   }
 
   .ruler__labels {
+    display: block;
+    grid-row: 4;
+    grid-column: 1;
+    margin-top: var(--space-half);
+  }
+
+  .ruler__labels > .ruler__label:not(.ruler__label--power) {
     display: none;
+  }
+
+  .ruler__label--power,
+  .ruler__keys {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-1);
   }
 
   .ruler__mark::after {
@@ -457,6 +500,11 @@
   /* The caption takes two lines here, and the ruler makes room for them. */
   .timeline--event .ruler__marks {
     height: auto;
+  }
+
+  /* The caption already gives both frequencies, and here they would stand on the curves. */
+  .ruler__scale {
+    display: none;
   }
 
   .ruler__event-caption {

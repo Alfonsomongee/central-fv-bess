@@ -19,8 +19,8 @@
           "headlineLabel": "of tilt at this hour"
         },
         {
-          "title": "And it goes underground to the substation",
-          "body": "Each block of the field turns the current into AC and raises its voltage. The rest of the way is buried. The light that runs along the trenches is a representation of that energy.",
+          "title": "From there on it goes underground",
+          "body": "Each block of the field turns the current into AC and raises its voltage. The cables reach the substation underground. The light that runs along the trenches is a representation of that energy.",
           "headlineLabel": "in the buried cables"
         }
       ]
@@ -38,7 +38,7 @@
           "headlineLabel": "of charge in the battery"
         },
         {
-          "title": "What is red is sun that nobody pays for",
+          "title": "What is red is sun that is lost",
           "body": "The battery is already charging at full power and the rest is curtailed. The red modules are the share of the field that is lost: the proportion is the data, the exact rows are not.",
           "headlineLabel": "curtailed by the market"
         }
@@ -46,7 +46,7 @@
     },
     {
       "title": "At night, what was stored goes out",
-      "body": "The sun has gone and energy is paid at {price}. The battery delivers to the grid what it stored at midday: on average it sells at {sellPrice} what cost it {buyPrice}.",
+      "body": "The sun has gone and energy is paid at {price}. The battery delivers to the grid what it stored at midday: on average it sells it at {sellPrice}, having stored it when the price was {buyPrice}.",
       "headlineLabel": "delivered by the battery",
       "beats": [
         {
@@ -56,7 +56,7 @@
         },
         {
           "title": "And it leaves along the line",
-          "body": "The difference from what the battery delivers is losses and the plant's own consumption. The moon and the stars are where they were that night in Mérida.",
+          "body": "The difference from what the battery delivers is losses and the plant's own consumption. The light that runs along the cables is a representation of that energy.",
           "headlineLabel": "reach the grid"
         }
       ]

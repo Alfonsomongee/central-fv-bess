@@ -601,10 +601,10 @@
     padding: 0 0 env(safe-area-inset-bottom, 0) var(--space-2);
   }
 
-  /* The price is read on the needle of the chart. */
   .readings {
-    grid-template-columns: repeat(3, auto);
-    gap: 0 var(--space-2);
+    grid-template-columns: repeat(2, auto);
+    gap: var(--space-half) var(--space-2);
+    padding: var(--space-1) 0;
   }
 
   .readings__row {
@@ -612,7 +612,6 @@
     line-height: 1.2;
   }
 
-  .readings__row[data-reading="price"],
   .readings__context {
     display: none;
   }

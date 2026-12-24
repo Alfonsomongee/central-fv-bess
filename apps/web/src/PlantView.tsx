@@ -463,7 +463,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 </ErrorBoundary>
               )
             )}
-            <div className="hud" ref={hudRef}>
+            <div className={chapter === EVENT_CHAPTER && eventMobileTab === "charts" ? "hud hud--charts" : "hud"} ref={hudRef}>
               {chapter === EVENT_CHAPTER && <EventStartLine event={validEvent} />}
               <Timeline run={run} chapter={chapter} />
               <Plinth

@@ -19,8 +19,8 @@
           "headlineLabel": "de inclinación a esta hora"
         },
         {
-          "title": "Y baja por zanjas a la subestación",
-          "body": "Cada bloque del campo pasa la corriente a alterna y le sube la tensión. El resto del camino va enterrada. La luz que recorre las zanjas es una representación de esa energía.",
+          "title": "De ahí en adelante va bajo tierra",
+          "body": "Cada bloque del campo pasa la corriente a alterna y le sube la tensión. Los cables llegan enterrados a la subestación. La luz que recorre las zanjas es una representación de esa energía.",
           "headlineLabel": "en los cables enterrados"
         }
       ]
@@ -38,7 +38,7 @@
           "headlineLabel": "de carga en la batería"
         },
         {
-          "title": "Lo rojo es sol que nadie paga",
+          "title": "Lo rojo es sol que se pierde",
           "body": "La batería ya carga a toda su potencia y el resto se recorta. Los módulos en rojo son la parte del campo que se pierde: la proporción es el dato, las filas concretas no.",
           "headlineLabel": "se recortan por mercado"
         }
@@ -46,7 +46,7 @@
     },
     {
       "title": "De noche sale lo que se guardó",
-      "body": "Ya no hay sol y la energía se paga a {price}. La batería entrega a la red lo que guardó al mediodía: de media lo vende a {sellPrice} y le costó {buyPrice}.",
+      "body": "Ya no hay sol y la energía se paga a {price}. La batería entrega a la red lo que guardó al mediodía: de media lo vende a {sellPrice}, y lo guardó cuando se pagaba a {buyPrice}.",
       "headlineLabel": "entrega la batería",
       "beats": [
         {
@@ -56,7 +56,7 @@
         },
         {
           "title": "Y se va por la línea",
-          "body": "La diferencia con lo que entrega la batería son las pérdidas y el consumo de la propia planta. La luna y las estrellas están donde estaban esa noche en Mérida.",
+          "body": "La diferencia con lo que entrega la batería son las pérdidas y el consumo de la propia planta. La luz que recorre los cables es una representación de esa energía.",
           "headlineLabel": "llegan a la red"
         }
       ]

@@ -29,7 +29,7 @@
   white-space: nowrap;
 }
 
-.topbar__name-short {
+.topbar__short {
   display: none;
 }
 
@@ -103,18 +103,39 @@
     gap: var(--space-1);
   }
 
-  .topbar__name-long,
-  .topbar__meta {
+  .topbar__brand {
+    display: grid;
+    gap: 0;
+  }
+
+  .topbar__name {
+    font-size: var(--fs-md);
+    line-height: 1.1;
+  }
+
+  .topbar__disclaimer {
+    line-height: 1.1;
+  }
+
+  .topbar__long {
     display: none;
   }
 
-  .topbar__name-short {
+  .topbar__short {
     display: inline;
   }
 
+  .topbar__actions,
+  .topbar__switch {
+    gap: 0;
+  }
+
   .topbar__tab,
+  .topbar__meta,
   .topbar__lang {
     justify-content: center;
-    min-width: 36px;
+    min-width: 32px;
+    padding: 0 6px;
+    font-stretch: var(--stretch-label);
   }
 }

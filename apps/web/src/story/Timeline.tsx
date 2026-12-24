@@ -8,7 +8,7 @@ import { usePhone } from "../layout/usePhone";
 import { playbackMinutes } from "./playback";
 import { plainReadings } from "./StoryValues";
 import { BALANCE_CHAPTER, CHAPTERS, chapterStep, EVENT_CHAPTER } from "./story";
-import { useStoryStore } from "./storyStore";
+import { counterfactualActive, useStoryStore } from "./storyStore";
 import {
   areaPath,
   fractionOf,
@@ -28,7 +28,7 @@ const PROFILE_H = 100;
 const LANE_VB = 100;
 /** Fraction of the axis around the needle that keeps no hour label of its own (the needle prints its hour). */
 const NEEDLE_LABEL_GAP = 0.07;
-const NEEDLE_LABEL_GAP_MOBILE = 0.14;
+const NEEDLE_LABEL_GAP_MOBILE = 0.11;
 const NEEDLE_EDGE_THRESHOLD = 0.06;
 const TICK_EVERY_HOURS = 6;
 const EVENT_TICK_PARTS = 4;
@@ -48,15 +48,15 @@ function needleEdge(fraction: number): "start" | "end" | undefined {
  * The day in two lanes (DESIGN §2.4). Above, the price, with its zero and the hours at or below it hatched.
  * Below, the power, one pigment for each destination: ochre for the sun that goes to the grid, indigo for what
  * passes through the battery, into it at midday and out of it at night, and red oxide for the sun that is
- * lost. Each lane is one image for a screen reader, with a summary generated from the run.
+ * lost. Without the battery only the sun that is sold and the one that is lost are left. Each lane is one image for a screen reader, with a summary generated from the run.
  */
-const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patternId: string }) {
+const DayLanes = memo(function DayLanes({ run, patternId, alone }: { run: RunData; patternId: string; /** The day without the battery. */ alone: boolean }) {
   const t = useMessages();
   const locale = useLocale();
   const geometry = useMemo(() => {
     const avail = run.numeric.p_pv_ac_available_mw;
-    const pv = run.numeric.p_pv_mw;
-    const bess = run.numeric.p_bess_mw;
+    const pv = alone ? run.numeric.pv_only_p_pv_mw : run.numeric.p_pv_mw;
+    const bess = alone ? new Float64Array(run.steps) : run.numeric.p_bess_mw;
     const price = run.numeric.price_es_eur_per_mwh;
     const range = seriesRange(price);
     const priceMin = Math.min(0, range.min);
@@ -81,7 +81,7 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
       toGrid: areaPath(toGrid, top, LANE_VB),
       summary,
     };
-  }, [run]);
+  }, [run, alone]);
   const last = Math.max(1, run.steps - 1);
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) => formatQuantity(v, unit, { digits, locale });
   const sm = geometry.summary;
@@ -104,7 +104,7 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
     sm.deliverFrom !== null && sm.deliverTo !== null
       ? t.timelineSummaryDeliver.replace("{mw}", q(sm.deliverMaxMw, "MW", 0)).replace("{from}", sm.deliverFrom).replace("{to}", sm.deliverTo)
       : sm.storeFrom === null
-        ? t.timelineSummaryIdle
+        ? alone ? `${t.valueCounterfactual}.` : t.timelineSummaryIdle
         : "",
   ]
     .filter(Boolean)
@@ -136,7 +136,7 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
         </svg>
         {geometry.showPriceZero && (
           <span className="ruler__zero-label" style={{ top: `${String(geometry.priceZeroY)}%` }} aria-hidden="true">
-            0
+            {q(0, "€/MWh")}
           </span>
         )}
       </div>
@@ -153,6 +153,7 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
 
 /** Event profile (Chapter 6): system frequency with grid-forming and grid-following BESS. */
 function EventProfile({ event }: { event: EventData }) {
+  const locale = useLocale();
   const geometry = useMemo(() => {
     const { f_gfm_hz: gfm, f_gfl_hz: gfl, t_s: t } = event.numeric;
     const a = seriesRange(gfm);
@@ -160,18 +161,29 @@ function EventProfile({ event }: { event: EventData }) {
     const min = Math.min(a.min, b.min);
     const max = Math.max(a.max, b.max);
     return {
+      min,
+      max,
       gfm: linePath(gfm, min, max, PROFILE_H),
       gfl: linePath(gfl, min, max, PROFILE_H),
       trip: nearestIndex(t, event.manifest.contingency_time_s),
     };
   }, [event]);
   const last = Math.max(1, event.steps - 1);
+  const hz = (v: number) => formatQuantity(v, "Hz", { digits: 2, locale });
   return (
-    <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
-      <line className="ruler__trip" x1={geometry.trip} x2={geometry.trip} y1={0} y2={PROFILE_H} />
-      <path className="ruler__freq ruler__freq--gfl" d={geometry.gfl} />
-      <path className="ruler__freq ruler__freq--gfm" d={geometry.gfm} />
-    </svg>
+    <>
+      <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
+        <line className="ruler__trip" x1={geometry.trip} x2={geometry.trip} y1={0} y2={PROFILE_H} />
+        <path className="ruler__freq ruler__freq--gfl" d={geometry.gfl} />
+        <path className="ruler__freq ruler__freq--gfm" d={geometry.gfm} />
+      </svg>
+      <span className="ruler__scale ruler__scale--top" aria-hidden="true">
+        {hz(geometry.max)}
+      </span>
+      <span className="ruler__scale ruler__scale--foot" aria-hidden="true">
+        {hz(geometry.min)}
+      </span>
+    </>
   );
 }
 
@@ -198,6 +210,7 @@ export function Timeline({
   const needleGap = phone ? NEEDLE_LABEL_GAP_MOBILE : NEEDLE_LABEL_GAP;
   const patternId = `ruler-neg-${useId().replace(/[^\w-]/g, "")}`;
   const playing = useStoryStore((s) => s.playing);
+  const alone = useStoryStore(counterfactualActive) && showChapters;
   const { goToChapter, scrubTo, play, pause } = useStoryStore.getState();
   const event = useEventStore((s) => s.event);
   const eventStatus = useEventStore((s) => s.status);
@@ -217,6 +230,12 @@ export function Timeline({
     step: chapterStep(run, c.id),
     title: t[MARKS[c.id as keyof typeof MARKS]],
   }));
+  // Where the curve does not cross zero its two ends give it a scale.
+  const priceRange = useMemo(() => {
+    const { min, max } = seriesRange(run.numeric.price_es_eur_per_mwh);
+    const n = (v: number) => formatNumber(v, { digits: 0, locale });
+    return t.timelinePriceRange.replace("{min}", n(min)).replace("{max}", n(max));
+  }, [run, locale, t]);
   const ticks = useMemo(() => hourTicks(run.localTime, TICK_EVERY_HOURS), [run]);
 
   useEffect(() => {
@@ -264,6 +283,7 @@ export function Timeline({
     .replace("{price}", battery.find((r) => r.id === "price")?.value ?? "")
     .replace("{state}", battery.find((r) => r.id === "battery")?.value ?? "");
   const playSpan = formatNumber(playbackMinutes(run.steps, run.manifest.timestep_min), { digits: 1, locale });
+  const eventHz = (series: ArrayLike<number>) => formatQuantity(series[eventCursor] ?? 0, "Hz", { digits: 2, locale });
   const eventNeedleLabel = formatQuantity(eventSec, "s", { digits: 2, locale });
   const isPlaying = isEvent ? eventPlaying : playing;
   const speed = formatNumber(EVENT_PLAYBACK_SPEED, { digits: 1, locale });
@@ -317,8 +337,8 @@ export function Timeline({
                     </li>
                   ))}
                 {isEvent && (
-                  <li className="ruler__event-caption" aria-hidden="true">
-                    {t.timelineEventCaption}
+                  <li className="ruler__event-caption" aria-hidden="true" title={t.illustrative}>
+                    {event && t.timelineEventCaption.replace("{gfm}", eventHz(event.numeric.f_gfm_hz)).replace("{gfl}", eventHz(event.numeric.f_gfl_hz))}
                   </li>
                 )}
               </ol>
@@ -327,13 +347,17 @@ export function Timeline({
 
           {lanes && (
             <div className="ruler__labels" aria-hidden="true">
-              <span className="ruler__label">{t.timelineLanePrice}</span>
+              <span className="ruler__label">
+                {t.timelineLanePrice}
+                {priceRange && <span className="ruler__range">{priceRange}</span>}
+              </span>
               <span className="ruler__label ruler__label--power">
                 {t.timelineLanePower}
                 <span className="ruler__keys">
                   <span className="ruler__key ruler__key--sun">{t.timelineKeySun}</span>
-                  <span className="ruler__key ruler__key--battery">{t.timelineKeyBattery}</span>
+                  {!alone && <span className="ruler__key ruler__key--battery">{t.timelineKeyBattery}</span>}
                   <span className="ruler__key ruler__key--lost">{t.timelineKeyLost}</span>
+                  {alone && <span>{t.valueCounterfactual}</span>}
                 </span>
               </span>
             </div>
@@ -343,7 +367,7 @@ export function Timeline({
             {isEvent ? (
               eventReady && <EventProfile event={event} />
             ) : (
-              <DayLanes run={run} patternId={patternId} />
+              <DayLanes run={run} patternId={patternId} alone={alone} />
             )}
             {isEvent ? (
               <input

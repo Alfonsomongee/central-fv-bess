@@ -3,12 +3,12 @@ import { useMessages } from "../i18n";
 import { Beat, type BeatContent } from "./Beat";
 import { StoryReel, stepStory } from "./StoryReel";
 import { StoryValues } from "./StoryValues";
-import { BALANCE_CHAPTER, CLOSE_CHAPTER, EVENT_CHAPTER, neighbourBeat } from "./story";
-import { counterfactualActive, useStoryStore } from "./storyStore";
+import { BALANCE_CHAPTER, CLOSE_CHAPTER, counterfactualBeat, EVENT_CHAPTER, hasCounterfactual, neighbourBeat } from "./story";
+import { useStoryStore } from "./storyStore";
 
-/** Pigment of the plinth: the one of who leads the chapter. The balance and the year leave the wall bare. */
-export function plinthPaint(chapter: number, withoutBattery: boolean): Pigment | "bare" {
-  if (withoutBattery) return "lost";
+/** Pigment of the plinth: the one of who leads the beat. The balance and the year leave the wall bare. */
+export function plinthPaint(chapter: number, beat: number): Pigment | "bare" {
+  if (hasCounterfactual(chapter) && beat === counterfactualBeat(chapter)) return "lost";
   if (chapter === 1) return "sun";
   if (chapter === 2) return "battery";
   if (chapter === 3) return "night";
@@ -21,7 +21,7 @@ export function Plinth(content: BeatContent) {
   const t = useMessages();
   const chapter = useStoryStore((s) => s.chapter);
   const beat = useStoryStore((s) => s.beat);
-  const paint = plinthPaint(chapter, useStoryStore(counterfactualActive));
+  const paint = plinthPaint(chapter, beat);
   const more = neighbourBeat({ chapter, beat }, 1) !== null && chapter !== EVENT_CHAPTER;
   // The balance and the year speak of whole periods: the readings of an instant add nothing to them.
   const instant = chapter < BALANCE_CHAPTER;

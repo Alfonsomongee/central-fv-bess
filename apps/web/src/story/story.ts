@@ -414,6 +414,13 @@ export function fillChapterText(
   return parts;
 }
 
+/** Name of the value painted in a beat. */
+export function headlineName(id: number, counterfactual: boolean, beat: number): string | null {
+  const spec = chapterSpec(id);
+  if (counterfactual && spec.counterfactualHeadline !== undefined) return spec.counterfactualHeadline;
+  return beat === 0 ? spec.headline : (spec.beats?.[beat - 1] ?? null);
+}
+
 export function chapterHeadline(
   id: number,
   run: RunData,
@@ -434,9 +441,7 @@ export function chapterHeadline(
 
 /** Hour of a headline that is a reading of the day, or null when it holds for any hour (a size, a sum of the day). */
 export function headlineHour(id: number, run: RunData, counterfactual = false, beat = 0): string | null {
-  const spec = chapterSpec(id);
-  const own = beat === 0 ? spec.headline : (spec.beats?.[beat - 1] ?? null);
-  const name = counterfactual && spec.counterfactualHeadline !== undefined ? spec.counterfactualHeadline : own;
-  const kind = name === null ? undefined : spec.values[name]?.source.kind;
+  const name = headlineName(id, counterfactual, beat);
+  const kind = name === null ? undefined : chapterSpec(id).values[name]?.source.kind;
   return kind === "signal" ? (run.localTime[chapterStep(run, id)] ?? null) : null;
 }

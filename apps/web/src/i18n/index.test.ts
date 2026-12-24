@@ -92,7 +92,6 @@ describe("i18n", () => {
       "hiwPvgisAttribution",
       "no",
       "plantName",
-      "plantNameShort",
       "skillErrorWord",
       "speedFactor",
       "trendBessSoc",

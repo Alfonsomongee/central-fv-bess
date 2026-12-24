@@ -4,6 +4,7 @@ import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useRunStore, valueAt } from "../data/store";
 import { useLocale, useMessages, type Messages } from "../i18n";
+import { headlineHour, headlineName } from "./story";
 import { counterfactualActive, useStoryStore } from "./storyStore";
 
 /** Thin SoC range bar (DESIGN §4: a range, not a gauge): 0–100 % with the operating window marked. */
@@ -87,23 +88,30 @@ export function plainReadings(input: ReadingInput, t: Messages, locale: Locale):
   ];
 }
 
+/** Reading that says the same as the figure painted in a beat. */
+const TOLD: Readonly<Record<string, Reading["id"]>> = { poiExport: "grid", export: "grid", charge: "battery", discharge: "battery" };
+
 /**
  * The four readings of the tour (PRODUCT §3.6, §5) at the current time step, in plain words. On the «Sin
  * batería» side of the comparator the sun and the grid come from the counterfactual series, the battery reads
  * as stopped, and every changed row says «contrafactual» so that a cropped screenshot cannot pass for
- * operation of the plant.
+ * operation of the plant. At the hour of the beat, what its figure already says is not read again (PRODUCT §6).
  */
 export function StoryValues({ run, registry }: { run: RunData; registry: Registry }) {
   const step = useRunStore((s) => s.step);
   const t = useMessages();
   const locale = useLocale();
   const cf = useStoryStore(counterfactualActive);
+  const chapter = useStoryStore((s) => s.chapter);
+  const beat = useStoryStore((s) => s.beat);
+  const painted = run.localTime[step] === headlineHour(chapter, run, cf, beat) ? headlineName(chapter, cf, beat) : null;
   const socMin = registryNumber(registry, "bess.soc_min_pct");
   const socMax = registryNumber(registry, "bess.soc_max_pct");
   const readings = plainReadings(
     {
       pPvMw: valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", step),
-      pAvailableMw: valueAt(run, "p_pv_ac_available_mw", step),
+      // What is thrown away is told by its own beat and painted in the chart.
+      pAvailableMw: valueAt(run, painted === null ? "p_pv_ac_available_mw" : cf ? "pv_only_p_pv_mw" : "p_pv_mw", step),
       pBessMw: valueAt(run, "p_bess_mw", step),
       socPct: valueAt(run, "soc_pct", step),
       pPoiMw: valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", step),
@@ -112,7 +120,7 @@ export function StoryValues({ run, registry }: { run: RunData; registry: Registr
     },
     t,
     locale,
-  );
+  ).filter((r) => painted === null || r.id !== TOLD[painted]);
   return (
     <dl className="readings" aria-label={t.valuesLabel}>
       {readings.map(({ id, label, value, context, socPct }) => (
@@ -120,7 +128,7 @@ export function StoryValues({ run, registry }: { run: RunData; registry: Registr
           <dt className="readings__label">{label}</dt>
           <dd className="readings__value">
             {value}
-            {socPct !== undefined && (
+            {socPct !== undefined && painted !== "soc" && (
               <span className="readings__context">
                 <SocBar soc={socPct} min={socMin} max={socMax} />
                 {formatQuantity(socPct, "%", { digits: 0, locale })}
