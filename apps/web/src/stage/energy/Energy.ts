@@ -107,8 +107,17 @@ export class Energy {
         Fn(() => {
           const d = positionGeometry.distance(cameraPosition);
           const off = abs(run.y).mul(half(d));
+          // Close by, the light comes out through the joints of the lids that cover the trench, so it reads as
+          // something that runs underneath; from afar the joints melt into one thin line.
+          const soft = d.mul(this.pixel).mul(0.8).add(0.012);
+          const { halfM, lidM, jointM } = ENERGY.trench;
+          const gap = (x: N): N => smoothstep(soft.add(jointM), 0, x).mul(float(jointM).div(soft.add(jointM)).sqrt());
+          const inside = smoothstep(soft.add(halfM), float(halfM).sub(soft), off);
+          const joint = gap(abs(fract(run.x.div(lidM)).sub(0.5)).mul(lidM)).mul(inside);
+          const slits = max(joint, gap(abs(off.sub(halfM)))).add(inside.mul(0.05));
           const core = max(float(0.11), d.mul(this.pixel).mul(0.75));
-          const shape = exp(off.div(core).pow(2).negate()).add(exp(off.div(core.mul(4)).pow(2).negate()).mul(0.2));
+          const line = exp(off.div(core).pow(2).negate());
+          const shape = mix(slits, line, smoothstep(18, 60, d));
           const lane = floor(run.x.div(5000));
           const passing = this.pulses(run.x.mod(5000), power, ENERGY.spacingM.trench, clock, lane);
           return vec4(vec3(...ENERGY.colour).mul(shape).mul(passing).mul(this.gain).mul(ENERGY.gain.trench).mul(this.distant(d)), 1);

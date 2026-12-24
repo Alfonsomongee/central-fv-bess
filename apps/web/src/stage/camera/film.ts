@@ -51,6 +51,7 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
   const [se, sn] = centre(layout.substation);
   const [ae, an] = plan.aisCenter;
   const [te, tn] = plan.trafoCenter;
+  const [ge, gn] = plan.gisCenter;
   // The block of the field nearest to the battery, and the middle of the whole field.
   const near = [...layout.pvBlocks].sort((a, b) => Math.hypot(centre(a.rect)[0] - be, a.rect[1] - bn) - Math.hypot(centre(b.rect)[0] - be, b.rect[1] - bn))[0];
   if (!near) throw new RangeError("layout has no PV blocks");
@@ -69,7 +70,7 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
   // Middle of the aisle nearest to the station.
   const lane = ne + near.trackerWidthM / 2 + (Math.round(38 / near.rowPitchM) + 0.5) * near.rowPitchM;
   const glass = trackerAxisM + 0.1;
-  const wake = shot("The plant wakes", 30, [[be - 318, 92, sn - 295], [be + 252, 0, fn - 266]], [[be - 300, 86, sn - 276], [be + 252, 0, fn - 262]], 60);
+  const wake = shot("The plant wakes", 30, [[be - 262, 74, sn - 236], [be + 214, 0, fn - 266]], [[be - 244, 68, sn - 218], [be + 214, 0, fn - 262]], 60);
 
   return {
     opening: [
@@ -83,7 +84,7 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
       1: [
         shot("Between two rows", 24, [[lane, 1.5, nn - 7], [lane, 1.95, nn + 40]], [[lane, 1.75, nn + 4], [lane, 2.1, nn + 60]], 13),
         shot("Trackers to the horizon", 40, [[ne + 210, 9, nn - 30], [ne + 60, 0, nn + 70]], [[ne + 190, 12, nn - 28], [ne + 50, 0, nn + 80]], 15),
-        shot("Down to the substation", 32, [[near.station[0] + 24, 3.2, near.station[1] - 15], [near.station[0] + 1, 1.7, near.station[1] + 3]], [[near.station[0] + 27, 4.6, near.station[1] - 17], [near.station[0] + 2, 1.7, near.station[1] + 1]], 13),
+        shot("Down to the substation", 32, [[ge + 34, 8, gn + 40], [ge - 15, 0, gn + 12]], [[ge + 29, 6.4, gn + 37], [ge - 13, 0, gn + 12]], 13),
       ],
       2: [
         shot("The battery fills", 40, [[be - 92, 17, bn - 52], [be + 8, 0, bn + 6]], [[be - 78, 15, bn - 60], [be + 10, 0, bn + 6]], 15),

@@ -28,14 +28,14 @@ Desplazarse pasa de plano; dentro de un capítulo la cámara vuela y entre capí
 |---|---|---|
 | Mañana, 09:00 | Entre dos filas | Cada fila gira y no da sombra a la de al lado |
 | | Seguidores hasta el horizonte | La escala |
-| | Hasta la subestación | Por dónde sale la energía |
+| | Hasta la subestación | Las zanjas, el edificio de 30 kV y la salida de la energía |
 | Mediodía, 14:00 | La batería se llena | El precio cae y la energía se guarda |
 | | Un contenedor tras otro | La carga, escrita en luz en cada contenedor |
 | | El sol que se pierde | Lo rojo se recorta. «Sin batería» tiñe el campo entero |
 | Noche, 22:00 | Lo guardado sale | La calle de contenedores entregando |
 | | El transformador | De 30 a 220 kV |
 | | Hacia la red | La línea, la luna y las estrellas de esa noche |
-| Balance | El día entero | Las dos barras del ingreso |
+| Balance | El día entero | El ingreso en una banda: ocre, el sol solo; añil, lo que añade la batería |
 | Cierre | Un año de noches así | La cifra del año |
 | Anexo | Donde se sostiene la red | Respuesta de la batería a una pérdida de generación |
 

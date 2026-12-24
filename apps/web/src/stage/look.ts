@@ -72,7 +72,7 @@ export const RELIEF = {
 export const SOIL = {
   earth: [0.2, 0.14, 0.094],
   earthPale: [0.31, 0.232, 0.16],
-  dryGrass: [0.35, 0.292, 0.168],
+  dryGrass: [0.29, 0.235, 0.125],
   greenGrass: [0.075, 0.1, 0.034],
   gravel: [0.275, 0.255, 0.225],
   scrub: [0.045, 0.052, 0.027],
@@ -110,7 +110,11 @@ export const GLASS = {
   cell: [0.0065, 0.0095, 0.02],
   gap: [0.03, 0.034, 0.042],
   frame: [0.42, 0.43, 0.44],
-  back: [0.25, 0.26, 0.27],
+  back: [0.5, 0.53, 0.58],
+  /** Share of the light of the ground that reaches the back of a module over its own shade. */
+  under: 1.3,
+  /** Share of the surroundings that the glass mirrors on top of the sky: in front of a row there is the shade of the next. */
+  around: 0.6,
   dust: [0.42, 0.33, 0.22],
   dustCover: 0.035,
   /** Reflectance of the coated glass seen head-on. */
@@ -131,7 +135,7 @@ export const LAMP = { colour: [1, 0.96, 0.88], intensity: 620, reachM: 34, heigh
 export const BLUR = { fNumber: 5.6, taps: 44, mostPx: 15, fromPx: 0.7, brightest: 6 } as const;
 
 /** Dust on a module seen from a hand away: drops of a muddy rain that dried, and grains that catch the sun. */
-export const GRIME = { reachM: 7, dropM: 0.042, grainM: 0.0022, veil: 0.3, dull: 0.8, glow: 0.5 } as const;
+export const GRIME = { reachM: 2.2, dropM: 0.042, grainM: 0.0022, veil: 0.3, dull: 0.8, glow: 0.5 } as const;
 
 interface Paint {
   readonly colour: readonly [number, number, number];
@@ -172,10 +176,12 @@ export const ENERGY = {
   spacingM: { row: 26, trench: 30, line: 58 },
   /** Metres per second of the pulses. */
   speedM: { row: 9, trench: 24, line: 46 },
+  /** Lids over a trench: half their width, their length and the joint that lets the light out, in metres. */
+  trench: { halfM: 0.45, lidM: 1.2, jointM: 0.03 },
   /** What is left of a pulse on a row seen from afar. */
   glimmer: 0.1,
   /** Red oxide over the modules whose energy nobody takes. The interface uses the same pigment for what is lost. */
-  lost: [0.33, 0.032, 0.012],
+  lost: [0.2, 0.018, 0.007],
   gain: { row: 1.1, trench: 0.75, line: 4.6, store: 3.2 },
 } as const;
 
@@ -183,7 +189,7 @@ export const ENERGY = {
  * to the dark rows beside the one that is,
  * and the exponent that deepens the pigments, which share each distant pixel with the ground between the rows;
  * and how long the year takes to be painted. */
-export const YEAR_FIELD = { frontDays: 9, rest: 0.78, edge: 0.08, edgeDays: 2, sheen: 0.12, lift: 0.05, ink: 1.35, revealSeconds: 4.5 } as const;
+export const YEAR_FIELD = { frontDays: 9, rest: 0.78, edge: 0.08, edgeDays: 2, sheen: 0.12, lift: 0.05, ink: 1.9, revealSeconds: 4.5 } as const;
 
 /** Air of a day whose weather layers are not published: a light westerly and the usual haze of the region. */
 export const AIR = { windKmPerHour: [-14, 5], aod: 0.11,
