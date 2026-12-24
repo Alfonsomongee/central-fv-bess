@@ -14,6 +14,11 @@ describe("formatQuantity", () => {
     expect(formatQuantity(-2, "€/MWh", { digits: 0, locale: "es" })).toBe(`${MINUS}2${NBSP}€/MWh`);
   });
 
+  it("writes the units of the air: wind and dust", () => {
+    expect(formatQuantity(3.26, "m/s", { digits: 1, locale: "es" })).toBe(`3,3${NBSP}m/s`);
+    expect(formatQuantity(12, "µg/m³", { digits: 0, locale: "es" })).toBe(`12${NBSP}µg/m³`);
+  });
+
   it("rounds to the requested digits", () => {
     expect(formatQuantity(0.987_65, "pu", { digits: 3, locale: "en" })).toBe(`0.988${NBSP}pu`);
   });

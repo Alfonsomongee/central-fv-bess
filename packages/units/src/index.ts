@@ -27,6 +27,8 @@ export const UNITS = [
   "h",
   "s",
   "ms",
+  "m/s",
+  "µg/m³",
 ] as const;
 
 export type Unit = (typeof UNITS)[number];
