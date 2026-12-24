@@ -28,6 +28,15 @@ describe("archive of days (ADR 0044)", () => {
     });
   });
 
+  it("offers the air of a day only with its digest", () => {
+    const day = { date_local: "2026-12-22", parquet: "days/2026-12-20.parquet", manifest: "months/2026-11.manifests.json", context: "context/2026-12-22.json" };
+    const withAir = { ...INDEX, days: [day], context_files: { "context/2026-12-22.json": { sha256: OTHER, bytes: 1 } } };
+    expect(archivedRunSource(parseArchiveIndex(withAir), "2026-12-22", "https://x/")).toMatchObject({
+      context: { url: `https://x/history/context/2026-12-22.json?v=${OTHER.slice(0, 12)}`, sha256: OTHER },
+    });
+    expect(archivedRunSource(parseArchiveIndex({ ...INDEX, days: [day] }), "2026-12-22")).not.toHaveProperty("context");
+  });
+
   it("tells a day without a manifest from a day that is not there", () => {
     const index = parseArchiveIndex(INDEX);
     expect(archivedRunSource(index, "2026-12-20")).toBe("no_manifest");

@@ -30,6 +30,11 @@ const INDEX = {
   ],
 };
 
+const FILES = {
+  parquet: { path: "observed.parquet", sha256: "a".repeat(64), bytes: 1 },
+  manifest: { path: "observed.manifest.json", sha256: "b".repeat(64), bytes: 1 },
+};
+
 describe("live index (ADR 0014)", () => {
   it("parses available and missing days", () => {
     const idx = parseLiveIndex(INDEX);
@@ -94,6 +99,20 @@ describe("live index (ADR 0014)", () => {
     });
     const broken = { ...files, parquet: { ...files.parquet, sha256: "x" } };
     expect(() => parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], files: broken }] })).toThrow();
+  });
+
+  it("offers the air of the day only when its name and digest can be trusted", () => {
+    const sourceWith = (context: unknown) => {
+      const idx = parseLiveIndex({ ...INDEX, runs: [{ ...INDEX.runs[0], files: { ...FILES, context } }] });
+      const entry = usableRealDay(idx, "observed", "r1", "t1");
+      return entry && liveRunSource(entry, idx, "https://x/");
+    };
+    const sha256 = "c".repeat(64);
+    expect(sourceWith({ path: "observed.context.json", sha256, bytes: 1 })).toMatchObject({
+      context: { url: "https://x/observed.context.json?v=cccccccccccc", sha256 },
+    });
+    expect(sourceWith({ path: "../secret.json", sha256, bytes: 1 })).not.toHaveProperty("context");
+    expect(sourceWith({ path: "observed.context.json", sha256: "x", bytes: 1 })).not.toHaveProperty("context");
   });
 
   it("accepts today's run (ADR 0015) and prefers today -> observed -> scheduled (ADR 0026)", () => {

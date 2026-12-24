@@ -198,6 +198,8 @@ export interface RunSource {
   readonly slot: string;
   readonly manifest: RemoteFile;
   readonly parquet: RemoteFile;
+  /** Air of the day and intraday auctions; days published before 2026-12-24 have none. */
+  readonly context?: RemoteFile;
   /** Local day to take out of the files: those of the archive may hold a whole month (ADR 0037 and 0044). */
   readonly localDay?: string;
   /** When the publication was computed. The tour's day has none: it is part of the site. */
@@ -219,7 +221,8 @@ export class RunIntegrityError extends Error {
   override name = "RunIntegrityError";
 }
 
-async function isIntact(data: ArrayBuffer, expected: string | undefined): Promise<boolean> {
+/** Whether a file is the one that was published, where the browser can tell. */
+export async function isIntact(data: ArrayBuffer, expected: string | undefined): Promise<boolean> {
   // The browser only offers `subtle` on https and localhost: elsewhere the file is taken as it came.
   const subtle = crypto.subtle as SubtleCrypto | undefined;
   if (expected === undefined || subtle === undefined) return true;

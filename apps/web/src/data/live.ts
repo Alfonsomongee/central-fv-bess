@@ -43,6 +43,8 @@ export interface AvailableRun {
   readonly topologyHash: string;
   /** SHA-256 of both files; absent in publications before 2026-12-22. */
   readonly digests?: { readonly parquet: string; readonly manifest: string };
+  /** Name and SHA-256 of the air of the day, where it was published. */
+  readonly context?: { readonly path: string; readonly sha256: string };
 }
 
 export interface LiveIndex {
@@ -54,6 +56,7 @@ export interface LiveIndex {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FILE = /^[a-z][a-z0-9_-]{0,31}$/;
+const CONTEXT_FILE = /^[a-z][a-z0-9_-]{0,31}\.context\.json$/;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -66,6 +69,13 @@ function parseDigests(files: unknown): AvailableRun["digests"] {
     throw new Error("live index: malformed digests");
   }
   return { parquet: parquet.sha256, manifest: manifest.sha256 };
+}
+
+/** The day is whole without its air: what cannot be read of it is left out. */
+function parseContext(files: unknown): AvailableRun["context"] {
+  const context = isRecord(files) ? files.context : undefined;
+  if (!isRecord(context) || typeof context.path !== "string" || !CONTEXT_FILE.test(context.path) || !isSha256(context.sha256)) return undefined;
+  return { path: context.path, sha256: context.sha256 };
 }
 
 /** Parses `index.json` (schema_version 1). Throws on anything it does not understand. */
@@ -87,7 +97,8 @@ export function parseLiveIndex(json: unknown): LiveIndex {
         throw new Error("live index: malformed available run");
       }
       const digests = parseDigests(r.files);
-      out.push({ kind, date, available: true, file, registryHash: rh, topologyHash: th, ...(digests ? { digests } : {}) });
+      const context = parseContext(r.files);
+      out.push({ kind, date, available: true, file, registryHash: rh, topologyHash: th, ...(digests ? { digests } : {}), ...(context ? { context } : {}) });
     } else {
       out.push({ kind, date, available: false, ...(typeof reason === "string" ? { reason } : {}) });
     }
@@ -119,6 +130,7 @@ export function liveRunSource(entry: AvailableRun, index: LiveIndex, baseUrl = L
     publishedUtc: index.generatedUtc,
     manifest: file(`${entry.file}.manifest.json`, entry.digests?.manifest),
     parquet: file(`${entry.file}.parquet`, entry.digests?.parquet),
+    ...(entry.context ? { context: file(entry.context.path, entry.context.sha256) } : {}),
   };
 }
 
