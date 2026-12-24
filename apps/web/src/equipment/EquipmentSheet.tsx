@@ -88,7 +88,7 @@ export function EquipmentSheet({
             {equipment.name[locale]}
           </h2>
           <p className="sheet__ids">
-            {equipment.id} · {equipment.rds}
+            {equipment.id}, {equipment.rds}
           </p>
         </div>
         <button type="button" className="sheet__close" aria-label={t.sheetClose} onClick={onClose}>
@@ -113,7 +113,7 @@ export function EquipmentSheet({
           {signal.labelKey === "signalBess" && <p className="sheet__note">{t.sheetSignBess}</p>}
           <p className="sheet__now-value">
             {formatQuantity(valueAt(run, signal.signal, activeStep), signal.unit, { digits: signal.digits, locale })}
-            <span className="sheet__now-time"> · {run.localTime[activeStep]}</span>
+            <span className="sheet__now-time">, {run.localTime[activeStep]}</span>
           </p>
           <div className="sheet__trend-wrap">
             <svg

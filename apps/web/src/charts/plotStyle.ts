@@ -1,15 +1,5 @@
 /** Axis and fill style shared by the charts of the year view. */
 import { color, fontFamily } from "@vega/ui-tokens";
-import type uPlot from "uplot";
-
-export function yearAreaFill(u: uPlot): CanvasGradient | string {
-  const { top, height } = u.bbox;
-  if (!(height > 0)) return color.trendFill;
-  const g = u.ctx.createLinearGradient(0, top, 0, top + height);
-  g.addColorStop(0, color.trendFill);
-  g.addColorStop(1, `${color.surface}00`);
-  return g;
-}
 
 export const axisStyle = {
   stroke: color.textSecondary,

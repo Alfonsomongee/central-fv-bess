@@ -61,15 +61,15 @@ export function SourcesSection({ rows, runManifest }: { readonly rows: readonly 
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/MODEL_CARD.md`} target="_blank" rel="noreferrer">
             docs/MODEL_CARD.md
           </a>
-          {" · "}
+          {", "}
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/VALIDATION.md`} target="_blank" rel="noreferrer">
             docs/VALIDATION.md
           </a>
-          {" · "}
+          {", "}
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/DAY_SELECTION.md`} target="_blank" rel="noreferrer">
             docs/DAY_SELECTION.md
           </a>
-          {" · "}
+          {", "}
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/LICENSING.md`} target="_blank" rel="noreferrer">
             docs/LICENSING.md
           </a>

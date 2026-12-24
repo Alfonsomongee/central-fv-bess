@@ -98,7 +98,7 @@ export function EventList({
               >
                 <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span>
                 <span>
-                  P{p} · {countByPriority.get(p)}
+                  P{p}, {countByPriority.get(p)}
                 </span>
               </button>
             ))}

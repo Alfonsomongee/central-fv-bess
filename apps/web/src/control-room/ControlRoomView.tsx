@@ -288,8 +288,8 @@ export function ControlRoomView() {
             </p>
             <footer className="cr-footer">
               <p className="cr-footer__text" data-testid="cr-day-note">
-                {[note, ...(fallback === null ? [observed, published, stale] : [])].filter((x) => x !== null).join(" · ")} ·{" "}
-                <DataCredits /> · {t.crModelNote}
+                {[note, ...(fallback === null ? [observed, published, stale] : [])].filter((x) => x !== null).join(", ")},{" "}
+                <DataCredits />, {t.crModelNote}
               </p>
             </footer>
           </>

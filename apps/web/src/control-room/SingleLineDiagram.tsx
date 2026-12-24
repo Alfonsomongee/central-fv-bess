@@ -261,14 +261,14 @@ export function SingleLineDiagram({
           {/* POI Busbar */}
           <line x1={230} y1={52} x2={410} y2={52} stroke={voltageLevel.hv220} strokeWidth={4} />
           <text x={222} y={56} className="sld__bus-label" textAnchor="end">
-            POI · {hvLabel}
+            POI, {hvLabel}
           </text>
           <text x={418} y={50} className="sld__val" fill={snap.poiLimitActive ? alarm.p2 : color.textPrimary}>
             {formatNumber(snap.pPoiMw, { digits: 1, locale })} / {q(snap.poiAccessMw, "MW", 0)}
             {snap.poiLimitActive ? " [P2]" : ""}
           </text>
           <text x={418} y={67} className="sld__subval">
-            Q {q(snap.qPoiMvar, "Mvar", 1)} · {q(snap.vPoiPu, "pu", 3)}
+            Q {q(snap.qPoiMvar, "Mvar", 1)}, {q(snap.vPoiPu, "pu", 3)}
           </text>
         </g>
 
@@ -299,14 +299,14 @@ export function SingleLineDiagram({
           />
           <Breaker x={320} y={96} sw={snap.cbLine} labelX={334} />
           <text x={306} y={78} className="sld__micro" textAnchor="end">
-            {snap.evacLine.id} · {q(snap.evacLine.lengthKm, "km", 1)}
+            {snap.evacLine.id}, {q(snap.evacLine.lengthKm, "km", 1)}
           </text>
         </g>
 
         {/* AIS HV busbar */}
         <line x1={246} y1={114} x2={394} y2={114} stroke={voltageLevel.hv220} strokeWidth={3.5} />
         <text x={238} y={118} className="sld__bus-label" textAnchor="end">
-          AIS · {hvLabel}
+          AIS, {hvLabel}
         </text>
 
         {/* Main Step-Up Transformer (TR-30-220) -> BUS-GIS-30-A (per data/topology/plant.yaml) */}
@@ -330,11 +330,11 @@ export function SingleLineDiagram({
           <Breaker x={320} y={134} sw={snap.cbTrafoHv} labelX={334} />
           <TrafoSymbol cx={320} cy={173} r={14} hvColor={voltageLevel.hv220} lvColor={voltageLevel.mv30} oltc={snap.mainTrafo.hasOltc} />
           <text x={346} y={168} className="sld__label">
-            {snap.mainTrafo.id} · {q(snap.mainTrafo.snMva, "MVA", 0)}
+            {snap.mainTrafo.id}, {q(snap.mainTrafo.snMva, "MVA", 0)}
           </text>
           <text x={346} y={184} className="sld__micro">
             {snap.mainTrafo.vectorGroup}
-            {snap.mainTrafo.hasOltc ? " · OLTC" : ""}
+            {snap.mainTrafo.hasOltc ? ", OLTC" : ""}
           </text>
           {/* MV arrival into GIS busbar A (left of coupler CB-30-COUP) */}
           <polyline
@@ -368,10 +368,10 @@ export function SingleLineDiagram({
           <line x1={308} y1={246} x2={332} y2={246} stroke={voltageLevel.mv30} strokeWidth={2} />
           <Breaker x={320} y={246} sw={snap.cbCoupler} />
           <text x={22} y={236} className="sld__bus-label">
-            GIS A · {mvLabel} ({t.valuePv}) · {q(snap.vGisPu, "pu", 3)}
+            GIS A, {mvLabel} ({t.valuePv}), {q(snap.vGisPu, "pu", 3)}
           </text>
           <text x={618} y={236} className="sld__bus-label" textAnchor="end">
-            GIS B · {mvLabel} ({t.valueBess}) · {q(snap.vGisPu, "pu", 3)}
+            GIS B, {mvLabel} ({t.valueBess}), {q(snap.vGisPu, "pu", 3)}
           </text>
         </g>
 
@@ -382,12 +382,12 @@ export function SingleLineDiagram({
         {/* Branch totals strip */}
         <line x1={22} y1={402} x2={306} y2={402} stroke={color.line} strokeWidth={1} />
         <text x={22} y={420} className="sld__subval">
-          {t.sldPvTotal}: {q(snap.pPvMw, "MW", 1)} · Q {q(snap.qPvMvar, "Mvar", 1)}
+          {t.sldPvTotal}: {q(snap.pPvMw, "MW", 1)}, Q {q(snap.qPvMvar, "Mvar", 1)}
         </text>
 
         <line x1={334} y1={402} x2={618} y2={402} stroke={color.line} strokeWidth={1} />
         <text x={334} y={420} className="sld__subval">
-          {t.valueBess}: {q(snap.pBessMw, "MW", 1)} · Q {q(snap.qBessMvar, "Mvar", 1)} · SoC {q(snap.socPct, "%", 0)}
+          {t.valueBess}: {q(snap.pBessMw, "MW", 1)}, Q {q(snap.qBessMvar, "Mvar", 1)}, SoC {q(snap.socPct, "%", 0)}
           {snap.bessThermalAlarm ? " [P1]" : ""}
         </text>
       </svg>
@@ -417,7 +417,7 @@ export function SingleLineDiagram({
       </ul>
 
       <p className="cr-panel__footnote">
-        {t.sldSymmetricNote.replace("{count}", String(feederCount))} · {t.sldMaxLoading}{" "}
+        {t.sldSymmetricNote.replace("{count}", String(feederCount))}, {t.sldMaxLoading}{" "}
         {q(snap.maxTrafoLoadingPct, "%", 0)} ({t.sldMaxLine} {q(snap.maxLineLoadingPct, "%", 0)})
       </p>
       <dl className="sld__terms">

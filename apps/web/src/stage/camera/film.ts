@@ -25,6 +25,8 @@ export interface Film {
   readonly cover: FilmShot;
   /** Shots of each chapter, in the order in which scrolling tells them. */
   readonly chapters: Readonly<Record<number, readonly [FilmShot, ...FilmShot[]]>>;
+  /** The whole field as the table of its year: from the first days in the west to all of it. */
+  readonly year: FilmShot;
 }
 
 const centre = (r: Rect): readonly [number, number] => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
@@ -96,5 +98,6 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
       5: [shot("A year of nights like this", 22, [[be - 79, 15, bn - 89], [be + 71, 22, bn + 11]], [[be - 70, 13, bn - 93], [be + 73, 21, bn + 11]], 30)],
       6: [shot("Where the grid is held", 28, [[se - 110, 40, sn - 118], [se - 44, 0, sn - 2]], [[se - 100, 37, sn - 122], [se - 44, 0, sn - 2]], 20)],
     },
+    year: shot("A year on the field", 22, [[fe - 700, 300, sn - 330], [fe - 260, 0, fn - 90]], [[fe, 620, sn - 540], [fe, 0, fn - 106]], 7, { focalTo: 26 }),
   };
 }

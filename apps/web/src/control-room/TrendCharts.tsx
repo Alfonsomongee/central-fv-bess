@@ -48,15 +48,6 @@ interface SingleChartProps {
   readonly onSelectStep: (step: number) => void;
 }
 
-function verticalAreaFill(u: uPlot): CanvasGradient | string {
-  const { top, height } = u.bbox;
-  if (!(height > 0)) return color.trendFill;
-  const g = u.ctx.createLinearGradient(0, top, 0, top + height);
-  g.addColorStop(0, color.trendFill);
-  g.addColorStop(1, `${color.surface}00`);
-  return g;
-}
-
 function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlot.Plugin {
   return {
     hooks: {
@@ -298,7 +289,7 @@ export function TrendCharts({
   );
   const poiSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, fill: verticalAreaFill },
+      { stroke: color.textPrimary, width: 1.8, fill: color.trendFill },
       { stroke: limitStroke, width: 1.2, dash: [5, 4] },
       { stroke: color.textSecondary, width: 1.2, dash: [2, 3] },
     ],
@@ -316,7 +307,7 @@ export function TrendCharts({
   );
   const pvSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, fill: verticalAreaFill },
+      { stroke: color.textPrimary, width: 1.8, fill: color.trendFill },
       { stroke: color.textSecondary, width: 1.3, dash: [5, 3] },
       { stroke: color.controlRoomNormal, width: 1.1, dash: [2, 3] },
     ],
@@ -364,7 +355,7 @@ export function TrendCharts({
   );
   const gridSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, fill: verticalAreaFill, spanGaps: false },
+      { stroke: color.textPrimary, width: 1.8, fill: color.trendFill, spanGaps: false },
       { stroke: color.textSecondary, width: 1.2, dash: [5, 3], spanGaps: false },
     ],
     [],
@@ -381,12 +372,12 @@ export function TrendCharts({
     const share = plantShareAt(run, grid, step);
     if (real === null) {
       const fc = grid.forecastMw[step] ?? null;
-      return fc === null ? t.trendGridPending : `${t.trendGridForecast} ${q(fc / 1000, "GW", 1)} · ${t.trendGridPending}`;
+      return fc === null ? t.trendGridPending : `${t.trendGridForecast} ${q(fc / 1000, "GW", 1)}, ${t.trendGridPending}`;
     }
-    return `${q(real / 1000, "GW", 1)}${share === null ? "" : ` · ${t.trendGridShare} ${q(share, "%", 2)}`}`;
+    return `${q(real / 1000, "GW", 1)}${share === null ? "" : `, ${t.trendGridShare} ${q(share, "%", 2)}`}`;
   })();
   const gridFootnote = grid
-    ? `${t.trendGridSource} ${formatRedataTimestamp(grid.retrievedAt, run.manifest.timezone_display, locale)} · ${t.trendGridNote}`
+    ? `${t.trendGridSource} ${formatRedataTimestamp(grid.retrievedAt, run.manifest.timezone_display, locale)}, ${t.trendGridNote}`
     : "";
 
   return (
@@ -435,7 +426,7 @@ export function TrendCharts({
 
       <TrendPlot
         title={t.trendBessTitle}
-        readout={`${q(valueAt(run, "p_bess_mw", step), "MW", 1)} · ${q(valueAt(run, "soc_pct", step), "%", 0)}`}
+        readout={`${q(valueAt(run, "p_bess_mw", step), "MW", 1)}, ${q(valueAt(run, "soc_pct", step), "%", 0)}`}
         legend={[
           { label: t.trendBessPower, color: color.textPrimary },
           { label: t.trendBessSoc, color: color.textSecondary, dashed: true },

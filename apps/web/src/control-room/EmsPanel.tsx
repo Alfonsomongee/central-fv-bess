@@ -58,7 +58,7 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
               <span data-forecast-cost="">
                 {`${t.emsForecastCost}: ${q(forecastCost, "€")} (${netCost === null ? t.emsForecastCostGross : t.emsForecastCostNet})`}
               </span>{" "}
-              ·{" "}
+             ,{" "}
             </>
           )}
           <a className="hiw-link touch-area" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
@@ -127,7 +127,7 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
                   <td className="cr-events__mono num-col">{q(metrics.net_after_cycle_cost_eur, "€")}</td>
                   <td className="cr-events__mono num-col">{signed(metrics.revenue_eur - pvOnly)}</td>
                   <td className="cr-events__mono num-col">
-                    {`${q(metrics.bess_discharged_mwh, "MWh", 1)} · ${formatNumber(metrics.bess_equivalent_cycles, { digits: 2, locale })}`}
+                    {`${q(metrics.bess_discharged_mwh, "MWh", 1)}, ${formatNumber(metrics.bess_equivalent_cycles, { digits: 2, locale })}`}
                   </td>
                 </tr>
               ))}

@@ -15,11 +15,11 @@ export interface BarPair {
 }
 
 const FIRST_WIDTH = 720;
-const HEIGHT = 212;
+const HEIGHT = 280;
 const PAD = { top: 20, right: 8, bottom: 26, left: 8 };
 /** Room that a name under the axis needs so as not to touch the next one. */
 const TICK_WIDTH = 44;
-const MAX_BAR_WIDTH = 24;
+const MAX_BAR_WIDTH = 36;
 
 /**
  * Grouped bars, one pair per period, drawn at the width they have on screen so that the names under the axis
@@ -34,6 +34,7 @@ export function PairedBars({
   hint,
   label,
   format,
+  fills = [color.textPrimary, color.controlRoomNormal],
 }: {
   pairs: readonly BarPair[];
   firstLabel: string;
@@ -42,6 +43,8 @@ export function PairedBars({
   label: string;
   /** Writes a value with its unit, for the scale. */
   format: (value: number) => string;
+  /** Colours of the two bars; ink and grey when they are not entities of the plant. */
+  fills?: readonly [string, string];
 }) {
   const [active, setActive] = useState<number | null>(null);
   const groups = useRef(new Map<number, SVGGElement>());
@@ -111,13 +114,13 @@ export function PairedBars({
               }}
             >
               <rect className="year-bars__hit" x={PAD.left + i * slot} y={PAD.top} width={slot} height={plotH} />
-              <rect x={x0} y={baseline - barHeight(pair.first)} width={barW} height={barHeight(pair.first)} fill={color.textPrimary} />
+              <rect x={x0} y={baseline - barHeight(pair.first)} width={barW} height={barHeight(pair.first)} fill={fills[0]} />
               <rect
                 x={x0 + barW + 2}
                 y={baseline - barHeight(pair.second)}
                 width={barW}
                 height={barHeight(pair.second)}
-                fill={color.controlRoomNormal}
+                fill={fills[1]}
               />
               {i % tickStep === 0 && (
                 <text
@@ -136,8 +139,8 @@ export function PairedBars({
         })}
       </svg>
       <figcaption className="year-bars__legend">
-        <span className="year-bars__key year-bars__key--first">{firstLabel}</span>
-        <span className="year-bars__key year-bars__key--second">{secondLabel}</span>
+        <span className="year-bars__key" style={{ "--swatch": fills[0] }}>{firstLabel}</span>
+        <span className="year-bars__key" style={{ "--swatch": fills[1] }}>{secondLabel}</span>
       </figcaption>
       <p className="year-chart__readout" aria-live="polite">
         {current === null ? <span className="year-chart__hint">{hint}</span> : current.detail}

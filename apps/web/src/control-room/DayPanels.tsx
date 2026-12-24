@@ -126,7 +126,7 @@ export function DayPanels({
                 {formatNumber(pPoi, { digits: 1, locale })} / {q(accessMw, "MW", 0)}
               </dd>
               <dd className="cr-kpi-card__sub">
-                {t.crVoltagePoi} {q(vPoi, "pu", 3)} · {t.crReactivePoi} {q(qPoi, "Mvar", 1)}
+                {t.crVoltagePoi} {q(vPoi, "pu", 3)}, {t.crReactivePoi} {q(qPoi, "Mvar", 1)}
               </dd>
             </div>
             <div className="cr-kpi-card">
@@ -142,7 +142,7 @@ export function DayPanels({
               <dt className="cr-kpi-card__label">{t.crCardBess}</dt>
               <dd className="cr-kpi-card__value">{q(pBess, "MW", 1)}</dd>
               <dd className="cr-kpi-card__sub">
-                {q(soc, "%", 0)} · {bessStateWord}
+                {q(soc, "%", 0)}, {bessStateWord}
               </dd>
             </div>
             <div className="cr-kpi-card">

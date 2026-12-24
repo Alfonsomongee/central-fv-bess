@@ -179,9 +179,11 @@ export const ENERGY = {
   gain: { row: 1.1, trench: 1.7, line: 4.6, store: 3.2 },
 } as const;
 
-/** The year painted on the field: days over which its front fades in, light left to the days not pointed at,
- * and the exponent that deepens the pigments, which share each distant pixel with the ground between the rows. */
-export const YEAR_FIELD = { frontDays: 9, rest: 0.42, sheen: 0.12, lift: 0.05, ink: 1.35 } as const;
+/** The year painted on the field: days over which its front fades in, light left to the days not pointed at and
+ * to the dark rows beside the one that is,
+ * and the exponent that deepens the pigments, which share each distant pixel with the ground between the rows;
+ * and how long the year takes to be painted. */
+export const YEAR_FIELD = { frontDays: 9, rest: 0.78, edge: 0.08, edgeDays: 2, sheen: 0.12, lift: 0.05, ink: 1.35, revealSeconds: 4.5 } as const;
 
 /** Air of a day whose weather layers are not published: a light westerly and the usual haze of the region. */
 export const AIR = { windKmPerHour: [-14, 5], aod: 0.11,

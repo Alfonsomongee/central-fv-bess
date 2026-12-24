@@ -54,34 +54,6 @@
   font-weight: 400;
 }
 
-.year-hero {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
-}
-
-.year-hero__figure {
-  margin: 0;
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-size: var(--fs-display);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-
-.year-hero__label {
-  margin: 0;
-  font-size: var(--fs-md);
-}
-
-.year-hero__sub,
-.year-hero__basis {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-}
-
 .year-bars {
   margin: 0;
 }
@@ -103,21 +75,18 @@
 .year-bars__key::before {
   content: "";
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   margin-right: var(--space-1);
-  background: var(--color-text);
-}
-
-.year-bars__key--second::before {
-  background: var(--color-control-normal);
+  vertical-align: -1px;
+  background: var(--swatch);
 }
 
 .year-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: 0 0 var(--space-2);
+  gap: var(--space-4) var(--space-3);
+  margin: 0 0 var(--space-3);
 }
 
 .year-kpis--3 {
@@ -125,43 +94,35 @@
 }
 
 .year-kpi {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
   min-width: 0;
-  padding: var(--space-1-5) var(--space-2);
-  background: var(--color-raised);
+  padding-top: var(--space-1);
+  border-top: 2px solid var(--color-text);
 }
 
 .year-kpi dt {
-  color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
   line-height: 1.3;
 }
 
 .year-kpi dd {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
-  margin: 0;
-  color: var(--color-text);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-size: var(--fs-lg);
-  font-weight: 500;
+  margin: var(--space-half) 0 0;
+  font-size: var(--fs-display);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
   font-variant-numeric: tabular-nums;
-  line-height: 1.25;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .year-kpi__sub {
   display: block;
-  font-family: var(--font-sans);
+  margin-top: var(--space-1);
   font-stretch: var(--stretch-text);
-  font-size: var(--fs-xs);
   font-weight: 400;
-  line-height: 1.4;
+  white-space: normal;
   color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
 }
 
 .year-chart {

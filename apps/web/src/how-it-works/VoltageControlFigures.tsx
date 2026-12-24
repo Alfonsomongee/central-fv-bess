@@ -63,7 +63,7 @@ function MonthlyIncome({ control: { months, totals } }: { readonly control: Volt
         tick: monthName(tr.month, "short"),
         first: tr.net_eur,
         second: fixed.net_eur,
-        detail: `${monthName(tr.month, "long")} · ${t.gsVcTr} ${eur(tr.net_eur)} · ${t.gsVcFixed} ${eur(fixed.net_eur)}`,
+        detail: `${monthName(tr.month, "long")}, ${t.gsVcTr} ${eur(tr.net_eur)}, ${t.gsVcFixed} ${eur(fixed.net_eur)}`,
       },
     ];
   });

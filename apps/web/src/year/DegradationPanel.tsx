@@ -31,7 +31,7 @@ export function DegradationPanel({ year, size }: { readonly year: YearData; read
               <dd>
                 {q(k.soh_year_10_pct, "%", 2)}
                 <span className="year-kpi__sub">
-                  {q(k.usable_energy_year_10_mwh, "MWh", 1)} · {formatNumber(k.cumulative_efc_year_10, { digits: 0, locale })} EFC
+                  {q(k.usable_energy_year_10_mwh, "MWh", 1)}, {formatNumber(k.cumulative_efc_year_10, { digits: 0, locale })} EFC
                 </span>
               </dd>
             </div>
@@ -127,7 +127,7 @@ export function DegradationPanel({ year, size }: { readonly year: YearData; read
                   <tr key={pt.cycleCostEurPerMwh} className={pt.isReference ? "sizing-table__ref" : undefined}>
                     <th scope="row">
                       {q(pt.cycleCostEurPerMwh, "€/MWh", 0)}
-                      {pt.isReference && <span className="sizing-table__mark"> · {t.cycleRefMark}</span>}
+                      {pt.isReference && <span className="sizing-table__mark">, {t.cycleRefMark}</span>}
                     </th>
                     <td className="hiw-mono num-col">{formatNumber(pt.equivalentCycles, { digits: 1, locale })}</td>
                     <td className="hiw-mono num-col">{q(pt.addedRevenueEur, "€", 0)}</td>

@@ -66,6 +66,8 @@ export function StageHost(props: StageHostProps) {
               latest.current.onLost();
             },
             onScroll: (e) => latest.current.onScroll(e),
+            ...(latest.current.onHover ? { onHover: (p) => latest.current.onHover?.(p) } : {}),
+            ...(latest.current.fixed ? { fixed: true } : {}),
           },
           () => latest.current.view(),
         );

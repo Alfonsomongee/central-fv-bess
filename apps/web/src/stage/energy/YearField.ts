@@ -135,8 +135,11 @@ export class YearField {
         const uv = vec2(day.add(0.5).div(g.days), quarter.add(0.5).div(g.quarters));
         const colour = texture(this.map, uv).level(log2(metre.div(g.rowPitchM)).clamp(0, 4)).toVar();
         const painted = smoothstep(0, YEAR_FIELD.frontDays, this.until.sub(day));
-        const chosen = smoothstep(0.75, 0.25, abs(day.sub(this.day)));
-        const rest = mix(float(1), mix(float(YEAR_FIELD.rest), float(1), chosen), smoothstep(-1, 0, this.day));
+        // The day pointed at keeps its light between two dark rows; the others step back a little.
+        const away = abs(day.sub(this.day)).toVar();
+        const beside = smoothstep(0.4, 0.6, away).mul(smoothstep(YEAR_FIELD.edgeDays + 0.6, YEAR_FIELD.edgeDays + 0.4, away));
+        const light = mix(mix(float(1), float(YEAR_FIELD.rest), smoothstep(0.4, 0.6, away)), float(YEAR_FIELD.edge), beside);
+        const rest = mix(float(1), light, smoothstep(-1, 0, this.day));
         out.assign(vec4(colour.rgb.pow(YEAR_FIELD.ink).mul(rest), colour.a.mul(this.strength).mul(painted)));
       });
       return out;

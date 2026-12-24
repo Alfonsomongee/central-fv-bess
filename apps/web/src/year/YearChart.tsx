@@ -5,7 +5,7 @@ import uPlot from "uplot";
 import { ChartFigure } from "../charts/ChartFigure";
 import { CursorPlot, type XRange } from "../charts/CursorPlot";
 import { dayLabel } from "./format";
-import { axisStyle, yearAreaFill } from "../charts/plotStyle";
+import { axisStyle } from "../charts/plotStyle";
 
 const CHART_HEIGHT = 190;
 /** Seconds in the shortest month, the tick step below which the x axis names the day. */
@@ -94,7 +94,7 @@ export function YearChart({
         ...lines.map((l, idx) => ({
           stroke: l.stroke,
           width: idx === lines.length - 1 || lines.length === 1 ? 1.4 : 1.1,
-          ...(!band && (l.stroke === color.textPrimary || lines.length === 1) ? { fill: yearAreaFill } : {}),
+          ...(!band && (l.stroke === color.battery || lines.length === 1) ? { fill: color.trendFill } : {}),
           ...(l.dash ? { dash: l.dash } : {}),
           points: { show: false },
         })),
@@ -121,7 +121,7 @@ export function YearChart({
       const v = val(l);
       if (v !== undefined) parts.push(`${l.label} ${formatQuantity(v, unit, { digits, locale })}`);
     });
-    return parts.join(" · ");
+    return parts.join(", ");
   };
 
   const legend = [
@@ -131,7 +131,7 @@ export function YearChart({
     ...(threshold
       ? [
           {
-            label: `${threshold.label} · ${formatQuantity(threshold.value, unit, { digits, locale })}`,
+            label: `${threshold.label}, ${formatQuantity(threshold.value, unit, { digits, locale })}`,
             stroke: color.textPrimary,
             line: "dashed" as const,
           },

@@ -141,7 +141,7 @@ export function SourcePanel({ spec, registry, id }: { spec: ChapterSpec; registr
           <p className="sources__params">
             {src.parameters.map((p, i) => (
               <span key={p}>
-                {i > 0 && " · "}
+                {i > 0 && ", "}
                 <Link className="sources__link hiw-mono" href={`${prefix}/como-esta-hecho?q=${encodeURIComponent(p)}#hiw-registry`}>
                   {p.endsWith(".") ? `${p}*` : p}
                 </Link>

@@ -85,7 +85,7 @@ export function HeroHeader({
         <div className="hiw-meta__item">
           <dt>{t.hiwMetaDynamics}</dt>
           <dd className="hiw-mono">
-            {eventManifest ? `ANDES ${eventManifest.andes_version} · ${eventManifest.gfm_model}` : "ANDES · RMS"}
+            {eventManifest ? `ANDES ${eventManifest.andes_version}, ${eventManifest.gfm_model}` : "ANDES, RMS"}
           </dd>
         </div>
       </dl>

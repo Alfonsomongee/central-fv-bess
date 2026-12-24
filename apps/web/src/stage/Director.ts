@@ -5,6 +5,7 @@
 import { Raycaster, Vector2, Vector3 } from "three/webgpu";
 import type { BessBlock, FieldLayout, Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
+import { fromScene } from "../scene/frame";
 import { panLimits } from "../scene/panLimits";
 import { loadInterior, loadStageAssets } from "./assets";
 import { Rig, type Shot } from "./camera/Rig";
@@ -27,6 +28,10 @@ export interface DirectorEvents {
   /** The wheel over the scene, while the visitor has not taken the camera; false leaves it to the zoom. */
   readonly onScroll: (e: WheelEvent) => boolean;
   readonly onLost: () => void;
+  /** Metres of the plan (east, north) under the pointer, or null when it leaves the ground or the scene. */
+  readonly onHover?: (point: readonly [number, number] | null) => void;
+  /** The scene is a picture inside a page that scrolls: neither the wheel nor a finger moves its camera. */
+  readonly fixed?: boolean;
 }
 
 /** A jump of the clock longer than this between two frames is a cut. */
@@ -102,6 +107,8 @@ export class Director {
     this.events = events;
     this.view = view;
     this.preparing = true;
+    this.rig.controls.enabled = !events.fixed;
+    this.canvas.style.touchAction = events.fixed ? "pan-y" : "none";
     host.prepend(this.canvas);
     this.observer.observe(host);
     this.fit();
@@ -302,7 +309,7 @@ export class Director {
     });
     // Until the visitor takes the camera the wheel tells the story; then it moves the camera, as in any map.
     canvas.addEventListener("wheel", (e) => {
-      if (e.ctrlKey || this.rig.taken || !this.events?.onScroll(e)) return;
+      if (e.ctrlKey || this.events?.fixed || this.rig.taken || !this.events?.onScroll(e)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
     }, { capture: true, passive: false });
@@ -311,7 +318,19 @@ export class Director {
       const { o, d } = this.ray(e);
       this.events?.onPick(pickAt(o, d, this.boxes, this.layout, this.stage.relief));
     });
+    const hover = (e: PointerEvent): void => {
+      if (!this.events?.onHover) return;
+      const { o, d } = this.ray(e);
+      const point = hitGround(o, d, this.stage.relief);
+      this.events.onHover(point ? fromScene(point[0], point[2]) : null);
+    };
+    canvas.addEventListener("pointermove", hover);
+    canvas.addEventListener("pointerdown", hover);
+    canvas.addEventListener("pointerleave", () => {
+      this.events?.onHover?.(null);
+    });
     canvas.addEventListener("dblclick", (e) => {
+      if (this.events?.fixed) return;
       const { o, d } = this.ray(e);
       const point = hitGround(o, d, this.stage.relief);
       if (point) this.rig.goTo(point);

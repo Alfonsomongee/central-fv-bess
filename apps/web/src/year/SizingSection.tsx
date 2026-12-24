@@ -44,10 +44,10 @@ export function SizingSection({ size }: { readonly size: SensitivityData }) {
                     <td
                       key={d}
                       className={c?.isReference ? "hiw-mono num-col sizing-table__ref" : "hiw-mono num-col"}
-                      {...(c?.isReference ? { "aria-label": `${q(c.addedRevenueEur, "€", 0)} · ${t.sizingRefMark}` } : {})}
+                      {...(c?.isReference ? { "aria-label": `${q(c.addedRevenueEur, "€", 0)}, ${t.sizingRefMark}` } : {})}
                     >
                       {c ? q(c.addedRevenueEur, "€", 0) : "—"}
-                      {c?.isReference && <span className="sizing-table__mark"> · {t.sizingRefMark}</span>}
+                      {c?.isReference && <span className="sizing-table__mark">, {t.sizingRefMark}</span>}
                     </td>
                   );
                 })}
