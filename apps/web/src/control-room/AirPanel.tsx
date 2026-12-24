@@ -40,6 +40,7 @@ export function AirPanel({ run, air, step }: { readonly run: RunData; readonly a
   };
   const dust = aerosol ? atTime(aerosol.times, aerosol.values.dust_ug_per_m3, at) : null;
   const windAt = weather ? atTime(weather.times, weather.values.wind_speed_m_per_s, at) : null;
+  const visibleAt = weather ? atTime(weather.times, weather.values.visibility_m, at) : null;
 
   return (
     <section className="hiw-section" aria-labelledby="air-title">
@@ -67,7 +68,10 @@ export function AirPanel({ run, air, step }: { readonly run: RunData; readonly a
             <dt>{t.airWind}</dt>
             <dd>
               {formatQuantity(windAt, "m/s", { digits: 1, locale })}
-              <span className="year-kpi__sub">{t.airWindFrom.replace("{point}", points[compassPoint(fromAt(at))] ?? "")}</span>
+              <span className="year-kpi__sub">
+                {t.airWindFrom.replace("{point}", points[compassPoint(fromAt(at))] ?? "")}
+                {visibleAt !== null && `, ${t.airVisibility.replace("{km}", formatQuantity(visibleAt / 1000, "km", { digits: 0, locale }))}`}
+              </span>
             </dd>
           </div>
         )}
@@ -131,6 +135,7 @@ export function AirPanel({ run, air, step }: { readonly run: RunData; readonly a
             columns={[
               ...LAYERS.map((k) => ({ label: names[k], unit: "%" as const, digits: 0, value: (s: number) => atTime(weather.times, weather.values[k], run.timeUtc[s]?.getTime() ?? 0) })),
               { label: t.airWind, unit: "m/s", digits: 1, value: (s: number) => atTime(weather.times, weather.values.wind_speed_m_per_s, run.timeUtc[s]?.getTime() ?? 0) },
+              { label: t.airVisibilityShort, unit: "km" as const, digits: 0, value: (s: number) => atTime(weather.times, weather.values.visibility_m, run.timeUtc[s]?.getTime() ?? 0) / 1000 },
               ...(aerosol ? [{ label: t.airDust, unit: "µg/m³" as const, digits: 0, value: (s: number) => atTime(aerosol.times, aerosol.values.dust_ug_per_m3, run.timeUtc[s]?.getTime() ?? 0) }] : []),
             ]}
           />

@@ -58,7 +58,9 @@ export function Cover({ run, registry, onFilm }: { run: RunData; registry: Regis
         <h1 id="cover-title" className="cover__title">
           {t.introTitle}
         </h1>
-        <p className="cover__about">{about}</p>
+        <p className="cover__about">
+          {about} {t.coverBasis}
+        </p>
         <a
           className="cover__enter"
           href={tourPath(locale)}

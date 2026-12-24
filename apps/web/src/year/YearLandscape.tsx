@@ -69,6 +69,7 @@ export function YearLandscape({
   layout,
   registry,
   rasterFailed,
+  layoutFailed,
 }: {
   /** Null while they load. */
   readonly year: YearData | null;
@@ -77,17 +78,20 @@ export function YearLandscape({
   readonly registry: Registry | null;
   /** The quarters could not be read: the money of the year is told without them. */
   readonly rasterFailed: boolean;
+  /** The plan of the plant could not be read: the tapestry tells the year without the field. */
+  readonly layoutFailed: boolean;
 }) {
   const t = useMessages();
   const locale = useLocale();
   const [cell, setCell] = useState<YearCell | null>(null);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const { quality, forceVideo } = useSceneQuality();
   const phone = usePhone();
   const ratedMw = registry && registryNumber(registry, "poi.access_capacity_mw");
   const legend: Readonly<Record<Destination, string>> = { grid: t.yearDestGrid, store: t.yearDestStore, deliver: t.yearDestDeliver, lost: t.yearDestLost, rest: t.yearDestRest };
   // A phone is as wide as the year has days: the tapestry says it all there, and the field would add megabytes.
-  const withScene = !phone && quality !== "video" && !rasterFailed;
+  const withScene = !phone && quality !== "video" && !rasterFailed && !layoutFailed && !failed;
   const reading = cell && raster && ratedMw !== null ? readCell(raster, cell, ratedMw) : null;
 
   return (
@@ -95,7 +99,14 @@ export function YearLandscape({
       {withScene && (
         <div className="scene landscape__scene" role="img" aria-label={t.yearFieldLabel} data-frame-ready={ready ? "true" : "false"}>
           {layout && raster && registry && (
-            <ErrorBoundary scope="scene" resetKey={quality} fallback={() => null}>
+            <ErrorBoundary
+              scope="scene"
+              resetKey={quality}
+              onCatch={() => {
+                setFailed(true);
+              }}
+              fallback={() => null}
+            >
               <Suspense fallback={null}>
                 <YearStage
                   raster={raster}
@@ -114,6 +125,11 @@ export function YearLandscape({
           )}
           <p className="landscape__note">{t.yearFieldNote}</p>
         </div>
+      )}
+      {!phone && (failed || layoutFailed) && !rasterFailed && (
+        <p className="landscape__failed" role="status" data-testid="scene-failed">
+          {t.sceneFailed}
+        </p>
       )}
       {rasterFailed ? (
         <p className="landscape__failed" role="status">

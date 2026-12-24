@@ -6,7 +6,7 @@ import { formatQuantity } from "@vega/units";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { PublishedAir } from "../data/dayAir";
-import { observedUntil } from "../data/live";
+import { observedUntil, formatLocalTime } from "../data/live";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useSceneData } from "../data/sceneData";
@@ -94,26 +94,34 @@ function Instant({ run, day, step, nowStep, onNow }: { readonly run: RunData; re
 }
 
 /** What the day was worth with the sun alone and what the battery adds to it, or takes from it. */
-function DayIncome({ run, registry }: { readonly run: RunData; readonly registry: Registry }) {
+function DayIncome({ run, day, registry }: { readonly run: RunData; readonly day: ShownDay; readonly registry: Registry }) {
   const t = useMessages();
   const locale = useLocale();
   const { withBattery, without } = dayIncome(run, registry);
   const added = { ...withBattery, value: withBattery.value - without.value };
   const gains = added.value > 0;
   const phone = usePhone();
+  const observed = day === "today" ? observedUntil(run) : null;
+  const forecastFrom = observed && formatLocalTime(observed, run.manifest.timezone_display, locale);
   const alone = gains ? (Math.max(0, without.value) / withBattery.value) * 100 : 100;
   return (
-    // Beside a long band the short one has no room for its figure: both go to the wall under them.
-    <dl className={phone || alone / 100 > TIGHT_SHARE ? "income income--tight" : "income"} style={{ "--alone": `${alone.toFixed(2)}%` }}>
-      <div className="income__alone">
-        <dt>{t.nowIncomeAlone}</dt>
-        <dd>{formatResolved(without, locale)}</dd>
-      </div>
-      <div className={gains ? "income__added" : "income__added income__added--none"}>
-        <dt>{gains ? t.nowIncomeAdded : t.nowIncomeTaken}</dt>
-        <dd>{formatResolved(gains ? added : { ...added, value: -added.value }, locale)}</dd>
-      </div>
-    </dl>
+    <>
+      {/* Beside a long band the short one has no room for its figure: both go to the wall under them. */}
+      <dl className={phone || alone / 100 > TIGHT_SHARE ? "income income--tight" : "income"} style={{ "--alone": `${alone.toFixed(2)}%` }}>
+        <div className="income__alone">
+          <dt>{t.nowIncomeAlone}</dt>
+          <dd>{formatResolved(without, locale)}</dd>
+        </div>
+        <div className={gains ? "income__added" : "income__added income__added--none"}>
+          <dt>{gains ? t.nowIncomeAdded : t.nowIncomeTaken}</dt>
+          <dd>{formatResolved(gains ? added : { ...added, value: -added.value }, locale)}</dd>
+        </div>
+      </dl>
+      <p className="income__basis">
+        {t.nowIncomeBasis} {forecastFrom !== null && t.nowIncomeForecast.replace("{time}", forecastFrom)}
+        {day === "scheduled" && t.nowIncomeAllForecast}
+      </p>
+    </>
   );
 }
 
@@ -143,6 +151,8 @@ export function DayScreen({
   const step = useRunStore((s) => s.step);
   const chapter = useStoryStore((s) => s.chapter);
   const layout = useSceneData((s) => s.layout);
+  const sceneStatus = useSceneData((s) => s.status);
+  const [failed, setFailed] = useState(false);
   const catalogue = useSceneData((s) => s.equipment);
   const [ready, setReady] = useState(false);
   const { quality, forceVideo } = useSceneQuality();
@@ -189,19 +199,23 @@ export function DayScreen({
     };
   }, [chosen, go]);
 
+  const fail = useCallback(() => {
+    setFailed(true);
+  }, []);
   const equipment = chosen === null ? null : (catalogue?.byId.get(chosen) ?? null);
   const time = run.localTime[step] ?? "";
   const sheetPath = `${locale === "en" ? "/en" : ""}/planta?t=${encodeURIComponent(time)}&eq=${encodeURIComponent(chosen ?? "")}`;
-  const withScene = quality !== "video";
+  const broken = failed || (sceneStatus === "error" && !layout);
+  const withScene = quality !== "video" && !broken;
 
   return (
     <section className={withScene ? "now" : "now now--flat"} aria-label={t.nowScreenLabel}>
       {head}
       <div className="now__plant">
         {withScene && (
-          <div className="scene now__scene" role="img" aria-label={t.sceneLabel} data-frame-ready={ready ? "true" : "false"} data-scene-quality={quality}>
+          <div className="scene now__scene" role="group" aria-label={t.sceneLabel} data-frame-ready={ready ? "true" : "false"} data-scene-quality={quality}>
             {layout && camera && (
-              <ErrorBoundary scope="scene" resetKey={quality} fallback={() => null}>
+              <ErrorBoundary scope="scene" resetKey={quality} onCatch={fail} fallback={() => null}>
                 <Suspense fallback={null}>
                   <PlantStage
                     layout={layout}
@@ -233,6 +247,11 @@ export function DayScreen({
               </p>
             )}
           </div>
+        )}
+        {broken && (
+          <p className="now__flat-note" role="status" data-testid="scene-failed">
+            {t.sceneFailed}
+          </p>
         )}
         {equipment && (
           <p className="now__equipment" role="status">
@@ -276,7 +295,7 @@ export function DayScreen({
       <div className="now__chart">
         <Timeline run={run} step={step} chapter={chapter} showChapters={false} />
       </div>
-      <DayIncome run={run} registry={registry} />
+      <DayIncome run={run} day={day} registry={registry} />
     </section>
   );
 }

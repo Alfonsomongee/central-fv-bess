@@ -37,12 +37,12 @@ export function YearSources({ year }: { readonly year: YearData }) {
       <p className="hiw-p">
         <Link className="hiw-link" href={plantHref}>
           {t.yearBackToDay}
-        </Link>{" "}
-       ,{" "}
+        </Link>
+        {", "}
         <Link className="hiw-link" href={opHref}>
           {t.navControlRoom}
-        </Link>{" "}
-       ,{" "}
+        </Link>
+        {", "}
         <Link className="hiw-link" href={hiwHref}>
           {t.navHowItWorks}
         </Link>

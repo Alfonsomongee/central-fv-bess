@@ -44,15 +44,22 @@ export const useSceneData = create<SceneDataState>()((set, get) => ({
       error: null,
     });
     try {
-      const [layout, registry, equipment] = await Promise.all([
-        loadLayout(),
-        existingRegistry ? Promise.resolve(existingRegistry) : loadRegistry(),
-        loadEquipment(),
-      ]);
+      // The figures of a page need the registry alone: it stays when the plan of the plant cannot be read.
+      const reading = existingRegistry
+        ? Promise.resolve(existingRegistry)
+        : loadRegistry().then((registry) => {
+            set({ registry, registryStatus: "ready" });
+            return registry;
+          });
+      const settled = Promise.allSettled([reading]);
+      const [layout, registry, equipment] = await Promise.all([loadLayout(), reading, loadEquipment()]).catch(async (e: unknown) => {
+        await settled;
+        throw e;
+      });
       if (layout.registryHash !== registry.registryHash || equipment.registryHash !== registry.registryHash) {
         throw new Error("layout.json, equipment.json and registry.json come from different registries");
       }
-      set({ status: "ready", registryStatus: "ready", layout, registry, equipment });
+      set({ status: "ready", layout, equipment });
     } catch (e) {
       set({
         status: "error",

@@ -15,7 +15,7 @@
       "beats": [
         {
           "title": "Every row turns to face the sun",
-          "body": "The trackers follow the sun from east to west. Early in the day they tilt a little less than it would ask for, so that rows do not shade each other, and by midday they lie almost flat.",
+          "body": "The trackers follow the sun from east to west. Early in the day they tilt a little less than it would ask for, so that rows do not shade each other, and by midday they lie almost flat. The clouds of the scene are deduced from the irradiance of the day.",
           "headlineLabel": "of tilt at this hour"
         },
         {

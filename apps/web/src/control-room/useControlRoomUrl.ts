@@ -32,10 +32,18 @@ export function useDayChoice(): readonly [DayChoice | null, (choice: DayChoice |
  */
 export function useControlRoomUrl(run: RunData | null, day: DayChoice | null, following: boolean): void {
   const applied = useRef(false);
+  /** Day that went with the clock: when somebody takes its time, that time stays. */
+  const followed = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!run || following || applied.current) return;
+    if (!run) return;
+    if (following) {
+      followed.current = run.manifest.date;
+      return;
+    }
+    if (applied.current) return;
     applied.current = true;
+    if (followed.current === run.manifest.date) return;
     const { t } = parseStoryQuery(window.location.search);
     const wall = formatLocalTime(new Date(), run.manifest.timezone_display, "es");
     const step = stepFromQueryTime(run, t ?? wall ?? "");

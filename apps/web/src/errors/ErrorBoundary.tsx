@@ -7,6 +7,7 @@ export interface ErrorBoundaryProps {
   readonly scope: ErrorBoundaryScope;
   readonly resetKey?: string | number | undefined;
   readonly fallback?: ((error: Error, reset: () => void) => ReactNode) | undefined;
+  readonly onCatch?: (() => void) | undefined;
   readonly children: ReactNode;
 }
 
@@ -29,6 +30,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.error !== null && prevProps.resetKey !== this.props.resetKey) {
       this.setState({ error: null });
     }
+  }
+
+  override componentDidCatch(): void {
+    this.props.onCatch?.();
   }
 
   reset = (): void => {

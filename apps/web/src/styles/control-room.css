@@ -167,6 +167,18 @@
   font-size: clamp(34px, 4.4vw, 64px);
 }
 
+.income__basis {
+  margin: 0;
+  padding: var(--space-half) var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.now__flat-note {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+}
+
 /* The bands keep their lengths and the figures stand on the wall, each one at its own end. */
 .now .income--tight {
   position: relative;
@@ -316,6 +328,7 @@
   flex: none;
   max-width: 820px;
   height: auto;
+  margin-inline: auto;
 }
 
 .sld__flows {
@@ -985,6 +998,11 @@
   }
 
   .now .income--tight {
+    padding-inline: var(--space-2);
+  }
+
+  .income__basis,
+  .now__flat-note {
     padding-inline: var(--space-2);
   }
 

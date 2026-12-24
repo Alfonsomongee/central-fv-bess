@@ -18,6 +18,7 @@ const hours = [0, 1, 2].map((h) => start + h * 3_600_000);
 const section = { times: hours, forecastFrom: null, attribution: "a", url: "u" };
 const AIR: PublishedAir = {
   date: "2026-12-22",
+  auctionsToCome: false,
   weather: {
     ...section,
     values: {
@@ -26,6 +27,7 @@ const AIR: PublishedAir = {
       cloud_cover_high_pct: [0, 0, 0],
       wind_speed_m_per_s: [10, 10, 10],
       wind_direction_deg: [350, 10, 10],
+      visibility_m: [20000, 20000, 20000],
     },
   },
   aerosol: { ...section, values: { aerosol_optical_depth_ratio: [0.4, 0.4, 0.4], dust_ug_per_m3: [0, 0, 0] } },

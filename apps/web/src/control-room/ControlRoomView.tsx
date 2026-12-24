@@ -88,10 +88,10 @@ function useRefreshed(run: RunData | null, source: RunSource | null): boolean {
   return refreshed;
 }
 
-/** The air of the day on screen; a day without it, or with one that cannot be read, is still a whole day. */
-function useDayAir(source: RunSource | null): PublishedAir | null {
+/** The air of the day on screen, `null` without it and `undefined` while it comes: the day is whole all the same. */
+function useDayAir(source: RunSource | null): PublishedAir | null | undefined {
   const file = source?.context;
-  const [air, setAir] = useState<{ readonly url: string; readonly air: PublishedAir } | null>(null);
+  const [air, setAir] = useState<{ readonly url: string; readonly air: PublishedAir | null } | null>(null);
   useEffect(() => {
     if (!file) return undefined;
     let gone = false;
@@ -99,13 +99,16 @@ function useDayAir(source: RunSource | null): PublishedAir | null {
       (loaded) => {
         if (!gone) setAir({ url: file.url, air: loaded });
       },
-      () => undefined,
+      () => {
+        if (!gone) setAir({ url: file.url, air: null });
+      },
     );
     return () => {
       gone = true;
     };
   }, [file]);
-  return air !== null && air.url === file?.url ? air.air : null;
+  if (!file) return null;
+  return air?.url === file.url ? air.air : undefined;
 }
 
 const TITLE: Readonly<Partial<Record<ShownDay, keyof Messages>>> = {
@@ -293,7 +296,7 @@ export function ControlRoomView() {
               <DayScreen
                 run={loaded.run}
                 day={dayShown}
-                air={air}
+                air={air ?? null}
                 registry={loaded.registry}
                 topology={loaded.topology}
                 nowStep={following ? null : nowStep}
@@ -306,7 +309,7 @@ export function ControlRoomView() {
               </p>
               <footer className="now__sources">
                 <p data-testid="cr-day-note">
-                  {[note, ...(fallback === null ? [observed, published, stale] : [])].filter((x) => x !== null).join(" ")} <DataCredits /> {t.crModelNote}
+                  {[note, ...(fallback === null ? [observed, published, stale] : [])].filter((x) => x !== null).join(" ")} <DataCredits /> {t.crModelNote} {t.crSceneNote}
                 </p>
               </footer>
             </>

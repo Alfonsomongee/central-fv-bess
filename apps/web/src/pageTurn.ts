@@ -31,7 +31,9 @@ export function pageOf(load: () => Promise<ComponentType>): Page {
  * API, with reduced motion or inside the same page, it just goes.
  */
 export function turnPages(keyOf: (path: string) => string | null, load: (path: string) => Promise<unknown>): AroundNavHandler {
+  let turn = 0;
   return (navigate, to, options) => {
+    const mine = ++turn;
     const go = (): void => {
       navigate(to, options);
     };
@@ -49,7 +51,7 @@ export function turnPages(keyOf: (path: string) => string | null, load: (path: s
       .catch(() => "late")
       .then((arrival) => {
         // Somebody has gone elsewhere in the meantime.
-        if (window.location.href !== from) return;
+        if (window.location.href !== from || mine !== turn) return;
         if (arrival === "late") {
           go();
           return;

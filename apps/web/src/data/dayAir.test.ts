@@ -36,6 +36,13 @@ describe("air of a day (ADR 0047)", () => {
     expect(air.intraday?.auctions).toEqual([{ auction: 1, price: [10, null], minusDayAhead: [-1.5, null] }]);
   });
 
+  it("tells the auctions that OMIE has still to publish from the ones that failed", () => {
+    const lacking = (day_kind: string, reason: string) => parseDayAir({ ...CONTEXT, day_kind, intraday: { available: false, reason, detail: "" } }).auctionsToCome;
+    expect(lacking("today", "not_published_yet")).toBe(true);
+    expect(lacking("today", "http_error")).toBe(false);
+    expect(parseDayAir(CONTEXT).auctionsToCome).toBe(false);
+  });
+
   it("refuses what it does not understand", () => {
     expect(() => parseDayAir({ ...CONTEXT, schema_version: 2 })).toThrow("schema");
     const short = { ...weather, signals: { ...weather.signals, wind_speed_m_per_s: signal([1, 2]) } };

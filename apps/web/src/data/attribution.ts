@@ -55,6 +55,13 @@ export const YEAR_SOURCES: readonly DataSource[] = [
   OMIE,
 ];
 
+/** What the scene shows around the plant (`docs/DATA_LICENSES.md`). */
+export const PLACE_SOURCES = {
+  terrain: { attribution: "Obra derivada de MDT25 CC-BY 4.0 scne.es", url: "https://www.scne.es" },
+  stars: { attribution: "Wikidata, CC0", url: "https://www.wikidata.org/wiki/Wikidata:Licensing" },
+  textures: { attribution: "Poly Haven, CC0", url: "https://polyhaven.com/license" },
+} as const;
+
 /** `#` comment lines that precede the CSV header row. */
 export function csvCredits(sources: readonly DataSource[]): string[] {
   return [

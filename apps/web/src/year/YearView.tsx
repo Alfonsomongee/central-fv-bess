@@ -50,6 +50,7 @@ export function YearView() {
   const registryStatus = useSceneData((s) => s.registryStatus);
   const loadRegistryOnly = useSceneData((s) => s.loadRegistryOnly);
   const layout = useSceneData((s) => s.layout);
+  const sceneStatus = useSceneData((s) => s.status);
   const loadScene = useSceneData((s) => s.load);
   const year = useYearStore((s) => s.year);
   const yearStatus = useYearStore((s) => s.status);
@@ -116,7 +117,7 @@ export function YearView() {
     <div className="hiw-page" data-year-status={ready ? "ready" : failed ? "error" : "loading"}>
       <TopBar />
       <main aria-label={t.navHistory}>
-        <YearLandscape year={ready ? year : null} raster={failed ? null : raster} layout={layout} registry={registry} rasterFailed={rasterFailed || failed} />
+        <YearLandscape year={ready ? year : null} raster={failed ? null : raster} layout={layout} registry={registry} rasterFailed={rasterFailed || failed} layoutFailed={sceneStatus === "error" && !layout} />
         <div className="hiw-main hiw-main--year">
         <header className="hiw-hero hiw-hero--tabs" ref={tabs}>
           <p className="hiw-lead">{t.yearLead}</p>

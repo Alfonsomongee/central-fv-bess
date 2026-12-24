@@ -12,6 +12,7 @@ export const AIR_SIGNALS = [
   "cloud_cover_high_pct",
   "wind_speed_m_per_s",
   "wind_direction_deg",
+  "visibility_m",
 ] as const;
 export type AirSignal = (typeof AIR_SIGNALS)[number];
 
@@ -32,8 +33,13 @@ export interface IntradayAuction {
   readonly minusDayAhead: readonly (number | null)[];
 }
 
+export const AIR_BLOCKS = ["weather", "aerosol", "intraday"] as const;
+export type AirBlock = (typeof AIR_BLOCKS)[number];
+
 export interface PublishedAir {
   readonly date: string;
+  /** Prices of the auctions that OMIE has still to publish: they lack, and nothing has failed. */
+  readonly auctionsToCome: boolean;
   readonly weather: HourlySection<AirSignal> | null;
   /** Aerosol optical depth at 550 nm and dust at the ground. */
   readonly aerosol: HourlySection<"aerosol_optical_depth_ratio" | "dust_ug_per_m3"> | null;
@@ -115,6 +121,7 @@ export function parseDayAir(json: unknown): PublishedAir {
   if (root.schema_version !== 1) throw new Error("day context: unsupported schema");
   return {
     date: text(root.date_local, "date_local"),
+    auctionsToCome: record(root.intraday, "intraday").reason === "not_published_yet" && root.day_kind !== "observed",
     weather: hourly(root.weather, AIR_SIGNALS, "weather"),
     aerosol: hourly(root.air_quality, ["aerosol_optical_depth_ratio", "dust_ug_per_m3"], "air_quality"),
     intraday: auctions(root.intraday),

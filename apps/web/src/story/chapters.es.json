@@ -15,7 +15,7 @@
       "beats": [
         {
           "title": "Cada fila gira para mirar al sol",
-          "body": "Los seguidores siguen al sol de este a oeste. A primera hora se inclinan algo menos de lo que pediría para no darse sombra entre filas, y a mediodía quedan casi planos.",
+          "body": "Los seguidores siguen al sol de este a oeste. A primera hora se inclinan algo menos de lo que pediría para no darse sombra entre filas, y a mediodía quedan casi planos. Las nubes de la escena se deducen de la irradiancia del día.",
           "headlineLabel": "de inclinación a esta hora"
         },
         {
