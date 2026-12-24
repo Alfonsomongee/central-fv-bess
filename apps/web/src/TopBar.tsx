@@ -46,7 +46,7 @@ export function TopBar() {
   const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 
   const sceneHref = `${prefix}/planta${isPlant ? (search ? `?${search}` : "") : timeQuery}`;
-  const controlRoomHref = `${prefix}/operacion${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
+  const controlRoomHref = `${prefix}/operacion${isControlRoom && search ? `?${search}` : ""}`;
   const historyHref = `${prefix}/historico`;
   const howItWorksHref = `${prefix}/como-esta-hecho`;
 

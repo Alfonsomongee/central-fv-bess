@@ -44,6 +44,8 @@ export function cutawayCameraPose(block: BessBlock): CameraPose {
 
 /** Shortest framed span (m), so a single container or trafo is not filmed from a few metres. */
 const MIN_FRAMED_SPAN_M = 60;
+/** Spans between which the view goes from over the shoulder to along the ground. */
+const LONG_M = [500, 1500] as const;
 
 /**
  * Framing of an equipment chosen from the directory or a shared link (DESIGN §8): a south-west
@@ -54,5 +56,12 @@ export function equipmentCameraPose(rects: readonly Rect[]): CameraPose | null {
   const box = union(rects);
   const [cx, cz] = centre(box);
   const span = Math.max(MIN_FRAMED_SPAN_M, box[2] - box[0], box[3] - box[1]);
-  return { target: at(cx, 0, cz), position: at(cx - span * 0.7, span * 0.55, cz - span * 0.95) };
+  // Machines are seen from above their shoulder. A circuit is hundreds of metres long: from there it would be a
+  // stamp on the plain, so the camera comes down to its near corner and looks along it.
+  const long = Math.min(1, Math.max(0, (span - LONG_M[0]) / (LONG_M[1] - LONG_M[0])));
+  const blend = (near: number, far: number) => near + (far - near) * long;
+  return {
+    target: at(cx - span * blend(0, 0.14), 0, cz),
+    position: at(cx - span * blend(0.7, 0.56), span * blend(0.55, 0.085), cz - span * blend(0.95, 0.2)),
+  };
 }

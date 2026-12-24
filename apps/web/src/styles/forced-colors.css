@@ -2,7 +2,7 @@
    High-contrast themes (forced colours). The browser drops backgrounds and shadows, which here say
    which option is chosen, and paints the page with the reader's own colours, on which the greys of the
    charts cannot be read. The chosen option takes the system's highlight; the charts keep their palette
-   on their own dark ground.
+   on their own light ground.
    ============================================================================ */
 @media (forced-colors: active) {
   .topbar__tab--active,
@@ -56,6 +56,9 @@
   }
 
   .uplot,
+  .income,
+  .cr-ems__bar-fill,
+  .air__svg,
   .ruler__track,
   .year-bars svg,
   .hiw-strip__svg,
@@ -63,7 +66,6 @@
   .sheet__trend,
   .cr-trend__legend,
   .sld__legend,
-  .ruler__legend,
   .year-chart__legend,
   .year-bars__legend,
   .hiw-strip-legend {
@@ -73,7 +75,6 @@
 
   .cr-trend__legend,
   .sld__legend,
-  .ruler__legend,
   .year-chart__legend,
   .year-bars__legend,
   .hiw-strip-legend {
@@ -82,19 +83,14 @@
   }
 
   /* Bars on the page itself: the length has to read against the reader's ground. */
-  .cr-ems__bar-track,
   .soc {
     background: Canvas;
     outline: 1px solid GrayText;
   }
 
-  .cr-ems__bar-fill,
   .soc__fill {
     background: CanvasText;
     forced-color-adjust: none;
   }
 
-  .cr-status-badge::before {
-    forced-color-adjust: none;
-  }
 }

@@ -28,6 +28,8 @@ export interface PlantStageProps {
   readonly cutawayBlockId: string | null;
   readonly onPick: (id: string | null) => void;
   readonly onScroll: (e: WheelEvent) => boolean;
+  /** The page scrolls with the wheel and the camera belongs to it. */
+  readonly fixed?: boolean;
   readonly keyboardLabel: string | null;
   readonly onFrameReady: () => void;
   readonly onFurnished: () => void;
@@ -91,6 +93,7 @@ export function PlantStage(props: PlantStageProps) {
       quality={props.quality}
       camera={props.camera}
       view={view}
+      {...(props.fixed ? { fixed: true } : {})}
       keyboardLabel={props.keyboardLabel}
       onDirector={setDirector}
       onReady={props.onFrameReady}

@@ -202,7 +202,7 @@ export const LIFE = {
 } as const;
 
 /** Outline of the selected equipment. */
-export const SELECTION = { colour: [0.95, 0.93, 0.88] } as const;
+export const SELECTION = { colour: [0.95, 0.93, 0.88], edge: [0.02, 0.025, 0.07], halfPx: 3.4, aroundM: 1.6, liftM: 0.3 } as const;
 
 /** Opening of a container: how high its shell goes, how much of it is left to see and how long it takes. */
 export const OPENING = { liftM: 3.1, ghost: 0.16, seconds: 1.1 } as const;

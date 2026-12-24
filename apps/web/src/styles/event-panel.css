@@ -96,11 +96,6 @@
   border: 0;
 }
 
-.cr-annex-link {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-}
-
 /* Two indicators of the annex, side by side. */
 .event-kpis {
   display: grid;

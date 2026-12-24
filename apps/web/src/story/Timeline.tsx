@@ -44,58 +44,6 @@ function needleEdge(fraction: number): "start" | "end" | undefined {
   return undefined;
 }
 
-/** Day profile: PV available and generated, the <= 0 price band and the stepped OMIE price. */
-const DayProfile = memo(function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
-  const geometry = useMemo(() => {
-    const avail = run.numeric.p_pv_ac_available_mw;
-    const pv = run.numeric.p_pv_mw;
-    const price = run.numeric.price_es_eur_per_mwh;
-    const pMax = seriesMax(avail) || 1;
-    const range = seriesRange(price);
-    const priceMin = Math.min(0, range.min);
-    const priceMax = Math.max(range.max, priceMin + 1);
-    const zeroY = PROFILE_H - ((0 - priceMin) / (priceMax - priceMin)) * PROFILE_H;
-    return {
-      avail: areaPath(avail, pMax, PROFILE_H),
-      pv: areaPath(pv, pMax, PROFILE_H),
-      price: stepLinePath(price, priceMin, priceMax, PROFILE_H),
-      bands: nonPositiveIntervals(price),
-      zeroY,
-      showZero: range.min < 0 && range.max > 0,
-    };
-  }, [run]);
-  const last = Math.max(1, run.steps - 1);
-  return (
-    <>
-      <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
-        <path className="ruler__area ruler__area--available" d={geometry.avail} />
-        <path className="ruler__area ruler__area--pv" d={geometry.pv} />
-      </svg>
-      <svg className="ruler__svg" aria-hidden="true">
-        <defs>
-          <pattern id={patternId} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="5" className="ruler__hatch" />
-          </pattern>
-        </defs>
-        {geometry.bands.map((b) => (
-          <rect
-            key={b.start}
-            x={pct(b.start / last)}
-            y={0}
-            width={pct((Math.min(b.end + 1, last) - b.start) / last)}
-            height="100%"
-            fill={`url(#${patternId})`}
-          />
-        ))}
-      </svg>
-      <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
-        {geometry.showZero && <line className="ruler__zero" x1={0} x2={last} y1={geometry.zeroY} y2={geometry.zeroY} />}
-        <path className="ruler__price" d={geometry.price} />
-      </svg>
-    </>
-  );
-});
-
 /**
  * The day in two lanes (DESIGN §2.4). Above, the price, with its zero and the hours at or below it hatched.
  * Below, the power, one pigment for each destination: ochre for the sun that goes to the grid, indigo for what
@@ -260,8 +208,7 @@ export function Timeline({
   const needleRef = useRef<HTMLDivElement>(null);
 
   const isEvent = showChapters && chapter === EVENT_CHAPTER;
-  // The tour draws the two-lane chart; «Hoy» keeps its single-lane profile until its own redesign.
-  const lanes = showChapters && !isEvent;
+  const lanes = !isEvent;
   const eventReady = isEvent && eventStatus === "ready" && event !== null;
   const last = run.steps - 1;
   // One named mark per step of the day that has a moment of its own; the balance sits at the end.
@@ -349,7 +296,7 @@ export function Timeline({
           </span>
         </button>
 
-        <div className={lanes ? "ruler ruler--lanes" : showChapters ? "ruler" : "ruler ruler--plain"}>
+        <div className={lanes ? "ruler ruler--lanes" : "ruler"}>
           {showChapters && (
             <div className="ruler__head">
               <ol className="ruler__marks" aria-label={t.chapterMarks}>
@@ -395,10 +342,8 @@ export function Timeline({
           <div className={lanes ? "ruler__track ruler__track--lanes" : "ruler__track"}>
             {isEvent ? (
               eventReady && <EventProfile event={event} />
-            ) : lanes ? (
-              <DayLanes run={run} patternId={patternId} />
             ) : (
-              <DayProfile run={run} patternId={patternId} />
+              <DayLanes run={run} patternId={patternId} />
             )}
             {isEvent ? (
               <input
@@ -471,22 +416,6 @@ export function Timeline({
                 </span>
               ))}
             </div>
-            {!isEvent && !lanes && (
-              <span className="ruler__legend">
-                <span className="ruler__legend-item">
-                  <span className="ruler__swatch ruler__swatch--pv" />
-                  {t.timelineLegendPv}
-                </span>
-                <span className="ruler__legend-item">
-                  <span className="ruler__swatch ruler__swatch--price" />
-                  {t.timelineLegendPrice}
-                </span>
-                <span className="ruler__legend-item">
-                  <span className="ruler__swatch ruler__swatch--neg" />
-                  {t.timelineLegendNeg}
-                </span>
-              </span>
-            )}
           </div>
         </div>
       </div>

@@ -66,10 +66,6 @@
   --ruler-h: 28px;
 }
 
-.ruler--plain {
-  grid-template-rows: var(--ruler-h) auto;
-}
-
 /* The day in two lanes (DESIGN §2.4): names on the left, plot on the right. */
 .ruler--lanes {
   --price-h: 26px;
@@ -260,16 +256,6 @@
   stroke: none;
 }
 
-.ruler__area--available {
-  fill: var(--color-line);
-  opacity: 0.7;
-}
-
-.ruler__area--pv {
-  fill: var(--color-text-secondary);
-  opacity: 0.35;
-}
-
 .ruler__area--sun {
   fill: var(--color-sun);
 }
@@ -429,49 +415,6 @@
 /* Prevent last tick (e.g. "12 s" at 100%) from overflowing right edge into adjacent controls. */
 .ruler__tick:last-child {
   transform: translateX(-100%);
-}
-
-.ruler__legend {
-  display: inline-flex;
-  gap: var(--space-1-5);
-  align-items: center;
-  align-self: flex-end;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.ruler__legend-item {
-  display: inline-flex;
-  gap: var(--space-half);
-  align-items: center;
-}
-
-.ruler__swatch {
-  display: inline-block;
-  width: 10px;
-  height: 6px;
-}
-
-.ruler__swatch--pv {
-  background: var(--color-text-secondary);
-  opacity: 0.5;
-}
-
-.ruler__swatch--price {
-  height: 0;
-  border-top: 1.5px solid var(--color-text);
-}
-
-.ruler__swatch--neg {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-text) 0 1px,
-    transparent 1px 4px
-  );
-  opacity: 0.7;
 }
 
 @media (max-width: 767px) {

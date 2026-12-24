@@ -99,8 +99,10 @@ export const color = {
   trendGrid: mix(neutral.textPrimary, neutral.surface, 0.09),
   /** Area under the main curve of a chart. */
   trendFill: mix(neutral.textPrimary, neutral.surface, 0.07),
-  /** PV energy not delivered, in the trends of the control room. */
-  trendShade: mix(neutral.textSecondary, neutral.surface, 0.26),
+  /** Areas under the curves of the sun and of the battery, and between what was available and what was not taken. */
+  sunWash: mix(pigment.sun, neutral.surface, 0.42),
+  batteryWash: mix(pigment.battery, neutral.surface, 0.2),
+  lostWash: mix(pigment.lost, neutral.surface, 0.5),
 } as const;
 
 /** Ink that is read on each pigment: main text and secondary text. */

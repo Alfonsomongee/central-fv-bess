@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { nowPosition } from "../data/live";
+import { formatLocalTime } from "../data/live";
 import type { RunData } from "../data/run";
 import { useRunStore } from "../data/store";
 import { useStoryStore } from "../story/storyStore";
@@ -26,31 +26,31 @@ export function useDayChoice(): readonly [DayChoice | null, (choice: DayChoice |
 /**
  * Keeps `?t=` and `?day=` as the page is, so the address can be shared. `run` is the day asked for,
  * once it is on screen; `day` is what the address must say, or `null` when the page fell back to
- * the tour's day and nobody asked for it.
+ * the tour's day and nobody asked for it. A page that follows the clock carries no time: whoever opens
+ * the link sees the plant at their own hour. Another day asked for without a time opens at that hour too,
+ * and not at its midnight.
  */
-export function useControlRoomUrl(run: RunData | null, day: DayChoice | null): void {
+export function useControlRoomUrl(run: RunData | null, day: DayChoice | null, following: boolean): void {
   const applied = useRef(false);
 
   useEffect(() => {
-    if (!run || applied.current) return;
+    if (!run || following || applied.current) return;
     applied.current = true;
     const { t } = parseStoryQuery(window.location.search);
-    if (t !== null) {
-      const step = stepFromQueryTime(run, t);
-      if (step >= 0) useStoryStore.getState().scrubTo(run, step);
-      return;
-    }
-    // Today without a shared time opens at the current quarter (ADR 0015).
-    const now = day === "today" ? nowPosition(run, new Date()) : null;
-    if (now !== null) useStoryStore.getState().scrubTo(run, Math.floor(now));
-  }, [run, day]);
+    const wall = formatLocalTime(new Date(), run.manifest.timezone_display, "es");
+    const step = stepFromQueryTime(run, t ?? wall ?? "");
+    if (step >= 0) useStoryStore.getState().scrubTo(run, step);
+  }, [run, following]);
 
   useEffect(() => {
     if (!run) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const write = () => {
-      const time = queryTimeFromStep(run, useRunStore.getState().step);
-      const url = `${window.location.pathname}?t=${time}${day === null ? "" : `&day=${day}`}`;
+      const query = [
+        ...(following ? [] : [`t=${queryTimeFromStep(run, useRunStore.getState().step)}`]),
+        ...(day === null ? [] : [`day=${day}`]),
+      ].join("&");
+      const url = `${window.location.pathname}${query === "" ? "" : `?${query}`}`;
       if (url !== `${window.location.pathname}${window.location.search}`) {
         window.history.replaceState(null, "", url);
       }
@@ -65,5 +65,5 @@ export function useControlRoomUrl(run: RunData | null, day: DayChoice | null): v
       unsubscribe();
       if (timer !== null) clearTimeout(timer);
     };
-  }, [run, day]);
+  }, [run, day, following]);
 }

@@ -76,44 +76,40 @@ export function EventList({
   }, [activeIndex, collapsed]);
 
   return (
-    <section className="cr-panel cr-panel--events" aria-labelledby="events-title">
-      <header className="cr-panel__header">
-        <div>
-          <h2 id="events-title" className="cr-panel__title">
-            {t.eventsTitle}
-          </h2>
-          <p className="cr-panel__subtitle">{t.eventsSubtitle}</p>
+    <section className="hiw-section" aria-labelledby="events-title">
+      <h2 id="events-title" className="hiw-h2">
+        {t.eventsTitle}
+      </h2>
+      <p className="hiw-p">{t.eventsSubtitle}</p>
+      <div className="cr-events__tools">
+        <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
+          {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
+            <button
+              key={p}
+              type="button"
+              className="cr-prio-filter__btn"
+              aria-pressed={shown.has(p)}
+              onClick={() => {
+                toggle(p);
+              }}
+            >
+              <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span>
+              <span>
+                P{p}, {countByPriority.get(p)}
+              </span>
+            </button>
+          ))}
         </div>
-        <div className="cr-events__tools">
-          <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
-            {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
-              <button
-                key={p}
-                type="button"
-                className="cr-prio-filter__btn"
-                aria-pressed={shown.has(p)}
-                onClick={() => {
-                  toggle(p);
-                }}
-              >
-                <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span>
-                <span>
-                  P{p}, {countByPriority.get(p)}
-                </span>
-              </button>
-            ))}
-          </div>
-          <span className="cr-panel__count">
-            {visible.length}/{events.length}
-          </span>
-        </div>
-      </header>
+        <span className="cr-events__count">
+          {visible.length}/{events.length}
+        </span>
+      </div>
       <ScrollBox
         className={collapsed ? "cr-events__scroll cr-events__scroll--collapsed" : "cr-events__scroll"}
         label={t.eventsTitle}
         boxRef={scrollRef}
       >
-        <table className="cr-events__table">
+        <table className="cr-table">
           <thead>
             <tr>
               <th scope="col">{t.eventsColPriority}</th>
@@ -144,7 +140,7 @@ export function EventList({
                       <span>P{ev.priority}</span>
                     </span>
                   </td>
-                  <th scope="row" className="cr-events__mono">
+                  <th scope="row" className="cr-table__mono">
                     <button
                       type="button"
                       className="cr-events__jump"
@@ -155,7 +151,7 @@ export function EventList({
                       {ev.localTime}
                     </button>
                   </th>
-                  <td className="cr-events__mono">{ev.assetId}</td>
+                  <td className="cr-table__mono">{ev.assetId}</td>
                   <td>{eventText(ev, t, locale)}</td>
                 </tr>
               );

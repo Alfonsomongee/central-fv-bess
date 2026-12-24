@@ -42,6 +42,8 @@ export function Cover({ run, registry, onFilm }: { run: RunData; registry: Regis
       )
     : [];
 
+  const nowPath = `${locale === "en" ? "/en" : ""}/operacion?day=today`;
+
   return (
     <section className="cover" aria-labelledby="cover-title" style={{ "--short": `${income.shortPct.toFixed(2)}%` }}>
       <div className="cover__with">
@@ -67,11 +69,23 @@ export function Cover({ run, registry, onFilm }: { run: RunData; registry: Regis
         >
           {t.introEnter.replace("{n}", String(BALANCE_CHAPTER))}
         </a>
-        {onFilm && (
-          <button type="button" className="cover__film" onClick={onFilm}>
-            {t.filmOpen}
-          </button>
-        )}
+        <p className="cover__more">
+          <a
+            className="cover__film"
+            href={nowPath}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(nowPath);
+            }}
+          >
+            {t.coverNow}
+          </a>
+          {onFilm && (
+            <button type="button" className="cover__film" onClick={onFilm}>
+              {t.filmOpen}
+            </button>
+          )}
+        </p>
       </div>
     </section>
   );

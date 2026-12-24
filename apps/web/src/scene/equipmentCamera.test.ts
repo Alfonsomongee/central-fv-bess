@@ -21,4 +21,11 @@ describe("equipment framing (DESIGN §8: directory → camera)", () => {
     const [, pz] = [large.position[0], large.position[2]];
     expect(pz).toBeLessThan(tz);
   });
+
+  it("comes down to the ground for a circuit, which from above would be a stamp on the plain", () => {
+    const block = equipmentCameraPose([[0, 0, 300, 400]]);
+    const circuit = equipmentCameraPose([[0, 0, 2300, 180]]);
+    if (!block || !circuit) throw new Error("expected poses");
+    expect(circuit.position[1]).toBeLessThan(block.position[1] * 1.1);
+  });
 });

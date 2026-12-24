@@ -1,435 +1,356 @@
-/* ============================================================================
-   8. Operation / Control Room `/operacion` (ISA-101, luminance planes, zero boxes)
-   ============================================================================ */
+/* `/operacion`: the plant at the time shown, its diagram, the chart of the day and the money, and its reading below. */
 .cr-page {
-  display: flex;
-  flex-direction: column;
   min-height: 100%;
   padding-top: var(--topbar-live-h, var(--topbar-h));
   box-sizing: border-box;
-  background: var(--color-surface);
   color: var(--color-text);
+  background: var(--color-surface);
 }
 
-.cr-page .topbar,
-.hiw-page .topbar {
+.now {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)));
+  min-height: 740px;
   background: var(--color-bg);
 }
 
-.cr-strip {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.cr-strip__top {
+.now__head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-half) var(--space-3);
+  background: var(--color-bg);
 }
 
-.cr-strip__intro {
-  min-width: 0;
-  flex: 1 1 280px;
-}
-
-.cr-strip__title {
+.now__title {
   margin: 0;
-  font-size: var(--fs-md);
-  font-weight: 500;
-  font-stretch: var(--stretch-data);
+  font-size: var(--fs-xl);
+  font-stretch: 84%;
+  font-weight: 620;
+  letter-spacing: -0.01em;
 }
 
-.cr-strip__subtitle {
-  margin: var(--space-half) 0 0;
+.now__status {
+  flex: 1 1 24ch;
+  margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.4;
+  line-height: 1.35;
 }
+
+.now__plant {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 41%);
+  min-height: 0;
+}
+
+.now--flat {
+  grid-template-rows: none;
+  height: auto;
+  min-height: 0;
+}
+
+.now--flat .now__plant {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Over the scene, at the foot of the machine that the camera has gone to. */
+.now__equipment {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-chrome);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-half) var(--space-2);
+  max-width: 59%;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-bg);
+}
+
+.now--flat .now__equipment {
+  position: static;
+  max-width: none;
+}
+
+.now__equipment > :first-child {
+  font-weight: 620;
+}
+
+.now__back {
+  min-height: 32px;
+  padding: 0 var(--space-1-5);
+  color: var(--color-bg);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: var(--color-text);
+  border: 0;
+  cursor: pointer;
+}
+
+.now__back:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.now__strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  min-height: 60px;
+  padding: 0 var(--space-3);
+}
+
+.now__clock {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 296px;
+  margin: 0;
+}
+
+.now__time {
+  font-size: var(--fs-display);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.now__nature {
+  font-size: var(--fs-xs);
+}
+
+.now__readings {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 var(--space-3);
+  margin: 0;
+}
+
+.now__readings dt {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.now__readings dd {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-stretch: 84%;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.now__context {
+  margin-left: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+.now__chart {
+  padding: 0 var(--space-3) var(--space-1);
+}
+
+.now .income {
+  min-height: 92px;
+}
+
+.now .income dd {
+  font-size: clamp(34px, 4.4vw, 64px);
+}
+
+/* The bands keep their lengths and the figures stand on the wall, each one at its own end. */
+.now .income--tight {
+  position: relative;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: end;
+  min-height: 0;
+  padding: calc(28px + var(--space-1)) var(--space-3) var(--space-1);
+}
+
+.income--tight::before,
+.income--tight::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 28px;
+}
+
+.income--tight::before {
+  left: 0;
+  width: var(--alone);
+  background: var(--color-sun);
+}
+
+.income--tight::after {
+  right: 0;
+  width: calc(100% - var(--alone));
+  background: var(--color-battery);
+}
+
+.income--tight .income__alone,
+.income--tight .income__added {
+  padding: 0;
+  color: var(--color-text);
+  background: none;
+}
+
+.income--tight .income__added {
+  text-align: right;
+}
+
+.now .income--tight dd {
+  font-size: var(--fs-display);
+}
+
+.now__sections {
+  padding-top: 0;
+}
+
+.now__annex {
+  margin: var(--space-6) 0 0;
+}
+
+.now__sources {
+  padding: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.now__sources p {
+  max-width: 90ch;
+  margin: 0;
+}
+
+/* --- Which day ------------------------------------------------------------------------------------ */
 
 .cr-day-tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  background: var(--color-bg);
 }
 
 .cr-day-tab {
   flex-direction: column;
   align-items: flex-start;
-  gap: 0;
-  min-height: 38px;
+  min-height: 40px;
   padding: var(--space-half) var(--space-1-5);
 }
 
 .cr-day-tab__name {
-  font-size: var(--fs-xs);
-  font-weight: 500;
+  font-weight: 620;
 }
 
 .cr-day-tab__date {
-  font-family: var(--font-data);
   font-stretch: var(--stretch-label);
-  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
-.cr-strip__status {
+/* --- The single-line diagram ------------------------------------------------------------------------ */
+
+.sld {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-half);
-  max-width: 48ch;
-  text-align: right;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-1) var(--space-2) 0;
+  overflow: auto;
+  background: var(--color-surface);
 }
 
-/* Clean status readout without box border; fixed --color-vl-lv-ac token. */
-.cr-status-badge {
+.sld__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+}
+
+.sld__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-stretch: 84%;
+  font-weight: 620;
+}
+
+.sld__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.sld__legend-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-label);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--color-text);
+  gap: var(--space-half);
 }
 
-.cr-status-badge::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-control-normal);
-  flex-shrink: 0;
+.sld__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
 }
 
-.cr-status-badge[data-tone="charging"]::before {
-  background: var(--color-vl-lv-ac);
+.sld__svg {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 260px;
 }
 
-.cr-status-badge[data-tone="discharging"]::before {
-  background: var(--color-vl-mv30);
-}
-
-.cr-status-badge[data-tone="exporting"]::before {
-  background: var(--color-text);
-}
-
-/* ---- Today's page in reading order (T17): question, EMS comparison, day, curves, instant, events ---- */
-.cr-band--ems .cr-panel {
+.now--flat .sld__svg {
+  flex: none;
+  max-width: 820px;
   height: auto;
 }
 
-.cr-ems__hero {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
-  padding: var(--space-2) var(--space-2) var(--space-1);
+.sld__flows {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  pointer-events: none;
 }
 
-.cr-ems__hero-figure {
-  margin: 0;
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-size: var(--fs-display);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-
-.cr-ems__hero-label {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-}
-
-.cr-ems__bars {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-1) var(--space-2) var(--space-2);
-  list-style: none;
-}
-
-.cr-ems__bar-row {
-  display: grid;
-  grid-template-columns: minmax(150px, 0.9fr) minmax(0, 2fr) minmax(150px, 0.9fr);
-  gap: var(--space-2);
-  align-items: center;
-  font-size: var(--fs-xs);
-}
-
-.cr-ems__bar-row .cr-ems__bar-track {
-  height: 10px;
-  min-width: 0;
-}
-
-.cr-ems__bar-value {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-1);
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
-}
-
-.cr-ems__bar-delta {
-  color: var(--color-text-secondary);
-}
-
-.cr-ems__more {
-  padding: 0 var(--space-2);
-  font-size: var(--fs-xs);
-}
-
-.cr-ems__more summary {
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  padding: var(--space-1) 0;
-}
-
-.cr-events__scroll--collapsed {
-  overflow: visible;
-}
-
-.cr-events__more {
-  align-self: flex-start;
-  margin: var(--space-1) var(--space-2) var(--space-2);
-  padding: var(--space-1) var(--space-1-5);
-  min-height: 36px;
-  font: inherit;
-  font-size: var(--fs-xs);
-  color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--hairline);
-  cursor: pointer;
-}
-
-.cr-trends__note {
-  margin: 0;
-  padding: var(--space-1) var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-}
-
-/* The timeline lives under the curves it drives, as part of their block; it no longer floats over the page. */
-.cr-curves__timeline {
-  padding: var(--space-1) var(--space-2) var(--space-1);
-  border-top: 1px solid var(--hairline);
-}
-
-.cr-band--instant {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-}
-
-.cr-band--instant .cr-strip__kpis {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-}
-
-.cr-band--instant .cr-kpi-card,
-.cr-band--instant .cr-kpi-card:last-child {
-  border-right: 0;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.cr-main > .cr-today {
-  padding: var(--space-2);
-  background: var(--color-raised);
+.sld__area {
+  fill: none;
+  pointer-events: all;
 }
 
 .sld__list {
   display: none;
 }
 
-/* The day as a whole, above the readings of the instant: in the evening those are all zero. */
-/* Same inset as the readings below, so both rows share their left edge. */
-.cr-today {
-  padding: 0 var(--space-1-5);
+.sld__more {
+  font-size: var(--fs-xs);
 }
 
-.cr-today__title {
+.sld__more summary {
+  padding: var(--space-half) 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.sld__note {
   margin: 0 0 var(--space-half);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  font-stretch: var(--stretch-label);
 }
 
-.cr-today__values {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-1) var(--space-2);
-  margin: 0;
-}
-
-.cr-today__values dt {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-}
-
-.cr-today__values dd {
-  margin: var(--space-half) 0 0;
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-size: var(--fs-md);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Continuous 5-reading instrument strip separated by quiet vertical hairlines (no 5 boxes). */
-.cr-strip__kpis {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin: 0;
-  background: var(--color-surface);
-}
-
-.cr-kpi-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
-  min-width: 0;
-  padding: var(--space-1) var(--space-1-5);
-  border-right: 1px solid var(--hairline);
-}
-
-.cr-kpi-card:last-child {
-  border-right: 0;
-}
-
-.cr-kpi-card__label {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
-}
-
-.cr-kpi-card__value {
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-size: var(--fs-md);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cr-kpi-card__sub {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-label);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
-.cr-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-4);
-}
-
-.cr-band {
-  display: grid;
-  gap: var(--space-2);
-  align-items: stretch;
-}
-
-.cr-band--electrical {
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-}
-
-.cr-band--analysis {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  align-items: stretch;
-}
-
-.cr-band--single {
-  grid-template-columns: 1fr;
-}
-
-/* Instrument plane separated by luminance + subtle top hairline instead of 4-side box. */
-.cr-panel {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  background: var(--color-raised);
-  border-top: 1px solid var(--hairline);
-}
-
-/* As tall as the diagram, whatever the column beside it holds. */
-.cr-panel--sld {
-  align-self: start;
-}
-
-.cr-panel--sld .sld__svg {
-  flex: 1 1 auto;
-  width: 100%;
-  height: auto;
-  min-height: 320px;
-}
-
-.cr-panel__header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.cr-panel__title {
-  margin: 0;
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  font-stretch: var(--stretch-label);
-}
-
-.cr-panel__subtitle {
-  margin: var(--space-half) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  line-height: 1.35;
-}
-
-.cr-panel__count {
-  color: var(--color-text-secondary);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-label);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.cr-panel__footnote {
-  margin: 0;
-  padding: var(--space-1) var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  border-top: 1px solid var(--hairline);
-}
-
-/* Acronyms of the diagram, in full (DESIGN §7.2) */
 .sld__terms {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-2);
   margin: 0;
-  padding: var(--space-half) var(--space-2) var(--space-1);
+  padding-bottom: var(--space-1);
   color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
 }
 
 .sld__terms dt,
@@ -446,35 +367,15 @@
   content: ": ";
 }
 
-/* Single-line diagram SVG */
-.sld__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-label);
-  font-size: var(--fs-xs);
-  color: var(--color-text-secondary);
+/* A machine that the camera is on, or the one under the pointer: its symbol in ink and its figure in bold. */
+.sld__interactive[aria-pressed="true"] text {
+  font-weight: 700;
 }
 
-.sld__legend-item {
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-}
-
-.sld__swatch {
-  display: inline-block;
-  width: 10px;
-  height: 3px;
-}
-
-.sld__svg {
-  display: block;
-  width: 100%;
-  max-height: 396px;
-  height: auto;
-  background: var(--color-surface);
+.sld__interactive[aria-pressed="true"] rect,
+.sld__interactive[aria-pressed="true"] circle {
+  stroke: var(--color-text);
+  stroke-width: 3;
 }
 
 .sld__interactive {
@@ -558,42 +459,19 @@
   text-decoration: underline dotted;
 }
 
-/* Synchronized uPlot trends — unified inside one clean instrument section. */
-.cr-trends-panel {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--color-raised);
-  border-top: 1px solid var(--hairline);
-}
-
-.cr-trends-panel__head {
-  padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--hairline);
-}
+/* --- Curves of the day ------------------------------------------------------------------------------- */
 
 .cr-trends {
   display: grid;
-  flex: 1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  min-height: 0;
-  background: var(--hairline);
-}
-
-/* The wide demand chart sizes to its content (header, plot and source line): a fixed share of the
-   panel left the note hanging out under the next block. */
-.cr-trends--grid {
-  grid-template-rows: repeat(2, minmax(0, 1fr)) auto;
+  gap: var(--space-4) var(--space-3);
+  margin: var(--space-2) 0;
 }
 
 .cr-trend {
   display: flex;
   flex-direction: column;
-  min-height: 0;
   min-width: 0;
-  background: var(--color-raised);
 }
 
 .cr-trend--wide {
@@ -601,7 +479,7 @@
 }
 
 .cr-trend__header {
-  padding: var(--space-1) var(--space-2) var(--space-1);
+  padding: 0 0 var(--space-half);
 }
 
 .cr-trend__top {
@@ -614,8 +492,9 @@
 
 .cr-trend__title {
   margin: 0;
-  font-size: var(--fs-xs);
-  font-weight: 500;
+  font-size: var(--fs-md);
+  font-weight: 620;
+  font-stretch: 84%;
   white-space: nowrap;
 }
 
@@ -667,9 +546,8 @@
 
 .cr-trend__plot {
   flex: 1;
-  min-height: 152px;
+  min-height: 176px;
   padding: var(--space-half) 0 var(--space-half);
-  background: var(--color-surface);
 }
 
 .cr-trend__plot .uplot {
@@ -677,49 +555,110 @@
   font-stretch: var(--stretch-data);
 }
 
-.cr-trend__footnote {
+.cr-trend__footnote,
+.cr-trends__note {
   margin: 0;
-  padding: var(--space-half) var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
-/* Priority filter & decoupled total counter in event list header (ISA-18.2) */
-.cr-events__tools {
-  display: inline-flex;
-  flex-wrap: wrap;
+/* --- Strategies ------------------------------------------------------------------------------------------ */
+
+.cr-ems__hero {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.cr-ems__hero-figure {
+  margin: 0;
+  color: var(--color-battery);
+  font-size: clamp(44px, 6.4vw, 92px);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+
+.cr-ems__hero-label {
+  margin: var(--space-half) 0 0;
+}
+
+.cr-ems__bars {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cr-ems__bar-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(0, 2fr) minmax(150px, 0.7fr);
   align-items: center;
   gap: var(--space-2);
+  font-size: var(--fs-xs);
 }
 
-.cr-prio-filter {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  background: var(--color-bg);
+.cr-ems__bar-track {
+  height: 28px;
 }
 
-.cr-prio-filter__btn {
-  gap: var(--space-half);
-  min-height: 30px;
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-label);
-}
-
-/* Chronological ISA-18.2 event list & Shadow EMS panel — equal height on desktop */
-.cr-panel--events {
+/* Ochre up to what the sun earns alone, indigo for what the battery adds. */
+.cr-ems__bar-fill {
+  display: block;
+  position: relative;
   height: 100%;
-  min-height: 240px;
-  max-height: 310px;
+  background: var(--color-battery);
 }
 
-.cr-panel--ems {
-  height: 100%;
+.cr-ems__bar-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--alone);
+  background: var(--color-sun);
+}
+
+.cr-ems__bar-value {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-ems__bar-delta,
+.cr-ems__note,
+.cr-ems__origin-text {
+  color: var(--color-text-secondary);
+}
+
+.cr-ems__note,
+.cr-ems__origin-text {
+  max-width: 90ch;
+  margin: var(--space-1) 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.cr-ems__origin-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-md);
+  font-weight: 620;
 }
 
 .cr-ems__scroll {
   overflow-x: auto;
+}
+
+.cr-more {
+  margin: var(--space-2) 0;
+  font-size: var(--fs-xs);
+}
+
+.cr-more summary {
+  padding: var(--space-1) 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
 }
 
 .cr-hours__scroll {
@@ -727,117 +666,182 @@
   overflow: auto;
 }
 
-.cr-ems__table th,
-.cr-ems__table td {
-  white-space: nowrap;
+/* --- The air ----------------------------------------------------------------------------------------------- */
+
+.air {
+  margin: var(--space-3) 0 var(--space-1);
 }
 
-.cr-ems__bar-track {
+.air__plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  margin-top: var(--space-1);
+}
+
+.air__names {
+  display: grid;
+  grid-template-rows: repeat(3, 30px) 44px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-xs);
+  list-style: none;
+}
+
+.air__svg {
   display: block;
   width: 100%;
-  min-width: 68px;
-  height: 3px;
-  background: var(--hairline);
+  height: 134px;
 }
 
-.cr-ems__bar-fill {
+.air__winds {
+  position: relative;
+  grid-column: 2;
+  height: 0;
+}
+
+.air__wind {
+  position: absolute;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+
+.air__hour {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  color: var(--color-text-secondary);
+  transform: translateX(-50%);
+}
+
+.air + .cr-more {
+  margin-top: var(--space-4);
+}
+
+.air__source {
   display: block;
-  height: 100%;
-  background: var(--color-text);
 }
 
-.cr-ems__note {
-  margin: auto 0 0;
-  padding: var(--space-1) var(--space-2);
+/* --- Tables and events (ISA-18.2) ----------------------------------------------------------------------------- */
+
+.cr-events__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.cr-prio-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.cr-prio-filter__btn {
+  gap: var(--space-half);
+}
+
+.cr-events__count {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  border-top: 1px solid var(--hairline);
-}
-
-.cr-ems__note--open {
-  margin: 0;
-  border-top: 0;
-}
-
-.cr-ems__origin-title {
-  margin: var(--space-2) 0 var(--space-half);
-  font-size: var(--fs-md);
-  font-weight: 500;
-}
-
-.cr-ems__origin-text {
-  max-width: 90ch;
-  margin: 0;
-  padding: var(--space-half) 0 var(--space-1);
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-}
-
-/* The idle-strategy note sits with the table it explains; only the first note is pushed down. */
-.cr-ems__idle + .cr-ems__note {
-  margin-top: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .cr-events__scroll {
-  flex: 1;
-  min-height: 0;
+  max-height: 420px;
   overflow: auto;
 }
 
-.cr-events__table {
+.cr-events__scroll--collapsed {
+  max-height: none;
+  overflow: visible;
+}
+
+.cr-events__more {
+  justify-self: start;
+  min-height: 36px;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-1-5);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: var(--color-raised);
+  border: 0;
+  cursor: pointer;
+}
+
+.cr-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--fs-xs);
 }
 
-.cr-events__table th,
-.cr-events__table td {
-  padding: var(--space-1) var(--space-1);
+.cr-table th,
+.cr-table td {
+  padding: var(--space-1);
   text-align: left;
-  border-bottom: 1px solid var(--hairline);
   vertical-align: baseline;
 }
 
-.cr-events__table .num-col,
+.cr-table--tight th,
+.cr-table--tight td {
+  white-space: nowrap;
+}
+
+.cr-table .num-col,
 .hiw-table .num-col {
   text-align: right;
 }
 
-/* Scope sticky header strictly to thead th so tbody row headers (EmsPanel) stay primary text. */
-.cr-events__table thead th {
+.cr-table thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--color-raised);
   color: var(--color-text-secondary);
   font-weight: 500;
   font-stretch: var(--stretch-label);
+  background: var(--color-raised);
 }
 
-.cr-events__table tbody th {
-  color: var(--color-text);
+.cr-table tbody th {
   font-weight: 500;
 }
 
+.cr-table__mono {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .cr-events__row--current {
-  background: var(--color-surface);
+  background: var(--color-raised);
   box-shadow: inset 3px 0 0 var(--color-text);
 }
 
-.cr-events__row--future {
-  color: var(--color-text-secondary);
-}
-
+.cr-events__row--future,
 .cr-events__row--future .cr-prio {
   color: var(--color-text-secondary);
 }
 
-.cr-events__mono {
-  font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.cr-events__jump {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: none;
+  text-decoration: underline solid var(--color-line);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cr-prio {
+  color: var(--color-text-secondary);
 }
 
 .cr-events__jump {
@@ -883,16 +887,181 @@
   color: var(--color-alarm-p4);
 }
 
-/* Sources and limits at the end of the page; nothing in the control room floats over the content (T17). */
-.cr-footer {
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  border-top: 1px solid var(--hairline);
+@media (max-width: 1100px) {
+  .now {
+    grid-template-rows: none;
+    height: auto;
+    min-height: 0;
+  }
+
+  .now__plant {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .now__scene {
+    height: 46dvh;
+  }
+
+  .now__equipment {
+    position: static;
+    max-width: none;
+  }
+
+  .sld__svg {
+    flex: none;
+    height: auto;
+  }
 }
 
-.cr-footer__text {
-  max-width: 90ch;
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
+@media (max-width: 767px) {
+  .now__head {
+    gap: var(--space-half) var(--space-2);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .now__status {
+    flex-basis: 100%;
+  }
+
+  .cr-day-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+    width: 100%;
+  }
+
+  .cr-day-tab {
+    justify-content: flex-start;
+    padding-inline: var(--space-1);
+    text-align: left;
+    white-space: normal;
+  }
+
+  /* What the plant does and what it earns come before the list of its machines. */
+  .now {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .now__plant {
+    display: contents;
+  }
+
+  .now .sld {
+    order: 1;
+  }
+
+  .now__scene {
+    flex: none;
+    height: 38dvh;
+  }
+
+  .now__equipment {
+    padding-inline: var(--space-2);
+  }
+
+  .now__back {
+    min-height: 44px;
+  }
+
+  .now__strip {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .now__readings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .now__chart {
+    padding-inline: var(--space-2);
+  }
+
+  .now .income--tight {
+    padding-inline: var(--space-2);
+  }
+
+  .now .income--tight dd {
+    font-size: 34px;
+  }
+
+  .now__sources {
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cr-trends {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .cr-trend__plot {
+    flex: none;
+    height: 132px;
+    min-height: 132px;
+  }
+
+  .cr-ems__bar-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--space-half);
+  }
+
+  .cr-ems__bar-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  /* The drawing is too small to read: the same machines as a list. */
+  .sld__svg,
+  .sld__legend {
+    display: none;
+  }
+
+  .sld__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sld__list-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+
+  .sld__list-link {
+    flex: 1;
+    min-height: 44px;
+    padding: 0;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--fs-xs);
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: 2px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .sld__list-value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .air__plot {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .air__wind:nth-child(even) {
+    display: none;
+  }
+
+  .cr-events__scroll--collapsed {
+    overflow-x: auto;
+  }
 }

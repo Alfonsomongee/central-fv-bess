@@ -46,32 +46,27 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
   const finalSoc = (s: EmsStrategy | null) => (s?.final_soc_pct === undefined ? "—" : q(s.final_soc_pct, "%", 1));
 
   return (
-    <section className="cr-panel cr-panel--ems" aria-label={t.emsTitle}>
-      <header className="cr-panel__header">
-        <div>
-          <h2 className="cr-panel__title">{t.emsTitle}</h2>
-          <p className="cr-panel__subtitle">{t.emsSubtitle}</p>
-        </div>
-        <div className="cr-panel__count">
-          {forecastCost !== null && (
-            <>
-              <span data-forecast-cost="">
-                {`${t.emsForecastCost}: ${q(forecastCost, "€")} (${netCost === null ? t.emsForecastCostGross : t.emsForecastCostNet})`}
-              </span>{" "}
-             ,{" "}
-            </>
-          )}
-          <a className="hiw-link touch-area" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
-            ADR 0024
-          </a>
-        </div>
-      </header>
+    <section className="hiw-section" aria-labelledby="ems-title">
+      <h2 id="ems-title" className="hiw-h2">
+        {t.crHeading}
+      </h2>
+      <p className="hiw-p">
+        {t.emsSubtitle}{" "}
+        <a className="hiw-link touch-area" href={ADR_EMS_HREF} rel="noreferrer" target="_blank">
+          ADR 0024
+        </a>
+      </p>
       <div className="cr-ems__hero">
         <p className="cr-ems__hero-figure">{signed(lead.metrics.revenue_eur - pvOnly)}</p>
         <p className="cr-ems__hero-label">{lead.id === "predictive_mpc" ? t.emsHeroLabelMpc : t.emsHeroLabelRules}</p>
       </div>
+      {forecastCost !== null && (
+        <p className="cr-ems__note" data-forecast-cost="">
+          {`${t.emsForecastCost}: ${q(forecastCost, "€")} (${netCost === null ? t.emsForecastCostGross : t.emsForecastCostNet})`}
+        </p>
+      )}
       {forecastCost !== null && forecastCost < 0 && (
-        <p className="cr-ems__note cr-ems__note--open" data-testid="ems-negative-cost">
+        <p className="cr-ems__note" data-testid="ems-negative-cost">
           {t.emsForecastNegative.replace("{mpc}", finalSoc(mpc)).replace("{optimum}", finalSoc(optimum))}
         </p>
       )}
@@ -79,7 +74,7 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
         {[{ id: "pv_only", label: t.emsStrategyPvOnly, revenue: pvOnly }]
           .concat(rows.map((r) => ({ id: r.id, label: r.label, revenue: r.metrics.revenue_eur })))
           .map(({ id, label, revenue }) => (
-            <li className="cr-ems__bar-row" data-strategy={id} key={id}>
+            <li className="cr-ems__bar-row" data-strategy={id} key={id} style={{ "--alone": `${((Math.min(Math.max(0, pvOnly), Math.max(1, revenue)) / Math.max(1, revenue)) * 100).toFixed(1)}%` }}>
               <span className="cr-ems__bar-label">{label}</span>
               <span className="cr-ems__bar-track" aria-hidden="true">
                 <span className="cr-ems__bar-fill" style={{ width: `${Math.max(0, (revenue / maxRev) * 100).toFixed(1)}%` }} />
@@ -91,10 +86,11 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
             </li>
           ))}
       </ul>
-      <details className="cr-ems__more">
+      <p className="cr-ems__note">{t.emsScopeNote}</p>
+      <details className="cr-more">
         <summary>{t.emsTableSummary}</summary>
         <ScrollBox className="cr-ems__scroll" label={t.emsBarsLabel}>
-          <table className="cr-events__table cr-ems__table">
+          <table className="cr-table cr-table--tight">
             <thead>
               <tr>
                 <th scope="col">{t.emsColStrategy}</th>
@@ -115,18 +111,18 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
             <tbody>
               <tr>
                 <th scope="row">{t.emsStrategyPvOnly}</th>
-                <td className="cr-events__mono num-col">{q(pvOnly, "€")}</td>
-                <td className="cr-events__mono num-col">—</td>
-                <td className="cr-events__mono num-col">—</td>
-                <td className="cr-events__mono num-col">—</td>
+                <td className="cr-table__mono num-col">{q(pvOnly, "€")}</td>
+                <td className="cr-table__mono num-col">—</td>
+                <td className="cr-table__mono num-col">—</td>
+                <td className="cr-table__mono num-col">—</td>
               </tr>
               {rows.map(({ id, label, metrics }) => (
                 <tr key={id}>
                   <th scope="row">{label}</th>
-                  <td className="cr-events__mono num-col">{q(metrics.revenue_eur, "€")}</td>
-                  <td className="cr-events__mono num-col">{q(metrics.net_after_cycle_cost_eur, "€")}</td>
-                  <td className="cr-events__mono num-col">{signed(metrics.revenue_eur - pvOnly)}</td>
-                  <td className="cr-events__mono num-col">
+                  <td className="cr-table__mono num-col">{q(metrics.revenue_eur, "€")}</td>
+                  <td className="cr-table__mono num-col">{q(metrics.net_after_cycle_cost_eur, "€")}</td>
+                  <td className="cr-table__mono num-col">{signed(metrics.revenue_eur - pvOnly)}</td>
+                  <td className="cr-table__mono num-col">
                     {`${q(metrics.bess_discharged_mwh, "MWh", 1)}, ${formatNumber(metrics.bess_equivalent_cycles, { digits: 2, locale })}`}
                   </td>
                 </tr>
@@ -136,12 +132,11 @@ export function EmsPanel({ ems }: { readonly ems: EmsComparison }) {
         </ScrollBox>
         <AddedValueOrigin rows={rows} lead={lead} />
         {idle.length > 0 && (
-          <p className="cr-ems__note cr-ems__idle">
+          <p className="cr-ems__note" data-idle="">
             {t.emsIdleNote.replace("{strategies}", idle.map((s) => s.label).join(", "))}
           </p>
         )}
         {forecastCost !== null && netCost === null && <p className="cr-ems__note">{t.emsForecastGrossNote}</p>}
-        <p className="cr-ems__note">{t.emsScopeNote}</p>
       </details>
     </section>
   );
@@ -177,7 +172,7 @@ function AddedValueOrigin({ rows, lead }: { readonly rows: readonly StrategyRow[
         </p>
       )}
       <ScrollBox className="cr-ems__scroll" label={t.emsOriginTitle}>
-        <table className="cr-events__table cr-ems__table" data-origin="">
+        <table className="cr-table cr-table--tight" data-origin="">
           <thead>
             <tr>
               <th scope="col">{t.emsOriginItem}</th>
@@ -193,7 +188,7 @@ function AddedValueOrigin({ rows, lead }: { readonly rows: readonly StrategyRow[
               <tr key={field}>
                 <th scope="row">{name}</th>
                 {split.map(({ id, added }) => (
-                  <td key={id} className="cr-events__mono num-col">
+                  <td key={id} className="cr-table__mono num-col">
                     {formatQuantity(added[field], "€", { digits: 2, locale, signDisplay: "exceptZero" })}
                   </td>
                 ))}

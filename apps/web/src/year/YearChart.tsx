@@ -99,7 +99,7 @@ export function YearChart({
           points: { show: false },
         })),
       ],
-      ...(band ? { bands: [{ series: [band[1] + 1, band[0] + 1] as [number, number], fill: color.trendShade }] } : {}),
+      ...(band ? { bands: [{ series: [band[1] + 1, band[0] + 1] as [number, number], fill: color.lostWash }] } : {}),
       plugins: [thresholdPlugin],
     } satisfies Omit<uPlot.Options, "width" | "height" | "cursor" | "select">;
   }, [lines, band, threshold, locale]);

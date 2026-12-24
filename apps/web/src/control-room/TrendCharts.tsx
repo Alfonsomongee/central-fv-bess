@@ -1,13 +1,14 @@
 /**
- * Four synchronized day trends rendered with uPlot (PRODUCT §7, ADR 0008):
+ * Synchronized day trends rendered with uPlot (PRODUCT §7, ADR 0008):
  * 1. P at POI vs access limit
  * 2. PV output vs AC available vs DC available
- * 3. BESS power and SoC
- * 4. OMIE day-ahead price
- * 5. Real days only (ADR 0016): peninsular demand from Red Eléctrica, real vs forecast
+ * 3. BESS power
+ * 4. State of charge
+ * 5. OMIE day-ahead price
+ * 6. Real days only (ADR 0016): peninsular demand from Red Eléctrica, real vs forecast
  *
- * Strictly ISA-101 neutral greys for all normal-state series and static reference lines;
- * ISA-18.2 alarm amber appears on the POI limit line only while `poi_limit_active` is binding.
+ * Each series wears the pigment of its entity (DESIGN §2); references are neutral, and the ISA-18.2 alarm
+ * amber appears on the POI limit line only while `poi_limit_active` is binding.
  */
 import { alarm, color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
@@ -41,7 +42,6 @@ interface SingleChartProps {
   readonly scales: uPlot.Scales;
   readonly step: number;
   readonly zeroLineAxis?: string;
-  readonly rightPadding?: number;
   readonly bands?: readonly uPlot.Band[];
   readonly wide?: boolean;
   readonly footnote?: string;
@@ -115,7 +115,6 @@ function TrendPlot({
   scales,
   step,
   zeroLineAxis,
-  rightPadding = 22,
   bands,
   wide = false,
   footnote,
@@ -139,7 +138,7 @@ function TrendPlot({
       legend: { show: false },
       cursor: { show: false },
       select: { show: false, left: 0, top: 0, width: 0, height: 0 },
-      padding: [8, rightPadding, 0, 0],
+      padding: [8, 22, 0, 0],
       scales: { x: { time: false }, ...scales },
       axes: [...axes],
       series: [{}, ...series],
@@ -173,7 +172,7 @@ function TrendPlot({
       plot.destroy();
       plotRef.current = null;
     };
-  }, [data, series, axes, scales, zeroLineAxis, rightPadding, bands]);
+  }, [data, series, axes, scales, zeroLineAxis, bands]);
 
   useEffect(() => {
     plotRef.current?.redraw(false);
@@ -238,17 +237,16 @@ function xAxis(localTime: readonly string[]): uPlot.Axis {
 }
 
 // uPlot declares Axis.Side as a const enum (inaccessible at runtime under isolatedModules).
-const SIDE_RIGHT = 1 as unknown as uPlot.Axis.Side;
 const SIDE_LEFT = 3 as unknown as uPlot.Axis.Side;
 
-function yAxis(label: string, locale: Locale, position: "left" | "right" = "left", scale = "y"): uPlot.Axis {
+function yAxis(label: string, locale: Locale): uPlot.Axis {
   return {
-    scale,
-    side: position === "left" ? SIDE_LEFT : SIDE_RIGHT,
+    scale: "y",
+    side: SIDE_LEFT,
     size: 48,
     stroke: color.textSecondary,
     font: AXIS_FONT,
-    grid: position === "left" ? { stroke: GRID_STROKE, width: 1 } : { show: false },
+    grid: { stroke: GRID_STROKE, width: 1 },
     ticks: { stroke: color.line, width: 1, size: 4 },
     values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
     label,
@@ -273,7 +271,7 @@ export function TrendCharts({
   grid?: GridDemand | null;
   gridState?: "off" | "loading" | "ready" | "error";
   onSelectStep: (step: number) => void;
-  /** The day's timeline sits at the end of the block, under the curves it drives (T17). */
+  /** The day in figures, before its curves. */
   children?: ReactNode;
 }) {
   const t = useMessages();
@@ -291,7 +289,7 @@ export function TrendCharts({
     () => [
       { stroke: color.textPrimary, width: 1.8, fill: color.trendFill },
       { stroke: limitStroke, width: 1.2, dash: [5, 4] },
-      { stroke: color.textSecondary, width: 1.2, dash: [2, 3] },
+      { stroke: color.sunEdge, width: 1.4, dash: [2, 3] },
     ],
     [limitStroke],
   );
@@ -307,7 +305,7 @@ export function TrendCharts({
   );
   const pvSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, fill: color.trendFill },
+      { stroke: color.sunEdge, width: 1.8, fill: color.sunWash },
       { stroke: color.textSecondary, width: 1.3, dash: [5, 3] },
       { stroke: color.controlRoomNormal, width: 1.1, dash: [2, 3] },
     ],
@@ -315,34 +313,26 @@ export function TrendCharts({
   );
   // Shade between AC available (series 2) and delivered PV (series 1): energy the plant did not
   // deliver because of market curtailment or the POI limit (clipping is already outside AC available).
-  const pvBands = useMemo<uPlot.Band[]>(() => [{ series: [2, 1], fill: color.trendShade }], []);
+  const pvBands = useMemo<uPlot.Band[]>(() => [{ series: [2, 1], fill: color.lostWash }], []);
   const pvAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("MW", locale)], [xAx, locale]);
   const pvScales = useMemo<uPlot.Scales>(() => ({ y: { auto: true } }), []);
 
-  const bessData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.bessMw, trends.socPct], [trends]);
-  const bessSeries = useMemo<uPlot.Series[]>(
-    () => [
-      { stroke: color.textPrimary, width: 1.8, scale: "y", fill: color.trendFill, fillTo: 0 },
-      { stroke: color.textSecondary, width: 1.4, dash: [4, 3], scale: "soc" },
-    ],
-    [],
-  );
-  const bessAxes = useMemo<uPlot.Axis[]>(
-    () => [xAx, yAxis("MW", locale, "left", "y"), yAxis("%", locale, "right", "soc")],
-    [xAx, locale],
-  );
+  const bessData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.bessMw], [trends]);
+  const bessSeries = useMemo<uPlot.Series[]>(() => [{ stroke: color.battery, width: 1.8, fill: color.batteryWash, fillTo: 0 }], []);
+  const bessAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("MW", locale)], [xAx, locale]);
   const bessScales = useMemo<uPlot.Scales>(
-    () => ({
-      y: { range: [-trends.bessPowerNomMw * 1.12, trends.bessPowerNomMw * 1.12] },
-      soc: { range: [0, 100] },
-    }),
+    () => ({ y: { range: [-trends.bessPowerNomMw * 1.12, trends.bessPowerNomMw * 1.12] } }),
     [trends.bessPowerNomMw],
   );
+
+  const socData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.socPct], [trends]);
+  const socAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("%", locale)], [xAx, locale]);
+  const socScales = useMemo<uPlot.Scales>(() => ({ y: { range: [0, 100] } }), []);
 
   const priceData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.priceEurPerMwh], [trends]);
   const stepped = useMemo(() => uPlot.paths.stepped?.({ align: 1 }), []);
   const priceSeries = useMemo<uPlot.Series[]>(
-    () => [{ stroke: color.textPrimary, width: 1.6, fill: color.trendFill, fillTo: 0, ...(stepped ? { paths: stepped } : {}) }],
+    () => [{ stroke: color.textPrimary, width: 1.6, ...(stepped ? { paths: stepped } : {}) }],
     [stepped],
   );
   const priceAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("€/MWh", locale)], [xAx, locale]);
@@ -355,7 +345,7 @@ export function TrendCharts({
   );
   const gridSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, fill: color.trendFill, spanGaps: false },
+      { stroke: color.textPrimary, width: 1.8, spanGaps: false },
       { stroke: color.textSecondary, width: 1.2, dash: [5, 3], spanGaps: false },
     ],
     [],
@@ -381,22 +371,17 @@ export function TrendCharts({
     : "";
 
   return (
-    <section
-      className="cr-trends-panel"
-      aria-label={gridState === "off" ? t.trendsAriaLabel : t.trendsAriaLabelGrid}
-    >
-      <header className="cr-trends-panel__head">
-        <h2 className="cr-panel__title">{t.trendsSectionTitle}</h2>
-        <p className="cr-panel__subtitle">{t.trendsSectionSubtitle}</p>
-      </header>
-      <div className={gridState === "off" ? "cr-trends" : "cr-trends cr-trends--grid"}>
+    <section className="hiw-section" aria-label={gridState === "off" ? t.trendsAriaLabel : t.trendsAriaLabelGrid}>
+      <h2 className="hiw-h2">{t.trendsSectionTitle}</h2>
+      {children}
+      <div className="cr-trends">
       <TrendPlot
         title={t.trendPoiTitle}
         readout={`${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} / ${q(trends.accessLimitMw, "MW", 0)}`}
         legend={[
           { label: t.trendPoiActual, color: color.textPrimary },
           { label: t.trendPoiLimit, color: limitStroke, dashed: true },
-          { label: t.trendPoiPvOnly, color: color.textSecondary, dotted: true },
+          { label: t.trendPoiPvOnly, color: color.sunEdge, dotted: true },
         ]}
         data={poiData}
         series={poiSeries}
@@ -410,10 +395,10 @@ export function TrendCharts({
         title={t.trendPvTitle}
         readout={`${q(valueAt(run, "p_pv_mw", step), "MW", 1)} / ${q(valueAt(run, "p_pv_ac_available_mw", step), "MW", 1)}`}
         legend={[
-          { label: t.trendPvActual, color: color.textPrimary },
+          { label: t.trendPvActual, color: color.sunEdge },
           { label: t.trendPvAcAvail, color: color.textSecondary, dashed: true },
           { label: t.trendPvDcAvail, color: color.controlRoomNormal, dotted: true },
-          { label: t.trendPvNotDelivered, color: color.trendShade, fill: true },
+          { label: t.trendPvNotDelivered, color: color.lostWash, fill: true },
         ]}
         data={pvData}
         series={pvSeries}
@@ -426,18 +411,26 @@ export function TrendCharts({
 
       <TrendPlot
         title={t.trendBessTitle}
-        readout={`${q(valueAt(run, "p_bess_mw", step), "MW", 1)}, ${q(valueAt(run, "soc_pct", step), "%", 0)}`}
-        legend={[
-          { label: t.trendBessPower, color: color.textPrimary },
-          { label: t.trendBessSoc, color: color.textSecondary, dashed: true },
-        ]}
+        readout={q(valueAt(run, "p_bess_mw", step), "MW", 1)}
+        legend={[{ label: t.trendBessPower, color: color.battery }]}
         data={bessData}
         series={bessSeries}
         axes={bessAxes}
         scales={bessScales}
         step={step}
         zeroLineAxis="y"
-        rightPadding={6}
+        onSelectStep={onSelectStep}
+      />
+
+      <TrendPlot
+        title={t.trendSocTitle}
+        readout={q(valueAt(run, "soc_pct", step), "%", 0)}
+        legend={[{ label: t.trendBessSoc, color: color.battery }]}
+        data={socData}
+        series={bessSeries}
+        axes={socAxes}
+        scales={socScales}
+        step={step}
         onSelectStep={onSelectStep}
       />
 
@@ -454,6 +447,7 @@ export function TrendCharts({
         scales={priceScales}
         step={step}
         zeroLineAxis="y"
+        wide={!grid}
         onSelectStep={onSelectStep}
       />
 
@@ -470,7 +464,6 @@ export function TrendCharts({
           axes={gridAxes}
           scales={gridScales}
           step={step}
-          wide
           footnote={gridFootnote}
           onSelectStep={onSelectStep}
         />
@@ -482,7 +475,6 @@ export function TrendCharts({
           {t.trendGridUnavailable}
         </p>
       )}
-      {children}
       <HourlyValues run={run} grid={grid} />
     </section>
   );
