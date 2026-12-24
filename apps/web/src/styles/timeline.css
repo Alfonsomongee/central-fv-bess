@@ -454,7 +454,13 @@
     inset: -14px -8px -8px;
   }
 
+  /* The caption takes two lines here, and the ruler makes room for them. */
+  .timeline--event .ruler__marks {
+    height: auto;
+  }
+
   .ruler__event-caption {
+    position: static;
     white-space: normal;
   }
 }
