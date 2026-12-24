@@ -20,7 +20,8 @@ describe("the year by quarters (ADR 0047)", () => {
     // The night that the clock goes forward has an hour less, and only it.
     const missing = [...r.values.p_pv_mw].flatMap((v, i) => (Number.isNaN(v) ? [[Math.floor(i / 96), i % 96]] : []));
     expect(missing).toEqual([8, 9, 10, 11].map((q) => [118, q]));
-    expect(r.longDay).toBe(328);
+    expect(r.longDay).toMatchObject({ day: 328, quarters: [8, 9, 10, 11] });
+    expect(r.longDay?.values.price_es_eur_per_mwh[0]).toBeCloseTo(142.23, 6);
   });
 
   it("adds up to the energy that the year publishes", async () => {

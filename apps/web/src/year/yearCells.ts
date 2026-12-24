@@ -113,16 +113,24 @@ export function monthFlows(raster: YearRasterData): MonthFlow[] {
   });
 }
 
-/** Every quarter of the table, in the order of the clock. */
+/**
+ * Every quarter of the year, one after another: the night of 23 hours has four fewer, and the one of 25 tells the
+ * same hour of the clock twice.
+ */
 export function rasterCsv(raster: YearRasterData): string {
-  const { p_pv_mw: pv, p_bess_mw: bess, p_pv_curtailed_mw: lost, price_es_eur_per_mwh: price, soc_pct: soc } = raster.values;
-  const lines = ["date_local,time_local,p_pv_mw,p_bess_mw,p_pv_curtailed_mw,price_es_eur_per_mwh,soc_pct"];
-  const cell = (v: number | undefined): string => (v === undefined || Number.isNaN(v) ? "" : String(Math.round(v * 100) / 100));
+  const { longDay, values } = raster;
+  const keys = ["p_pv_mw", "p_bess_mw", "p_pv_curtailed_mw", "price_es_eur_per_mwh", "soc_pct"] as const;
+  const row = (date: string, quarter: number, of: (key: (typeof keys)[number]) => number | undefined): string =>
+    [date, quarterTime(quarter), ...keys.map((key) => String(Math.round((of(key) ?? 0) * 100) / 100))].join(",");
+  const lines = [["date_local", "time_local", ...keys].join(",")];
   for (let day = 0; day < raster.days; day++) {
     const date = rasterDate(raster, day);
     for (let q = 0; q < raster.quarters; q++) {
       const i = day * raster.quarters + q;
-      lines.push([date, quarterTime(q), cell(pv[i]), cell(bess[i]), cell(lost[i]), cell(price[i]), cell(soc[i])].join(","));
+      if (!Number.isNaN(values.p_pv_mw[i])) lines.push(row(date, q, (key) => values[key][i]));
+      if (longDay?.day === day && longDay.quarters[longDay.quarters.length - 1] === q) {
+        longDay.quarters.forEach((again, k) => lines.push(row(date, again, (key) => longDay.values[key][k])));
+      }
     }
   }
   return `${lines.join("\n")}\n`;

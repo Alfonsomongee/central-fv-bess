@@ -15,8 +15,14 @@ export interface YearRasterData {
   readonly quarters: number;
   /** Row by row, one day after another; NaN in the hour that the clock skips in spring. */
   readonly values: Readonly<Record<RasterSignalKey, Float32Array>>;
-  /** Row of the day of 25 hours, whose second 02:00 to 02:45 is not in the table. */
-  readonly longDay: number | null;
+  /** The day of 25 hours: its second pass by the same quarters, which is not in the table. */
+  readonly longDay: LongDay | null;
+}
+
+export interface LongDay {
+  readonly day: number;
+  readonly quarters: readonly number[];
+  readonly values: Readonly<Record<RasterSignalKey, readonly number[]>>;
 }
 
 interface Layout {
@@ -27,11 +33,14 @@ interface Layout {
   readonly shape: readonly [number, number, number];
   readonly nodata: number;
   readonly signals: readonly { readonly key: string; readonly scale: number; readonly offset: number }[];
-  readonly longDay: number | null;
+  /** Whole numbers, as in the table. */
+  readonly longDay: { readonly day: number; readonly quarters: readonly number[]; readonly raw: Readonly<Record<string, unknown>> } | null;
 }
 
 type Json = Record<string, unknown>;
 const isRecord = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
+
+const isWholes = (v: unknown): v is number[] => Array.isArray(v) && v.every((n) => Number.isInteger(n));
 
 export function parseRasterLayout(json: unknown): Layout {
   const bad = (what: string): never => {
@@ -57,7 +66,10 @@ export function parseRasterLayout(json: unknown): Layout {
         ? { key: s.key, scale: s.scale, offset: s.offset }
         : bad("malformed signal"),
     ),
-    longDay: typeof long?.day_index === "number" ? long.day_index : null,
+    longDay:
+      long && typeof long.day_index === "number" && isWholes(long.columns) && isRecord(long.second_pass)
+        ? { day: long.day_index, quarters: long.columns, raw: long.second_pass }
+        : null,
   };
 }
 
@@ -67,11 +79,17 @@ export function decodeRaster(layout: Layout, raw: ArrayBuffer): YearRasterData {
   const cells = days * quarters;
   if (raw.byteLength !== count * cells * 2) throw new Error("year raster: wrong length");
   const view = new DataView(raw);
+  const second: Partial<Record<RasterSignalKey, number[]>> = {};
   const values = Object.fromEntries(
     RASTER_SIGNALS.map((key) => {
       const at = layout.signals.findIndex((s) => s.key === key);
       const signal = layout.signals[at];
       if (!signal) throw new Error(`year raster: ${key} is missing`);
+      if (layout.longDay) {
+        const again = layout.longDay.raw[key];
+        if (!isWholes(again) || again.length !== layout.longDay.quarters.length) throw new Error(`year raster: ${key} lacks the repeated hour`);
+        second[key] = again.map((n) => signal.offset + signal.scale * n);
+      }
       const out = new Float32Array(cells);
       for (let i = 0; i < cells; i++) {
         const n = view.getInt16((at * cells + i) * 2, true);
@@ -80,7 +98,8 @@ export function decodeRaster(layout: Layout, raw: ArrayBuffer): YearRasterData {
       return [key, out];
     }),
   ) as Record<RasterSignalKey, Float32Array>;
-  return { periodStart: layout.periodStart, registryHash: layout.registryHash, days, quarters, values, longDay: layout.longDay };
+  const longDay = layout.longDay && { day: layout.longDay.day, quarters: layout.longDay.quarters, values: second as Record<RasterSignalKey, number[]> };
+  return { periodStart: layout.periodStart, registryHash: layout.registryHash, days, quarters, values, longDay };
 }
 
 async function gunzip(data: ArrayBuffer): Promise<ArrayBuffer> {

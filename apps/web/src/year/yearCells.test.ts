@@ -40,7 +40,13 @@ describe("one quarter of the year", () => {
 
   it("gives every quarter away", () => {
     const lines = rasterCsv(raster).trimEnd().split("\n");
+    // The hour that spring skips comes back in autumn.
     expect(lines).toHaveLength(1 + 365 * 96);
     expect(lines[1]).toMatch(/^2025-12-01,00:00,/);
+    expect(lines.filter((l) => l.startsWith("2026-03-29,"))).toHaveLength(92);
+    const night = lines.filter((l) => l.startsWith("2026-10-25,"));
+    expect(night).toHaveLength(100);
+    expect(night.slice(8, 16).map((l) => l.split(",")[1])).toEqual(["02:00", "02:15", "02:30", "02:45", "02:00", "02:15", "02:30", "02:45"]);
+    expect(lines.join("")).not.toContain(",,");
   });
 });
