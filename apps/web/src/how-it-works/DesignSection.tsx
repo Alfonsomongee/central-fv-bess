@@ -49,17 +49,18 @@ export function DesignSection({ rows, registry }: { readonly rows: readonly Regi
         </table>
       </ScrollBox>
 
-      <h3 className="hiw-h3">{t.hiwAdrHeading}</h3>
-      <ul className="hiw-list">
-        {ADRS.map((a) => (
-          <li key={a.id} className="hiw-list__item">
-            <a className="hiw-link hiw-mono" href={a.href} target="_blank" rel="noreferrer">
-              {a.id}
-            </a>
-            <span> — {a.title[locale]}</span>
-          </li>
-        ))}
-      </ul>
+      <details className="year-more">
+        <summary>{t.hiwAdrHeading.replace("{n}", String(ADRS.length))}</summary>
+        <ul className="hiw-list">
+          {ADRS.map((a) => (
+            <li key={a.id} className="hiw-list__item">
+              <a className="hiw-link" href={a.href} target="_blank" rel="noreferrer">
+                {a.title[locale]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       {boeProjects && <BoeProjectsSection data={boeProjects} registry={registry} locale={locale} t={t} />}
     </section>

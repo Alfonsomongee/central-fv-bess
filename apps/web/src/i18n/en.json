@@ -161,7 +161,7 @@
   "hiwIllustrativeShort": "illustrative",
   "hiwDesignHeading": "Plant design and architecture decisions (ADRs)",
   "hiwDesignIntro": "Sizing was benchmarked against real hybrid projects under permitting or construction in Extremadura and recorded in Architecture Decision Records (ADRs). The table below reads live values from the published registry.",
-  "hiwAdrHeading": "Recorded architecture decisions",
+  "hiwAdrHeading": "The {n} design decisions, in writing",
   "hiwDayHeading": "Simulated day and declared biases",
   "hiwDayIntro": "The launch day was chosen by a reproducible script (vega select-day) across spring 2026: clear sky in Mérida, all sixteen midday OMIE Spain quarters non-positive, and the largest evening-minus-midday spread. It is an extreme, favourable day, not an average day.",
   "hiwKpiExport": "Net energy exported at POI",

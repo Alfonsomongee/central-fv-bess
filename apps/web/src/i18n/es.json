@@ -161,7 +161,7 @@
   "hiwIllustrativeShort": "ilustrativos",
   "hiwDesignHeading": "Diseño de la planta y decisiones (ADR)",
   "hiwDesignIntro": "El dimensionado se contrastó con hibridaciones reales en tramitación o construcción en Extremadura y se fijó mediante registros de decisión de arquitectura (ADR). La tabla siguiente lee los valores en vivo del registro publicado.",
-  "hiwAdrHeading": "Decisiones de arquitectura documentadas",
+  "hiwAdrHeading": "Las {n} decisiones de diseño, por escrito",
   "hiwDayHeading": "Día simulado y sesgos declarados",
   "hiwDayIntro": "El día se seleccionó con un script reproducible (vega select-day) sobre la primavera de 2026: cielo despejado en Mérida, dieciséis cuartos centrales de OMIE España no positivos y mayor diferencial tarde frente a mediodía. Es un día extremo y favorable, no un día medio.",
   "hiwKpiExport": "Exportación neta en el POI",

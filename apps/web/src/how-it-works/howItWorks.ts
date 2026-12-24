@@ -43,241 +43,60 @@ export interface AdrEntry {
   readonly title: { readonly es: string; readonly en: string };
 }
 
+function adr(slug: string, es: string, en: string): AdrEntry {
+  const file = `${slug}.md`;
+  return { id: `ADR-${slug.slice(0, 4)}`, file, href: `${REPO_URL}/blob/main/docs/adr/${file}`, title: { es, en } };
+}
+
+/** Every decision of docs/adr; a test compares the two. */
 export const ADRS: readonly AdrEntry[] = [
-  {
-    id: "ADR-0001",
-    file: "0001-planta-de-referencia.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0001-planta-de-referencia.md`,
-    title: {
-      es: "Planta de referencia alineada con el sector FV + BESS en España",
-      en: "Reference plant aligned with Spain PV + BESS hybrid projects",
-    },
-  },
-  {
-    id: "ADR-0002",
-    file: "0002-emplazamiento-y-dimensionado.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0002-emplazamiento-y-dimensionado.md`,
-    title: {
-      es: "Emplazamiento en Mérida (Vega del Guadiana) y dimensionado final del BESS",
-      en: "Mérida (Vega del Guadiana) site and final BESS sizing",
-    },
-  },
-  {
-    id: "ADR-0003",
-    file: "0003-activos-3d-con-agentes.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0003-activos-3d-con-agentes.md`,
-    title: {
-      es: "Activos 3D paramétricos generados desde el registro",
-      en: "Parametric 3D assets generated from the parameter registry",
-    },
-  },
-  {
-    id: "ADR-0004",
-    file: "0004-repositorio-publico.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0004-repositorio-publico.md`,
-    title: {
-      es: "Repositorio público y licencias (Apache-2.0 y CC BY 4.0)",
-      en: "Public repository and licensing (Apache-2.0 and CC BY 4.0)",
-    },
-  },
-  {
-    id: "ADR-0005",
-    file: "0005-parametros-diseno-semana-1.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0005-parametros-diseno-semana-1.md`,
-    title: {
-      es: "Parámetros de diseño de la semana 1 (FV, BESS, PPC, mercado y red)",
-      en: "Week 1 engineering design parameters (PV, BESS, PPC, market and grid)",
-    },
-  },
-  {
-    id: "ADR-0006",
-    file: "0006-dependencias-semana-1.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0006-dependencias-semana-1.md`,
-    title: {
-      es: "Dependencias del motor Python y compatibilidad bajo Smart App Control",
-      en: "Python engine dependencies and Windows Smart App Control constraints",
-    },
-  },
-  {
-    id: "ADR-0007",
-    file: "0007-red-thevenin-control-qv-pvgis.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0007-red-thevenin-control-qv-pvgis.md`,
-    title: {
-      es: "Equivalente de Thévenin en el POI, control Q/V por estatismo y contraste PVGIS",
-      en: "POI Thevenin equivalent, Q/V voltage droop control and PVGIS benchmark",
-    },
-  },
-  {
-    id: "ADR-0008",
-    file: "0008-dependencias-web-semana-2.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0008-dependencias-web-semana-2.md`,
-    title: {
-      es: "Dependencias web (Vite 7 WASM, R3F, uPlot, hyparquet y Playwright)",
-      en: "Web stack dependencies (Vite 7 WASM, R3F, uPlot, hyparquet and Playwright)",
-    },
-  },
-  {
-    id: "ADR-0009",
-    file: "0009-colores-niveles-de-tension.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0009-colores-niveles-de-tension.md`,
-    title: {
-      es: "Paleta accesible por nivel de tensión verificada para daltonismo",
-      en: "Accessible voltage-level colour palette verified for colour blindness",
-    },
-  },
-  {
-    id: "ADR-0010",
-    file: "0010-implantacion-del-campo.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0010-implantacion-del-campo.md`,
-    title: {
-      es: "Implantación a escala real del campo FV, patio BESS y subestación",
-      en: "Full-scale layout of the PV field, BESS yard and substation",
-    },
-  },
-  {
-    id: "ADR-0011",
-    file: "0011-dinamica-rms-andes-regf2.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0011-dinamica-rms-andes-regf2.md`,
-    title: {
-      es: "Dinámica RMS del evento con ANDES 2.0 (REGF2 frente a REGCP1)",
-      en: "RMS event dynamics with ANDES 2.0 (REGF2 vs REGCP1)",
-    },
-  },
-  {
-    id: "ADR-0012",
-    file: "0012-escena-3d-fotorrealista-activos-y-flujos.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0012-escena-3d-fotorrealista-activos-y-flujos.md`,
-    title: {
-      es: "Escena 3D fotorrealista, subestación completa, flujos ADR 0009 y despiece BESS",
-      en: "Photorealistic 3D scene, full substation, ADR 0009 flows and BESS cutaway",
-    },
-  },
-  {
-    id: "ADR-0013",
-    file: "0013-tolerancias-de-validacion.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0013-tolerancias-de-validacion.md`,
-    title: {
-      es: "Tolerancias de validación física y eléctrica con fuente",
-      en: "Sourced physical and electrical validation tolerances",
-    },
-  },
-  {
-    id: "ADR-0014",
-    file: "0014-dias-reales-diarios.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0014-dias-reales-diarios.md`,
-    title: {
-      es: "Simulación diaria automática en la rama live-runs (observado y programa)",
-      en: "Automated daily simulation on the live-runs branch (observed and scheduled)",
-    },
-  },
-  {
-    id: "ADR-0015",
-    file: "0015-la-planta-ahora.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0015-la-planta-ahora.md`,
-    title: {
-      es: "Simulación intradiaria del día en curso (satélite hasta ahora y previsión)",
-      en: "Intraday simulation of today (satellite up to now plus forecast)",
-    },
-  },
-  {
-    id: "ADR-0016",
-    file: "0016-demanda-peninsular-redata.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0016-demanda-peninsular-redata.md`,
-    title: {
-      es: "Demanda peninsular real y prevista de Red Eléctrica (REData)",
-      en: "Real and forecast peninsular demand from Red Eléctrica (REData)",
-    },
-  },
-  {
-    id: "ADR-0017",
-    file: "0017-nubes-reales-y-plano-de-apertura.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0017-nubes-reales-y-plano-de-apertura.md`,
-    title: {
-      es: "Nubes reales en los días automáticos y cielo en la escena 3D",
-      en: "Real cloud cover on live days and sky rendering in the 3D scene",
-    },
-  },
-  {
-    id: "ADR-0018",
-    file: "0018-baja-irradiancia-fv.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0018-baja-irradiancia-fv.md`,
-    title: {
-      es: "Modelo de baja irradiancia FV de Huld (PVGIS) en la cadena pvlib",
-      en: "PVGIS Huld low-irradiance model inside the pvlib yield chain",
-    },
-  },
-  {
-    id: "ADR-0019",
-    file: "0019-red-debil-en-el-evento.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0019-red-debil-en-el-evento.md`,
-    title: {
-      es: "Sensibilidad del evento dinámico ante red débil frente a red fuerte",
-      en: "Dynamic event sensitivity under weak vs normal grid strength",
-    },
-  },
-  {
-    id: "ADR-0020",
-    file: "0020-un-ano-real.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0020-un-ano-real.md`,
-    title: {
-      es: "Un año real en energía con horizonte deslizante de 48 h, auxiliares y térmica",
-      en: "One real year with rolling 48 h lookahead, auxiliaries and thermal model",
-    },
-  },
-  {
-    id: "ADR-0021",
-    file: "0021-lenguaje-visual-de-instrumento.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0021-lenguaje-visual-de-instrumento.md`,
-    title: {
-      es: "Lenguaje visual de instrumento y tipografía tabular",
-      en: "Instrument visual language and tabular typography",
-    },
-  },
-  {
-    id: "ADR-0022",
-    file: "0022-coste-ciclado-bess.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0022-coste-ciclado-bess.md`,
-    title: {
-      es: "Coste nocional de ciclado del BESS en el despacho diario",
-      en: "Notional BESS cycling cost in daily arbitrage optimization",
-    },
-  },
-  {
-    id: "ADR-0023",
-    file: "0023-degradacion-bess-lfp-10-anos.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0023-degradacion-bess-lfp-10-anos.md`,
-    title: {
-      es: "Proyección de degradación LFP a 10 años (NREL BLAST-Lite)",
-      en: "10-year LFP degradation projection (NREL BLAST-Lite)",
-    },
-  },
-  {
-    id: "ADR-0024",
-    file: "0024-motor-ems-reglas-mpc-optimo.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0024-motor-ems-reglas-mpc-optimo.md`,
-    title: {
-      es: "Motor EMS en modo sombra: reglas fijas vs predictivo D-1 y óptimo teórico",
-      en: "Shadow EMS comparison: fixed rules vs predictive D-1 and theoretical optimum",
-    },
-  },
-  {
-    id: "ADR-0025",
-    file: "0025-historico-diario-supabase-y-ledger.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0025-historico-diario-supabase-y-ledger.md`,
-    title: {
-      es: "Histórico diario acumulado en Supabase y JSON estático en live-runs",
-      en: "Cumulative daily ledger in Supabase with static live-runs JSON fallback",
-    },
-  },
-  {
-    id: "ADR-0026",
-    file: "0026-compartimentacion-cuatro-areas.md",
-    href: `${REPO_URL}/blob/main/docs/adr/0026-compartimentacion-cuatro-areas.md`,
-    title: {
-      es: "Compartimentación web en cuatro áreas y separación relato vs operación",
-      en: "Four-area web architecture separating story, live operation, history and engineering",
-    },
-  },
+  adr("0001-planta-de-referencia", "Planta de referencia alineada con el sector FV + BESS en España", "Reference plant aligned with Spain PV + BESS hybrid projects"),
+  adr("0002-emplazamiento-y-dimensionado", "Emplazamiento en Mérida (Vega del Guadiana) y dimensionado final del BESS", "Mérida (Vega del Guadiana) site and final BESS sizing"),
+  adr("0003-activos-3d-con-agentes", "Activos 3D paramétricos generados desde el registro", "Parametric 3D assets generated from the parameter registry"),
+  adr("0004-repositorio-publico", "Repositorio público y licencias (Apache-2.0 y CC BY 4.0)", "Public repository and licensing (Apache-2.0 and CC BY 4.0)"),
+  adr("0005-parametros-diseno-semana-1", "Parámetros de diseño de la semana 1 (FV, BESS, PPC, mercado y red)", "Week 1 engineering design parameters (PV, BESS, PPC, market and grid)"),
+  adr("0006-dependencias-semana-1", "Dependencias del motor Python y compatibilidad bajo Smart App Control", "Python engine dependencies and Windows Smart App Control constraints"),
+  adr("0007-red-thevenin-control-qv-pvgis", "Equivalente de Thévenin en el POI, control Q/V por estatismo y contraste PVGIS", "POI Thevenin equivalent, Q/V voltage droop control and PVGIS benchmark"),
+  adr("0008-dependencias-web-semana-2", "Dependencias web (Vite 7, uPlot, hyparquet y Playwright)", "Web stack dependencies (Vite 7, uPlot, hyparquet and Playwright)"),
+  adr("0009-colores-niveles-de-tension", "Paleta accesible por nivel de tensión verificada para daltonismo", "Accessible voltage-level colour palette verified for colour blindness"),
+  adr("0010-implantacion-del-campo", "Implantación a escala real del campo FV, patio BESS y subestación", "Full-scale layout of the PV field, BESS yard and substation"),
+  adr("0011-dinamica-rms-andes-regf2", "Dinámica RMS del evento con ANDES 2.0 (REGF2 frente a REGCP1)", "RMS event dynamics with ANDES 2.0 (REGF2 vs REGCP1)"),
+  adr("0012-escena-3d-fotorrealista-activos-y-flujos", "Escena 3D fotorrealista, subestación completa, flujos ADR 0009 y despiece BESS", "Photorealistic 3D scene, full substation, ADR 0009 flows and BESS cutaway"),
+  adr("0013-tolerancias-de-validacion", "Tolerancias de validación física y eléctrica con fuente", "Sourced physical and electrical validation tolerances"),
+  adr("0014-dias-reales-diarios", "Simulación diaria automática en la rama live-runs (observado y programa)", "Automated daily simulation on the live-runs branch (observed and scheduled)"),
+  adr("0015-la-planta-ahora", "Simulación intradiaria del día en curso (satélite hasta ahora y previsión)", "Intraday simulation of today (satellite up to now plus forecast)"),
+  adr("0016-demanda-peninsular-redata", "Demanda peninsular real y prevista de Red Eléctrica (REData)", "Real and forecast peninsular demand from Red Eléctrica (REData)"),
+  adr("0017-nubes-reales-y-plano-de-apertura", "Nubes reales en los días automáticos y cielo en la escena 3D", "Real cloud cover on live days and sky rendering in the 3D scene"),
+  adr("0018-baja-irradiancia-fv", "Modelo de baja irradiancia FV de Huld (PVGIS) en la cadena pvlib", "PVGIS Huld low-irradiance model inside the pvlib yield chain"),
+  adr("0019-red-debil-en-el-evento", "Sensibilidad del evento dinámico ante red débil frente a red fuerte", "Dynamic event sensitivity under weak vs normal grid strength"),
+  adr("0020-un-ano-real", "Un año real en energía con horizonte deslizante de 48 h, auxiliares y térmica", "One real year with rolling 48 h lookahead, auxiliaries and thermal model"),
+  adr("0021-lenguaje-visual-de-instrumento", "Lenguaje visual de instrumento y tipografía tabular", "Instrument visual language and tabular typography"),
+  adr("0022-coste-ciclado-bess", "Coste nocional de ciclado del BESS en el despacho diario", "Notional BESS cycling cost in daily arbitrage optimization"),
+  adr("0023-degradacion-bess-lfp-10-anos", "Proyección de degradación LFP a 10 años (NREL BLAST-Lite)", "10-year LFP degradation projection (NREL BLAST-Lite)"),
+  adr("0024-motor-ems-reglas-mpc-optimo", "Motor EMS en modo sombra: reglas fijas vs predictivo D-1 y óptimo teórico", "Shadow EMS comparison: fixed rules vs predictive D-1 and theoretical optimum"),
+  adr("0025-historico-diario-supabase-y-ledger", "Histórico diario acumulado en Supabase y JSON estático en live-runs", "Cumulative daily ledger in Supabase with static live-runs JSON fallback"),
+  adr("0026-compartimentacion-cuatro-areas", "Compartimentación web en cuatro áreas y separación relato vs operación", "Four-area web architecture separating story, live operation, history and engineering"),
+  adr("0028-licencias-de-datos-y-frontera-del-codigo", "Licencias de los datos de terceros y frontera con el código", "Third-party data licences and their boundary with the code"),
+  adr("0029-recorte-por-restricciones-erni", "Escenario de recorte por restricciones de red en el nudo de Mérida", "Curtailment scenario for grid constraints at the Mérida node"),
+  adr("0030-huecos-de-tension-rms", "Respuesta a un hueco de tensión, simulada en RMS", "Response to a voltage dip, simulated in RMS"),
+  adr("0031-control-de-tension", "Servicio de control de tensión de la planta", "Voltage control service of the plant"),
+  adr("0032-recorrido-de-una-pregunta", "El recorrido responde a una sola pregunta", "The tour answers a single question"),
+  adr("0033-bibliografia-y-citas", "Bibliografía y citas de cada parámetro", "Bibliography and citations of each parameter"),
+  adr("0034-direccion-visual-sobria", "Dirección visual sobria, sustituida por la 0046", "Sober visual direction, replaced by 0046"),
+  adr("0035-vigencia-de-normas-citadas", "Vigencia de las normas citadas", "Whether the cited rules are still in force"),
+  adr("0036-proyectos-reales-del-boe", "Proyectos reales de hibridación publicados en el BOE", "Real hybrid projects published in the Spanish official gazette"),
+  adr("0037-almacenamiento-historico", "Almacenamiento del histórico de días reales", "Storage of the growing record of real days"),
+  adr("0038-precio-capturado-y-canibalizacion", "Precio capturado y canibalización solar", "Captured price and solar cannibalisation"),
+  adr("0039-matriz-sensibilidad-bess", "Por qué este tamaño de batería y no otro", "Why this battery size and not another"),
+  adr("0040-clientes-de-contraste-de-datos", "Contraste de las entradas con AEMET, CAMS y ENTSO-E", "Input cross-check against AEMET, CAMS and ENTSO-E"),
+  adr("0041-relato-en-scroll", "Relato por desplazamiento, un capítulo por pantalla", "Story told by scrolling, one chapter per screen"),
+  adr("0042-de-donde-sale-el-ingreso-de-la-bateria", "De dónde sale el ingreso que añade la batería", "Where the revenue added by the battery comes from"),
+  adr("0043-acierto-de-la-prevision", "Cuánto acierta la previsión del día anterior", "How accurate the day-ahead forecast is"),
+  adr("0044-archivo-de-dias-y-huecos", "Archivo de días cerrados y sus huecos", "Archive of closed days and its gaps"),
+  adr("0045-servicios-de-red-en-la-web", "Servicios de red en esta página", "Grid services on this page"),
+  adr("0046-cal-y-zocalo-y-motor-grafico", "Dirección visual «Cal y zócalo» y motor gráfico", "“Lime and plinth” visual direction and graphics engine"),
+  adr("0047-datos-del-aire-y-diezminutal", "Irradiancia de 10 minutos, aire del día y subastas intradiarias", "10-minute irradiance, air of the day and intraday auctions"),
+  adr("0048-dependencias-de-la-escena-y-los-activos", "Dependencias de la escena y de los modelos 3D", "Dependencies of the scene and the 3D models"),
 ];
 
 export function adrHref(decidedIn: string | null): string | null {
