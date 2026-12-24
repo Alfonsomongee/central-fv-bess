@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parseEquipment } from "../data/equipment";
 import { parseLayout } from "../data/layout";
-import { parseRegistry } from "../data/registry";
+import { parseRegistry, registryNumber } from "../data/registry";
 import { equipmentRects } from "../equipment/sheet";
 import { buildFilm } from "../stage/camera/film";
 import { cutawayCameraPose, equipmentCameraPose, type Vec3 } from "./cameras";
@@ -36,7 +36,7 @@ describe("pan limits", () => {
   // The tour and the directory set the orbit target; the pan clamp runs on every change of the
   // controls, so a target outside the box would be pulled aside and the step would look past its subject.
   it("never moves the target of a shot of the film", () => {
-    for (const shot of Object.values(buildFilm(layout, substationPlan(layout, registry)).chapters).flat()) {
+    for (const shot of Object.values(buildFilm(layout, substationPlan(layout, registry), registryNumber(registry, "pv.tracker_axis_height_m")).chapters).flat()) {
       for (const { target } of [shot.from, shot.to ?? shot.from]) expect(clampPanTarget(target, limits), shot.name).toEqual([...target]);
     }
   });

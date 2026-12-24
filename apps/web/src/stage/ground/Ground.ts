@@ -7,7 +7,7 @@ import { toScene } from "../../scene/frame";
 import type { FieldLayout, Rect } from "../../data/layout";
 import type { Registry } from "../../data/registry";
 import type { RowLight } from "../field/rows";
-import { SOIL, SURFACE, YARD } from "../look";
+import { SOIL, SURFACE, SWELL, YARD } from "../look";
 import type { Lamps } from "../plant/lamps";
 import type { SkyLight } from "../sky/SkyLight";
 import { Fn, If, abs, cameraPosition, float, floor, hash, mat3, max, mix, normalWorldGeometry, normalize, positionWorld, scalar, smoothstep, step, texture, uniform, vec2, vec3, vector, type N } from "../tsl";
@@ -166,7 +166,9 @@ export class Ground {
       const grassCover = mix(wild, wild.mul(0.75), light.inside).toVar();
       const dry = vec3(...SOIL.dryGrass).mul(mix(float(1), tuft.a.mul(0.9).add(0.45).mul(patch.g.mul(0.5).add(0.75)), mid));
       const fresh = vec3(...SOIL.greenGrass).mul(tuft.g.mul(0.8).add(0.65));
-      const damp = this.green.mul(1.25).sub(broad.r.mul(0.5)).add(patch.g.mul(0.3)).sub(0.05).clamp(0, 1);
+      // The green of the spring lasts in the hollows, where the water stays.
+      const hollows = smoothstep(0.36, 0.64, n(430, 2.2).b.mul(0.6).add(patch.g.mul(0.4))).toVar();
+      const damp = this.green.mul(hollows.mul(1.9).add(0.25)).sub(broad.r.mul(0.25)).add(tuft.b.mul(0.12)).clamp(0, 1);
       const grass = mix(dry, fresh, damp);
       const earth = mix(vec3(...SOIL.earth), vec3(...SOIL.earthPale), patch.b.mul(0.5).add(field.g.mul(0.5)));
       const base = mix(earth, grass, grassCover.mul(0.92)).toVar();
@@ -253,7 +255,15 @@ export class Ground {
       const uvAt = at.xz.div(3.1);
       const h = texture(sky.noise, uvAt).g;
       const d = vec2(texture(sky.noise, uvAt.add(vec2(e, 0))).g.sub(h), texture(sky.noise, uvAt.add(vec2(0, e))).g.sub(h)).div(e * 3.1).mul(0.05).mul(smoothstep(220, 40, far));
-      return normalize(normalWorldGeometry.add(vec3(d.x.negate().add(grainOf.x), 0, d.y.negate().add(grainOf.y)))).transformDirection(sky.view);
+      const swell = vec2(0, 0).toVar();
+      for (const [period, height] of SWELL) {
+        const p = at.xz.div(period);
+        const s = 0.02;
+        const here = texture(sky.noise, p).r;
+        swell.addAssign(vec2(texture(sky.noise, p.add(vec2(s, 0))).r.sub(here), texture(sky.noise, p.add(vec2(0, s))).r.sub(here)).mul(height / (s * period)));
+      }
+      swell.mulAssign(this.cleared(at).oneMinus());
+      return normalize(normalWorldGeometry.add(vec3(d.x.negate().add(grainOf.x).sub(swell.x), 0, d.y.negate().add(grainOf.y).sub(swell.y)))).transformDirection(sky.view);
     })();
     material.normalNode = vector(bumps);
     material.emissiveNode = vector(lamps.at(at, vec3(0, 1, 0)).mul(surface).mul(1 / Math.PI));

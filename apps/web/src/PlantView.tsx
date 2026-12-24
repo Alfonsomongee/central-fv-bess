@@ -21,6 +21,8 @@ import { substationPlan } from "./scene/substationLayout";
 import { NO_INSETS } from "./scene/viewOffset";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { VideoFallback } from "./scene/VideoFallback";
+import { FilmScreen } from "./cinema/FilmScreen";
+import { useReel } from "./cinema/useReel";
 import { Cover, tourPath } from "./story/Cover";
 import { EventStartLine } from "./story/EventStartLine";
 import { Plinth } from "./story/Plinth";
@@ -28,7 +30,7 @@ import { BALANCE_CHAPTER, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousC
 import { buildFilm } from "./stage/camera/film";
 import { shotOf } from "./stage/camera/shots";
 import { stepStory } from "./story/StoryReel";
-import { useStoryStore } from "./story/storyStore";
+import { counterfactualActive, useStoryStore } from "./story/storyStore";
 import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
 import { parseStoryQuery } from "./story/urlState";
@@ -174,28 +176,30 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   );
 
   const sidePanelOpen = selected !== null || directoryOpen;
-  const film = useMemo(() => (layout && registry ? buildFilm(layout, substationPlan(layout, registry)) : null), [layout, registry]);
+  const film = useMemo(() => (layout && registry ? buildFilm(layout, substationPlan(layout, registry), registryNumber(registry, "pv.tracker_axis_height_m")) : null), [layout, registry]);
+  const reel = useReel({ film, run: runMatches ? run : null, intro, playable: quality !== "video" && !cleanRender, frameReady });
+  const counterfactual = useStoryStore(counterfactualActive);
   // What a panel covers on the right does not count as scene: the shot is centred on the rest.
   const covered = !intro && !phone && (sidePanelOpen || chapter === EVENT_CHAPTER);
   const cameraConfig = useMemo(() => {
     if (!film) return null;
+    if (intro) return { insets: NO_INSETS, living: true, ...(reel.camera ?? { shot: film.cover, entry: `cover-${String(reel.landing)}`, fly: reel.landing > 0 }) };
     const chosen =
-      !intro && cutawayBlock
+      cutawayBlock
         ? cutawayCameraPose(cutawayBlock)
-        : !intro && framedEquipment !== null && framedEquipment === selected?.id
+        : framedEquipment !== null && framedEquipment === selected?.id
           ? equipmentCameraPose(selection)
           : null;
-    const shots = film.chapters[intro ? 0 : entered.chapter];
-    const shot = chosen ? shotOf(chosen) : shots?.[intro ? 0 : entered.beat];
+    const shot = chosen ? shotOf(chosen) : film.chapters[entered.chapter]?.[entered.beat];
     if (!shot) throw new RangeError(`the film has no shot for ${String(entered.chapter)}.${String(entered.beat)}`);
     return {
       insets: covered ? { ...NO_INSETS, right: uiLayout.sidePanelPx } : NO_INSETS,
       shot,
-      entry: intro ? 0 : chapterEntry,
-      fly: !intro && entryAnimated,
-      living: intro,
+      entry: String(chapterEntry),
+      fly: entryAnimated,
+      living: false,
     };
-  }, [film, intro, cutawayBlock, framedEquipment, selected?.id, selection, entered, covered, chapterEntry, entryAnimated]);
+  }, [film, intro, cutawayBlock, framedEquipment, selected?.id, selection, entered, covered, chapterEntry, entryAnimated, reel.camera, reel.landing]);
 
   const sidePanelOpenerRef = useRef<HTMLElement | null>(null);
   const sidePanelOpenRef = useRef(false);
@@ -303,7 +307,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
 
   return (
     <>
-      {!cleanRender && <TopBar />}
+      {!cleanRender && !reel.filming && <TopBar />}
       {!cleanRender && ready && runMatches && !intro && urlReady && catalogue && (
         <button
           type="button"
@@ -313,7 +317,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           {t.dirSkipLink} ({catalogue.byId.size})
         </button>
       )}
-      <main className={intro ? "stage-main stage-main--cover" : "stage-main"} aria-label={intro ? t.introTitle : t.plantMainLabel}>
+      <main className={reel.filming ? "stage-main stage-main--film" : intro ? "stage-main stage-main--cover" : "stage-main"} aria-label={intro ? t.introTitle : t.plantMainLabel}>
         {!cleanRender && !(ready && runMatches && intro) && (
           <h1 className="sr-only">{t.introTitle}</h1>
         )}
@@ -354,10 +358,12 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       selection={intro ? EMPTY_SELECTION : selection}
                       isEventChapter={!intro && chapter === EVENT_CHAPTER}
                       cutawayBlockId={intro ? null : cutawayBlockId}
+                      withoutBattery={reel.filming ? reel.without : !intro && counterfactual}
                       onPick={handlePick}
                       onScroll={handleScroll}
                       keyboardLabel={intro ? null : t.sceneKeyboardLabel}
                       onFrameReady={handleFrameReady}
+                      onFurnished={reel.markPlaceReady}
                       onContextLost={forceVideo}
                     />
                   </Suspense>
@@ -370,10 +376,16 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               {t.sceneLoading}
             </p>
           )}
+          {reel.opening && (
+            <button type="button" className="scene__skip" onClick={reel.leave}>
+              {t.openingSkip}
+            </button>
+          )}
         </div>
-        {!cleanRender && ready && runMatches && intro && (
-          <Cover run={run} registry={registry} />
+        {!cleanRender && ready && runMatches && intro && !reel.filming && (
+          <Cover run={run} registry={registry} onFilm={reel.start} />
         )}
+        {!cleanRender && ready && reel.filming && <FilmScreen run={run} registry={registry} />}
         {!cleanRender && ready && runMatches && !intro && urlReady && (
           <>
             {chapter === EVENT_CHAPTER && validEvent && !sidePanelOpen && (

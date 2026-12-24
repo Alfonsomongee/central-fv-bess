@@ -17,20 +17,25 @@ export const CLOUDS = {
 } as const;
 
 /** Chroma that two narrow bands of the sky model lose against the broad primaries of a screen. */
-export const SKY_CHROMA = 1.3;
+export const SKY_CHROMA = 1.5;
 
 export const EXPOSURE = {
   /** Mid grey of the picture at noon. */
   key: 0.2,
   /** Below 1 the night stays darker than the day, as the eye remembers it. */
-  adaptation: 0.87,
+  adaptation: 0.9,
   /** How much the lens closes when it looks at a bright sky, 0 to 1. */
   lens: 0.72,
   /** Brightness that the lens seeks for the sky it faces, by day and by moonlight. */
-  skyDay: 0.23,
+  skyDay: 0.25,
   /** The same with the sun on the horizon: underexposed, so that the colour of the sky survives. */
-  skyGolden: 0.1,
-  skyNight: 0.024,
+  skyGolden: 0.07,
+  skyNight: 0.06,
+  /** How much the brightest part of a low sun's sky is held back. */
+  burn: 0.62,
+  /** Against a low sun, share of the light that a shot from a hand away keeps, and the metres over which it eases. */
+  closeStop: 0.4,
+  closeM: [0.6, 40],
 } as const;
 
 /** Irradiances with the sun above the atmosphere = 1. */
@@ -74,6 +79,9 @@ export const SOIL = {
   rock: [0.225, 0.2, 0.175],
 } as const;
 
+/** Swells of the pasture too low for the relief, seen only when the light grazes them: period and height in metres. */
+export const SWELL = [[83, 0.75], [27, 0.26]] as const;
+
 /** Photographed surfaces: metres that one copy covers and how much their grain stands out. */
 export const SURFACE = {
   earth: { periodM: 2.48, height: 0.85 },
@@ -88,7 +96,7 @@ export const FLORA = {
   /** Side of a cell with one tuft; radius of the meadow; height of the camera from which none is drawn. */
   grass: { cellM: 0.47, radiusM: 42, fineM: 9, ceilingM: 34, bendM: 0.17 },
   stones: { cellM: 2.1, radiusM: 60, fineM: 12, size: 0.42 },
-  oaks: { cellM: 27, reachM: 3400, clearM: 46, corridorM: 34, treesM: [75, 260], cardM: 900 },
+  oaks: { cellM: 27, reachM: 3400, clearM: 26, corridorM: 34, treesM: [75, 260], cardM: 900 },
   /** The sun bleaches a photographed leaf; a holm oak is darker and more olive. */
   leaf: [0.6, 0.66, 0.46],
   /** Months of the pasture: 0 is August, 1 is the green after the rains. January first. */
@@ -102,7 +110,7 @@ export const GLASS = {
   cell: [0.0065, 0.0095, 0.02],
   gap: [0.03, 0.034, 0.042],
   frame: [0.42, 0.43, 0.44],
-  back: [0.16, 0.17, 0.18],
+  back: [0.25, 0.26, 0.27],
   dust: [0.42, 0.33, 0.22],
   dustCover: 0.035,
   /** Reflectance of the coated glass seen head-on. */
@@ -114,10 +122,16 @@ export const GLASS = {
 } as const;
 
 /** `goldenBalance`: white balance with the sun on the horizon; it takes out the olive that AgX leaves in deep oranges. */
-export const POST = { goldenBalance: [1.1, 0.9, 1.16], samples: 4, bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.26, contrast: 1.16, vignette: 0.16 } as const;
+export const POST = { goldenBalance: [1.1, 0.9, 1.16], samples: 4, bloom: 0.09, bloomRadius: 0.65, bloomThreshold: 1.1, saturation: 1.26, contrast: 1.3, vignette: 0.16 } as const;
 
 /** Yard luminaires: neutral white, so that gold stays the colour of the energy. */
 export const LAMP = { colour: [1, 0.96, 0.88], intensity: 620, reachM: 34, heightM: 8, everyM: 32, onBelowDeg: -1.5, fullBelowDeg: -4 } as const;
+
+/** The lens of the close shots: f-number, samples of the disc, largest radius in pixels, and light that a point may spread. */
+export const BLUR = { fNumber: 5.6, taps: 44, mostPx: 15, fromPx: 0.7, brightest: 6 } as const;
+
+/** Dust on a module seen from a hand away: drops of a muddy rain that dried, and grains that catch the sun. */
+export const GRIME = { reachM: 7, dropM: 0.042, grainM: 0.0022, veil: 0.3, dull: 0.8, glow: 0.5 } as const;
 
 interface Paint {
   readonly colour: readonly [number, number, number];
@@ -162,7 +176,7 @@ export const ENERGY = {
   glimmer: 0.1,
   /** Red oxide over the modules whose energy nobody takes. The interface uses the same pigment for what is lost. */
   lost: [0.33, 0.032, 0.012],
-  gain: { row: 1.1, trench: 1.7, line: 6.5, store: 3.2 },
+  gain: { row: 1.1, trench: 1.7, line: 4.6, store: 3.2 },
 } as const;
 
 /** Air of a day whose weather layers are not published: a light westerly and the usual haze of the region. */

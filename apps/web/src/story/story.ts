@@ -58,7 +58,7 @@ export interface ChapterSpec {
    */
   readonly counterfactualHeadline?: string;
   readonly values: Readonly<Record<string, ValueSpec>>;
-  /** Names of `values` that the panel shows outside the text (bars of the balance). */
+  /** Names of `values` shown outside the text: the bars of the balance, or a caption of the film. */
   readonly extra?: readonly string[];
   /** `{placeholders}` that are dates of the year's period, written in words. */
   readonly dates?: Readonly<Record<string, "start" | "end">>;
@@ -114,10 +114,12 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     values: {
       revenue: kpi("hybrid_revenue_eur", "€"),
       cfRevenue: kpi("pv_only_revenue_eur", "€"),
+      soiling: reg("pv.dc_soiling_loss_pct", "%"),
       pvDc: reg("pv.dc_power_mwp", "MWp"),
       bessPower: reg("bess.power_mw", "MW"),
       bessEnergy: reg("bess.energy_mwh", "MWh"),
     },
+    extra: ["soiling"],
   },
   {
     id: 1,

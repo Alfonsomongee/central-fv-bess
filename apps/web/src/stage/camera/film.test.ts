@@ -15,7 +15,7 @@ const read = async (p: string) => JSON.parse(await readFile(new URL(p, pub), "ut
 const layout = parseLayout(await read("layout/layout.json"));
 const registry = parseRegistry(await read("registry/registry.json"));
 const plan = substationPlan(layout, registry);
-const film = buildFilm(layout, plan);
+const film = buildFilm(layout, plan, registryNumber(registry, "pv.tracker_axis_height_m"));
 const flat = (): number => 0;
 const floor = clearance(pickBoxes(layout, registry, flat), flat, registryNumber(registry, "pv.tracker_axis_height_m"));
 

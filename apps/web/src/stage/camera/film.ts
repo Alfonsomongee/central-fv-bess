@@ -21,6 +21,8 @@ export interface FilmShot extends Shot {
 export interface Film {
   /** From a fingertip of glass to the whole plant. */
   readonly opening: readonly FilmShot[];
+  /** Where the cover rests, and where its opening ends. */
+  readonly cover: FilmShot;
   /** Shots of each chapter, in the order in which scrolling tells them. */
   readonly chapters: Readonly<Record<number, readonly [FilmShot, ...FilmShot[]]>>;
 }
@@ -41,7 +43,7 @@ function shot(name: string, focalMm: number, from: readonly [Plan, Plan], to: re
   };
 }
 
-export function buildFilm(layout: FieldLayout, plan: SubstationPlan): Film {
+export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxisM: number): Film {
   const yards = layout.bessBlocks.map((b) => b.rect);
   const yard: Rect = [Math.min(...yards.map((r) => r[0])), Math.min(...yards.map((r) => r[1])), Math.max(...yards.map((r) => r[2])), Math.max(...yards.map((r) => r[3]))];
   const [be, bn] = centre(yard);
@@ -60,10 +62,21 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan): Film {
   const east = Math.max(...middle.map((r) => r[2]));
   const tower = plan.towerPoints[1] ?? plan.poiCenter;
 
+  // The row nearest to the way in; its modules are nearly flat when the sun comes up.
+  const first = layout.pvBlocks.filter((b) => b.rect[1] === near.rect[1]).sort((a, b) => Math.abs(a.rect[0] - be + 190) - Math.abs(b.rect[0] - be + 190))[0] ?? near;
+  const [oe, on] = [first.rect[0] + first.trackerWidthM / 2, first.rect[1]];
+  const glass = trackerAxisM + 0.1;
+  const wake = shot("The plant wakes", 30, [[be - 318, 92, sn - 295], [be + 252, 0, fn - 266]], [[be - 300, 86, sn - 276], [be + 252, 0, fn - 262]], 60);
+
   return {
-    opening: [],
+    opening: [
+      // The first module of the row that the sun reaches first, seen from a hand away and against the light.
+      shot("Dust on the glass", 40, [[oe - 0.95, glass + 0.23, on + 0.55], [oe - 0.55, glass + 0.147, on + 0.74]], [[oe - 0.98, glass + 0.29, on + 0.95], [oe - 0.56, glass + 0.18, on + 1.15]], 6.5),
+      wake,
+    ],
+    cover: wake,
     chapters: {
-      0: [shot("The plant wakes", 28, [[215 + se, 76, sn - 150], [se - 135, 0, sn + 145]], [[190 + se, 68, sn - 132], [se - 135, 0, sn + 150]], 40)],
+      0: [wake],
       1: [
         shot("Between two rows", 24, [[ne + 38, 1.15, nn - 5], [ne + 41, 1.7, nn + 40]], [[ne + 38, 1.5, nn + 6], [ne + 41, 1.9, nn + 60]], 13),
         shot("Trackers to the horizon", 40, [[ne + 210, 9, nn - 30], [ne + 60, 0, nn + 70]], [[ne + 190, 12, nn - 28], [ne + 50, 0, nn + 80]], 15),

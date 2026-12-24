@@ -8,9 +8,9 @@ import type { FieldLayout } from "../../data/layout";
 import type { Energy } from "../energy/Energy";
 import type { Relief } from "../ground/relief";
 import { Instances, PLACE } from "../instances";
-import { ENERGY, GLASS } from "../look";
+import { ENERGY, GLASS, GRIME } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
-import { Fn, abs, attribute, cameraPosition, cos, float, floor, fract, frontFacing, fwidth, hash, max, min, mix, normalize, positionGeometry, positionWorld, normalGeometry, sin, smoothstep, texture, uniform, varying, vec3, scalar, vector, type N } from "../tsl";
+import { Fn, If, abs, attribute, cameraPosition, cos, float, floor, fract, frontFacing, fwidth, hash, max, min, mix, normalize, positionGeometry, positionWorld, normalGeometry, sin, smoothstep, texture, uniform, varying, vec2, vec3, scalar, vector, type N } from "../tsl";
 import { FAR_FIELD } from "./FarField";
 
 export interface TrackerPart {
@@ -116,7 +116,7 @@ export class Trackers {
     const { moduleWidth, moduleLength } = size;
     const along = local.y;
     const across = local.x.add(moduleLength / 2);
-    const moduleIndex = floor(along.div(moduleWidth));
+    const moduleIndex = floor(along.div(moduleWidth)).add(64);
     const h1 = hash(moduleIndex.add(seed.mul(911)));
     const h2 = hash(moduleIndex.mul(1.7).add(seed.mul(377)).add(5));
     const seam = line(along, moduleWidth, 0.05);
@@ -125,7 +125,8 @@ export class Trackers {
     const cells = max(line(along, moduleWidth / 6, 0.004), line(across, moduleLength / 24, 0.004));
     const middle = line(across.add(moduleLength / 2), moduleLength, 0.022);
     const busbar = line(along, moduleWidth / 6 / 10, 0.0011).mul(0.35);
-    const front = frontFacing.select(1, 0).toFloat();
+    // The side with the cells, whichever way the triangle is wound: far away the module is a closed box.
+    const front = smoothstep(0.4, 0.6, varying(normalGeometry.y)).toVar();
     const face = Fn(() => {
       const cell = vec3(...GLASS.cell).mul(h1.mul(0.5).add(0.75));
       const cellFace = mix(mix(cell, vec3(...GLASS.gap), max(cells, middle)), vec3(0.2, 0.2, 0.21), busbar);
@@ -135,9 +136,42 @@ export class Trackers {
       const back = mix(vec3(...GLASS.back).mul(mix(float(0.55), float(1), cells)), vec3(...GLASS.frame), frame);
       return mix(back, top, front);
     })();
+    /** x: dust that covers the glass, y: grain that shines. Only in the model seen from a hand away. */
+    const grime = Fn(() => {
+      const out = vec2(0, 0).toVar();
+      if (level > 0) return out;
+      If(positionWorld.distance(cameraPosition).lessThan(GRIME.reachM), () => {
+        // `hash` takes whole numbers from zero up.
+        const here = local.add(vec2(seed.mul(13).add(5), 100)).toVar();
+        const cloudy = texture(sky.noise, here.mul(0.9)).level(0).r.toVar();
+        const veil = smoothstep(0.3, 0.75, cloudy).mul(0.7).add(0.3).toVar();
+        for (const [size, salt] of [[GRIME.dropM, 3], [GRIME.dropM * 0.43, 17], [GRIME.dropM * 0.2, 29]] as const) {
+          const q = here.div(size);
+          const id = floor(q).toVar();
+          const lot = hash(id.x.mul(127.1).add(id.y.mul(311.7)).add(salt)).toVar();
+          const spot = hash(lot.mul(913).add(1)).toVar();
+          const off = fract(q).sub(vec2(spot.mul(0.4).add(0.3), hash(lot.mul(571).add(2)).mul(0.4).add(0.3)));
+          const r = off.length().add(texture(sky.noise, q.mul(0.21)).level(0).g.sub(0.5).mul(0.09)).toVar();
+          const radius = spot.mul(0.16).add(0.12);
+          const soft = max(fwidth(q.x), 0.02);
+          const ring = smoothstep(float(0.05).add(soft), 0, abs(r.sub(radius)));
+          const washed = smoothstep(radius, radius.sub(0.06), r);
+          const falls = smoothstep(0.42, 0.5, lot);
+          veil.assign(mix(veil, veil.mul(0.45), washed.mul(falls)));
+          veil.addAssign(ring.mul(falls).mul(lot.mul(0.9)));
+        }
+        const g = here.div(GRIME.grainM);
+        const cell = floor(g).toVar();
+        const each = hash(cell.x.mul(269.5).add(cell.y.mul(183.3)).add(7)).toVar();
+        const speck = smoothstep(0.42, 0.12, fract(g).sub(0.5).length()).mul(smoothstep(0.9, 1, each));
+        const near = smoothstep(GRIME.reachM, GRIME.reachM * 0.25, positionWorld.distance(cameraPosition));
+        out.assign(vec2(veil.mul(near), speck.mul(smoothstep(0.9, 0.25, fwidth(g.x))).mul(near)));
+      });
+      return out;
+    })();
     const { light, wasted } = energy.onRow(positionWorld, seed);
     // What the market throws away turns to red oxide: that glass gives nothing to anyone.
-    m.colorNode = vector(mix(face, vec3(...ENERGY.lost), wasted.mul(front).mul(0.92)));
+    m.colorNode = vector(mix(mix(face, vec3(...GLASS.dust), grime.x.mul(GRIME.veil).add(grime.y.mul(0.5)).mul(front)), vec3(...ENERGY.lost), wasted.mul(front).mul(0.92)));
     m.metalness = 0;
     m.roughnessNode = scalar(mix(float(0.55), mix(float(0.17), float(0.45), frame), front));
     m.envMapIntensity = 0.6;
@@ -150,13 +184,19 @@ export class Trackers {
       const fresnel = float(GLASS.f0).add(float(1 - GLASS.f0).mul(facing.oneMinus().pow(5)));
       const mirrored = view.reflect(n).toVar();
       const lifted = normalize(vec3(mirrored.x, max(abs(mirrored.y), 0.012), mirrored.z));
-      return sky.reflected(lifted).mul(min(fresnel, 0.92)).mul(frame.mul(0.6).oneMinus()).mul(front).mul(wasted.mul(-0.72).add(1));
+      return sky.reflected(lifted).mul(min(fresnel, 0.92)).mul(frame.mul(0.6).oneMinus()).mul(front).mul(wasted.mul(-0.72).add(1)).mul(grime.x.mul(GRIME.dull).add(grime.y.mul(0.85)).clamp(0, 0.96).oneMinus());
     })();
     // Close by, the pulse runs under the cells and gathers on the edge of the row; from afar that edge is a
     // small part of a pixel and what is left is a glimmer on the glass, the same as on the sheet of the far field.
     const close = smoothstep(190, 25, positionWorld.distance(cameraPosition));
     const gathered = edge.mul(3).add(frame.oneMinus().mul(0.075));
     const glow = vec3(...ENERGY.colour).mul(light).mul(mix(float(ENERGY.glimmer), gathered, close)).mul(wasted.oneMinus());
-    m.emissiveNode = vector(mirror.add(glow));
+    // Dust sends most of the light onwards: against a low sun it burns.
+    const against = Fn(() => {
+      const view = normalize(positionWorld.sub(cameraPosition));
+      const towards = max(view.dot(sky.clouds.source), 0).pow(5);
+      return sky.diffuse(sky.clouds.source).mul(vec3(...GLASS.dust)).mul(towards).mul(grime.x.mul(GRIME.veil).add(grime.y)).mul(GRIME.glow);
+    })();
+    m.emissiveNode = vector(mirror.add(glow).add(against));
   }
 }

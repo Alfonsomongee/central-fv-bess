@@ -20,6 +20,8 @@ export type StageQuality = "high" | "low";
 
 export interface DirectorEvents {
   readonly onReady: () => void;
+  /** The stars, the grass and the trees are in place, or will not come. */
+  readonly onFurnished: () => void;
   readonly onPick: (id: string | null) => void;
   /** The wheel over the scene, while the visitor has not taken the camera; false leaves it to the zoom. */
   readonly onScroll: (e: WheelEvent) => boolean;
@@ -129,7 +131,10 @@ export class Director {
 
   /** What the first picture does without: stars, the grain of the ground, and then grass and trees. */
   private async furnish(): Promise<void> {
-    if (this.furnished) return;
+    if (this.furnished) {
+      this.events?.onFurnished();
+      return;
+    }
     this.furnished = true;
     const base = import.meta.env.BASE_URL;
     const { stage } = this;
@@ -142,12 +147,14 @@ export class Director {
     try {
       await stage.plant(base);
     } catch {
+      this.events?.onFurnished();
       return;
     }
     this.preparing = true;
     await stage.prepare();
     this.preparing = false;
     redraw();
+    this.events?.onFurnished();
   }
   private furnished = false;
 
@@ -163,8 +170,9 @@ export class Director {
     this.wake();
   }
 
-  show(shot: Shot, fly: boolean): void {
-    if (fly) this.rig.fly(shot);
+  /** `seconds` is what the flight takes; without it, what its length asks for. */
+  show(shot: Shot, fly: boolean, seconds?: number): void {
+    if (fly) this.rig.fly(shot, seconds);
     else this.rig.cut(this.calm.matches ? { from: shot.from } : shot);
   }
 
@@ -243,6 +251,7 @@ export class Director {
     const clouds = this.stage.advance();
     if (this.opening) this.opening = this.stage.equipment.advance(seconds, this.calm.matches);
     this.lifeLeft = Math.max(0, this.lifeLeft - seconds);
+    this.stage.setLens(...this.rig.lens);
     this.stage.tick(seconds * Math.min(1, this.lifeLeft / LIFE.fade));
     this.stage.render();
     this.crisp = this.governor.scale === 1;

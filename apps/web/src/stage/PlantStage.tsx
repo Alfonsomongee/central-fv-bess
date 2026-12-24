@@ -6,7 +6,6 @@ import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead } from "../data/store";
 import { useEventStore } from "../data/event";
 import type { FreeAreaInsets } from "../scene/viewOffset";
-import { counterfactualActive, useStoryStore } from "../story/storyStore";
 import { loadStageAssets } from "./assets";
 import type { Shot } from "./camera/Rig";
 import { theDirector, type Director, type StageQuality } from "./Director";
@@ -17,8 +16,10 @@ import { airFromSunlight, stageView, type PlantRatings, type StageView } from ".
 export interface StageCamera {
   readonly shot: Shot;
   /** Changes every time the page asks for the shot again. */
-  readonly entry: number;
+  readonly entry: string;
   readonly fly: boolean;
+  /** Seconds of the flight, where the film sets them. */
+  readonly flightS?: number;
   /** On the cover the scene stays alive for longer. */
   readonly living: boolean;
   readonly insets: FreeAreaInsets;
@@ -32,12 +33,15 @@ export interface PlantStageProps {
   readonly camera: StageCamera;
   readonly selection: readonly Rect[];
   readonly isEventChapter: boolean;
+  /** Shows the counterfactual plant, without its battery. */
+  readonly withoutBattery: boolean;
   readonly cutawayBlockId: string | null;
   readonly onPick: (id: string | null) => void;
   readonly onScroll: (e: WheelEvent) => boolean;
   /** Name of the scene for the keyboard; null where the arrows do not move it. */
   readonly keyboardLabel: string | null;
   readonly onFrameReady: () => void;
+  readonly onFurnished: () => void;
   readonly onContextLost: () => void;
 }
 
@@ -59,13 +63,12 @@ export function plantRatings(registry: Registry): PlantRatings {
 const wantsWebGL = (): boolean => new URLSearchParams(window.location.search).get("gpu") === "webgl";
 
 export function PlantStage(props: PlantStageProps) {
-  const { layout, registry, run, quality, camera, selection, isEventChapter, cutawayBlockId, keyboardLabel } = props;
+  const { layout, registry, run, quality, camera, selection, isEventChapter, cutawayBlockId, keyboardLabel, withoutBattery } = props;
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   latest.current = props;
   const [director, setDirector] = useState<Director | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
-  const withoutBattery = useStoryStore(counterfactualActive);
   const ratings = useMemo(() => plantRatings(registry), [registry]);
   const air = useMemo(() => airFromSunlight(run), [run]);
 
@@ -89,6 +92,9 @@ export function PlantStage(props: PlantStageProps) {
           {
             onReady: () => {
               latest.current.onFrameReady();
+            },
+            onFurnished: () => {
+              latest.current.onFurnished();
             },
             onPick: (id) => {
               latest.current.onPick(id);
@@ -136,10 +142,13 @@ export function PlantStage(props: PlantStageProps) {
 
   // Only a new entry moves the camera: the shot can be recomputed with the same content.
   const shownEntry = useRef<string | null>(null);
-  const entryKey = `${String(camera.entry)}:${String(camera.living)}`;
+  const entryKey = `${camera.entry}:${String(camera.living)}`;
   useEffect(() => {
     if (!director) return;
-    if (shownEntry.current !== null && shownEntry.current !== entryKey) director.show(latest.current.camera.shot, latest.current.camera.fly);
+    if (shownEntry.current !== null && shownEntry.current !== entryKey) {
+      const { shot, fly, flightS } = latest.current.camera;
+      director.show(shot, fly, flightS);
+    }
     shownEntry.current = entryKey;
     director.live(latest.current.camera.living ? LIFE.coverSeconds : LIFE.seconds);
   }, [director, entryKey]);

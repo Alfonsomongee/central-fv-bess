@@ -78,7 +78,7 @@
 
 .cover__enter {
   display: inline-flex;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   grid-column: 2;
   align-items: center;
   min-height: 52px;
@@ -98,6 +98,27 @@
 .cover__enter:focus-visible {
   outline: 3px solid var(--color-battery);
   outline-offset: 3px;
+}
+
+.cover__film {
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: end;
+  min-height: 44px;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.cover__film:hover {
+  color: var(--color-text);
 }
 
 @media (min-width: 768px) and (max-width: 1180px) {
@@ -174,5 +195,11 @@
     grid-column: 1;
     justify-content: center;
     margin-top: var(--space-1);
+  }
+
+  .cover__film {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: center;
   }
 }

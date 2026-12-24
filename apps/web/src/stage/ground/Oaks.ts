@@ -59,7 +59,7 @@ export function oakPlaces(layout: FieldLayout, kinds: number): OakPlace[] {
       const away = Math.hypot(Math.max(f[0] - e, 0, e - f[2]), Math.max(south - 40 - north, 0, north - f[3]));
       if (away < clearM || (north < south && Math.abs(e) < corridorM)) continue;
       // Open pasture between the groves, and a tree here and there.
-      const chance = 0.05 + 0.5 * Math.min(1, Math.max(0, (groves(x, z) - 0.46) / 0.2));
+      const chance = 0.08 + 0.5 * Math.min(1, Math.max(0, (groves(x, z) - 0.42) / 0.2));
       if (cellHash(i, j, 23) > chance) continue;
       out.push({ x, z, size: 0.75 + 0.5 * cellHash(i, j, 24), kind: Math.floor(cellHash(i, j, 25) * kinds) });
     }

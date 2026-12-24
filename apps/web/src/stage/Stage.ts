@@ -15,7 +15,8 @@ import { Meadow } from "./ground/Meadow";
 import { Oaks } from "./ground/Oaks";
 import { createRelief, type Relief } from "./ground/relief";
 import { Surfaces } from "./ground/Surfaces";
-import { DARK_VISION, EXPOSURE, FLORA, LAMP, NIGHT, POST } from "./look";
+import { BLUR, DARK_VISION, EXPOSURE, FLORA, LAMP, NIGHT, POST } from "./look";
+import { blurAtInfinity, lensBlur } from "./lensBlur";
 import { createNoise } from "./noise";
 import { SkyLight, type SkyState } from "./sky/SkyLight";
 import { viewFrustum } from "./instances";
@@ -23,7 +24,7 @@ import { lampPlaces } from "./plant/dressing";
 import { Lamps } from "./plant/lamps";
 import { Plant } from "./plant/Plant";
 import { loadStars, type Stars } from "./sky/stars";
-import { Fn, float, luminance, max, mix, renderOutput, screenUV, smoothstep, uniform, vec3, vec4, type N } from "./tsl";
+import { Fn, float, luminance, max, mix, renderOutput, screenSize, screenUV, smoothstep, uniform, vec3, vec4, type N } from "./tsl";
 
 export interface StageOptions {
   readonly canvas: HTMLCanvasElement;
@@ -56,7 +57,12 @@ export class Stage {
   private readonly layout: FieldLayout;
   private readonly quality: "high" | "low";
   private readonly pipeline: RenderPipeline;
+  /** The same picture through a lens with a short depth of field, for the close shots alone. */
+  private readonly closeUp: RenderPipeline;
   private readonly scenePass: PassNode;
+  private readonly focus = uniform(1);
+  private readonly near = uniform(1);
+  private readonly blurPx = uniform(0);
   private readonly noise: ReturnType<typeof createNoise>;
   private readonly lens = uniform(1);
   private readonly dark = uniform(0);
@@ -65,6 +71,8 @@ export class Stage {
   private night = 0;
   /** Brightness that the lens seeks by day: lower with the sun on the horizon. */
   private daySky: number = EXPOSURE.skyDay;
+  /** 1 with the sun on the horizon, 0 by day and at night. */
+  private warm = 0;
   private readonly forward = new Vector3();
   private readonly seen = new Vector3(Infinity, 0, 0);
 
@@ -113,8 +121,8 @@ export class Stage {
     const glow = bloom(colour as never, POST.bloom, POST.bloomRadius, POST.bloomThreshold) as unknown as N;
     this.pipeline = new RenderPipeline(renderer);
     this.pipeline.outputColorTransform = false;
-    this.pipeline.outputNode = Fn(() => {
-      const c = max(colour.rgb.add(glow.rgb), 0).mul(this.lens).toVar();
+    const develop = (light: N): N => Fn(() => {
+      const c = max(light.add(glow.rgb), 0).mul(this.lens).toVar();
       c.mulAssign(this.balance);
       const centre = screenUV.sub(0.5);
       c.mulAssign(float(1).sub(centre.dot(centre).mul(2 * POST.vignette)));
@@ -125,6 +133,10 @@ export class Stage {
       const graded = max(mix(vec3(grey), c, POST.saturation), 0).div(0.18).pow(POST.contrast).mul(0.18);
       return renderOutput(vec4(graded, 1), AgXToneMapping, SRGBColorSpace);
     })();
+    this.pipeline.outputNode = develop(colour.rgb);
+    this.closeUp = new RenderPipeline(renderer);
+    this.closeUp.outputColorTransform = false;
+    this.closeUp.outputNode = develop(lensBlur(colour, { map: scenePass.getTextureNode("depth") as unknown as N, near: this.near, far: FAR_M }, this.focus, this.blurPx, screenSize));
   }
 
   /** Compiles every shader of the first picture without holding the page. */
@@ -186,8 +198,8 @@ export class Stage {
     this.dark.value = DARK_VISION.strength * this.night;
     const golden = Math.min(1, Math.max(0, (18 - (Math.asin(state.sun[1]) * 180) / Math.PI) / 15));
     this.daySky = EXPOSURE.skyDay + (EXPOSURE.skyGolden - EXPOSURE.skyDay) * golden * golden * (3 - 2 * golden);
-    const warm = golden * (1 - this.night);
-    this.balance.value.set(...POST.goldenBalance).subScalar(1).multiplyScalar(warm).addScalar(1);
+    this.warm = golden * (1 - this.night);
+    this.balance.value.set(...POST.goldenBalance).subScalar(1).multiplyScalar(this.warm).addScalar(1);
     // A photocell: the yard lights up as the sun goes down.
     const below = (Math.asin(state.sun[1]) * 180) / Math.PI;
     this.lamps.power.value = Math.min(1, Math.max(0, (LAMP.onBelowDeg - below) / (LAMP.onBelowDeg - LAMP.fullBelowDeg)));
@@ -201,6 +213,12 @@ export class Stage {
   /** Carries on with the clouds of the last `setSky`. Returns whether they are still changing. */
   advance(): boolean {
     return this.sky.advance(this.renderer, this.scene);
+  }
+
+  /** Lens and distance in focus. */
+  setLens(focalMm: number, focusM: number): void {
+    this.focus.value = focusM;
+    this.blurPx.value = (blurAtInfinity(focalMm, focusM) * this.renderer.domElement.width) / 2;
   }
 
   /** Seconds of life: the pulses advance and the grass moves. */
@@ -227,7 +245,8 @@ export class Stage {
 
   render(): void {
     const { camera } = this;
-    camera.near = Math.min(2, Math.max(0.08, (camera.position.y - this.relief(camera.position.x, camera.position.z)) * 0.08));
+    camera.near = Math.min(2, Math.max(0.08, (camera.position.y - this.relief(camera.position.x, camera.position.z)) * 0.08), this.focus.value * 0.2);
+    this.near.value = camera.near;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     this.sky.dome.position.copy(camera.position);
@@ -239,13 +258,17 @@ export class Stage {
       this.stars.mesh.visible = this.stars.power.value > 0.002;
     }
     this.lens.value = Math.min(1.4, Math.max(0.16, (this.daySky ** (1 - this.night) * EXPOSURE.skyNight ** this.night / bright) ** EXPOSURE.lens));
+    // Bent over a mirror the lens sees the sky twice.
+    const over = Math.min(1, Math.max(0, Math.log(EXPOSURE.closeM[1] / this.focus.value) / Math.log(EXPOSURE.closeM[1] / EXPOSURE.closeM[0])));
+    this.lens.value *= 1 - (1 - EXPOSURE.closeStop) * over * this.warm;
+    this.sky.burn.value = EXPOSURE.burn * this.warm * this.lens.value;
     const view = viewFrustum(camera);
     this.trackers.update(camera, view);
     this.equipment.update(camera, view, (2 * Math.tan((camera.fov * Math.PI) / 360)) / this.renderer.domElement.height);
     this.meadow?.update(camera, view);
     this.oaks?.update(camera, view);
     this.aimShadows();
-    this.pipeline.render();
+    (this.blurPx.value > BLUR.fromPx ? this.closeUp : this.pipeline).render();
   }
 
   /** One sharp shadow map around what the camera has near; the rows shade the rest in closed form. */
@@ -278,6 +301,7 @@ export class Stage {
     this.sky.dispose();
     this.noise.dispose();
     this.pipeline.dispose();
+    this.closeUp.dispose();
     void this.renderer.dispose();
   }
 }

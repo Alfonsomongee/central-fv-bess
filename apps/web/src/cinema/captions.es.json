@@ -1,0 +1,15 @@
+{
+  "dust": "se deja en el camino por la suciedad de los vidrios.",
+  "wake": "de módulos en una planta ficticia. El sol, el tiempo y los precios de ese día son reales.",
+  "rows": "de inclinación. Cada fila gira para seguir al sol sin dar sombra a la de al lado.",
+  "field": "llegan a la red a primera hora.",
+  "store": "van a la batería. A mediodía la energía se paga a {price}: no compensa venderla.",
+  "levels": "de carga. La línea de luz de cada contenedor es ese dato.",
+  "lost": "no caben ni en la batería ni en el precio. Lo rojo es sol que se pierde.",
+  "without": "se perderían sin batería (contrafactual): el campo entero.",
+  "dusk": "se pagan cuando ya no hay sol.",
+  "night": "de sol del mediodía, a las diez de la noche.",
+  "transformer": "para salir de viaje: con más tensión se pierde menos por el camino.",
+  "line": "entran en la red. La luna y las estrellas están donde estaban esa noche.",
+  "money": "más en un solo día: {revenue} con batería y {cfRevenue} sin ella. Ingreso bruto del mercado diario, con previsión perfecta."
+}

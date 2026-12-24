@@ -72,11 +72,16 @@ export class Rig {
     return this.legs.length > 0 || this.coasting;
   }
 
+  /** Focal length in millimetres, and metres from the camera to what it looks at. */
+  get lens(): readonly [number, number] {
+    return [Math.exp(this.state[6]?.[0] ?? Math.log(28)), this.o.camera.position.distanceTo(this.controls.target)];
+  }
+
   /** Puts the camera at a framing, with no way in between. */
   cut(shot: Shot): void {
     this.legs = [];
     this.touched = false;
-    this.state = still(toPose(shot.from));
+    this.state = still(this.stand(shot.from));
     this.place();
     if (shot.to) this.drift(shot);
     this.o.onMove();
@@ -86,7 +91,7 @@ export class Rig {
   fly(shot: Shot, seconds?: number): void {
     if (this.touched) this.state = still(this.pose());
     this.touched = false;
-    const to = toPose(shot.from);
+    const to = this.stand(shot.from);
     const time = seconds ?? flightSeconds(this.state, to);
     const leaving = shot.to ? this.leaving(shot) : undefined;
     const options = leaving ? { leaving } : {};
@@ -100,7 +105,17 @@ export class Rig {
     const now = this.pose();
     const [x, y, z] = clampPanTarget([point[0], point[1], point[2]], this.o.limits);
     const d = [x - now[3], y - now[4], z - now[5]] as const;
-    this.fly({ from: { position: [now[0] + d[0], now[1] + d[1], now[2] + d[2]], target: [x, y, z], focalMm: Math.exp(now[6]) } }, 1.1);
+    const { ground } = this.o;
+    const [px, pz] = [now[0] + d[0], now[2] + d[2]];
+    this.fly({ from: { position: [px, now[1] + d[1] - ground(px, pz), pz], target: [x, y - ground(x, z), z], focalMm: Math.exp(now[6]) } }, 1.1);
+  }
+
+  /** The heights of a framing are over the ground of each point. */
+  private stand(f: Framing): Pose {
+    const { ground } = this.o;
+    const [x, y, z] = f.position;
+    const [tx, ty, tz] = f.target;
+    return toPose({ ...f, position: [x, y + ground(x, z), z], target: [tx, ty + ground(tx, tz), tz] });
   }
 
   /** The visitor takes the camera. */
@@ -110,15 +125,15 @@ export class Rig {
   }
 
   private leaving(shot: Shot): Pose {
-    const a = toPose(shot.from);
-    const b = shot.to ? toPose(shot.to) : a;
+    const a = this.stand(shot.from);
+    const b = shot.to ? this.stand(shot.to) : a;
     const k = DRIFT_START / (shot.seconds ?? 12);
     return a.map((v, i) => ((b[i] ?? v) - v) * k) as unknown as Pose;
   }
 
   private drift(shot: Shot): void {
     if (!shot.to) return;
-    this.legs = [{ flight: new Flight(this.state, toPose(shot.to), shot.seconds ?? 12), shot: null }];
+    this.legs = [{ flight: new Flight(this.state, this.stand(shot.to), shot.seconds ?? 12), shot: null }];
     this.clock = 0;
   }
 

@@ -39,6 +39,8 @@ export class SkyLight {
   readonly dome: Mesh;
   readonly dust = uniform(1);
   readonly exposure = uniform(1);
+  /** Burns in a sky brighter than film can hold, keeping its colour; the photograph does it, not the mirrors. */
+  readonly burn = uniform(0);
   /** Direction towards the source that casts the shadows. */
   readonly source = new Vector3(0, 1, 0);
   state: LightState;
@@ -253,7 +255,8 @@ export class SkyLight {
       const maria = texture(this.noise, side.xy.mul(0.11).add(0.31)).r;
       const face = smoothstep(-0.02, 0.12, dot(normal, toSun)).mul(maria.mul(0.9).add(0.45));
       clear.addAssign(this.moonDisc.mul(face).mul(smoothstep(1.05, 0.97, off)));
-      return this.behindClouds(this.maps.detailed(dir), clear);
+      const seen = this.behindClouds(this.maps.detailed(dir), clear).toVar();
+      return seen.div(seen.dot(vec3(0.2126, 0.7152, 0.0722)).mul(this.burn).mul(smoothstep(0, 0.14, dir.y)).add(1));
     })();
   }
 }

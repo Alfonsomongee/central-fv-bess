@@ -1,0 +1,177 @@
+/* The film: the scene as wide as the window, over a strip of the painted plinth that carries its caption. */
+.stage-main--film {
+  inset: 0;
+}
+
+.film__strip {
+  --ink: var(--color-text);
+  --soft: var(--color-text-secondary);
+  --paint: var(--color-bg);
+  z-index: var(--z-chrome);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  box-sizing: border-box;
+  height: clamp(104px, 16dvh, 176px);
+  padding: 0 var(--space-4);
+  color: var(--ink);
+  background: var(--paint);
+  transition: background-color var(--motion-paint) var(--easing), color var(--motion-paint) var(--easing);
+}
+
+.film__strip:focus {
+  outline: none;
+}
+
+.film__strip[data-paint="sun"] {
+  --ink: var(--ink-on-sun);
+  --soft: var(--ink-soft-on-sun);
+  --paint: var(--color-sun);
+}
+
+.film__strip[data-paint="battery"] {
+  --ink: var(--ink-on-battery);
+  --soft: var(--ink-soft-on-battery);
+  --paint: var(--color-battery);
+}
+
+.film__strip[data-paint="night"] {
+  --ink: var(--ink-on-night);
+  --soft: var(--ink-soft-on-night);
+  --paint: var(--color-night);
+}
+
+.film__strip[data-paint="lost"] {
+  --ink: var(--ink-on-lost);
+  --soft: var(--ink-soft-on-lost);
+  --paint: var(--color-lost);
+}
+
+.film__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.film__figure {
+  font-size: clamp(56px, 10.4dvh, 116px);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.film__text {
+  max-width: 40ch;
+  font-size: clamp(var(--fs-md), 2.5dvh, var(--fs-xl));
+  font-stretch: 88%;
+  font-weight: 560;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.film__note {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  color: var(--soft);
+  font-size: var(--fs-xs);
+}
+
+.film__time {
+  color: var(--ink);
+  font-size: var(--fs-xl);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.film__controls {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: var(--z-chrome);
+  display: flex;
+  gap: var(--space-1);
+  opacity: 0;
+  transition: opacity var(--motion-paint) var(--easing);
+}
+
+.film__controls[data-awake],
+.film__controls:has(:focus-visible) {
+  opacity: 1;
+}
+
+.film__button,
+.scene__skip {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  background: var(--color-bg);
+  border: 0;
+  cursor: pointer;
+}
+
+.film__button:hover,
+.scene__skip:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.film__button:focus-visible,
+.scene__skip:focus-visible {
+  outline: 3px solid var(--color-battery);
+  outline-offset: -3px;
+}
+
+.scene__skip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .film__strip {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    row-gap: var(--space-1);
+    height: 34dvh;
+    padding: 0 var(--space-2) env(safe-area-inset-bottom, 0);
+  }
+
+  .film__caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-half);
+  }
+
+  .film__figure {
+    font-size: 72px;
+  }
+
+  .film__note {
+    display: flex;
+    gap: var(--space-1);
+    align-items: baseline;
+  }
+
+  .film__time {
+    font-size: var(--fs-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film__strip,
+  .film__controls {
+    transition: none;
+  }
+}

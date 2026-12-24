@@ -1,19 +1,11 @@
 import type { Locale } from "@vega/units";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
-import { useRunStore } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
 import { dayIncome } from "./MoneyBands";
-import { BALANCE_CHAPTER, chapterTexts, fillChapterText, formatResolved, sunriseStep } from "./story";
-import { prefersReducedMotion, useStoryStore } from "./storyStore";
-
-/** Time that the light of the cover moves; then it holds until the visitor starts the tour. */
-export const COVER_MS = 20_000;
-/** Quarters after sunrise where the cover starts to move, and where it stays without motion. */
-const MOVING_OFFSET_STEPS = 4;
-const STILL_OFFSET_STEPS = 7;
+import { BALANCE_CHAPTER, chapterTexts, fillChapterText, formatResolved } from "./story";
 
 /** Run date `YYYY-MM-DD` as a long local date (calendar day, UTC to avoid shift). */
 export function formatRunDate(isoDate: string, locale: Locale): string {
@@ -32,7 +24,7 @@ export const tourPath = (locale: Locale): string => `${locale === "en" ? "/en" :
  * The cover (PRODUCT §4): the question and its answer painted on the wall. The two bands share scale and zero,
  * so the answer is seen before it is read.
  */
-export function Cover({ run, registry }: { run: RunData; registry: Registry }) {
+export function Cover({ run, registry, onFilm }: { run: RunData; registry: Registry; /** Null where there is no scene to film. */ onFilm: (() => void) | null }) {
   const t = useMessages();
   const locale = useLocale();
   const [, navigate] = useLocation();
@@ -49,20 +41,6 @@ export function Cover({ run, registry }: { run: RunData; registry: Registry }) {
         ),
       )
     : [];
-
-  useEffect(() => {
-    const still = prefersReducedMotion();
-    useRunStore.getState().setStep(Math.min(run.steps - 1, sunriseStep(run) + (still ? STILL_OFFSET_STEPS : MOVING_OFFSET_STEPS)));
-    if (still) return undefined;
-    useStoryStore.getState().play(run);
-    const timer = setTimeout(() => {
-      useStoryStore.getState().pause();
-    }, COVER_MS);
-    return () => {
-      clearTimeout(timer);
-      useStoryStore.getState().pause();
-    };
-  }, [run]);
 
   return (
     <section className="cover" aria-labelledby="cover-title" style={{ "--short": `${income.shortPct.toFixed(2)}%` }}>
@@ -89,6 +67,11 @@ export function Cover({ run, registry }: { run: RunData; registry: Registry }) {
         >
           {t.introEnter.replace("{n}", String(BALANCE_CHAPTER))}
         </a>
+        {onFilm && (
+          <button type="button" className="cover__film" onClick={onFilm}>
+            {t.filmOpen}
+          </button>
+        )}
       </div>
     </section>
   );
