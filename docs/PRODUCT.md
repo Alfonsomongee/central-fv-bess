@@ -27,7 +27,8 @@ cualquier cifra.
 3. **Presupuesto de controles: 5 en la vista principal**: la gráfica con su reproducción y sus capítulos,
    «Seguir», las tres vistas (`El día | Hoy | El año`), «Cómo está hecho» y el idioma. Lo demás sale **solo cuando hace
    falta** (al elegir un equipo, al entrar en un plano) y se va al salir. El control contextual del mediodía es
-   «Con batería / Sin batería». Las fuentes y las definiciones son consulta, no controles.
+   «Con batería / Sin batería». Las fuentes y las definiciones son consulta, no controles. En la portada y en «Hoy», donde
+   la escena se mueve durante dos minutos, hay además «Parar la escena». Lo parado sigue parado en toda la visita.
 4. **La escena es la interfaz.** Se navega desplazándose y tocando la planta. Cada plano mueve la cámara, la hora y la luz.
 5. **Siempre se sabe dónde se está y cómo volver.** Esc cierra lo abierto. Ningún estado sin salida.
 6. **Profundidad bajo demanda:** plano (todos), ficha del equipo (curiosos), «Cómo está hecho» (ingenieros).
@@ -84,8 +85,8 @@ se conserva en `cap=3` (ADR 0032).
 - **Gráfica del día**: precio arriba y potencia abajo, apilada por destino: a la red, por la batería y recortada. Arrastrar la
   hora mueve el sol, los seguidores, la luz y los valores. Si la hora se aparta de la del plano, el rótulo de la cifra dice
   a qué hora es. Reproducir recorre el día entero. Tiene resumen en texto.
-- **Capítulos y planos** (ADR 0041 y 0046): desplazarse o usar las flechas pasa de plano; Av Pág y Re Pág, de capítulo. Tres
-  planos por capítulo, cada uno con su cifra (`docs/GUION_PLANOS.md`).
+- **Capítulos y planos** (ADR 0041 y 0046): desplazarse o usar las flechas pasa de plano; Av Pág y Re Pág, de capítulo. Mañana,
+  mediodía y noche tienen tres planos, cada uno con su cifra; el balance y el cierre, uno (`docs/GUION_PLANOS.md`).
 - **Equipo**: tocarlo lleva la cámara a su lado y abre su **ficha**: qué hace, de 3 a 5 datos con unidad y fuente, su
   valor a esa hora y su curva del día. Esc la cierra y la cámara vuelve. Hay un directorio con los mismos equipos para teclado.
 - **Términos técnicos**: subrayados la primera vez, con su definición al tocarlos.
@@ -119,7 +120,8 @@ de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver O
 ## 7. Hoy: «La planta ahora» (`/operacion`, alias `/sala-de-control`)
 **La primera pantalla es la planta en este momento**: la escena con la luz, las nubes y el viento de esa hora; al lado, el
 unifilar, cuyas líneas son tan gruesas como sus megavatios y cuyos equipos llevan la cámara a su sitio; debajo, la hora,
-cuatro lecturas y la gráfica del día; y en el zócalo, lo que ingresa el sol solo y lo que añade la batería.
+cuatro lecturas y la gráfica del día; y en el zócalo, lo que ingresa el sol solo (contrafactual) y lo que añade la
+batería, con la base del cálculo. Si la escena falla, un aviso lo dice y el resto de la pantalla sigue entero.
 Un rótulo dice si el sol de esa hora está observado o es previsión.
 
 Debajo, para quien siga:
@@ -130,6 +132,8 @@ Debajo, para quien siga:
   y que no es ingreso suyo. Solo en días cerrados.
 - **El aire del día** (ADR 0047): nubes por altura, viento, visibilidad y polvo, con su fuente. Dice que son salidas de
   modelos y que no entran en el cálculo de producción.
+- **Lo que no hay de este día**: una línea por cada dato del aire o de las subastas que falta, y si las nubes de la escena
+  se han deducido de la irradiancia. Con el dato completo, este bloque no sale.
 - **Eventos** del día, plegados, y las fuentes.
 
 Reglas:

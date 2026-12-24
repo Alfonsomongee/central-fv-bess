@@ -73,7 +73,7 @@ el color de resalte del lector.
 - Interfaz: 160 ms para un cambio de estado y 700 ms para pintar el zócalo de otro pigmento.
 - Entre páginas, la escena se queda y cambia lo de alrededor (View Transitions). Sin esa API, corte.
 - Cámara: posición, velocidad y aceleración continuas; no cruza equipos (`docs/GUION_PLANOS.md`).
-- La escena se mueve sola 26 s y se para. Lo que dura más tiene un control para pararlo.
+- La escena se mueve sola 26 s y se para. En la portada y en «Hoy» dura 120 s y tiene un botón para pararla.
 - `prefers-reduced-motion`: cortes entre planos fijos, sin apertura, sin nubes en marcha y sin pulsos.
 
 ## 6. La escena

@@ -33,9 +33,10 @@ available in Spanish and English.*
 4. **El día.** Ingresos con batería y sin ella.
 5. **Cierre: un año entero.** El mismo cálculo repetido día a día con un año de precios y meteorología reales.
 
-[La película del día](https://web-ekwi.vercel.app/?cine=1) cuenta lo mismo en minuto y medio. Todo lo que se ve en la escena es
-un dato: el sol y las nubes, el ángulo de cada fila, la luz que recorre los cables (potencia), la línea de cada
-contenedor (carga) y el rojo de los seguidores (energía que se pierde). La dirección visual está en la
+[La película del día](https://web-ekwi.vercel.app/?cine=1) cuenta lo mismo en minuto y medio. Lo llamativo de la
+escena es un dato: la posición del sol, el ángulo de cada fila, la luz que recorre los cables (potencia), la línea de cada
+contenedor (carga) y el rojo de los seguidores (energía que se pierde). Esas luces y ese rojo son representaciones. Las nubes
+del día de referencia se deducen de su irradiancia; las de los días reales son de un modelo. La dirección visual está en la
 [ADR 0046](docs/adr/0046-cal-y-zocalo-y-motor-grafico.md) y los planos, en el [guion](docs/GUION_PLANOS.md).
 
 Un anexo (`/planta?anexo=red`) enseña la respuesta de la batería a una pérdida brusca de generación en

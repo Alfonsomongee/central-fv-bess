@@ -78,7 +78,7 @@ Son prototipos con oclusión ambiental y sin optimizar: sirven para comparar, no
 - **Sombras de las filas en forma cerrada**: cada píxel calcula qué filas le tapan el sol. Son exactas a
   cualquier distancia y no parpadean. El resto usa un mapa de sombras.
 - **Dibuja solo cuando algo cambia.** Quieta, la escena sigue viva 26 s (nubes, hierba) a 30 imágenes por segundo como
-  mucho y luego se para del todo. Con `prefers-reduced-motion` no se mueve nada por su cuenta.
+  mucho y luego se para del todo; en la portada y en «Hoy», 120 s, con un botón para pararla. Con `prefers-reduced-motion` no se mueve nada por su cuenta.
 
 ### 4. Cuatro niveles de calidad
 `ultra`, `high`, `medium` y `low` (`src/stage/levels.ts`), más el vídeo del día. El nivel inicial sale de lo que el
