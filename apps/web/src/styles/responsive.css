@@ -31,10 +31,10 @@
     top: calc(var(--topbar-live-h, var(--topbar-h)) + var(--event-tabs-h));
     left: 0;
     right: 0;
-    bottom: auto;
+    bottom: var(--hud-live-h, 150px);
     width: auto;
+    max-height: none;
     border-left: 0;
-    max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--event-tabs-h) - var(--hud-live-h, 150px));
   }
 
 }

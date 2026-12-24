@@ -5,7 +5,7 @@
   position: fixed;
   top: var(--topbar-live-h, var(--topbar-h));
   right: 0;
-  bottom: var(--hud-live-h, 112px);
+  max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
   z-index: var(--z-panel);
   box-sizing: border-box;
   display: flex;

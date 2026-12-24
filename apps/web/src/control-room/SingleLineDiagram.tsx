@@ -17,6 +17,9 @@ import { buildSingleLineSnapshot, type FeederBranch, type FlowDirection, type Si
 
 /** Acronyms that only the diagram uses (DESIGN §7.2); the others are spelled out in the titles. */
 const TERMS = [
+  ["BESS", "termBess"],
+  ["POI", "termPoi"],
+  ["SoC", "termSoc"],
   ["Q", "termQ"],
   ["pu", "termPu"],
   ["SCR", "termScr"],
@@ -204,7 +207,10 @@ function TrafoSymbol({
   ]);
   return (
     <g>
-      <circle cx={cx} cy={cy - r * 0.55} r={r} fill={color.surface} stroke={hvColor} strokeWidth={1.6} />
+      {/* On the wall, not on the band of power that passes under it. */}
+      <circle cx={cx} cy={cy + r * 0.55} r={r + 1.5} fill={color.surface} />
+      <circle cx={cx} cy={cy - r * 0.55} r={r + 1.5} fill={color.surface} />
+      <circle cx={cx} cy={cy - r * 0.55} r={r} fill="none" stroke={hvColor} strokeWidth={1.6} />
       <circle cx={cx} cy={cy + r * 0.55} r={r} fill="none" stroke={lvColor} strokeWidth={1.6} />
       {oltc && (
         <g stroke={color.textSecondary} strokeWidth={1.1}>
@@ -449,15 +455,15 @@ export function SingleLineDiagram({
           {t.sldSymmetricNote.replace("{count}", String(feederCount))} {t.sldMaxLoading}{" "}
           {q(snap.maxTrafoLoadingPct, "%", 0)}; {t.sldMaxLine} {q(snap.maxLineLoadingPct, "%", 0)}.
         </p>
-        <dl className="sld__terms">
-          {TERMS.map(([term, text]) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{t[text]}</dd>
-            </div>
-          ))}
-        </dl>
       </details>
+      <dl className="sld__terms">
+        {TERMS.map(([term, text]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{t[text]}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

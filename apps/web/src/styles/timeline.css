@@ -74,7 +74,7 @@
 .ruler--lanes {
   --price-h: 32px;
   --power-h: 48px;
-  --ruler-gutter: 104px;
+  --ruler-gutter: 176px;
   grid-template-columns: var(--ruler-gutter) minmax(0, 1fr);
   grid-template-rows: auto auto auto;
   column-gap: var(--space-1);
@@ -101,13 +101,13 @@
 
 .ruler__label--power {
   display: flex;
-  flex-direction: column;
   justify-content: space-between;
 }
 
 /* The names of the pigments go by the chart that uses them. */
 .ruler__keys {
   display: grid;
+  align-content: space-between;
 }
 
 .ruler__key {
@@ -160,6 +160,20 @@
   font-size: var(--fs-xs);
   line-height: 1;
   transform: translateY(20%);
+}
+
+.ruler__hatch-label {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  padding: 0 var(--space-half);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
+  line-height: 1.2;
+  white-space: nowrap;
+  background: var(--color-bg);
+  transform: translate(-50%, -50%);
 }
 
 .ruler--lanes > .ruler__footer {
@@ -475,26 +489,44 @@
   }
 
   .ruler__labels {
-    display: block;
     grid-row: 4;
     grid-column: 1;
     margin-top: var(--space-half);
   }
 
-  .ruler__labels > .ruler__label:not(.ruler__label--power) {
-    display: none;
+  .ruler__range {
+    display: inline;
   }
 
-  .ruler__label--power,
+  .ruler__labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--space-2);
+  }
+
+  .ruler__label--power {
+    display: contents;
+  }
+
   .ruler__keys {
     display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
+    flex-basis: 100%;
     gap: var(--space-1);
   }
 
+  /* The names of the hours are buttons: they take the height of a finger. */
+  .ruler__marks,
+  .ruler__mark {
+    height: 44px;
+  }
+
+  .ruler__mark {
+    display: flex;
+    align-items: flex-end;
+  }
+
   .ruler__mark::after {
-    inset: -14px -8px -8px;
+    content: none;
   }
 
   /* The caption takes two lines here, and the ruler makes room for them. */

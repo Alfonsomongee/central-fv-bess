@@ -1,5 +1,6 @@
 /* The year (`/historico`): the field, the tapestry under it and the band of the money, one screen high. */
 .landscape {
+  position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto auto auto;
   height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)));
@@ -207,16 +208,15 @@
   white-space: nowrap;
 }
 
+/* The question comes first, painted on a corner of the picture that answers it. */
 .landscape__title {
-  display: grid;
-  grid-template-columns: 50% minmax(0, 1fr);
-  align-items: center;
-  padding: var(--space-2) 0;
-}
-
-.landscape__title h1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-chrome);
   margin: 0;
-  padding: 0 var(--space-3);
+  padding: var(--space-1-5) var(--space-3);
+  background: var(--color-bg);
   font-size: var(--fs-xl);
   font-stretch: 84%;
   font-weight: 620;
@@ -225,19 +225,23 @@
   text-wrap: balance;
 }
 
-.landscape__title p {
-  max-width: 68ch;
+.landscape__basis {
+  min-height: 1.42em;
   margin: 0;
-  padding: 0 var(--space-3);
+  padding: var(--space-1-5) var(--space-3);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: 1.42;
 }
 
 .landscape--flat {
-  grid-template-rows: repeat(4, auto);
+  grid-template-rows: repeat(5, auto);
   height: auto;
   min-height: 0;
+}
+
+.landscape--flat .landscape__title {
+  position: static;
 }
 
 .landscape--flat .tapestry {
@@ -270,18 +274,17 @@
     padding: var(--space-1) var(--space-2);
   }
 
+  .income dd {
+    font-size: clamp(26px, 8.6vw, 40px);
+  }
+
   .income dt {
     font-size: var(--fs-xs);
     line-height: 1.2;
   }
 
-  .landscape__title {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-  }
-
-  .landscape__title h1,
-  .landscape__title p {
-    padding: 0 var(--space-2);
+  .landscape__title,
+  .landscape__basis {
+    padding: var(--space-1-5) var(--space-2);
   }
 }

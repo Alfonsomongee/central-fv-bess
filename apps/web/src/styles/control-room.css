@@ -360,6 +360,7 @@
 
 .sld__terms {
   display: flex;
+  font-size: var(--fs-xs);
   flex-wrap: wrap;
   gap: 0 var(--space-2);
   margin: 0;

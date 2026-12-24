@@ -136,7 +136,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     return whenIdle(() => void loadYear());
   }, [frameReady, annexOnly, loadYear]);
   const [directoryOpen, setDirectoryOpen] = useState(false);
-  const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("charts");
+  const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("story");
   const sceneMountedRef = useRef(false);
   // The side panels end where the chart of the day begins, whatever its height.
   const hudRef = useLiveHeightVar("--hud-live-h");

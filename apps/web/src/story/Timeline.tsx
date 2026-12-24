@@ -30,6 +30,8 @@ const LANE_VB = 100;
 const NEEDLE_LABEL_GAP = 0.07;
 const NEEDLE_LABEL_GAP_MOBILE = 0.11;
 const NEEDLE_EDGE_THRESHOLD = 0.06;
+/** Share of the day that a band of hours takes for its name to fit in it. */
+const HATCH_LABEL_SHARE = 0.2;
 const TICK_EVERY_HOURS = 6;
 const EVENT_TICK_PARTS = 4;
 
@@ -110,6 +112,8 @@ const DayLanes = memo(function DayLanes({ run, patternId, alone }: { run: RunDat
     .filter(Boolean)
     .join(" ");
   const box = `0 0 ${String(last)} ${String(LANE_VB)}`;
+  // The hours at zero or below are named once, over the longest of their bands.
+  const widest = geometry.bands.reduce<(typeof geometry.bands)[number] | null>((a, b) => (a && a.end - a.start >= b.end - b.start ? a : b), null);
   return (
     <>
       <div className="ruler__lane" role="img" aria-label={`${t.timelineLanePrice}. ${priceSummary}`}>
@@ -134,6 +138,11 @@ const DayLanes = memo(function DayLanes({ run, patternId, alone }: { run: RunDat
           {geometry.showPriceZero && <line className="ruler__zero" x1={0} x2={last} y1={geometry.priceZeroY} y2={geometry.priceZeroY} />}
           <path className="ruler__price" d={geometry.price} />
         </svg>
+        {widest && (widest.end - widest.start) / last > HATCH_LABEL_SHARE && (
+          <span className="ruler__hatch-label" style={{ left: pct((widest.start + widest.end) / 2 / last) }} aria-hidden="true">
+            {t.timelineNonPositive}
+          </span>
+        )}
         {geometry.showPriceZero && (
           <span className="ruler__zero-label" style={{ top: `${String(geometry.priceZeroY)}%` }} aria-hidden="true">
             {q(0, "€/MWh")}
@@ -235,6 +244,12 @@ export function Timeline({
     const { min, max } = seriesRange(run.numeric.price_es_eur_per_mwh);
     const n = (v: number) => formatNumber(v, { digits: 0, locale });
     return t.timelinePriceRange.replace("{min}", n(min)).replace("{max}", n(max));
+  }, [run, locale, t]);
+  // The power starts at zero: its top gives the scale.
+  const powerRange = useMemo(() => {
+    const sun = run.numeric.p_pv_ac_available_mw;
+    const top = Math.max(seriesMax(sun), seriesMax(run.numeric.p_bess_mw));
+    return t.timelinePowerRange.replace("{max}", formatNumber(top, { digits: 0, locale }));
   }, [run, locale, t]);
   const ticks = useMemo(() => hourTicks(run.localTime, TICK_EVERY_HOURS), [run]);
 
@@ -348,11 +363,12 @@ export function Timeline({
           {lanes && (
             <div className="ruler__labels" aria-hidden="true">
               <span className="ruler__label">
-                {t.timelineLanePrice}
-                {priceRange && <span className="ruler__range">{priceRange}</span>}
+                {t.timelineLanePrice} {priceRange && <span className="ruler__range">{priceRange}</span>}
               </span>
               <span className="ruler__label ruler__label--power">
-                {t.timelineLanePower}
+                <span>
+                  {t.timelineLanePower} <span className="ruler__range">{powerRange}</span>
+                </span>
                 <span className="ruler__keys">
                   <span className="ruler__key ruler__key--sun">{t.timelineKeySun}</span>
                   {!alone && <span className="ruler__key ruler__key--battery">{t.timelineKeyBattery}</span>}

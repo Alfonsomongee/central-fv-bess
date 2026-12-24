@@ -128,10 +128,10 @@ botones, para que se lean igual con ratón, teclado, dedo o lector de pantalla. 
 | Sigla | Español (`es`) | Inglés (`en`) | Dónde |
 |---|---|---|---|
 | EMS | gestor de energía | energy manager | título |
-| BESS | batería | battery | texto bajo el título del EMS y título de su curva |
+| BESS | batería | battery | nota del unifilar |
 | MPC | control predictivo | predictive control | nombre de la estrategia |
-| POI | punto de conexión | grid connection | título de su curva |
-| SoC | estado de carga | state of charge | título de su curva |
+| POI | punto de conexión | grid connection | nota del unifilar y título de su curva |
+| SoC | estado de carga | state of charge | nota del unifilar y título de su curva |
 | PPC | control de planta | plant controller | evento en que actúa |
 | Q | potencia reactiva | reactive power | nota del unifilar |
 | pu | por unidad (1 es la nominal) | per unit (1 is nominal) | nota del unifilar |
@@ -154,7 +154,7 @@ botones, para que se lean igual con ratón, teclado, dedo o lector de pantalla. 
 
 ## 9. Identidad
 - Nombre en texto, en Archivo condensada, con «planta ficticia» al lado. Sin logotipo ni símbolo de sol o rayo.
-- La imagen para enlaces es la portada: la planta al amanecer y las dos franjas del ingreso, sacadas de la propia web
+- La imagen para enlaces es la portada: la planta al amanecer y su zócalo, que es la gráfica del ingreso, sacadas de la propia web
   (`pnpm render:video --only=og`).
 
 ## 10. Referencias

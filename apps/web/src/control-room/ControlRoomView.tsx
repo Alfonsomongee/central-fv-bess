@@ -288,7 +288,7 @@ export function ControlRoomView() {
   return (
     <div className="cr-page" data-cr-status={problem === null ? "ready" : view.state === "notice" ? "notice" : "error"}>
       <TopBar />
-      <main aria-busy={loaded !== null && !arrived}>
+      <main aria-label={t.nowTitleToday} aria-busy={loaded !== null && !arrived}>
         {problem !== null && head}
         {problem ??
           (loaded && dayShown && (

@@ -121,6 +121,17 @@
   opacity: 0.84;
 }
 
+.topbar__tab:active,
+.topbar__meta:active,
+.topbar__lang:active,
+.beat__link:active,
+.beat__compare-btn:active,
+.plinth__next:active,
+.cover__enter:active,
+.scene__still:active {
+  opacity: 0.78;
+}
+
 .sheet__source:active,
 .sheet__dir-btn:active,
 .glossary-term:active,

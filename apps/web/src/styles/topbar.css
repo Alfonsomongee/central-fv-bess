@@ -21,12 +21,20 @@
 }
 
 .topbar__name {
+  position: relative;
   color: var(--color-text);
   font-size: var(--fs-lg);
   font-stretch: var(--stretch-wall);
   font-weight: 640;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* It answers in the whole height of the bar. */
+.topbar__name::after {
+  content: "";
+  position: absolute;
+  inset: -14px 0 -16px;
 }
 
 .topbar__short {

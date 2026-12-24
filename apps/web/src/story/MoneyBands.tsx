@@ -20,22 +20,26 @@ export function dayIncome(run: RunData, registry: Registry) {
 }
 
 /**
- * The money of the day as two bands painted on the wall, to the same scale and from the same zero: indigo for
- * the plant with its battery, ochre for the sun alone. The lengths are the comparison.
+ * The money of the day as one band painted on the wall: ochre for what the sun alone would have earned, indigo
+ * for what the battery adds, with its figure on it. The two totals go under the band.
  */
-export function MoneyBands({ run, registry }: { run: RunData; registry: Registry }) {
+export function MoneyBands({ run, registry, added, label }: { run: RunData; registry: Registry; /** What the battery adds, already written. */ added: string; label: string }) {
   const t = useMessages();
   const locale = useLocale();
   const income = dayIncome(run, registry);
   return (
     <dl className="bands" style={{ "--short": `${income.shortPct.toFixed(2)}%` }}>
-      <div className="bands__row bands__row--with">
-        <dt className="bands__label">{t.compareWithBess}</dt>
-        <dd className="bands__value">{formatResolved(income.withBattery, locale)}</dd>
+      <div className="bands__added">
+        <dt>{label}</dt>
+        <dd>{added}</dd>
       </div>
-      <div className="bands__row bands__row--without">
-        <dt className="bands__label">{t.compareWithoutBess}</dt>
-        <dd className="bands__value">{formatResolved(income.without, locale)}</dd>
+      <div className="bands__total">
+        <dt>{t.compareWithoutBess}</dt>
+        <dd>{formatResolved(income.without, locale)}</dd>
+      </div>
+      <div className="bands__total">
+        <dt>{t.compareWithBess}</dt>
+        <dd>{formatResolved(income.withBattery, locale)}</dd>
       </div>
     </dl>
   );

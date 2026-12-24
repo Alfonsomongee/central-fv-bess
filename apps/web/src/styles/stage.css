@@ -281,16 +281,6 @@
   background: var(--ink);
 }
 
-.beat__sum {
-  margin: 0 0 var(--space-1);
-  font-size: var(--fs-md);
-}
-
-.beat__sum-value {
-  font-size: var(--fs-lg);
-  font-variant-numeric: tabular-nums;
-}
-
 /* --- The day's money ----------------------------------------------------------------------------------- */
 
 .beat--money {
@@ -300,54 +290,61 @@
 
 .bands {
   display: grid;
-  grid-template-rows: 3fr 2fr;
-  gap: var(--space-1);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
   align-self: stretch;
   margin: 0;
 }
 
-.bands__row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-2) 0 var(--space-3);
-}
-
-.bands__row--with {
-  color: var(--ink-on-battery);
-  background: var(--color-battery);
-}
-
-.bands__row--without {
-  padding-left: calc(var(--short) + var(--space-2));
-}
-
-.bands__row--without::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--short);
-  background: var(--color-sun);
-}
-
-.bands__label {
-  order: 2;
-  font-size: var(--fs-md);
-}
-
-.bands__value {
+.bands dd {
   margin: 0;
-  font-size: 72px;
   font-stretch: var(--stretch-wall);
   font-weight: 640;
   font-variant-numeric: tabular-nums;
-  line-height: 0.9;
   white-space: nowrap;
 }
 
-.bands__row--without .bands__value {
-  font-size: 48px;
+.bands dt {
+  font-size: var(--fs-md);
+}
+
+/* The whole band is the income with the battery; its ochre part, what the sun alone would have earned. */
+.bands__added {
+  display: flex;
+  flex-direction: column-reverse;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: var(--space-half);
+  padding: 0 var(--space-2) 0 calc(var(--short) + var(--space-3));
+  color: var(--ink-on-battery);
+  background: linear-gradient(to right, var(--color-sun) var(--short), var(--color-battery) 0);
+}
+
+.bands__added dd {
+  font-size: 96px;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+
+.bands__total {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--space-1) var(--space-3);
+}
+
+.bands__total:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.bands__total dt {
+  font-size: var(--fs-xs);
+}
+
+.bands__total dd {
+  font-size: var(--fs-xl);
+  line-height: 1;
 }
 
 /* --- Readings and the way on --------------------------------------------------------------------------- */
@@ -516,12 +513,8 @@
     grid-template-columns: 46% minmax(0, 1fr);
   }
 
-  .bands__value {
-    font-size: 56px;
-  }
-
-  .bands__row--without .bands__value {
-    font-size: 40px;
+  .bands__added dd {
+    font-size: 64px;
   }
 }
 
@@ -533,7 +526,7 @@
 
   .plinth,
   .plinth[data-instant] {
-    --plinth-h: 44dvh;
+    --plinth-h: calc(44dvh - 68px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
   }
@@ -570,6 +563,18 @@
     line-height: 1.38;
   }
 
+  .beat__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* What changes the picture goes before what explains it. */
+  .beat__title,
+  .beat__compare {
+    order: -1;
+  }
+
   .beat__compare-btn {
     min-height: 44px;
   }
@@ -596,25 +601,25 @@
     padding: 0 var(--space-2);
   }
 
-  .bands {
-    grid-template-rows: 60px 44px;
-    gap: var(--space-half);
+  .bands__added {
+    padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--short) + var(--space-2));
   }
 
-  .bands__row--with {
-    padding-left: var(--space-2);
+  .bands__added dt {
+    font-size: var(--fs-xs);
   }
 
-  .bands__value {
+  .bands__added dd {
     font-size: 52px;
   }
 
-  .bands__row--without .bands__value {
-    font-size: 36px;
+  .bands__total,
+  .bands__total:last-child {
+    padding: var(--space-1) var(--space-2) 0;
   }
 
-  .bands__label {
-    font-size: var(--fs-xs);
+  .bands__total dd {
+    font-size: var(--fs-lg);
   }
 
   .plinth__side,
@@ -626,13 +631,14 @@
   }
 
   .readings {
-    grid-template-columns: repeat(2, auto);
-    gap: var(--space-half) var(--space-2);
-    padding: var(--space-1) 0;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-half) 0;
   }
 
   .readings__row {
     display: block;
+    white-space: nowrap;
     line-height: 1.2;
   }
 
@@ -640,14 +646,34 @@
     display: none;
   }
 
+  /* The charge goes by the name of the battery. */
+  [data-reading="battery"] {
+    position: relative;
+    min-width: 78px;
+  }
+
+  [data-reading="battery"] .readings__context:has(.soc) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: block;
+    margin: 0;
+  }
+
+  .soc {
+    display: none;
+  }
+
   .readings__value {
     font-size: var(--fs-xs);
+    font-stretch: var(--stretch-data);
+    white-space: nowrap;
   }
 
   .plinth__next {
-    min-width: 88px;
+    min-width: 72px;
     margin-left: auto;
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-1);
   }
 
   .plinth-note {

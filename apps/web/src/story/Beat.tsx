@@ -102,7 +102,7 @@ export function Beat({
       {...(spec.isEvent ? { "aria-live": "polite" as const } : {})}
     >
       {money ? (
-        <MoneyBands run={run} registry={registry} />
+        figure !== null && <MoneyBands run={run} registry={registry} added={figure} label={label} />
       ) : (
         figure !== null &&
         headline && (
@@ -126,11 +126,6 @@ export function Beat({
         <h2 id={titleId} className="beat__title" tabIndex={-1}>
           {text.title}
         </h2>
-        {money && figure !== null && (
-          <p className="beat__sum">
-            <strong className="beat__sum-value">{figure}</strong> {label}
-          </p>
-        )}
         {yearPending && yearStatus === "error" ? (
           <RetryNote className="beat__body" message={t.storyYearError} onRetry={() => void loadYear()} />
         ) : (
@@ -182,9 +177,6 @@ export function Beat({
             <>
               <Link className="beat__link beat__link--main" href={`${prefix}/historico?tab=anual`}>
                 {t.storyYearLink}
-              </Link>
-              <Link className="beat__link" href={`${prefix}/operacion`}>
-                {t.storyCloseToday}
               </Link>
               <button type="button" className="beat__link" onClick={() => { goToChapter(run, EVENT_CHAPTER); }}>
                 {t.storyCloseAnnex}

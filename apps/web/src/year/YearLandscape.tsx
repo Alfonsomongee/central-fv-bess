@@ -19,11 +19,11 @@ const YearStage = lazy(() => import("../stage/YearStage").then((m) => ({ default
 const DESTINATIONS: readonly Destination[] = ["grid", "store", "deliver", "lost", "rest"];
 const READING_ID = "year-reading";
 
-function Reading({ chosen, reading }: { readonly chosen: boolean; readonly reading: CellReading | null }) {
+function Reading({ chosen, reading, onField }: { readonly chosen: boolean; readonly reading: CellReading | null; readonly onField: boolean }) {
   const t = useMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
-  if (!chosen) return <>{t.yearTapestryHint}</>;
+  if (!chosen) return <>{onField ? t.yearTapestryHint : t.yearTapestryHintFlat}</>;
   if (!reading) return <>{t.yearReadMissing}</>;
   const what = { grid: t.yearReadGrid, store: t.yearReadStore, deliver: t.yearReadDeliver, lost: t.yearReadLost, rest: t.yearReadRest }[reading.destination];
   return (
@@ -96,6 +96,9 @@ export function YearLandscape({
 
   return (
     <section className={withScene ? "landscape" : "landscape landscape--flat"} aria-labelledby="year-title">
+      <h1 id="year-title" className="landscape__title">
+        {t.yearQuestion}
+      </h1>
       {withScene && (
         <div className="scene landscape__scene" role="img" aria-label={t.yearFieldLabel} data-frame-ready={ready ? "true" : "false"}>
           {layout && raster && registry && (
@@ -139,7 +142,7 @@ export function YearLandscape({
         <>
           <div className="landscape__strip">
             <p className="landscape__reading" id={READING_ID} role="status">
-              {raster && <Reading chosen={cell !== null} reading={reading} />}
+              {raster && <Reading chosen={cell !== null} reading={reading} onField={withScene} />}
             </p>
             <ul className="landscape__legend">
               {DESTINATIONS.map((d) => (
@@ -157,18 +160,17 @@ export function YearLandscape({
         </>
       )}
       <Income year={year} />
-      <div className="landscape__title">
-        <h1 id="year-title">{t.yearQuestion}</h1>
+      <p className="landscape__basis">
         {year && (
-          <p>
+          <>
             {t.yearBandTotal
               .replace("{total}", formatQuantity(year.kpis.revenue_eur, "€", { digits: 0, locale }))
               .replace("{start}", longDate(year.periodStart, locale))
               .replace("{end}", longDate(year.periodEnd, locale))}
             . {t.yearHeroBasis}
-          </p>
+          </>
         )}
-      </div>
+      </p>
     </section>
   );
 }
