@@ -1,0 +1,15 @@
+[
+  { "id": "portada", "s": 12.0, "voz": "¿Cuánto más gana una planta solar por tener una batería? Vega del Guadiana lo calcula con una planta ficticia en Mérida, y con el tiempo y los precios reales de cada día." },
+  { "id": "mediodia", "s": 10.5, "voz": "A las dos de la tarde del veintiséis de mayo, el mercado paga menos de cero. La batería se lleva noventa y seis megavatios que no compensa vender." },
+  { "id": "recorte", "s": 8.0, "voz": "Sin batería, esa energía se pierde. Lo rojo es la potencia que la planta tendría que recortar: el campo entero." },
+  { "id": "noche", "s": 8.5, "voz": "Por la noche, el precio sube a ciento sesenta y siete euros el megavatio hora, y la batería vende lo que guardó." },
+  { "id": "balance", "s": 10.0, "voz": "Ese día ingresa cincuenta y seis mil seiscientos euros, en lugar de once mil novecientos. Es un día extremo, y el cálculo supone previsión perfecta." },
+  { "id": "hoy", "s": 13.0, "voz": "La web también calcula la planta de hoy, con el sol que ve el satélite, la previsión y los precios publicados. Y compara cuánto gana la batería con reglas fijas, con previsión o con el óptimo." },
+  { "id": "ano", "s": 13.0, "voz": "En un año completo, la batería añade doce coma ocho millones de euros brutos. El color dice a dónde va la energía en cada cuarto de hora: a la red, a la batería o perdida." },
+  { "id": "precio", "s": 8.0, "voz": "También responde cuánto se cobra por cada megavatio hora, y qué cambiaría con una batería mayor o menor." },
+  { "id": "ficha", "s": 5.0, "voz": "Ninguna cifra va sin origen. Cada equipo abre su ficha." },
+  { "id": "registro", "s": 6.0, "voz": "Hay doscientos cincuenta y nueve parámetros, con su fuente o marcados como ilustrativos." },
+  { "id": "pvgis", "s": 6.5, "voz": "El modelo se contrasta con una herramienta de la Comisión Europea, y donde se desvía, también se publica." },
+  { "id": "red", "s": 8.5, "voz": "Un anexo simula qué pasa cuando la red pierde una central de golpe, y cómo la batería frena la caída de la frecuencia." },
+  { "id": "cierre", "s": 8.0, "voz": "El código y los datos propios son abiertos. El enlace está en el primer comentario. La planta es ficticia; los datos y los cálculos, reales." }
+]
