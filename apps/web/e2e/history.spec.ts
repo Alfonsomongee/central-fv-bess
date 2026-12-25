@@ -260,7 +260,10 @@ test("the quarters of the year are downloaded whole: 35,040 rows and no empty ce
   const arriving = page.waitForEvent("download");
   await button.click();
   const file = await (await arriving).path();
-  const [header, ...rows] = readFileSync(file, "utf8").trimEnd().split("\n");
+  const lines = readFileSync(file, "utf8").trimEnd().split("\n");
+  // The credits of the sources go first, as comments.
+  expect(lines.filter((line) => line.startsWith("#")).join("\n")).toContain("Open-Meteo");
+  const [header, ...rows] = lines.filter((line) => !line.startsWith("#"));
   expect(rows).toHaveLength(35_040);
   const columns = header?.split(",").length;
   expect(rows.filter((row) => row.split(",").length !== columns || row.split(",").some((cell) => cell === "" || cell === "NaN"))).toEqual([]);

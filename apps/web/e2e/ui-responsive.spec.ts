@@ -180,7 +180,7 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     for (const [url, ready] of [
       ["/", ".cover__enter"],
       ["/planta?paso=2", ".beat[data-active] .beat__figure"],
-      ["/planta?paso=cierre", ".beat[data-active] .beat__figure"],
+      ["/planta?paso=cierre", ".beat[data-active] .bands"],
       ["/planta?paso=2&eq=PV-B03", ".sheet"],
       ["/planta?anexo=red", ".event-panel"],
       ["/operacion", '.cr-page[data-cr-status="ready"]'],

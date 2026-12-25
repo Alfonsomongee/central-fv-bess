@@ -491,7 +491,7 @@ const PAGES: readonly View[] = [
   { name: "paso-2-sin-bateria", url: beatPath(2, 2, "&cf=1"), ready: BEAT },
   { name: "paso-3", url: beatPath(3), ready: BEAT },
   { name: "paso-4", url: beatPath(4), ready: BEAT },
-  { name: "cierre", url: beatPath(5), ready: ".beat[data-active] .beat__number" },
+  { name: "cierre", url: beatPath(5), ready: ".beat[data-active] .bands__added dd" },
   { name: "ficha-pv-b03", url: beatPath(2, 0, "&eq=PV-B03"), ready: ".sheet" },
   { name: "anexo-red", url: "/planta?anexo=red", ready: ".event-panel" },
   { name: "hoy", url: "/operacion?day=today&t=14:00", ready: DAY_READY },

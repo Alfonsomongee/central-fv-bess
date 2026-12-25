@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { activeFigure } from "./tourPage";
 import { withoutScene } from "./device";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
@@ -122,7 +123,7 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
 
   test("Flow 4: completes closing -> grid annex -> weak grid -> play/pause -> closing by keyboard", async ({ page }) => {
     await page.goto("/planta?paso=cierre", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
+    await expect(activeFigure(page)).toBeVisible();
 
     const annexBtn = page.getByRole("button", { name: "Un evento de red (anexo)" });
     await annexBtn.focus();
@@ -145,6 +146,8 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await expect(weakBtn).toHaveAttribute("aria-pressed", "true");
 
     const playBtn = page.locator(".timeline__play");
+    // It waits, disabled, for the data of the other grid.
+    await expect(playBtn).toBeEnabled();
     await playBtn.focus();
     await page.keyboard.press("Enter");
     await expect(playBtn).toHaveAttribute("aria-pressed", "true");

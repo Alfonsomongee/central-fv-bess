@@ -323,6 +323,18 @@ test.describe("the tour on a phone (T21)", () => {
     const ys = await page.locator(".readings__row:visible").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().y)));
     expect(ys.length).toBeLessThanOrEqual(4);
     expect(new Set(ys).size).toBeLessThanOrEqual(2);
+    // On the phone of reference every sentence of the day is read whole, with no need to scroll the plinth.
+    for (const path of ["/planta", "/en/planta"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await expect(activeFigure(page)).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const cut = await page.locator(".reel").evaluate((reel) =>
+        [...reel.querySelectorAll<HTMLElement>(".reel__slot")]
+          .filter((slot) => (slot.querySelector(".beat__body")?.getBoundingClientRect().bottom ?? 0) - slot.getBoundingClientRect().top > reel.clientHeight)
+          .map((slot) => slot.dataset.slot),
+      );
+      expect(cut, path).toEqual([]);
+    }
     // The plinth clips what does not fit, so the page never tells that the way on is cut.
     for (const width of [390, 360, 320]) {
       await page.setViewportSize({ width, height: 844 });
