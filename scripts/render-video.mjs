@@ -1,24 +1,24 @@
 #!/usr/bin/env node
-/* global window, document, requestAnimationFrame, setTimeout, HTMLInputElement, HTMLElement, Event */
+/* global window, document, requestAnimationFrame, setTimeout, HTMLInputElement, Event */
 /**
- * Deterministic Playwright + ffmpeg media pipeline (ARCHITECTURE §7.4, PRODUCT §9–10).
+ * Pictures and videos of the web, taken from the web itself (ARCHITECTURE §7.4, PRODUCT §9–10). From the built
+ * app (`apps/web/dist`):
+ *   og        `apps/web/public/og.png`                 1200×627, the card of a shared link: the cover.
+ *   poster    `apps/web/public/media/day-fallback-poster.jpg`, one hour of the day video.
+ *   fallback  `apps/web/public/media/day-fallback.mp4`  960×540, a picture per quarter of the reference day, for
+ *             whoever cannot draw the scene.
+ *   film      `dist/media/pelicula-16x9.mp4`            1920×1080, the film of the web with its captions.
+ *   post      `dist/media/pelicula-4x5.mp4`             1080×1350, the same film as a phone shows it.
  *
- * Produces from the built app (`apps/web/dist`):
- *   1. `apps/web/public/og.png`                — 1200×627 Open Graph preview (sunrise overview).
- *   2. `apps/web/public/media/day-fallback.mp4` — 960×540 H.264 day timelapse (96 steps, mobile/no-WebGL fallback).
- *   3. `dist/media/post-vega-4x5.mp4`           — 1080×1350 4:5 portrait launch video (~41 s at 30 fps, Spanish
- *      subtitles): real camera moves and playback captured frame by frame on a faked page clock.
+ *   pnpm render:video [--only=og|poster|fallback|film|post] [--gpu] [--lang=en] [--dist=<folder>]
  *
- * Usage:
- *   pnpm render:video
- *   node scripts/render-video.mjs --only=og|poster|fallback|post [--gpu]
- *
- * By default Chromium renders with SwiftShader (deterministic, like the visual tests). `--gpu`
- * uses the local GPU instead (ANGLE on Direct3D 11, Windows): the 4:5 post (~1 200 frames at 1080×1350) goes from hours to minutes.
+ * Chromium draws with the processor by default. `--gpu` uses the graphics card (Direct3D 11, Windows): the films,
+ * some 2 600 pictures each, go from hours to minutes. The page runs on a clock that this script moves, so a film
+ * comes out the same however long each picture takes.
  */
 import { spawnSync } from "node:child_process";
 import { createReadStream, existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import http from "node:http";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -27,8 +27,12 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB_DIR = path.join(REPO_ROOT, "apps", "web");
-const DIST_DIR = path.join(WEB_DIR, "dist");
 const PUBLIC_DIR = path.join(WEB_DIR, "public");
+const FILM_DIR = path.join(REPO_ROOT, "dist", "media");
+
+const flag = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const DIST_DIR = path.resolve(flag("dist") ?? path.join(WEB_DIR, "dist"));
+const PREFIX = flag("lang") === "en" ? "/en" : "";
 
 const require = createRequire(path.join(WEB_DIR, "package.json"));
 const { chromium } = require("@playwright/test");
@@ -38,259 +42,162 @@ const MIME = {
   ".js": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
-  ".parquet": "application/octet-stream",
   ".glb": "model/gltf-binary",
+  ".wasm": "application/wasm",
   ".woff2": "font/woff2",
-  ".woff": "font/woff",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
   ".mp4": "video/mp4",
   ".svg": "image/svg+xml",
 };
 
+/** Serves the built app; a path without a file is a page of the app. */
 function startStaticServer(rootDir) {
   return new Promise((resolve, reject) => {
-    const server = http.createServer(async (req, res) => {
-      try {
-        const reqPath = decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/");
-        let filePath = path.join(rootDir, reqPath === "/" ? "index.html" : reqPath);
-        let ok = false;
-        try {
-          const st = await stat(filePath);
-          ok = st.isFile();
-        } catch {
-          ok = false;
-        }
-        if (!ok) {
-          filePath = path.join(rootDir, "index.html");
-        }
-        const ext = path.extname(filePath).toLowerCase();
-        res.writeHead(200, { "Content-Type": MIME[ext] ?? "application/octet-stream" });
-        createReadStream(filePath).pipe(res);
-      } catch (err) {
-        res.writeHead(500);
-        res.end(String(err));
-      }
+    const server = http.createServer((req, res) => {
+      const asked = decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/");
+      const file = path.extname(asked) === "" ? path.join(rootDir, "index.html") : path.join(rootDir, asked);
+      stat(file).then(
+        () => {
+          res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream" });
+          createReadStream(file).pipe(res);
+        },
+        () => {
+          res.writeHead(404);
+          res.end();
+        },
+      );
     });
     server.on("error", reject);
     server.listen(0, "127.0.0.1", () => {
-      const addr = server.address();
-      resolve({ server, baseUrl: `http://127.0.0.1:${String(addr.port)}` });
+      resolve({ server, baseUrl: `http://127.0.0.1:${String(server.address().port)}` });
     });
   });
 }
 
 function runFfmpeg(args) {
   const res = spawnSync("ffmpeg", ["-y", ...args], { stdio: "pipe", encoding: "utf8" });
-  if (res.status !== 0) {
-    throw new Error(`ffmpeg failed (${String(res.status)}):\n${res.stderr}`);
-  }
+  if (res.status !== 0) throw new Error(`ffmpeg failed (${String(res.status)}):\n${res.stderr}`);
 }
 
-async function waitSceneReady(page, selector = ".scene") {
-  await page.waitForSelector('.scene[data-run-status="ready"][data-scene-status="ready"][data-frame-ready="true"]', {
-    timeout: 30000,
-  });
-  await page.waitForSelector(selector, { timeout: 15000 });
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  });
+async function report(what, file) {
+  const kb = (await stat(file)).size / 1024;
+  console.log(`OK  ${what} -> ${path.relative(REPO_ROOT, file)} (${kb > 2048 ? `${(kb / 1024).toFixed(1)} MB` : `${kb.toFixed(0)} kB`})`);
 }
 
-function fmtEs(n, digits = 0) {
-  return new Intl.NumberFormat("es-ES", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-    useGrouping: true,
-  })
-    .format(n)
-    .replace("-", "−");
-}
-
-/** Local time of the Open Graph frame: about an hour after sunrise on the published day. */
-const OG_LOCAL_TIME = "08:00";
-
-async function renderOgImage(browser, baseUrl) {
-  const outPath = path.join(PUBLIC_DIR, "og.png");
-  // Text of the card: the site's question and one line (DESIGN §9, ADR 0021): Archivo in normal case,
-  // no monospace, no capitals, no figures. The words come from the published messages, not from here.
-  const messages = JSON.parse(await readFile(path.join(WEB_DIR, "src", "i18n", "es.json"), "utf8"));
-  const question = messages.introTitle;
-  const line = `${messages.plantName} · ${messages.fictionalPlant} · Mérida (Badajoz)`;
-
+/** A page with its scene drawn and furnished. */
+async function openScene(browser, url, { width, height, scale = 1, motion = false, prepare = async () => undefined }) {
   const context = await browser.newContext({
-    viewport: { width: 1200, height: 627 },
-    reducedMotion: "reduce",
-    deviceScaleFactor: 1,
+    viewport: { width, height },
+    deviceScaleFactor: scale,
+    locale: PREFIX === "" ? "es-ES" : "en-GB",
+    timezoneId: "Europe/Madrid",
+    reducedMotion: motion ? "no-preference" : "reduce",
   });
   const page = await context.newPage();
-  // Sunrise on the first step of the tour (DESIGN §9): low sun, trackers still backtracking toward
-  // the east, long shadows between rows. No web chrome.
-  await page.goto(`${baseUrl}/planta?paso=1&t=${OG_LOCAL_TIME}&quality=high`, { waitUntil: "domcontentloaded" });
-  await waitSceneReady(page, ".story");
-  await page.addStyleTag({
-    content: ".topbar, .story, .hud, .skip-directory, .scene-label { display: none !important; }",
-  });
-  await page.evaluate(
-    ({ q, l }) => {
-      const card = document.createElement("div");
-      card.setAttribute(
-        "style",
-        [
-          "position:fixed",
-          "left:36px",
-          "bottom:36px",
-          "z-index:10",
-          "padding:20px 26px",
-          "background:var(--color-veil)",
-          "border-left:2px solid var(--color-text-secondary)",
-          "font-family:var(--font-sans)",
-          "color:var(--color-text)",
-          "max-width:760px",
-        ].join(";"),
-      );
-      card.innerHTML =
-        `<div style="font-size:38px;font-weight:500;line-height:1.15;margin-bottom:10px">${q}</div>` +
-        `<div style="font-size:17px;color:var(--color-text-secondary)">${l}</div>`;
-      document.body.appendChild(card);
-    },
-    { q: question, l: line },
-  );
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  await page.screenshot({ path: outPath, type: "png" });
-  await context.close();
-  const sz = (await stat(outPath)).size;
-  console.log(`OK  OG image (1200x627) -> ${path.relative(REPO_ROOT, outPath)} (${(sz / 1024).toFixed(1)} kB)`);
+  await prepare(page);
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120000 });
+  await page.waitForSelector("canvas[data-furnished]", { timeout: 120000 });
+  await page.evaluate(() => document.fonts.ready);
+  return page;
 }
 
-/** Local time of the poster of the day video: daylight, trackers facing the morning sun. */
-const POSTER_LOCAL_TIME = "09:00";
+/** Lets the page draw what it has pending. */
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
 
-/**
- * Still shown while (and, on some phones, instead of) the day video: the same camera without any
- * chrome or text, unlike the social card `og.png`.
- */
-async function renderPoster(browser, baseUrl) {
-  const outDir = path.join(PUBLIC_DIR, "media");
-  await mkdir(outDir, { recursive: true });
-  const outPath = path.join(outDir, "day-fallback-poster.jpg");
-  const context = await browser.newContext({
-    viewport: { width: 960, height: 540 },
-    reducedMotion: "reduce",
-    deviceScaleFactor: 1,
-  });
-  const page = await context.newPage();
-  await page.goto(`${baseUrl}/planta?cap=3&t=${POSTER_LOCAL_TIME}&quality=high&render=clean`, {
-    waitUntil: "domcontentloaded",
-  });
-  await waitSceneReady(page);
-  await page.screenshot({ path: outPath, type: "jpeg", quality: 82 });
-  await context.close();
-  const sz = (await stat(outPath)).size;
-  console.log(`OK  Fallback poster (960x540) -> ${path.relative(REPO_ROOT, outPath)} (${(sz / 1024).toFixed(1)} kB)`);
-}
-
-async function renderDayFallback(browser, baseUrl, tmpDir) {
-  const framesDir = path.join(tmpDir, "fallback-frames");
-  await mkdir(framesDir, { recursive: true });
-  const outDir = path.join(PUBLIC_DIR, "media");
-  await mkdir(outDir, { recursive: true });
-  const outPath = path.join(outDir, "day-fallback.mp4");
-
-  const context = await browser.newContext({
-    viewport: { width: 960, height: 540 },
-    reducedMotion: "reduce",
-    deviceScaleFactor: 1,
-  });
-  const page = await context.newPage();
-  await page.goto(`${baseUrl}/planta?cap=3&quality=high`, { waitUntil: "domcontentloaded" });
-  await waitSceneReady(page, ".timeline__range");
-  // Visually hide HUD overlays while keeping the real range slider interactive in the DOM.
-  await page.addStyleTag({
-    content: ".topbar, .story, .hud, .skip-directory { opacity: 0 !important; pointer-events: none !important; }",
-  });
-
-  const steps = await page.evaluate(() => {
-    const input = document.querySelector(".timeline__range");
-    return input ? Number(input.getAttribute("max")) + 1 : 96;
-  });
-
-  for (let i = 0; i < steps; i++) {
-    await page.evaluate((idx) => {
-      const input = document.querySelector(".timeline__range");
-      if (!(input instanceof HTMLInputElement)) return;
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-      setter?.call(input, String(idx));
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    }, i);
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    const frameFile = path.join(framesDir, `frame_${String(i).padStart(4, "0")}.png`);
-    await page.screenshot({ path: frameFile, type: "png" });
-  }
-  await context.close();
-
-  runFfmpeg([
-    "-framerate",
-    "8",
-    "-i",
-    path.join(framesDir, "frame_%04d.png"),
-    "-c:v",
-    "libx264",
-    "-pix_fmt",
-    "yuv420p",
-    "-profile:v",
-    "main",
-    "-crf",
-    "25",
-    "-preset",
-    "medium",
-    "-movflags",
-    "+faststart",
-    outPath,
-  ]);
-  const sz = (await stat(outPath)).size;
-  console.log(`OK  Day fallback MP4 (960x540, ${String(steps)} frames) -> ${path.relative(REPO_ROOT, outPath)} (${(sz / 1024).toFixed(1)} kB)`);
-}
-
-function buildAssSubtitles(segments) {
-  const header = `[Script Info]
-ScriptType: v4.00+
-PlayResX: 1080
-PlayResY: 1350
-ScaledBorderAndShadow: yes
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,IBM Plex Sans,34,&H00F0EEEC,&H00F0EEEC,&H20101214,&HB8101214,0,0,0,0,100,100,0,0,3,12,0,2,56,56,190,1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+/** The cover laid out for a card that is read small: half for the plant and half for the two bands. */
+const CARD = `
+  .topbar, .cover__enter, .cover__more, .skip-directory, .scene__note { display: none !important; }
+  .stage-main { inset: 0 !important; grid-template-rows: 204px 214px !important; }
+  .cover { height: 214px !important; grid-template-rows: 112px 102px !important; }
+  .cover__label { font-size: 17px !important; }
+  .cover__with .cover__amount { font-size: 82px !important; }
+  .cover__without { padding-left: 14px !important; }
+  .cover__without .cover__amount { font-size: 50px !important; }
+  .cover__wall { grid-template-columns: 1fr !important; padding: 0 24px !important; }
+  .cover__title { font-size: 31px !important; text-wrap: balance; }
+  .cover__about { font-size: 17px !important; }
 `;
-  const fmtTs = (sec) => {
-    const h = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    const s = Math.floor(sec % 60);
-    const cs = Math.round((sec - Math.floor(sec)) * 100);
-    return `${String(h)}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
-  };
-  let cur = 0;
-  const lines = segments.map((seg) => {
-    const start = cur + 0.25;
-    const end = cur + seg.durationSec - 0.25;
-    cur += seg.durationSec;
-    return `Dialogue: 0,${fmtTs(start)},${fmtTs(end)},Sub,,0,0,0,,${seg.subtitle}`;
+
+/** The cover as it rests, without its bar and its buttons: the question, the two figures and the plant. */
+async function renderCard(browser, baseUrl) {
+  const out = path.join(PUBLIC_DIR, "og.png");
+  const page = await openScene(browser, `${baseUrl}${PREFIX}/?quality=ultra`, { width: 800, height: 418, scale: 1.5 });
+  await page.addStyleTag({ content: CARD });
+  // The plant is named, and said to be fictional, where the card has room for it.
+  await page.evaluate(() => {
+    const find = (selector) => {
+      const el = document.querySelector(selector);
+      if (!el?.textContent) throw new Error(`The card needs the text of ${selector}`);
+      return el;
+    };
+    find(".cover__about").textContent = `${find(".topbar__name").textContent}, ${find(".topbar__disclaimer").textContent}`;
   });
-  return header + lines.join("\n") + "\n";
+  await settle(page);
+  await page.screenshot({ path: out, type: "png" });
+  await page.context().close();
+  await report("Card of a shared link (1200x627)", out);
+}
+
+const DAY = { width: 1280, height: 720 };
+/** The scene of the reference day alone, as large as the window; the slider goes on under it. */
+const ONLY_SCENE = ".topbar { visibility: hidden !important; } .now__scene { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; z-index: 999 !important; }";
+
+async function openDay(browser, baseUrl) {
+  const page = await openScene(browser, `${baseUrl}/operacion?day=extreme&t=00:00&quality=high`, DAY);
+  await page.addStyleTag({ content: ONLY_SCENE });
+  await settle(page);
+  return page;
+}
+
+const SETTLE_FRAMES = 150;
+
+async function goToQuarter(page, index) {
+  await page.evaluate((i) => {
+    const input = document.querySelector(".timeline__range");
+    if (!(input instanceof HTMLInputElement)) throw new Error("the day has no slider");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, String(i));
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }, index);
+  // The clouds and the reflections of a new hour are drawn strip by strip, over some two seconds.
+  await page.evaluate((frames) => new Promise((resolve) => {
+    let left = frames;
+    const next = () => { left -= 1; if (left > 0) requestAnimationFrame(next); else resolve(); };
+    next();
+  }), SETTLE_FRAMES);
+}
+
+/** Quarter of the poster, 20:00: the modules follow the sun to the west and show their glass to the camera. */
+const POSTER_QUARTER = 80;
+
+async function renderDay(browser, baseUrl, tmpDir, { onlyPoster }) {
+  const media = path.join(PUBLIC_DIR, "media");
+  await mkdir(media, { recursive: true });
+  const page = await openDay(browser, baseUrl);
+  await goToQuarter(page, POSTER_QUARTER);
+  const poster = path.join(media, "day-fallback-poster.jpg");
+  await page.screenshot({ path: poster, type: "jpeg", quality: 80 });
+  await report("Poster of the day (1280x720)", poster);
+  if (!onlyPoster) {
+    const quarters = await page.locator(".timeline__range").evaluate((el) => Number(el.getAttribute("max")) + 1);
+    for (let i = 0; i < quarters; i++) {
+      await goToQuarter(page, i);
+      await page.screenshot({ path: path.join(tmpDir, `day_${String(i).padStart(3, "0")}.png`), type: "png" });
+    }
+    const out = path.join(media, "day-fallback.mp4");
+    // The page seeks a quarter at a time: key pictures close together make each jump immediate.
+    runFfmpeg(["-framerate", "8", "-i", path.join(tmpDir, "day_%03d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "main", "-vf", "scale=960:-2:flags=lanczos", "-crf", "28", "-preset", "veryslow", "-g", "4", "-movflags", "+faststart", out]);
+    await report(`Video of the day (960x540, ${String(quarters)} quarters)`, out);
+  }
+  await page.context().close();
 }
 
 const FPS = 30;
-const FRAME_MS = 1000 / FPS;
 
 /**
- * Virtual clock for the page's main world: once enabled, `performance.now()` and
- * `requestAnimationFrame` advance only when the script says so. Playwright's own clock
- * (`page.clock`) also freezes the frames its screenshots wait for, so it cannot be used here.
+ * Clock of the page: once enabled, `performance.now()` and `requestAnimationFrame` advance only when the script
+ * says so. Playwright's own clock (`page.clock`) also stops the frames that its screenshots wait for.
  */
 const VIRTUAL_CLOCK_SCRIPT = `(() => {
   const nativeNow = performance.now.bind(performance);
@@ -323,205 +230,68 @@ const VIRTUAL_CLOCK_SCRIPT = `(() => {
   };
 })();`;
 
-/** Runs `fn` on the page without Playwright actionability checks (they wait on rAF, which is faked). */
-async function pageClick(page, selector, index = 0) {
-  await page.evaluate(
-    ({ sel, i }) => {
-      const el = document.querySelectorAll(sel)[i];
-      if (!(el instanceof HTMLElement)) throw new Error(`missing ${sel}[${String(i)}]`);
-      el.click();
-    },
-    { sel: selector, i: index },
-  );
-}
+/** Longest film that makes sense, in case it never ends. */
+const LONGEST_S = 180;
 
-/**
- * Captures `seconds` of video at 30 fps from a page whose clock is faked: every frame advances
- * the virtual page clock by `speed` frame periods, so rAF-driven playback and camera flights render
- * exactly as they would live, independent of how long each screenshot takes.
- */
-async function captureFrames(page, framesDir, state, seconds, speed = 1) {
-  const n = Math.round(seconds * FPS);
-  for (let i = 0; i < n; i++) {
-    await page.evaluate((ms) => window.__vegaClock.advance(ms), FRAME_MS * speed);
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 0)));
-    const file = path.join(framesDir, `f_${String(state.frame).padStart(5, "0")}.jpg`);
-    await page.screenshot({ path: file, type: "jpeg", quality: 92 });
-    state.frame += 1;
+/** The film as the web plays it, picture by picture, from its first shot until it goes back to the cover. */
+async function renderFilm(browser, baseUrl, tmpDir, { name, width, height, scale }) {
+  await mkdir(FILM_DIR, { recursive: true });
+  const page = await openScene(browser, `${baseUrl}${PREFIX}/?quality=ultra`, {
+    width,
+    height,
+    scale,
+    motion: true,
+    prepare: (p) => p.addInitScript(VIRTUAL_CLOCK_SCRIPT),
+  });
+  // With everything already loaded, the film starts from the button of the cover on the clock of the script.
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("button.cover__film");
+  await page.addStyleTag({ content: ".film__controls { visibility: hidden !important; }" });
+  await page.evaluate(() => {
+    document.documentElement.requestFullscreen = () => Promise.reject(new Error("not in a recording"));
+    window.__vegaClock.enable();
+    document.querySelector("button.cover__film").click();
+  });
+  // The waits of Playwright count frames, and there are none until the script moves the clock.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 200 && document.querySelector(".film__strip") === null; i++) await new Promise((r) => setTimeout(r, 20));
+  });
+  let frame = 0;
+  for (; frame < LONGEST_S * FPS; frame++) {
+    const rolling = await page.evaluate(async (ms) => {
+      window.__vegaClock.advance(ms);
+      await new Promise((r) => setTimeout(r, 0));
+      return document.querySelector(".film__strip") !== null;
+    }, 1000 / FPS);
+    if (!rolling) break;
+    await page.screenshot({ path: path.join(tmpDir, `${name}_${String(frame).padStart(5, "0")}.jpg`), type: "jpeg", quality: 94 });
+    if (frame % 300 === 0) console.log(`    ${name}: ${String(frame / FPS)} s`);
   }
-}
-
-/** Holds a still page for `seconds` (repeats one screenshot). */
-async function captureStill(page, framesDir, state, seconds) {
-  const first = path.join(framesDir, `f_${String(state.frame).padStart(5, "0")}.jpg`);
-  await page.screenshot({ path: first, type: "jpeg", quality: 92 });
-  state.frame += 1;
-  const data = await readFile(first);
-  for (let i = 1; i < Math.round(seconds * FPS); i++) {
-    await writeFile(path.join(framesDir, `f_${String(state.frame).padStart(5, "0")}.jpg`), data);
-    state.frame += 1;
-  }
-}
-
-async function renderPostVideo(browser, baseUrl, tmpDir) {
-  const reg = JSON.parse(await readFile(path.join(PUBLIC_DIR, "registry", "registry.json"), "utf8")).parameters;
-  const runMf = JSON.parse(await readFile(path.join(PUBLIC_DIR, "runs", "2026-05-26.manifest.json"), "utf8"));
-  const evMf = JSON.parse(await readFile(path.join(PUBLIC_DIR, "runs", "event-gfm-vs-gfl.manifest.json"), "utf8"));
-
-  const pvMwp = fmtEs(reg["pv.dc_power_mwp"].value, 0);
-  const bessMw = fmtEs(reg["bess.power_mw"].value, 0);
-  const bessMwh = fmtEs(reg["bess.energy_mwh"].value, 0);
-  const accessMw = fmtEs(reg["poi.access_capacity_mw"].value, 0);
-  const spread = fmtEs(runMf.kpis.bess_captured_spread_eur_per_mwh, 0);
-  const shifted = fmtEs(runMf.kpis.bess_discharged_mwh, 0);
-  const avoided = fmtEs(runMf.kpis.curtailment_avoided_by_bess_mwh, 0);
-  const fGfm = fmtEs(evMf.kpis.f_nadir_gfm_hz, 2);
-  const fGfl = fmtEs(evMf.kpis.f_nadir_gfl_hz, 2);
-  const bessDelta = fmtEs(evMf.kpis.p_bess_gfm_delta_mw, 1);
-
-  // Seconds per segment: a chapter is a 1.5 s camera move at real speed plus 4.5 s of playback
-  // at 4x (one video second = 40 simulated minutes at the app's x600).
-  const FLY_S = 1.5;
-  const PLAY_S = 4.5;
-  const segments = [
-    { durationSec: 3, subtitle: `Vega del Guadiana (planta ficticia en Mérida): ${pvMwp} MWp FV + ${bessMw} MW / ${bessMwh} MWh BESS en ${accessMw} MW de acceso.` },
-    { durationSec: FLY_S + PLAY_S, subtitle: "Amanecer del 26 de mayo de 2026: meteorología real y seguidores a un eje con backtracking." },
-    { durationSec: FLY_S + PLAY_S, subtitle: "Mediodía con precios negativos en OMIE: la batería absorbe la energía solar en lugar de verter." },
-    { durationSec: FLY_S + PLAY_S, subtitle: `Atardecer: la batería descarga hacia la red y capta un diferencial medio de ${spread} €/MWh.` },
-    { durationSec: FLY_S + PLAY_S, subtitle: `Balance diario: ${shifted} MWh desplazados y ${avoided} MWh de recorte evitados frente a solo FV (contrafactual).` },
-    { durationSec: FLY_S + PLAY_S, subtitle: `Evento RMS (ANDES, no EMT): en grid-forming el BESS aporta +${bessDelta} MW y la frecuencia baja a ${fGfm} Hz frente a ${fGfl} Hz en grid-following.` },
-    { durationSec: 5, subtitle: "Sala de control ISA-101: unifilar generado desde la topología, tendencias y eventos sincronizados." },
-    { durationSec: 3, subtitle: "Planta ficticia; física, datos y código abiertos, con validación reproducible." },
-  ];
-
-  const framesDir = path.join(tmpDir, "post-frames");
-  await mkdir(framesDir, { recursive: true });
-  const outDir = path.join(REPO_ROOT, "dist", "media");
-  await mkdir(outDir, { recursive: true });
-  const outPath = path.join(outDir, "post-vega-4x5.mp4");
-  const state = { frame: 0 };
-  const viewport = { width: 1080, height: 1350 };
-
-  // 1. Intro (still).
-  {
-    const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    const page = await context.newPage();
-    await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
-    await waitSceneReady(page, ".intro__enter");
-    await captureStill(page, framesDir, state, segments[0].durationSec);
-    await context.close();
-  }
-
-  // 2–6. The story: real camera moves (motion allowed) and real playback on a faked clock.
-  {
-    const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: "no-preference" });
-    await context.addInitScript(VIRTUAL_CLOCK_SCRIPT);
-    const page = await context.newPage();
-    await page.goto(`${baseUrl}/planta?cap=1&quality=high`, { waitUntil: "domcontentloaded" });
-    await waitSceneReady(page, ".ruler__mark");
-    await page.evaluate(() => window.__vegaClock.enable());
-    for (const chapter of [2, 3, 4, 5]) {
-      await pageClick(page, ".ruler__mark", chapter - 1);
-      await captureFrames(page, framesDir, state, FLY_S);
-      if (chapter === 5) {
-        // The balance sits at the end of the day: playing from there would wrap to midnight.
-        await captureFrames(page, framesDir, state, PLAY_S);
-        continue;
-      }
-      await pageClick(page, ".timeline__play");
-      await captureFrames(page, framesDir, state, PLAY_S, 4);
-      await pageClick(page, ".timeline__play");
-    }
-    await pageClick(page, ".timeline__event-mark");
-    await captureFrames(page, framesDir, state, FLY_S);
-    await pageClick(page, ".timeline__play");
-    await captureFrames(page, framesDir, state, PLAY_S, 2);
-    await context.close();
-  }
-
-  // 7. Control room: the afternoon in playback.
-  {
-    const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    await context.addInitScript(VIRTUAL_CLOCK_SCRIPT);
-    const page = await context.newPage();
-    await page.goto(`${baseUrl}/sala-de-control?t=12:00`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector(".sld__svg", { timeout: 20000 });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    });
-    await page.evaluate(() => window.__vegaClock.enable());
-    await pageClick(page, ".timeline__play");
-    await captureFrames(page, framesDir, state, segments[6].durationSec, 4);
-    await context.close();
-  }
-
-  // 8. How it is made (still).
-  {
-    const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    const page = await context.newPage();
-    await page.goto(`${baseUrl}/como-esta-hecho`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector(".hiw-title", { timeout: 20000 });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-    });
-    await captureStill(page, framesDir, state, segments[7].durationSec);
-    await context.close();
-  }
-
-  const assPath = path.join(framesDir, "subtitles.ass");
-  await writeFile(assPath, buildAssSubtitles(segments), "utf8");
-  // Escape path for ffmpeg ass filter on Windows (forward slashes + escaped drive colon).
-  const assFilterPath = assPath.replace(/\\/g, "/").replace(/^([A-Za-z]):/, "$1\\:");
-
-  runFfmpeg([
-    "-framerate",
-    String(FPS),
-    "-i",
-    path.join(framesDir, "f_%05d.jpg"),
-    "-vf",
-    `ass='${assFilterPath}'`,
-    "-r",
-    String(FPS),
-    "-c:v",
-    "libx264",
-    "-pix_fmt",
-    "yuv420p",
-    "-profile:v",
-    "high",
-    "-crf",
-    "20",
-    "-preset",
-    "slow",
-    "-movflags",
-    "+faststart",
-    outPath,
-  ]);
-
-  const sz = (await stat(outPath)).size;
-  const totalSec = state.frame / FPS;
-  console.log(
-    `OK  Post video 4:5 (1080x1350, ${totalSec.toFixed(1)} s at ${String(FPS)} fps, subtitled) -> ${path.relative(REPO_ROOT, outPath)} (${(sz / 1024 / 1024).toFixed(2)} MB)`,
-  );
+  await page.context().close();
+  const out = path.join(FILM_DIR, `${name}${PREFIX.replace("/", "-")}.mp4`);
+  const end = frame / FPS;
+  runFfmpeg(["-framerate", String(FPS), "-i", path.join(tmpDir, `${name}_%05d.jpg`), "-vf", `fade=in:0:12,fade=out:st=${String(end - 0.6)}:d=0.6`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-crf", "19", "-preset", "slow", "-movflags", "+faststart", out]);
+  await report(`Film ${name} (${String(width * scale)}x${String(height * scale)}, ${end.toFixed(1)} s at ${String(FPS)} fps)`, out);
 }
 
 async function main() {
-  if (!existsSync(path.join(DIST_DIR, "index.html"))) {
-    throw new Error("apps/web/dist not found; run `pnpm build` before `pnpm render:video`.");
-  }
-  const onlyArg = process.argv.find((a) => a.startsWith("--only="))?.slice(7) ?? "all";
+  if (!existsSync(path.join(DIST_DIR, "index.html"))) throw new Error(`${DIST_DIR} has no built app; run \`pnpm build\` before \`pnpm render:video\`.`);
+  const only = flag("only") ?? "all";
+  const wants = (name) => only === "all" || only === name;
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "vega-render-"));
   const { server, baseUrl } = await startStaticServer(DIST_DIR);
-  const useGpu = process.argv.includes("--gpu");
   const browser = await chromium.launch({
     headless: true,
-    args: useGpu ? ["--use-angle=d3d11", "--ignore-gpu-blocklist"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    channel: "chromium",
+    args: process.argv.includes("--gpu")
+      ? ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu", "--enable-unsafe-webgpu"]
+      : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   try {
-    if (onlyArg === "all" || onlyArg === "og") await renderOgImage(browser, baseUrl);
-    if (onlyArg === "all" || onlyArg === "fallback" || onlyArg === "poster") await renderPoster(browser, baseUrl);
-    if (onlyArg === "all" || onlyArg === "fallback") await renderDayFallback(browser, baseUrl, tmpDir);
-    if (onlyArg === "all" || onlyArg === "post") await renderPostVideo(browser, baseUrl, tmpDir);
+    if (wants("og")) await renderCard(browser, baseUrl);
+    if (wants("fallback") || only === "poster") await renderDay(browser, baseUrl, tmpDir, { onlyPoster: only === "poster" });
+    if (wants("film")) await renderFilm(browser, baseUrl, tmpDir, { name: "pelicula-16x9", width: 1280, height: 720, scale: 1.5 });
+    if (wants("post")) await renderFilm(browser, baseUrl, tmpDir, { name: "pelicula-4x5", width: 720, height: 900, scale: 1.5 });
   } finally {
     await browser.close();
     server.close();
