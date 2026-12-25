@@ -10,12 +10,12 @@
     },
     {
       "title": "The sun is already worth selling",
-      "body": "The PV plant delivers to the grid. The battery, which had {socStart} of charge before dawn, has sold part of it and now holds {socNow}.",
+      "body": "The PV plant delivers to the grid. The battery, which had {socStart} of charge before dawn, has already sold a good part of it.",
       "headlineLabel": "the plant delivers to the grid",
       "beats": [
         {
           "title": "Every row turns to face the sun",
-          "body": "The trackers follow the sun from east to west. Early in the day they tilt a little less than it would ask for, so that rows do not shade each other, and by midday they lie almost flat. The clouds of the scene are deduced from the irradiance of the day.",
+          "body": "The trackers follow the sun from east to west. Early in the day they tilt a little less than the sun would ask for, so that rows do not shade each other, and by midday they lie almost flat. The clouds of the scene are deduced from the irradiance of the day.",
           "headlineLabel": "of tilt at this hour"
         },
         {
@@ -27,9 +27,9 @@
     },
     {
       "title": "At midday there is too much sun, so it is stored",
-      "body": "Energy is now paid at {price}: selling it to the grid does not pay. Of the {pvAcAvailable} the PV plant could deliver, the battery takes all it can.",
+      "body": "The price is now negative: selling to the grid does not pay. Of the {pvAcAvailable} the PV plant could deliver, the battery takes all it can.",
       "headlineLabel": "stored by the battery",
-      "bodyCounterfactual": "Without the battery (counterfactual) there is nowhere to store the energy and selling it at {price} does not pay: the whole field stops. It is the same plant and grid, with the battery idle and no auxiliary consumption.",
+      "bodyCounterfactual": "Without the battery (counterfactual) there is nowhere to store the energy and selling it does not pay: the whole field stops. The battery's auxiliaries are not counted either.",
       "headlineLabelCounterfactual": "curtailed without a battery",
       "beats": [
         {
@@ -39,14 +39,14 @@
         },
         {
           "title": "What is red is sun that is lost",
-          "body": "The battery is already charging at full power and the rest is curtailed. The red modules are the share of the field that is lost: the proportion is the data, the exact rows are not.",
+          "body": "The battery already charges at full power and the rest is curtailed. The data is how much is painted red, not which rows.",
           "headlineLabel": "curtailed by the market"
         }
       ]
     },
     {
       "title": "At night, what was stored goes out",
-      "body": "The sun has gone and energy is paid at {price}. The battery delivers to the grid what it stored at midday. Over the whole day it sells at {sellPrice} on average what it stored at {buyPrice}.",
+      "body": "The sun has gone and energy is dear. The battery delivers to the grid what it stored at midday. Over the whole day it sells at {sellPrice} on average what it stored at {buyPrice}.",
       "headlineLabel": "delivered by the battery",
       "beats": [
         {
@@ -63,18 +63,18 @@
     },
     {
       "title": "What it earns in one day",
-      "body": "Over the day, the battery moves {discharged} from cheap hours to expensive ones and avoids curtailing {avoided}. These are gross day-ahead market revenues, with no cycling cost or degradation and with perfect foresight on an extreme day.",
+      "body": "Over the day, the battery moves {discharged} from cheap hours to expensive ones and avoids curtailing {avoided}. Gross day-ahead market revenue, with no cycling cost or degradation and with perfect foresight, on an extreme day.",
       "headlineLabel": "more earned by the plant with a battery"
     },
     {
       "title": "And over a whole year",
-      "body": "The same calculation, repeated daily from {yearStart} to {yearEnd}, gives {yearRevenue} with the battery against {yearCfRevenue} without it (counterfactual). Gross day-ahead market revenue, with no cycling cost or degradation and with perfect foresight.",
-      "headlineLabel": "more earned by the plant with a battery over the year"
+      "body": "The same calculation, repeated daily from {yearStart} to {yearEnd}. Gross day-ahead market revenue, with no cycling cost or degradation and with perfect foresight.",
+      "headlineLabel": "more earned with a battery over the year"
     },
     {
       "title": "The grid suddenly loses a power station",
       "body": "A sudden {trip} of generation is lost on the grid and frequency drops. The battery, which sets its own voltage and frequency (grid-forming), reacts at once and holds the dip to {fGfm}; a battery that only follows the grid (grid-following) lets it fall to {fGfl}. This is a phasor (RMS) simulation, not an electromagnetic (EMT) one.",
-      "headlineLabel": "extra that the battery injects in the first seconds"
+      "headlineLabel": "more than before the event, from the battery, in the first seconds"
     }
   ]
 }

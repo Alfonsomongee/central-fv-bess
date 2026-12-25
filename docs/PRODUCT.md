@@ -108,10 +108,10 @@ módulo a la planta entera, 19 s, una vez por visita y con botón para saltarla.
 | 2 | Mediodía | 14:00 | El precio cae y la batería guarda | MW que guarda (sin batería: MW recortados) |
 | 3 | Noche | 22:00 | La batería entrega cuando el precio sube | MW que entrega |
 | 4 | Balance | día | Con batería y sin batería | Ingreso añadido en el día |
-| | Cierre | año | La cifra del año con su base y las salidas | Ingreso añadido en el año |
+| | Cierre | año | Las dos franjas del balance, a la escala del año, y las salidas | Ingreso añadido en el año |
 | + | Anexo de red | evento | Pérdida de generación en el sistema | Nadir y aporte de la batería |
 
-En un mismo plano ninguna cifra se repite.
+En un mismo plano ninguna cifra se repite, y la carga de la batería se lee solo donde queda sitio en los cinco valores.
 
 El **día** se elige con criterio publicado, no a dedo: un día despejado de primavera de 2026 en
 Mérida con precio diario ≤ 0 €/MWh en al menos 4 h centrales y el mayor diferencial tarde−mediodía
@@ -122,7 +122,8 @@ de ese periodo (lo selecciona un script con datos de OMIE y meteorología; ver O
 unifilar, cuyas líneas son tan gruesas como sus megavatios y cuyos equipos llevan la cámara a su sitio; debajo, la hora,
 cuatro lecturas y la gráfica del día; y en el zócalo, lo que ingresa el sol solo (contrafactual) y lo que añade la
 batería, con la base del cálculo. Si la escena falla, un aviso lo dice y el resto de la pantalla sigue entero.
-Un rótulo dice si el sol de esa hora está observado o es previsión.
+Un rótulo dice si el sol de esa hora está observado o es previsión. Si la última publicación no es de hoy, cada día
+lleva su nombre («Miércoles»): solo se llama «Hoy» a hoy.
 
 Debajo, para quien siga:
 - **Estrategias de la batería** (EMS sombra, ADR 0024): solo FV, reglas fijas, predictivo D−1 y óptimo con irradiancia
@@ -187,7 +188,8 @@ Reglas:
   mantiene el ritmo baja la resolución; si no basta, baja de nivel sin corte; si tampoco, pasa al vídeo.
 - **Vídeo del día** cuando no hay WebGL, cuando se dibuja por software o cuando la tarjeta falla dos veces. Los textos, la
   gráfica y las cifras son los mismos. En «Hoy», sin escena no hay vídeo: enseñaría otro día.
-- En móvil el orden es el mismo, apilado: escena, gráfica y zócalo. Áreas táctiles de 44 px.
+- En móvil el orden es el mismo, apilado: escena, gráfica y zócalo. Áreas táctiles de 44 px. La barra dice «Método» en
+  vez de «Cómo está hecho», y «El año» enseña el tapiz sin el campo pintado, que a ese tamaño no se lee.
 - La ficha de equipo es una hoja inferior.
 
 ## 10. Lanzamiento

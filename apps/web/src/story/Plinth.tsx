@@ -10,9 +10,9 @@ import { useStoryStore } from "./storyStore";
 export function plinthPaint(chapter: number, beat: number): Pigment | "bare" {
   if (hasCounterfactual(chapter) && beat === counterfactualBeat(chapter)) return "lost";
   if (chapter === 1) return "sun";
-  if (chapter === 2) return "battery";
+  // What the annex paints large is what the battery gives.
+  if (chapter === 2 || chapter === EVENT_CHAPTER) return "battery";
   if (chapter === 3) return "night";
-  if (chapter === EVENT_CHAPTER) return "grid";
   return "bare";
 }
 

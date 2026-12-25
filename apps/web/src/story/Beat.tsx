@@ -8,7 +8,7 @@ import { useYearStore } from "../data/yearStore";
 import { RetryNote } from "../errors/RetryNote";
 import { GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
 import { useLocale, useMessages } from "../i18n";
-import { MoneyBands } from "./MoneyBands";
+import { dayIncome, MoneyBands, yearIncome } from "./MoneyBands";
 import type { PlinthNote } from "./PlinthNotes";
 import {
   BALANCE_CHAPTER,
@@ -84,7 +84,7 @@ export function Beat({
   const prefix = locale === "en" ? "/en" : "";
   const seen = new Set<string>();
   const titleId = `beat-title-${String(chapter)}-${String(beat)}`;
-  const money = chapter === BALANCE_CHAPTER;
+  const income = chapter === BALANCE_CHAPTER ? dayIncome(run, registry) : chapter === CLOSE_CHAPTER && year !== null ? yearIncome(run, registry, year) : null;
   const toggleTerm = (term: ActiveGlossaryTerm) => {
     onNote(note?.kind === "term" && note.term.id === term.id ? null : { kind: "term", term });
   };
@@ -95,14 +95,14 @@ export function Beat({
 
   return (
     <section
-      className={money ? "beat beat--money" : "beat"}
+      className={income ? "beat beat--money" : "beat"}
       data-active={active || undefined}
       data-chapter-id={chapter}
       aria-labelledby={titleId}
       {...(spec.isEvent ? { "aria-live": "polite" as const } : {})}
     >
-      {money ? (
-        figure !== null && <MoneyBands run={run} registry={registry} added={figure} label={label} />
+      {income ? (
+        figure !== null && <MoneyBands income={income} added={figure} label={label} />
       ) : (
         figure !== null &&
         headline && (

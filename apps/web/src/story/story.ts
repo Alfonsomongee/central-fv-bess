@@ -132,7 +132,6 @@ export const CHAPTERS: readonly ChapterSpec[] = [
       mvVoltage: reg("substation.mv_voltage_kv", "kV"),
       poiExport: sig("p_poi_mw", "MW"),
       socStart: sigAt("soc_pct", "%", "1_pre_dawn_local"),
-      socNow: sig("soc_pct", "%"),
     },
   },
   {
@@ -150,6 +149,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
       curtailed: sig("p_pv_curtailed_market_mw", "MW"),
       cfCurtailed: sig("pv_only_p_pv_curtailed_mw", "MW"),
     },
+    extra: ["price"],
   },
   {
     id: 3,
@@ -157,10 +157,11 @@ export const CHAPTERS: readonly ChapterSpec[] = [
     manifestKey: "4_evening_discharge_local",
     headline: "discharge",
     beats: ["hvVoltage", "export"],
+    extra: ["price"],
     values: {
+      price: sig("price_es_eur_per_mwh", "€/MWh"),
       hvVoltage: reg("poi.voltage_kv", "kV"),
       export: sig("p_poi_mw", "MW"),
-      price: sig("price_es_eur_per_mwh", "€/MWh"),
       discharge: sig("p_bess_mw", "MW"),
       sellPrice: kpi("bess_avg_discharge_price_eur_per_mwh", "€/MWh"),
       buyPrice: kpi("bess_avg_charge_price_eur_per_mwh", "€/MWh"),
@@ -191,6 +192,7 @@ export const CHAPTERS: readonly ChapterSpec[] = [
       yearRevenue: yr("revenue_eur", "€"),
       yearCfRevenue: yr("pv_only_revenue_eur", "€"),
     },
+    extra: ["yearRevenue", "yearCfRevenue"],
     dates: { yearStart: "start", yearEnd: "end" },
   },
   {

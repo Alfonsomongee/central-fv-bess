@@ -121,6 +121,8 @@ export function StoryValues({ run, registry }: { run: RunData; registry: Registr
     t,
     locale,
   ).filter((r) => painted === null || r.id !== TOLD[painted]);
+  // Five values at most, with the figure of the beat (PRODUCT §3): the charge is read where there is room for it.
+  const charge = painted === null || readings.length < 4;
   return (
     <dl className="readings" aria-label={t.valuesLabel}>
       {readings.map(({ id, label, value, context, socPct }) => (
@@ -128,7 +130,7 @@ export function StoryValues({ run, registry }: { run: RunData; registry: Registr
           <dt className="readings__label">{label}</dt>
           <dd className="readings__value">
             {value}
-            {socPct !== undefined && painted !== "soc" && (
+            {socPct !== undefined && charge && (
               <span className="readings__context">
                 <SocBar soc={socPct} min={socMin} max={socMax} />
                 {formatQuantity(socPct, "%", { digits: 0, locale })}

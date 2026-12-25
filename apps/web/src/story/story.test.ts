@@ -32,6 +32,7 @@ import {
   previousChapterId,
   sunriseStep,
 } from "./story";
+import { yearIncome } from "./MoneyBands";
 import { playbackMinutes, advancePlayhead, CHAPTER_TRANSITION_MS, ease, PLAYBACK_SPEED, stepsPerMs, transitionPlayhead } from "./playback";
 import { counterfactualActive } from "./storyStore";
 import { parseStoryQuery, queryTimeFromStep, serializeStoryQuery, stepFromQueryTime } from "./urlState";
@@ -414,8 +415,10 @@ describe("the tour is four steps, a closing and an annex (ADR 0032)", () => {
 
   it("fills the closing with the year's revenue, its counterfactual and the period it covers", () => {
     const es = filled(chapterTexts.es[CLOSE_CHAPTER]?.body ?? "", CLOSE_CHAPTER);
-    expect(es).toContain(formatResolved({ value: year.kpis.revenue_eur, unit: "€", digits: 0, illustrative: false }, "es"));
-    expect(es).toContain(formatResolved({ value: year.kpis.pv_only_revenue_eur, unit: "€", digits: 0, illustrative: false }, "es"));
+    const income = yearIncome(run, registry, year);
+    expect(income.withBattery.value).toBe(year.kpis.revenue_eur);
+    expect(income.without.value).toBe(year.kpis.pv_only_revenue_eur);
+    expect(income.shortPct).toBeCloseTo((year.kpis.pv_only_revenue_eur / year.kpis.revenue_eur) * 100, 9);
     expect(es).toContain("2025");
     expect(es).toContain("2026");
     const en = filled(chapterTexts.en[CLOSE_CHAPTER]?.body ?? "", CLOSE_CHAPTER, "en");
