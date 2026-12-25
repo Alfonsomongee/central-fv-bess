@@ -124,7 +124,8 @@ Formato de cada entrada:
     exposición: al anochecer la exposición se multiplica por diez en un cuarto de hora.
   - `Stage.rehearse()` dibuja una vez todo lo que puede aparecer, a baja resolución, para que ningún sombreador se compile a mitad de un
     plano. Lo que se añada a la escena debe quedar visible en ese ensayo.
-  - Medir fps siempre con el portátil enchufado y nada más en marcha: con batería el navegador baja a la mitad.
+  - Medir fps sin nada más en marcha, y también **con batería**: ahí se ve lo que cuesta el procesador. Se creyó que el
+    navegador bajaba a la mitad por ahorrar, y era la pradera, que rehacía cada mata en cada fotograma (`ground/cells.ts`).
   - Los modelos se rehacen con `BLENDER_BIN=… pnpm assets:build` (unos 5 min). El CI solo comprueba huellas.
   - Tras `vega annual` hay que ejecutar `vega raster`.
   - Vídeos e imagen para enlaces: `pnpm build && pnpm render:video --gpu [--only=og|fallback|film|post]`. Las películas van a
@@ -136,6 +137,7 @@ Formato de cada entrada:
   | Cambios de capítulo y reproducción | 56–57 fps, p95 18,2–18,5 ms | 56–57 fps, p95 18,2–18,3 ms |
   | Vuelo de apertura | no existía | 54–55 fps, p95 18,3–18,4 ms |
   | Primeros 4,5 s de la apertura, mientras se cargan los equipos | no existía | 40–45 fps, p95 53 ms |
+  | Con batería: cambios de capítulo y reproducción | 56–60 fps, p95 16,9–33,3 ms | 58–60 fps, p95 16,8–16,9 ms |
   | Escena lista, caché vacía, sin límite de red | 1,9 s | 2,0–2,8 s |
   | Escena lista, 4G simulada (9 Mb/s, 165 ms, respuestas comprimidas) | sin medir | 5,3–5,5 s; texto y cifra, 1,0 s |
   | Escena lista, 4G lenta (1,6 Mb/s, 150 ms) | sin medir | 17–18 s; texto y cifra, 3,1 s |
