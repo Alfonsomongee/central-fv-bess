@@ -1,11 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { withoutScene } from "./device";
 import { LiveBranch, PUBLIC_RUNS, PUBLISHED } from "./liveRuns";
 
 /** `/historico`: every tab lives on its own data, and says which part is missing. */
 
 test.use({ reducedMotion: "reduce" });
+test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
+});
 
 const LEDGER = "history/daily-ledger.json";
 const SKILL = "history/forecast-skill.json";
@@ -64,13 +68,13 @@ test.describe("the tabs of /historico do not depend on each other (A17)", () => 
     await expect(panel(page).getByRole("alert")).toContainText("año completo");
     await page.unroute("**/runs/year.json");
     await panel(page).getByRole("button", { name: "Volver a cargar" }).click();
-    await expect(page.locator(".year-hero__figure")).toBeVisible();
+    await expect(page.locator(".landscape .income__alone")).toBeVisible();
   });
 
   test("the year is read even when the ledger fails, and the ledger can be asked for again", async ({ page }) => {
     const branch = await LiveBranch.serve(page);
     await page.goto("/historico", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".year-hero__figure")).toBeVisible();
+    await expect(page.locator(".landscape .income__alone")).toBeVisible();
 
     await tab(page, "diario").click();
     await expect(panel(page).getByRole("alert")).toContainText("registro diario");
@@ -145,7 +149,7 @@ test("the tabs work with the keyboard and name their panel (A17)", async ({ page
   const branch = await LiveBranch.serve(page);
   branch.files.set(LEDGER, ledger([day("2026-12-21")]));
   await page.goto("/historico", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".year-hero__figure")).toBeVisible();
+  await expect(page.locator(".landscape .income__alone")).toBeVisible();
 
   const selected = async (name: string) => {
     await expect(tab(page, name)).toBeFocused();
@@ -246,4 +250,18 @@ test.describe("does the forecast hit? (C1, ADR 0043)", () => {
     await expect(page.locator("[data-forecast-skill]")).toContainText("no está publicada");
     await expect(page.locator(".run-error")).toHaveCount(0);
   });
+});
+
+test("the quarters of the year are downloaded whole: 35,040 rows and no empty cell", async ({ page }) => {
+  await LiveBranch.serve(page);
+  await page.goto("/historico", { waitUntil: "domcontentloaded" });
+  const button = page.locator("#year-flows + button");
+  await expect(button).toBeVisible();
+  const arriving = page.waitForEvent("download");
+  await button.click();
+  const file = await (await arriving).path();
+  const [header, ...rows] = readFileSync(file, "utf8").trimEnd().split("\n");
+  expect(rows).toHaveLength(35_040);
+  const columns = header?.split(",").length;
+  expect(rows.filter((row) => row.split(",").length !== columns || row.split(",").some((cell) => cell === "" || cell === "NaN"))).toEqual([]);
 });

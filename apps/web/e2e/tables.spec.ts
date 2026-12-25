@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { withoutScene } from "./device";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
 test.describe("tables and charts for the keyboard and the screen reader", () => {
+  test.beforeEach(async ({ page }) => {
+    await withoutScene(page);
+  });
+
   const PAGES = [
     "/operacion",
     "/historico",
@@ -67,7 +72,7 @@ test.describe("tables and charts for the keyboard and the screen reader", () => 
     for (const url of ["/", "/planta?paso=2", "/planta?anexo=red", ...PAGES]) {
       await page.goto(url, { waitUntil: "domcontentloaded" });
       await expect(page.locator("main")).toBeVisible();
-      if (url.startsWith("/planta")) await expect(page.locator(".scene canvas[tabindex]")).toBeVisible({ timeout: 60_000 });
+      if (url.startsWith("/planta")) await expect(page.locator(".beat[data-active] .beat__title")).toBeVisible();
       if (url === "/operacion") await expect(page.locator(".sld__interactive").first()).toBeVisible();
       await expect(page.locator('[role="img"] :is(a, button, input, [tabindex="0"])'), url).toHaveCount(0);
     }

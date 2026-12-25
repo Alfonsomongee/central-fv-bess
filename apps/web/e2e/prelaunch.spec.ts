@@ -1,20 +1,22 @@
 /**
- * Acceptance checks of the pre-launch fixes (T01, T05–T09). No reference images: each test
+ * Acceptance checks of the pre-launch fixes (T01, T06–T09, T17, T19). No reference images: each test
  * measures the page.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { formatQuantity } from "@vega/units";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { withoutScene } from "./device";
 import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
 
 test.use({ reducedMotion: "reduce" });
 
 test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
   await stubLiveRuns(page);
 });
 
-/** Share of near-white pixels of a PNG, decoded by the browser itself. */
+/** Share of the pixels of a PNG with the white of a blank tab, which is not the lime of the page. */
 async function whiteShare(page: Page, png: Buffer): Promise<number> {
   return page.evaluate(async (b64) => {
     const img = new Image();
@@ -27,13 +29,13 @@ async function whiteShare(page: Page, png: Buffer): Promise<number> {
     const { data } = ctx.getImageData(0, 0, img.width, img.height);
     let white = 0;
     for (let i = 0; i < data.length; i += 4) {
-      if ((data[i] ?? 0) > 240 && (data[i + 1] ?? 0) > 240 && (data[i + 2] ?? 0) > 240) white += 1;
+      if ((data[i] ?? 0) > 253 && (data[i + 1] ?? 0) > 253 && (data[i + 2] ?? 0) > 253) white += 1;
     }
     return white / (data.length / 4);
   }, png.toString("base64"));
 }
 
-test("no white flash between the response and the first dark paint (T01)", async ({ page, context }) => {
+test("no white flash between the response and the first paint of the page (T01)", async ({ page, context }) => {
   const analyser = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
@@ -72,31 +74,41 @@ for (const viewport of [
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     const floating = await page.evaluate(() =>
       [...document.querySelectorAll(".cr-page *")]
-        // A table's header cells stick inside their own scroll box; nothing else may stay on screen.
+        // A table's header cells stick inside their own scroll box, and a title beside its text, in its own column.
         .filter((el) => ["fixed", "sticky"].includes(getComputedStyle(el).position) && el.tagName !== "TH")
+        .filter((el) => {
+          const box = el.getBoundingClientRect();
+          const beside = (other: Element): boolean => {
+            const { left, right, width } = other.getBoundingClientRect();
+            return width === 0 || left >= box.right || right <= box.left;
+          };
+          return !el.matches("h2") || ![...(el.parentElement?.children ?? [])].every((other) => other === el || beside(other));
+        })
         .map((el) => (el as HTMLElement).className),
     );
     expect(floating).toEqual(["topbar"]);
-    // The timeline is part of the curves' block.
-    await expect(page.locator(".cr-trends-panel .timeline__group")).toBeVisible();
+    // The time bar stands with the plant, in the first screen.
+    await expect(page.locator(".now .timeline__group")).toBeVisible();
   });
 }
 
-test("today's page is at most 2200 px tall on a phone and shows the EMS comparison without scrolling on a laptop (T17)", async ({
+test("today's page is at most 2200 px tall on a phone and tells the hour and the income without scrolling on a laptop (T17)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/operacion", { waitUntil: "domcontentloaded" });
   await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2200);
+  expect.soft(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2200);
   // The diagram becomes a list of equipment with its power.
   await expect(page.locator(".sld__svg")).toBeHidden();
   await expect(page.locator(".sld__list-item")).toHaveCount(8);
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  const bars = await page.locator(".cr-ems__bars").boundingBox();
-  expect((bars?.y ?? 9999) + (bars?.height ?? 0)).toBeLessThanOrEqual(900);
+  for (const selector of [".now__readings", ".now__chart", ".income__alone", ".income__added"]) {
+    const box = await page.locator(selector).boundingBox();
+    expect.soft((box?.y ?? 9999) + (box?.height ?? 0), selector).toBeLessThanOrEqual(900);
+  }
   await expect(page.locator(".cr-ems__hero-figure")).toBeVisible();
   // Left to right: yesterday, today, tomorrow and the day the tour tells.
   const days = await page.locator(".cr-day-tab").evaluateAll((els) => els.map((el) => el.getAttribute("data-day")));
@@ -115,26 +127,25 @@ test("the event list shows five rows until asked for all of them (T17)", async (
   await expect(page.locator(".cr-events__row")).toHaveCount(5);
 });
 
-test("in the evening the first row of today's operation still shows the day (T07)", async ({ page }) => {
+test("in the evening the first figures after the plant are still those of the day (T07)", async ({ page }) => {
   // 21:45 in Madrid on the published day, served as today's run.
   await stubTodayRun(page, "2026-05-26T19:45:00Z", "2026-05-26T19:00:00Z");
   await page.goto("/operacion?day=today", { waitUntil: "domcontentloaded" });
   await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
   await expect(page.locator('.cr-day-tab[data-day="today"]')).toHaveAttribute("aria-pressed", "true");
-  const summary = page.locator(".cr-today");
+  const summary = page.locator(".now__sections .year-kpis");
   await expect(summary).toBeVisible();
   // The energies are those of the served run, checked against the totals the engine wrote for it.
   const { kpis } = JSON.parse(
     readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8"),
   ) as { kpis: { pv_ac_generated_mwh: number; bess_discharged_mwh: number } };
   const mwh = (v: number) => formatQuantity(v, "MWh", { digits: 1, locale: "es" });
-  const values = (await summary.locator("dd").allTextContents()).map((v) => v.trim());
-  expect(values).toHaveLength(4);
-  expect(values[0]).toBe(mwh(kpis.pv_ac_generated_mwh));
-  expect(values[1]).toBe(mwh(kpis.bess_discharged_mwh));
+  await expect(summary.locator("dd")).toHaveCount(3);
+  await expect(summary.locator("dd").first()).toContainText(mwh(kpis.pv_ac_generated_mwh));
+  await expect(summary.locator(".year-kpi__sub").first()).toContainText(mwh(kpis.bess_discharged_mwh));
   const top = (await summary.boundingBox())?.y ?? 0;
-  const cards = (await page.locator(".cr-strip__kpis").boundingBox())?.y ?? 0;
-  expect(top).toBeLessThan(cards);
+  const curves = (await page.locator(".cr-trends").boundingBox())?.y ?? 0;
+  expect(top).toBeLessThan(curves);
 });
 
 test("the event step shows the battery's starting power instead of the day's readings (T08)", async ({ page }) => {
@@ -146,7 +157,7 @@ test("the event step shows the battery's starting power instead of the day's rea
   );
   await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".event-panel")).toBeVisible();
-  await expect(page.locator(".values__item:visible")).toHaveCount(0);
+  await expect(page.locator(".readings__row:visible")).toHaveCount(0);
   await expect(page.locator(".hud__event-start")).toHaveText(
     new RegExp(`^Antes del evento, la batería entrega ${p0}\\sMW$`),
   );
@@ -161,10 +172,10 @@ for (const viewport of [
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     await expect(page.locator(".sld__svg")).toBeVisible();
-    // A taller neighbour (today's run adds the demand chart) stretches the diagram's block.
-    await page.addStyleTag({ content: ".cr-trends-panel { min-height: 1400px; }" });
+    // A taller neighbour stretches the block of the diagram.
+    await page.addStyleTag({ content: ".now__plant { min-height: 1400px; }" });
     const gap = await page.evaluate(() => {
-      const header = document.querySelector(".cr-panel--sld .cr-panel__header");
+      const header = document.querySelector("#sld-title");
       const drawn = [...document.querySelectorAll(".sld__svg :is(rect, line, text, circle, polyline, polygon, path)")];
       if (!header || drawn.length === 0) return Number.NaN;
       return Math.min(...drawn.map((el) => el.getBoundingClientRect().top)) - header.getBoundingClientRect().bottom;
@@ -187,7 +198,7 @@ for (const size of [
   { width: 1440, height: 900 },
   { width: 1280, height: 720 },
 ]) {
-  test(`today's charts keep their notes inside the panel, above the next block at ${String(size.width)}×${String(size.height)}`, async ({
+  test(`today's charts keep their notes inside their block, above the next one at ${String(size.width)}×${String(size.height)}`, async ({
     page,
   }) => {
     await page.setViewportSize(size);
@@ -197,8 +208,8 @@ for (const size of [
     const note = page.locator(".cr-trend__footnote");
     await expect(note).toBeVisible();
     const noteBox = await note.boundingBox();
-    const panelBox = await page.locator(".cr-trends-panel").boundingBox();
-    const nextBox = await page.locator(".cr-panel--events").boundingBox();
+    const panelBox = await page.locator("section:has(> .cr-trends), .cr-trends").first().boundingBox();
+    const nextBox = await page.locator("section:has(.cr-ems__bars)").boundingBox();
     if (!noteBox || !panelBox || !nextBox) throw new Error("layout boxes not found");
     const noteBottom = noteBox.y + noteBox.height;
     expect(noteBottom, "source line bottom vs trends panel bottom").toBeLessThanOrEqual(panelBox.y + panelBox.height + 1);
@@ -232,12 +243,13 @@ test.describe("top bar in one row on a phone (T19)", () => {
     });
   }
 
-  test("the tour keeps only the name, the notice and the language; the other views keep their three tabs", async ({ page }) => {
-    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".topbar__switch")).toBeHidden();
-    await expect(page.locator(".topbar__lang")).toBeVisible();
-    await page.goto("/operacion", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".topbar__tab")).toHaveText(["El día", "Hoy", "El año"]);
+  test("every view keeps the notice, the three tabs and the language", async ({ page }) => {
+    for (const route of ["/planta?paso=1", "/operacion", "/historico"]) {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".topbar__disclaimer")).toBeVisible();
+      await expect(page.locator(".topbar__tab:visible")).toHaveText(["El día", "Hoy", "El año"]);
+      await expect(page.locator(".topbar__lang")).toBeVisible();
+    }
   });
 });
 
@@ -245,6 +257,6 @@ test("the three views are called El día, Hoy and El año on a desktop bar (T19)
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/historico", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".topbar__tab")).toHaveText(["El día", "Hoy", "El año"]);
-  await expect(page.locator(".topbar__meta")).toHaveText("Cómo está hecho");
+  await expect(page.getByRole("link", { name: "Cómo está hecho", exact: true })).toBeVisible();
   await expect(page.locator(".topbar__lang")).toHaveText("EN");
 });

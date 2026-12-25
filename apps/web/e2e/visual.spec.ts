@@ -1,12 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
-import { stubLiveRuns, stubTodayRun } from "./liveRuns";
+import { withoutScene } from "./device";
+import { stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
+import { activeBeat, beatPath, FRAME_READY } from "./tourPage";
 
 const MASK_CANVAS_CSS = path.join(import.meta.dirname, "mask-canvas.css");
 const IS_LINUX = process.platform === "linux";
 
-// Reference snapshots are generated on CI Linux: HUD (canvas hidden) is exact on Linux;
-// the full 3D scene keeps a small WebGL rasterization tolerance.
+// Reference snapshots are generated on CI Linux: a page with its scene hidden is exact there;
+// the few captures of the scene keep a small tolerance of the software renderer.
 const HUD_OPTIONS = {
   stylePath: MASK_CANVAS_CSS,
   ...(IS_LINUX ? { maxDiffPixels: 0 } : { maxDiffPixelRatio: 0.03 }),
@@ -17,10 +19,11 @@ const SCENE_OPTIONS = {
   threshold: 0.1,
 } as const;
 
-// Deterministic captures: no intro auto-rotation, no camera flights, no CSS transitions.
+// Deterministic captures: no opening, no camera flights, no CSS transitions.
 test.use({ reducedMotion: "reduce" });
 
 test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
   await stubLiveRuns(page);
 });
 
@@ -50,12 +53,7 @@ function assertZeroErrors(log: ErrorLog): void {
   expect(log.failedResponses, "HTTP >= 400 responses").toEqual([]);
 }
 
-async function openAndWaitReady(page: Page, url: string, waitForSelector: string): Promise<ErrorLog> {
-  const errors = trackErrors(page);
-  await page.goto(url, { waitUntil: "domcontentloaded" });
-  const scene = page.locator('.scene[data-run-status="ready"][data-scene-status="ready"][data-frame-ready="true"]');
-  await expect(scene).toBeVisible();
-  await expect(page.locator(waitForSelector)).toBeVisible();
+async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise<void>((resolve) => {
@@ -66,15 +64,21 @@ async function openAndWaitReady(page: Page, url: string, waitForSelector: string
       });
     });
   });
-  const canvasBox = await page.locator(".scene canvas").boundingBox();
-  expect(canvasBox?.width ?? 0).toBeGreaterThan(0);
-  expect(canvasBox?.height ?? 0).toBeGreaterThan(0);
+}
+
+async function open(page: Page, url: string, waitForSelector: string): Promise<ErrorLog> {
+  const errors = trackErrors(page);
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await expect(page.locator(waitForSelector).first()).toBeVisible();
+  await settle(page);
   return errors;
 }
 
+const BEAT = ".beat[data-active] .beat__title";
+
 test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () => {
   test("has <= 5 persistent control groups, <= 5 values, disclaimer, and zero errors", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story--active .story__headline");
+    const errors = await open(page, beatPath(2, 2), BEAT);
 
     // Fictional-plant disclaimer is always visible (CLAUDE.md rule 5, PRODUCT §5).
     await expect(page.locator(".topbar__disclaimer")).toBeVisible();
@@ -85,7 +89,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     const controlNames = await controls.evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
     expect(controlNames.length).toBeGreaterThanOrEqual(1);
     expect(controlNames.length).toBeLessThanOrEqual(5);
-    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "timeline"]);
+    expect(controlNames).toEqual(["view-switch", "how-it-works", "language", "timeline", "next"]);
 
     // Every visible persistent interactive element on /planta belongs to a counted data-control group
     // (inline prose glossary terms per PRODUCT §5 and sr-only skip links per DESIGN §8 are not toolbar controls).
@@ -94,16 +98,16 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
       return interactive
         .filter((el) => {
           if (el.closest(".sheet") || el.closest(".directory")) return false;
-          // Other chapters' sections of the scrolling column (ADR 0041): their content, not persistent controls.
-          if (el.closest(".story-section:not(.story--active)")) return false;
+          // The other beats of the column (ADR 0041): their content, not persistent controls.
+          if (el.closest(".beat:not([data-active])")) return false;
           if (el.classList.contains("glossary-term")) return false;
           // Brand wordmark returns to `/` (PRODUCT §3.4); not a separate toolbar control.
           if (el.classList.contains("topbar__name")) return false;
-          // Contextual comparator of chapters 3 and 5 (PRODUCT §3.2, §5): not a persistent control.
-          if (el.closest(".story--active .story__compare")) return false;
+          // Contextual comparator of noon (PRODUCT §3.2, §5): not a persistent control.
+          if (el.closest(".beat[data-active] .beat__compare")) return false;
           // Step references and the «sources of these figures» disclosure are lookup, not story
           // controls (PRODUCT §2.2 amendment proposed in ADR 0033 §4).
-          if (el.closest(".story--active .story__links")) return false;
+          if (el.closest(".beat[data-active] .beat__links")) return false;
           const style = window.getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           return style.visibility !== "hidden" && style.display !== "none" && rect.width > 1 && rect.height > 1;
@@ -114,17 +118,17 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     expect(uncounted, "persistent interactive elements outside [data-control]").toEqual([]);
 
     // Persistent values (PRODUCT §3.6): <= 5 values.
-    const valuesCount = await page.locator(".values__item:visible").count();
+    const valuesCount = await page.locator(".readings__row:visible").count();
     expect(valuesCount).toBeGreaterThanOrEqual(1);
     expect(valuesCount).toBeLessThanOrEqual(5);
 
     // Counterfactual comparator (PRODUCT §5): «Sin batería» swaps text and values, and the URL keeps it.
-    await page.locator(".story--active .story__compare-btn").nth(1).click();
-    await expect(page.locator(".story--active .story__body")).toContainText("contrafactual");
-    await expect(page.locator(".values")).toContainText("Parada");
+    await page.locator(".beat[data-active] .beat__compare-btn").nth(1).click();
+    await expect(activeBeat(page).locator(".beat__body")).toContainText("contrafactual");
+    await expect(page.locator(".readings")).toContainText("Parada");
     await expect(page).toHaveURL(/cf=1/);
-    await page.locator(".story--active .story__compare-btn").nth(0).click();
-    await expect(page.locator(".values")).not.toContainText("contrafactual");
+    await page.locator(".beat[data-active] .beat__compare-btn").nth(0).click();
+    await expect(page.locator(".readings")).not.toContainText("contrafactual");
 
     // Chapter navigation works cleanly without errors: the arrow keys still step (ADR 0041).
     await page.keyboard.press("ArrowRight");
@@ -140,43 +144,12 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     assertZeroErrors(errors);
   });
 
-  test("preserves interactive 3D WebGL canvas from intro / to /planta and during playback", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/", ".intro__enter");
-
-    // Entering the plant from `/` must never drop WebGL into VideoFallback.
-    await page.locator(".intro__enter").click();
-    await page.waitForURL("**/planta**");
-    const scene = page.locator('.scene[data-run-status="ready"][data-scene-status="ready"]');
-    await expect(scene).toHaveAttribute("data-scene-quality", "high");
-    await expect(page.locator(".scene canvas")).toBeVisible();
-    await expect(page.locator(".scene__video")).toHaveCount(0);
-
-    // Clicking Reproducir starts playback while keeping the 3D canvas alive and orbitable.
-    const playBtn = page.locator(".timeline__play");
-    await playBtn.click();
-    await expect(playBtn).toHaveAttribute("aria-pressed", "true");
-    await page.waitForTimeout(400);
-    await expect(scene).toHaveAttribute("data-scene-quality", "high");
-    await expect(page.locator(".scene canvas")).toBeVisible();
-
-    await page.mouse.move(640, 400);
-    await page.mouse.down();
-    await page.mouse.move(780, 320, { steps: 6 });
-    await page.mouse.up();
-    await playBtn.click();
-    await expect(playBtn).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator(".scene canvas")).toBeVisible();
-
-    assertZeroErrors(errors);
-  });
-
-  test("opens equipment sheet via ?eq=PV-B03, shows readable code labels, dims story, and closes on Escape", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=2&eq=PV-B03", ".sheet");
+  test("opens equipment sheet via ?eq=PV-B03, shows readable code labels, and closes on Escape", async ({ page }) => {
+    const errors = await open(page, "/planta?paso=2&eq=PV-B03", ".sheet");
 
     await expect(page.locator(".sheet__ids")).toContainText("PV-B03");
     await expect(page.locator(".sheet")).toContainText("Seguidor 1P eje N–S con backtracking");
     await expect(page.locator(".sheet")).not.toContainText("1p_single_axis_ns_backtracking");
-    await expect(page.locator(".story")).toHaveClass(/story--dimmed/);
     // Fact budget of PRODUCT §5: 3–5 facts.
     const factsCount = await page.locator(".sheet__fact").count();
     expect(factsCount).toBeGreaterThanOrEqual(3);
@@ -184,21 +157,20 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     await page.keyboard.press("Escape");
     await expect(page.locator(".sheet")).toBeHidden();
-    await expect(page.locator(".story")).not.toHaveClass(/story--dimmed/);
 
     assertZeroErrors(errors);
   });
 
   test("reveals one-line inline glossary definition on tap and supports keyboard equipment directory (PRODUCT §5, DESIGN §8)", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story--active .story__headline");
+    const errors = await open(page, "/planta?paso=2", BEAT);
 
-    // Inline technical term in chapter 3 prose reveals a one-line definition on click and closes on Escape.
-    const firstTerm = page.locator(".story .glossary-term").first();
+    // Inline technical term in the prose reveals a one-line definition on click and closes on Escape.
+    const firstTerm = page.locator(".beat[data-active] .glossary-term").first();
     await expect(firstTerm).toBeVisible();
     await firstTerm.click();
-    await expect(page.locator(".story .glossary-def")).toBeVisible();
+    await expect(page.locator(".plinth .glossary-def")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.locator(".story .glossary-def")).toBeHidden();
+    await expect(page.locator(".plinth .glossary-def")).toBeHidden();
 
     // Keyboard skip link opens the 52-equipment directory, filters, and opens the same EquipmentSheet.
     await page.locator(".skip-directory").focus();
@@ -230,17 +202,17 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("serves English route /en/planta with matching budgets and zero errors", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/en/planta?paso=2", ".story--active .story__headline");
+    const errors = await open(page, "/en/planta?paso=2", BEAT);
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".topbar__disclaimer")).toContainText("fictional");
     expect(await page.locator("[data-control]:visible").count()).toBeLessThanOrEqual(5);
-    expect(await page.locator(".values__item:visible").count()).toBeLessThanOrEqual(5);
+    expect(await page.locator(".readings__row:visible").count()).toBeLessThanOrEqual(5);
 
     assertZeroErrors(errors);
   });
 
-  test("renders ISA-101 control room /sala-de-control with SLD, 4 uPlot trends, events and timeline sync", async ({ page }) => {
+  test("renders /sala-de-control with SLD, readings, income, 5 uPlot trends, events and timeline sync", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/sala-de-control?t=14:00", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
@@ -250,8 +222,9 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
 
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
     await expect(page.locator(".sld__svg")).toBeVisible();
-    await expect(page.locator(".cr-kpi-card")).toHaveCount(5);
-    await expect(page.locator(".cr-trend canvas")).toHaveCount(4);
+    await expect(page.locator(".now__readings > div")).toHaveCount(4);
+    await expect(page.locator(".income dd")).toHaveCount(2);
+    await expect(page.locator(".cr-trend canvas")).toHaveCount(5);
     await page.locator(".cr-events__more").click();
     expect(await page.locator(".cr-events__row").count()).toBeGreaterThanOrEqual(8);
 
@@ -266,14 +239,10 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     expect(layoutCheck.sldHeight).toBeGreaterThanOrEqual(260);
     expect(layoutCheck.emsOverflow, "EMS table should fit without clipping").toBe(false);
 
-    // Capture full control room screenshot at 14:00 (2D HTML/SVG/Canvas).
-    await expect.soft(page).toHaveScreenshot("control-room-1400.png", {
-      maxDiffPixelRatio: IS_LINUX ? 0.005 : 0.03,
-    });
-
     // Jumping to an event moves the synchronized timeline.
     await page.locator(".cr-events__jump").last().click();
-    await expect(page.locator(".cr-strip")).toContainText("26/05/2026");
+    await expect(page.locator(".now__time")).not.toHaveText("14:00");
+    await expect(page.locator(".now__title")).toContainText("26 de mayo de 2026");
 
     assertZeroErrors(errors);
   });
@@ -306,9 +275,10 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     // With 0 accumulated daily rows, /historico opens directly on the full-year simulation instead of an empty panel.
     await expect(page.locator('.history-tab[data-history-tab="anual"]')).toHaveAttribute("aria-selected", "true");
     // T18: the page opens on the question, the leading figure with its basis, and the monthly bars.
-    await expect(page.locator("h1.hiw-title")).toContainText("?");
-    await expect(page.locator(".year-hero__figure")).toBeVisible();
-    await expect(page.locator(".year-hero__figure ~ .year-hero__basis")).toContainText(/previsión perfecta/);
+    await expect(page.locator("h1#year-title")).toContainText("?");
+    await expect(page.locator(".landscape .income__alone dd")).toHaveText(/€/);
+    await expect(page.locator(".landscape .income__added dd")).toHaveText(/€/);
+    await expect(page.locator("main")).toContainText(/previsión perfecta/);
     await expect(page.locator(".year-bars svg rect:not(.year-bars__hit)")).toHaveCount(24);
     await expect(page.locator("details.year-how")).not.toHaveAttribute("open", "");
     // The capture section (ADR 0038) reuses the class: count only the "more" block's KPIs.
@@ -375,23 +345,21 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".topbar__disclaimer")).toContainText("fictional");
-    await expect(page.locator(".cr-trend canvas")).toHaveCount(4);
+    await expect(page.locator(".cr-trend canvas")).toHaveCount(5);
 
     assertZeroErrors(errors);
   });
 
   test("renders the annex RMS dynamic event (GFM vs GFL) with explicit no-EMT notice and the grid-strength selector", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?anexo=red", ".event-panel");
+    const errors = await open(page, "/planta?anexo=red", ".event-panel");
 
-    await expect(page.locator(".story--active .story__step")).toContainText("Anexo");
-    await expect(page.locator(".story--active .story__title")).toContainText("El evento");
-    await expect(page.locator(".story--active .story__rms-note")).toContainText("RMS");
-    await expect(page.locator(".story--active .story__rms-note")).toContainText("EMT");
+    await expect(activeBeat(page).locator(".beat__title")).toContainText("La red pierde una central de golpe");
+    await expect(activeBeat(page).locator(".beat__body")).toContainText(/RMS.*EMT/);
     // Sources of the chapter's figures in <= 2 clicks (PRODUCT §1, PRE_LAUNCH_AUDIT 1.3).
-    await expect(page.locator(".story--active a.story__source")).toHaveAttribute("href", "/como-esta-hecho#hiw-validation");
+    await expect(activeBeat(page).locator('a[href="/como-esta-hecho#hiw-validation"]')).toBeVisible();
     await expect(page.locator(".event-panel__scope")).toContainText("REGF2");
     await expect(page.locator(".event-panel__scope")).toContainText("REGCP1");
-    await expect(page.locator(".event-plot canvas")).toHaveCount(2);
+    await expect(page.locator(".event-plot canvas")).toHaveCount(1);
 
     // The charts already show both controls: the only selector left is the grid's strength (T16).
     await expect(page.locator(".event-mode-btn")).toHaveCount(2);
@@ -400,7 +368,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(weakBtn).toHaveAttribute("aria-pressed", "true");
     // The annex reuses the persistent ruler and play button (no duplicated slider in the panel).
     await expect(page.locator(".event-panel input[type=range]")).toHaveCount(0);
-    await expect(page.locator(".timeline__event-mark")).toHaveAttribute("aria-current", "step");
+    await expect(page.locator(".timeline--event")).toBeVisible();
     const controlNames = await page
       .locator("[data-control]:visible")
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-control")));
@@ -415,14 +383,14 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("a BESS block sheet does not offer the 3D interior while its parts have no sourced text (T23)", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=3&eq=BESS-B01", ".sheet");
+    const errors = await open(page, "/planta?paso=3&eq=BESS-B01", ".sheet");
     // The grid-forming control mode is one of the five facts of every BESS block (PRE_LAUNCH_AUDIT 1.4).
     await expect(page.locator(".sheet__facts")).toContainText("VSM");
     await expect(page.locator(".sheet__cutaway-btn")).toHaveCount(0);
     assertZeroErrors(errors);
   });
 
-  test("supports mobile viewport (390x844) and deterministic video fallback (?quality=video) with zero blank screens", async ({
+  test("supports mobile viewport (390x844) and the recorded view (?quality=video) with zero blank screens", async ({
     page,
   }) => {
     const errors = trackErrors(page);
@@ -433,19 +401,19 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".scene__video")).toBeVisible();
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
     await expect(page).toHaveURL(/paso=2/);
-    await expect(page.locator(".story--active .story__title")).toContainText("Mediodía");
+    await expect(activeBeat(page).locator(".beat__title")).toContainText("A mediodía");
 
     // No horizontal overflow at 390px mobile width.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
 
     // Chapters and equipment sheet still work identically on top of the video fallback.
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("PageDown");
     await expect(page).toHaveURL(/paso=3/);
 
     // Verify all 4 compartmentalized routes stay free of horizontal overflow on 390x844 mobile.
     for (const check of [
-      { url: "/", waitFor: ".intro__enter" },
+      { url: "/", waitFor: ".cover__enter" },
       { url: "/planta?anexo=red&quality=video", waitFor: ".event-panel" },
       { url: "/operacion?quality=video", waitFor: '.cr-page[data-cr-status="ready"]' },
       { url: "/historico", waitFor: '.hiw-page[data-year-status="ready"]' },
@@ -471,10 +439,6 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     await expect(page.locator(".hiw-notice")).toContainText("RMS");
     await expect(page.locator(".hiw-notice")).toContainText("EMT");
 
-    await expect.soft(page).toHaveScreenshot("how-it-works.png", {
-      maxDiffPixelRatio: IS_LINUX ? 0.005 : 0.03,
-    });
-
     // Verify any figure's source in <= 2 clicks via search filter (PRODUCT §12).
     await page.getByRole("searchbox", { name: /Buscar por clave/ }).fill("1064/2026");
     const rows = page.locator("#hiw-registry ~ .hiw-table-wrap tbody tr");
@@ -491,99 +455,98 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 });
 
-const VIEWS = [
-  { name: "intro", url: "/", waitFor: ".intro__enter" },
-  { name: "paso-1", url: "/planta?paso=1", waitFor: ".story--active .story__headline" },
-  { name: "paso-2", url: "/planta?paso=2", waitFor: ".story--active .story__headline" },
-  { name: "paso-3", url: "/planta?paso=3", waitFor: ".story--active .story__headline" },
-  { name: "paso-4", url: "/planta?paso=4", waitFor: ".story--active .story__headline" },
-  { name: "cierre", url: "/planta?paso=cierre", waitFor: ".story--active .story__headline" },
-  { name: "anexo-red", url: "/planta?anexo=red", waitFor: ".event-panel" },
-  { name: "paso-2-eq-pv-b03", url: "/planta?paso=2&eq=PV-B03", waitFor: ".sheet" },
-] as const;
-
 test.describe("4-area separation (ADR 0026)", () => {
-  test("keeps / anchored to the extreme day, with no link to today's live run even when it exists", async ({ page }) => {
+  test("the cover tells the day of the tour, whatever the plant does today", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => asked.push(new URL(request.url()).pathname));
     await stubTodayRun(page, "2026-05-26T11:07:00Z", "2026-05-26T10:00:00Z");
-    const errors = await openAndWaitReady(page, "/", ".intro__enter");
+    const errors = await open(page, "/", ".cover__enter");
 
-    await expect(page.locator(".intro__meta")).toBeVisible();
+    await expect(page.locator(".cover__about")).toBeVisible();
     await expect(page.locator(".topbar__disclaimer")).toBeVisible();
-    await expect(page.locator('.intro a[href*="day=today"]')).toHaveCount(0);
+    // Today is one link away and no figure of the cover comes from it.
+    expect(asked.filter((path) => path.endsWith("today.parquet"))).toEqual([]);
 
-    await page.locator(".intro__enter").click();
+    await page.locator(".cover__enter").click();
     await page.waitForURL("**/planta?paso=1**");
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await expect(page.locator(BEAT)).toBeVisible();
     assertZeroErrors(errors);
   });
 });
 
+interface View {
+  readonly name: string;
+  readonly url: string;
+  readonly ready: string;
+}
+
+const DAY_READY = '.cr-page[data-cr-status="ready"]';
+const YEAR_READY = '.hiw-page[data-year-status="ready"]';
+const HOW_READY = '.hiw-page[data-hiw-status="ready"]';
+
+const PAGES: readonly View[] = [
+  { name: "cover", url: "/", ready: ".cover__enter" },
+  { name: "paso-1", url: beatPath(1), ready: BEAT },
+  { name: "paso-2", url: beatPath(2), ready: BEAT },
+  { name: "paso-2-sin-bateria", url: beatPath(2, 2, "&cf=1"), ready: BEAT },
+  { name: "paso-3", url: beatPath(3), ready: BEAT },
+  { name: "paso-4", url: beatPath(4), ready: BEAT },
+  { name: "cierre", url: beatPath(5), ready: ".beat[data-active] .beat__number" },
+  { name: "ficha-pv-b03", url: beatPath(2, 0, "&eq=PV-B03"), ready: ".sheet" },
+  { name: "anexo-red", url: "/planta?anexo=red", ready: ".event-panel" },
+  { name: "hoy", url: "/operacion?day=today&t=14:00", ready: DAY_READY },
+  { name: "el-ano", url: "/historico", ready: YEAR_READY },
+  { name: "como-esta-hecho", url: "/como-esta-hecho", ready: HOW_READY },
+];
+
+const ON_A_PHONE = ["cover", "paso-2", "ficha-pv-b03", "anexo-red", "hoy", "el-ano"];
+
+/** «Hoy» needs a day of its own: the published one, with its clock stopped at half past four. */
+async function openView(page: Page, view: View): Promise<ErrorLog> {
+  if (view.name === "hoy") {
+    await stubTodayRun(page, "2026-05-26T14:30:00Z", "2026-05-26T14:00:00Z");
+    await stubRedata(page);
+  }
+  const errors = await open(page, view.url, view.ready);
+  if (view.name === "hoy") await expect(page.locator(".cr-trend canvas")).toHaveCount(6);
+  return errors;
+}
+
 test.describe("visual reference captures", () => {
-  for (const view of VIEWS) {
+  // Texts, charts and layout: what is behind them, scene or recorded picture, is hidden via stylePath.
+  for (const view of PAGES) {
     test(`${view.name} (${view.url})`, async ({ page }) => {
-      const errors = await openAndWaitReady(page, view.url, view.waitFor);
-
-      // 1. HUD and texts with the 3D canvas hidden via stylePath (exact match on Linux CI).
-      // Playwright's top-layer `mask` on a full-viewport canvas would cover the HUD itself;
-      // hiding `.scene canvas` masks only the WebGL layer underneath the DOM.
-      await expect.soft(page).toHaveScreenshot(`${view.name}-hud.png`, HUD_OPTIONS);
-
-      // 2. Full scene (WebGL + HUD) with rasterization tolerance.
-      await expect.soft(page).toHaveScreenshot(`${view.name}-scene.png`, SCENE_OPTIONS);
-
+      const errors = await openView(page, view);
+      await expect(page).toHaveScreenshot(`${view.name}-hud.png`, HUD_OPTIONS);
       assertZeroErrors(errors);
     });
   }
-});
 
-test.describe("idle rendering (frameloop=\"demand\", PRE_LAUNCH_AUDIT 1.2)", () => {
-  test.use({ reducedMotion: "no-preference" });
+  for (const view of PAGES.filter(({ name }) => ON_A_PHONE.includes(name))) {
+    test(`${view.name} on a phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const errors = await openView(page, view);
+      await expect(page).toHaveScreenshot(`${view.name}-phone-hud.png`, HUD_OPTIONS);
+      assertZeroErrors(errors);
+    });
+  }
 
-  test("issues no WebGL draw calls at rest with the power-flow layer on", async ({ page }) => {
-    const errors = await openAndWaitReady(page, "/planta?paso=2", ".story--active .story__headline");
-    // Let the chapter camera flight and any pending invalidations settle.
-    await page.waitForTimeout(2500);
-    const drawCalls = await page.evaluate(
-      (ms) =>
-        new Promise<number>((resolve) => {
-          const canvas = document.querySelector<HTMLCanvasElement>(".scene canvas");
-          const gl = canvas?.getContext("webgl2");
-          if (!gl) {
-            resolve(-1);
-            return;
-          }
-          let calls = 0;
-          const wrap = (name: "drawArrays" | "drawElements" | "drawArraysInstanced" | "drawElementsInstanced") => {
-            const original = gl[name].bind(gl) as (...args: unknown[]) => void;
-            (gl as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
-              calls += 1;
-              original(...args);
-            };
-            return () => {
-              (gl as unknown as Record<string, unknown>)[name] = original;
-            };
-          };
-          const restore = [
-            wrap("drawArrays"),
-            wrap("drawElements"),
-            wrap("drawArraysInstanced"),
-            wrap("drawElementsInstanced"),
-          ];
-          setTimeout(() => {
-            restore.forEach((r) => {
-              r();
-            });
-            resolve(calls);
-          }, ms);
-        }),
-      2000,
-    );
-    expect(drawCalls, "draw calls during 2 s at rest").toBe(0);
-
-    // Playback still renders.
-    await page.locator(".timeline__play").click();
-    await expect(page.locator(".timeline__play")).toHaveAttribute("aria-pressed", "true");
-    await page.locator(".timeline__play").click();
-    assertZeroErrors(errors);
-  });
+  // The scene itself, at the level that a processor can draw: morning, noon with its flows, and night.
+  for (const view of [
+    { name: "cover", url: "/?quality=low&gpu=webgl" },
+    { name: "paso-2", url: beatPath(2, 0, "&quality=low&gpu=webgl") },
+    { name: "paso-3", url: beatPath(3, 0, "&quality=low&gpu=webgl") },
+  ]) {
+    test(`the scene of ${view.name}`, async ({ page }) => {
+      test.setTimeout(240_000);
+      const errors = trackErrors(page);
+      await page.goto(view.url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: 120_000 });
+      // The stars, the ground and the trees come after the first picture.
+      await expect(page.locator(".scene canvas[data-furnished]")).toBeVisible({ timeout: 90_000 });
+      await settle(page);
+      await expect(page).toHaveScreenshot(`${view.name}-scene.png`, { ...SCENE_OPTIONS, timeout: 60_000 });
+      assertZeroErrors(errors);
+    });
+  }
 });

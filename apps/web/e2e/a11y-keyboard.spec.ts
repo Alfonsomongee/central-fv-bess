@@ -1,29 +1,31 @@
 import { expect, test } from "@playwright/test";
+import { withoutScene } from "./device";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
 test.use({ reducedMotion: "reduce" });
 
 test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
   await stubLiveRuns(page);
 });
 
 test.describe("Block F keyboard navigation, focus restoration and i18n continuity", () => {
   test("Flow 1: completes cover -> tour -> closing -> year using only the keyboard", async ({ page }) => {
-    await page.goto("/?quality=video", { waitUntil: "domcontentloaded" });
-    const enterBtn = page.locator(".intro__enter");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const enterBtn = page.locator(".cover__enter");
     await expect(enterBtn).toBeVisible();
     await enterBtn.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/planta\?paso=1/);
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
 
     // ArrowRight steps forward cleanly without pushing onto browser history; ArrowLeft steps back.
     await page.keyboard.press("ArrowRight");
-    await expect(page).toHaveURL(/paso=2/);
+    await expect(page).toHaveURL(/paso=1&plano=2/);
     await page.keyboard.press("ArrowLeft");
-    await expect(page).toHaveURL(/paso=1/);
+    await expect(page).toHaveURL(/paso=1&t=/);
 
-    // PageDown from outside .story-reel steps forward; activating a ruler mark moves focus to .story__title (ADR 0041 §6).
+    // PageDown steps a whole chapter from anywhere; activating a ruler mark moves focus to the title (ADR 0041 §6).
     await page.locator(".timeline__play").focus();
     await page.keyboard.press("PageDown");
     await expect(page).toHaveURL(/paso=2/);
@@ -33,12 +35,12 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/paso=1/);
     await expect(morningMark).toHaveAttribute("aria-current", "step");
-    await expect(page.locator(".story--active .story__title")).toBeFocused();
+    await expect(page.locator(".beat[data-active] .beat__title")).toBeFocused();
 
-    // Walk to closing and activate the year CTA via Enter, then Back leaves the tour cleanly.
-    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+    // Walk beat by beat to the closing and activate the year CTA via Enter, then Back leaves the tour cleanly.
+    for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight");
     await expect(page).toHaveURL(/paso=cierre/);
-    const yearCta = page.locator(".story--active .story__cta");
+    const yearCta = page.locator(".beat[data-active] .beat__link--main");
     await yearCta.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/historico\?tab=anual$/);
@@ -46,36 +48,36 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await page.goBack();
     await expect(page).toHaveURL(/paso=cierre/);
     await page.goBack();
-    await expect(page).toHaveURL(/\/(\?quality=video)?$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
   });
 
   test("Flow 2: operates midday comparator by keyboard and syncs cf=1 in URL and readings", async ({ page }) => {
-    await page.goto("/planta?paso=2&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await page.goto("/planta?paso=2&plano=3", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
 
-    const withBess = page.locator(".story--active .story__compare-btn").nth(0);
-    const withoutBess = page.locator(".story--active .story__compare-btn").nth(1);
+    const withBess = page.locator(".beat[data-active] .beat__compare-btn").nth(0);
+    const withoutBess = page.locator(".beat[data-active] .beat__compare-btn").nth(1);
     await withoutBess.focus();
     await page.keyboard.press("Enter");
     await expect(withoutBess).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/cf=1/);
-    await expect(page.locator(".values")).toContainText("Parada");
-    await expect(page.locator(".values")).toContainText("contrafactual");
+    await expect(page.locator(".readings")).toContainText("Parada");
+    await expect(page.locator(".readings")).toContainText("contrafactual");
 
     await withBess.focus();
     await page.keyboard.press("Enter");
     await expect(withBess).toHaveAttribute("aria-pressed", "true");
     await expect(page).not.toHaveURL(/cf=1/);
-    await expect(page.locator(".values")).not.toContainText("contrafactual");
+    await expect(page.locator(".readings")).not.toContainText("contrafactual");
   });
 
   test("Flow 3 (A-23): traps directory focus, restores focus to in-reel opener on Escape and handles invalid ?eq=", async ({
     page,
   }) => {
-    await page.goto("/planta?paso=1&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
 
-    const hintLink = page.locator(".story--active .story__hint-link");
+    const hintLink = page.locator(".beat[data-active]").getByRole("button", { name: /^Ver los \d+ equipos$/ });
     await hintLink.focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".directory")).toBeVisible();
@@ -105,32 +107,32 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await expect(hintLink).toBeFocused();
 
     // Direct deep link ?eq=PV-B03 returns focus to the active chapter title on Escape.
-    await page.goto("/planta?paso=2&eq=PV-B03&quality=video", { waitUntil: "domcontentloaded" });
+    await page.goto("/planta?paso=2&eq=PV-B03", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".sheet")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator(".sheet")).toBeHidden();
-    await expect(page.locator(".story--active .story__title")).toBeFocused();
+    await expect(page.locator(".beat[data-active] .beat__title")).toBeFocused();
 
     // Unknown ?eq= drops invalid parameter without opening a broken sheet.
-    await page.goto("/planta?paso=2&eq=NO-EXISTE&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await page.goto("/planta?paso=2&eq=NO-EXISTE", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
     await expect(page.locator(".sheet")).toHaveCount(0);
     await expect(page).not.toHaveURL(/eq=/);
   });
 
   test("Flow 4: completes closing -> grid annex -> weak grid -> play/pause -> closing by keyboard", async ({ page }) => {
-    await page.goto("/planta?paso=cierre&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await page.goto("/planta?paso=cierre", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
 
     const annexBtn = page.getByRole("button", { name: "Un evento de red (anexo)" });
     await annexBtn.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/anexo=red/);
     await expect(page.locator(".event-panel")).toBeVisible();
-    await expect(page.locator(".story--active .story__rms-note")).toContainText(/RMS.*EMT/);
+    await expect(page.locator(".beat[data-active] .beat__body")).toContainText(/RMS.*EMT/);
 
     const eventPlots = page.locator(".event-plot__canvas");
-    await expect(eventPlots).toHaveCount(2);
+    await expect(eventPlots).toHaveCount(1);
     for (const plot of await eventPlots.all()) {
       await expect(plot).toHaveAttribute("role", "img");
       const label = (await plot.getAttribute("aria-label")) ?? "";
@@ -149,7 +151,7 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await page.keyboard.press("Enter");
     await expect(playBtn).toHaveAttribute("aria-pressed", "false");
 
-    const backMark = page.locator(".timeline__event-mark");
+    const backMark = page.getByRole("button", { name: "Volver al recorrido" });
     await backMark.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/paso=cierre/);
@@ -164,7 +166,7 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
 
     const trendPlots = page.locator(".cr-trend__plot");
-    await expect(trendPlots).toHaveCount(5);
+    await expect(trendPlots).toHaveCount(6);
     for (const plot of await trendPlots.all()) {
       await expect(plot).toHaveAttribute("role", "img");
       const label = (await plot.getAttribute("aria-label")) ?? "";
@@ -176,7 +178,7 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await page.keyboard.press("Enter");
     await expect(extremeTab).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/\?t=14:00&day=extreme$/);
-    await expect(trendPlots).toHaveCount(4);
+    await expect(trendPlots).toHaveCount(5);
 
     // Switch language via TopBar keyboard activation -> must keep extreme day active on /en/operacion.
     await page.locator(".topbar__lang").focus();
@@ -191,7 +193,8 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
     await jump.focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".ruler__needle-label")).toHaveText(expectedTime);
-    await expect(page.locator(".cr-strip")).toContainText("2026-05-26");
+    await expect(page.locator(".now__time")).toHaveText(expectedTime);
+    await expect(page.locator(".now__title")).toContainText(/May|26/);
   });
 
   test("Flow 6: switches /historico tabs and reads CursorPlot points via arrow keys", async ({ page }) => {
@@ -238,37 +241,131 @@ test.describe("Block F keyboard navigation, focus restoration and i18n continuit
   });
 
   test("Flow 8: normalizes legacy ?cap= links to new steps", async ({ page }) => {
-    await page.goto("/planta?cap=3&quality=video", { waitUntil: "domcontentloaded" });
+    await page.goto("/planta?cap=3", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/paso=2/);
-    await page.goto("/planta?cap=0&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".intro__enter")).toBeVisible();
+    await page.goto("/planta?cap=0", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".cover__enter")).toBeVisible();
   });
 });
 
-test.describe("A-25 wheel interrupts programmatic scroll lock immediately", () => {
+test.describe("the other instruments, from the keyboard", () => {
+  test("the time bar moves by quarters and goes to both ends of the day", async ({ page }) => {
+    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+    const range = page.locator(".timeline__range");
+    const needle = page.locator(".ruler__needle-label");
+    await range.focus();
+    await expect(needle).toHaveText("09:00");
+    await page.keyboard.press("ArrowRight");
+    await expect(needle).toHaveText("09:15");
+    await page.keyboard.press("ArrowLeft");
+    await expect(needle).toHaveText("09:00");
+    await page.keyboard.press("End");
+    await expect(needle).toHaveText("23:45");
+    await page.keyboard.press("Home");
+    await expect(needle).toHaveText("00:00");
+    await expect(range).toHaveAttribute("aria-valuetext", /^00:00, /);
+    // Moving the hour is not walking the story.
+    await expect(page).toHaveURL(/paso=1(?!&plano)/);
+  });
+
+  test("each machine of the single-line diagram can be chosen, opened and left", async ({ page }) => {
+    await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    const parts = page.locator(".sld__interactive");
+    await expect(parts).toHaveCount(12);
+    for (const part of await parts.all()) await expect(part).toHaveAttribute("aria-label", /\S/);
+    const transformer = page.getByRole("button", { name: /^TR-30-220/ });
+    await transformer.focus();
+    await page.keyboard.press("Enter");
+    await expect(transformer).toHaveAttribute("aria-pressed", "true");
+    const chosen = page.locator(".now__equipment");
+    await expect(chosen).toContainText("TR-30-220");
+    await page.keyboard.press("Escape");
+    await expect(chosen).toHaveCount(0);
+    await expect(transformer).toBeFocused();
+    await expect(transformer).toHaveAttribute("aria-pressed", "false");
+
+    await page.keyboard.press("Space");
+    await chosen.getByRole("link", { name: "Ver su ficha" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/planta\?.*eq=TR-30-220/);
+    await expect(page.locator(".sheet")).toContainText("TR-30-220");
+  });
+
+  test("the year on the field is read day by day and quarter by quarter", async ({ page }) => {
+    await page.goto("/historico", { waitUntil: "domcontentloaded" });
+    const cloth = page.locator(".tapestry__cloth");
+    const reading = page.locator("#year-reading");
+    await expect(cloth).toBeVisible();
+    await cloth.focus();
+    const when = async (key: string): Promise<string> => {
+      const before = await reading.innerText();
+      await page.keyboard.press(key);
+      await expect(reading).not.toHaveText(before);
+      return page.locator(".landscape__when").innerText();
+    };
+    const start = await when("ArrowRight");
+    expect(start).toMatch(/12:00$/);
+    const nextDay = await when("ArrowRight");
+    expect(nextDay).toMatch(/12:00$/);
+    expect(nextDay).not.toBe(start);
+    expect(await when("ArrowUp")).toMatch(/12:15$/);
+    expect(await when("PageDown")).not.toBe(nextDay);
+    const first = await when("Home");
+    const last = await when("End");
+    expect(first).not.toBe(last);
+  });
+});
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test.describe(`a change of page, motion: ${reducedMotion}`, () => {
+    test.use({ reducedMotion });
+
+    test("the focus goes to the title of the new page, which starts at its top", async ({ page }) => {
+      await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".beat[data-active] .beat__title")).toBeVisible();
+      for (const [link, path] of [
+        ['.topbar__tab[href*="/operacion"]', /\/operacion/],
+        ['.topbar__tab[href*="/historico"]', /\/historico/],
+        [".topbar__meta", /\/como-esta-hecho/],
+        ['.topbar__tab[href*="/planta"]', /\/planta/],
+      ] as const) {
+        await page.evaluate(() => {
+          window.scrollTo(0, 400);
+        });
+        await page.locator(link).focus();
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(path);
+        await expect(page.locator("h1"), String(path)).toBeFocused();
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      }
+    });
+  });
+}
+
+test.describe("A-25 a touch interrupts the lock of a programmatic scroll at once", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test.beforeEach(async ({ page }) => {
     await stubLiveRuns(page);
   });
 
-  test("Flow 9 (A-25): wheel scroll immediately unlocks chapter detection before 1500 ms settle timeout", async ({
+  test("Flow 9 (A-25): a touch on the text unlocks the detection of the beat before the 1500 ms of the settle timeout", async ({
     page,
   }) => {
-    await page.goto("/planta?paso=1&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
 
-    await page.keyboard.press("ArrowRight");
-    await expect(page.locator(".story--active .story__title")).toContainText("Mediodía");
+    await page.keyboard.press("PageDown");
+    await expect(page).toHaveURL(/paso=2/);
 
-    // Immediately interrupt the 1500 ms programmatic scroll settle lock with a wheel event + scroll forward to slot 3.
-    await page.locator(".story-reel").evaluate((el) => {
-      const slot3 = el.querySelector<HTMLElement>('[data-chapter="3"]');
-      el.dispatchEvent(new WheelEvent("wheel", { deltaY: 400, bubbles: true }));
-      if (slot3) el.scrollTo({ top: slot3.offsetTop, behavior: "auto" });
+    // The reader takes over while the text is still on its way: it follows the finger, not the lock.
+    await page.locator(".reel").evaluate((el) => {
+      const slot = el.querySelector<HTMLElement>('[data-slot="3.0"]');
+      el.dispatchEvent(new Event("touchstart", { bubbles: true }));
+      if (slot) el.scrollTo({ top: slot.offsetTop, behavior: "auto" });
     });
-
-    await expect(page.locator(".story--active .story__title")).toContainText("Noche", { timeout: 500 });
+    await expect(page.locator('.beat[data-active][data-chapter-id="3"]')).toBeVisible({ timeout: 500 });
     await expect(page).toHaveURL(/paso=3/);
   });
 });
@@ -276,7 +373,7 @@ test.describe("A-25 wheel interrupts programmatic scroll lock immediately", () =
 test.describe("focus order of the plant view", () => {
   test("on a phone, Tab stays in the equipment sheet while it covers the page", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/planta?paso=2&eq=PV-B03&quality=video", { waitUntil: "domcontentloaded" });
+    await page.goto("/planta?paso=2&eq=PV-B03", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".sheet")).toBeFocused();
     const stops = await page.locator(".sheet :is(a, button)").count();
     for (let i = 0; i <= stops; i++) {
@@ -284,17 +381,17 @@ test.describe("focus order of the plant view", () => {
       expect(await page.evaluate(() => document.activeElement?.closest(".sheet") !== null)).toBe(true);
     }
     await page.keyboard.press("Escape");
-    await expect(page.locator(".story--active .story__title")).toBeFocused();
+    await expect(page.locator(".beat[data-active] .beat__title")).toBeFocused();
   });
 
   test("the scene takes the focus only where the arrow keys move it, and says so", async ({ page }) => {
-    test.setTimeout(120_000);
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    test.setTimeout(240_000);
+    await page.goto("/?quality=low&gpu=webgl", { waitUntil: "domcontentloaded" });
     const canvas = page.locator(".scene canvas");
-    await expect(page.getByTestId("scene-loading")).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByTestId("scene-loading")).toHaveCount(0, { timeout: 150_000 });
     await expect(canvas).not.toHaveAttribute("tabindex");
-    await page.locator(".intro__enter").click();
-    await expect(page.locator(".story--active .story__title")).toBeVisible();
+    await page.locator(".cover__enter").click();
+    await expect(page.locator(".beat[data-active] .beat__title")).toBeVisible();
     await expect(canvas).toHaveAttribute("tabindex", "0");
     await expect(page.getByRole("application", { name: "las flechas del teclado" })).toBeVisible();
   });

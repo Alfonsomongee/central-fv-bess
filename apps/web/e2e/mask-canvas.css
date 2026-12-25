@@ -1,4 +1,5 @@
-/* Hides only the WebGL canvas layer behind the DOM so HUD and texts compare pixel-exact. */
-.scene canvas {
+/* Hides only the picture behind the page, drawn or recorded, so texts and charts compare pixel-exact. */
+.scene canvas,
+.scene__video {
   visibility: hidden !important;
 }
