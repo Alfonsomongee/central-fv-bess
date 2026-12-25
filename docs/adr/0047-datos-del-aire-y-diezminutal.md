@@ -30,7 +30,8 @@ los mercados posteriores al diario y solo conoce el año por días.
 - **Lo publicado no cambia.** Un día cerrado cuyo manifiesto no dice el paso, o que no tiene manifiesto, se
   rehace por horas. No hay una fecha de corte escrita en el código. Y al revés: si un día cerrado con 10
   minutos se repite cuando esa petición falla, no baja a horas. Se queda como estaba y el índice anota el
-  intento (`last_attempt`). Lo mismo con las subastas: una que ya se archivó no se pierde si luego falla.
+  intento (`last_attempt`). Solo hay un cambio posible: un día nuevo que se cerró con la alternativa horaria
+  (su manifiesto dice 60 y el motivo) pasa a 10 minutos si la petición responde al repetirlo. Lo mismo con las subastas: una que ya se archivó no se pierde si luego falla.
 
 Medido el 2026-12-22, con los mismos precios, aire y previsión D−1:
 

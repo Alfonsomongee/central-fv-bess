@@ -245,7 +245,8 @@ dentro de él.
   altura del sol de la hora, no como media de las de 10 min.
 - **Alternativa horaria**: sin respuesta, con otro paso, con un hueco o con un valor imposible, el día
   sale idéntico al que daba el modo horario y el manifiesto dice por qué.
-- **Lo publicado no cambia**: un día ya cerrado con irradiancia horaria se rehace con la horaria.
+- **Lo publicado no cambia**: un día cerrado antes de la irradiancia de 10 min se rehace con la horaria. Uno
+  posterior que se cerró con la alternativa horaria, y lo dice, puede pasar a 10 min al repetirlo.
 
 ### 2.14 Aire del día y subastas intradiarias (ADR 0047)
 No es un modelo: son datos de terceros que acompañan al día y no entran en la simulación

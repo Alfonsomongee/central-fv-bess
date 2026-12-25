@@ -21,9 +21,9 @@ Lo espectacular representa un dato, y se dice qué es representación. Ninguna c
 - **«El año» es una imagen**: 35.040 cuartos de hora pintados sobre el campo y en un tapiz, con un cursor común y descarga en CSV.
 - **Dirección «Cal y zócalo»** en todas las páginas: paredes de cal, un zócalo pintado y un pigmento por entidad.
 - La escena funciona con WebGPU y con WebGL2, en cuatro niveles de calidad, y se recupera una vez si el navegador pierde la
-  tarjeta gráfica. Sin 3D, el vídeo del día.
+  tarjeta gráfica. Sin 3D, el vídeo del día. Todo lo que la escena compila se compila al cargar: cambiar de hora o de plano no la para.
 - **Datos nuevos de los días reales**: irradiancia de 10 minutos, aire del día y subastas intradiarias (ADR 0047). Los días
-  cerrados conservan su resultado. Un día nublado, 2026-12-22, da un 1,5 % menos de energía disponible con el paso de
+  ya cerrados conservan su resultado. Un día nublado, 2026-12-22, da un 1,5 % menos de energía disponible con el paso de
   10 minutos que con el horario.
 - «Hoy» dice qué datos del aire o de las subastas faltan, y la portada y «Hoy» rotulan como contrafactual el ingreso sin batería.
 - La página técnica cita el relieve, las estrellas y las texturas, y enlaza todas las decisiones de diseño, no solo hasta la 0026.
