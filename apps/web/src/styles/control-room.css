@@ -149,6 +149,7 @@
 }
 
 .now__context {
+  display: inline-block;
   margin-left: var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
@@ -923,6 +924,11 @@
     max-width: none;
   }
 
+  .now__context {
+    display: block;
+    margin-left: 0;
+  }
+
   .sld__svg {
     flex: none;
     height: auto;
@@ -995,11 +1001,6 @@
   .now__readings {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-1) var(--space-2);
-  }
-
-  .now__context {
-    display: block;
-    margin-left: 0;
   }
 
   .now__chart {

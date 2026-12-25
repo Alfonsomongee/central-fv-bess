@@ -49,6 +49,10 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
       await page.setViewportSize(vp);
       await stubLiveRuns(page);
       await stubRedata(page);
+      // Noon, when the readings of Today are longest: a negative price says so beside its figure.
+      const noon = new Date();
+      noon.setHours(12, 45, 0, 0);
+      await page.clock.setFixedTime(noon);
 
       for (const route of MATRIX_ROUTES) {
         await page.goto(route.url, { waitUntil: "domcontentloaded" });
