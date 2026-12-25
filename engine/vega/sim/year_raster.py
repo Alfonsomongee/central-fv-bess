@@ -245,11 +245,19 @@ def build_year_raster(
     )
     # Two roundings of the same figure can differ in the last decimal between platforms.
     tolerance = 2 * _YEAR_ROUNDING + _FLOAT_NOISE
+    other: list[str] = []
     for column in DAY_COLUMNS:
         again = sim.days[column].round(_YEAR_DECIMALS).to_numpy()
         table = np.asarray(published["days"][column], dtype=float)
-        if len(again) != len(table) or not (np.abs(again - table) <= tolerance).all():
-            raise ValueError(f"the year simulated now is not the published one ({column})")
+        if len(again) != len(table):
+            raise ValueError(f"the year simulated now has {len(again)} days, not {len(table)}")
+        gap = np.abs(again - table)
+        if not (gap <= tolerance).all():
+            days = int((gap > tolerance).sum())
+            worst = published["dates"][int(gap.argmax())]
+            other.append(f"{column}: {days} days, up to {gap.max():.3g} on {worst}")
+    if other:
+        raise ValueError(f"the year simulated now is not the published one ({'; '.join(other)})")
 
     raster, dst_days, errors = encode(sim.quarters, start, end)
     raw = raster.tobytes()
