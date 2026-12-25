@@ -110,6 +110,11 @@ export class YearField {
     this.map.needsUpdate = true;
   }
 
+  /** Whether there is anything of the year to draw. */
+  get shown(): boolean {
+    return this.strength.value > 0;
+  }
+
   set(s: YearFieldState): void {
     this.strength.value = this.grid ? s.strength : 0;
     this.until.value = s.until;
@@ -140,7 +145,7 @@ export class YearField {
         const beside = smoothstep(0.4, 0.6, away).mul(smoothstep(YEAR_FIELD.edgeDays + 0.6, YEAR_FIELD.edgeDays + 0.4, away));
         const light = mix(mix(float(1), float(YEAR_FIELD.rest), smoothstep(0.4, 0.6, away)), float(YEAR_FIELD.edge), beside);
         const rest = mix(float(1), light, smoothstep(-1, 0, this.day));
-        out.assign(vec4(colour.rgb.pow(YEAR_FIELD.ink).mul(rest), colour.a.mul(this.strength).mul(painted)));
+        out.assign(vec4(colour.rgb.mul(rest), colour.a.mul(this.strength).mul(painted)));
       });
       return out;
     })();

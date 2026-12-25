@@ -1,7 +1,8 @@
 /**
- * The colour of each quarter of the year: where most of the power went in it, on fresh lime, the stronger the
- * more megawatts. The same pigments as everywhere: ochre for the sun that goes to the grid, indigo for the
- * battery (pale while it stores, whole while it delivers) and red oxide for what is lost.
+ * The colour of each quarter of the year: where most of the power went in it. The same pigments as everywhere:
+ * ochre for the sun that goes to the grid, indigo for the battery (pale while it stores, whole while it delivers)
+ * and red oxide for what is lost. Flat, as in the legend: an indigo thinned by few megawatts would be the one of
+ * storing. The megawatts are told on pointing.
  */
 import { color, mix } from "@vega/ui-tokens";
 import type { YearRasterData } from "../data/yearRaster";
@@ -43,19 +44,14 @@ const channels = (hex: string): readonly [number, number, number] => [1, 3, 5].m
 export function paintYear(raster: YearRasterData, ratedMw: number): Uint8Array {
   const { days, quarters, values } = raster;
   const out = new Uint8Array(days * quarters * 4);
-  const lime = channels(DESTINATION_COLOUR.rest);
   const paint = Object.fromEntries(Object.entries(DESTINATION_COLOUR).map(([k, hex]) => [k, channels(hex)])) as Record<Destination, readonly [number, number, number]>;
   for (let d = 0; d < days; d++) {
     for (let q = 0; q < quarters; q++) {
       const cell = d * quarters + q;
       const pv = values.p_pv_mw[cell] ?? NaN;
       if (Number.isNaN(pv)) continue;
-      const { destination, mw } = quarterFlow(pv, values.p_bess_mw[cell] ?? 0, values.p_pv_curtailed_mw[cell] ?? 0, ratedMw);
-      // More than half of the pigment is there from the first megawatts: a pale stain would not say whose it is.
-      const t = destination === "rest" ? 0 : 0.55 + 0.45 * Math.min(1, mw / ratedMw);
-      const at = (q * days + d) * 4;
-      for (let k = 0; k < 3; k++) out[at + k] = Math.round((lime[k] ?? 0) + ((paint[destination][k] ?? 0) - (lime[k] ?? 0)) * t);
-      out[at + 3] = 255;
+      const { destination } = quarterFlow(pv, values.p_bess_mw[cell] ?? 0, values.p_pv_curtailed_mw[cell] ?? 0, ratedMw);
+      out.set([...paint[destination], 255], (q * days + d) * 4);
     }
   }
   return out;

@@ -24,7 +24,7 @@ describe("where the energy of a quarter goes", () => {
       days: 2,
       quarters: 2,
       longDay: null,
-      values: { p_pv_mw: at(0, 120, 0, NaN), p_bess_mw: at(0, 0, 120, NaN), p_pv_curtailed_mw: at(0, 0, 0, NaN), soc_pct: at(0, 0, 0, 0), price_es_eur_per_mwh: at(0, 0, 0, 0) },
+      values: { p_pv_mw: at(0, 120, 0, NaN), p_bess_mw: at(0, 0, 12, NaN), p_pv_curtailed_mw: at(0, 0, 0, NaN), soc_pct: at(0, 0, 0, 0), price_es_eur_per_mwh: at(0, 0, 0, 0) },
     };
     const px = paintYear(raster, 120);
     const pixel = (day: number, quarter: number) => {

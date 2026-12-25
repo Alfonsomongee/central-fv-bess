@@ -1,5 +1,5 @@
 /** The stage: renderer, sky, ground, field and the last pass of the picture. Knows nothing of React. */
-import { AgXToneMapping, NoToneMapping, PCFShadowMap, PerspectiveCamera, RenderPipeline, Scene, SRGBColorSpace, Vector3, WebGPURenderer, type PassNode } from "three/webgpu";
+import { AgXToneMapping, LinearSRGBColorSpace, NoToneMapping, PCFShadowMap, PerspectiveCamera, RenderPipeline, Scene, SRGBColorSpace, Vector3, WebGPURenderer, type PassNode } from "three/webgpu";
 import { pass } from "three/tsl";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import type { FieldLayout } from "../data/layout";
@@ -8,6 +8,7 @@ import { trackerRotationZ } from "../scene/frame";
 import { trackerLevels, type StageAssets } from "./assets";
 import { Energy, type EnergyState } from "./energy/Energy";
 import { DAY_QUARTERS, yearGrid, YEAR_DAYS, YearField } from "./energy/YearField";
+import { YearSheet } from "./energy/YearSheet";
 import { RowLight, fieldGrid } from "./field/rows";
 import { FarField, farFieldShare } from "./field/FarField";
 import { Trackers } from "./field/Trackers";
@@ -67,6 +68,9 @@ export class Stage {
   private readonly pipeline: RenderPipeline;
   /** The same picture through a lens with a short depth of field, for the close shots alone. */
   private readonly closeUp: RenderPipeline;
+  /** The same picture with the year on the field, made for the page that shows it. */
+  private withYear: { readonly sheet: YearSheet; readonly pipeline: RenderPipeline } | null = null;
+  private readonly paintYear: () => NonNullable<Stage["withYear"]>;
   private readonly scenePass: PassNode;
   private readonly focus = uniform(1);
   private readonly punch = uniform(1);
@@ -131,7 +135,7 @@ export class Stage {
     const glow = bloom(colour as never, POST.bloom, POST.bloomRadius, POST.bloomThreshold) as unknown as N;
     this.pipeline = new RenderPipeline(renderer);
     this.pipeline.outputColorTransform = false;
-    const develop = (light: N): N => Fn(() => {
+    const develop = (light: N, space: string = SRGBColorSpace): N => Fn(() => {
       const c = max(light.add(glow.rgb), 0).mul(this.lens).toVar();
       c.mulAssign(this.balance);
       const centre = screenUV.sub(0.5);
@@ -141,12 +145,19 @@ export class Stage {
       c.assign(mix(c, vec3(...DARK_VISION.tint).mul(seen), rods));
       const grey = luminance(c);
       const graded = max(mix(vec3(grey), c, POST.saturation), 0).div(0.18).pow(this.punch).mul(0.18);
-      return renderOutput(vec4(graded, 1), AgXToneMapping, SRGBColorSpace);
+      return renderOutput(vec4(graded, 1), AgXToneMapping, space);
     })();
     this.pipeline.outputNode = develop(colour.rgb);
     this.closeUp = new RenderPipeline(renderer);
     this.closeUp.outputColorTransform = false;
     this.closeUp.outputNode = develop(lensBlur(colour, { map: scenePass.getTextureNode("depth") as unknown as N, near: this.near, far: FAR_M }, this.focus, this.blurPx, screenSize));
+    this.paintYear = () => {
+      const sheet = new YearSheet(this.energy.year, layout, this.relief, this.rows, size.axisHeight, this.camera);
+      const pipeline = new RenderPipeline(renderer);
+      pipeline.outputColorTransform = false;
+      pipeline.outputNode = sheet.over(develop(colour.rgb, LinearSRGBColorSpace));
+      return { sheet, pipeline };
+    };
   }
 
   /** Compiles every shader of the first picture without holding the page. */
@@ -313,7 +324,8 @@ export class Stage {
     this.meadow?.update(camera, view);
     this.oaks?.update(camera, view);
     this.aimShadows();
-    (this.blurPx.value > BLUR.fromPx ? this.closeUp : this.pipeline).render();
+    if (this.energy.year.shown) (this.withYear ??= this.paintYear()).pipeline.render();
+    else (this.blurPx.value > BLUR.fromPx ? this.closeUp : this.pipeline).render();
   }
 
   /** One sharp shadow map around what the camera has near; the rows shade the rest in closed form. */
@@ -347,6 +359,8 @@ export class Stage {
     this.noise.dispose();
     this.pipeline.dispose();
     this.closeUp.dispose();
+    this.withYear?.sheet.dispose();
+    this.withYear?.pipeline.dispose();
     void this.renderer.dispose();
   }
 }

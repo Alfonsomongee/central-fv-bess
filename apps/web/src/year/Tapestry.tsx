@@ -31,14 +31,36 @@ export function Tapestry({
   const months = useMemo(() => monthStarts(raster), [raster]);
 
   useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (!ctx) return;
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
     const { days, quarters } = raster;
     const px = paintYear(raster, ratedMw);
-    const image = ctx.createImageData(days, quarters);
+    const image = new ImageData(days, quarters);
     // Midnight is at the foot, as in the field.
     for (let q = 0; q < quarters; q++) image.data.set(px.subarray(q * days * 4, (q + 1) * days * 4), (quarters - 1 - q) * days * 4);
-    ctx.putImageData(image, 0, 0);
+    const small = new OffscreenCanvas(days, quarters);
+    small.getContext("2d")?.putImageData(image, 0, 0);
+    // A day is not a whole number of pixels wide: each pixel takes its share of the days that it holds, so that all of them measure the same.
+    const weave = (): void => {
+      const [w, h] = [el.clientWidth, el.clientHeight].map((v) => Math.round(v * window.devicePixelRatio)) as [number, number];
+      if (w === 0 || h === 0) return;
+      const [across, up] = [Math.ceil(w / days), Math.ceil(h / quarters)];
+      const large = new OffscreenCanvas(days * across, quarters * up);
+      const whole = large.getContext("2d");
+      if (!whole) return;
+      whole.imageSmoothingEnabled = false;
+      whole.drawImage(small, 0, 0, large.width, large.height);
+      el.width = w;
+      el.height = h;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(large, 0, 0, w, h);
+    };
+    const watch = new ResizeObserver(weave);
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+    };
   }, [raster, ratedMw]);
 
   const at = (e: PointerEvent<HTMLElement>): YearCell => {
@@ -52,6 +74,13 @@ export function Tapestry({
 
   return (
     <div className="tapestry">
+      <div className="tapestry__hours" aria-hidden="true">
+        {HOURS.map((h) => (
+          <span key={h} data-edge={h === 0 ? "foot" : h === 24 ? "top" : undefined} style={{ bottom: pct(h / 24) }}>
+            {`${String(h)} h`}
+          </span>
+        ))}
+      </div>
       <div
         className="tapestry__cloth"
         role="application"
@@ -76,18 +105,13 @@ export function Tapestry({
           onCell(cell ? to : from);
         }}
       >
-        <canvas className="tapestry__paint" ref={canvas} width={raster.days} height={raster.quarters} aria-hidden="true" />
+        <canvas className="tapestry__paint" ref={canvas} aria-hidden="true" />
         {cell && (
           <>
             <span className="tapestry__day" style={{ left: pct((cell.day + 0.5) / raster.days) }} />
             <span className="tapestry__hour" style={{ bottom: pct((cell.quarter + 0.5) / raster.quarters) }} />
           </>
         )}
-        {HOURS.map((h) => (
-          <span key={h} className="tapestry__tick" data-edge={h === 0 ? "foot" : h === 24 ? "top" : undefined} style={{ bottom: pct(h / 24) }} aria-hidden="true">
-            {`${String(h)} h`}
-          </span>
-        ))}
       </div>
       <div className="tapestry__months" aria-hidden="true">
         {months.map(({ month, day }, i) => (

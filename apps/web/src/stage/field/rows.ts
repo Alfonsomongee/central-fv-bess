@@ -101,9 +101,9 @@ export class RowLight {
     return { direct: shadow.value, sky: under.value.mul(0.62), inside: under.inside, across: under.across };
   }
 
-  /** Share of the pixel that the panels cover for a point on the sheet of the axes seen along `view`. */
-  panelsAlong(position: N, view: N): N {
+  /** For a point on the sheet of the axes seen along `view`: share of the pixel that the panels cover, and whether it is in a block. */
+  panelsAlong(position: N, view: N): { readonly value: N; readonly inside: N } {
     const down = max(abs(view.y), 0.004).mul(view.y.greaterThan(0).select(1, -1));
-    return this.cover(position.x, position.z, this.halfWidth(view.x.div(down)), float(0.02)).value;
+    return this.cover(position.x, position.z, this.halfWidth(view.x.div(down)), float(0.02));
   }
 }

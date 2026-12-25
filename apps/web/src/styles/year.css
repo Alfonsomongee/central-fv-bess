@@ -88,8 +88,18 @@
 }
 
 .tapestry {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
   min-height: calc(var(--cloth-h) + 22px);
-  --cloth-h: clamp(150px, 20dvh, 240px);
+  padding-right: var(--space-3);
+  /* Two pixels for each quarter of the day; three where the window is tall. */
+  --cloth-h: 192px;
+}
+
+@media (min-height: 960px) {
+  .tapestry {
+    --cloth-h: 288px;
+  }
 }
 
 .tapestry__cloth {
@@ -109,7 +119,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
 }
 
 .tapestry__day,
@@ -129,29 +138,32 @@
   height: 1px;
 }
 
-.tapestry__tick {
-  position: absolute;
-  left: 0;
-  padding: 0 var(--space-half);
-  color: var(--color-text);
+.tapestry__hours {
+  position: relative;
+  color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  background: var(--color-surface);
-  transform: translateY(50%);
-  pointer-events: none;
+  line-height: 1;
 }
 
-.tapestry__tick[data-edge="foot"] {
+.tapestry__hours span {
+  position: absolute;
+  right: var(--space-1);
+  white-space: nowrap;
+  transform: translateY(50%);
+}
+
+.tapestry__hours span[data-edge="foot"] {
   transform: none;
 }
 
-.tapestry__tick[data-edge="top"] {
+.tapestry__hours span[data-edge="top"] {
   transform: translateY(100%);
 }
 
 .tapestry__months {
   position: relative;
+  grid-column: 2;
   height: 22px;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);

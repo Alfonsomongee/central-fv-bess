@@ -8,7 +8,7 @@ import { toScene } from "../../scene/frame";
 import type { FieldLayout } from "../../data/layout";
 import type { Relief } from "../ground/relief";
 import type { Energy } from "../energy/Energy";
-import { ENERGY, GLASS, YEAR_FIELD } from "../look";
+import { ENERGY, GLASS } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
 import { Fn, abs, cameraPosition, float, max, min, mix, normalize, positionWorld, smoothstep, uniform, vec3, vec4, vector } from "../tsl";
 import type { RowLight } from "./rows";
@@ -28,45 +28,50 @@ export function farFieldShare(heightM: number): number {
   return 1 - 0.45 * ease(6, 16) * (1 - ease(45, 90));
 }
 
+/** The blocks of the field as sheets at the height of the axes, that follow the ground. */
+export function fieldSheet(layout: FieldLayout, relief: Relief, axisHeight: number): BufferGeometry {
+  const position: number[] = [];
+  const index: number[] = [];
+  const steps = 16;
+  for (const b of layout.pvBlocks) {
+    const first = position.length / 3;
+    for (let j = 0; j <= steps; j++) {
+      for (let i = 0; i <= steps; i++) {
+        const [x, z] = toScene(b.rect[0] - 1 + ((b.rect[2] - b.rect[0] + 2) * i) / steps, b.rect[1] - 1 + ((b.rect[3] - b.rect[1] + 2) * j) / steps);
+        position.push(x, relief(x, z) + axisHeight, z);
+        if (i < steps && j < steps) {
+          const a = first + j * (steps + 1) + i;
+          index.push(a, a + 1, a + steps + 1, a + 1, a + steps + 2, a + steps + 1);
+        }
+      }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(position), 3));
+  geometry.setIndex(index);
+  return geometry;
+}
+
 export class FarField {
   readonly mesh: Mesh;
   private readonly material: MeshBasicNodeMaterial;
   readonly share = uniform(1);
 
   constructor(layout: FieldLayout, relief: Relief, rows: RowLight, sky: SkyLight, energy: Energy, axisHeight: number) {
-    const position: number[] = [];
-    const index: number[] = [];
-    const steps = 16;
-    for (const b of layout.pvBlocks) {
-      const first = position.length / 3;
-      for (let j = 0; j <= steps; j++) {
-        for (let i = 0; i <= steps; i++) {
-          const [x, z] = toScene(b.rect[0] - 1 + ((b.rect[2] - b.rect[0] + 2) * i) / steps, b.rect[1] - 1 + ((b.rect[3] - b.rect[1] + 2) * j) / steps);
-          position.push(x, relief(x, z) + axisHeight, z);
-          if (i < steps && j < steps) {
-            const a = first + j * (steps + 1) + i;
-            index.push(a, a + 1, a + steps + 1, a + 1, a + steps + 2, a + steps + 1);
-          }
-        }
-      }
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(new Float32Array(position), 3));
-    geometry.setIndex(index);
+    const geometry = fieldSheet(layout, relief, axisHeight);
     const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     material.outputNode = vector(
       Fn(() => {
         const view = normalize(positionWorld.sub(cameraPosition)).toVar();
         const normal = vec3(rows.state.w.negate(), rows.state.z, 0).toVar();
         const facing = view.dot(normal).negate().toVar();
-        const cover = rows.panelsAlong(positionWorld, view).toVar();
+        const cover = rows.panelsAlong(positionWorld, view).value.toVar();
         const fresnel = float(GLASS.f0).add(float(1 - GLASS.f0).mul(max(facing, 0.001).oneMinus().pow(5)));
         const mirrored = view.reflect(normal);
         const sheen = sky.reflected(normalize(vec3(mirrored.x, max(abs(mirrored.y), 0.012), mirrored.z))).mul(min(fresnel, 0.92));
         const body = vec3(...GLASS.cell).mul(0.92).add(vec3(...GLASS.frame).mul(0.21)).add(vec3(...GLASS.dust).mul(sky.dust.mul(GLASS.dustCover)));
         const { light, wasted } = energy.onRow(positionWorld, float(0.5));
-        const year = energy.year.at(positionWorld).toVar();
-        const front = mix(mix(body, vec3(...ENERGY.lost), wasted.mul(0.92)), year.rgb, year.a).mul(sky.diffuse(normal)).add(sheen.mul(wasted.mul(-0.72).add(1)).mul(year.a.mul(YEAR_FIELD.sheen - 1).add(1))).add(vec3(...ENERGY.colour).mul(light).mul(ENERGY.glimmer).mul(wasted.oneMinus())).add(year.rgb.mul(year.a).mul(YEAR_FIELD.lift));
+        const front = mix(body, vec3(...ENERGY.lost), wasted.mul(0.92)).mul(sky.diffuse(normal)).add(sheen.mul(wasted.mul(-0.72).add(1))).add(vec3(...ENERGY.colour).mul(light).mul(ENERGY.glimmer).mul(wasted.oneMinus()));
         // The back faces the ground, which gives it part of the light that it receives; the frames shine among the cells.
         const bounced = sky.diffuse(vec3(0, 1, 0)).mul(vec3(...GLASS.dust)).mul(0.5);
         const back = mix(vec3(...GLASS.back), vec3(...GLASS.frame), 0.35).mul(sky.diffuse(normal.negate()).add(bounced));
