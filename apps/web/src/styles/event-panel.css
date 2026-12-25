@@ -5,13 +5,13 @@
   position: fixed;
   top: var(--topbar-live-h, var(--topbar-h));
   right: 0;
-  bottom: var(--hud-live-h, 112px);
+  max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)) - var(--hud-live-h, 112px));
   z-index: var(--z-panel);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  width: min(392px, 34vw);
+  width: var(--side-w);
   overflow: hidden auto;
   padding: var(--space-1-5) var(--space-2);
   background: var(--color-surface);
@@ -70,11 +70,6 @@
 }
 
 /* The annex is a reading: the plant stays behind, dimmed, and the charts take the attention (T16). */
-.scene--annex canvas,
-.scene--annex .scene__video {
-  filter: brightness(0.5) saturate(0.6);
-}
-
 .event-panel__note-mark {
   font-weight: 500;
 }
@@ -99,11 +94,6 @@
   margin-top: var(--space-1);
   padding: 0;
   border: 0;
-}
-
-.cr-annex-link {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
 }
 
 /* Two indicators of the annex, side by side. */
@@ -174,5 +164,5 @@
 
 .event-plot__canvas {
   width: 100%;
-  min-height: 76px;
+  min-height: 168px;
 }

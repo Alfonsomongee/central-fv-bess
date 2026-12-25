@@ -6,6 +6,9 @@ Europe/Madrid), its files are merged into ``history/months/YYYY-MM.parquet`` and
 ``.manifests.json`` and removed. A day simulated again after its month was compacted (the hourly
 run keeps refreshing yesterday) is merged into the existing month, replacing what it had. Days
 archived before 2026-12-22 have no manifest. ``history/index.json`` says where each day is.
+
+The air and the intraday prices of a day (ADR 0047) stay in ``history/context/YYYY-MM-DD.json``:
+they are small and no month merges them.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from vega.data.live_weather import MADRID_TZ, local_day_bounds_utc
 DAYS_DIR = "days"
 MONTHS_DIR = "months"
 FORECASTS_DIR = "forecasts"
+CONTEXT_DIR = "context"
 INDEX_JSON = "index.json"
 
 _PARQUET = ".parquet"
@@ -192,26 +196,39 @@ def _compact_quarters(history_dir: Path, month: str, paths: list[Path]) -> Path:
     return target
 
 
+def _context_files(history_dir: Path) -> list[Path]:
+    return sorted((history_dir / CONTEXT_DIR).glob(f"{_DAY_GLOB}.json"))
+
+
 def write_history_index(history_dir: Path, *, updated_utc: str) -> Path:
     """Write ``history/index.json`` from the files that are there."""
     manifests = {day: file for day, file, _ in iter_history_manifests(history_dir)}
+    contexts = {p.stem: f"{CONTEXT_DIR}/{p.name}" for p in _context_files(history_dir)}
     days = [
         {"date_local": day.isoformat(), "parquet": file, "manifest": manifests.get(day)}
+        | ({"context": contexts[day.isoformat()]} if day.isoformat() in contexts else {})
         for day, file, _ in iter_history_days(history_dir, columns=[])
     ]
     paths = sorted({p for d in days for p in (d["parquet"], d["manifest"]) if p is not None})
+
+    def digests(names: list[str]) -> dict[str, dict[str, str | int]]:
+        return {
+            name: {
+                "sha256": sha256_file(history_dir / name),
+                "bytes": (history_dir / name).stat().st_size,
+            }
+            for name in names
+        }
+
     return write_json(
         history_dir / INDEX_JSON,
         {
             "schema_version": 1,
             "updated_utc": updated_utc,
-            "files": {
-                p: {
-                    "sha256": sha256_file(history_dir / p),
-                    "bytes": (history_dir / p).stat().st_size,
-                }
-                for p in paths
-            },
+            "files": digests(paths),
+            # Apart from ``files``: the web published before ADR 0047 refuses an index that has
+            # there a path it does not know.
+            **({"context_files": digests(sorted(contexts.values()))} if contexts else {}),
             "days": days,
         },
         contract=HistoryIndex,

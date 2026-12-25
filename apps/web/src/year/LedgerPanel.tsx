@@ -115,7 +115,7 @@ function LedgerDays({
   return (
     <>
       <p className="hiw-p history-panel__meta">
-        {ledger.source === "supabase" ? t.ledgerSourceSupabase : t.ledgerSourceLiveRuns} ·{" "}
+        {ledger.source === "supabase" ? t.ledgerSourceSupabase : t.ledgerSourceLiveRuns},{" "}
         <a className="hiw-link" href={ADR_LEDGER_HREF} rel="noreferrer" target="_blank">
           ADR 0025
         </a>

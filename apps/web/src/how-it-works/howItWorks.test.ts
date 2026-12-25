@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parseEventManifest } from "../data/event";
@@ -60,8 +61,9 @@ describe("how-it-works data layer", () => {
     expect(rd1064.some((r) => r.key === "regulation.rd_1064_2026_code")).toBe(true);
   });
 
-  it("lists all ADRs 0001..0026 with ES and EN titles", () => {
-    expect(ADRS).toHaveLength(26);
+  it("lists every decision of docs/adr with ES and EN titles", () => {
+    const written = readdirSync(new URL("../../../../docs/adr/", import.meta.url)).filter((f) => f.endsWith(".md"));
+    expect(ADRS.map((a) => a.file)).toEqual(written.sort());
     for (const a of ADRS) {
       expect(a.href).toMatch(/^https:\/\/github\.com\//);
       expect(a.title.es.length).toBeGreaterThan(10);

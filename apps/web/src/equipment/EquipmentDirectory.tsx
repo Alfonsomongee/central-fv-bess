@@ -105,7 +105,7 @@ export function EquipmentDirectory({
                       >
                         <span className="directory__item-name">{eq.name[locale]}</span>
                         <span className="directory__item-meta">
-                          {eq.id} · {eq.rds}
+                          {eq.id}, {eq.rds}
                         </span>
                       </button>
                     </li>

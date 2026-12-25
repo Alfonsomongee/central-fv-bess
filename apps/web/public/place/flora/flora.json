@@ -1,0 +1,19 @@
+{
+  "format": "vega-place-flora/1",
+  "impostor": {
+    "color": "oak_impostor_color.ktx2",
+    "normal": "oak_impostor_normal.ktx2",
+    "columns": 8,
+    "rows": 8,
+    "column": "azimuth k * 45 degrees; the camera stands towards (sin a, 0, cos a) from the tree",
+    "row": "2 * tree + elevation (0: 8 degrees, 1: 42 degrees); row 0 at the top",
+    "elevations_deg": [8, 42],
+    "centre_height_over_side": 0.48,
+    "trees": [
+      { "name": "oak_a", "side_m": 11.59 },
+      { "name": "oak_b", "side_m": 9.38 },
+      { "name": "oak_c", "side_m": 12.73 },
+      { "name": "oak_d", "side_m": 10.33 }
+    ]
+  }
+}

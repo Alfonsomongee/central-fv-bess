@@ -19,3 +19,9 @@ export function formatDay(isoDate: string, locale: Locale): string {
   const [year, month, day] = isoDate.split("-");
   return locale === "es" && day !== undefined ? `${day}/${month ?? ""}/${year ?? ""}` : isoDate;
 }
+
+/** Name of the day of the week of a `YYYY-MM-DD`, with a capital («Miércoles»). */
+export function weekday(isoDate: string, locale: Locale): string {
+  const name = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(`${isoDate}T12:00:00Z`));
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+}

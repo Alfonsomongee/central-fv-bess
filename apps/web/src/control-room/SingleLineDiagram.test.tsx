@@ -20,7 +20,7 @@ const topology = parseTopology(await json("topology/topology.json"));
 function drawing(raised: Partial<Record<keyof RunData["flags"], boolean[]>>): string {
   const html = renderToStaticMarkup(
     <Router ssrPath="/operacion">
-      <SingleLineDiagram topology={topology} registry={registry} run={{ ...run, flags: { ...run.flags, ...raised } }} step={0} />
+      <SingleLineDiagram topology={topology} registry={registry} run={{ ...run, flags: { ...run.flags, ...raised } }} step={0} chosen={[]} onChoose={() => undefined} onPoint={() => undefined} />
     </Router>,
   );
   return /<svg class="sld__svg".*?<\/svg>/s.exec(html)?.[0].replace(/<[^>]+>/g, "") ?? "";

@@ -12,8 +12,16 @@ import { useLocale, useMessages } from "../i18n";
 import { sheetFacts, sheetSignal, sparklineAreaPath, sparklinePointAt, sparklinePoints, sparklineZero } from "./sheet";
 
 const TREND_W = 240;
-const TREND_H = 40;
+const TREND_H = 56;
 const TREND_PAD = 2;
+
+/** The curve wears the pigment of its entity, as everywhere (DESIGN §2). */
+const PIGMENT = {
+  signalPv: { line: color.sunEdge, area: color.sunWash },
+  signalBess: { line: color.battery, area: color.batteryWash },
+  signalPoi: { line: color.textPrimary, area: color.trendFill },
+  signalGhi: { line: color.sunEdge, area: color.sunWash },
+} as const;
 
 function seriesBounds(values: ArrayLike<number>): readonly [number, number] {
   let min = Infinity;
@@ -88,7 +96,7 @@ export function EquipmentSheet({
             {equipment.name[locale]}
           </h2>
           <p className="sheet__ids">
-            {equipment.id} · {equipment.rds}
+            {equipment.id}, {equipment.rds}
           </p>
         </div>
         <button type="button" className="sheet__close" aria-label={t.sheetClose} onClick={onClose}>
@@ -113,7 +121,7 @@ export function EquipmentSheet({
           {signal.labelKey === "signalBess" && <p className="sheet__note">{t.sheetSignBess}</p>}
           <p className="sheet__now-value">
             {formatQuantity(valueAt(run, signal.signal, activeStep), signal.unit, { digits: signal.digits, locale })}
-            <span className="sheet__now-time"> · {run.localTime[activeStep]}</span>
+            <span className="sheet__now-time">, {run.localTime[activeStep]}</span>
           </p>
           <div className="sheet__trend-wrap">
             <svg
@@ -123,15 +131,16 @@ export function EquipmentSheet({
               role="img"
               aria-label={t.sheetDay}
             >
-              <path d={sparklineAreaPath(series, TREND_W, TREND_H)} fill={color.trendFill} />
+              <path d={sparklineAreaPath(series, TREND_W, TREND_H)} fill={PIGMENT[signal.labelKey].area} />
               {zero !== null && (
                 <line x1={0} x2={TREND_W} y1={zero} y2={zero} stroke={color.line} strokeWidth={1} strokeDasharray="3 3" />
               )}
               <polyline
                 points={sparklinePoints(series, TREND_W, TREND_H)}
                 fill="none"
-                stroke={color.textSecondary}
-                strokeWidth={1.25}
+                stroke={PIGMENT[signal.labelKey].line}
+                strokeWidth={1.6}
+                vectorEffect="non-scaling-stroke"
               />
               <line
                 x1={cursorX}

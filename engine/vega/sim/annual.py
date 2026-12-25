@@ -92,7 +92,8 @@ class AnnualDetailedSimulation:
     """Daily metrics table alongside quarter-hourly BESS trajectories for multi-year ageing.
 
     ``quarters`` (UTC index) holds what the ERNI scenario needs (ADR 0029): the export before
-    auxiliaries, the BESS charge, the export limit and the PV-only export with and without it.
+    auxiliaries, the BESS charge, the export limit and the PV-only export with and without it. The
+    last five columns are the ones of the year raster (ADR 0047).
     """
 
     days: pd.DataFrame
@@ -233,6 +234,11 @@ def simulate_year_detailed(
                     "export_limit_mw": limit_d,
                     "p_pv_only_mw": p_cf,
                     "p_pv_only_unlimited_mw": pv_only_export_mw(prices, avail, cfg.p_access_mw),
+                    "price_es_eur_per_mwh": prices,
+                    "p_pv_mw": d.p_pv_mw,
+                    "p_pv_curtailed_mw": avail - d.p_pv_mw,
+                    "p_bess_mw": d.bess.p_bess_mw,
+                    "soc_pct": d.bess.soc_pct,
                 },
                 index=d.quarters,
             )

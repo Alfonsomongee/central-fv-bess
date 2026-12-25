@@ -1,6 +1,6 @@
 # ADR 0021 — Lenguaje visual de instrumento: Archivo y bisel
 
-- Estado: aceptada (2026-12-12)
+- Estado: sustituida por la ADR 0046 (2026-12-24), salvo la familia Archivo y el nombre en texto; aceptada el 2026-12-12
 - Contexto: DESIGN §1, §3, §4 y §9; ADR 0012 (presupuesto de fuentes)
 
 ## Contexto

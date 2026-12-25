@@ -6,7 +6,7 @@ import { create } from "zustand";
 import type { RunData } from "../data/run";
 import { getPlayhead, setPlayheadImmediate, useRunStore } from "../data/store";
 import { advancePlayhead, CHAPTER_TRANSITION_MS, transitionPlayhead } from "./playback";
-import { chapterAtStep, chapterStep, DEFAULT_CHAPTER, FIRST_CHAPTER, hasCounterfactual, MAX_CHAPTER } from "./story";
+import { beatCount, chapterAtStep, chapterStep, counterfactualBeat, DEFAULT_CHAPTER, FIRST_CHAPTER, hasCounterfactual, MAX_CHAPTER, type Place } from "./story";
 
 /** DESIGN §5: cuts instead of flights when the user asks for less motion. */
 export function prefersReducedMotion(): boolean {
@@ -15,10 +15,12 @@ export function prefersReducedMotion(): boolean {
 
 interface StoryState {
   chapter: number;
+  /** Beat of the chapter: each one has its sentence and its shot. */
+  beat: number;
   playing: boolean;
-  /** Chapter whose camera framing is in use: set on entry, not when time crosses a mark. */
-  enteredChapter: number;
-  /** Increments on every chapter entry, so the camera flies even when re-entering the same one. */
+  /** Beat whose shot is in use: set on entry, not when time crosses a mark. */
+  entered: Place;
+  /** Increments on every entry, so the camera flies even when re-entering the same one. */
   chapterEntry: number;
   /** Whether the last entry should fly the camera (false: cut). */
   entryAnimated: boolean;
@@ -40,6 +42,8 @@ interface StoryState {
   setCutawayBlockId: (id: string | null) => void;
   /** Enter a chapter: time (and camera) move to it. `animate: false` cuts. */
   goToChapter: (run: RunData, id: number, animate?: boolean) => void;
+  /** The same for one beat of a chapter. */
+  goToBeat: (run: RunData, place: Place, animate?: boolean) => void;
   /** Drag on the timeline: the chapter follows the time. */
   scrubTo: (run: RunData, step: number) => void;
   play: (run: RunData) => void;
@@ -55,8 +59,9 @@ function stopFrames(): void {
 
 export const useStoryStore = create<StoryState>()((set, get) => ({
   chapter: DEFAULT_CHAPTER,
+  beat: 0,
   playing: false,
-  enteredChapter: DEFAULT_CHAPTER,
+  entered: { chapter: DEFAULT_CHAPTER, beat: 0 },
   chapterEntry: 0,
   entryAnimated: false,
   equipment: null,
@@ -64,7 +69,7 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   cutawayBlockId: null,
   counterfactual: false,
   setCounterfactual: (on) => {
-    set((s) => ({ counterfactual: on && hasCounterfactual(s.chapter) && !s.playing }));
+    set((s) => ({ counterfactual: on && hasCounterfactual(s.chapter) && s.beat === counterfactualBeat(s.chapter) && !s.playing }));
   },
   setEquipment: (equipment) => {
     set((s) => ({
@@ -91,12 +96,18 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
   },
 
   goToChapter: (run, id, animate = true) => {
-    const chapter = Math.min(Math.max(id, FIRST_CHAPTER), MAX_CHAPTER);
+    get().goToBeat(run, { chapter: id, beat: 0 }, animate);
+  },
+
+  goToBeat: (run, place, animate = true) => {
+    const chapter = Math.min(Math.max(place.chapter, FIRST_CHAPTER), MAX_CHAPTER);
+    const beat = Math.min(Math.max(place.beat, 0), beatCount(chapter) - 1);
     stopFrames();
     const fly = animate && !prefersReducedMotion();
     set((s) => ({
       chapter,
-      enteredChapter: chapter,
+      beat,
+      entered: { chapter, beat },
       playing: false,
       cutawayBlockId: null,
       framedEquipment: null,
@@ -134,7 +145,7 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
     stopFrames();
     useRunStore.getState().setStep(step);
     const chapter = chapterAtStep(run, useRunStore.getState().step);
-    set((s) => ({ playing: false, chapter, counterfactual: s.counterfactual && chapter === s.chapter }));
+    set((s) => ({ playing: false, chapter, beat: chapter === s.chapter ? s.beat : 0, counterfactual: s.counterfactual && chapter === s.chapter }));
   },
 
   play: (run) => {
@@ -155,7 +166,7 @@ export const useStoryStore = create<StoryState>()((set, get) => ({
       if (step !== useRunStore.getState().step) {
         useRunStore.setState({ step });
         const chapter = chapterAtStep(run, step);
-        if (chapter !== get().chapter) set({ chapter });
+        if (chapter !== get().chapter) set({ chapter, beat: 0 });
       }
       setPlayheadImmediate(position, run.steps);
       if (next.ended) {

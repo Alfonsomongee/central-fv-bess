@@ -24,6 +24,7 @@ from vega.data.live_weather import (
     Fetcher,
     LiveDataUnavailableError,
     RealDayKind,
+    SatelliteResolution,
     fetch_live_weather,
 )
 from vega.data.omie import OMIE_MARGINALPDBC_URL, fetch_omie_day
@@ -129,6 +130,7 @@ def run_real_day(
     prices: pd.DataFrame | None = None,
     forecast: ForecastSnapshot | None = None,
     missing_forecast: MissingForecast = "no_snapshot",
+    satellite_resolution: SatelliteResolution = "native",
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
@@ -141,6 +143,7 @@ def run_real_day(
     ``forecast`` is the archived D-1 forecast the predictive controller plans with; without it,
     ``today`` falls back to the forecast of its own download and says so in the manifest, and
     ``observed`` has no predictive controller (``missing_forecast`` says why).
+    ``satellite_resolution="hourly"`` repeats a day that was closed before ADR 0047 as it was.
     """
     day = day or target_day(kind, today)
     retrieved_utc = stamp_utc(now_utc)
@@ -156,6 +159,7 @@ def run_real_day(
         now_utc=now_utc,
         cache_dir=cache_dir,
         fetch=fetch,
+        satellite_resolution=satellite_resolution,
     )
     prices_df = prices if prices is not None else _prices(day, cache_dir)
 
@@ -219,7 +223,7 @@ def run_real_day(
 
     return simulate_day(
         date_iso=day.isoformat(),
-        weather_h=weather.hourly,
+        weather_h=weather.for_model,
         prices_df=prices_df,
         sources=sources,
         run_id=f"vega-{kind}-{day.isoformat()}",

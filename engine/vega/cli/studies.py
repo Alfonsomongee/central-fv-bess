@@ -107,6 +107,23 @@ def _annual(args: argparse.Namespace) -> int:
     return 0
 
 
+def _raster(args: argparse.Namespace) -> int:
+    from vega.sim.year_raster import build_year_raster, write_year_raster
+
+    try:
+        header, packed = build_year_raster(year_json=Path(args.year_json))
+    except (OSError, ValueError) as error:
+        print(f"Nothing written: {error}", file=sys.stderr)
+        return 1
+    binary, description = write_year_raster(header, packed, out_dir=Path(args.out_dir))
+    signals, days, quarters = header["binary"]["shape"]
+    print(
+        f"OK: {signals} signals, {days} days of {quarters} quarters -> {binary} "
+        f"({len(packed) / 1000:.1f} kB) and {description}"
+    )
+    return 0
+
+
 def _erni(args: argparse.Namespace) -> int:
     from vega.sim.erni import run_erni, write_erni_artifact
 
@@ -271,6 +288,16 @@ def register(sub: Subcommands) -> None:
     annual.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="download cache")
     annual.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
     annual.set_defaults(handler=_annual)
+
+    raster = sub.add_parser(
+        "raster",
+        help="write the published year by quarters of an hour, runs/year-raster.* (ADR 0047)",
+    )
+    raster.add_argument(
+        "--year-json", default=str(DEFAULT_RUNS_DIR / "year.json"), help="published year"
+    )
+    raster.add_argument("--out-dir", default=str(DEFAULT_RUNS_DIR), help="output runs directory")
+    raster.set_defaults(handler=_raster)
 
     erni = sub.add_parser(
         "erni",

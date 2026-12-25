@@ -1,18 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  alarm,
-  color,
-  cssVariables,
-  fontSize,
-  GRID_PX,
-  layout,
-  mix,
-  sceneMaterial,
-  sceneSky,
-  sceneSoil,
-  space,
-  voltageLevel,
-} from "./index";
+import { alarm, color, cssVariables, fontSize, GRID_PX, inkOn, mix, pigment, space, voltageLevel, wallSize } from "./index";
 
 /** WCAG relative luminance of an sRGB hex colour. */
 function luminance(hex: string): number {
@@ -88,53 +75,37 @@ const CVD: Record<string, Mat3> = {
 /** Minimum OKLab distance between any two voltage colours (ADR 0009). */
 const MIN_VOLTAGE_DELTA_OKLAB = 0.1;
 
-function compositeOver(rgba: string, bgHex: string): string {
-  const m = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(rgba);
-  if (!m) throw new Error(`unexpected rgba: ${rgba}`);
-  const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const a = Number(m[4]);
-  const [br, bg, bb] = [1, 3, 5].map((i) => parseInt(bgHex.slice(i, i + 2), 16)) as [number, number, number];
-  const mix = (fg: number, bgc: number) =>
-    Math.round(fg * a + bgc * (1 - a))
-      .toString(16)
-      .padStart(2, "0");
-  return `#${mix(r, br)}${mix(g, bg)}${mix(b, bb)}`;
-}
-
 describe("ui-tokens", () => {
-  it("uses the five sizes of ADR 0034 exactly", () => {
-    expect(Object.values(fontSize)).toEqual([12, 15, 18, 24, 32]);
+  it("uses five sizes, none below 13 px (DESIGN §3)", () => {
+    expect(Object.values(fontSize)).toEqual([13, 16, 20, 28, 44]);
+    expect(wallSize.min).toBeGreaterThan(fontSize.display);
   });
 
   it("keeps every spacing value on the 8 px grid (DESIGN §4)", () => {
     for (const v of Object.values(space)) expect(v % GRID_PX).toBe(0);
   });
 
-  it("has five neutrals, with visible steps between surfaces (ADR 0034)", () => {
-    expect(contrast(color.bg, color.surface)).toBeGreaterThanOrEqual(1.1);
-    expect(contrast(color.surface, color.raised)).toBeGreaterThanOrEqual(1.1);
-    const neutrals = [color.bg, color.surface, color.raised, color.textSecondary, color.textPrimary];
-    expect(new Set(neutrals).size).toBe(5);
-  });
-
-  it("derives the stroke greys from the neutrals instead of choosing them", () => {
-    expect(color.line).toBe(mix(color.textPrimary, color.surface, 0.24));
-    expect(color.controlRoomNormal).toBe(mix(color.textSecondary, color.surface, 0.68));
+  it("derives the strokes from the neutrals instead of choosing them", () => {
+    expect(color.line).toBe(mix(color.textPrimary, color.surface, 0.28));
     expect(mix("#000000", "#FFFFFF", 0.5)).toBe("#808080");
   });
 
-  it("meets WCAG contrast on every surface and on the veil over bright sunlit surfaces (DESIGN §2.1)", () => {
-    // Text over the scene sits on a dark veil; check it over sunlit gravel and containers too.
-    const veilOverSunlit = compositeOver(color.veil, "#D8D7D5");
-    expect(contrast(color.textPrimary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
-    expect(contrast(color.textSecondary, veilOverSunlit)).toBeGreaterThanOrEqual(7);
+  it("meets WCAG contrast on every surface (DESIGN §2.1)", () => {
     for (const surface of [color.bg, color.surface, color.raised]) {
       expect(contrast(color.textPrimary, surface)).toBeGreaterThanOrEqual(7);
-      expect(contrast(color.textSecondary, surface)).toBeGreaterThanOrEqual(7);
+      expect(contrast(color.textSecondary, surface)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(color.controlRoomNormal, surface)).toBeGreaterThanOrEqual(3);
-      expect(contrast(color.line, surface)).toBeGreaterThanOrEqual(1.5);
+      expect(contrast(color.sunEdge, surface)).toBeGreaterThanOrEqual(3);
+      expect(contrast(color.line, surface)).toBeGreaterThanOrEqual(1.4);
     }
-    expect(contrast(color.controlRoomNormal, color.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("is read on every pigment of the plinth, main and secondary text (WCAG 1.4.3)", () => {
+    for (const [name, ink] of Object.entries(inkOn)) {
+      const ground = pigment[name as keyof typeof pigment];
+      expect(contrast(ink.text, ground), name).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ink.soft, ground), name).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("keeps ISA-18.2 alarm colours at WCAG AA contrast in the control room (DESIGN §2.1)", () => {
@@ -152,18 +123,6 @@ describe("ui-tokens", () => {
     }
   });
 
-  it("keeps the scene free of pure colours (ADR 0034: HSL saturation <= 0.6 or chroma <= 0.35)", () => {
-    for (const [name, hex] of Object.entries({ ...sceneMaterial, ...sceneSky, ...sceneSoil })) {
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      const l = (max + min) / 2;
-      const chroma = max - min;
-      const sat = chroma === 0 ? 0 : chroma / (1 - Math.abs(2 * l - 1));
-      expect(sat > 0.6 && chroma > 0.35, name).toBe(false);
-    }
-  });
-
   it.each(Object.entries(CVD))("keeps voltage-level colours apart with %s vision (ADR 0009)", (_, m) => {
     const levels = Object.entries(voltageLevel).map(([k, hex]) => [k, oklab(mul(m, linearRgb(hex)))] as const);
     for (const [i, [ka, a]] of levels.entries()) {
@@ -174,37 +133,19 @@ describe("ui-tokens", () => {
     }
   });
 
-  it("exposes CSS variables with px units", () => {
+  it.each(Object.entries(CVD))("keeps the pigments of the charts apart with %s vision", (_, m) => {
+    const entities = [color.sun, color.battery, color.lost].map((hex) => oklab(mul(m, linearRgb(hex))));
+    for (const [i, a] of entities.entries()) {
+      for (const b of entities.slice(i + 1)) expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeGreaterThanOrEqual(0.15);
+    }
+  });
+
+  it("publishes every token that the styles use, with units", () => {
     const vars = cssVariables();
-    expect(vars["--fs-md"]).toBe("15px");
-    expect(vars["--fs-display"]).toBe("32px");
-    expect(vars["--measure-reading"]).toBe("56ch");
-    expect(Object.keys(vars).some((k) => k.startsWith("--fs-sm"))).toBe(false);
+    expect(vars["--fs-md"]).toBe("16px");
+    expect(vars["--fs-wall"]).toMatch(/^clamp\(64px, .*vw, 148px\)$/);
     expect(vars["--topbar-h"]).toBe("44px");
-  });
-});
-
-describe("battery accent (ADR 0032, DESIGN §2.4)", () => {
-  it("is the agreed green, legible on the bezel and apart from the grey sun", () => {
-    expect(color.battery).toBe("#88C888");
-    expect(contrast(color.battery, color.bg)).toBeGreaterThanOrEqual(3);
-    expect(contrast(color.battery, color.surface)).toBeGreaterThanOrEqual(3);
-    // The sun is grey: the accent must differ in hue, not only in lightness.
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.battery.slice(i, i + 2), 16));
-    expect(g).toBeGreaterThan(Math.max(r ?? 0, b ?? 0) + 20);
-  });
-
-  it("is published as a CSS variable", () => {
-    expect(cssVariables()["--color-battery"]).toBe(color.battery);
-  });
-});
-
-describe("tour text column (T15)", () => {
-  it("is 400 px wide, 360 px on narrower screens, and published as CSS variables", () => {
-    expect(layout.storyPanelPx).toBe(400);
-    expect(layout.storyPanelCompactPx).toBe(360);
-    expect(layout.storyPanelCompactBelowPx).toBe(1366);
-    expect(cssVariables()["--story-w"]).toBe("400px");
-    expect(cssVariables()["--story-w-compact"]).toBe("360px");
+    expect(vars["--color-battery"]).toBe(color.battery);
+    for (const name of Object.keys(pigment)) expect(vars[`--ink-on-${name}`]).toBe(inkOn[name as keyof typeof pigment].text);
   });
 });

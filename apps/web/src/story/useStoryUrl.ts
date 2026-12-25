@@ -14,14 +14,17 @@ function writeUrl(run: RunData): void {
   const story = useStoryStore.getState();
   const query = serializeStoryQuery({
     chapter: story.chapter,
+    beat: story.beat,
     t: queryTimeFromStep(run, useRunStore.getState().step),
     eq: story.equipment,
     cf: counterfactualActive(story),
   });
   const quality = parseQualityOverride(window.location.search);
   const cleanRender = isCleanRenderMode(window.location.search);
+  const gpu = new URLSearchParams(window.location.search).get("gpu");
   const extra: string[] = [];
   if (quality !== null) extra.push(`quality=${quality}`);
+  if (gpu === "webgl") extra.push(`gpu=${gpu}`);
   if (cleanRender) extra.push("render=clean");
   const full = [query, ...extra].filter(Boolean).join("&");
   const url = `${window.location.pathname}${full !== "" ? `?${full}` : ""}`;
@@ -29,7 +32,7 @@ function writeUrl(run: RunData): void {
 }
 
 /**
- * Two-way link between the URL and the story (PRODUCT §3.7): reads `?paso=&t=&eq=` (or the old
+ * Two-way link between the URL and the story (PRODUCT §3.7): reads `?paso=&plano=&t=&eq=` (or the old
  * `?cap=`) once the run is loaded, then keeps the address bar in step without adding history
  * entries, so an old link is rewritten to the new form.
  * Returns `true` once the initial URL parameters have been applied to the store.
@@ -50,7 +53,7 @@ export function useStoryUrl(run: RunData | null): boolean {
     const story = useStoryStore.getState();
     story.setEquipment(q.eq);
     const timeStep = q.t !== null ? stepFromQueryTime(run, q.t) : -1;
-    story.goToChapter(run, q.chapter ?? (timeStep >= 0 ? chapterAtStep(run, timeStep) : DEFAULT_CHAPTER), false);
+    story.goToBeat(run, { chapter: q.chapter ?? (timeStep >= 0 ? chapterAtStep(run, timeStep) : DEFAULT_CHAPTER), beat: q.beat ?? 0 }, false);
     // A shared time wins over the chapter's own time; the chapter keeps its text and camera.
     if (timeStep >= 0) useRunStore.getState().setStep(timeStep);
     // A link that names an equipment (single-line diagram, shared link) frames it, not the chapter.

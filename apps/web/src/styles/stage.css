@@ -1,0 +1,726 @@
+/* The day: the scene, the chart of the day and the painted plinth, one over the other (DESIGN §4). */
+.stage-main {
+  position: fixed;
+  inset: var(--topbar-live-h, var(--topbar-h)) 0 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.scene {
+  position: relative;
+  /* From one page to another the scene is the same one: it moves to its new place while the rest fades. */
+  view-transition-name: scene;
+  z-index: var(--z-scene);
+  min-height: 0;
+  background: var(--color-raised);
+}
+
+.scene__host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scene__host canvas {
+  display: block;
+}
+
+.scene__host canvas:focus-visible {
+  outline: 3px solid var(--color-bg);
+  outline-offset: -6px;
+}
+
+.scene__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene__note {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  max-width: calc(100% - 2 * var(--space-3));
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  background: var(--color-bg);
+  /* A scene that is ready at once never shows it. */
+  animation: scene-note 0s var(--motion-notice-delay) both;
+}
+
+/* What moves by itself for longer than a glance can be stopped (DESIGN §2). */
+.scene__still {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  background: var(--color-bg);
+  border: 0;
+  cursor: pointer;
+}
+
+.scene__still:hover {
+  text-decoration: underline;
+}
+
+.scene__still:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: -5px;
+}
+
+.scene__note--fallback {
+  animation: none;
+}
+
+@keyframes scene-note {
+  from {
+    visibility: hidden;
+  }
+}
+
+.hud {
+  position: relative;
+  z-index: var(--z-chrome);
+  background: var(--color-bg);
+}
+
+.hud > .timeline {
+  padding: var(--space-half) var(--space-3);
+}
+
+.hud__event-start {
+  margin: 0;
+  padding: var(--space-1) var(--space-3) 0;
+  font-size: var(--fs-xs);
+}
+
+/* --- The plinth ------------------------------------------------------------------------------------- */
+
+.plinth {
+  --ink: var(--color-text);
+  --soft: var(--color-text-secondary);
+  --paint: var(--color-bg);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: var(--plinth-h);
+  color: var(--ink);
+  background: var(--paint);
+  transition: background-color var(--motion-paint) var(--easing), color var(--motion-paint) var(--easing);
+}
+
+.plinth[data-instant] {
+  grid-template-columns: minmax(0, 1fr) 336px;
+}
+
+.plinth[data-paint="sun"] {
+  --ink: var(--ink-on-sun);
+  --soft: var(--ink-soft-on-sun);
+  --paint: var(--color-sun);
+}
+
+.plinth[data-paint="battery"] {
+  --ink: var(--ink-on-battery);
+  --soft: var(--ink-soft-on-battery);
+  --paint: var(--color-battery);
+}
+
+.plinth[data-paint="night"] {
+  --ink: var(--ink-on-night);
+  --soft: var(--ink-soft-on-night);
+  --paint: var(--color-night);
+}
+
+.plinth[data-paint="lost"] {
+  --ink: var(--ink-on-lost);
+  --soft: var(--ink-soft-on-lost);
+  --paint: var(--color-lost);
+}
+
+.plinth[data-paint="grid"] {
+  --ink: var(--ink-on-grid);
+  --soft: var(--ink-soft-on-grid);
+  --paint: var(--color-grid);
+}
+
+.plinth :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.reel {
+  position: relative;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+
+.reel__slot {
+  display: grid;
+  min-height: 100%;
+  scroll-snap-align: start;
+}
+
+/* --- One beat ---------------------------------------------------------------------------------------- */
+
+.beat {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-4);
+  box-sizing: border-box;
+  padding: var(--space-1) var(--space-3);
+}
+
+.beat__figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Painted lettering: condensed, heavy and as wide as its part of the wall allows. */
+.beat__number {
+  font-size: min(calc(var(--plinth-h) * 0.62), calc(34cqi / (var(--chars) * 0.42)));
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.beat__label {
+  margin-top: var(--space-1);
+  font-size: var(--fs-md);
+}
+
+.beat__text {
+  max-width: 68ch;
+}
+
+.beat__title {
+  margin: 0 0 var(--space-half);
+  font-size: var(--fs-xl);
+  font-stretch: 84%;
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.beat__title:focus {
+  outline: none;
+}
+
+.beat__body {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.42;
+}
+
+.beat__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half) var(--space-3);
+  margin: var(--space-1) 0 0;
+}
+
+.beat__link {
+  padding: 0;
+  color: var(--soft);
+  font: inherit;
+  font-size: var(--fs-xs);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.beat__link:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+.beat__compare {
+  display: inline-flex;
+  margin-top: var(--space-1);
+  border: 2px solid var(--ink);
+}
+
+.beat__compare-btn {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.beat__compare-btn[aria-pressed="true"] {
+  color: var(--paint);
+  background: var(--ink);
+}
+
+/* --- The day's money ----------------------------------------------------------------------------------- */
+
+.beat--money {
+  --band: 50cqi;
+  grid-template-columns: 50% minmax(0, 1fr);
+  padding: 0 176px 0 0;
+}
+
+.bands {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-self: stretch;
+  margin: 0;
+}
+
+.bands dd {
+  margin: 0;
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bands dt {
+  font-size: var(--fs-md);
+}
+
+/* The whole band is the income with the battery; its ochre part, what the sun alone would have earned. */
+.bands__added {
+  display: flex;
+  flex-direction: column-reverse;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: var(--space-half);
+  padding: 0 var(--space-2) 0 calc(var(--short) + var(--space-3));
+  color: var(--ink-on-battery);
+  background: linear-gradient(to right, var(--color-sun) var(--short), var(--color-battery) 0);
+}
+
+/* As large as the part of the band it is written on allows. */
+.bands__added dd {
+  font-size: min(96px, calc((var(--band) * var(--rest) - var(--space-3) - var(--space-2)) / (var(--chars) * 0.37)));
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+
+.bands__total {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--space-1) var(--space-3);
+}
+
+.bands__total:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.bands__total dt {
+  font-size: var(--fs-xs);
+}
+
+.bands__total dd {
+  font-size: var(--fs-xl);
+  line-height: 1;
+}
+
+/* --- Readings and the way on --------------------------------------------------------------------------- */
+
+.plinth__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+}
+
+.plinth:not([data-instant]) .plinth__side {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.readings {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.readings__row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-1);
+  line-height: 1.3;
+}
+
+.readings__label {
+  color: var(--soft);
+  font-size: var(--fs-xs);
+}
+
+.readings__value {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.readings__context {
+  margin-left: var(--space-1);
+  color: var(--soft);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+/* Charge of the battery inside its operating window (DESIGN §4: a range, never a gauge). */
+.soc {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 8px;
+  margin-right: var(--space-half);
+  border: 1px solid currentcolor;
+}
+
+.soc__window {
+  position: absolute;
+  inset: -3px auto -3px;
+  border: solid currentcolor;
+  border-width: 0 1px;
+}
+
+.soc__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: currentcolor;
+}
+
+.plinth__next {
+  align-self: end;
+  min-width: 128px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  color: var(--paint);
+  font: inherit;
+  font-weight: 600;
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+.plinth__next:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* --- Terms and sources, over the scene ------------------------------------------------------------------ */
+
+.plinth-note {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: var(--z-panel);
+  box-sizing: border-box;
+  width: min(640px, 100%);
+  max-height: min(420px, 52dvh);
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.plinth-note :focus-visible {
+  outline-color: var(--color-text);
+}
+
+.plinth-note__close {
+  float: right;
+  min-width: 44px;
+  min-height: 44px;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-lg);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Illustrative values: dotted underline (.claude/rules/web.md). */
+.figure--illustrative {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Mobile-only contextual tabs of the annex (hidden on desktop). */
+.event-mobile-tabs {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1180px) {
+  .plinth {
+    --plinth-h: 232px;
+  }
+
+  .plinth[data-instant] {
+    grid-template-columns: minmax(0, 1fr) 264px;
+  }
+
+  .beat {
+    grid-template-columns: 30% minmax(0, 1fr);
+    column-gap: var(--space-3);
+  }
+
+  .beat__number {
+    font-size: min(calc(var(--plinth-h) * 0.62), calc(28cqi / (var(--chars) * 0.42)));
+  }
+
+  .beat__title {
+    font-size: var(--fs-lg);
+  }
+
+  .beat--money {
+    --band: 46cqi;
+    grid-template-columns: 46% minmax(0, 1fr);
+  }
+}
+
+/* A phone held upright: the plinth takes the lower half and its parts go one under the other. */
+/* The closing has no way on: its text takes that room. */
+@media (min-width: 768px) {
+  .beat--money[data-chapter-id="5"] {
+    padding-right: var(--space-3);
+  }
+}
+
+@media (max-width: 767px) {
+  /* The annex is not in the reel: it scrolls by itself. */
+  .plinth > .beat {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .hud > .timeline {
+    padding: 0 var(--space-2) var(--space-half);
+  }
+
+  .plinth,
+  .plinth[data-instant] {
+    --plinth-h: calc(44dvh - 68px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .beat,
+  .beat--money {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: var(--space-half);
+    padding: var(--space-1) var(--space-2) var(--space-half);
+  }
+
+  .beat__figure {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+
+  .beat__number {
+    font-size: min(56px, calc(62cqi / (var(--chars) * 0.42)));
+  }
+
+  .beat__label {
+    margin: 0;
+    font-size: var(--fs-xs);
+    line-height: 1.2;
+  }
+
+  .beat__title {
+    font-size: var(--fs-lg);
+  }
+
+  .beat__body {
+    font-size: calc(var(--fs-md) * 0.9375);
+    line-height: 1.34;
+  }
+
+  .beat__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* What changes the picture goes before what explains it. */
+  .beat__title,
+  .beat__compare {
+    order: -1;
+  }
+
+  .beat__compare-btn {
+    min-height: 44px;
+  }
+
+  .beat__links {
+    position: relative;
+    gap: 0 var(--space-2);
+    /* A finger needs 44 px; the eye, less: the area of the links reaches over the text above. */
+    margin: -12px 0 0;
+  }
+
+  .beat__link {
+    min-height: 44px;
+  }
+
+  a.beat__link {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .beat--money {
+    --band: 100cqi;
+    padding: 0 0 var(--space-1);
+  }
+
+  .beat--money .beat__text {
+    padding: 0 var(--space-2);
+  }
+
+  .bands__added {
+    padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--short) + var(--space-2));
+  }
+
+  .bands__added dt {
+    font-size: var(--fs-xs);
+  }
+
+  .bands__added dd {
+    font-size: min(44px, calc((var(--band) * var(--rest) - 2 * var(--space-2)) / (var(--chars) * 0.37)));
+  }
+
+  .bands__total,
+  .bands__total:last-child {
+    padding: var(--space-1) var(--space-2) 0;
+  }
+
+  .bands__total dd {
+    font-size: var(--fs-lg);
+  }
+
+  .plinth__side,
+  .plinth:not([data-instant]) .plinth__side {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 0 env(safe-area-inset-bottom, 0) var(--space-2);
+  }
+
+  /* Four of them take two lines: the way on always has its place. */
+  .readings {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: var(--space-half) var(--space-1);
+    min-width: 0;
+    padding: var(--space-half) 0;
+  }
+
+  .readings__row {
+    display: block;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  .readings__context {
+    display: none;
+  }
+
+  /* The charge goes by the name of the battery. */
+  [data-reading="battery"]:has(.soc) {
+    position: relative;
+    min-width: 78px;
+  }
+
+  [data-reading="battery"] .readings__context:has(.soc) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: block;
+    margin: 0;
+  }
+
+  .soc {
+    display: none;
+  }
+
+  .readings__value {
+    font-size: var(--fs-xs);
+    font-stretch: var(--stretch-data);
+    white-space: nowrap;
+  }
+
+  .plinth__next {
+    flex: none;
+    min-width: 72px;
+    margin-left: auto;
+    padding: 0 var(--space-1);
+  }
+
+  .plinth-note {
+    padding: var(--space-2);
+  }
+}
+
+/* A phone on its side, or a window of little height: less wall, more scroll. */
+@media (max-height: 560px) {
+  .plinth,
+  .plinth[data-instant] {
+    --plinth-h: 156px;
+  }
+
+  .beat__title {
+    font-size: var(--fs-md);
+  }
+
+  .beat__body {
+    font-size: var(--fs-xs);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plinth {
+    transition: none;
+  }
+}

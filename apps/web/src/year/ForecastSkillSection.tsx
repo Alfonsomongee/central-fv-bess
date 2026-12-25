@@ -68,7 +68,7 @@ function SkillFigures({ skill }: { readonly skill: ForecastSkill }) {
     tick: shortDay(d.date_local, locale),
     first: d.observed_mwh,
     second: d.forecast_mwh,
-    detail: `${formatDay(d.date_local, locale)}: ${t.skillObserved} ${q(d.observed_mwh, "MWh", 1)} · ${t.skillForecast} ${q(d.forecast_mwh, "MWh", 1)} · ${t.skillErrorWord} ${signed(d.error_mwh, "MWh", 1)}`,
+    detail: `${formatDay(d.date_local, locale)}: ${t.skillObserved} ${q(d.observed_mwh, "MWh", 1)}, ${t.skillForecast} ${q(d.forecast_mwh, "MWh", 1)}, ${t.skillErrorWord} ${signed(d.error_mwh, "MWh", 1)}`,
   }));
   const reasons = [...exclusions(skill)].map(([reason, n]) => `${t[REASON_KEYS[reason]]}: ${count(n)}`);
 

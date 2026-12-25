@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { color } from "@vega/ui-tokens";
+import { withoutScene } from "./device";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
 const VIEWPORTS = [
@@ -13,15 +15,18 @@ const VIEWPORTS = [
   { width: 640, height: 360 },
 ] as const;
 
+/** The lime of the page, as the browser writes it. */
+const ground = `rgb(${[1, 3, 5].map((i) => String(parseInt(color.bg.slice(i, i + 2), 16))).join(", ")})`;
+
 const MATRIX_ROUTES = [
-  { url: "/", ready: ".intro__enter" },
-  { url: "/planta", ready: ".story--active .story__headline" },
+  { url: "/", ready: ".cover__enter" },
+  { url: "/planta", ready: ".beat[data-active] .beat__figure" },
   { url: "/planta?anexo=red", ready: ".event-panel" },
   { url: "/operacion", ready: '.cr-page[data-cr-status="ready"]' },
   { url: "/historico", ready: '.hiw-page[data-year-status="ready"]' },
   { url: "/como-esta-hecho", ready: '.hiw-page[data-hiw-status="ready"]' },
-  { url: "/en", ready: ".intro__enter" },
-  { url: "/en/planta", ready: ".story--active .story__headline" },
+  { url: "/en", ready: ".cover__enter" },
+  { url: "/en/planta", ready: ".beat[data-active] .beat__figure" },
   { url: "/en/planta?anexo=red", ready: ".event-panel" },
   { url: "/en/operacion", ready: '.cr-page[data-cr-status="ready"]' },
   { url: "/en/historico", ready: '.hiw-page[data-year-status="ready"]' },
@@ -32,6 +37,10 @@ const MATRIX_ROUTES = [
 
 test.use({ reducedMotion: "reduce" });
 
+test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
+});
+
 test.describe("Block E UI finish, responsive overflow, touch targets and interactive states", () => {
   for (const vp of VIEWPORTS) {
     test(`zero horizontal overflow across all 14 routes at ${String(vp.width)}×${String(vp.height)}`, async ({
@@ -40,6 +49,10 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
       await page.setViewportSize(vp);
       await stubLiveRuns(page);
       await stubRedata(page);
+      // Noon, when the readings of Today are longest: a negative price says so beside its figure.
+      const noon = new Date();
+      noon.setHours(12, 45, 0, 0);
+      await page.clock.setFixedTime(noon);
 
       for (const route of MATRIX_ROUTES) {
         await page.goto(route.url, { waitUntil: "domcontentloaded" });
@@ -49,7 +62,7 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
         }));
-        expect(
+        expect.soft(
           overflow.scrollWidth,
           `horizontal overflow on ${route.url} at ${String(vp.width)}×${String(vp.height)}`,
         ).toBeLessThanOrEqual(overflow.innerWidth);
@@ -62,50 +75,24 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     { width: 1440, height: 900 },
     { width: 768, height: 1024 },
   ]) {
-    test(`closing chapter fits inside the story reel without clipping CTA or bottom links at ${String(vp.width)}×${String(vp.height)} in ES & EN (A-17)`, async ({
+    test(`the closing fits on its plinth without clipping its links at ${String(vp.width)}×${String(vp.height)} in ES & EN (A-17)`, async ({
       page,
     }) => {
       await stubLiveRuns(page);
       await page.setViewportSize(vp);
       for (const url of ["/planta?paso=cierre", "/en/planta?paso=cierre"]) {
         await page.goto(url, { waitUntil: "domcontentloaded" });
-        await expect(page.locator('.story-section[data-chapter-id="5"] .story__cta')).toBeVisible({ timeout: 30_000 });
+        const closing = page.locator('.beat[data-active][data-chapter-id="5"]');
+        await expect(closing.locator(".beat__link--main")).toBeVisible({ timeout: 30_000 });
         await page.evaluate(() => document.fonts.ready);
-
-        const metrics = await page.evaluate(() => {
-          const reel = document.querySelector(".story-reel");
-          const reelRect = reel?.getBoundingClientRect();
-          const reelClientHeight = reel ? reel.clientHeight : 0;
-          const sections = [...document.querySelectorAll(".story-section")].map((el) => ({
-            id: el.getAttribute("data-chapter-id"),
-            scrollHeight: el.scrollHeight,
-          }));
-          const cta = document.querySelector('.story-section[data-chapter-id="5"] .story__cta');
-          const ctaRect = cta?.getBoundingClientRect();
-          const links = [...document.querySelectorAll('.story-section[data-chapter-id="5"] .story__links > *')];
-          const lastLinkBottom = Math.max(...links.map((l) => l.getBoundingClientRect().bottom), 0);
-          return {
-            reelClientHeight,
-            reelTop: reelRect?.top ?? 0,
-            reelBottom: reelRect?.bottom ?? 0,
-            sections,
-            ctaBottom: ctaRect?.bottom ?? 0,
-            lastLinkBottom,
-          };
-        });
-
-        for (const s of metrics.sections) {
-          expect(
-            s.scrollHeight,
-            `section ${String(s.id)} height on ${url} at ${String(vp.width)}×${String(vp.height)}`,
-          ).toBeLessThanOrEqual(metrics.reelClientHeight + 1);
+        const reel = await page.locator(".reel").boundingBox();
+        const bottom = (reel?.y ?? 0) + (reel?.height ?? 0);
+        const height = await closing.evaluate((el) => el.scrollHeight);
+        expect.soft(height, `closing on ${url}`).toBeLessThanOrEqual((reel?.height ?? 0) + 1);
+        for (const link of await closing.locator(".beat__links > *").all()) {
+          const box = await link.boundingBox();
+          expect.soft((box?.y ?? 0) + (box?.height ?? 0), `${await link.innerText()} on ${url}`).toBeLessThanOrEqual(bottom + 1);
         }
-        expect(metrics.ctaBottom, `CTA visible inside reel on ${url} at ${String(vp.height)}`).toBeLessThanOrEqual(
-          metrics.reelBottom + 1,
-        );
-        expect(metrics.lastLinkBottom, `bottom links visible inside reel on ${url} at ${String(vp.height)}`).toBeLessThanOrEqual(
-          metrics.reelBottom + 1,
-        );
       }
     });
   }
@@ -152,7 +139,7 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".event-panel")).toBeVisible({ timeout: 30_000 });
     await expect(page.locator(".event-mobile-tabs")).toBeVisible();
-    for (const sel of [".event-mobile-tabs__btn", ".event-mode-btn", ".timeline__play", ".timeline__event-mark"]) {
+    for (const sel of [".event-mobile-tabs__btn", ".event-mode-btn", ".timeline__play", ".plinth .beat[data-active] .beat__link"]) {
       const heights = await minHeightOf(sel);
       expect(heights.length, `${sel} visible on annex`).toBeGreaterThan(0);
       for (const h of heights) expect(h, `${sel} height`).toBeGreaterThanOrEqual(44);
@@ -195,11 +182,11 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     await stubRedata(page);
     const short: Record<string, string[]> = {};
     for (const [url, ready] of [
-      ["/", ".intro__enter"],
-      ["/planta?paso=2&quality=video", ".story--active .story__headline"],
-      ["/planta?paso=cierre&quality=video", ".story--active .story__headline"],
-      ["/planta?paso=2&eq=PV-B03&quality=video", ".sheet"],
-      ["/planta?anexo=red&quality=video", ".event-panel"],
+      ["/", ".cover__enter"],
+      ["/planta?paso=2", ".beat[data-active] .beat__figure"],
+      ["/planta?paso=cierre", ".beat[data-active] .bands"],
+      ["/planta?paso=2&eq=PV-B03", ".sheet"],
+      ["/planta?anexo=red", ".event-panel"],
       ["/operacion", '.cr-page[data-cr-status="ready"]'],
       ["/historico", '.hiw-page[data-year-status="ready"]'],
       ["/historico?tab=degradacion", '.hiw-page[data-year-status="ready"]'],
@@ -250,7 +237,7 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
   test("the equipment sheet keeps every label apart from its value on the narrowest phone", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await stubLiveRuns(page);
-    await page.goto("/planta?paso=2&eq=PV-B03&quality=video", { waitUntil: "domcontentloaded" });
+    await page.goto("/planta?paso=2&eq=PV-B03", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".sheet__fact").first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const touching = await page.locator(".sheet__fact").evaluateAll((facts) =>
@@ -275,22 +262,22 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     await stubRedata(page);
     for (const { url, chosen, other, chart } of [
       {
-        url: "/planta?paso=2&quality=video",
-        chosen: '.story--active .story__compare-btn[aria-pressed="true"]',
-        other: '.story--active .story__compare-btn[aria-pressed="false"]',
+        url: "/planta?paso=2&plano=3",
+        chosen: '.beat[data-active] .beat__compare-btn[aria-pressed="true"]',
+        other: '.beat[data-active] .beat__compare-btn[aria-pressed="false"]',
         chart: ".ruler__track",
       },
       {
-        url: "/planta?paso=2&quality=video",
+        url: "/planta?paso=2",
         chosen: '.ruler__mark[aria-current="step"]',
         other: ".ruler__mark:not([aria-current])",
         chart: ".ruler__track",
       },
       {
-        url: "/planta?anexo=red&quality=video",
+        url: "/planta?anexo=red",
         chosen: ".event-mode-btn--active",
         other: ".event-mode-btn:not(.event-mode-btn--active)",
-        chart: ".uplot",
+        chart: ".ruler__track",
       },
       {
         url: "/operacion",
@@ -325,7 +312,7 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
             sample.remove();
             return getComputedStyle(el).backgroundColor === highlight;
           });
-      expect(await highlighted(chosen), chosen).toBe(true);
+      expect.soft(await highlighted(chosen), chosen).toBe(true);
       expect(await highlighted(other), other).toBe(false);
       const colours = await page
         .locator(chart)
@@ -334,11 +321,11 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
           const style = getComputedStyle(el);
           return { adjust: style.getPropertyValue("forced-color-adjust"), background: style.backgroundColor };
         });
-      expect(colours, chart).toEqual({ adjust: "none", background: "rgb(21, 25, 28)" });
+      expect(colours, chart).toEqual({ adjust: "none", background: ground });
     }
   });
 
-  test("stylesheet defines coherent :active rules for all 8 interactive component groups (A-21)", async ({
+  test("stylesheet defines coherent :active rules for every interactive component group (A-21)", async ({
     page,
   }) => {
     await stubLiveRuns(page);
@@ -347,13 +334,15 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
 
     const requiredTargets = [
       ".topbar__tab",
-      ".story__compare-btn",
+      ".beat__compare-btn",
       ".ruler__mark",
       ".timeline__button",
       ".sheet__close",
       ".history-tab",
       ".hiw-pill",
-      ".story__source",
+      ".beat__link",
+      ".plinth__next",
+      ".cover__enter",
     ];
 
     const matched = await page.evaluate((targets) => {
@@ -387,7 +376,7 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
     await stubLiveRuns(page);
 
     await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active .story__headline")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.ruler__mark[aria-current="step"]')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
 
@@ -430,7 +419,7 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
 
     for (const url of ["/planta?paso=1", "/planta?paso=3", "/planta?paso=cierre"]) {
       await page.goto(url, { waitUntil: "domcontentloaded" });
-      await expect(page.locator(".story--active .story__title")).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator(".beat[data-active] .beat__title")).toBeVisible({ timeout: 30_000 });
       await page.evaluate(() => document.fonts.ready);
 
       const geom = await page.evaluate(() => {

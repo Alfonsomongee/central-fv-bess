@@ -79,7 +79,7 @@ test("the charts are read with the keyboard, the three of the dip at once", asyn
   await charts.nth(0).locator(".year-chart__plot").focus();
   await page.keyboard.press("End");
   for (const [i, unit] of ["pu", "MW", "Mvar"].entries()) {
-    await expect(charts.nth(i).locator(".year-chart__readout")).toContainText(/Red normal .* · Red débil/);
+    await expect(charts.nth(i).locator(".year-chart__readout")).toContainText(/Red normal .*, Red débil/);
     await expect(charts.nth(i).locator(".year-chart__readout")).toContainText(unit);
   }
   await expect(charts.nth(3).locator(".year-chart__readout")).not.toContainText("Mvar");

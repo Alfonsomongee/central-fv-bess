@@ -14,8 +14,14 @@ from typing import Any
 from vega.artifacts import write_csv_rows, write_json
 from vega.bess import BessModel, equivalent_full_cycles
 from vega.contracts import DailyLedger
+from vega.data.live_weather import SatelliteResolution
 from vega.registry.check import Registry
-from vega.sim.history import HistoryCorruptError, read_history_day, read_json_object
+from vega.sim.history import (
+    HistoryCorruptError,
+    read_history_day,
+    read_history_manifest,
+    read_json_object,
+)
 from vega.sim.launch_day import LaunchDayOutput
 
 LEDGER_SCHEMA_VERSION = 1
@@ -80,6 +86,49 @@ FORECAST_COLUMNS: tuple[str, ...] = (
 
 CYCLE_BASIS = "usable"
 _PRIORITY: dict[str, int] = {"today": 1, "observed": 2}
+
+
+def satellite_resolution_for(history_dir: Path, day: date) -> SatelliteResolution:
+    """How to ask for the satellite radiation of an observed ``day`` (ADR 0047).
+
+    A day that was closed with hourly radiation is repeated with it, so what is published does not
+    change. Its archived manifest does not say a resolution, or there is no manifest at all.
+    """
+    iso = day.isoformat()
+    closed = any(
+        r["date_local"] == iso and r.get("day_kind") == "observed"
+        for r in load_daily_ledger_rows(history_dir)
+    )
+    if not closed:
+        return "native"
+    manifest = read_history_manifest(history_dir, day) or {}
+    weather = manifest.get("sources", {}).get("weather", {})
+    return "native" if "satellite_resolution_min" in weather else "hourly"
+
+
+class CoarserRadiationError(RuntimeError):
+    """A closed day was repeated with radiation of a longer step than the one it has."""
+
+
+def refuse_coarser(history_dir: Path, day: date, manifest: dict[str, Any]) -> None:
+    """Stop before a closed ``day`` is replaced by a worse one (ADR 0047).
+
+    Its radiation of 10 minutes can fail to arrive when the day is repeated. What is published
+    then stays as it is, instead of moving to the hourly figures.
+    """
+    archived = read_history_manifest(history_dir, day) or {}
+    had = _radiation_step_min(archived)
+    has = _radiation_step_min(manifest)
+    if had is not None and has is not None and has > had:
+        raise CoarserRadiationError(
+            f"{day.isoformat()} is closed with radiation every {had} min and only {has} min "
+            "arrived: it stays as it was"
+        )
+
+
+def _radiation_step_min(manifest: dict[str, Any]) -> int | None:
+    step = manifest.get("sources", {}).get("weather", {}).get("satellite_resolution_min")
+    return None if step is None else int(step)
 
 
 def build_ledger_row(output: LaunchDayOutput, *, day_kind: str, updated_utc: str) -> dict[str, Any]:

@@ -25,11 +25,11 @@ export function YearSources({ year }: { readonly year: YearData }) {
         <a className="hiw-link" href={ADR_YEAR_HREF} rel="noreferrer" target="_blank">
           ADR 0020
         </a>
-        {" · "}
+        {", "}
         <a className="hiw-link" href={ADR_DEG_HREF} rel="noreferrer" target="_blank">
           ADR 0023
         </a>
-        {" · "}
+        {", "}
         <a className="hiw-link" href={ADR_LEDGER_HREF} rel="noreferrer" target="_blank">
           ADR 0025
         </a>
@@ -37,12 +37,12 @@ export function YearSources({ year }: { readonly year: YearData }) {
       <p className="hiw-p">
         <Link className="hiw-link" href={plantHref}>
           {t.yearBackToDay}
-        </Link>{" "}
-        ·{" "}
+        </Link>
+        {", "}
         <Link className="hiw-link" href={opHref}>
           {t.navControlRoom}
-        </Link>{" "}
-        ·{" "}
+        </Link>
+        {", "}
         <Link className="hiw-link" href={hiwHref}>
           {t.navHowItWorks}
         </Link>

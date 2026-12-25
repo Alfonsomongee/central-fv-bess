@@ -1,5 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { basisWithoutEvalPlugin } from "./src/build/basisWithoutEval";
 import { criticalHeadTags } from "./src/build/criticalStyle";
 import { normalizeSiteUrl } from "./src/siteConfig";
 
@@ -7,6 +8,7 @@ import { normalizeSiteUrl } from "./src/siteConfig";
 export default defineConfig({
   plugins: [
     react(),
+    basisWithoutEvalPlugin(),
     {
       name: "vega-critical-style",
       transformIndexHtml: {
@@ -20,6 +22,8 @@ export default defineConfig({
       },
     },
   ],
+  // One copy of three: its add-ons ask for "three", and the scene runs on the WebGPU build.
+  resolve: { alias: [{ find: /^three$/, replacement: "three/webgpu" }] },
   server: { port: 5173, strictPort: true },
   build: {
     target: "es2022",
@@ -28,7 +32,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // three.js changes rarely: its own chunk keeps it cached across app deploys.
-        manualChunks: { three: ["three"] },
+        manualChunks: { three: ["three/webgpu", "three/tsl"] },
       },
     },
   },

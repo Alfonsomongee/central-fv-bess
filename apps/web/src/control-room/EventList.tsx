@@ -5,6 +5,7 @@
 import type { AlarmPriority } from "@vega/ui-tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useMessages } from "../i18n";
+import { usePhone } from "../layout/usePhone";
 import { ScrollBox } from "../tables/ScrollBox";
 import { eventText, type PlantEvent } from "./events";
 
@@ -12,6 +13,7 @@ const PRIORITIES: readonly AlarmPriority[] = [1, 2, 3, 4];
 
 /** Rows shown before the person asks for all of them (T17). */
 export const COLLAPSED_EVENT_ROWS = 5;
+const COLLAPSED_ON_PHONE = 3;
 
 /** First row of the collapsed window: the current event keeps one row above it, and the window never runs past the end. */
 export function collapsedWindowStart(total: number, activeIndex: number, rows = COLLAPSED_EVENT_ROWS): number {
@@ -62,10 +64,11 @@ export function EventList({
     if (ev && ev.step <= step) activeIndex = i;
   }
 
-  const canCollapse = visible.length > COLLAPSED_EVENT_ROWS;
+  const few = usePhone() ? COLLAPSED_ON_PHONE : COLLAPSED_EVENT_ROWS;
+  const canCollapse = visible.length > few;
   const collapsed = canCollapse && !expanded;
-  const windowStart = collapsed ? collapsedWindowStart(visible.length, activeIndex) : 0;
-  const rows = collapsed ? visible.slice(windowStart, windowStart + COLLAPSED_EVENT_ROWS) : visible;
+  const windowStart = collapsed ? collapsedWindowStart(visible.length, activeIndex, few) : 0;
+  const rows = collapsed ? visible.slice(windowStart, windowStart + few) : visible;
 
   useEffect(() => {
     const box = scrollRef.current;
@@ -76,44 +79,40 @@ export function EventList({
   }, [activeIndex, collapsed]);
 
   return (
-    <section className="cr-panel cr-panel--events" aria-labelledby="events-title">
-      <header className="cr-panel__header">
-        <div>
-          <h2 id="events-title" className="cr-panel__title">
-            {t.eventsTitle}
-          </h2>
-          <p className="cr-panel__subtitle">{t.eventsSubtitle}</p>
+    <section className="hiw-section" aria-labelledby="events-title">
+      <h2 id="events-title" className="hiw-h2">
+        {t.eventsTitle}
+      </h2>
+      <p className="hiw-p">{t.eventsSubtitle}</p>
+      <div className="cr-events__tools">
+        <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
+          {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
+            <button
+              key={p}
+              type="button"
+              className="cr-prio-filter__btn"
+              aria-pressed={shown.has(p)}
+              onClick={() => {
+                toggle(p);
+              }}
+            >
+              <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span>
+              <span>
+                P{p}, {countByPriority.get(p)}
+              </span>
+            </button>
+          ))}
         </div>
-        <div className="cr-events__tools">
-          <div className="cr-prio-filter" role="group" aria-label={t.eventsFilterLabel}>
-            {PRIORITIES.filter((p) => (countByPriority.get(p) ?? 0) > 0).map((p) => (
-              <button
-                key={p}
-                type="button"
-                className="cr-prio-filter__btn"
-                aria-pressed={shown.has(p)}
-                onClick={() => {
-                  toggle(p);
-                }}
-              >
-                <span aria-hidden="true">{PRIORITY_SYMBOL[p]}</span>
-                <span>
-                  P{p} · {countByPriority.get(p)}
-                </span>
-              </button>
-            ))}
-          </div>
-          <span className="cr-panel__count">
-            {visible.length}/{events.length}
-          </span>
-        </div>
-      </header>
+        <span className="cr-events__count">
+          {visible.length}/{events.length}
+        </span>
+      </div>
       <ScrollBox
         className={collapsed ? "cr-events__scroll cr-events__scroll--collapsed" : "cr-events__scroll"}
         label={t.eventsTitle}
         boxRef={scrollRef}
       >
-        <table className="cr-events__table">
+        <table className="cr-table">
           <thead>
             <tr>
               <th scope="col">{t.eventsColPriority}</th>
@@ -144,7 +143,7 @@ export function EventList({
                       <span>P{ev.priority}</span>
                     </span>
                   </td>
-                  <th scope="row" className="cr-events__mono">
+                  <th scope="row" className="cr-table__mono">
                     <button
                       type="button"
                       className="cr-events__jump"
@@ -155,7 +154,7 @@ export function EventList({
                       {ev.localTime}
                     </button>
                   </th>
-                  <td className="cr-events__mono">{ev.assetId}</td>
+                  <td className="cr-table__mono">{ev.assetId}</td>
                   <td>{eventText(ev, t, locale)}</td>
                 </tr>
               );

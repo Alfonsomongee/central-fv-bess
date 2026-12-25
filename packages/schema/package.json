@@ -19,6 +19,8 @@
     "./history-index": "./generated/history-index.ts",
     "./month-manifests": "./generated/month-manifests.ts",
     "./year": "./generated/year.ts",
+    "./day-context": "./generated/day-context.ts",
+    "./year-raster": "./generated/year-raster.ts",
     "./dip-manifest": "./generated/dip-manifest.ts",
     "./voltage-control": "./generated/voltage-control.ts"
   },

@@ -1,0 +1,649 @@
+{
+  "blender": "5.3.1",
+  "pieces": {
+    "tracker-1p": {
+      "sha256": "99830b3e58a8ef80a86befe70e39748f1ad7d28564768ce87c28933afd238535",
+      "script_sha256": "eecc4cc16c1bd2ba25ce0a91c929b472858efba06d94b228b06056bb9b888c86",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 103236,
+      "triangles": [
+        5892,
+        476,
+        18
+      ],
+      "min": [
+        -1.18994140625,
+        -0.06005859375,
+        -36.4091796875
+      ],
+      "max": [
+        1.18994140625,
+        0.09521484375,
+        36.4091796875
+      ],
+      "materials": [
+        "module-glass",
+        "module-back",
+        "module-frame",
+        "rubber",
+        "galvanised-steel"
+      ],
+      "markers": {}
+    },
+    "tracker-pile": {
+      "sha256": "fedae0e5ac1aa734d78fc1183ec5195c3a416bee4b256adaa9033d8b2c494d48",
+      "script_sha256": "1ff338e865fa06954c574ab1bbe19548d42e97e2d5cd05a7f4f7291f96f97881",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 13192,
+      "triangles": [
+        348,
+        42,
+        10
+      ],
+      "min": [
+        -0.0751953125,
+        0,
+        -0.0751953125
+      ],
+      "max": [
+        0.0751953125,
+        1.5,
+        0.0751953125
+      ],
+      "materials": [
+        "galvanised-steel",
+        "dark-metal",
+        "copper"
+      ],
+      "markers": {}
+    },
+    "tracker-drive": {
+      "sha256": "1b98f664e3bd002193405a995d4ce5644b4808c7f0e1ab86be6ad28150a4f9fd",
+      "script_sha256": "8825c510ef3bb7c57d55e8f171d495d1d59275a6a190177655f61b1c25b8da4a",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 23508,
+      "triangles": [
+        1008,
+        104,
+        8
+      ],
+      "min": [
+        -0.10986328125,
+        0,
+        -0.10986328125
+      ],
+      "max": [
+        0.10986328125,
+        1.52001953125,
+        0.330078125
+      ],
+      "materials": [
+        "galvanised-steel",
+        "dark-metal",
+        "painted-steel",
+        "rubber",
+        "pilot-green"
+      ],
+      "markers": {
+        "pilot.0": [
+          0.051,
+          0.881,
+          0.195
+        ]
+      }
+    },
+    "bess-container": {
+      "sha256": "fc62c07c8985814af3c02c7cf18613a5b539ebebf98fe17e427c748c8e1aee8f",
+      "script_sha256": "2509da2c82c9361fc65a34500b8c31d52ba184b09b6fa1ab761ceb17a49f14f5",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 117796,
+      "triangles": [
+        7624,
+        1124,
+        110
+      ],
+      "min": [
+        -3.0419921875,
+        0,
+        -1.23193359375
+      ],
+      "max": [
+        3.05517578125,
+        2.89990234375,
+        1.220703125
+      ],
+      "materials": [
+        "dark-metal",
+        "rubber",
+        "copper",
+        "painted-steel",
+        "galvanised-steel",
+        "label",
+        "window-glass",
+        "pilot-green",
+        "pilot-amber",
+        "lamp"
+      ],
+      "markers": {
+        "lamp.0": [
+          0,
+          2.69,
+          -1.185
+        ],
+        "pilot.0": [
+          -0.05,
+          1.66,
+          -1.22
+        ],
+        "pilot.1": [
+          0.05,
+          1.66,
+          -1.22
+        ]
+      }
+    },
+    "bess-cutaway": {
+      "sha256": "93be3912131d213f2a5be746f1371a173320375d7917adcd528d1acac37f91cc",
+      "script_sha256": "d5e502b8f9651b2593d8aac17f55187ad35df091aadfe9e2651dcfb10572559f",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf",
+        "bess_container.py": "2509da2c82c9361fc65a34500b8c31d52ba184b09b6fa1ab761ceb17a49f14f5"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 303488,
+      "triangles": [
+        24704,
+        2456,
+        170
+      ],
+      "min": [
+        -3.0419921875,
+        0,
+        -1.220703125
+      ],
+      "max": [
+        3.05517578125,
+        2.89990234375,
+        1.220703125
+      ],
+      "materials": [
+        "dark-metal",
+        "rubber",
+        "painted-steel",
+        "label",
+        "galvanised-steel",
+        "window-glass",
+        "pilot-amber",
+        "painted-dark",
+        "module-frame",
+        "copper",
+        "pilot-green",
+        "porcelain"
+      ],
+      "markers": {
+        "pilot.0": [
+          0,
+          1.93,
+          -0.255
+        ],
+        "pilot.1": [
+          0,
+          1.84,
+          -0.255
+        ]
+      }
+    },
+    "tr-30-220": {
+      "sha256": "323a4b71e3391ebc3ebaf77cfd0f4bf529e0832ab1cfefa691c0567d85012ae9",
+      "script_sha256": "0b1f17dde1a2d6f70bb1363ee1e324ee78d98fbfd4b89cde6af9ec28b624290e",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 399068,
+      "triangles": [
+        29898,
+        4524,
+        267
+      ],
+      "min": [
+        -5.50048828125,
+        0,
+        -3.20068359375
+      ],
+      "max": [
+        5.50048828125,
+        7.4013671875,
+        3.20068359375
+      ],
+      "materials": [
+        "concrete",
+        "dark-metal",
+        "painted-dark",
+        "galvanised-steel",
+        "copper",
+        "porcelain",
+        "window-glass",
+        "label",
+        "rubber",
+        "painted-steel",
+        "pilot-green",
+        "pilot-amber",
+        "lamp"
+      ],
+      "markers": {
+        "lamp.0": [
+          -4.99,
+          4.818,
+          -2.99
+        ],
+        "lamp.1": [
+          4.99,
+          4.818,
+          -2.99
+        ],
+        "pilot.0": [
+          0.72,
+          2.1,
+          -2.194
+        ],
+        "pilot.1": [
+          0.8,
+          2.1,
+          -2.194
+        ],
+        "pilot.2": [
+          0.88,
+          2.1,
+          -2.194
+        ]
+      }
+    },
+    "substation-ais": {
+      "sha256": "d2abb1581778d46435b259018c4765b61c9446a0946c9775b5d65f1cf5eed418",
+      "script_sha256": "cc6c4959a914f8bc759d9794d4c080455b12578f1b863da3f0f33845afdc7b03",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 787616,
+      "triangles": [
+        59530,
+        11720,
+        1470
+      ],
+      "min": [
+        -17,
+        0,
+        -13
+      ],
+      "max": [
+        17.00439453125,
+        15,
+        13
+      ],
+      "materials": [
+        "concrete",
+        "galvanised-steel",
+        "copper",
+        "porcelain",
+        "dark-metal",
+        "painted-steel",
+        "window-glass",
+        "painted-dark",
+        "rubber",
+        "pilot-green",
+        "pilot-amber",
+        "label",
+        "lamp"
+      ],
+      "markers": {
+        "lamp.0": [
+          -4.08,
+          6.92,
+          -11.4
+        ],
+        "lamp.1": [
+          -4.08,
+          6.92,
+          11.4
+        ],
+        "lamp.2": [
+          4.08,
+          6.92,
+          -11.4
+        ],
+        "lamp.3": [
+          4.08,
+          6.92,
+          11.4
+        ],
+        "pilot.0": [
+          -8.26,
+          1.91,
+          0.81
+        ],
+        "pilot.1": [
+          -8.33,
+          1.91,
+          0.81
+        ],
+        "pilot.2": [
+          -0.1,
+          1.91,
+          0.81
+        ],
+        "pilot.3": [
+          -0.17,
+          1.91,
+          0.81
+        ],
+        "pilot.4": [
+          8.06,
+          1.91,
+          0.81
+        ],
+        "pilot.5": [
+          7.99,
+          1.91,
+          0.81
+        ],
+        "pilot.6": [
+          4.86,
+          1.74,
+          1.85
+        ]
+      }
+    },
+    "ohl-tower-220kv": {
+      "sha256": "905f159387b17dbad38eab070c7b630028f73ee09ea330394d38b9f2028c4793",
+      "script_sha256": "927145939ff857013e3d60a6d6cc323e6520f38323742f5b228501c9fcf68001",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 204896,
+      "triangles": [
+        11808,
+        2260,
+        260
+      ],
+      "min": [
+        -5.73828125,
+        0,
+        -3.0224609375
+      ],
+      "max": [
+        5.73828125,
+        30,
+        3.02294921875
+      ],
+      "materials": [
+        "concrete",
+        "copper",
+        "galvanised-steel",
+        "porcelain",
+        "dark-metal",
+        "label"
+      ],
+      "markers": {}
+    },
+    "bess-skid": {
+      "sha256": "0446c8c30a1a73f0b749a1312be96ff439f02ee8f6d7c18ef56e8ae8552862fd",
+      "script_sha256": "a88d6964657683aed8ec345981e9802c0f0bbae86675af754c68c8e7aa3df2cc",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 97884,
+      "triangles": [
+        4280,
+        884,
+        50
+      ],
+      "min": [
+        -1.2998046875,
+        0,
+        -1.2998046875
+      ],
+      "max": [
+        1.2998046875,
+        2.7998046875,
+        1.2998046875
+      ],
+      "materials": [
+        "concrete",
+        "galvanised-steel",
+        "painted-dark",
+        "dark-metal",
+        "rubber",
+        "painted-steel",
+        "copper",
+        "label",
+        "pilot-green",
+        "pilot-amber",
+        "lamp"
+      ],
+      "markers": {
+        "lamp.0": [
+          0.695,
+          2.62,
+          -1.2
+        ],
+        "pilot.0": [
+          0.875,
+          1.96,
+          -1.12
+        ],
+        "pilot.1": [
+          0.995,
+          1.96,
+          -1.12
+        ]
+      }
+    },
+    "mv-station": {
+      "sha256": "a5c6457df048e09e28867527a8b767956014e0500df2eed445bcfaf749107ffb",
+      "script_sha256": "1444493753dab9d4e6c3483872f5c0a9e02d90686688334f75f1e4f9db6fbb86",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 121336,
+      "triangles": [
+        5556,
+        1238,
+        64
+      ],
+      "min": [
+        -2.7998046875,
+        0,
+        -1.39990234375
+      ],
+      "max": [
+        2.7998046875,
+        3.10009765625,
+        1.39990234375
+      ],
+      "materials": [
+        "concrete",
+        "painted-steel",
+        "painted-dark",
+        "dark-metal",
+        "galvanised-steel",
+        "label",
+        "window-glass",
+        "pilot-green",
+        "pilot-amber",
+        "copper",
+        "rubber",
+        "lamp"
+      ],
+      "markers": {
+        "lamp.0": [
+          0.384,
+          2.9,
+          -1.31
+        ],
+        "pilot.0": [
+          -2.428,
+          1.68,
+          -1.2
+        ],
+        "pilot.1": [
+          -2.348,
+          1.68,
+          -1.2
+        ],
+        "pilot.2": [
+          -1.328,
+          1.68,
+          -1.2
+        ],
+        "pilot.3": [
+          -1.248,
+          1.68,
+          -1.2
+        ]
+      }
+    },
+    "substation-gis": {
+      "sha256": "7e35545e6ce8066d812b04142e9e7d20f1853b405f1b4d280b85ae3173ed5f3c",
+      "script_sha256": "e6d13ab88a6c32366b8ef9576535bc41b25a4dc16e379189d11e3d5661b03aee",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 147428,
+      "triangles": [
+        9302,
+        1556,
+        120
+      ],
+      "min": [
+        -13,
+        0,
+        -6.0009765625
+      ],
+      "max": [
+        13,
+        6.5,
+        6
+      ],
+      "materials": [
+        "concrete",
+        "painted-dark",
+        "galvanised-steel",
+        "dark-metal",
+        "window-glass",
+        "painted-steel",
+        "label",
+        "pilot-green",
+        "pilot-amber",
+        "rubber",
+        "lamp"
+      ],
+      "markers": {
+        "lamp.0": [
+          -6.76,
+          4.34,
+          -5.925
+        ],
+        "lamp.1": [
+          5.23,
+          3.14,
+          -5.925
+        ],
+        "lamp.2": [
+          -10.7,
+          4.19,
+          -5.925
+        ],
+        "lamp.3": [
+          10.7,
+          4.34,
+          -5.925
+        ],
+        "pilot.0": [
+          -3.87,
+          1.8,
+          -5.97
+        ],
+        "pilot.1": [
+          -3.79,
+          1.8,
+          -5.97
+        ]
+      }
+    },
+    "meteo-station": {
+      "sha256": "a8c19a16fca666f552e9a9a4045face3c59c4d810e2ec4f0ad12bb9f1d5e36bf",
+      "script_sha256": "a81bcdf2cbbcd4f37556cf2dff6ed3cf119f1980b9f4404f9a88968d17e12773",
+      "shared_sha256": {
+        "kit.py": "c0353fb83307dab9c43d1c455f79d9fa9e7fa200108a36aacfe7f34dc8c7697b",
+        "detail.py": "2cacf7ce9c4d6986e60940d6e26217d62483dc5119d014bb3824f91a417580bf"
+      },
+      "dimensions_sha256": "159a56ec68c647eaaa92db3f86a06f00756e3a0528316e655a16c2ff6a6154a7",
+      "bytes": 77680,
+      "triangles": [
+        3786,
+        539,
+        58
+      ],
+      "min": [
+        -1.2001953125,
+        0,
+        -1.2001953125
+      ],
+      "max": [
+        1.2001953125,
+        10,
+        1.2001953125
+      ],
+      "materials": [
+        "concrete",
+        "galvanised-steel",
+        "copper",
+        "rubber",
+        "dark-metal",
+        "painted-steel",
+        "window-glass",
+        "module-frame",
+        "module-glass",
+        "label",
+        "pilot-green",
+        "module-back"
+      ],
+      "markers": {
+        "pilot.0": [
+          0.13,
+          1.3,
+          0.352
+        ]
+      }
+    }
+  }
+}

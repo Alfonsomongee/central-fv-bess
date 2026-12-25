@@ -2,6 +2,9 @@
 
 - Estado: aceptada
 - Fecha: 2026-12-07
+- Enmienda (2026-12-24, ADR 0046): los activos v2 se generan todos con la capa 2, scripts de Blender versionados
+  (`assets-src/blender/`). Los generadores en TypeScript desaparecen. El CI no necesita Blender: comprueba las huellas de
+  `manifest.json`, además de `gltf-validator`, la caja envolvente, los triángulos y el peso (VALIDATION §2.6).
 - Sustituye: "Blender para piezas protagonistas, a mano o encargado" (ARCHITECTURE §7.1, versión anterior)
 
 ## Contexto

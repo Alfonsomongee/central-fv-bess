@@ -10,11 +10,11 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run src",
     "test:visual": "playwright test e2e/visual.spec.ts e2e/prelaunch.spec.ts",
-    "test:resilience": "playwright test e2e/resilience.spec.ts e2e/live-days.spec.ts e2e/history.spec.ts e2e/grid-services.spec.ts",
+    "test:resilience": "playwright test e2e/resilience.spec.ts e2e/live-days.spec.ts e2e/history.spec.ts e2e/grid-services.spec.ts e2e/sources.spec.ts e2e/scene.spec.ts e2e/film.spec.ts",
     "test:seo": "playwright test e2e/seo.spec.ts",
     "test:perf": "playwright test e2e/perf.spec.ts",
-    "test:ui": "playwright test e2e/ui-responsive.spec.ts",
-    "test:a11y": "playwright test e2e/a11y-keyboard.spec.ts e2e/tables.spec.ts e2e/vocabulary.spec.ts",
+    "test:ui": "playwright test e2e/ui-responsive.spec.ts e2e/audit.spec.ts",
+    "test:a11y": "playwright test e2e/a11y-keyboard.spec.ts e2e/tour.spec.ts e2e/tables.spec.ts e2e/vocabulary.spec.ts",
     "test:fps": "playwright test e2e/fps.spec.ts --headed",
     "check:budget": "node scripts/check-budget.mjs"
   },
@@ -28,8 +28,6 @@
     "vite": "~7.3.8"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "9.8.2",
     "@vega/ui-tokens": "workspace:*",
     "@vega/units": "workspace:*",
     "fzstd": "0.1.1",

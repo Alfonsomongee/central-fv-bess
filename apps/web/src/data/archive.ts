@@ -9,6 +9,7 @@ import { isSha256, versionedFile, type RunSource } from "./run";
 interface ArchivedDay {
   readonly parquet: string;
   readonly manifest: string | null;
+  readonly context: string | null;
 }
 
 export interface ArchiveIndex {
@@ -19,6 +20,7 @@ export interface ArchiveIndex {
   readonly days: ReadonlyMap<string, ArchivedDay>;
 }
 
+const CONTEXT_PATH = /^context\/[0-9-]+\.json$/;
 const PATH = /^(?:days|months)\/[0-9-]+\.[a-z.]+$/;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -41,6 +43,11 @@ export function parseArchiveIndex(json: unknown): ArchiveIndex {
     if (!isPath(path) || !isRecord(file) || !isSha256(file.sha256)) throw new Error("archive index: malformed file");
     digests.set(path, file.sha256);
   }
+  // Days archived before 2026-12-24 have no air of their own.
+  const contexts = isRecord(json.context_files) ? json.context_files : {};
+  for (const [path, file] of Object.entries(contexts)) {
+    if (CONTEXT_PATH.test(path) && isRecord(file) && isSha256(file.sha256)) digests.set(path, file.sha256);
+  }
   const byDate = new Map<string, ArchivedDay>();
   let firstDate: string | null = null;
   for (const day of days) {
@@ -48,7 +55,11 @@ export function parseArchiveIndex(json: unknown): ArchiveIndex {
       throw new Error("archive index: malformed day");
     }
     if (day.manifest !== null && !isPath(day.manifest)) throw new Error("archive index: malformed day");
-    byDate.set(day.date_local, { parquet: day.parquet, manifest: day.manifest });
+    byDate.set(day.date_local, {
+      parquet: day.parquet,
+      manifest: day.manifest,
+      context: typeof day.context === "string" && digests.has(day.context) ? day.context : null,
+    });
     if (firstDate === null || day.date_local < firstDate) firstDate = day.date_local;
   }
   return { updatedUtc, firstDate, digests, days: byDate };
@@ -75,5 +86,5 @@ export function archivedRunSource(
   if (day === undefined) return "not_archived";
   if (day.manifest === null) return "no_manifest";
   const file = (path: string) => versionedFile(`${baseUrl}history/${path}`, index.digests.get(path), index.updatedUtc);
-  return { slot: `archive/${date}`, localDay: date, parquet: file(day.parquet), manifest: file(day.manifest) };
+  return { slot: `archive/${date}`, localDay: date, parquet: file(day.parquet), manifest: file(day.manifest), ...(day.context === null ? {} : { context: file(day.context) }) };
 }

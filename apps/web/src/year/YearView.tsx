@@ -4,7 +4,7 @@
  * loads and fails by itself.
  */
 import { formatNumber } from "@vega/units";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useSearch } from "wouter";
 import { loadCapture } from "../data/capture";
 import { loadDailyLedger } from "../data/ledger";
@@ -12,6 +12,7 @@ import { useSceneData } from "../data/sceneData";
 import { loadSensitivity } from "../data/sensitivity";
 import { useRemote } from "../data/useRemote";
 import type { YearData } from "../data/year";
+import { loadYearRaster } from "../data/yearRaster";
 import { useYearStore } from "../data/yearStore";
 import { StatusNotice } from "../errors/StatusNotice";
 import { useDocumentLocale, useLocale, useMessages } from "../i18n";
@@ -20,6 +21,7 @@ import { AnnualPanel } from "./AnnualPanel";
 import { DegradationPanel } from "./DegradationPanel";
 import { HISTORY_TABS, HistoryTabPanel, HistoryTabs, type HistoryTab } from "./HistoryTabs";
 import { LedgerPanel } from "./LedgerPanel";
+import { YearLandscape } from "./YearLandscape";
 import { YearSources } from "./YearSources";
 
 function tabInSearch(search: string): HistoryTab | undefined {
@@ -47,16 +49,26 @@ export function YearView() {
   const registry = useSceneData((s) => s.registry);
   const registryStatus = useSceneData((s) => s.registryStatus);
   const loadRegistryOnly = useSceneData((s) => s.loadRegistryOnly);
+  const layout = useSceneData((s) => s.layout);
+  const sceneStatus = useSceneData((s) => s.status);
+  const loadScene = useSceneData((s) => s.load);
   const year = useYearStore((s) => s.year);
   const yearStatus = useYearStore((s) => s.status);
   const loadYear = useYearStore((s) => s.load);
   const ledger = useRemote(loadDailyLedger);
   const sizing = useRemote(loadSensitivity);
   const capture = useRemote(loadCapture);
+  const quarters = useRemote(loadYearRaster);
   useEffect(() => {
-    void loadRegistryOnly();
+    void loadScene();
     void loadYear();
-  }, [loadRegistryOnly, loadYear]);
+  }, [loadScene, loadYear]);
+  // A link to one of the tabs goes to it, past the year.
+  const tabs = useRef<HTMLElement>(null);
+  const arrivedAt = useRef(askedTab);
+  useEffect(() => {
+    if (arrivedAt.current) tabs.current?.scrollIntoView();
+  }, []);
 
   const mismatch = year !== null && registry !== null && year.registryHash !== registry.registryHash;
   const failed = yearStatus === "error" || registryStatus === "error" || mismatch;
@@ -67,6 +79,8 @@ export function YearView() {
     study.registryHash === year?.registryHash && study.periodStart === year.periodStart ? study : null;
   const size = sizing.status === "ready" ? matching(sizing.data) : null;
   const cap = capture.status === "ready" ? matching(capture.data) : null;
+  const raster = quarters.status === "ready" && year !== null ? matching(quarters.data) : null;
+  const rasterFailed = quarters.status === "error" || (quarters.status === "ready" && year !== null && raster === null);
 
   const withYear = (panel: (year: YearData) => ReactNode) => () => {
     if (failed) {
@@ -102,9 +116,10 @@ export function YearView() {
   return (
     <div className="hiw-page" data-year-status={ready ? "ready" : failed ? "error" : "loading"}>
       <TopBar />
-      <main className="hiw-main" aria-label={t.navHistory}>
-        <header className="hiw-hero hiw-hero--tabs">
-          <h1 className="hiw-title">{t.yearQuestion}</h1>
+      <main aria-label={t.navHistory}>
+        <YearLandscape year={ready ? year : null} raster={failed ? null : raster} layout={layout} registry={registry} rasterFailed={rasterFailed || failed} layoutFailed={sceneStatus === "error" && !layout} />
+        <div className="hiw-main hiw-main--year">
+        <header className="hiw-hero hiw-hero--tabs" ref={tabs}>
           <p className="hiw-lead">{t.yearLead}</p>
           <details className="year-how">
             <summary>{t.yearHowTitle}</summary>
@@ -127,6 +142,7 @@ export function YearView() {
           {withYear((data) => (
             <AnnualPanel
               year={data}
+              raster={raster}
               cap={cap}
               onRetryCapture={capture.status === "error" ? capture.retry : undefined}
               size={size}
@@ -142,6 +158,7 @@ export function YearView() {
         <HistoryTabPanel tab="diario" active={activeTab}>
           {() => <LedgerPanel ledger={ledger} registry={registry} onRetry={ledger.retry} />}
         </HistoryTabPanel>
+        </div>
       </main>
     </div>
   );

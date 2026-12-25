@@ -54,7 +54,7 @@ function idleNote(path: string, summary: EmsComparison): string | null {
       <EmsPanel ems={summary} />
     </Router>,
   );
-  return /<p class="cr-ems__note cr-ems__idle">(.*?)<\/p>/.exec(html)?.[1] ?? null;
+  return /<p class="cr-ems__note" data-idle="">(.*?)<\/p>/.exec(html)?.[1] ?? null;
 }
 
 const moving = (revenueEur: number): EmsStrategy => ({
@@ -134,7 +134,7 @@ const render = (path: string, summary: EmsComparison) =>
 
 describe("EmsPanel forecast error cost (A3)", () => {
   const withCost = (extra: Partial<EmsComparison>): EmsComparison => ({ ...ems, forecast_error_cost_eur: 1862.48, ...extra });
-  const header = (html: string) => /data-forecast-cost="">(.*?)<\/span>/.exec(html)?.[1] ?? null;
+  const header = (html: string) => /data-forecast-cost="">(.*?)<\/p>/.exec(html)?.[1] ?? null;
 
   it("shows the cost after cycling when the run has it", () => {
     const html = render("/operacion", withCost({ forecast_error_net_eur: 1748.42 }));

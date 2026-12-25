@@ -110,10 +110,10 @@ def simulate_day(
 ) -> LaunchDayOutput:
     """Simulate one local day from hourly weather and 15-min OMIE prices already in memory.
 
-    ``weather_h`` follows the CSV layout of ``data/weather/`` (hourly, indexed by
-    ``interval_start_utc``); ``prices_df`` that of ``data/market/``. ``sources`` goes verbatim
-    into the manifest; the overrides let real-day runs (ADR 0014) restate the provenance and
-    the assumptions that only hold for the selected launch day.
+    ``weather_h`` follows the CSV layout of ``data/weather/`` (by hours or by quarters of an hour,
+    indexed by ``interval_start_utc``); ``prices_df`` that of ``data/market/``. ``sources`` goes
+    verbatim into the manifest; the overrides let real-day runs (ADR 0014) restate the provenance
+    and the assumptions that only hold for the selected launch day.
     """
     reg = load_registry(registry_dir, adr_dir)
     if not reg.ok:

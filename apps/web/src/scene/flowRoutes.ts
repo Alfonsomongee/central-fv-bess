@@ -107,7 +107,7 @@ export function flowRoutes(layout: FieldLayout, plan: SubstationPlan, registry: 
     ],
   ];
 
-  // --- 220 kV: jumper TR → AIS north portal, busbar across the yard, slack span, line spans.
+  // --- 220 kV: jumper TR → AIS north portal, the apparatus of the yard, slack span, line spans.
   const wires = evacuationConductors(plan, registry);
   const hv: PlanPoint3[][] = [];
   for (let ph = 0; ph < 3; ph++) {
@@ -115,21 +115,9 @@ export function flowRoutes(layout: FieldLayout, plan: SubstationPlan, registry: 
     const slack = wires.slack[ph];
     if (!jumper || !slack) continue;
     const pts: PlanPoint3[] = [...sampleSpan(jumper, 8)];
-    pts.push(...sampleSpan(slack, 8));
+    pts.push(...(wires.bay[ph] ?? []), ...sampleSpan(slack, 8));
     for (const span of wires.main[ph] ?? []) pts.push(...sampleSpan(span, 12).slice(1));
     hv.push(pts);
   }
   return { pv, bess, link, hv };
-}
-
-/** Cumulative length (m) at every vertex of a polyline. */
-export function arcLengths(points: readonly PlanPoint3[]): number[] {
-  const out = [0];
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    if (!a || !b) continue;
-    out.push((out[i - 1] ?? 0) + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
-  }
-  return out;
 }

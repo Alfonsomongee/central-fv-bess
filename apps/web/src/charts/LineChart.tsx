@@ -110,7 +110,7 @@ export function LineChart({
       const v = l.values[i];
       return v === null || v === undefined ? [] : [`${l.label} ${formatQuantity(v, unit, { digits, locale })}`];
     });
-    return [x.read(at), ...values].join(" · ");
+    return [x.read(at), ...values].join(", ");
   };
   return (
     <ChartFigure

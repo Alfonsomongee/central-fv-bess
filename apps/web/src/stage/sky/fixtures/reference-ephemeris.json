@@ -1,0 +1,254 @@
+{
+ "moon": {
+  "source": "JPL Horizons API 1.2 (DE441), target 301, airless apparent, quantities 2,4,7,10,13,16,20,24",
+  "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+  "queried": "2026-12-23",
+  "site": {
+   "lat": 38.92,
+   "lon": -6.34,
+   "height_m": 230
+  },
+  "rows": [
+   {
+    "utc": "2026-01-03T22:00:00Z",
+    "ra": 113.350008885,
+    "dec": 25.407652855,
+    "az": 95.200881555,
+    "alt": 49.146732096,
+    "last_h": 4.4798371245,
+    "illuminated_pct": 99.4763,
+    "diameter_arcsec": 1996.75,
+    "bright_limb_deg": 73.19,
+    "distance_au": 0.00239942722349,
+    "phase_angle_deg": 8.3051
+   },
+   {
+    "utc": "2026-03-20T19:30:00Z",
+    "ra": 19.426006838,
+    "dec": 11.886759162,
+    "az": 276.292730411,
+    "alt": 11.228626136,
+    "last_h": 6.9669375133,
+    "illuminated_pct": 3.81321,
+    "diameter_arcsec": 1952.461,
+    "bright_limb_deg": 239.63,
+    "distance_au": 0.00245385499068,
+    "phase_angle_deg": 157.4837
+   },
+   {
+    "utc": "2026-05-26T21:00:00Z",
+    "ra": 193.257827848,
+    "dec": -9.957624848,
+    "az": 179.798763773,
+    "alt": 41.122164863,
+    "last_h": 12.8735944249,
+    "illuminated_pct": 82.42898,
+    "diameter_arcsec": 1825.098,
+    "bright_limb_deg": 289.48,
+    "distance_au": 0.00262509338426,
+    "phase_angle_deg": 49.5617
+   },
+   {
+    "utc": "2026-05-27T03:00:00Z",
+    "ra": 195.327425274,
+    "dec": -11.201547834,
+    "az": 260.026309299,
+    "alt": -5.492235196,
+    "last_h": 18.890021583,
+    "illuminated_pct": 83.79254,
+    "diameter_arcsec": 1799.135,
+    "bright_limb_deg": 288.68,
+    "distance_au": 0.00266297518753,
+    "phase_angle_deg": 47.4759
+   },
+   {
+    "utc": "2026-06-21T22:00:00Z",
+    "ra": 178.957769683,
+    "dec": -3.083127283,
+    "az": 243.7009697,
+    "alt": 24.448817645,
+    "last_h": 15.584809786,
+    "illuminated_pct": 49.89328,
+    "diameter_arcsec": 1857.849,
+    "bright_limb_deg": 293.49,
+    "distance_au": 0.00257881718848,
+    "phase_angle_deg": 90.1223
+   },
+   {
+    "utc": "2026-08-12T18:30:00Z",
+    "ra": 142.438588782,
+    "dec": 14.83815004,
+    "az": 281.612789926,
+    "alt": 9.300900905,
+    "last_h": 15.4921726267,
+    "illuminated_pct": 2e-05,
+    "diameter_arcsec": 1958.315,
+    "bright_limb_deg": 144.35,
+    "distance_au": 0.00244651947792,
+    "phase_angle_deg": 179.9412
+   },
+   {
+    "utc": "2026-08-28T04:00:00Z",
+    "ra": 335.822622887,
+    "dec": -10.003143977,
+    "az": 238.133140287,
+    "alt": 19.797085891,
+    "last_h": 2.0038233227,
+    "illuminated_pct": 99.99318,
+    "diameter_arcsec": 1846.146,
+    "bright_limb_deg": 252.36,
+    "distance_au": 0.00259516545269,
+    "phase_angle_deg": 0.9404
+   },
+   {
+    "utc": "2026-10-05T07:00:00Z",
+    "ra": 127.821523455,
+    "dec": 20.847066018,
+    "az": 139.802318319,
+    "alt": 67.709163683,
+    "last_h": 7.5089865527,
+    "illuminated_pct": 30.63974,
+    "diameter_arcsec": 1955.822,
+    "bright_limb_deg": 104.92,
+    "distance_au": 0.00244963771108,
+    "phase_angle_deg": 112.7786
+   },
+   {
+    "utc": "2026-12-23T23:00:00Z",
+    "ra": 91.042669869,
+    "dec": 27.190972143,
+    "az": 119.327363615,
+    "alt": 69.695221549,
+    "last_h": 4.7438706399,
+    "illuminated_pct": 99.88215,
+    "diameter_arcsec": 2042.979,
+    "bright_limb_deg": 342.72,
+    "distance_au": 0.00234513210351,
+    "phase_angle_deg": 3.9329
+   },
+   {
+    "utc": "2027-02-14T20:00:00Z",
+    "ra": 58.838123125,
+    "dec": 25.459276813,
+    "az": 236.289084003,
+    "alt": 68.827555004,
+    "last_h": 5.2182903826,
+    "illuminated_pct": 55.44729,
+    "diameter_arcsec": 1949.9,
+    "bright_limb_deg": 258.61,
+    "distance_au": 0.00245707678056,
+    "phase_angle_deg": 83.7447
+   },
+   {
+    "utc": "2027-07-18T23:30:00Z",
+    "ra": 302.287939985,
+    "dec": -22.055954314,
+    "az": 159.724389208,
+    "alt": 26.326140567,
+    "last_h": 18.8472070743,
+    "illuminated_pct": 99.87673,
+    "diameter_arcsec": 1777.429,
+    "bright_limb_deg": 105.54,
+    "distance_au": 0.00269549587236,
+    "phase_angle_deg": 4.0291
+   },
+   {
+    "utc": "2028-04-02T19:45:00Z",
+    "ra": 104.956758034,
+    "dec": 23.78098095,
+    "az": 227.842783725,
+    "alt": 69.311462282,
+    "last_h": 8.1057993566,
+    "illuminated_pct": 50.18792,
+    "diameter_arcsec": 1941.544,
+    "bright_limb_deg": 275.89,
+    "distance_au": 0.00246765224841,
+    "phase_angle_deg": 89.7845
+   }
+  ]
+ },
+ "sun": {
+  "source": "JPL Horizons API 1.2 (DE441), target 10, airless apparent, quantity 4",
+  "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+  "queried": "2026-12-23",
+  "rows": [
+   {
+    "utc": "2026-05-26T07:00:00Z",
+    "az": 78.640058,
+    "alt": 20.189355
+   },
+   {
+    "utc": "2026-08-12T18:30:00Z",
+    "az": 281.553556,
+    "alt": 9.29844
+   },
+   {
+    "utc": "2026-12-21T12:00:00Z",
+    "az": 173.946714,
+    "alt": 27.40019
+   }
+  ]
+ },
+ "stars": {
+  "source": "USNO Astronomical Applications API 4.0.1, celestial navigation data (hc, zn)",
+  "url": "https://aa.usno.navy.mil/api/celnav",
+  "queried": "2026-12-23",
+  "utc": "2026-05-26T22:00:00Z",
+  "rows": [
+   {
+    "name": "ARCTURUS",
+    "j2000": [
+     213.915300295,
+     19.182409162
+    ],
+    "alt": 69.438733,
+    "az": 163.440361
+   },
+   {
+    "name": "VEGA",
+    "j2000": [
+     279.234734787,
+     38.783688956
+    ],
+    "alt": 36.006863,
+    "az": 65.865155
+   },
+   {
+    "name": "DUBHE",
+    "j2000": [
+     165.931964674,
+     61.751034616
+    ],
+    "alt": 55.937386,
+    "az": 325.540706
+   },
+   {
+    "name": "SPICA",
+    "j2000": [
+     201.298247362,
+     -11.161319485
+    ],
+    "alt": 39.414675,
+    "az": 188.251993
+   },
+   {
+    "name": "REGULUS",
+    "j2000": [
+     152.092962438,
+     11.967208776
+    ],
+    "alt": 33.917278,
+    "az": 256.984204
+   },
+   {
+    "name": "ANTARES",
+    "j2000": [
+     247.35191542,
+     -26.432002612
+    ],
+    "alt": 14.841236,
+    "az": 143.811742
+   }
+  ]
+ }
+}

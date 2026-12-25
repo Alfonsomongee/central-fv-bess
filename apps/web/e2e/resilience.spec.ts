@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { withoutScene } from "./device";
 import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
 
 interface CspViolationRecord {
@@ -20,6 +21,11 @@ function readVercelCsp(): string {
 }
 
 test.use({ reducedMotion: "reduce" });
+
+// Tests of the scene ask for it with an explicit level, which wins over the card.
+test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
+});
 
 /** Whether the middle of the element is what the reader sees there, and not a panel drawn over it. */
 async function isUncovered(element: Locator): Promise<boolean> {
@@ -82,18 +88,18 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
   for (const part of [
     {
       name: "the sources of a step",
-      url: "/planta?paso=2&quality=video",
+      url: "/planta?paso=2",
       files: ["**/runs/trace.json"],
       open: "Fuentes de estas cifras",
-      failed: ".story--active .sources",
-      loaded: ".story--active .sources__link",
+      failed: "#plinth-sources",
+      loaded: "#plinth-sources .sources__link",
     },
     {
       name: "the year of the closing",
-      url: "/planta?paso=cierre&quality=video",
+      url: "/planta?paso=cierre",
       files: ["**/runs/year.json"],
-      failed: ".story--active .story__body",
-      loaded: ".story--active .story__headline",
+      failed: ".beat[data-active] .beat__body",
+      loaded: ".beat[data-active] .bands__added dd, .beat[data-active] .beat__number",
     },
     {
       name: "the bibliography",
@@ -126,7 +132,7 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
       for (const file of part.files) await page.route(file, (route) => route.fulfill({ status: 404 }));
       await page.goto(part.url, { waitUntil: "domcontentloaded" });
       if (part.open !== undefined) {
-        await page.locator(".story--active").getByRole("button", { name: part.open }).click();
+        await page.locator(".beat[data-active]").getByRole("button", { name: part.open }).click();
       }
       const retry = page.locator(part.failed).getByRole("button", { name: "Volver a cargar" });
       await expect(retry).toBeVisible();
@@ -142,7 +148,7 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     page,
   }) => {
     await stubLiveRuns(page);
-    for (const url of ["/planta?quality=video", "/operacion", "/historico", "/como-esta-hecho"]) {
+    for (const url of ["/planta", "/operacion", "/historico", "/como-esta-hecho"]) {
       const pageErrors: string[] = [];
       const onPageErr = (e: Error) => pageErrors.push(e.message);
       page.on("pageerror", onPageErr);
@@ -191,7 +197,7 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
       route.fulfill({ json: { ...mf, registry_hash: "000000000000" } }),
     );
 
-    await page.goto("/planta?quality=video", { waitUntil: "domcontentloaded" });
+    await page.goto("/planta", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.run-error[role="alert"]')).toContainText("versión del registro");
 
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
@@ -237,7 +243,7 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
     await expect(page.getByTestId("cr-live-degraded")).toContainText("26/05/2026");
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado el 26/05 a las");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado el 26/05 a las");
     expect(parquetUrls.length).toBe(1);
     expect(parquetUrls[0]).toContain("today.parquet");
   });
@@ -302,23 +308,25 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     await expect(page.locator(".ledger-table tbody tr")).toHaveCount(1);
   });
 
-  test("WebGL fallback (?quality=video) and context loss keep the plant visible without blank screen", async ({
+  test("WebGL fallback and a lost context keep the plant visible without blank screen", async ({
     page,
   }) => {
     await stubLiveRuns(page);
-    await page.goto("/planta?paso=2&quality=video", { waitUntil: "domcontentloaded" });
+    await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".scene__video")).toBeVisible();
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
 
     await page.goto("/planta?paso=2&quality=low", { waitUntil: "domcontentloaded" });
     await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120_000 });
-    await page.evaluate(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>(".scene canvas");
-      if (!canvas) throw new Error("scene canvas not found");
+    // The first loss starts the scene again: the tour goes on with a canvas that is not the lost one.
+    await page.locator(".scene canvas").evaluate((canvas) => {
+      canvas.dataset.lost = "true";
       canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
     });
-    await expect(page.locator(".scene__video")).toBeVisible();
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
+    await expect(page.locator(".scene canvas:not([data-lost])")).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator(".scene__video")).toHaveCount(0);
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
   });
 
   for (const { name, breakScene } of [
@@ -329,13 +337,13 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
         page.addInitScript(() => {
           const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (...args: unknown[]) => unknown;
           Reflect.set(HTMLCanvasElement.prototype, "getContext", function (this: HTMLCanvasElement, ...args: unknown[]) {
-            return this.closest(".scene") ? null : original.apply(this, args);
+            return args[0] === "webgpu" || (args[0] === "webgl2" && args[1] !== undefined) ? null : original.apply(this, args);
           });
         }),
     },
     {
       name: "a model of the plant that does not arrive",
-      breakScene: (page: Page) => page.route("**/assets/*.glb", (route) => route.fulfill({ status: 404 })),
+      breakScene: (page: Page) => page.route("**/assets/**/*.glb", (route) => route.fulfill({ status: 404 })),
     },
   ]) {
     test(`${name} leaves the tour with the recorded view and a note`, async ({ page }) => {
@@ -346,7 +354,7 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
       await expect(note).toBeVisible({ timeout: 60_000 });
       expect(await isUncovered(note), "the note can be read").toBe(true);
       await expect(page.locator(".scene__video")).toBeVisible();
-      await expect(page.locator(".story--active .story__headline")).toBeVisible();
+      await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
     });
   }
 
@@ -358,15 +366,15 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
       await page.setViewportSize(viewport);
       await stubLiveRuns(page);
       const held: Route[] = [];
-      await page.route("**/assets/*.glb", (route) => {
+      await page.route("**/assets/**/*.glb", (route) => {
         held.push(route);
       });
       await page.goto("/planta?paso=2&quality=low", { waitUntil: "domcontentloaded" });
       const status = page.getByTestId("scene-loading");
       await expect(status).toBeVisible();
       expect(await isUncovered(status), "the status can be read").toBe(true);
-      await expect(page.locator(".story--active .story__headline")).toBeVisible();
-      await page.unroute("**/assets/*.glb");
+      await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
+      await page.unroute("**/assets/**/*.glb");
       await Promise.all(held.map((route) => route.continue()));
       await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 60_000 });
       await expect(status).toHaveCount(0);
@@ -409,13 +417,13 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
   }) => {
     await stubLiveRuns(page);
 
-    await page.goto("/planta?paso=99&t=99:99&eq=%3Cscript%3E&cf=2&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active .story__headline")).toBeVisible();
-    await expect(page).toHaveURL(/\/planta\?paso=1&t=\d{2}:\d{2}&quality=video$/);
+    await page.goto("/planta?paso=99&t=99:99&eq=%3Cscript%3E&cf=2", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
+    await expect(page).toHaveURL(/\/planta\?paso=1&t=\d{2}:\d{2}$/);
 
     await page.goto("/operacion?day=invalido&t=99:99", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
-    await expect(page).toHaveURL(/\/operacion\?t=00:00$/);
+    await expect(page).toHaveURL(/\/operacion\?t=\d{2}:(00|15|30|45)$/);
 
     await page.goto("/historico?tab=invalido", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.hiw-page[data-year-status="ready"]')).toBeVisible();
@@ -432,24 +440,24 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
 
   test("reloading during a chapter transition on /planta restores the URL step cleanly", async ({ page }) => {
     await stubLiveRuns(page);
-    await page.goto("/planta?paso=2&quality=video", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".story--active")).toHaveAttribute("data-chapter-id", "2");
+    await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".beat[data-active]")).toHaveAttribute("data-chapter-id", "2");
 
     await page.locator(".ruler__mark").nth(2).click();
     await expect(page).toHaveURL(/paso=3/);
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/paso=3/);
-    await expect(page.locator(".story--active")).toHaveAttribute("data-chapter-id", "3");
+    await expect(page.locator(".beat[data-active]")).toHaveAttribute("data-chapter-id", "3");
   });
 
   test("all 14 routes load with zero console errors or uncaught exceptions", async ({ page }) => {
     await stubLiveRuns(page);
     const errors = trackConsoleErrors(page);
     const routes = [
-      "/?quality=video",
-      "/en?quality=video",
-      "/planta?quality=video",
-      "/en/planta?quality=video",
+      "/",
+      "/en",
+      "/planta",
+      "/en/planta",
       "/operacion",
       "/en/operacion",
       "/sala-de-control",
@@ -470,18 +478,19 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
 
   for (const headerName of ["Content-Security-Policy-Report-Only", "Content-Security-Policy"] as const) {
     test(`${headerName} from vercel.json triggers zero violations across routes and WebGL`, async ({ page }) => {
+      test.setTimeout(240_000);
       const csp = readVercelCsp();
       const errors = trackConsoleErrors(page);
 
+      // Kept out of the page: each address starts with a new window.
+      const violations: CspViolationRecord[] = [];
+      await page.exposeFunction("reportViolation", (record: CspViolationRecord) => {
+        violations.push(record);
+      });
       await page.addInitScript(() => {
-        const w = window as unknown as { __cspViolations?: CspViolationRecord[] };
-        w.__cspViolations = [];
+        const { reportViolation } = window as unknown as { reportViolation: (record: CspViolationRecord) => void };
         document.addEventListener("securitypolicyviolation", (e) => {
-          w.__cspViolations?.push({
-            directive: e.violatedDirective,
-            blocked: e.blockedURI,
-            source: e.sourceFile,
-          });
+          reportViolation({ directive: e.violatedDirective, blocked: e.blockedURI, source: e.sourceFile });
         });
       });
 
@@ -505,12 +514,15 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
       await stubRedata(page);
 
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120_000 });
+      await expect(page.locator(".scene__video")).toBeVisible();
 
+      // Until everything is in: the trees and the textures of the ground come last.
       await page.goto("/planta?paso=2&quality=low", { waitUntil: "domcontentloaded" });
       await page.waitForSelector('.scene[data-frame-ready="true"]', { timeout: 120_000 });
 
-      await page.goto("/planta?anexo=red&quality=low", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".scene canvas[data-furnished]")).toBeVisible({ timeout: 120_000 });
+
+      await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
       await expect(page.locator(".event-panel")).toBeVisible();
 
       await page.goto("/operacion?day=today", { waitUntil: "domcontentloaded" });
@@ -521,9 +533,6 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
         await expect(page.locator("main")).toBeVisible();
       }
 
-      const violations = await page.evaluate(
-        () => (window as unknown as { __cspViolations?: CspViolationRecord[] }).__cspViolations ?? [],
-      );
       expect(violations).toEqual([]);
       expect(errors).toEqual([]);
     });

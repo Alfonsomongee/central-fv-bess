@@ -99,7 +99,7 @@
       }
     },
     "RunFiles": {
-      "description": "The two files of a day. Absent in files published before 2026-12-22.",
+      "description": "The files of a day. Absent in files published before 2026-12-22.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -112,6 +112,10 @@
         },
         "manifest": {
           "$ref": "#/$defs/PublishedFile"
+        },
+        "context": {
+          "$ref": "#/$defs/PublishedFile",
+          "description": "Air and intraday prices of the day (`day-context.schema.json`). Absent before ADR 0047."
         }
       }
     },

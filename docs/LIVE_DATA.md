@@ -28,10 +28,12 @@ una copia y su `sha256`: el histórico de Git no conserva las versiones anterior
 | `observed.parquet`, `observed.manifest.json` | Ayer, con meteorología observada | `run-quarter`, `run-manifest` |
 | `today.parquet`, `today.manifest.json` | Hoy: observado hasta `observed_until_utc` y previsto después | `run-quarter`, `run-manifest` |
 | `scheduled.parquet`, `scheduled.manifest.json` | Mañana: programa con la previsión y los precios de OMIE | `run-quarter`, `run-manifest` |
+| `observed.context.json`, `today.context.json`, `scheduled.context.json` | Aire del día y subastas intradiarias; no son parte de la simulación | `day-context` |
 | `history/index.json` | Dónde está cada día archivado, con hashes | `history-index` |
 | `history/daily-ledger.json`, `history/daily-ledger.csv` | Una fila por día | `daily-ledger` |
 | `history/days/AAAA-MM-DD.parquet`, `….manifest.json` | Días cerrados del mes en curso | `run-quarter`, `run-manifest` |
 | `history/months/AAAA-MM.parquet`, `….manifests.json` | Meses cerrados: los mismos días, juntos | `run-quarter`, `month-manifests` |
+| `history/context/AAAA-MM-DD.json` | El `context.json` de cada día cerrado; no se compacta | `day-context` |
 | `history/forecasts/AAAA-MM-DD.json` | Previsión FV de ese día, con cada emisión | `forecast-snapshot` |
 | `history/forecast-skill.json` | Previsión frente a lo que la planta podía producir | `forecast-skill` |
 
@@ -39,7 +41,13 @@ Los esquemas son JSON Schema y están en
 [`packages/schema`](https://github.com/Alfonsomongee/central-fv-bess/tree/main/packages/schema).
 
 `history/index.json` es la forma de encontrar un día: dice en qué Parquet está y en qué manifiesto.
-En un mes ya compactado, sus filas son las que van de medianoche a medianoche en Europe/Madrid.
+En un mes ya compactado, sus filas son las que van de medianoche a medianoche en Europe/Madrid. Si el día
+tiene contexto, `context` da su ruta y `context_files` su hash.
+
+La irradiancia observada se pide a su paso de 10 minutos y se reparte en cuartos con la misma energía
+(ADR 0047). `sources.weather.satellite_resolution_min` del manifiesto dice el paso usado, y
+`satellite_resolution_fallback`, por qué se usó la horaria. Sin ese campo, el día es anterior al cambio y
+la irradiancia es horaria: sus rampas son más suaves y no se comparan con las de los demás.
 
 ## Convenios
 - **Tiempo.** `timestamp_utc` es el inicio de cada cuarto de hora, en UTC. Un día es el día local de
@@ -159,6 +167,24 @@ Una fila con `day_kind = today` todavía mezcla observación y previsión: no la
 | `forecast_run_utc` | texto o vacío (puede faltar) | When that run was computed. Absent in files published before 2026-12-22. |
 <!-- fin -->
 
+## Aire del día y subastas intradiarias (`*.context.json`)
+La simulación no lee nada de este fichero. Tiene tres secciones independientes, `weather`, `air_quality`
+e `intraday`, y cada una lleva `available`. Si es `false`, `reason` dice por qué: `not_published_yet`,
+`incomplete` o `failed`, con el detalle en `detail`. El día se publica igual.
+
+- **`weather` y `air_quality`.** Un valor por hora en punto, de medianoche a medianoche local, las dos
+  incluidas (25 en un día de 24 h). `timestamps_utc` es común a todas las señales de la sección y
+  `signals.<señal>.values` va en el mismo orden.
+- **Qué es cada valor.** Ninguno es una observación. `nature` dice si es salida de un modelo (`model`) o
+  previsión (`forecast`), y desde `forecast_from_utc` todos son previsión.
+- **Cuándo vale.** `valid_time`: el instante (`instant`), el máximo (`preceding_hour_max`) o la suma
+  (`preceding_hour_sum`) de la hora que acaba ahí. `wind_direction_deg` es de dónde viene el viento; se
+  interpola como ángulo.
+- **`intraday`.** Solo en días cerrados: OMIE publica esos ficheros la madrugada siguiente. Hay tres
+  subastas, con un valor por cuarto: `price_es_eur_per_mwh` es el precio de OMIE sin tocar y
+  `minus_day_ahead_eur_per_mwh`, cálculo del proyecto, ese precio menos el del mercado diario. La tercera
+  empieza a las 12:00 y antes lleva `null`. La planta no participa: **no son ingresos**.
+
 ## Comprobar que los ficheros van juntos
 `index.json` y `history/index.json` dan el `sha256` y los `bytes` de cada fichero. Descarga primero el
 índice, después los ficheros, y compara. Si no coinciden, la rama cambió entre medias: vuelve a leer
@@ -240,6 +266,8 @@ El código es Apache-2.0. Los datos de terceros conservan su licencia (detalle e
   Open-Meteo.com», con enlace a <https://open-meteo.com/>, licencia
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) e indicación de que este proyecto los ha
   modificado. La irradiancia observada viene de satélites de EUMETSAT.
+- **Polvo y aerosoles** (`air_quality`): la atribución exacta a Open-Meteo y a Copernicus (CAMS) va en
+  `source.attribution`.
 - **Precios** (`price_es_eur_per_mwh` y los ingresos): «Fuente: OMIE (<https://www.omie.es/>)».
 
 La licencia de los resultados calculados por el proyecto no está fijada todavía

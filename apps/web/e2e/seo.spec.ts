@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { withoutScene } from "./device";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
 interface RouteCase {
@@ -95,6 +96,10 @@ const CANONICAL_ROUTES: readonly RouteCase[] = [
 
 test.use({ reducedMotion: "reduce" });
 
+test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
+});
+
 test.describe("Block C SEO metadata, semantic HTML landmarks and sitemaps", () => {
   test("every canonical route has unique title, description, canonical, bidirectional hreflang, single h1 and named landmarks", async ({
     page,
@@ -172,7 +177,7 @@ test.describe("Block C SEO metadata, semantic HTML landmarks and sitemaps", () =
       expect(snapshot.themeColor).toMatch(/^#[0-9A-Fa-f]{6}$/);
 
       expect(snapshot.h1Text.length).toBeGreaterThan(0);
-      expect(snapshot.mainLabel.length).toBeGreaterThan(0);
+      expect.soft(snapshot.mainLabel, `name of <main> on ${entry.path}`).not.toBe("");
       for (const label of snapshot.navLabels) {
         expect(label.length).toBeGreaterThan(0);
       }

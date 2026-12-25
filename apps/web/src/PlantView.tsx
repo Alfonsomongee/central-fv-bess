@@ -12,46 +12,35 @@ import { ErrorBoundary } from "./errors/ErrorBoundary";
 import { StatusNotice } from "./errors/StatusNotice";
 import { equipmentRects } from "./equipment/sheet";
 import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
+import { layout as uiLayout } from "@vega/ui-tokens";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
 import { usePhone } from "./layout/usePhone";
-import { cameraPose, cutawayCameraPose, equipmentCameraPose, subjectAnchor } from "./scene/cameras";
+import { cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
 import { cutawayLabelsSourced } from "./scene/cutawayLabels";
-import { useFreeAreaInsets } from "./scene/useFreeAreaInsets";
+import { substationPlan } from "./scene/substationLayout";
 import { NO_INSETS } from "./scene/viewOffset";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { VideoFallback } from "./scene/VideoFallback";
-import { IntroOverlay } from "./story/IntroOverlay";
+import { FilmScreen } from "./cinema/FilmScreen";
+import { useReel } from "./cinema/useReel";
+import { Cover, tourPath } from "./story/Cover";
 import { EventStartLine } from "./story/EventStartLine";
-import {
-  BALANCE_CHAPTER,
-  chapterSpec,
-  CLOSE_CHAPTER,
-  EVENT_CHAPTER,
-  nextChapterId,
-  previousChapterId,
-  type SubjectKey,
-} from "./story/story";
-import { StoryPanel } from "./story/StoryPanel";
-import { isReelChapter, StoryReel } from "./story/StoryReel";
-import { StoryValues } from "./story/StoryValues";
-import { prefersReducedMotion, useStoryStore } from "./story/storyStore";
+import { Plinth } from "./story/Plinth";
+import { BALANCE_CHAPTER, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId } from "./story/story";
+import { buildFilm } from "./stage/camera/film";
+import { shotOf } from "./stage/camera/shots";
+import { stepStory } from "./story/StoryReel";
+import { counterfactualActive, useStoryStore } from "./story/storyStore";
 import { Timeline } from "./story/Timeline";
 import { useStoryUrl } from "./story/useStoryUrl";
 import { parseStoryQuery } from "./story/urlState";
+import { wheelStepper } from "./story/wheel";
 import { TopBar } from "./TopBar";
 
-/** Horizontal travel (px) that counts as a swipe between steps. */
-const SWIPE_MIN_PX = 56;
 const EMPTY_SELECTION: readonly Rect[] = [];
 
-const SUBJECT_KEYS = {
-  trackers: "subjectTrackers",
-  battery: "subjectBattery",
-  substation: "subjectSubstation",
-} as const satisfies Record<SubjectKey, "subjectTrackers" | "subjectBattery" | "subjectSubstation">;
-
-const loadPlantSceneModule = () => import("./scene/PlantScene");
-const PlantScene = lazy(() => loadPlantSceneModule().then((m) => ({ default: m.PlantScene })));
+const loadStageModule = () => import("./stage/PlantStage");
+const PlantStage = lazy(() => loadStageModule().then((m) => ({ default: m.PlantStage })));
 const EquipmentDirectory = lazy(() =>
   import("./equipment/EquipmentDirectory").then((m) => ({ default: m.EquipmentDirectory })),
 );
@@ -83,7 +72,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const cutawayBlockId = useStoryStore((s) => s.cutawayBlockId);
   const setCutawayBlockId = useStoryStore((s) => s.setCutawayBlockId);
   const chapter = useStoryStore((s) => s.chapter);
-  const enteredChapter = useStoryStore((s) => s.enteredChapter);
+  const entered = useStoryStore((s) => s.entered);
   const chapterEntry = useStoryStore((s) => s.chapterEntry);
   const entryAnimated = useStoryStore((s) => s.entryAnimated);
   const framedEquipment = useStoryStore((s) => s.framedEquipment);
@@ -132,13 +121,12 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const urlReady = useStoryUrl(intro || !runMatches ? null : run);
   const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
   const [frameReady, setFrameReady] = useState(false);
-  const { quality, forceVideo } = useSceneQuality(frameReady);
+  const { quality, forceVideo } = useSceneQuality();
   // Start downloading the 3D bundle and parallel glTF scene assets with run/layout/registry on WebGL devices.
   useEffect(() => {
     if (quality === "video") return;
-    const includePiles = quality === "high";
-    void loadPlantSceneModule().then((m) => {
-      m.preloadSceneAssets(includePiles);
+    void loadStageModule().then((m) => {
+      m.preloadStage();
     });
   }, [quality]);
   // With the scene up, read the year ahead: the closing shows its figures without a wait. The annex does not use it.
@@ -148,13 +136,11 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     return whenIdle(() => void loadYear());
   }, [frameReady, annexOnly, loadYear]);
   const [directoryOpen, setDirectoryOpen] = useState(false);
-  const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("charts");
-  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
+  const [eventMobileTab, setEventMobileTab] = useState<"story" | "charts">("story");
   const sceneMountedRef = useRef(false);
-  // Chapter 6 stacks the event panel above the HUD on narrow screens (global.css).
+  // The side panels end where the chart of the day begins, whatever its height.
   const hudRef = useLiveHeightVar("--hud-live-h");
-  // Phones lay the tour out as scene, chart and then text (global.css): the readings join the text.
-  const tourPhone = usePhone() && !intro && chapter !== EVENT_CHAPTER;
+  const phone = usePhone();
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
@@ -166,7 +152,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     setDirectoryOpen(false);
   }, [intro]);
   useEffect(() => {
-    if (chapter === EVENT_CHAPTER) setEventMobileTab("charts");
+    if (chapter === EVENT_CHAPTER) setEventMobileTab("story");
   }, [chapter]);
 
   // A shared link may name equipment that does not exist (any more): open the plant without it.
@@ -189,55 +175,31 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     [cutawayBlockId, layout],
   );
 
-  // The tour's own framings (steps 1–5) put their subject in the middle of what the text and bars leave
-  // free; the intro, the annex, a chosen piece of equipment and the cutaway keep their own framing.
-  const tourFraming =
-    !intro &&
-    chapter !== EVENT_CHAPTER &&
-    cutawayBlock === null &&
-    !(framedEquipment !== null && framedEquipment === selected?.id);
-  const insets = useFreeAreaInsets(tourFraming && run !== null, chapter);
-  const subjectKey = chapterSpec(enteredChapter).subject ?? null;
-  const autoRotate = intro && !prefersReducedMotion();
+  const sidePanelOpen = selected !== null || directoryOpen;
+  const film = useMemo(() => (layout && registry ? buildFilm(layout, substationPlan(layout, registry), registryNumber(registry, "pv.tracker_axis_height_m")) : null), [layout, registry]);
+  const reel = useReel({ film, run: runMatches ? run : null, intro, playable: quality !== "video" && !cleanRender, frameReady });
+  const counterfactual = useStoryStore(counterfactualActive);
+  // What a panel covers on the right does not count as scene: the shot is centred on the rest.
+  const covered = !intro && !phone && (sidePanelOpen || chapter === EVENT_CHAPTER);
   const cameraConfig = useMemo(() => {
-    if (!layout) return null;
-    const subj =
-      tourFraming && subjectKey !== null
-        ? (() => {
-            const point = subjectAnchor(chapterSpec(enteredChapter).camera, layout);
-            return point ? { point, text: t[SUBJECT_KEYS[subjectKey]] } : null;
-          })()
-        : null;
-    const pose =
-      (!intro && cutawayBlock
+    if (!film) return null;
+    if (intro) return { insets: NO_INSETS, living: true, ...(reel.camera ?? { shot: film.cover, entry: `cover-${String(reel.landing)}`, fly: reel.landing > 0 }) };
+    const chosen =
+      cutawayBlock
         ? cutawayCameraPose(cutawayBlock)
-        : !intro && framedEquipment !== null && framedEquipment === selected?.id
+        : framedEquipment !== null && framedEquipment === selected?.id
           ? equipmentCameraPose(selection)
-          : null) ?? cameraPose(intro ? "overview" : chapterSpec(enteredChapter).camera, layout);
+          : null;
+    const shot = chosen ? shotOf(chosen) : film.chapters[entered.chapter]?.[entered.beat];
+    if (!shot) throw new RangeError(`the film has no shot for ${String(entered.chapter)}.${String(entered.beat)}`);
     return {
-      insets: tourFraming ? insets : NO_INSETS,
-      subject: subj,
-      pose,
-      entry: intro ? 0 : chapterEntry,
-      fly: !intro && entryAnimated,
-      autoRotate,
+      insets: covered ? { ...NO_INSETS, right: uiLayout.sidePanelPx } : NO_INSETS,
+      shot,
+      entry: String(chapterEntry),
+      fly: entryAnimated,
+      living: false,
     };
-  }, [
-    layout,
-    tourFraming,
-    subjectKey,
-    enteredChapter,
-    t,
-    intro,
-    cutawayBlock,
-    framedEquipment,
-    selected?.id,
-    selection,
-    insets,
-    chapterEntry,
-    entryAnimated,
-    autoRotate,
-  ]);
+  }, [film, intro, cutawayBlock, framedEquipment, selected?.id, selection, entered, covered, chapterEntry, entryAnimated, reel.camera, reel.landing]);
 
   const sidePanelOpenerRef = useRef<HTMLElement | null>(null);
   const sidePanelOpenRef = useRef(false);
@@ -260,18 +222,32 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     [captureSidePanelOpener, intro, setEquipment],
   );
 
+  // The wheel over the scene goes on with the story: from the cover into the tour, and then beat by beat.
+  const push = useRef<((e: WheelEvent) => void) | null>(null);
+  push.current ??= wheelStepper((direction) => {
+    if (!introRef.current) stepStory(direction);
+    else if (direction > 0) navigate(tourPath(localeFromPath(window.location.pathname)));
+  });
+  const introRef = useRef(intro);
+  introRef.current = intro;
+  const filmingRef = useRef(false);
+  filmingRef.current = reel.filming;
+  const handleScroll = useCallback((e: WheelEvent): boolean => {
+    // The film goes at its own pace: the wheel neither moves its camera nor leaves it.
+    if (filmingRef.current) return true;
+    // With an equipment in front the wheel comes closer to it.
+    if (sidePanelOpenRef.current || useStoryStore.getState().chapter === EVENT_CHAPTER) return false;
+    push.current?.(e);
+    return true;
+  }, []);
+
   const handleOpenDirectory = useCallback(() => {
     captureSidePanelOpener();
     setDirectoryOpen(true);
   }, [captureSidePanelOpener]);
 
-  const handleCloseSidePanel = useCallback(() => {
-    setDirectoryOpen(false);
-    setEquipment(null);
-  }, [setEquipment]);
-
-  // Esc closes what is open (PRODUCT §3.4); ← → and Re Pág / Av Pág move between chapters (PRODUCT §5,
-  // ADR 0041), except while a control that uses them has focus. Inside the column the page keys scroll it.
+  // Esc closes what is open (PRODUCT §3.4); ← → move between beats and Re Pág / Av Pág between chapters
+  // (PRODUCT §5), except while a control that uses them has focus.
   useEffect(() => {
     if (intro || !run) return;
     const onKey = (e: KeyboardEvent) => {
@@ -290,10 +266,15 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         return;
       }
       if (isTyping(e.target)) return;
+      // The arrows move the camera while the scene has the focus.
+      const onScene = e.target instanceof HTMLCanvasElement;
       const { chapter: c, goToChapter } = useStoryStore.getState();
-      const inColumn = e.target instanceof HTMLElement && e.target.closest(".story-reel") !== null;
-      if (e.key === "ArrowRight" || (e.key === "PageDown" && !inColumn)) goToChapter(run, nextChapterId(c));
-      else if (e.key === "ArrowLeft" || (e.key === "PageUp" && !inColumn)) goToChapter(run, previousChapterId(c));
+      if (e.key === "ArrowRight" && !onScene) stepStory(1);
+      else if (e.key === "ArrowLeft" && !onScene) stepStory(-1);
+      else if (e.key === "PageDown") goToChapter(run, nextChapterId(c));
+      else if (e.key === "PageUp") goToChapter(run, previousChapterId(c));
+      else return;
+      e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -307,7 +288,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const validEvent = eventMismatch ? null : event;
   const failed = runStatus === "error" || sceneStatus === "error" || registryMismatch;
   const ready = !registryMismatch && run && layout && registry;
-  const sidePanelOpen = selected !== null || directoryOpen;
   sidePanelOpenRef.current = sidePanelOpen;
   useEffect(() => {
     const wasOpen = prevSidePanelOpenRef.current;
@@ -321,7 +301,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     if (opener?.isConnected && !opener.closest("[inert]")) {
       opener.focus({ preventScroll: true });
     } else {
-      document.querySelector<HTMLElement>(".story--active .story__title")?.focus({ preventScroll: true });
+      document.querySelector<HTMLElement>(".beat[data-active] .beat__title")?.focus({ preventScroll: true });
     }
   }, [sidePanelOpen]);
   // Once the 3D scene has mounted on `/` (intro), keep it mounted across the single-render
@@ -329,42 +309,9 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   if (ready && (intro || urlReady)) sceneMountedRef.current = true;
   const showScene = Boolean(ready && (intro || urlReady || sceneMountedRef.current));
 
-  // On a phone the tour's chapters scroll (ADR 0041); a horizontal swipe on the annex's text still goes
-  // back to the closing, without interfering with sheets, the directory or timeline drags.
-  useEffect(() => {
-    if (intro || !run || sidePanelOpen) return;
-    const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      const target = e.target as HTMLElement | null;
-      // Horizontal swipes on the text change the step; on the scene they belong to the orbit.
-      if (!target?.closest(".story--event")) return;
-      const touch = e.touches[0];
-      if (touch) touchOrigin.current = { x: touch.clientX, y: touch.clientY };
-    };
-    const onTouchEnd = (e: TouchEvent) => {
-      const start = touchOrigin.current;
-      touchOrigin.current = null;
-      if (!start) return;
-      const touch = e.changedTouches[0];
-      if (!touch) return;
-      const dx = touch.clientX - start.x;
-      const dy = touch.clientY - start.y;
-      if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-      const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (dx < 0) goToChapter(run, nextChapterId(c));
-      else goToChapter(run, previousChapterId(c));
-    };
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    return () => {
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-    };
-  }, [intro, run, sidePanelOpen]);
-
   return (
     <>
-      {!cleanRender && <TopBar />}
+      {!cleanRender && !reel.filming && <TopBar />}
       {!cleanRender && ready && runMatches && !intro && urlReady && catalogue && (
         <button
           type="button"
@@ -374,16 +321,14 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           {t.dirSkipLink} ({catalogue.byId.size})
         </button>
       )}
-      <main className="plant-main" aria-label={intro ? t.introTitle : t.plantMainLabel}>
+      <main className={reel.filming ? "stage-main stage-main--film" : intro ? "stage-main stage-main--cover" : "stage-main"} aria-label={intro ? t.introTitle : t.plantMainLabel}>
         {!cleanRender && !(ready && runMatches && intro) && (
           <h1 className="sr-only">{t.introTitle}</h1>
         )}
         <div
-          className={
-            intro ? "scene" : chapter === EVENT_CHAPTER ? "scene scene--annex" : "scene scene--tour"
-          }
-          // Where the scene answers to the keyboard its canvas is inside, and an image has no inside.
-          role={intro || quality === "video" ? "img" : "group"}
+          className="scene"
+          // Its controls are inside, and an image has no inside.
+          role={quality === "video" ? "img" : "group"}
           aria-label={t.sceneLabel}
           data-run-status={runStatus}
           data-scene-status={sceneStatus}
@@ -408,20 +353,24 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                   )}
                 >
                   <Suspense fallback={null}>
-                    <PlantScene
+                    <PlantStage
                       layout={layout}
                       registry={registry}
                       run={run}
+                      air={null}
                       quality={quality}
                       camera={cameraConfig}
                       selection={intro ? EMPTY_SELECTION : selection}
                       isEventChapter={!intro && chapter === EVENT_CHAPTER}
                       cutawayBlockId={intro ? null : cutawayBlockId}
+                      withoutBattery={reel.filming ? reel.without : !intro && counterfactual}
+                      filming={reel.filming || reel.opening}
                       onPick={handlePick}
+                      onScroll={handleScroll}
                       keyboardLabel={intro ? null : t.sceneKeyboardLabel}
-                      readyKey={quality}
                       onFrameReady={handleFrameReady}
-                      onContextLost={forceVideo}
+                      onFurnished={reel.markPlaceReady}
+                      onGiveUp={forceVideo}
                     />
                   </Suspense>
                 </ErrorBoundary>
@@ -433,10 +382,16 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               {t.sceneLoading}
             </p>
           )}
+          {reel.opening && (
+            <button type="button" className="scene__skip" onClick={reel.leave}>
+              {t.openingSkip}
+            </button>
+          )}
         </div>
-        {!cleanRender && ready && runMatches && intro && (
-          <IntroOverlay run={run} registry={registry} />
+        {!cleanRender && ready && runMatches && intro && !reel.filming && (
+          <Cover run={run} registry={registry} onFilm={reel.start} />
         )}
+        {!cleanRender && ready && reel.filming && <FilmScreen run={run} registry={registry} />}
         {!cleanRender && ready && runMatches && !intro && urlReady && (
           <>
             {chapter === EVENT_CHAPTER && validEvent && !sidePanelOpen && (
@@ -462,37 +417,6 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                   {t.eventMobileTabCharts}
                 </button>
               </div>
-            )}
-            {isReelChapter(chapter) && (
-              <StoryReel
-                run={run}
-                registry={registry}
-                event={validEvent}
-                year={year}
-                yearStatus={yearStatus}
-                directoryCount={catalogue ? catalogue.byId.size : null}
-                onOpenDirectory={handleOpenDirectory}
-                hidden={sidePanelOpen}
-              />
-            )}
-            {(!isReelChapter(chapter) || sidePanelOpen) && (
-              <StoryPanel
-                chapter={chapter}
-                run={run}
-                registry={registry}
-                event={validEvent}
-                year={year}
-                yearStatus={yearStatus}
-                dimmed={sidePanelOpen}
-                hiddenMobile={chapter === EVENT_CHAPTER && validEvent !== null && !sidePanelOpen && eventMobileTab !== "story"}
-                directoryCount={catalogue ? catalogue.byId.size : null}
-                // The balance and the closing are about the whole day: an instant's readings add nothing there.
-                readings={
-                  tourPhone && chapter < BALANCE_CHAPTER ? <StoryValues run={run} registry={registry} compact /> : null
-                }
-                onOpenDirectory={handleOpenDirectory}
-                onCloseSidePanel={handleCloseSidePanel}
-              />
             )}
             {directoryOpen && catalogue ? (
               <Suspense fallback={null}>
@@ -544,16 +468,18 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 </ErrorBoundary>
               )
             )}
-            <div className={tourPhone ? "hud hud--tour" : "hud"} ref={hudRef}>
-              {chapter === EVENT_CHAPTER ? (
-                <EventStartLine event={validEvent} />
-              ) : (
-                !tourPhone && <StoryValues run={run} registry={registry} />
-              )}
+            <div className={chapter === EVENT_CHAPTER && eventMobileTab === "charts" ? "hud hud--charts" : "hud"} ref={hudRef}>
+              {chapter === EVENT_CHAPTER && <EventStartLine event={validEvent} />}
               <Timeline run={run} chapter={chapter} />
-              {/* Phone (ADR 0041): the readings sit under the chart, outside the scrolling column, so
-                  the sections below them never jump when a chapter changes. */}
-              {tourPhone && <StoryValues run={run} registry={registry} compact />}
+              <Plinth
+                run={run}
+                registry={registry}
+                event={validEvent}
+                year={year}
+                yearStatus={yearStatus}
+                directoryCount={catalogue ? catalogue.byId.size : null}
+                onOpenDirectory={handleOpenDirectory}
+              />
             </div>
           </>
         )}

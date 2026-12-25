@@ -7,23 +7,20 @@ import { useLocale, useMessages } from "../i18n";
 import { usePhone } from "../layout/usePhone";
 import { playbackMinutes } from "./playback";
 import { plainReadings } from "./StoryValues";
-import { BALANCE_CHAPTER, CHAPTERS, chapterStep, chapterTexts, EVENT_CHAPTER, previousChapterId } from "./story";
-import { useStoryStore } from "./storyStore";
+import { BALANCE_CHAPTER, CHAPTERS, chapterStep, EVENT_CHAPTER } from "./story";
+import { counterfactualActive, useStoryStore } from "./storyStore";
 import {
   areaPath,
-  bandPath,
   fractionOf,
   hourTicks,
   linePath,
   nearestIndex,
   nonPositiveIntervals,
-  powerLaneScale,
   profileSummary,
   seriesMax,
   seriesRange,
   stepLinePath,
   ticksClearOfNeedle,
-  topLinePath,
 } from "./timelineProfile";
 
 const PROFILE_H = 100;
@@ -31,10 +28,15 @@ const PROFILE_H = 100;
 const LANE_VB = 100;
 /** Fraction of the axis around the needle that keeps no hour label of its own (the needle prints its hour). */
 const NEEDLE_LABEL_GAP = 0.07;
-const NEEDLE_LABEL_GAP_MOBILE = 0.14;
+const NEEDLE_LABEL_GAP_MOBILE = 0.11;
 const NEEDLE_EDGE_THRESHOLD = 0.06;
+/** Share of the day that a band of hours takes for its name to fit in it. */
+const HATCH_LABEL_SHARE = 0.2;
 const TICK_EVERY_HOURS = 6;
 const EVENT_TICK_PARTS = 4;
+
+/** Name of each moment of the day over the chart. */
+const MARKS = { 1: "markMorning", 2: "markNoon", 3: "markNight" } as const;
 
 const pct = (f: number): string => `${String(f * 100)}%`;
 
@@ -44,79 +46,32 @@ function needleEdge(fraction: number): "start" | "end" | undefined {
   return undefined;
 }
 
-/** Day profile: PV available and generated, the <= 0 price band and the stepped OMIE price. */
-const DayProfile = memo(function DayProfile({ run, patternId }: { run: RunData; patternId: string }) {
-  const geometry = useMemo(() => {
-    const avail = run.numeric.p_pv_ac_available_mw;
-    const pv = run.numeric.p_pv_mw;
-    const price = run.numeric.price_es_eur_per_mwh;
-    const pMax = seriesMax(avail) || 1;
-    const range = seriesRange(price);
-    const priceMin = Math.min(0, range.min);
-    const priceMax = Math.max(range.max, priceMin + 1);
-    const zeroY = PROFILE_H - ((0 - priceMin) / (priceMax - priceMin)) * PROFILE_H;
-    return {
-      avail: areaPath(avail, pMax, PROFILE_H),
-      pv: areaPath(pv, pMax, PROFILE_H),
-      price: stepLinePath(price, priceMin, priceMax, PROFILE_H),
-      bands: nonPositiveIntervals(price),
-      zeroY,
-      showZero: range.min < 0 && range.max > 0,
-    };
-  }, [run]);
-  const last = Math.max(1, run.steps - 1);
-  return (
-    <>
-      <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
-        <path className="ruler__area ruler__area--available" d={geometry.avail} />
-        <path className="ruler__area ruler__area--pv" d={geometry.pv} />
-      </svg>
-      <svg className="ruler__svg" aria-hidden="true">
-        <defs>
-          <pattern id={patternId} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="5" className="ruler__hatch" />
-          </pattern>
-        </defs>
-        {geometry.bands.map((b) => (
-          <rect
-            key={b.start}
-            x={pct(b.start / last)}
-            y={0}
-            width={pct((Math.min(b.end + 1, last) - b.start) / last)}
-            height="100%"
-            fill={`url(#${patternId})`}
-          />
-        ))}
-      </svg>
-      <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
-        {geometry.showZero && <line className="ruler__zero" x1={0} x2={last} y1={geometry.zeroY} y2={geometry.zeroY} />}
-        <path className="ruler__price" d={geometry.price} />
-      </svg>
-    </>
-  );
-});
+/** What each lane of the power draws, and its top: the scale of the drawing and the one that is written. */
+function powerLane(run: RunData, alone: boolean) {
+  const avail = run.numeric.p_pv_ac_available_mw;
+  const pv = alone ? run.numeric.pv_only_p_pv_mw : run.numeric.p_pv_mw;
+  const bess = alone ? new Float64Array(run.steps) : run.numeric.p_bess_mw;
+  // By night the battery delivers and there is no sun; by day what it takes is part of what the sun gives.
+  const throughBattery = Array.from(pv, (v, i) => v + Math.max(0, bess[i] ?? 0));
+  return { avail, pv, bess, throughBattery, top: Math.max(seriesMax(avail), seriesMax(throughBattery)) || 1 };
+}
 
 /**
- * The tour's chart, in two lanes (ADR 0032, DESIGN §2.4): the price, with its zero and the hours at
- * or below it hatched, and the power, with the sun that was available (dotted), the sun that reaches
- * the grid (grey) and the battery in the accent colour: up when it stores, down when it delivers.
- * Each lane is one image for a screen reader, with a summary generated from the run.
+ * The day in two lanes (DESIGN §2.4). Above, the price, with its zero and the hours at or below it hatched.
+ * Below, the power, one pigment for each destination: ochre for the sun that goes to the grid, indigo for what
+ * passes through the battery, into it at midday and out of it at night, and red oxide for the sun that is
+ * lost. Without the battery only the sun that is sold and the one that is lost are left. Each lane is one image for a screen reader, with a summary generated from the run.
  */
-const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patternId: string }) {
+const DayLanes = memo(function DayLanes({ run, patternId, alone }: { run: RunData; patternId: string; /** The day without the battery. */ alone: boolean }) {
   const t = useMessages();
   const locale = useLocale();
   const geometry = useMemo(() => {
-    const avail = run.numeric.p_pv_ac_available_mw;
-    const pv = run.numeric.p_pv_mw;
-    const bess = run.numeric.p_bess_mw;
+    const { avail, pv, bess, throughBattery, top } = powerLane(run, alone);
     const price = run.numeric.price_es_eur_per_mwh;
     const range = seriesRange(price);
     const priceMin = Math.min(0, range.min);
     const priceMax = Math.max(range.max, priceMin + 1);
     const toGrid = Array.from(pv, (v, i) => Math.max(0, v + Math.min(0, bess[i] ?? 0)));
-    const stored = Array.from(bess, (v) => Math.max(0, -v));
-    const delivered = Array.from(bess, (v) => Math.max(0, v));
-    const scale = powerLaneScale(avail, bess, LANE_VB);
     const summary = profileSummary({
       localTime: run.localTime,
       timestepMin: run.manifest.timestep_min,
@@ -128,14 +83,12 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
       bands: nonPositiveIntervals(price),
       priceZeroY: LANE_VB - ((0 - priceMin) / (priceMax - priceMin)) * LANE_VB,
       showPriceZero: range.min < 0 && range.max > 0,
-      outline: topLinePath(avail, scale),
-      toGrid: bandPath(toGrid, scale, "up"),
-      stored: bandPath(stored, scale, "up"),
-      delivered: bandPath(delivered, scale, "down"),
-      powerZeroY: scale.zeroY,
+      lost: areaPath(avail, top, LANE_VB),
+      battery: areaPath(throughBattery, top, LANE_VB),
+      toGrid: areaPath(toGrid, top, LANE_VB),
       summary,
     };
-  }, [run]);
+  }, [run, alone]);
   const last = Math.max(1, run.steps - 1);
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 0) => formatQuantity(v, unit, { digits, locale });
   const sm = geometry.summary;
@@ -158,12 +111,14 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
     sm.deliverFrom !== null && sm.deliverTo !== null
       ? t.timelineSummaryDeliver.replace("{mw}", q(sm.deliverMaxMw, "MW", 0)).replace("{from}", sm.deliverFrom).replace("{to}", sm.deliverTo)
       : sm.storeFrom === null
-        ? t.timelineSummaryIdle
+        ? alone ? `${t.valueCounterfactual}.` : t.timelineSummaryIdle
         : "",
   ]
     .filter(Boolean)
     .join(" ");
   const box = `0 0 ${String(last)} ${String(LANE_VB)}`;
+  // The hours at zero or below are named once, over the longest of their bands.
+  const widest = geometry.bands.reduce<(typeof geometry.bands)[number] | null>((a, b) => (a && a.end - a.start >= b.end - b.start ? a : b), null);
   return (
     <>
       <div className="ruler__lane" role="img" aria-label={`${t.timelineLanePrice}. ${priceSummary}`}>
@@ -188,19 +143,22 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
           {geometry.showPriceZero && <line className="ruler__zero" x1={0} x2={last} y1={geometry.priceZeroY} y2={geometry.priceZeroY} />}
           <path className="ruler__price" d={geometry.price} />
         </svg>
+        {widest && (widest.end - widest.start) / last > HATCH_LABEL_SHARE && (
+          <span className="ruler__hatch-label" style={{ left: pct((widest.start + widest.end) / 2 / last) }} aria-hidden="true">
+            {t.timelineNonPositive}
+          </span>
+        )}
         {geometry.showPriceZero && (
           <span className="ruler__zero-label" style={{ top: `${String(geometry.priceZeroY)}%` }} aria-hidden="true">
-            0
+            {q(0, "€/MWh")}
           </span>
         )}
       </div>
       <div className="ruler__lane" role="img" aria-label={`${t.timelineLanePower}. ${powerSummary}`}>
         <svg className="ruler__svg" viewBox={box} preserveAspectRatio="none" aria-hidden="true">
-          <path className="ruler__area ruler__area--grid" d={geometry.toGrid} />
-          <path className="ruler__area ruler__area--battery" d={geometry.stored} />
-          <path className="ruler__area ruler__area--battery" d={geometry.delivered} />
-          <line className="ruler__zero" x1={0} x2={last} y1={geometry.powerZeroY} y2={geometry.powerZeroY} />
-          <path className="ruler__outline" d={geometry.outline} />
+          <path className="ruler__area ruler__area--lost" d={geometry.lost} />
+          <path className="ruler__area ruler__area--battery" d={geometry.battery} />
+          <path className="ruler__area ruler__area--sun" d={geometry.toGrid} />
         </svg>
       </div>
     </>
@@ -209,6 +167,7 @@ const DayLanes = memo(function DayLanes({ run, patternId }: { run: RunData; patt
 
 /** Event profile (Chapter 6): system frequency with grid-forming and grid-following BESS. */
 function EventProfile({ event }: { event: EventData }) {
+  const locale = useLocale();
   const geometry = useMemo(() => {
     const { f_gfm_hz: gfm, f_gfl_hz: gfl, t_s: t } = event.numeric;
     const a = seriesRange(gfm);
@@ -216,25 +175,35 @@ function EventProfile({ event }: { event: EventData }) {
     const min = Math.min(a.min, b.min);
     const max = Math.max(a.max, b.max);
     return {
+      min,
+      max,
       gfm: linePath(gfm, min, max, PROFILE_H),
       gfl: linePath(gfl, min, max, PROFILE_H),
       trip: nearestIndex(t, event.manifest.contingency_time_s),
     };
   }, [event]);
   const last = Math.max(1, event.steps - 1);
+  const hz = (v: number) => formatQuantity(v, "Hz", { digits: 2, locale });
   return (
-    <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
-      <line className="ruler__trip" x1={geometry.trip} x2={geometry.trip} y1={0} y2={PROFILE_H} />
-      <path className="ruler__freq ruler__freq--gfl" d={geometry.gfl} />
-      <path className="ruler__freq ruler__freq--gfm" d={geometry.gfm} />
-    </svg>
+    <>
+      <svg className="ruler__svg" viewBox={`0 0 ${String(last)} ${String(PROFILE_H)}`} preserveAspectRatio="none" aria-hidden="true">
+        <line className="ruler__trip" x1={geometry.trip} x2={geometry.trip} y1={0} y2={PROFILE_H} />
+        <path className="ruler__freq ruler__freq--gfl" d={geometry.gfl} />
+        <path className="ruler__freq ruler__freq--gfm" d={geometry.gfm} />
+      </svg>
+      <span className="ruler__scale ruler__scale--top" aria-hidden="true">
+        {hz(geometry.max)}
+      </span>
+      <span className="ruler__scale ruler__scale--foot" aria-hidden="true">
+        {hz(geometry.min)}
+      </span>
+    </>
   );
 }
 
 /**
  * Persistent chronological ruler (`data-control="timeline"`): Play/Pause on the left (standard
- * media pattern), PV + price ruler with inline micro-legend in the center, and step 6 Event toggle
- * on the right. Chapter previous/next progression lives directly inside `StoryPanel`.
+ * media pattern) and the chart of the day, or of the event in the annex.
  */
 export function Timeline({
   run,
@@ -255,6 +224,7 @@ export function Timeline({
   const needleGap = phone ? NEEDLE_LABEL_GAP_MOBILE : NEEDLE_LABEL_GAP;
   const patternId = `ruler-neg-${useId().replace(/[^\w-]/g, "")}`;
   const playing = useStoryStore((s) => s.playing);
+  const alone = useStoryStore(counterfactualActive) && showChapters;
   const { goToChapter, scrubTo, play, pause } = useStoryStore.getState();
   const event = useEventStore((s) => s.event);
   const eventStatus = useEventStore((s) => s.status);
@@ -265,17 +235,26 @@ export function Timeline({
   const needleRef = useRef<HTMLDivElement>(null);
 
   const isEvent = showChapters && chapter === EVENT_CHAPTER;
-  // The tour draws the two-lane chart; «Hoy» keeps its single-lane profile until its own redesign.
-  const lanes = showChapters && !isEvent;
+  const lanes = !isEvent;
   const eventReady = isEvent && eventStatus === "ready" && event !== null;
   const last = run.steps - 1;
-  const texts = chapterTexts[locale];
   // One named mark per step of the day that has a moment of its own; the balance sits at the end.
   const marks = CHAPTERS.filter((c) => c.manifestKey !== null && c.id < BALANCE_CHAPTER).map((c) => ({
     id: c.id,
     step: chapterStep(run, c.id),
-    title: texts[c.id]?.title ?? "",
+    title: t[MARKS[c.id as keyof typeof MARKS]],
   }));
+  // Where the curve does not cross zero its two ends give it a scale.
+  const priceRange = useMemo(() => {
+    const { min, max } = seriesRange(run.numeric.price_es_eur_per_mwh);
+    const n = (v: number) => formatNumber(v, { digits: 0, locale });
+    return t.timelinePriceRange.replace("{min}", n(min)).replace("{max}", n(max));
+  }, [run, locale, t]);
+  // The power starts at zero: its top gives the scale.
+  const powerRange = useMemo(
+    () => t.timelinePowerRange.replace("{max}", formatNumber(powerLane(run, alone).top, { digits: 0, locale })),
+    [run, alone, locale, t],
+  );
   const ticks = useMemo(() => hourTicks(run.localTime, TICK_EVERY_HOURS), [run]);
 
   useEffect(() => {
@@ -323,6 +302,7 @@ export function Timeline({
     .replace("{price}", battery.find((r) => r.id === "price")?.value ?? "")
     .replace("{state}", battery.find((r) => r.id === "battery")?.value ?? "");
   const playSpan = formatNumber(playbackMinutes(run.steps, run.manifest.timestep_min), { digits: 1, locale });
+  const eventHz = (series: ArrayLike<number>) => formatQuantity(series[eventCursor] ?? 0, "Hz", { digits: 2, locale });
   const eventNeedleLabel = formatQuantity(eventSec, "s", { digits: 2, locale });
   const isPlaying = isEvent ? eventPlaying : playing;
   const speed = formatNumber(EVENT_PLAYBACK_SPEED, { digits: 1, locale });
@@ -355,7 +335,7 @@ export function Timeline({
           </span>
         </button>
 
-        <div className={lanes ? "ruler ruler--lanes" : showChapters ? "ruler" : "ruler ruler--plain"}>
+        <div className={lanes ? "ruler ruler--lanes" : "ruler"}>
           {showChapters && (
             <div className="ruler__head">
               <ol className="ruler__marks" aria-label={t.chapterMarks}>
@@ -376,8 +356,8 @@ export function Timeline({
                     </li>
                   ))}
                 {isEvent && (
-                  <li className="ruler__event-caption" aria-hidden="true">
-                    {t.timelineEventCaption}
+                  <li className="ruler__event-caption" aria-hidden="true" title={t.illustrative}>
+                    {event && t.timelineEventCaption.replace("{gfm}", eventHz(event.numeric.f_gfm_hz)).replace("{gfl}", eventHz(event.numeric.f_gfl_hz))}
                   </li>
                 )}
               </ol>
@@ -386,18 +366,28 @@ export function Timeline({
 
           {lanes && (
             <div className="ruler__labels" aria-hidden="true">
-              <span className="ruler__label">{t.timelineLanePrice}</span>
-              <span className="ruler__label">{t.timelineLanePower}</span>
+              <span className="ruler__label">
+                {t.timelineLanePrice} {priceRange && <span className="ruler__range">{priceRange}</span>}
+              </span>
+              <span className="ruler__label ruler__label--power">
+                <span>
+                  {t.timelineLanePower} <span className="ruler__range">{powerRange}</span>
+                </span>
+                <span className="ruler__keys">
+                  <span className="ruler__key ruler__key--sun">{t.timelineKeySun}</span>
+                  {!alone && <span className="ruler__key ruler__key--battery">{t.timelineKeyBattery}</span>}
+                  <span className="ruler__key ruler__key--lost">{t.timelineKeyLost}</span>
+                  {alone && <span>{t.valueCounterfactual}</span>}
+                </span>
+              </span>
             </div>
           )}
 
           <div className={lanes ? "ruler__track ruler__track--lanes" : "ruler__track"}>
             {isEvent ? (
               eventReady && <EventProfile event={event} />
-            ) : lanes ? (
-              <DayLanes run={run} patternId={patternId} />
             ) : (
-              <DayProfile run={run} patternId={patternId} />
+              <DayLanes run={run} patternId={patternId} alone={alone} />
             )}
             {isEvent ? (
               <input
@@ -470,43 +460,8 @@ export function Timeline({
                 </span>
               ))}
             </div>
-            {!isEvent && !lanes && (
-              <span className="ruler__legend">
-                <span className="ruler__legend-item">
-                  <span className="ruler__swatch ruler__swatch--pv" />
-                  {t.timelineLegendPv}
-                </span>
-                <span className="ruler__legend-item">
-                  <span className="ruler__swatch ruler__swatch--price" />
-                  {t.timelineLegendPrice}
-                </span>
-                <span className="ruler__legend-item">
-                  <span className="ruler__swatch ruler__swatch--neg" />
-                  {t.timelineLegendNeg}
-                </span>
-              </span>
-            )}
           </div>
         </div>
-
-        {isEvent && (
-          <>
-            <span className="timeline__axis-break" aria-hidden="true">
-              ‖
-            </span>
-            <button
-              type="button"
-              className="timeline__button timeline__event-mark"
-              aria-current="step"
-              aria-label={`${t.timelineAnnexShort} — ${texts[EVENT_CHAPTER]?.title ?? ""}`}
-              onClick={() => {
-                goToChapter(run, previousChapterId(EVENT_CHAPTER));
-              }}
-            >
-              {t.timelineAnnexShort}
-            </button>
-          </>
-        )}
       </div>
     </div>
   );

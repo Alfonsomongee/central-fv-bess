@@ -1,22 +1,19 @@
 /**
- * Startup rendering capability detection and 2-second frame-rate probe (ARCHITECTURE §7.4,
- * PRODUCT §9): chooses high-quality 3D, reduced-quality 3D, or deterministic pre-rendered video
- * fallback so no device ever sees a blank screen or a "use a desktop" warning.
+ * What this device can draw (PRODUCT §9): one of the four levels of the stage, or the recorded video, so nobody
+ * ever sees a blank screen or a "use a desktop" warning. It is only where the visit starts: from there the
+ * governor of the stage comes down a level when the frames arrive late.
  */
-import { useEffect, useState } from "react";
-import { prefersReducedMotion } from "../story/storyStore";
+import { useState } from "react";
+import { LEVEL_NAMES, type StageQuality } from "../stage/levels";
 
-export type SceneQuality = "high" | "low" | "video";
+export type SceneQuality = StageQuality | "video";
 
-export const PROBE_DURATION_MS = 2000;
-export const FPS_LOW_THRESHOLD = 30;
-export const FPS_VIDEO_THRESHOLD = 18;
+export const SCENE_QUALITIES: readonly SceneQuality[] = [...LEVEL_NAMES, "video"];
 
-/** Optional query override (`?quality=high|low|video`) for testing and diagnostics. */
+/** Optional query override (`?quality=ultra|high|medium|low|video`) for testing and diagnostics. */
 export function parseQualityOverride(search: string): SceneQuality | null {
   const raw = new URLSearchParams(search).get("quality");
-  if (raw === "high" || raw === "low" || raw === "video") return raw;
-  return null;
+  return SCENE_QUALITIES.find((q) => q === raw) ?? null;
 }
 
 /** True when `?render=clean` is active (used by `pnpm render:video` to capture bare 3D frames). */
@@ -24,18 +21,18 @@ export function isCleanRenderMode(search: string): boolean {
   return new URLSearchParams(search).get("render") === "clean";
 }
 
-/** Checks whether WebGL2 or WebGL1 can create a rendering context on this device. */
-export function detectWebGLSupport(): boolean {
-  if (typeof document === "undefined") return true;
+/** Name of the graphics processor as the browser tells it, "" if it keeps it, or null without WebGL2. */
+export function graphicsName(): string | null {
+  if (typeof document === "undefined") return "";
   try {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-    if (!gl) return false;
-    const lose = gl.getExtension("WEBGL_lose_context");
-    lose?.loseContext();
-    return true;
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return null;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name: unknown = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return typeof name === "string" ? name : "";
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -44,72 +41,55 @@ export function isMobileDevice(): boolean {
   return window.matchMedia("(max-width: 767px)").matches || window.matchMedia("(pointer: coarse)").matches;
 }
 
-/** Initial quality tier before the 2-second frame-rate probe completes. */
-export function initialSceneQuality(opts: {
-  readonly webglSupported: boolean;
+/** The processor draws, without a graphics card: a picture takes seconds. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software/i;
+/** Cards with memory of their own, and chips that draw like them. */
+const STRONG = /geforce rtx|quadro rtx|radeon (rx|pro)|apple m\d/i;
+/** Gibibytes under which a phone starts at the last level. */
+const SCARCE_MEMORY = 3;
+
+/** Where the visit starts, before any frame has been timed. */
+export function initialSceneQuality(device: {
+  readonly graphics: string | null;
   readonly isMobile: boolean;
+  readonly memoryGb: number | null;
   readonly override: SceneQuality | null;
 }): SceneQuality {
-  if (opts.override !== null) return opts.override;
-  if (!opts.webglSupported) return "video";
-  if (opts.isMobile) return "low";
-  return "high";
+  const { graphics, isMobile, memoryGb, override } = device;
+  if (override !== null) return override;
+  if (graphics === null || SOFTWARE.test(graphics)) return "video";
+  if (isMobile) return memoryGb !== null && memoryGb <= SCARCE_MEMORY ? "low" : "medium";
+  return STRONG.test(graphics) ? "ultra" : "high";
 }
 
-/** Quality downgrade rule applied after the 2-second startup probe (PRODUCT §9). */
-export function downgradeForFps(current: SceneQuality, avgFps: number): SceneQuality {
-  if (!Number.isFinite(avgFps) || avgFps <= 0) return current;
-  if (avgFps < FPS_VIDEO_THRESHOLD) return "video";
-  if (avgFps < FPS_LOW_THRESHOLD && current === "high") return "low";
-  return current;
+function measure(): SceneQuality {
+  if (typeof window === "undefined") return "high";
+  const memory = "deviceMemory" in navigator ? navigator.deviceMemory : null;
+  return initialSceneQuality({
+    graphics: graphicsName(),
+    isMobile: isMobileDevice(),
+    memoryGb: typeof memory === "number" ? memory : null,
+    override: parseQualityOverride(window.location.search),
+  });
 }
 
-/**
- * Resolves the rendering quality tier on mount and runs a 2-second rAF probe once the scene's
- * first WebGL frames are ready (skipped under `prefers-reduced-motion`, desktop or explicit
- * `?quality=` override) so initial glTF/shader compilation stutter never triggers a false fallback.
- */
-export function useSceneQuality(probeReady = true): {
-  readonly quality: SceneQuality;
-  readonly forceVideo: () => void;
-} {
-  const [override] = useState<SceneQuality | null>(() =>
-    typeof window === "undefined" ? null : parseQualityOverride(window.location.search),
-  );
-  const [quality, setQuality] = useState<SceneQuality>(() =>
-    initialSceneQuality({
-      webglSupported: detectWebGLSupport(),
-      isMobile: isMobileDevice(),
-      override,
-    }),
-  );
+let settled: SceneQuality | null = null;
 
-  useEffect(() => {
-    if (!probeReady || override !== null || quality === "video" || prefersReducedMotion()) return;
-    if (!isMobileDevice()) return;
-    let raf = 0;
-    let frames = 0;
-    let start = 0;
-    const tick = (now: number) => {
-      if (start === 0) start = now;
-      else frames += 1;
-      const elapsed = now - start;
-      if (elapsed >= PROBE_DURATION_MS) {
-        const avgFps = frames > 0 ? (frames * 1000) / elapsed : 0;
-        setQuality((cur) => downgradeForFps(cur, avgFps));
-        return;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-    };
-  }, [probeReady, override, quality]);
+/** Why the scene leaves its place to the video: its pace, or a graphics device that went away twice. */
+export type GiveUp = "slow" | "lost";
 
+/** The scene was too much for this machine, and the visit goes on with the video. */
+export const sceneGivenUp = (): boolean => settled === "video";
+
+/** The level of this visit, the same on every page, and how to leave the scene for the video. */
+export function useSceneQuality(): { readonly quality: SceneQuality; readonly forceVideo: (reason: GiveUp) => void } {
+  const [quality, setQuality] = useState<SceneQuality>(() => (settled ??= measure()));
   return {
     quality,
-    forceVideo: () => {
+    forceVideo: (reason) => {
+      // Whoever asked for a level by hand keeps it, however slow it is.
+      if (reason === "slow" && parseQualityOverride(window.location.search) !== null) return;
+      settled = "video";
       setQuality("video");
     },
   };

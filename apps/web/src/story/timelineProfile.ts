@@ -153,57 +153,6 @@ export function fractionOf(index: number, n: number): number {
   return Math.min(1, Math.max(0, index / (n - 1)));
 }
 
-/** Vertical scale of the power lane: where the zero line falls and how many px one MW takes. */
-export interface PowerLaneScale {
-  readonly zeroY: number;
-  readonly unitPx: number;
-  /** MW that fit above the zero line (sun, and the battery storing). */
-  readonly up: number;
-  /** MW that fit below the zero line (the battery delivering). */
-  readonly down: number;
-}
-
-/**
- * The power lane has the zero line inside it: the sun and the battery storing go up, the battery
- * delivering goes down (DESIGN §2.4: the side of zero gives the sense). `sunMw` is the largest of the
- * upward series, `bessMw` the battery power with the project sign (> 0 delivers).
- */
-export function powerLaneScale(sunMw: ArrayLike<number>, bessMw: ArrayLike<number>, height: number): PowerLaneScale {
-  let storeMax = 0;
-  let deliverMax = 0;
-  for (let i = 0; i < bessMw.length; i++) {
-    const v = finite(bessMw[i]);
-    storeMax = Math.max(storeMax, -v);
-    deliverMax = Math.max(deliverMax, v);
-  }
-  const up = Math.max(seriesMax(sunMw), storeMax);
-  const down = deliverMax;
-  const total = up + down;
-  if (total <= 0) return { zeroY: height, unitPx: 0, up, down };
-  return { zeroY: (up / total) * height, unitPx: height / total, up, down };
-}
-
-/** Closed area between the zero line and a non-negative magnitude, going up or down from the line. */
-export function bandPath(magnitudes: ArrayLike<number>, scale: PowerLaneScale, direction: "up" | "down"): string {
-  const n = magnitudes.length;
-  if (n === 0) return "";
-  const sign = direction === "up" ? -1 : 1;
-  const y = (v: number): string => fmt(scale.zeroY + sign * Math.max(0, finite(v)) * scale.unitPx);
-  const parts = [`M0 ${fmt(scale.zeroY)}`];
-  for (let i = 0; i < n; i++) parts.push(`L${fmt(i)} ${y(magnitudes[i] ?? 0)}`);
-  parts.push(`L${fmt(n - 1)} ${fmt(scale.zeroY)}Z`);
-  return parts.join("");
-}
-
-/** Open line along the top of an upward magnitude (the outline of the sun that was available). */
-export function topLinePath(magnitudes: ArrayLike<number>, scale: PowerLaneScale): string {
-  const parts: string[] = [];
-  for (let i = 0; i < magnitudes.length; i++) {
-    parts.push(`${i === 0 ? "M" : "L"}${fmt(i)} ${fmt(scale.zeroY - Math.max(0, finite(magnitudes[i])) * scale.unitPx)}`);
-  }
-  return parts.join("");
-}
-
 export interface ProfileSummaryInput {
   readonly localTime: readonly string[];
   readonly timestepMin: number;

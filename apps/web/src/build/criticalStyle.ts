@@ -1,6 +1,5 @@
 /**
- * Tags written into `index.html` at build time, so the first frame is already dark (the blank page
- * before the stylesheet arrives was white) and canonical/Open Graph URLs come from one site config.
+ * Tags written into `index.html` at build time, so the first frame already has the colour of the wall and canonical/Open Graph URLs come from one site config.
  * Imported by `vite.config.ts`, so it reads modules by relative path.
  */
 import type { HtmlTagDescriptor } from "vite";
@@ -33,7 +32,7 @@ export function criticalHeadTags(
   const base = normalizeSiteUrl(siteUrl);
   return [
     ...fontPreloadTags(fontPaths),
-    { tag: "meta", attrs: { name: "color-scheme", content: "dark" }, injectTo: "head" },
+    { tag: "meta", attrs: { name: "color-scheme", content: "light" }, injectTo: "head" },
     { tag: "meta", attrs: { name: "theme-color", content: color.bg }, injectTo: "head" },
     { tag: "meta", attrs: { property: "og:url", content: `${base}/` }, injectTo: "head" },
     { tag: "meta", attrs: { property: "og:image", content: `${base}/og.png` }, injectTo: "head" },

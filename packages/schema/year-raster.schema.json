@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alfonsomongee/central-fv-bess/packages/schema/year-raster.schema.json",
+  "title": "YearRaster",
+  "description": "`runs/year-raster.json`: how to read `runs/year-raster.bin`, the published year by quarters of an hour (ADR 0047).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fictional_plant_disclaimer",
+    "engine_version",
+    "registry_hash",
+    "year",
+    "binary",
+    "time",
+    "signals"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "fictional_plant_disclaimer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "year": {
+      "description": "The daily table that these quarters add up to.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "table_sha256",
+        "period_start_local",
+        "period_end_local"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "table_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Of its `dates` and `days`, as compact JSON."
+        },
+        "period_start_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "period_end_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "binary": {
+      "description": "The file is a gzip stream of its own, whatever the server does.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "compression",
+        "raw_sha256",
+        "raw_bytes",
+        "dtype",
+        "byte_order",
+        "nodata",
+        "order",
+        "shape"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compression": {
+          "const": "gzip"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Of the bytes once decompressed."
+        },
+        "raw_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dtype": {
+          "const": "int16"
+        },
+        "byte_order": {
+          "const": "little"
+        },
+        "nodata": {
+          "const": -32768
+        },
+        "order": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "enum": [
+              "signal",
+              "day",
+              "quarter"
+            ]
+          },
+          "description": "From the slowest index to the fastest."
+        },
+        "shape": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timezone",
+        "quarter_min",
+        "columns",
+        "dst_days"
+      ],
+      "properties": {
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quarter_min": {
+          "const": 15
+        },
+        "columns": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What a column is."
+        },
+        "dst_days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DstDay"
+          }
+        }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/RasterSignal"
+      },
+      "description": "In the order of the first index."
+    }
+  },
+  "$defs": {
+    "RasterSignal": {
+      "description": "value = offset + scale * integer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "unit",
+        "description",
+        "scale",
+        "offset",
+        "min",
+        "max",
+        "max_error"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "offset": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number",
+          "description": "Of the year, before quantising."
+        },
+        "max": {
+          "type": "number",
+          "description": "Of the year, before quantising."
+        },
+        "max_error": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Largest quantisation error found; never above half a `scale`."
+        }
+      }
+    },
+    "DstDay": {
+      "description": "A day whose clock changes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_local",
+        "day_index",
+        "quarters",
+        "columns",
+        "second_pass"
+      ],
+      "properties": {
+        "date_local": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "day_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarters": {
+          "type": "integer",
+          "enum": [
+            92,
+            100
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 95
+          },
+          "description": "Columns of 02:00 to 02:45."
+        },
+        "second_pass": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "description": "Day of 100 quarters: the raster has the first 02:00 to 02:45 and this has the second one, by signal and quantised the same way. Null in the day of 92, whose columns are `nodata`."
+        }
+      }
+    }
+  }
+}

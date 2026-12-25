@@ -1,6 +1,7 @@
 /** `/operacion` spells every acronym out where it is first read (DESIGN §7.2). */
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { withoutScene } from "./device";
 import { stubLiveRuns } from "./liveRuns";
 
 const LANGUAGES = [
@@ -19,6 +20,7 @@ function glossary(): string[][] {
 for (const { path, column } of LANGUAGES) {
   for (const width of [390, 1440]) {
     test(`${path} at ${String(width)} px explains its acronyms`, async ({ page }) => {
+      await withoutScene(page);
       await stubLiveRuns(page);
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path, { waitUntil: "domcontentloaded" });
@@ -44,7 +46,7 @@ for (const { path, column } of LANGUAGES) {
         if (!first) continue;
         const inFull = read.slice(Math.max(0, first.index - words.length - 2), first.index + term.length + 1).toLowerCase();
         const spelled = inFull === `${words} (${term})`.toLowerCase() || read.slice(first.index).startsWith(`${term}: ${words}`);
-        expect(spelled || notes.includes(`${term}${words}`), `${term}: «${inFull}»`).toBe(true);
+        expect.soft(spelled || notes.includes(`${term}${words}`), `${term}: «${inFull}»`).toBe(true);
       }
     });
   }

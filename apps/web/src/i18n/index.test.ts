@@ -25,15 +25,8 @@ describe("i18n", () => {
     expect(messages.es.crTodayPv).toBe("Solar producida");
     expect(messages.en.crTodayPv).toBe("Solar generated");
     // The run's battery series is the optimum dispatch, not the strategy the table may highlight.
-    expect(messages.es.crTodayBess).toBe("Descarga de la batería (óptimo)");
-    expect(messages.en.crTodayBess).toBe("Battery discharge (optimum)");
-  });
-
-  it("takes the time step of the subtitle from the run, with no figure written in the text", () => {
-    for (const text of [messages.es.crSubtitle, messages.en.crSubtitle]) {
-      expect(text).toContain("{minutes}");
-      expect(text).not.toMatch(/\d/);
-    }
+    expect(messages.es.crTodayBessSub).toContain("(óptimo)");
+    expect(messages.en.crTodayBessSub).toContain("(optimum)");
   });
 
   it("reads the locale from the /en prefix only", () => {
@@ -88,8 +81,6 @@ describe("i18n", () => {
 
   it("keeps no unexpected identical strings between ES and EN (A-26)", () => {
     const allowedIdentical = [
-      "crReactivePoi",
-      "crVoltagePoi",
       "degColSoh",
       "eventGflLabel",
       "eventGfmLabel",
@@ -99,7 +90,6 @@ describe("i18n", () => {
       "hiwPvgisAttribution",
       "no",
       "plantName",
-      "plantNameShort",
       "skillErrorWord",
       "speedFactor",
       "trendBessSoc",

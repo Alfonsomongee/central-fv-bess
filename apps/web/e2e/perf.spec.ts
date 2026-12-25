@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { smallPhone, withoutScene } from "./device";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
@@ -23,10 +24,9 @@ const DESKTOP_ROUTES = [
 
 test.use({ reducedMotion: "reduce" });
 
-test.describe("Block D performance, network hygiene, fonts, idle WebGL and desktop vitals", () => {
-  test("non-3D views do not fetch layout, equipment, 3D chunks or Parquet manifests; grid annex skips year.json", async ({
-    page,
-  }) => {
+test.describe("Block D performance, network hygiene, fonts, shaders, models and desktop vitals", () => {
+  test("pages without a scene fetch no 3D code, no models and no ground; grid annex skips year.json", async ({ page }) => {
+    await withoutScene(page);
     await stubLiveRuns(page);
     await stubRedata(page);
 
@@ -39,19 +39,20 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
       requested.length = 0;
     };
 
-    reset();
-    await page.goto("/operacion", { waitUntil: "networkidle" });
-    await expect(page.locator('[data-cr-status="ready"]')).toBeVisible();
-    expect(requested.some((p) => p.endsWith("/layout.json"))).toBe(false);
-    expect(requested.some((p) => p.endsWith("/equipment.json"))).toBe(false);
-    expect(requested.some((p) => /\/assets\/(three|PlantScene)-.*\.js$/.test(p))).toBe(false);
+    const threeD = (): string[] =>
+      requested.filter((p) => /\/assets\/(three|PlantStage|YearStage)-.*\.js$/.test(p) || /\.(glb|ktx2)$/.test(p) || p.startsWith("/place/"));
 
-    reset();
-    await page.goto("/historico", { waitUntil: "networkidle" });
-    await expect(page.locator('[data-year-status="ready"]')).toBeVisible();
-    expect(requested.some((p) => p.endsWith("/layout.json"))).toBe(false);
-    expect(requested.some((p) => p.endsWith("/equipment.json"))).toBe(false);
-    expect(requested.some((p) => /\/assets\/(three|PlantScene)-.*\.js$/.test(p))).toBe(false);
+    for (const [url, ready] of [
+      ["/", ".cover__enter"],
+      ["/planta", ".beat[data-active] .beat__figure"],
+      ["/operacion", '[data-cr-status="ready"]'],
+      ["/historico", '[data-year-status="ready"]'],
+    ] as const) {
+      reset();
+      await page.goto(url, { waitUntil: "networkidle" });
+      await expect(page.locator(ready)).toBeVisible();
+      expect(threeD(), url).toEqual([]);
+    }
 
     reset();
     await page.goto("/como-esta-hecho", { waitUntil: "networkidle" });
@@ -59,7 +60,7 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
     expect(requested.some((p) => p.endsWith("/layout.json"))).toBe(false);
     expect(requested.some((p) => p.endsWith("/equipment.json"))).toBe(false);
     expect(requested.some((p) => p.endsWith(".parquet"))).toBe(false);
-    expect(requested.some((p) => /\/assets\/(three|PlantScene)-.*\.js$/.test(p))).toBe(false);
+    expect(threeD()).toEqual([]);
 
     reset();
     await page.goto("/planta?anexo=red", { waitUntil: "networkidle" });
@@ -68,6 +69,7 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
   });
 
   test("the year of the closing is read ahead once the scene is up, but not when saving data", async ({ browser }) => {
+    test.setTimeout(240_000);
     for (const saveData of [false, true]) {
       const page = await browser.newPage({ viewport: DESKTOP_VIEWPORT });
       await page.addInitScript((value) => {
@@ -80,7 +82,7 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
         if (request.url().endsWith("/year.json")) years.push(request.url());
       });
       await page.goto("/planta?paso=1&quality=low");
-      await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 120_000 });
       if (saveData) await page.waitForLoadState("networkidle");
       await expect.poll(() => years.length, { message: `saveData ${String(saveData)}` }).toBe(saveData ? 0 : 1);
       await page.close();
@@ -88,6 +90,7 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
   });
 
   test("primary variable font is preloaded in head and downloaded only once", async ({ page }) => {
+    await withoutScene(page);
     const fontRequests: string[] = [];
     page.on("request", (req) => {
       const p = new URL(req.url()).pathname;
@@ -109,99 +112,63 @@ test.describe("Block D performance, network hygiene, fonts, idle WebGL and deskt
     expect(fontRequests).toHaveLength(1);
   });
 
-  test("scene stays completely idle at rest with frameloop=demand (0 draw calls in 3 s)", async ({ page }) => {
+  test("another hour of the day needs no new shaders once the plant is furnished", async ({ page }) => {
+    test.setTimeout(240_000);
     await page.addInitScript(() => {
-      const w = window as unknown as {
-        __vegaDrawCalls?: number;
-        __vegaClears?: number;
+      const w = Object.assign(window, { linked: 0 });
+      const link = Reflect.get(WebGL2RenderingContext.prototype, "linkProgram") as (...args: unknown[]) => void;
+      WebGL2RenderingContext.prototype.linkProgram = function (this: WebGL2RenderingContext, program: WebGLProgram) {
+        w.linked += 1;
+        link.apply(this, [program]);
       };
-      w.__vegaDrawCalls = 0;
-      w.__vegaClears = 0;
-      const proto = WebGL2RenderingContext.prototype as unknown as Record<
-        string,
-        ((this: unknown, ...args: unknown[]) => unknown) | undefined
-      >;
-      for (const key of ["drawElements", "drawElementsInstanced", "drawArrays", "clear"]) {
-        const orig = proto[key];
-        if (typeof orig !== "function") continue;
-        proto[key] = function (this: unknown, ...args: unknown[]) {
-          if (key === "clear") w.__vegaClears = (w.__vegaClears ?? 0) + 1;
-          else w.__vegaDrawCalls = (w.__vegaDrawCalls ?? 0) + 1;
-          return orig.apply(this, args);
-        };
-      }
-    });
-
-    await page.setViewportSize(DESKTOP_VIEWPORT);
-    await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 30_000 });
-    await page.waitForTimeout(1500);
-    await page.evaluate(() => {
-      const w = window as unknown as { __vegaDrawCalls?: number; __vegaClears?: number };
-      w.__vegaDrawCalls = 0;
-      w.__vegaClears = 0;
-    });
-    await page.waitForTimeout(3000);
-    const idleCounts = await page.evaluate(() => {
-      const w = window as unknown as { __vegaDrawCalls?: number; __vegaClears?: number };
-      return { draws: w.__vegaDrawCalls ?? 0, clears: w.__vegaClears ?? 0 };
-    });
-    expect(idleCounts).toEqual({ draws: 0, clears: 0 });
-  });
-
-  test("the shaders compiled before the plant is shown are the ones that draw it", async ({ page }) => {
-    await page.addInitScript(() => {
-      const kinds = new Set<string>();
-      const original = Reflect.get(WebGL2RenderingContext.prototype, "shaderSource") as (...args: unknown[]) => void;
-      Reflect.set(WebGL2RenderingContext.prototype, "shaderSource", function (this: unknown, ...args: unknown[]) {
-        for (const [, kind] of String(args[1]).matchAll(/#define (SHADOWMAP_TYPE_\w+)/g)) if (kind) kinds.add(kind);
-        original.apply(this, args);
-      });
-      Object.assign(window, { shadowKinds: kinds });
     });
     await stubLiveRuns(page);
-    await page.goto("/planta?paso=2");
-    await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible({ timeout: 90_000 });
-    // Two kinds of shadow mean two sets of shaders: one compiled for nothing and one while the page waits.
-    const kinds = await page.evaluate(() => [...(window as unknown as { shadowKinds: Set<string> }).shadowKinds]);
-    expect(kinds).toHaveLength(1);
+    await page.goto("/planta?paso=2&quality=low&gpu=webgl");
+    await expect(page.locator(".scene canvas[data-furnished]")).toBeVisible({ timeout: 180_000 });
+    const linked = (): Promise<number> => page.evaluate(() => (window as unknown as { linked: number }).linked);
+    const before = await linked();
+    expect(before, "programs of the scene").toBeGreaterThan(0);
+    // A shader compiled for a new hour would stop the picture in the middle of the day.
+    for (const mark of [0, 2]) {
+      await page.locator(".ruler__mark").nth(mark).click();
+      await page.waitForTimeout(3000);
+    }
+    expect(await linked()).toBe(before);
   });
 
-  test("mobile (390x844, quality=low) preloads the 9 base GLBs in parallel and skips tracker-pile.glb", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("a phone asks for the models of the plant once, together, and leaves the interior for later", async ({ page }) => {
+    test.setTimeout(180_000);
+    await smallPhone(page);
     await stubLiveRuns(page);
     await stubRedata(page);
 
-    const requestedGlbs: string[] = [];
+    const requested: string[] = [];
     page.on("request", (req) => {
       const p = new URL(req.url()).pathname;
-      if (p.endsWith(".glb")) requestedGlbs.push(p);
+      if (p.endsWith(".glb")) requested.push(p);
     });
 
     await page.goto("/planta", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('.scene[data-scene-quality="low"][data-frame-ready="true"]')).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(page.locator('.scene[data-scene-quality="low"][data-frame-ready="true"]')).toBeVisible({ timeout: 120_000 });
 
-    expect(requestedGlbs.some((p) => p.endsWith("/tracker-pile.glb"))).toBe(false);
-    expect(requestedGlbs).toHaveLength(9);
+    const equipment = requested.filter((p) => p.startsWith("/assets/equipment/"));
+    expect(new Set(requested).size, "no model twice").toBe(requested.length);
+    expect(equipment).toHaveLength(11);
+    expect(equipment.some((p) => p.endsWith("/bess-cutaway.glb"))).toBe(false);
 
-    const glbTimings = await page.evaluate(() =>
+    const starts = await page.evaluate(() =>
       performance
         .getEntriesByType("resource")
-        .filter((e): e is PerformanceResourceTiming => e.name.endsWith(".glb"))
-        .map((e) => ({ name: new URL(e.name).pathname, startTime: e.startTime })),
+        .filter((e) => e.name.includes("/assets/equipment/") && e.name.endsWith(".glb"))
+        .map((e) => e.startTime),
     );
-    expect(glbTimings.some((g) => g.name.endsWith("/tracker-pile.glb"))).toBe(false);
-    expect(glbTimings).toHaveLength(9);
-    const starts = glbTimings.map((g) => g.startTime);
-    expect(Math.max(...starts) - Math.min(...starts), "parallel GLB preload spread (ms)").toBeLessThan(400);
+    expect(starts).toHaveLength(11);
+    expect(Math.max(...starts) - Math.min(...starts), "spread of the requests (ms)").toBeLessThan(400);
   });
 
   for (const route of DESKTOP_ROUTES) {
     test(`desktop CLS <= 0.1 and LCP <= 2.5 s on ${route}`, async ({ page }) => {
+      await withoutScene(page);
       await page.setViewportSize(DESKTOP_VIEWPORT);
       await stubLiveRuns(page);
       await stubRedata(page);

@@ -13,6 +13,12 @@ export interface HistoryIndex {
     [k: string]: ArchiveFile;
   };
   /**
+   * The same for the files of `context/`. Apart, so that `files` keeps the two kinds of path it always had.
+   */
+  context_files?: {
+    [k: string]: ArchiveFile;
+  };
+  /**
    * One entry per observed day, oldest first.
    */
   days: ArchivedDay[];
@@ -37,4 +43,8 @@ export interface ArchivedDay {
    * A manifest, or the manifests of the month by date. Null for days archived before 2026-12-22.
    */
   manifest: string | null;
+  /**
+   * Air and intraday prices of the day (`day-context.schema.json`). Absent in days archived before ADR 0047.
+   */
+  context?: string;
 }

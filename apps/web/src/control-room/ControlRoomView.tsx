@@ -1,25 +1,27 @@
 /**
- * Control room screen `/operacion` (PRODUCT §7, DESIGN §2.1 & §4): one ISA-101 page for the day
- * chosen in the selector, on the same run store and timeline clock as `/planta`. This file decides
- * which day it is and what to say when it cannot be shown; `DayPanels` draws it.
+ * `/operacion` (PRODUCT §7): the plant now, or on the day chosen in the selector, on the same run store and
+ * clock as `/planta`. This file decides which day it is and what to say when it cannot be shown; `DayScreen`
+ * and `DaySections` draw it.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DataCredits } from "../DataCredits";
 import { loadArchiveIndex } from "../data/archive";
 import { nowPosition, observedUntil, formatLocalTime, publicationTime, usableRealDay, type DaySource, type RealDayKind } from "../data/live";
 import { formatDay } from "../data/localDate";
-import { plantStatus } from "../data/plantState";
 import { PUBLISHED_RUN_DATE, RunIntegrityError, type RunData, type RunSource } from "../data/run";
 import { useSceneData } from "../data/sceneData";
-import { useRunStore, valueAt } from "../data/store";
+import { loadDayAir, type PublishedAir } from "../data/dayAir";
+import { useRunStore } from "../data/store";
 import { useTopologyStore } from "../data/topology";
 import { StatusNotice } from "../errors/StatusNotice";
 import { useDocumentLocale, useLocale, useMessages, type Messages } from "../i18n";
 import { TopBar } from "../TopBar";
-import { DayPanels } from "./DayPanels";
+import { DayScreen, publicationAge } from "./DayScreen";
+import { DaySections } from "./DaySections";
 import { DayTabs } from "./DayTabs";
 import { dayOf, resolveDay, type DayContext, type DayFallback, type DayNotice, type ShownDay } from "./shownDay";
 import { useControlRoomUrl, useDayChoice } from "./useControlRoomUrl";
+import { useFollowNow } from "./useFollowNow";
 import { useLiveIndex } from "./useLiveIndex";
 
 const NOTE: Readonly<Record<ShownDay, keyof Messages>> = {
@@ -86,22 +88,34 @@ function useRefreshed(run: RunData | null, source: RunSource | null): boolean {
   return refreshed;
 }
 
-function StatusBadge({ run }: { readonly run: RunData }) {
-  const t = useMessages();
-  const step = useRunStore((s) => s.step);
-  const tone = plantStatus(valueAt(run, "p_pv_mw", step), valueAt(run, "p_bess_mw", step));
-  const text = {
-    charging: t.crStatusCharging,
-    discharging: t.crStatusDischarging,
-    exporting: t.crStatusExporting,
-    idle: t.crStatusIdle,
-  }[tone];
-  return (
-    <span className="cr-status-badge" data-tone={tone}>
-      {text}
-    </span>
-  );
+/** The air of the day on screen, `null` without it and `undefined` while it comes: the day is whole all the same. */
+function useDayAir(source: RunSource | null): PublishedAir | null | undefined {
+  const file = source?.context;
+  const [air, setAir] = useState<{ readonly url: string; readonly air: PublishedAir | null } | null>(null);
+  useEffect(() => {
+    if (!file) return undefined;
+    let gone = false;
+    loadDayAir(file).then(
+      (loaded) => {
+        if (!gone) setAir({ url: file.url, air: loaded });
+      },
+      () => {
+        if (!gone) setAir({ url: file.url, air: null });
+      },
+    );
+    return () => {
+      gone = true;
+    };
+  }, [file]);
+  if (!file) return null;
+  return air?.url === file.url ? air.air : undefined;
 }
+
+const TITLE: Readonly<Partial<Record<ShownDay, keyof Messages>>> = {
+  observed: "nowTitleObserved",
+  today: "nowTitleToday",
+  scheduled: "nowTitleScheduled",
+};
 
 export function ControlRoomView() {
   const t = useMessages();
@@ -116,6 +130,7 @@ export function ControlRoomView() {
   const registryStatus = useSceneData((s) => s.registryStatus);
   const registry = useSceneData((s) => s.registry);
   const loadRegistryOnly = useSceneData((s) => s.loadRegistryOnly);
+  const loadScene = useSceneData((s) => s.load);
   const topologyStatus = useTopologyStore((s) => s.status);
   const topology = useTopologyStore((s) => s.topology);
   const loadTopology = useTopologyStore((s) => s.load);
@@ -127,9 +142,10 @@ export function ControlRoomView() {
   const { view, archiveStart } = useDayView({ choice, live, today, registryHash, topologyHash });
 
   useEffect(() => {
-    void loadRegistryOnly();
+    // The figures first; the layout and the equipment are for the scene, and the page stands without them.
+    void loadRegistryOnly().then(loadScene);
     void loadTopology();
-  }, [loadRegistryOnly, loadTopology]);
+  }, [loadRegistryOnly, loadScene, loadTopology]);
   useEffect(() => {
     if (view.state === "run") void loadRun(view.source);
   }, [view, loadRun]);
@@ -144,7 +160,9 @@ export function ControlRoomView() {
   const dayShown = loaded ? dayOf(loaded.shown) : null;
 
   const shownByDefault = view.state === "run" && view.day !== "archived" && view.fallback === null ? view.day : null;
-  useControlRoomUrl(arrived ? run : null, choice ?? (shownByDefault === "extreme" ? null : shownByDefault));
+  const { nowStep, following, follow } = useFollowNow(arrived && dayShown === "today" ? run : null, now);
+  useControlRoomUrl(arrived ? run : null, choice ?? (shownByDefault === "extreme" ? null : shownByDefault), following);
+  const air = useDayAir(loaded?.shown ?? null);
   const refreshed = useRefreshed(arrived ? run : null, arrived ? shown : null);
 
   const mismatch =
@@ -203,7 +221,7 @@ export function ControlRoomView() {
     return (
       <div className="cr-page" data-cr-status="loading">
         <TopBar />
-        <main className="cr-main" aria-label={t.crHeading}>
+        <main aria-label={t.nowTitleToday}>
           <p className="view-loading" role="status">
             {t.viewLoadingControlRoom}
           </p>
@@ -227,14 +245,11 @@ export function ControlRoomView() {
       ? t.crTodayStaleNote.replace("{date}", formatDay(loaded.run.manifest.date, locale))
       : null;
   const published = (() => {
-    const at =
-      loaded?.shown.publishedUtc !== undefined && timeZone !== null
-        ? publicationTime(loaded.shown.publishedUtc, now, timeZone, locale)
-        : null;
-    if (at === null) return null;
-    return at.day === null
-      ? t.crLivePublishedAt.replace("{published}", at.time)
-      : t.crLivePublishedOn.replace("{date}", at.day).replace("{published}", at.time);
+    const at = loaded?.shown.publishedUtc;
+    const time = at !== undefined && timeZone !== null ? publicationTime(at, now, timeZone, locale) : null;
+    if (at === undefined || time === null) return null;
+    const text = time.day === null ? t.crLivePublishedAt : t.crLivePublishedOn.replace("{date}", time.day);
+    return text.replace("{published}", time.time).replace("{age}", publicationAge(at, now, locale) ?? "");
   })();
   const observedAt = loaded && dayShown === "today" ? observedUntil(loaded.run) : null;
   const observed =
@@ -243,57 +258,64 @@ export function ControlRoomView() {
       : null;
   const note = fallback ?? (dayShown === null ? null : t[NOTE[dayShown]]);
 
+  const title = (() => {
+    if (!loaded || dayShown === null) return t.nowTitleToday;
+    if (dayShown === "today" && nowStep !== null && following) return t.nowTitleNow;
+    const name = stale === null ? TITLE[dayShown] : undefined;
+    return name === undefined ? t.nowTitleDate.replace("{date}", formatDay(loaded.run.manifest.date, locale)) : t[name];
+  })();
+  const status = fallback === null ? [observed, published].filter((x) => x !== null).join(" ") : "";
+  const warning = fallback ?? stale;
+  const head = (
+    <header className="now__head">
+      <h1 className="now__title">{title}</h1>
+      <p className="now__status" role="status">
+        {loaded && !arrived && problem === null ? t.crDayLoading : warning === null ? status : null}
+        {warning !== null && arrived && <span data-testid="cr-live-degraded">{warning}</span>}
+      </p>
+      <DayTabs
+        dates={dates}
+        archivedDate={pressed === "archived" ? choice : null}
+        today={today}
+        pressed={pressed}
+        onChoose={(day) => {
+          if (day === "today") follow();
+          choose(day);
+        }}
+      />
+    </header>
+  );
+
   return (
     <div className="cr-page" data-cr-status={problem === null ? "ready" : view.state === "notice" ? "notice" : "error"}>
       <TopBar />
-      <div className="cr-strip">
-        <div className="cr-strip__top">
-          <div className="cr-strip__intro">
-            <h1 className="cr-strip__title">{t.crHeading}</h1>
-            {loaded && (
-              <p className="cr-strip__subtitle">
-                {t.crSubtitle.replace("{minutes}", String(loaded.run.manifest.timestep_min))}
+      <main aria-label={t.nowTitleToday} aria-busy={loaded !== null && !arrived}>
+        {problem !== null && head}
+        {problem ??
+          (loaded && dayShown && (
+            <>
+              <DayScreen
+                run={loaded.run}
+                day={dayShown}
+                air={air ?? null}
+                registry={loaded.registry}
+                topology={loaded.topology}
+                nowStep={following ? null : nowStep}
+                onNow={follow}
+                head={head}
+              />
+              <DaySections run={loaded.run} day={dayShown} air={air} registry={loaded.registry} />
+              <p className="sr-only" role="status">
+                {refreshed && published !== null ? t.crLiveRefreshed.replace("{published}", published) : ""}
               </p>
-            )}
-          </div>
-          <DayTabs
-            dates={dates}
-            archivedDate={pressed === "archived" ? choice : null}
-            pressed={pressed}
-            onChoose={choose}
-          />
-          <div className="cr-strip__status">
-            {problem === null &&
-              (arrived || !loaded ? (
-                run && <StatusBadge run={run} />
-              ) : (
-                <span role="status">{t.crDayLoading}</span>
-              ))}
-          </div>
-        </div>
-      </div>
-      {problem ??
-        (loaded && dayShown && (
-          <>
-            <DayPanels
-              run={loaded.run}
-              day={dayShown}
-              registry={loaded.registry}
-              topology={loaded.topology}
-              warning={fallback ?? stale}
-              busy={!arrived}
-            />
-            <p className="sr-only" role="status">
-              {refreshed && published !== null ? t.crLiveRefreshed.replace("{published}", published) : ""}
-            </p>
-            <footer className="cr-footer">
-              <p className="cr-footer__text" data-testid="cr-day-note">
-                {[note, ...(fallback === null ? [observed, published, stale] : [])].filter((x) => x !== null).join(" · ")} ·{" "}
-                <DataCredits /> · {t.crModelNote}
-              </p>
-            </footer>
-          </>
-        ))}
+              <footer className="now__sources">
+                <p data-testid="cr-day-note">
+                  {[note, ...(fallback === null ? [observed, published, stale] : [])].filter((x) => x !== null).join(" ")} <DataCredits /> {t.crModelNote} {t.crSceneNote}
+                </p>
+              </footer>
+            </>
+          ))}
+      </main>
     </div>
   );
 }

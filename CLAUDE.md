@@ -31,13 +31,13 @@ inventada. Diseño: `docs/adr/0001` a `0004`. Repositorio **público** (Apache-2
    **Honestidad pública.** Disclaimer de planta ficticia siempre visible; contrafactuales etiquetados;
    el modelo dinámico es RMS, no EMT, y la UI lo dice. Nada de marcas reales de equipos.
 6. **Simplicidad cerrada.** Vista principal con ≤ 5 controles y ≤ 5 valores; nada fuera de
-   `docs/PRODUCT.md` sin cambiar antes ese documento. Estética sobria (DESIGN): sin degradados,
+   `docs/PRODUCT.md` sin cambiar antes ese documento. Estética sobria (DESIGN): sin degradados decorativos,
    glassmorphism, emojis, iconos decorativos ni copy de marketing; ISA-101 solo en la sala de control.
 7. **Reutiliza herramientas validadas** antes que escribir solvers propios: pvlib (FV), pandapower
    (flujo de cargas, cortocircuito), ANDES con modelos genéricos WECC (dinámica RMS), HiGHS (optimización).
 
 ## Stack
-pnpm workspaces + uv · TypeScript estricto · Python 3.12 · Vite 7 (ADR 0008) + React 19 + React Three Fiber ·
+pnpm workspaces + uv · TypeScript estricto · Python 3.12 · Vite 7 (ADR 0008) + React 19 + three.js (WebGPU/WebGL2, ADR 0046) ·
 Zustand · uPlot · FastAPI · Supabase (Postgres + Storage) · Parquet para series · Vercel.
 Dependencias nuevas fuera de esta lista: solo con ADR en `docs/adr/`.
 
@@ -59,7 +59,7 @@ packages/units    formato de magnitudes            packages/ui-tokens  tokens de
 data/registry     parámetros con fuente            data/topology     unifilar + red pandapower/ANDES
 data/assets       equipos (IEC 81346)              data/legacy       v0 extraída (solo lectura)
 data/weather      meteorología + SOURCE.md         data/market       precios de mercado + SOURCE.md
-assets-src/       generadores TS de modelos      .mcp.json         MCP de Blender (opcional)
+assets-src/       scripts Blender de modelos     .mcp.json         MCP de Blender (opcional)
 supabase/         migraciones SQL                  docs/             arquitectura, validación, ADRs, devlog
 ```
 

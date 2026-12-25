@@ -7,6 +7,7 @@ The web reads the same schemas as TypeScript types. Files are checked as they ar
 from pydantic import BaseModel
 
 from vega.contracts.generated.daily_ledger import DailyLedger
+from vega.contracts.generated.day_context import DayContext
 from vega.contracts.generated.dip_manifest import DipManifest
 from vega.contracts.generated.event_manifest import EventManifest
 from vega.contracts.generated.forecast_skill import ForecastSkill
@@ -18,9 +19,11 @@ from vega.contracts.generated.run_manifest import RunManifest
 from vega.contracts.generated.run_quarter import RunQuarter
 from vega.contracts.generated.voltage_control import VoltageControl
 from vega.contracts.generated.year import YearRun
+from vega.contracts.generated.year_raster import YearRaster
 
 __all__ = [
     "DailyLedger",
+    "DayContext",
     "DipManifest",
     "EventManifest",
     "ForecastSkill",
@@ -31,6 +34,7 @@ __all__ = [
     "RunManifest",
     "RunQuarter",
     "VoltageControl",
+    "YearRaster",
     "YearRun",
     "parse",
 ]

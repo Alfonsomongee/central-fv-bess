@@ -1,14 +1,18 @@
 /** Regulation, licences of the data of others, and the repository. */
 import { Link } from "wouter";
+import { PLACE_SOURCES } from "../data/attribution";
 import type { RunManifest } from "../data/runManifest";
 import { REPO_URL } from "../equipment/sheet";
 import { useLocale, useMessages } from "../i18n";
 import type { RegistryRow } from "./howItWorks";
 
+const TEXTURES_FILE = "apps/web/public/place/textures/SOURCE.md";
+
 export function SourcesSection({ rows, runManifest }: { readonly rows: readonly RegistryRow[]; readonly runManifest: RunManifest }) {
   const t = useMessages();
   const locale = useLocale();
   const regulationRows = rows.filter((r) => r.key.startsWith("regulation."));
+  const [texturesText, texturesEnd] = t.hiwPlaceTextures.split("{file}");
   const plantHref = locale === "en" ? "/en/planta" : "/planta";
   const controlHref = locale === "en" ? "/en/operacion" : "/operacion";
   const historyHref = locale === "en" ? "/en/historico" : "/historico";
@@ -49,6 +53,32 @@ export function SourcesSection({ rows, runManifest }: { readonly rows: readonly 
         </>
       )}
 
+      <h3 className="hiw-h3">{t.hiwPlaceHeading}</h3>
+      <ul className="hiw-list">
+        <li className="hiw-list__item">
+          <a className="hiw-link" href={PLACE_SOURCES.terrain.url} rel="noreferrer" target="_blank">
+            {PLACE_SOURCES.terrain.attribution}
+          </a>
+          . {t.hiwPlaceTerrain}
+        </li>
+        <li className="hiw-list__item">
+          <a className="hiw-link" href={PLACE_SOURCES.stars.url} rel="noreferrer" target="_blank">
+            {PLACE_SOURCES.stars.attribution}
+          </a>
+          . {t.hiwPlaceStars}
+        </li>
+        <li className="hiw-list__item">
+          <a className="hiw-link" href={PLACE_SOURCES.textures.url} rel="noreferrer" target="_blank">
+            {PLACE_SOURCES.textures.attribution}
+          </a>
+          . {texturesText}
+          <a className="hiw-link hiw-mono" href={`${REPO_URL}/blob/main/${TEXTURES_FILE}`} target="_blank" rel="noreferrer">
+            {TEXTURES_FILE}
+          </a>
+          {texturesEnd}
+        </li>
+      </ul>
+
       <h3 className="hiw-h3">{t.hiwRepoHeading}</h3>
       <p className="hiw-p">{t.hiwLicensesText}</p>
       <ul className="hiw-list">
@@ -61,15 +91,15 @@ export function SourcesSection({ rows, runManifest }: { readonly rows: readonly 
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/MODEL_CARD.md`} target="_blank" rel="noreferrer">
             docs/MODEL_CARD.md
           </a>
-          {" · "}
+          {", "}
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/VALIDATION.md`} target="_blank" rel="noreferrer">
             docs/VALIDATION.md
           </a>
-          {" · "}
+          {", "}
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/DAY_SELECTION.md`} target="_blank" rel="noreferrer">
             docs/DAY_SELECTION.md
           </a>
-          {" · "}
+          {", "}
           <a className="hiw-link" href={`${REPO_URL}/blob/main/docs/LICENSING.md`} target="_blank" rel="noreferrer">
             docs/LICENSING.md
           </a>
@@ -84,7 +114,7 @@ export function SourcesSection({ rows, runManifest }: { readonly rows: readonly 
           {t.navHistory}
         </Link>
         <Link className="hiw-back-link" href={controlHref}>
-          {t.navControlRoom} →
+          {t.navControlRoom}
         </Link>
       </nav>
     </section>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RunData } from "../data/run";
-import { applyCloudUniform, cloudCover, cloudUniform, coverAt, coverFromIndex, directSunFactor } from "./clouds";
+import { cloudCover, coverAt, coverFromIndex } from "./clouds";
 
 function run(ghi: number[], clear: number[] | null): RunData {
   return {
@@ -32,12 +32,7 @@ describe("cloud cover from the clear-sky index", () => {
     expect(c?.[1]).toBeCloseTo(coverFromIndex(0.5), 9);
   });
 
-  it("interpolates between steps and sets no ground shadow without sun", () => {
+  it("interpolates between steps", () => {
     expect(coverAt(Float64Array.from([0, 1]), 0.25)).toBeCloseTo(0.25, 9);
-    applyCloudUniform(10, 0.8, -5);
-    expect(cloudUniform.value.z).toBeCloseTo(0.8, 9);
-    expect(cloudUniform.value.w).toBe(0);
-    expect(directSunFactor(0)).toBe(1);
-    expect(directSunFactor(1)).toBeCloseTo(0.2, 9);
   });
 });

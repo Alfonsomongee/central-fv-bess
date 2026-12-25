@@ -151,6 +151,53 @@ interface Publication {
   readonly date: string;
   /** Changes to the manifest of the published run. */
   readonly manifest?: Record<string, unknown>;
+  /** Publishes the air of the day and its auctions (ADR 0047) beside the run. */
+  readonly context?: boolean;
+}
+
+/** Air and intraday auctions of a day as the engine writes them, with made-up values. */
+function dayContext(date: string): object {
+  const start = Date.parse(`${date}T00:00:00Z`);
+  const timestamps_utc = Array.from({ length: 24 }, (_, h) => new Date(start + h * 3_600_000).toISOString());
+  const signal = (value: number) => ({ values: timestamps_utc.map(() => value) });
+  const source = { attribution: "Test", url: "https://example.org/" };
+  return {
+    schema_version: 1,
+    date_local: date,
+    weather: {
+      available: true,
+      timestamps_utc,
+      forecast_from_utc: null,
+      source,
+      signals: {
+        cloud_cover_low_pct: signal(10),
+        cloud_cover_mid_pct: signal(20),
+        cloud_cover_high_pct: signal(30),
+        wind_speed_m_per_s: signal(3),
+        wind_direction_deg: signal(270),
+        visibility_m: signal(20_000),
+      },
+    },
+    air_quality: {
+      available: true,
+      timestamps_utc,
+      forecast_from_utc: null,
+      source,
+      signals: { aerosol_optical_depth_ratio: signal(0.1), dust_ug_per_m3: signal(5) },
+    },
+    intraday: {
+      available: true,
+      source,
+      auctions: [
+        {
+          available: true,
+          auction: 1,
+          price_es_eur_per_mwh: Array.from({ length: 96 }, () => 40),
+          minus_day_ahead_eur_per_mwh: Array.from({ length: 96 }, () => 1),
+        },
+      ],
+    },
+  };
 }
 
 const ARCHIVE = path.join(import.meta.dirname, "fixtures", "live-archive");
@@ -187,9 +234,11 @@ export class LiveBranch {
   }
 
   /** Publishes one real day, with the digests of its files as the engine does since ADR 0044. */
-  publish({ generatedUtc, day, date, manifest = {} }: Publication): void {
+  publish({ generatedUtc, day, date, manifest = {}, context = false }: Publication): void {
     const parquet = readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.parquet`));
     const record = asJson({ ...this.published, date, real_day_kind: day, ...manifest });
+    const air = asJson(dayContext(date));
+    if (context) this.files.set(`${day}.context.json`, air);
     this.files.set(`${day}.parquet`, parquet);
     this.files.set(`${day}.manifest.json`, record);
     this.files.set(
@@ -211,6 +260,7 @@ export class LiveBranch {
             files: {
               parquet: { path: `${day}.parquet`, ...digest(parquet) },
               manifest: { path: `${day}.manifest.json`, ...digest(record) },
+              ...(context ? { context: { path: `${day}.context.json`, ...digest(air) } } : {}),
             },
           },
         ],

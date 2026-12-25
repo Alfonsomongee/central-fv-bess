@@ -6,7 +6,7 @@
   --z-skip: 40;
 
   /* One quiet rule, kept only where ISA-101 asks for lines instead of boxes (ADR 0034) */
-  --hairline: rgba(236, 238, 240, 0.12);
+  --hairline: var(--color-hairline);
 
   /* Half and 1.5x steps derived strictly from --space-1 */
   --space-half: calc(var(--space-1) / 2);
@@ -44,7 +44,33 @@ body {
   border: 0;
 }
 
-.plant-main {
-  display: block;
-  min-height: 100%;
+/* --- From one page to another --- */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--easing);
+}
+
+/* What was there goes first, so that two texts are never read one over the other. */
+::view-transition-old(root) {
+  animation-duration: 120ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-delay: 100ms;
+  animation-fill-mode: both;
+}
+
+/* The scene keeps its proportions while its frame changes. */
+::view-transition-old(scene),
+::view-transition-new(scene) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The title takes the focus when a page arrives; it is not a control and wears no ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
 }

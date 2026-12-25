@@ -49,6 +49,8 @@ class RetryableNetworkError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 10_000;
+/** The files of the scene are large: a slow connection has time for them, and one that hangs still ends. */
+export const ASSET_WAIT_MS = 60_000;
 const DEFAULT_RETRIES = 2;
 const DEFAULT_BACKOFF_MS = 250;
 /** Turns of the event loop in which the timeout is counted. */

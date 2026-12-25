@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { withoutScene } from "./device";
 import { LiveBranch, PUBLISHED, stubRedata } from "./liveRuns";
 
 /** The days of `/operacion`: which one is shown, how it is renewed and what is said when it fails. */
@@ -7,7 +8,11 @@ test.use({ reducedMotion: "reduce" });
 
 const READY = '.cr-page[data-cr-status="ready"]';
 const tab = (page: Page, day: string) => page.locator(`.cr-day-tab[data-day="${day}"]`);
-const maxPrice = (page: Page) => page.locator(".cr-today__values dd").nth(2);
+const figures = (page: Page) => page.locator(".now__sections .year-kpis dd");
+const maxPrice = (page: Page) => figures(page).nth(1);
+test.beforeEach(async ({ page }) => {
+  await withoutScene(page);
+});
 
 test.describe("a day whose files come from two publications (A12)", () => {
   const NOON = { generatedUtc: "2026-05-26T10:25:00Z", day: "today", date: PUBLISHED } as const;
@@ -34,7 +39,7 @@ test.describe("a day whose files come from two publications (A12)", () => {
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
     await expect(page.locator('.run-error[role="alert"]')).toContainText("dos publicaciones distintas");
     await expect(page.getByTestId("cr-day-note")).toHaveCount(0);
-    await expect(page.locator(".cr-today__values")).toHaveCount(0);
+    await expect(figures(page)).toHaveCount(0);
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
     // Asked for twice, not over and over.
     expect(branch.requested.filter((file) => file === "today.manifest.json")).toHaveLength(2);
@@ -45,7 +50,7 @@ test.describe("a day whose files come from two publications (A12)", () => {
 
     mend();
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
-    await expect(page.getByTestId("cr-day-note")).toContainText("dato observado hasta las 12:00");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Sol observado por satélite hasta las 12:00");
   });
 
   test("recovers by itself when the second reading is whole", async ({ page }) => {
@@ -55,7 +60,7 @@ test.describe("a day whose files come from two publications (A12)", () => {
     });
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
     await expect(page.locator(READY)).toBeVisible();
-    await expect(page.getByTestId("cr-day-note")).toContainText("dato observado hasta las 12:00");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Sol observado por satélite hasta las 12:00");
     expect(branch.requested.filter((file) => file === "today.manifest.json")).toHaveLength(2);
   });
 });
@@ -75,7 +80,7 @@ test.describe("«Hoy» keeps itself up to date (C6, A13)", () => {
     });
     await page.goto("/operacion", { waitUntil: "domcontentloaded" });
     await expect(page.locator(READY)).toBeVisible();
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado a las 12:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado a las 12:25");
     return branch;
   }
 
@@ -101,6 +106,24 @@ test.describe("«Hoy» keeps itself up to date (C6, A13)", () => {
     });
   };
 
+  test("one click on the time bar takes the hour from the clock, and the hour stays", async ({ page }) => {
+    await openToday(page, "2026-05-26T14:30:00Z");
+    const hour = page.locator(".ruler__needle-label");
+    await expect(hour).toHaveText("16:30");
+    const range = page.locator(".timeline__range");
+    await range.scrollIntoViewIfNeeded();
+    const box = await range.boundingBox();
+    if (!box) throw new Error("the time bar has no box");
+    await page.mouse.click(box.x + box.width / 4, box.y + box.height / 2);
+    await expect(hour).toHaveText(/^0[56]:/);
+    const chosen = await hour.innerText();
+    await expect(page).toHaveURL(new RegExp(`t=${chosen}`));
+    // The clock goes on without it.
+    await page.clock.runFor(20 * 60_000);
+    await expect(hour).toHaveText(chosen);
+    await expect(range).toHaveValue(String(Number(chosen.slice(0, 2)) * 4 + Number(chosen.slice(3)) / 15));
+  });
+
   test("a new publication replaces the day in one go and keeps the hour and the place", async ({ page }) => {
     const branch = await openToday(page, "2026-05-26T10:30:00Z");
     await page.locator(".cr-events__jump").last().click();
@@ -112,7 +135,7 @@ test.describe("«Hoy» keeps itself up to date (C6, A13)", () => {
       const view = document.querySelector(".cr-page");
       if (!view) throw new Error("no control room");
       new MutationObserver(() => {
-        const main = document.querySelector(".cr-main");
+        const main = document.querySelector(".cr-page > main");
         seen.push(`${view.getAttribute("data-cr-status") ?? ""} ${main?.getAttribute("aria-busy") ?? "none"}`);
       }).observe(view, { subtree: true, childList: true, attributes: true });
     });
@@ -122,9 +145,9 @@ test.describe("«Hoy» keeps itself up to date (C6, A13)", () => {
     publishAfternoon(branch);
     expect(await untilNextCheck(page, branch)).toBeGreaterThan(9);
 
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado a las 15:25");
-    await expect(page.getByTestId("cr-day-note")).toContainText("dato observado hasta las 15:00");
-    await expect(page.locator('.sr-only[role="status"]')).toContainText("Datos actualizados: publicado a las 15:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado a las 15:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Sol observado por satélite hasta las 15:00");
+    await expect(page.locator('main > .sr-only[role="status"]')).toContainText("Datos actualizados. Publicado a las 15:25");
     await expect(page.locator(".ruler__needle-label")).toHaveText(hour ?? "");
     expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
     const states = await page.evaluate(() => (window as unknown as { seenStates: string[] }).seenStates);
@@ -145,7 +168,7 @@ test.describe("«Hoy» keeps itself up to date (C6, A13)", () => {
     expect(branch.requested.length).toBe(before);
 
     await setVisible("visible");
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado a las 15:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado a las 15:25");
   });
 
   test("at midnight it looks for the new day, and says so while there is none", async ({ page }) => {
@@ -153,12 +176,12 @@ test.describe("«Hoy» keeps itself up to date (C6, A13)", () => {
     await expect(page.getByTestId("cr-live-degraded")).toHaveCount(0);
     expect(await untilNextCheck(page, branch)).toBeLessThan(6);
     await expect(page.getByTestId("cr-live-degraded")).toContainText("26/05/2026");
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado el 26/05 a las 12:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado el 26/05 a las 12:25");
 
     branch.publish({ generatedUtc: "2026-05-26T22:25:00Z", day: "today", date: "2026-05-27" });
     await untilNextCheck(page, branch);
     await expect(tab(page, "today")).toContainText("27/05/2026");
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado a las 00:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado a las 00:25");
   });
 
   test("a network failure keeps the data that was there, and the next check recovers", async ({ page }) => {
@@ -170,11 +193,11 @@ test.describe("«Hoy» keeps itself up to date (C6, A13)", () => {
     await untilNextCheck(page, branch);
     await expect(page.locator(READY)).toBeVisible();
     await expect(maxPrice(page)).toHaveText(price ?? "");
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado a las 12:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado a las 12:25");
 
     branch.down = false;
     await untilNextCheck(page, branch);
-    await expect(page.getByTestId("cr-day-note")).toContainText("publicado a las 15:25");
+    await expect(page.getByTestId("cr-day-note")).toContainText("Publicado a las 15:25");
   });
 });
 
@@ -280,7 +303,7 @@ test.describe("a day from the archive (C3, ADR 0044)", () => {
       await openArchive(page, `?day=${date}`);
       const notice = page.locator('.run-error[role="alert"]');
       await expect(notice).toContainText(message);
-      await expect(page.locator(".cr-today__values")).toHaveCount(0);
+      await expect(figures(page)).toHaveCount(0);
       await expect(page).toHaveURL(new RegExp(`day=${date}$`));
       await notice.getByRole("button", { name: "Ver hoy" }).click();
       await expect(page.locator(READY)).toBeVisible();
@@ -305,7 +328,7 @@ test.describe("a day from the archive (C3, ADR 0044)", () => {
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator('.run-error[role="alert"]')).toContainText("otra versión de los parámetros");
-    await expect(page.locator(".cr-today__values")).toHaveCount(0);
+    await expect(figures(page)).toHaveCount(0);
     await expect(tab(page, "extreme")).toBeEnabled();
   });
 

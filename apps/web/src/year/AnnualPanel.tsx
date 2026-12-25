@@ -6,24 +6,29 @@ import type { CaptureData } from "../data/capture";
 import { downloadTextFile, yearMonthsToCsv } from "../data/ledger";
 import type { SensitivityData } from "../data/sensitivity";
 import { monthlyTotals, type YearColumn, type YearData } from "../data/year";
+import type { YearRasterData } from "../data/yearRaster";
 import { useLocale, useMessages } from "../i18n";
 import { CaptureSection } from "./CaptureSection";
 import type { XRange } from "../charts/CursorPlot";
-import { dayX, longDate, monthLabel } from "./format";
+import { dayX, monthLabel } from "./format";
 import { PairedBars, type BarPair } from "../charts/PairedBars";
 import { ScrollBox } from "../tables/ScrollBox";
 import { SizingSection } from "./SizingSection";
+import { YearFlows } from "./YearFlows";
 import { UnavailableSection } from "./UnavailableSection";
 import { YearChart, type Line } from "./YearChart";
 
 export function AnnualPanel({
   year,
+  raster,
   cap,
   onRetryCapture,
   size,
   onRetrySizing,
 }: {
   readonly year: YearData;
+  /** Null when the quarters could not be read. */
+  readonly raster: YearRasterData | null;
   readonly cap: CaptureData | null;
   /** Given only when the study could not be read. */
   readonly onRetryCapture: (() => void) | undefined;
@@ -49,13 +54,13 @@ export function AnnualPanel({
     const d = year.days;
     return {
       energy: [
-        { label: t.yearSeriesPv, values: d.pv_ac_available_mwh, stroke: color.controlRoomNormal },
-        { label: t.yearSeriesShifted, values: d.bess_discharged_mwh, stroke: color.textPrimary },
+        { label: t.yearSeriesPv, values: d.pv_ac_available_mwh, stroke: color.sunEdge },
+        { label: t.yearSeriesShifted, values: d.bess_discharged_mwh, stroke: color.battery },
       ],
-      recharge: [{ label: t.yearSeriesRecharge, values: d.pv_recharge_possible_mwh, stroke: color.controlRoomNormal }],
+      recharge: [{ label: t.yearSeriesRecharge, values: d.pv_recharge_possible_mwh, stroke: color.sunEdge }],
       revenue: [
-        { label: t.yearSeriesRevenue, values: d.revenue_eur, stroke: color.textPrimary },
-        { label: t.yearSeriesPvOnly, values: d.pv_only_revenue_eur, stroke: color.controlRoomNormal, dash: [5, 4] },
+        { label: t.yearSeriesRevenue, values: d.revenue_eur, stroke: color.battery },
+        { label: t.yearSeriesPvOnly, values: d.pv_only_revenue_eur, stroke: color.sunEdge, dash: [5, 4] },
       ],
       price: [
         { label: t.yearSeriesPriceMin, values: d.price_min_eur_per_mwh, stroke: color.line },
@@ -86,7 +91,7 @@ export function AnnualPanel({
       tick: name.slice(0, 3),
       first: withBattery,
       second: without,
-      detail: `${name}: ${t.yearSeriesRevenue} ${q(withBattery, "€", 0)} · ${t.yearSeriesPvOnly} ${q(without, "€", 0)} · ${t.yearBarsAdded} ${q(withBattery - without, "€", 0)}`,
+      detail: `${name}: ${t.yearSeriesRevenue} ${q(withBattery, "€", 0)}, ${t.yearSeriesPvOnly} ${q(without, "€", 0)}, ${t.yearBarsAdded} ${q(withBattery - without, "€", 0)}`,
     };
   });
   const best = bars.reduce<BarPair | null>(
@@ -96,23 +101,6 @@ export function AnnualPanel({
 
   return (
     <>
-      <section className="hiw-section year-hero" aria-labelledby="year-hero-figure">
-        <p id="year-hero-figure" className="year-hero__figure">
-          {q(k.bess_added_revenue_eur, "€", 0)}
-        </p>
-        <p className="year-hero__label">
-          {t.yearHeroLabel
-            .replace("{start}", longDate(year.periodStart, locale))
-            .replace("{end}", longDate(year.periodEnd, locale))}
-        </p>
-        <p className="year-hero__sub">
-          {t.yearKpiAddedSub
-            .replace("{revenue}", q(k.revenue_eur, "€", 0))
-            .replace("{pvOnly}", q(k.pv_only_revenue_eur, "€", 0))}
-        </p>
-        <p className="year-hero__basis">{t.yearHeroBasis}</p>
-      </section>
-
       <section className="hiw-section" aria-labelledby="year-monthly">
         <h2 id="year-monthly" className="hiw-h2">
           {t.yearMonthlyTitle}
@@ -122,6 +110,7 @@ export function AnnualPanel({
           format={(v) => q(v, "€", 0)}
           firstLabel={t.yearSeriesRevenue}
           secondLabel={t.yearSeriesPvOnly}
+          fills={[color.battery, color.sun]}
           hint={t.yearBarsHint}
           label={
             best
@@ -130,6 +119,8 @@ export function AnnualPanel({
           }
         />
       </section>
+
+      {raster && <YearFlows raster={raster} />}
 
       <section className="hiw-section" aria-label={t.yearMoreTitle}>
         <dl className="year-kpis year-kpis--3">

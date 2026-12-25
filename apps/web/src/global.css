@@ -1,23 +1,19 @@
-/* ============================================================================
-   Vega del Guadiana — Global Instrument Stylesheet (DESIGN.md, ADR 0021, 0026)
-   - Strict z-index scale: scene (0) < chrome (10) < panel (20) < topbar (30) < skip (40)
-   - One hairline (--hairline), only in the control room; elsewhere space separates (ADR 0034)
-   - Unified segmented selector grammar shared across every route
-   - One file per view; the order of the imports is the cascade, with the breakpoints after the views
-   ============================================================================ */
+/* The style of the web (DESIGN.md, ADR 0046). One file per view; the order of the imports is the cascade, with
+   the breakpoints that several views share after them. */
 @import "./styles/base.css";
 @import "./styles/controls.css";
 @import "./styles/topbar.css";
-@import "./styles/scene.css";
-@import "./styles/intro.css";
-@import "./styles/story.css";
+@import "./styles/notices.css";
+@import "./styles/stage.css";
+@import "./styles/cover.css";
+@import "./styles/cinema.css";
 @import "./styles/timeline.css";
 @import "./styles/equipment.css";
 @import "./styles/event-panel.css";
 @import "./styles/control-room.css";
 @import "./styles/reading.css";
 @import "./styles/history.css";
+@import "./styles/year.css";
 @import "./styles/responsive.css";
 @import "./styles/sources.css";
-@import "./styles/story-reel.css";
 @import "./styles/forced-colors.css";

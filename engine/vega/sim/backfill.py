@@ -22,6 +22,7 @@ from vega.data.http import get_json
 from vega.data.live_weather import Fetcher
 from vega.defaults import DEFAULT_ADR_DIR, DEFAULT_REGISTRY_DIR, DEFAULT_TOPOLOGY_PATH
 from vega.registry.check import load_registry
+from vega.sim.day_context import TextFetcher, add_context, fetch_omie_text
 from vega.sim.forecast_skill import write_forecast_skill
 from vega.sim.forecasts import forecast_for_run, pv_model_hash
 from vega.sim.history import (
@@ -31,7 +32,13 @@ from vega.sim.history import (
     write_history_day,
     write_history_index,
 )
-from vega.sim.ledger import build_ledger_row, load_daily_ledger_rows, update_daily_ledger
+from vega.sim.ledger import (
+    build_ledger_row,
+    load_daily_ledger_rows,
+    refuse_coarser,
+    satellite_resolution_for,
+    update_daily_ledger,
+)
 from vega.sim.public_reason import public_reason
 from vega.sim.real_day import madrid_today, run_real_day, stamp_utc
 
@@ -79,6 +86,7 @@ def backfill_days(
     now_utc: datetime,
     fetch: Fetcher = get_json,
     prices_for: Callable[[date], pd.DataFrame] | None = None,
+    fetch_text: TextFetcher = fetch_omie_text,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
@@ -109,10 +117,12 @@ def backfill_days(
                 prices=None if prices_for is None else prices_for(day),
                 forecast=forecast,
                 missing_forecast=missing or "no_snapshot",
+                satellite_resolution=satellite_resolution_for(history_dir, day),
                 registry_dir=registry_dir,
                 adr_dir=adr_dir,
                 topology_path=topology_path,
             )
+            refuse_coarser(history_dir, day, out.manifest)
             row = build_ledger_row(out, day_kind="observed", updated_utc=stamp)
             write_history_day(history_dir, day, quarters=out.timeseries, manifest=out.manifest)
         except Exception as exc:
@@ -120,6 +130,16 @@ def backfill_days(
             outcome[day] = public_reason(exc)
             continue
         update_daily_ledger(history_dir, [row], reg=reg, updated_utc=stamp)
+        add_context(
+            "observed",
+            day,
+            day_ahead=out.timeseries["price_es_eur_per_mwh"],
+            reg=reg,
+            retrieved_utc=stamp,
+            fetch=fetch,
+            fetch_text=fetch_text,
+            history_dir=history_dir,
+        )
         outcome[day] = None
     return outcome
 
@@ -131,6 +151,7 @@ def fill_recent_gaps(
     now_utc: datetime,
     fetch: Fetcher = get_json,
     prices_for: Callable[[date], pd.DataFrame] | None = None,
+    fetch_text: TextFetcher = fetch_omie_text,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
     topology_path: Path = DEFAULT_TOPOLOGY_PATH,
@@ -169,6 +190,7 @@ def fill_recent_gaps(
             now_utc=now_utc,
             fetch=fetch,
             prices_for=prices_for,
+            fetch_text=fetch_text,
             registry_dir=registry_dir,
             adr_dir=adr_dir,
             topology_path=topology_path,

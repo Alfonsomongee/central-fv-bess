@@ -17,7 +17,7 @@ export function PvgisComparison({ benchmark }: { readonly benchmark: PvgisBenchm
   return (
     <>
       <h3 className="hiw-h3" id="hiw-pvgis">
-        {t.hiwPvgisHeading} · {benchmark.reference}
+        {t.hiwPvgisHeading}, {benchmark.reference}
       </h3>
       <p className="hiw-p">{t.hiwPvgisIntro}</p>
       <ScrollBox className="hiw-table-wrap" label={t.hiwPvgisHeading}>

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { stubLiveRuns } from "./liveRuns";
 
 /**
  * Local desktop GPU benchmark (PRODUCT §12 target: 60 fps on reference desktop).
@@ -66,6 +67,14 @@ async function sampleFrames(page: Page, durationMs: number): Promise<FrameSummar
   return summarizeDeltas(raw.deltas, raw.elapsed);
 }
 
+/** The plant with its trees and its ground: before that, slow frames are those of its arrival. */
+async function openPlant(page: Page): Promise<void> {
+  await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible();
+  await expect(page.locator(".scene canvas[data-furnished]")).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(500);
+}
+
 async function readWebGLRenderer(page: Page): Promise<string> {
   return page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -78,6 +87,7 @@ async function readWebGLRenderer(page: Page): Promise<string> {
 }
 
 test("measures desktop FPS during x600 playback and chapter camera flights", async ({ page }) => {
+  test.setTimeout(180_000);
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   page.on("console", (msg) => {
@@ -88,9 +98,8 @@ test("measures desktop FPS during x600 playback and chapter camera flights", asy
   });
 
   // 1. x600 playback starting at step 1 (morning) (trackers moving, sun rising).
-  await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
-  await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible();
-  await page.waitForTimeout(500);
+  await stubLiveRuns(page);
+  await openPlant(page);
 
   const renderer = await readWebGLRenderer(page);
   const range = page.locator(".timeline__range");
@@ -104,15 +113,13 @@ test("measures desktop FPS during x600 playback and chapter camera flights", asy
 
   expect(endStep, "playback should advance run steps").toBeGreaterThan(startStep);
 
-  // 2. Camera flights across steps 1 -> 2 -> 3 -> 4 -> closing (1.2 s transition each).
-  await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
-  await expect(page.locator('.scene[data-frame-ready="true"]')).toBeVisible();
-  await page.waitForTimeout(500);
+  // 2. Camera flights across chapters 1 -> 2 -> 3 -> 4 -> closing.
+  await openPlant(page);
 
   const flights: FlightSummary[] = [];
   for (let from = 1; from <= 4; from += 1) {
-    const sampling = sampleFrames(page, 1400);
-    await page.keyboard.press("ArrowRight");
+    const sampling = sampleFrames(page, 2500);
+    await page.keyboard.press("PageDown");
     const summary = await sampling;
     flights.push({ transition: `${String(from)}->${String(from + 1)}`, ...summary });
     await page.waitForTimeout(200);
@@ -128,6 +135,7 @@ test("measures desktop FPS during x600 playback and chapter camera flights", asy
     measuredAt: new Date().toISOString(),
     viewport: "1280x720",
     renderer,
+    level: await page.locator(".scene canvas").getAttribute("data-level"),
     playbackX600: { ...playback, stepsElapsed: endStep - startStep },
     cameraFlights: {
       avgFps: flightsAvgFps,

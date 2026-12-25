@@ -2,11 +2,12 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parseEquipment } from "../data/equipment";
 import { parseLayout } from "../data/layout";
-import { parseRegistry } from "../data/registry";
+import { parseRegistry, registryNumber } from "../data/registry";
 import { equipmentRects } from "../equipment/sheet";
-import { CHAPTERS } from "../story/story";
-import { cameraPose, cutawayCameraPose, equipmentCameraPose, type Vec3 } from "./cameras";
+import { buildFilm } from "../stage/camera/film";
+import { cutawayCameraPose, equipmentCameraPose, type Vec3 } from "./cameras";
 import { clampPanTarget, panLimits } from "./panLimits";
+import { substationPlan } from "./substationLayout";
 
 const pub = new URL("../../public/", import.meta.url);
 const read = async (p: string) => JSON.parse(await readFile(new URL(p, pub), "utf8")) as unknown;
@@ -34,13 +35,10 @@ describe("pan limits", () => {
 
   // The tour and the directory set the orbit target; the pan clamp runs on every change of the
   // controls, so a target outside the box would be pulled aside and the step would look past its subject.
-  it("never moves the target of a chapter framing", () => {
-    for (const c of CHAPTERS) {
-      const { target } = cameraPose(c.camera, layout);
-      expect(clampPanTarget(target, limits), c.slug).toEqual([...target]);
+  it("never moves the target of a shot of the film", () => {
+    for (const shot of Object.values(buildFilm(layout, substationPlan(layout, registry), registryNumber(registry, "pv.tracker_axis_height_m")).chapters).flat()) {
+      for (const { target } of [shot.from, shot.to ?? shot.from]) expect(clampPanTarget(target, limits), shot.name).toEqual([...target]);
     }
-    const intro = cameraPose("overview", layout).target;
-    expect(clampPanTarget(intro, limits)).toEqual([...intro]);
   });
 
   it("never moves the target of an equipment framing or a BESS cutaway", () => {

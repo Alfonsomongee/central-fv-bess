@@ -4,15 +4,16 @@ import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useRunStore, valueAt } from "../data/store";
 import { useLocale, useMessages, type Messages } from "../i18n";
+import { headlineHour, headlineName } from "./story";
 import { counterfactualActive, useStoryStore } from "./storyStore";
 
 /** Thin SoC range bar (DESIGN §4: a range, not a gauge): 0–100 % with the operating window marked. */
 function SocBar({ soc, min, max }: { soc: number; min: number; max: number }) {
   const clamp = (v: number) => Math.min(100, Math.max(0, v));
   return (
-    <span className="values__range" aria-hidden="true">
-      <span className="values__range-window" style={{ left: `${String(clamp(min))}%`, width: `${String(clamp(max) - clamp(min))}%` }} />
-      <span className="values__range-fill" style={{ width: `${String(clamp(soc))}%` }} />
+    <span className="soc" aria-hidden="true">
+      <span className="soc__window" style={{ left: `${String(clamp(min))}%`, width: `${String(clamp(max) - clamp(min))}%` }} />
+      <span className="soc__fill" style={{ width: `${String(clamp(soc))}%` }} />
     </span>
   );
 }
@@ -48,7 +49,7 @@ export function plainReadings(input: ReadingInput, t: Messages, locale: Locale):
     formatQuantity(v, unit, { digits, locale });
   const cf = input.counterfactual;
   const tagCf = (ctx: string | undefined) =>
-    cf ? (ctx === undefined ? t.valueCounterfactual : `${ctx} · ${t.valueCounterfactual}`) : ctx;
+    cf ? (ctx === undefined ? t.valueCounterfactual : `${ctx}, ${t.valueCounterfactual}`) : ctx;
   const unused = pvUnusedMw(input.pPvMw, input.pAvailableMw);
   const state = bessState(input.pBessMw);
   const takes = printedSign(input.pPoiMw, 1) < 0;
@@ -87,60 +88,55 @@ export function plainReadings(input: ReadingInput, t: Messages, locale: Locale):
   ];
 }
 
+/** Reading that says the same as the figure painted in a beat. */
+const TOLD: Readonly<Record<string, Reading["id"]>> = { poiExport: "grid", export: "grid", charge: "battery", discharge: "battery" };
+
 /**
- * The four readings of the main view (PRODUCT §3.6, §5) at the current time step, in plain words.
- * The battery carries its SoC inside the operating window (DESIGN §4). On the «Sin batería» side of
- * the comparator the sun and the grid come from the counterfactual series, the battery reads as
- * stopped, and every changed row says «contrafactual» so a cropped screenshot cannot pass it off as
- * plant operation.
+ * The four readings of the tour (PRODUCT §3.6, §5) at the current time step, in plain words. On the «Sin
+ * batería» side of the comparator the sun and the grid come from the counterfactual series, the battery reads
+ * as stopped, and every changed row says «contrafactual» so that a cropped screenshot cannot pass for
+ * operation of the plant. At the hour of the beat, what its figure already says is not read again (PRODUCT §6).
  */
-export function StoryValues({
-  run,
-  registry,
-  step,
-  compact = false,
-}: {
-  run: RunData;
-  registry: Registry;
-  step?: number;
-  /** Phone layout: three readings on one line (the price is read on the chart's needle). */
-  compact?: boolean;
-}) {
-  const storeStep = useRunStore((s) => s.step);
-  const activeStep = step ?? storeStep;
+export function StoryValues({ run, registry }: { run: RunData; registry: Registry }) {
+  const step = useRunStore((s) => s.step);
   const t = useMessages();
   const locale = useLocale();
   const cf = useStoryStore(counterfactualActive);
+  const chapter = useStoryStore((s) => s.chapter);
+  const beat = useStoryStore((s) => s.beat);
+  const painted = run.localTime[step] === headlineHour(chapter, run, cf, beat) ? headlineName(chapter, cf, beat) : null;
   const socMin = registryNumber(registry, "bess.soc_min_pct");
   const socMax = registryNumber(registry, "bess.soc_max_pct");
   const readings = plainReadings(
     {
-      pPvMw: valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", activeStep),
-      pAvailableMw: valueAt(run, "p_pv_ac_available_mw", activeStep),
-      pBessMw: valueAt(run, "p_bess_mw", activeStep),
-      socPct: valueAt(run, "soc_pct", activeStep),
-      pPoiMw: valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", activeStep),
-      priceEurPerMwh: valueAt(run, "price_es_eur_per_mwh", activeStep),
+      pPvMw: valueAt(run, cf ? "pv_only_p_pv_mw" : "p_pv_mw", step),
+      // What is thrown away is told by its own beat and painted in the chart.
+      pAvailableMw: valueAt(run, painted === null ? "p_pv_ac_available_mw" : cf ? "pv_only_p_pv_mw" : "p_pv_mw", step),
+      pBessMw: valueAt(run, "p_bess_mw", step),
+      socPct: valueAt(run, "soc_pct", step),
+      pPoiMw: valueAt(run, cf ? "pv_only_p_poi_mw" : "p_poi_mw", step),
+      priceEurPerMwh: valueAt(run, "price_es_eur_per_mwh", step),
       counterfactual: cf,
     },
     t,
     locale,
-  );
-  const shown = compact ? readings.filter((r) => r.id !== "price") : readings;
+  ).filter((r) => painted === null || r.id !== TOLD[painted]);
+  // Five values at most, with the figure of the beat (PRODUCT §3): the charge is read where there is room for it.
+  const charge = painted === null || readings.length < 4;
   return (
-    <dl className={compact ? "values values--compact" : "values"} aria-label={t.valuesLabel}>
-      {shown.map(({ id, label, value, context, socPct }) => (
-        <div className="values__item" key={id}>
-          <dt className="values__label">{label}</dt>
-          <dd className="values__value">
+    <dl className="readings" aria-label={t.valuesLabel}>
+      {readings.map(({ id, label, value, context, socPct }) => (
+        <div className="readings__row" key={id} data-reading={id}>
+          <dt className="readings__label">{label}</dt>
+          <dd className="readings__value">
             {value}
-            {socPct !== undefined && (
-              <>
-                {" · "}
-                {formatQuantity(socPct, "%", { digits: 0, locale })} <SocBar soc={socPct} min={socMin} max={socMax} />
-              </>
+            {socPct !== undefined && charge && (
+              <span className="readings__context">
+                <SocBar soc={socPct} min={socMin} max={socMax} />
+                {formatQuantity(socPct, "%", { digits: 0, locale })}
+              </span>
             )}
-            {context !== undefined && <span className="values__context">{context}</span>}
+            {context !== undefined && <span className="readings__context">{context}</span>}
           </dd>
         </div>
       ))}

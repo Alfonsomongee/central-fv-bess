@@ -95,15 +95,16 @@ export function HowItWorksView() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    if (!runManifest) fetchRunManifest(ctrl.signal);
+    // What the tour has already read is not asked for again.
+    if (useRunStore.getState().run?.manifest.date !== PUBLISHED_RUN_DATE) fetchRunManifest(ctrl.signal);
+    if (useEventStore.getState().event?.manifest.event_id !== PUBLISHED_EVENT_ID) fetchEventManifest(ctrl.signal);
     void loadRegistryOnly();
-    if (!eventManifest) fetchEventManifest(ctrl.signal);
     void loadSources();
     void loadBoeProjects();
     return () => {
       ctrl.abort();
     };
-  }, [runManifest, eventManifest, fetchRunManifest, fetchEventManifest, loadRegistryOnly, loadSources, loadBoeProjects]);
+  }, [fetchRunManifest, fetchEventManifest, loadRegistryOnly, loadSources, loadBoeProjects]);
 
   const hashMismatch = Boolean(
     registry &&

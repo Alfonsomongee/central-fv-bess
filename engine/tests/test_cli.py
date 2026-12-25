@@ -44,6 +44,7 @@ COMMANDS: dict[str, set[str]] = {
     "dataset export": {"--out-dir"},
     "select-day": {"--start", "--end", "--cache-dir", "--top", "--refresh", *REGISTRY},
     "annual": {"--prepare", "--cache-dir", "--out-dir"},
+    "raster": {"--year-json", "--out-dir"},
     "erni": {"--csv", "--out-dir", "--post-dir"},
     "volt": {"--out-dir", "--post-dir"},
     "capture": {"--out-dir", *PERIOD, *REGISTRY},

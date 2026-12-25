@@ -46,7 +46,7 @@ export function TopBar() {
   const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 
   const sceneHref = `${prefix}/planta${isPlant ? (search ? `?${search}` : "") : timeQuery}`;
-  const controlRoomHref = `${prefix}/operacion${isControlRoom ? (search ? `?${search}` : "") : timeQuery}`;
+  const controlRoomHref = `${prefix}/operacion${isControlRoom && search ? `?${search}` : ""}`;
   const historyHref = `${prefix}/historico`;
   const howItWorksHref = `${prefix}/como-esta-hecho`;
 
@@ -58,10 +58,7 @@ export function TopBar() {
     <header className={isTour ? "topbar topbar--tour" : "topbar"} ref={barRef}>
       <div className="topbar__brand">
         <Link className="topbar__name" href={homeHref} aria-label={`${t.plantName} — ${t.navHomeLabel}`}>
-          <span className="topbar__name-long">{t.plantName}</span>
-          <span className="topbar__name-short" aria-hidden="true">
-            {t.plantNameShort}
-          </span>
+          {t.plantName}
         </Link>
         <span className="topbar__disclaimer">{t.fictionalPlant}</span>
       </div>
@@ -92,10 +89,14 @@ export function TopBar() {
         <Link
           className={isHowItWorks ? "topbar__meta topbar__meta--active" : "topbar__meta"}
           data-control="how-it-works"
+          aria-label={t.navHowItWorks}
           href={howItWorksHref}
           aria-current={isHowItWorks ? "page" : undefined}
         >
-          {t.navHowItWorks}
+          <span className="topbar__long">{t.navHowItWorks}</span>
+          <span className="topbar__short" aria-hidden="true">
+            {t.navHowItWorksShort}
+          </span>
         </Link>
         <Link
           className="topbar__lang"

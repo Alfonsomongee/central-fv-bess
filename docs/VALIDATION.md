@@ -23,7 +23,7 @@ copia (`engine/tests/shared_runs.py`); las de determinismo ejecutan siempre el m
 | P_POI ≤ límite de acceso en régimen permanente | exacto |
 | \|S\| de cada convertidor ≤ su potencia aparente nominal | exacto |
 | Determinismo: mismo input + semilla + `uv.lock` en la misma plataforma ⇒ mismo output | bit a bit |
-| Reproducibilidad entre plataformas (Windows/Linux, distinta BLAS) | ≤ 1e-9 relativo |
+| Reproducibilidad entre plataformas (Windows/Linux, distinta BLAS) | ≤ 1e-9 relativo; en el año entero, además, los empates del MILP (ADR 0013 §2) |
 | Convenio de signos: descarga ⇒ p_bess_mw > 0 | exacto |
 | Control Q/V en régimen permanente (ADR 0007): \|Q_POI − Q_ref(V_POI)\| | 1e-6 pu |
 | \|Q_POI\| ≤ Q_max = Q/P_min · P_acceso (ADR 0007) | exacto |
@@ -125,11 +125,15 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Ingresos de un día real recalculados a mano en una hoja independiente: ≤ 0,5 %.
 
 ### 2.6 Activos 3D e implantación
-- Activos paramétricos (ADR 0003, `assets-src/generators/assets.test.ts`). Cada `.glb` de
+- Activos (ADR 0003, `assets-src/blender/assets.test.ts`), hechos con scripts de Blender versionados y con las
+  dimensiones del registro exportadas a `dimensions.json`. Cada `.glb` de
   `apps/web/public/assets/`:
   - pasa `gltf-validator` sin errores;
   - tiene la caja envolvente del registro con un error ≤ 1 % por eje;
-  - es idéntico byte a byte a una construcción nueva (`pnpm assets:build`).
+  - coincide con `manifest.json`: huella SHA-256 del modelo, de su script, del código común y de las dimensiones. Así el
+    CI, que no tiene Blender, detecta un modelo sin regenerar (`pnpm assets:build` lo rehace donde lo hay);
+  - respeta el presupuesto de triángulos de cada nivel de detalle, y entre todos pesan ≤ 2,5 MB.
+  El detalle que no está en el registro es ilustrativo.
 - Implantación (ADR 0010, `engine/tests/test_layout_geometry.py`):
   - el número de seguidores y de bloques es el de `vega.pv.layout`, y el de contenedores el del registro;
   - ningún seguidor, contenedor ni huella se solapa con otro;
@@ -148,6 +152,14 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 - Precio capturado (`capture_prices.json`, ADR 0038) y matriz de batería (`bess_sensitivity.json`,
   ADR 0039) frente a `year.json`: misma huella del registro y mismo periodo; ingresos híbrido, solo
   FV y añadido, y celda de referencia de la matriz, ≤ 0,05 € (`test_published_annual_consistency.py`).
+
+**Ráster del año** (`runs/year-raster.*`, ADR 0047; `engine/tests/validation/test_year_raster_validation.py` y
+`vega verify`): los 365 días de `year.json` contra los cuartos cuantizados. Con paso de cuantización `q`,
+cada valor se aparta como mucho `q/2`, y la suma de los `n` cuartos de un día, `n · q/2 · 0,25 h` más el
+redondeo de `year.json` (`0,0005`). Se comprueban en cada día la energía disponible, la recortada, la
+cargada y la descargada, el precio medio, mínimo y máximo y el SoC final y máximo, incluidos los días de
+92 y 100 cuartos. El comando no escribe nada si el año recalculado no es el publicado. La repetición es exacta en la
+plataforma que publicó; en otra se aceptan solo los empates del MILP, con la cota de ADR 0013 §2.
 
 ### 2.8 Escenario de recorte por restricciones (ADR 0029)
 `engine/tests/validation/test_erni_validation.py`. Se usa un CSV de prueba: ningún test depende de
@@ -219,6 +231,33 @@ las cifras publicadas por Red Eléctrica.
   cuenta;
 - los días de 23 y 25 h se comparan por hora local;
 - 20 días aleatorios con semilla fija coinciden con las fórmulas aplicadas a los cuartos (`1e-9`).
+
+### 2.13 Irradiancia satelital de 10 minutos (ADR 0047)
+`engine/tests/validation/test_native_satellite_validation.py`, sobre una respuesta real guardada
+(21 a 23 de diciembre de 2026) y series aleatorias con semilla fija. Un valor de 10 min es la media de
+los 10 min anteriores a su etiqueta; un cuarto de hora se forma con las partes de cada valor que caen
+dentro de él.
+- **Conservación de la energía** al pasar de 10 a 15 min: la suma de cada media hora, y por tanto la de
+  cada hora y la del día, es la misma en GHI, DNI y DHI, `≤ 1e-9` relativo (identidad aritmética,
+  ADR 0013). Una serie constante queda igual y ningún cuarto sale del rango de los valores que lo forman.
+- **Etiquetas**: la media de los seis valores de cada hora reproduce la respuesta horaria del mismo
+  proveedor en GHI y DHI, `≤ 0,1 W/m²` (los dos ficheros redondean a una décima). Desplazar las
+  etiquetas un paso rompe la prueba. La DNI horaria no se compara: el proveedor la calcula con la
+  altura del sol de la hora, no como media de las de 10 min.
+- **Alternativa horaria**: sin respuesta, con otro paso, con un hueco o con un valor imposible, el día
+  sale idéntico al que daba el modo horario y el manifiesto dice por qué.
+- **Lo publicado no cambia**: un día cerrado antes de la irradiancia de 10 min se rehace con la horaria. Uno
+  posterior que se cerró con la alternativa horaria, y lo dice, puede pasar a 10 min al repetirlo.
+
+### 2.14 Aire del día y subastas intradiarias (ADR 0047)
+No es un modelo: son datos de terceros que acompañan al día y no entran en la simulación
+(`engine/tests/test_day_context.py`, `test_omie_intraday.py`).
+- Los valores publicados son los de la respuesta guardada, en su instante, con 24, 25 o 26 horas en punto
+  según el día tenga 23, 24 o 25 h.
+- Precios de las tres subastas: los del fichero, sin tocar, en días de 92, 96 y 100 cuartos. La
+  diferencia con el diario coincide con la resta, exacta a dos decimales.
+- Con cualquiera de las tres fuentes caída, el día se publica igual (mismos cuartos y mismo manifiesto)
+  y el fichero dice qué falta y por qué.
 
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
