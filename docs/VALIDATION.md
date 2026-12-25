@@ -23,7 +23,7 @@ copia (`engine/tests/shared_runs.py`); las de determinismo ejecutan siempre el m
 | P_POI ≤ límite de acceso en régimen permanente | exacto |
 | \|S\| de cada convertidor ≤ su potencia aparente nominal | exacto |
 | Determinismo: mismo input + semilla + `uv.lock` en la misma plataforma ⇒ mismo output | bit a bit |
-| Reproducibilidad entre plataformas (Windows/Linux, distinta BLAS) | ≤ 1e-9 relativo |
+| Reproducibilidad entre plataformas (Windows/Linux, distinta BLAS) | ≤ 1e-9 relativo; en el año entero, además, los empates del MILP (ADR 0013 §2) |
 | Convenio de signos: descarga ⇒ p_bess_mw > 0 | exacto |
 | Control Q/V en régimen permanente (ADR 0007): \|Q_POI − Q_ref(V_POI)\| | 1e-6 pu |
 | \|Q_POI\| ≤ Q_max = Q/P_min · P_acceso (ADR 0007) | exacto |
@@ -158,7 +158,8 @@ y la degradación necesitan la simulación anual y se validan en la actualizaci�
 cada valor se aparta como mucho `q/2`, y la suma de los `n` cuartos de un día, `n · q/2 · 0,25 h` más el
 redondeo de `year.json` (`0,0005`). Se comprueban en cada día la energía disponible, la recortada, la
 cargada y la descargada, el precio medio, mínimo y máximo y el SoC final y máximo, incluidos los días de
-92 y 100 cuartos. El comando no escribe nada si el año recalculado no es el publicado.
+92 y 100 cuartos. El comando no escribe nada si el año recalculado no es el publicado. La repetición es exacta en la
+plataforma que publicó; en otra se aceptan solo los empates del MILP, con la cota de ADR 0013 §2.
 
 ### 2.8 Escenario de recorte por restricciones (ADR 0029)
 `engine/tests/validation/test_erni_validation.py`. Se usa un CSV de prueba: ningún test depende de

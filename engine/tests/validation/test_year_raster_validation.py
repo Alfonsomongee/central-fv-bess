@@ -6,6 +6,7 @@ import copy
 import gzip
 import hashlib
 import json
+import sys
 from datetime import date
 from typing import Any
 
@@ -20,15 +21,26 @@ from vega.sim.year_raster import (
     RASTER_BIN,
     RASTER_JSON,
     SIGNALS,
-    build_year_raster,
+    day_gaps,
     decode,
     encode,
+    pack_year,
     quantise,
     raster_problems,
+    simulate_published_year,
 )
 
 SPRING, AUTUMN = "2026-03-29", "2026-10-25"
 MAX_GZIP_BYTES = 250_000
+
+# ADR 0013 §2: where the year was published the repetition is exact. On another platform the MILP
+# may choose the other of two schedules worth the same, and only that may differ.
+PUBLISHED_ON = "win32"
+#: Weights that break the ties of a megawatt hour moved in time (``optimize_arbitrage``), in €/MWh.
+TIE_EUR_PER_MWH = 1e-3 + 1e-5
+#: The same energy in other quarters warms the cell a little more or less.
+TIE_TEMP_C = 0.1
+TIED_DAYS = 3
 
 
 def _json(name: str) -> dict[str, Any]:
@@ -146,7 +158,27 @@ def test_a_changed_quarter_is_found(
 def test_the_year_simulated_again_gives_the_published_raster(
     header: dict[str, Any], packed: bytes
 ) -> None:
-    again, repacked = build_year_raster()
-    for key in ("registry_hash", "year", "time", "signals"):
+    published, sim = simulate_published_year()
+    gaps = day_gaps(published, sim)
+    again, repacked = pack_year(published, sim)
+    for key in ("registry_hash", "year", "time"):
         assert again[key] == header[key]
-    assert gzip.decompress(repacked) == gzip.decompress(packed)
+    if sys.platform == PUBLISHED_ON:
+        assert gaps == []
+        assert again["signals"] == header["signals"]
+        assert gzip.decompress(repacked) == gzip.decompress(packed)
+        return
+    row = {day: i for i, day in enumerate(published["dates"])}
+    for g in gaps:
+        table, i = published["days"], row[g.day]
+        moved = table["bess_charged_mwh"][i] + table["bess_discharged_mwh"][i]
+        bound = {"revenue_eur": TIE_EUR_PER_MWH * moved, "bess_temp_cell_max_c": TIE_TEMP_C}
+        assert g.gap <= bound.get(g.column, 0.0), str(g)
+    here, there = decode(gzip.decompress(repacked), again), decode(gzip.decompress(packed), header)
+    other = {
+        day
+        for s in SIGNALS
+        for day, i in row.items()
+        if np.abs(here[s.key][i] - there[s.key][i]).max() > s.scale * 1.5
+    }
+    assert len(other | {g.day for g in gaps}) <= TIED_DAYS, sorted(other)

@@ -38,7 +38,7 @@ from vega.defaults import (
     DEFAULT_WEATHER_CSV,
 )
 from vega.registry.check import load_registry
-from vega.sim.annual import DAY_COLUMNS, simulate_year_detailed
+from vega.sim.annual import DAY_COLUMNS, AnnualDetailedSimulation, simulate_year_detailed
 
 RASTER_BIN = "year-raster.bin"
 RASTER_JSON = "year-raster.json"
@@ -217,15 +217,27 @@ def raster_problems(header: dict[str, Any], packed: bytes, year: dict[str, Any])
                 yield f"{column} of {day} is {value:.6g} and year.json says {table:.6g}"
 
 
-def build_year_raster(
+@dataclass(frozen=True)
+class DayGap:
+    """One figure of one day of the year simulated again that is not the published one."""
+
+    day: str
+    column: str
+    gap: float
+
+    def __str__(self) -> str:
+        return f"{self.column} of {self.day} by {self.gap:.3g}"
+
+
+def simulate_published_year(
     *,
     year_json: Path = DEFAULT_RUNS_DIR / YEAR_JSON,
     weather_csv: Path = DEFAULT_WEATHER_CSV,
     market_csv: Path = DEFAULT_MARKET_CSV,
     registry_dir: Path = DEFAULT_REGISTRY_DIR,
     adr_dir: Path = DEFAULT_ADR_DIR,
-) -> tuple[dict[str, Any], bytes]:
-    """Header and gzip file of the year of ``year_json``; raises if it cannot be repeated."""
+) -> tuple[dict[str, Any], AnnualDetailedSimulation]:
+    """The year of ``year_json`` as it was published, and the same year simulated now."""
     reg = load_registry(registry_dir, adr_dir)
     if not reg.ok:
         raise ValueError(f"Invalid registry: {[str(i) for i in reg.issues]}")
@@ -236,38 +248,73 @@ def build_year_raster(
         raise ValueError(f"{year_json.name} was made with another registry: run `vega annual`")
     start = date.fromisoformat(manifest["period_start_local"])
     end = date.fromisoformat(manifest["period_end_local"])
-    sim = simulate_year_detailed(
+    return published, simulate_year_detailed(
         weather_h=pd.read_csv(weather_csv, index_col="interval_start_utc", parse_dates=True),
         prices_df=pd.read_csv(market_csv, index_col="timestamp_utc", parse_dates=True),
         start=start,
         end=end,
         reg=reg,
     )
+
+
+def day_gaps(published: dict[str, Any], sim: AnnualDetailedSimulation) -> list[DayGap]:
+    """Daily figures of ``sim`` that are not the published ones, beyond their rounding."""
     # Two roundings of the same figure can differ in the last decimal between platforms.
     tolerance = 2 * _YEAR_ROUNDING + _FLOAT_NOISE
-    other: list[str] = []
+    gaps: list[DayGap] = []
     for column in DAY_COLUMNS:
         again = sim.days[column].round(_YEAR_DECIMALS).to_numpy()
         table = np.asarray(published["days"][column], dtype=float)
         if len(again) != len(table):
             raise ValueError(f"the year simulated now has {len(again)} days, not {len(table)}")
         gap = np.abs(again - table)
-        if not (gap <= tolerance).all():
-            days = int((gap > tolerance).sum())
-            worst = published["dates"][int(gap.argmax())]
-            other.append(f"{column}: {days} days, up to {gap.max():.3g} on {worst}")
-    if other:
-        raise ValueError(f"the year simulated now is not the published one ({'; '.join(other)})")
+        gaps.extend(
+            DayGap(published["dates"][i], column, float(gap[i]))
+            for i in np.flatnonzero(~(gap <= tolerance))
+        )
+    return gaps
 
+
+def build_year_raster(
+    *,
+    year_json: Path = DEFAULT_RUNS_DIR / YEAR_JSON,
+    weather_csv: Path = DEFAULT_WEATHER_CSV,
+    market_csv: Path = DEFAULT_MARKET_CSV,
+    registry_dir: Path = DEFAULT_REGISTRY_DIR,
+    adr_dir: Path = DEFAULT_ADR_DIR,
+) -> tuple[dict[str, Any], bytes]:
+    """Header and gzip file of the year of ``year_json``; raises if it cannot be repeated."""
+    published, sim = simulate_published_year(
+        year_json=year_json,
+        weather_csv=weather_csv,
+        market_csv=market_csv,
+        registry_dir=registry_dir,
+        adr_dir=adr_dir,
+    )
+    gaps = day_gaps(published, sim)
+    if gaps:
+        raise ValueError(
+            "the year simulated now is not the published one: " + "; ".join(map(str, gaps[:10]))
+        )
+    return pack_year(published, sim, year_file=year_json.name)
+
+
+def pack_year(
+    published: dict[str, Any], sim: AnnualDetailedSimulation, *, year_file: str = YEAR_JSON
+) -> tuple[dict[str, Any], bytes]:
+    """Header and gzip file of the quarters of ``sim``; raises if they do not add up."""
+    manifest = published["manifest"]
+    start = date.fromisoformat(manifest["period_start_local"])
+    end = date.fromisoformat(manifest["period_end_local"])
     raster, dst_days, errors = encode(sim.quarters, start, end)
     raw = raster.tobytes()
     header: dict[str, Any] = {
         "schema_version": 1,
         "fictional_plant_disclaimer": manifest["fictional_plant_disclaimer"],
         "engine_version": __version__,
-        "registry_hash": reg.registry_hash,
+        "registry_hash": manifest["registry_hash"],
         "year": {
-            "file": year_json.name,
+            "file": year_file,
             "table_sha256": table_sha256(published),
             "period_start_local": start.isoformat(),
             "period_end_local": end.isoformat(),
@@ -309,7 +356,7 @@ def build_year_raster(
     packed = gzip.compress(raw, 9, mtime=0)
     problems = list(raster_problems(header, packed, published))
     if problems:
-        raise ValueError(f"the raster does not add up to {year_json.name}: {problems[0]}")
+        raise ValueError(f"the raster does not add up to {year_file}: {problems[0]}")
     return header, packed
 
 
