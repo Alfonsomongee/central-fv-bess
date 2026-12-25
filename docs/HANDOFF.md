@@ -15,7 +15,7 @@ campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y
 
 | Qué | Estado | Dónde |
 |---|---|---|
-| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR 152 abierta; **no fusionar sin el autor** | rama `feat/cinematic`; ADR 0046 a 0048; entrada del 2026-12-24 en §5 |
+| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR 152 fusionada el 2026-12-25 por orden del autor | rama `feat/cinematic`; ADR 0046 a 0048; entrada del 2026-12-24 en §5 |
 | Rótulo del óptimo de la comparativa EMS | incluido en `feat/cinematic`; el PR #149 se puede cerrar | PR #149 (`fix/ems-optimum-label`) |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
@@ -113,7 +113,7 @@ Formato de cada entrada:
 ```
 
 ### 2026-12-24 — Claude Code — web cinematográfica (`feat/cinematic`)
-- Rama / PR / commit: `feat/cinematic`, PR 152.
+- Rama / PR / commit: `feat/cinematic`, PR 152, fusionada en `main` el 2026-12-25 por orden del autor.
 - Hecho: lo que resume `CHANGELOG.md` en «La planta, a la vista».
 - Decisiones tomadas: ADR 0046 (dirección y motor), 0047 (datos) y 0048 (dependencias). Guion en `docs/GUION_PLANOS.md`.
 - Cómo está hecho, para quien siga:
