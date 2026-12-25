@@ -276,6 +276,7 @@ export function ControlRoomView() {
       <DayTabs
         dates={dates}
         archivedDate={pressed === "archived" ? choice : null}
+        today={today}
         pressed={pressed}
         onChoose={(day) => {
           if (day === "today") follow();
