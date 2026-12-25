@@ -121,15 +121,3 @@ export function flowRoutes(layout: FieldLayout, plan: SubstationPlan, registry: 
   }
   return { pv, bess, link, hv };
 }
-
-/** Cumulative length (m) at every vertex of a polyline. */
-export function arcLengths(points: readonly PlanPoint3[]): number[] {
-  const out = [0];
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    if (!a || !b) continue;
-    out.push((out[i - 1] ?? 0) + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
-  }
-  return out;
-}

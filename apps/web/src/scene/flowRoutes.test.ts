@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parseLayout } from "../data/layout";
 import { parseRegistry, registryNumber } from "../data/registry";
-import { arcLengths, flowRoutes, LANE_WIDTH_M, TRENCH_Y_M } from "./flowRoutes";
+import { flowRoutes, LANE_WIDTH_M, TRENCH_Y_M } from "./flowRoutes";
 import { evacuationConductors, substationPlan, type PlanPoint3 } from "./substationLayout";
 
 const layout = parseLayout(
@@ -92,13 +92,5 @@ describe("power-flow cable routes", () => {
       expect(last[0]).toBeCloseTo(lastSpan.b[0], 6);
       expect(last[2]).toBeCloseTo(lastSpan.b[2], 6);
     });
-  });
-
-  it("measures arc length monotonically along every route", () => {
-    for (const r of [...routes.pv, ...routes.bess, ...routes.link, ...routes.hv]) {
-      const s = arcLengths(r);
-      expect(s).toHaveLength(r.length);
-      for (let i = 1; i < s.length; i++) expect(s[i] ?? 0).toBeGreaterThanOrEqual(s[i - 1] ?? 0);
-    }
   });
 });

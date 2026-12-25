@@ -34,7 +34,6 @@ export interface IntradayAuction {
 }
 
 export const AIR_BLOCKS = ["weather", "aerosol", "intraday"] as const;
-export type AirBlock = (typeof AIR_BLOCKS)[number];
 
 export interface PublishedAir {
   readonly date: string;
