@@ -21,6 +21,11 @@ las huellas del modelo, de su script y de las dimensiones del registro.
 En la web no entra ninguna dependencia nueva. El transcodificador de KTX2 y el descompresor de meshopt vienen con
 three y se sirven desde la propia web, así que la política de seguridad de contenido no se relaja.
 
+El transcodificador de KTX2 que trae three crea dos funciones con `new Function`, y esa política lo prohíbe: en
+producción las texturas no llegaban. `apps/web/src/build/basisWithoutEval.ts` las cambia por dos cierres
+equivalentes al compilar. Su test descodifica una textura real con la generación de código prohibida, y la
+compilación se detiene si una versión nueva de three trae otro fichero.
+
 ## Presupuestos
 Los números de cada recurso están en `apps/web/budget.json` y los comprueba `pnpm check:budget`. Los límites del
 encargo son 200 kB (gzip) de código sin la escena, y 6 MB en móvil y 12 MB en escritorio hasta el primer

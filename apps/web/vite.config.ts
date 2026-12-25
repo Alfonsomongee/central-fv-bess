@@ -1,5 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { basisWithoutEvalPlugin } from "./src/build/basisWithoutEval";
 import { criticalHeadTags } from "./src/build/criticalStyle";
 import { normalizeSiteUrl } from "./src/siteConfig";
 
@@ -7,6 +8,7 @@ import { normalizeSiteUrl } from "./src/siteConfig";
 export default defineConfig({
   plugins: [
     react(),
+    basisWithoutEvalPlugin(),
     {
       name: "vega-critical-style",
       transformIndexHtml: {
