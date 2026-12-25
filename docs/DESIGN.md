@@ -88,6 +88,8 @@ el color de resalte del lector.
 - **Energía.** Luz guardada: pulsos en los cables con la cadencia de su potencia y en su sentido, y una línea de luz en
   cada contenedor con su carga. Son representaciones y se dice.
 - **Recorte.** Los seguidores que sobran se pintan de almagra.
+- **El año pintado.** Un color que se lee contra una leyenda no recibe la luz de la escena: se pone encima de la imagen ya
+  revelada, plano y con el mismo valor que la leyenda y el tapiz. Con la luz, el ocre salía naranja y el añil, morado.
 - **Óptica.** De 22 a 40 mm, halo contenido, grano mínimo, sin destellos de lente añadidos.
 - Las constantes visuales están en `apps/web/src/stage/look.ts`, comentadas. No son datos de la planta.
 - Prohibido: objetos flotando, sombras sin contacto, parpadeo en las filas, repetición visible, marcas.

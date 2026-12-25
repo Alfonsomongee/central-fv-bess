@@ -165,7 +165,8 @@ Reglas:
 - **`/historico`** (alias `/un-ano`): **el año en una imagen**. El campo entero visto desde arriba con su año pintado: cada
   fila de seguidores es un día y cada octavo de seguidor, un cuarto de hora. Debajo, el mismo año como tapiz, con un
   cursor común a los dos, y en el zócalo lo que habría ingresado el sol solo y lo que añade la batería, a escala. El color
-  dice a dónde va la mayor parte de la energía. Se lee con ratón, dedo o teclado y se descarga en CSV.
+  dice a dónde va la mayor parte de la energía, con las tintas planas de la leyenda, iguales en el campo y en el tapiz (los
+  megavatios se leen al señalar). Se lee con ratón, dedo o teclado y se descarga en CSV.
   Después, ingresos por mes, «Cuánto cobra cada MWh» (ADR 0038), más cifras y tablas plegadas. Tres horizontes en
   pestañas: el año (ADR 0020), el registro diario (ADR 0025) y la degradación a 10 años (ADR 0023).
 - **Registro diario**: todos los días, sin corte; los acumulados suman solo días cerrados y «hoy» se

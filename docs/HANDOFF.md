@@ -15,7 +15,7 @@ campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y
 
 | Qué | Estado | Dónde |
 |---|---|---|
-| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR abierta; **no fusionar sin el autor** | rama `feat/cinematic`; ADR 0046 a 0048; entrada del 2026-12-24 en §5 |
+| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR 152 abierta; **no fusionar sin el autor** | rama `feat/cinematic`; ADR 0046 a 0048; entrada del 2026-12-24 en §5 |
 | Rótulo del óptimo de la comparativa EMS | incluido en `feat/cinematic`; el PR #149 se puede cerrar | PR #149 (`fix/ems-optimum-label`) |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
