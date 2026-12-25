@@ -9,16 +9,10 @@ import { InstancePool } from "../instances";
 import { FLORA } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
 import { attribute, cameraPosition, cos, mix, normalGeometry, positionGeometry, positionWorld, scalar, sin, smoothstep, texture, uniform, vec3, vector, vertexColor, type N } from "../tsl";
+import { CELL, Cells } from "./cells";
 import type { Flora } from "./flora";
 import type { Ground } from "./Ground";
 import type { Relief } from "./relief";
-
-/** A number between 0 and 1 that depends only on a cell. */
-export function cellHash(i: number, j: number, salt: number): number {
-  let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(salt, 1274126177)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
 
 interface Detail {
   readonly fine: InstancePool;
@@ -31,7 +25,7 @@ interface Kind {
   readonly cellM: number;
   readonly radiusM: number;
   readonly fineM: number;
-  readonly salt: number;
+  readonly cells: Cells;
 }
 
 export class Meadow {
@@ -46,7 +40,6 @@ export class Meadow {
   readonly detail = uniform(1);
   private readonly kinds: readonly Kind[];
   private readonly relief: Relief;
-  private readonly blocked: (x: number, z: number) => boolean;
   private readonly materials: MeshStandardNodeMaterial[] = [];
 
   constructor(layout: FieldLayout, relief: Relief, flora: Flora, ground: Ground, sky: SkyLight, reach: number) {
@@ -56,16 +49,17 @@ export class Meadow {
       const [xb, zb] = toScene(r[2], r[3]);
       return [Math.min(xa, xb) - 3, Math.min(za, zb) - 3, Math.max(xa, xb) + 3, Math.max(za, zb) + 3] as const;
     });
-    this.blocked = (x, z) => pads.some((r) => x > r[0] && x < r[2] && z > r[1] && z < r[3]);
+    const blocked = (x: number, z: number): boolean => pads.some((r) => x > r[0] && x < r[2] && z > r[1] && z < r[3]);
     const blade = this.material(ground, sky, FLORA.grass.radiusM * reach, true);
     const rock = this.material(ground, sky, FLORA.stones.radiusM * reach, false);
     const pools = (list: Flora["stones"], material: MeshStandardNodeMaterial, max: number, shadows: boolean) =>
       list.map(([fine, coarse]) => ({ fine: this.pool(fine, material, max >> 2, shadows), coarse: this.pool(coarse, material, max, false) }));
-    const cells = (k: { readonly cellM: number; readonly radiusM: number }) => Math.ceil((Math.PI * (k.radiusM * reach + 4) ** 2) / k.cellM ** 2);
+    const most = (k: { readonly cellM: number; readonly radiusM: number }) => Math.ceil((Math.PI * (k.radiusM * reach + 4) ** 2) / k.cellM ** 2);
     const { grass, stones } = FLORA;
+    const cells = (k: { readonly cellM: number; readonly radiusM: number }, salt: number) => new Cells({ cellM: k.cellM, salt, reach: Math.ceil((k.radiusM * reach) / k.cellM), height: relief, blocked });
     this.kinds = [
-      { pools: pools([...flora.dryGrass, ...flora.greenGrass], blade, Math.ceil(cells(grass) * 0.55), false), dry: flora.dryGrass.length, cellM: grass.cellM, radiusM: grass.radiusM * reach, fineM: grass.fineM * reach, salt: 11 },
-      { pools: pools(flora.stones, rock, Math.ceil(cells(stones) * 0.5), true), dry: flora.stones.length, cellM: stones.cellM, radiusM: stones.radiusM * reach, fineM: stones.fineM * reach, salt: 47 },
+      { pools: pools([...flora.dryGrass, ...flora.greenGrass], blade, Math.ceil(most(grass) * 0.55), false), dry: flora.dryGrass.length, cellM: grass.cellM, radiusM: grass.radiusM * reach, fineM: grass.fineM * reach, cells: cells(grass, 11) },
+      { pools: pools(flora.stones, rock, Math.ceil(most(stones) * 0.5), true), dry: flora.stones.length, cellM: stones.cellM, radiusM: stones.radiusM * reach, fineM: stones.fineM * reach, cells: cells(stones, 47) },
     ];
   }
 
@@ -128,7 +122,8 @@ export class Meadow {
         p.fine.clear();
         p.coarse.clear();
       }
-      const { cellM, salt } = kind;
+      const { cellM, cells } = kind;
+      const { values } = cells;
       const radiusM = kind.radiusM * this.detail.value;
       const fineM = kind.fineM * this.detail.value;
       const n = Math.ceil(radiusM / cellM);
@@ -136,15 +131,16 @@ export class Meadow {
       const cj = Math.round(cz / cellM);
       for (let i = ci - n; i <= ci + n; i++) {
         for (let j = cj - n; j <= cj + n; j++) {
-          const x = (i + cellHash(i, j, salt) - 0.5) * cellM;
-          const z = (j + cellHash(i, j, salt + 1) - 0.5) * cellM;
+          const o = cells.at(i, j);
+          if (o < 0) continue;
+          const x = values[o + CELL.x] ?? 0;
+          const y = values[o + CELL.y] ?? 0;
+          const z = values[o + CELL.z] ?? 0;
           const d = Math.hypot(x - cx, z - cz);
-          if (d > radiusM || this.blocked(x, z)) continue;
-          const y = this.relief(x, z);
-          if (d > 3 && !InstancePool.seen(view, x, y, z, 1)) continue;
-          const green = kind.pools.length > kind.dry && cellHash(i, j, salt + 4) < this.green;
-          const which = cellHash(i, j, salt + 2);
-          kind.pools[green ? kind.dry + Math.floor(which * (kind.pools.length - kind.dry)) : Math.floor(which * kind.dry)]?.[Math.hypot(d, height) < fineM ? "fine" : "coarse"].add(x, y, z, 0.4 + 0.95 * cellHash(i, j, salt + 3) ** 2);
+          if (d > radiusM || (d > 3 && !InstancePool.seen(view, x, y, z, 1))) continue;
+          const green = kind.pools.length > kind.dry && (values[o + CELL.green] ?? 0) < this.green;
+          const which = values[o + CELL.which] ?? 0;
+          kind.pools[green ? kind.dry + Math.floor(which * (kind.pools.length - kind.dry)) : Math.floor(which * kind.dry)]?.[Math.hypot(d, height) < fineM ? "fine" : "coarse"].add(x, y, z, values[o + CELL.size] ?? 0);
         }
       }
       for (const p of kind.pools) {

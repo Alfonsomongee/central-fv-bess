@@ -10,7 +10,7 @@ import { FLORA } from "../look";
 import type { SkyLight } from "../sky/SkyLight";
 import { Fn, abs, atan, attribute, cameraPosition, cos, cross, float, floor, fract, normalGeometry, max, mix, normalize, positionGeometry, positionWorld, scalar, sin, smoothstep, step, uniform, uv, varying, vec2, vec3, vector, vertexColor, type N } from "../tsl";
 import type { Flora } from "./flora";
-import { cellHash } from "./Meadow";
+import { cellHash } from "./cells";
 import type { Relief } from "./relief";
 import type { Surfaces } from "./Surfaces";
 

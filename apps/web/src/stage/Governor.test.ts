@@ -80,4 +80,13 @@ describe("Governor", () => {
     }
     expect(g.scale).toBeLessThan(0.85);
   });
+
+  it("sees the frames that miss their refresh now and then, but not a single stumble", () => {
+    const uneven = new Governor({ budgetMs: 1000 / 60, least: 0.55 });
+    for (let i = 0; i < 60; i += 1) uneven.frame(i % 4 === 0 ? 1000 / 30 : 1000 / 60);
+    expect(uneven.scale).toBeLessThan(1);
+    const stumble = new Governor({ budgetMs: 1000 / 60, least: 0.55 });
+    for (let i = 0; i < 56; i += 1) stumble.frame(i % 14 === 5 ? 110 : 1000 / 60);
+    expect(stumble.scale).toBe(1);
+  });
 });

@@ -77,9 +77,11 @@ export class Governor {
     this.window.push(ms);
     if (this.window.length < SAMPLES) return false;
     const onTime = this.onTimeMs;
-    const mean = this.window.reduce((a, b) => a + b, 0) / this.window.length;
     const sorted = [...this.window].sort((a, b) => a - b);
-    const typical = sorted[Math.floor(sorted.length * 0.7)] ?? mean;
+    // A screen shows a late frame at its next refresh: a movement that stumbles has most of its frames on time.
+    // The mean tells it, without the longest one, which can be anything.
+    const mean = sorted.slice(0, -1).reduce((a, b) => a + b, 0) / (sorted.length - 1);
+    const typical = Math.max(mean, sorted[Math.floor(sorted.length * 0.7)] ?? mean);
     this.window.length = 0;
     if (this.acquitted > 0) {
       this.heavy = typical > onTime * HEAVY.acquitted;
