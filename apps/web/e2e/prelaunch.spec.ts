@@ -100,6 +100,10 @@ test("today's page is at most 2800 px tall on a phone and tells the hour and the
   await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   expect.soft(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2800);
+  // The curves wait folded, and all of them come when asked for.
+  await expect(page.locator(".cr-trend")).toHaveCount(0);
+  await page.getByText("Ver las curvas del día").click();
+  await expect(page.locator(".cr-trend canvas")).toHaveCount(5);
   // The diagram becomes a list of equipment with its power.
   await expect(page.locator(".sld__svg")).toBeHidden();
   await expect(page.locator(".sld__list-item")).toHaveCount(8);

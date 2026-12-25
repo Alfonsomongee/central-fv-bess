@@ -509,7 +509,8 @@ async function openView(page: Page, view: View): Promise<ErrorLog> {
     await stubRedata(page);
   }
   const errors = await open(page, view.url, view.ready);
-  if (view.name === "hoy") await expect(page.locator(".cr-trend canvas")).toHaveCount(6);
+  // On a phone the curves wait folded.
+  if (view.name === "hoy") await expect(page.locator(".cr-trend canvas")).toHaveCount((page.viewportSize()?.width ?? 0) < 768 ? 0 : 6);
   return errors;
 }
 
