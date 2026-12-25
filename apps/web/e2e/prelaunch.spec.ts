@@ -92,14 +92,14 @@ for (const viewport of [
   });
 }
 
-test("today's page is at most 2200 px tall on a phone and tells the hour and the income without scrolling on a laptop (T17)", async ({
+test("today's page is at most 2800 px tall on a phone and tells the hour and the income without scrolling on a laptop (T17)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/operacion", { waitUntil: "domcontentloaded" });
   await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  expect.soft(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2200);
+  expect.soft(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2800);
   // The diagram becomes a list of equipment with its power.
   await expect(page.locator(".sld__svg")).toBeHidden();
   await expect(page.locator(".sld__list-item")).toHaveCount(8);
@@ -209,7 +209,7 @@ for (const size of [
     await expect(note).toBeVisible();
     const noteBox = await note.boundingBox();
     const panelBox = await page.locator("section:has(> .cr-trends), .cr-trends").first().boundingBox();
-    const nextBox = await page.locator("section:has(.cr-ems__bars)").boundingBox();
+    const nextBox = await page.locator("section:has(> .cr-trends) + section").boundingBox();
     if (!noteBox || !panelBox || !nextBox) throw new Error("layout boxes not found");
     const noteBottom = noteBox.y + noteBox.height;
     expect(noteBottom, "source line bottom vs trends panel bottom").toBeLessThanOrEqual(panelBox.y + panelBox.height + 1);

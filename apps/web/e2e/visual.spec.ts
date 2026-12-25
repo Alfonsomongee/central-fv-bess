@@ -162,7 +162,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
   });
 
   test("reveals one-line inline glossary definition on tap and supports keyboard equipment directory (PRODUCT §5, DESIGN §8)", async ({ page }) => {
-    const errors = await open(page, "/planta?paso=2", BEAT);
+    const errors = await open(page, beatPath(1, 1), BEAT);
 
     // Inline technical term in the prose reveals a one-line definition on click and closes on Escape.
     const firstTerm = page.locator(".beat[data-active] .glossary-term").first();
@@ -242,7 +242,7 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
     // Jumping to an event moves the synchronized timeline.
     await page.locator(".cr-events__jump").last().click();
     await expect(page.locator(".now__time")).not.toHaveText("14:00");
-    await expect(page.locator(".now__title")).toContainText("26 de mayo de 2026");
+    await expect(page.locator(".now__title")).toContainText("26/05/2026");
 
     assertZeroErrors(errors);
   });
@@ -436,8 +436,9 @@ test.describe("main view budgets and interactions (PRODUCT §3, §5, §12)", () 
       await document.fonts.ready;
     });
     await expect(page.locator(".hiw-title")).toContainText("Cómo está hecho");
-    await expect(page.locator(".hiw-notice")).toContainText("RMS");
-    await expect(page.locator(".hiw-notice")).toContainText("EMT");
+    const scope = page.locator(".hiw-notice__text", { hasText: "ANDES" });
+    await expect(scope).toContainText("RMS");
+    await expect(scope).toContainText("EMT");
 
     // Verify any figure's source in <= 2 clicks via search filter (PRODUCT §12).
     await page.getByRole("searchbox", { name: /Buscar por clave/ }).fill("1064/2026");
