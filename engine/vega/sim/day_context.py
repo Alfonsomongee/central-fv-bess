@@ -184,7 +184,11 @@ def build_day_context(
     fetch: Fetcher,
     fetch_text: TextFetcher = fetch_omie_text,
 ) -> dict[str, Any]:
-    """The context of one day. It never raises: what is missing says so."""
+    """The context of one day. It never raises: what is missing says so.
+
+    References:
+        [open-meteo] Forecast API y Air Quality API
+    """
     year = retrieved_utc[:4]
     weather_source = _OPEN_METEO | {
         "provider": "Open-Meteo Forecast API",
