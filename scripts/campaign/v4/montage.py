@@ -33,17 +33,19 @@ LOUDNESS = -14.0
 
 def sound(voice: str) -> list[str]:
     """The voice as recorded, only louder or softer: one gain for all of it, and its peaks held."""
-    measure = ["ffmpeg", "-hide_banner", "-nostats", "-i", voice, "-af", "ebur128", "-f", "null", "-"]
+    both_sides = "pan=stereo|c0=c0|c1=c0"
+    measure = ["ffmpeg", "-hide_banner", "-nostats", "-i", voice]
+    measure += ["-af", f"{both_sides},ebur128", "-f", "null", "-"]
     text = subprocess.run(measure, check=True, capture_output=True, text=True).stderr
     gain = LOUDNESS - float(re.findall(r"I:\s+(-[\d.]+) LUFS", text)[-1])
     chain = [
+        both_sides,
         f"volume={gain:.2f}dB",
         "alimiter=limit=0.84:level=false",
         f"adelay={LEAD * 1000:.0f}:all=1",
         "apad",
     ]
-    return ["-af", ",".join(chain), *"-ac 2 -c:a aac -b:a 192k -ar 48000".split()]
-
+    return ["-af", ",".join(chain), "-ar", "48000", "-c:a", "aac", "-b:a", "192k"]
 
 
 def main() -> None:
