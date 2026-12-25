@@ -1,5 +1,7 @@
 # Serie de LinkedIn · campaña v3
 
+> **Sustituida por la campaña v4** ([`../v4/LINKEDIN.md`](../v4/LINKEDIN.md)): las imágenes y el vídeo de esta enseñan la web anterior.
+
 Siete publicaciones en cuatro semanas, martes y jueves a las 08:30 (hora peninsular), desde el
 martes 12 de enero de 2027. Cada texto se pega tal cual (≤ 1.300 caracteres, sin etiquetas). Las
 imágenes son PNG 4:5 de 2160 × 2700 en `dist/campaign/v3/posts/final/` (se regeneran con los
