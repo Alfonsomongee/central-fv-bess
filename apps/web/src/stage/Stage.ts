@@ -39,6 +39,9 @@ export interface StageOptions {
 
 const FAR_M = 60000;
 
+/** What a rehearsal is for is compiling: it need not be seen, so it hardly paints. */
+const REHEARSAL_SCALE = 0.1;
+
 export class Stage {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(38, 1, 0.3, FAR_M);
@@ -58,6 +61,7 @@ export class Stage {
   private oaks: Oaks | null = null;
   private readonly layout: FieldLayout;
   private readonly quality: StageQuality;
+  private scale = 1;
   private detail = detailOf("low", "low");
   private readonly pipeline: RenderPipeline;
   /** The same picture through a lens with a short depth of field, for the close shots alone. */
@@ -152,9 +156,12 @@ export class Stage {
 
   /** The shadow of each thing and the lens of the close shots compile only when drawn: once now, and no later hour or shot stops for them. */
   rehearse(): void {
+    const { scale } = this;
+    this.setResolutionScale(REHEARSAL_SCALE);
     this.expose();
     this.closeUp.render();
     this.render();
+    this.setResolutionScale(scale);
   }
 
   private expose(): void {
@@ -180,6 +187,7 @@ export class Stage {
 
   /** Share of the resolution at which the scene is drawn; the last pass always fills the screen. */
   setResolutionScale(scale: number): void {
+    this.scale = scale;
     this.scenePass.setResolutionScale(scale);
   }
 

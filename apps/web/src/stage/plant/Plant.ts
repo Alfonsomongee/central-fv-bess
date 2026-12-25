@@ -119,7 +119,8 @@ export class Plant {
         // Light flows along the lines that are full while power goes in or out.
         const wave = fract(positionWorld.x.negate().sub(energy.clocks.battery.mul(0.35)).div(9)).pow(3).mul(energy.bess);
         const colour = vec3(...ENERGY.colour).mul(energy.gain).mul(ENERGY.gain.store).mul(wave.mul(1.3).add(0.55));
-        return mix(vec3(0.012, 0.012, 0.014), colour, lit).toVec4(float(1));
+        // What is missing up to full is seen too: an unlit rail, in the same light as the lit one.
+        return mix(vec3(...ENERGY.rail).mul(energy.gain), colour, lit).toVec4(float(1));
       })(),
     );
     const sides = [-1, 1].map((s) => new BoxGeometry(run, 0.055, 0.03).translate(0, height - 0.32, s * (width / 2 + 0.012)));

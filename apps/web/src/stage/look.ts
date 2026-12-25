@@ -182,6 +182,8 @@ export const ENERGY = {
   glimmer: 0.1,
   /** Red oxide over the modules whose energy nobody takes. About half as light as the pigment of the interface: in full sun it is seen as that one. */
   lost: [0.2, 0.018, 0.007],
+  /** The part of the line of a container that is empty. */
+  rail: [0.16, 0.165, 0.18],
   gain: { row: 1.1, trench: 0.75, line: 4.6, store: 3.2 },
 } as const;
 
