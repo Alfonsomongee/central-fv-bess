@@ -83,6 +83,7 @@
   "dataCredits": "Meteorología de {weather} ({licence}), procesada por este proyecto. Precios de {prices}.",
   "eventsSubtitle": "Pulsa una hora para saltar exactamente a ese cuarto de hora.",
   "trendsSectionTitle": "El día, cuarto a cuarto",
+  "trendsMore": "Ver las curvas del día",
   "crDay": "Día",
   "crDayNoteExtreme": "Día elegido por extremo, no típico.",
   "crDayNoteObserved": "Irradiancia observada por satélite, temperatura y viento de modelo, precios OMIE del día.",

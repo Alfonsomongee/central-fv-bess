@@ -12,7 +12,7 @@
  */
 import { alarm, color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { formatRedataTimestamp, plantShareAt, type GridDemand } from "../data/redata";
@@ -20,6 +20,7 @@ import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
+import { usePhone } from "../layout/usePhone";
 import { HourlyValues } from "./HourlyValues";
 import { buildTrendsData } from "./trends";
 
@@ -276,6 +277,8 @@ export function TrendCharts({
 }) {
   const t = useMessages();
   const locale = useLocale();
+  const phone = usePhone();
+  const [open, setOpen] = useState(false);
   const trends = useMemo(() => buildTrendsData(run, registry), [run, registry]);
   const xAx = useMemo(() => xAxis(run.localTime), [run.localTime]);
   const poiLimitActive = run.flags.poi_limit_active[step] === true;
@@ -370,105 +373,122 @@ export function TrendCharts({
     ? `${t.trendGridSource} ${formatRedataTimestamp(grid.retrievedAt, run.manifest.timezone_display, locale)}, ${t.trendGridNote}`
     : "";
 
+  const curves = (
+    <div className="cr-trends">
+    <TrendPlot
+      title={t.trendPoiTitle}
+      readout={`${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} / ${q(trends.accessLimitMw, "MW", 0)}`}
+      legend={[
+        { label: t.trendPoiActual, color: color.textPrimary },
+        { label: t.trendPoiLimit, color: limitStroke, dashed: true },
+        { label: t.trendPoiPvOnly, color: color.sunEdge, dotted: true },
+      ]}
+      data={poiData}
+      series={poiSeries}
+      axes={poiAxes}
+      scales={poiScales}
+      step={step}
+      onSelectStep={onSelectStep}
+    />
+
+    <TrendPlot
+      title={t.trendPvTitle}
+      readout={`${q(valueAt(run, "p_pv_mw", step), "MW", 1)} / ${q(valueAt(run, "p_pv_ac_available_mw", step), "MW", 1)}`}
+      legend={[
+        { label: t.trendPvActual, color: color.sunEdge },
+        { label: t.trendPvAcAvail, color: color.textSecondary, dashed: true },
+        { label: t.trendPvDcAvail, color: color.controlRoomNormal, dotted: true },
+        { label: t.trendPvNotDelivered, color: color.lostWash, fill: true },
+      ]}
+      data={pvData}
+      series={pvSeries}
+      bands={pvBands}
+      axes={pvAxes}
+      scales={pvScales}
+      step={step}
+      onSelectStep={onSelectStep}
+    />
+
+    <TrendPlot
+      title={t.trendBessTitle}
+      readout={q(valueAt(run, "p_bess_mw", step), "MW", 1)}
+      legend={[{ label: t.trendBessPower, color: color.battery }]}
+      data={bessData}
+      series={bessSeries}
+      axes={bessAxes}
+      scales={bessScales}
+      step={step}
+      zeroLineAxis="y"
+      onSelectStep={onSelectStep}
+    />
+
+    <TrendPlot
+      title={t.trendSocTitle}
+      readout={q(valueAt(run, "soc_pct", step), "%", 0)}
+      legend={[{ label: t.trendBessSoc, color: color.battery }]}
+      data={socData}
+      series={bessSeries}
+      axes={socAxes}
+      scales={socScales}
+      step={step}
+      onSelectStep={onSelectStep}
+    />
+
+    <TrendPlot
+      title={t.trendPriceTitle}
+      readout={q(valueAt(run, "price_es_eur_per_mwh", step), "€/MWh", 2)}
+      legend={[
+        { label: t.trendPriceOmie, color: color.textPrimary },
+        { label: t.trendPriceZero, color: color.controlRoomNormal, dashed: true },
+      ]}
+      data={priceData}
+      series={priceSeries}
+      axes={priceAxes}
+      scales={priceScales}
+      step={step}
+      zeroLineAxis="y"
+      wide={!grid}
+      onSelectStep={onSelectStep}
+    />
+
+    {grid && gridData ? (
+      <TrendPlot
+        title={t.trendGridTitle}
+        readout={gridReadout}
+        legend={[
+          { label: t.trendGridReal, color: color.textPrimary },
+          { label: t.trendGridForecast, color: color.textSecondary, dashed: true },
+        ]}
+        data={gridData}
+        series={gridSeries}
+        axes={gridAxes}
+        scales={gridScales}
+        step={step}
+        footnote={gridFootnote}
+        onSelectStep={onSelectStep}
+      />
+    ) : null}
+    </div>
+  );
+
   return (
     <section className="hiw-section" aria-label={gridState === "off" ? t.trendsAriaLabel : t.trendsAriaLabelGrid}>
       <h2 className="hiw-h2">{t.trendsSectionTitle}</h2>
       {children}
-      <div className="cr-trends">
-      <TrendPlot
-        title={t.trendPoiTitle}
-        readout={`${formatNumber(valueAt(run, "p_poi_mw", step), { digits: 1, locale })} / ${q(trends.accessLimitMw, "MW", 0)}`}
-        legend={[
-          { label: t.trendPoiActual, color: color.textPrimary },
-          { label: t.trendPoiLimit, color: limitStroke, dashed: true },
-          { label: t.trendPoiPvOnly, color: color.sunEdge, dotted: true },
-        ]}
-        data={poiData}
-        series={poiSeries}
-        axes={poiAxes}
-        scales={poiScales}
-        step={step}
-        onSelectStep={onSelectStep}
-      />
-
-      <TrendPlot
-        title={t.trendPvTitle}
-        readout={`${q(valueAt(run, "p_pv_mw", step), "MW", 1)} / ${q(valueAt(run, "p_pv_ac_available_mw", step), "MW", 1)}`}
-        legend={[
-          { label: t.trendPvActual, color: color.sunEdge },
-          { label: t.trendPvAcAvail, color: color.textSecondary, dashed: true },
-          { label: t.trendPvDcAvail, color: color.controlRoomNormal, dotted: true },
-          { label: t.trendPvNotDelivered, color: color.lostWash, fill: true },
-        ]}
-        data={pvData}
-        series={pvSeries}
-        bands={pvBands}
-        axes={pvAxes}
-        scales={pvScales}
-        step={step}
-        onSelectStep={onSelectStep}
-      />
-
-      <TrendPlot
-        title={t.trendBessTitle}
-        readout={q(valueAt(run, "p_bess_mw", step), "MW", 1)}
-        legend={[{ label: t.trendBessPower, color: color.battery }]}
-        data={bessData}
-        series={bessSeries}
-        axes={bessAxes}
-        scales={bessScales}
-        step={step}
-        zeroLineAxis="y"
-        onSelectStep={onSelectStep}
-      />
-
-      <TrendPlot
-        title={t.trendSocTitle}
-        readout={q(valueAt(run, "soc_pct", step), "%", 0)}
-        legend={[{ label: t.trendBessSoc, color: color.battery }]}
-        data={socData}
-        series={bessSeries}
-        axes={socAxes}
-        scales={socScales}
-        step={step}
-        onSelectStep={onSelectStep}
-      />
-
-      <TrendPlot
-        title={t.trendPriceTitle}
-        readout={q(valueAt(run, "price_es_eur_per_mwh", step), "€/MWh", 2)}
-        legend={[
-          { label: t.trendPriceOmie, color: color.textPrimary },
-          { label: t.trendPriceZero, color: color.controlRoomNormal, dashed: true },
-        ]}
-        data={priceData}
-        series={priceSeries}
-        axes={priceAxes}
-        scales={priceScales}
-        step={step}
-        zeroLineAxis="y"
-        wide={!grid}
-        onSelectStep={onSelectStep}
-      />
-
-      {grid && gridData ? (
-        <TrendPlot
-          title={t.trendGridTitle}
-          readout={gridReadout}
-          legend={[
-            { label: t.trendGridReal, color: color.textPrimary },
-            { label: t.trendGridForecast, color: color.textSecondary, dashed: true },
-          ]}
-          data={gridData}
-          series={gridSeries}
-          axes={gridAxes}
-          scales={gridScales}
-          step={step}
-          footnote={gridFootnote}
-          onSelectStep={onSelectStep}
-        />
-      ) : null}
-      </div>
+      {/* A phone already has the day drawn in the first screen: the rest waits to be asked for. */}
+      {phone ? (
+        <details
+          className="cr-more"
+          onToggle={(e) => {
+            setOpen(e.currentTarget.open);
+          }}
+        >
+          <summary>{t.trendsMore}</summary>
+          {open && curves}
+        </details>
+      ) : (
+        curves
+      )}
       {/* When the demand cannot be read it is one line, not a block (T17). */}
       {gridState === "error" && !grid && (
         <p className="cr-trends__note" role="status" data-testid="cr-redata-note">

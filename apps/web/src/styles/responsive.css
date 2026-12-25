@@ -156,6 +156,32 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .now__sections .hiw-section {
+    padding-top: var(--space-4);
+  }
+
+  /* The figures of the day in one line each: name, value and what it is measured against. */
+  .now__sections .year-kpis--3 {
+    gap: var(--space-1-5);
+  }
+
+  .now__sections .year-kpi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    border-top-width: 1px;
+  }
+
+  .now__sections .year-kpi dd {
+    display: contents;
+    font-size: var(--fs-xl);
+  }
+
+  .now__sections .year-kpi__sub {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
   .hiw-search {
     max-width: none;
     width: 100%;

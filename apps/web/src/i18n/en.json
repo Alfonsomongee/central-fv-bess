@@ -83,6 +83,7 @@
   "dataCredits": "Weather from {weather} ({licence}), processed by this project. Prices from {prices}.",
   "eventsSubtitle": "Click any timestamp to jump the timeline to that quarter-hour.",
   "trendsSectionTitle": "The day, quarter by quarter",
+  "trendsMore": "See the curves of the day",
   "crDay": "Day",
   "crDayNoteExtreme": "Day chosen as an extreme, not a typical one.",
   "crDayNoteObserved": "Satellite-observed irradiance, model temperature and wind, OMIE prices of the day.",

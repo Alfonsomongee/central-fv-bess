@@ -128,7 +128,8 @@ lleva su nombre («Miércoles»): solo se llama «Hoy» a hoy.
 Debajo, para quien siga:
 - **Estrategias de la batería** (EMS sombra, ADR 0024): solo FV, reglas fijas, predictivo D−1 y óptimo con irradiancia
   observada, con el coste del error de previsión.
-- **El día en curvas**, con los pigmentos de siempre, y su tabla «Valores de cada hora».
+- **El día en curvas**, con los pigmentos de siempre, y su tabla «Valores de cada hora». En el móvil las curvas esperan
+  plegadas: la gráfica de la primera pantalla ya cuenta el día.
 - **Subastas intradiarias** (ADR 0047): precio de cada una y diferencia con el diario. Se dice que la planta no participa
   y que no es ingreso suyo. Solo en días cerrados.
 - **El aire del día** (ADR 0047): nubes por altura, viento, visibilidad y polvo, con su fuente. Dice que son salidas de
@@ -136,6 +137,8 @@ Debajo, para quien siga:
 - **Lo que no hay de este día**: una línea por cada dato del aire o de las subastas que falta, y si las nubes de la escena
   se han deducido de la irradiancia. Con el dato completo, este bloque no sale.
 - **Eventos** del día, plegados, y las fuentes.
+
+Sin desplegar nada, la página mide en el móvil 2.800 px como mucho (antes, 2.200: no había aire, subastas ni barras a escala).
 
 Reglas:
 - Selector «Día», «Ayer · Hoy · Mañana · día del recorrido» (ADR 0014, ADR 0015, ADR 0026): sin parámetro `?day=` arranca automáticamente en el

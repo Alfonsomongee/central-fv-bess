@@ -39,6 +39,7 @@ export function DaySections({ run, day, air, registry }: { readonly run: RunData
 
   return (
     <div className="hiw-main now__sections">
+      {run.manifest.ems && <EmsPanel ems={run.manifest.ems} />}
       <TrendCharts run={run} registry={registry} step={step} grid={grid.demand} gridState={grid.status} onSelectStep={selectStep}>
         <dl className="year-kpis year-kpis--3">
           {figures.map(([label, value, sub]) => (
@@ -52,7 +53,6 @@ export function DaySections({ run, day, air, registry }: { readonly run: RunData
           ))}
         </dl>
       </TrendCharts>
-      {run.manifest.ems && <EmsPanel ems={run.manifest.ems} />}
       {air?.intraday && air.intraday.auctions.length > 0 && <IntradayPanel run={run} intraday={air.intraday} />}
       {air && (air.weather ?? air.aerosol) && <AirPanel run={run} air={air} step={step} />}
       {(missing.length > 0 || day === "extreme") && (

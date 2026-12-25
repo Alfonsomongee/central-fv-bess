@@ -5,6 +5,7 @@
 import type { AlarmPriority } from "@vega/ui-tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useMessages } from "../i18n";
+import { usePhone } from "../layout/usePhone";
 import { ScrollBox } from "../tables/ScrollBox";
 import { eventText, type PlantEvent } from "./events";
 
@@ -12,6 +13,7 @@ const PRIORITIES: readonly AlarmPriority[] = [1, 2, 3, 4];
 
 /** Rows shown before the person asks for all of them (T17). */
 export const COLLAPSED_EVENT_ROWS = 5;
+const COLLAPSED_ON_PHONE = 3;
 
 /** First row of the collapsed window: the current event keeps one row above it, and the window never runs past the end. */
 export function collapsedWindowStart(total: number, activeIndex: number, rows = COLLAPSED_EVENT_ROWS): number {
@@ -62,10 +64,11 @@ export function EventList({
     if (ev && ev.step <= step) activeIndex = i;
   }
 
-  const canCollapse = visible.length > COLLAPSED_EVENT_ROWS;
+  const few = usePhone() ? COLLAPSED_ON_PHONE : COLLAPSED_EVENT_ROWS;
+  const canCollapse = visible.length > few;
   const collapsed = canCollapse && !expanded;
-  const windowStart = collapsed ? collapsedWindowStart(visible.length, activeIndex) : 0;
-  const rows = collapsed ? visible.slice(windowStart, windowStart + COLLAPSED_EVENT_ROWS) : visible;
+  const windowStart = collapsed ? collapsedWindowStart(visible.length, activeIndex, few) : 0;
+  const rows = collapsed ? visible.slice(windowStart, windowStart + few) : visible;
 
   useEffect(() => {
     const box = scrollRef.current;
