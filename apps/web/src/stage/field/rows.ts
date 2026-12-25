@@ -32,7 +32,7 @@ export function fieldGrid(layout: FieldLayout): FieldGrid {
   const north = steps(1);
   const step = (v: readonly number[]) => (v.length > 1 ? ((v.at(-1) ?? 0) - (v[0] ?? 0)) / (v.length - 1) : 1e6);
   return {
-    originE: (east[0] ?? 0) + first.trackerWidthM / 2,
+    originE: (east[0] ?? 0) + first.rowPitchM / 2,
     originN: north[0] ?? 0,
     blockStepE: step(east),
     blockStepN: step(north),

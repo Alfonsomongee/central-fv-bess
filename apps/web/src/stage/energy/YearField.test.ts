@@ -17,7 +17,7 @@ describe("the year on the field", () => {
       for (let row = 0; row < b.rows; row++) {
         for (let c = 0; c < b.columns; c++) {
           for (let k = 0; k < g.quartersPerTracker; k++) {
-            const east = b.rect[0] + row * b.rowPitchM + b.trackerWidthM / 2;
+            const east = b.rect[0] + (row + 0.5) * b.rowPitchM;
             const north = b.rect[1] + c * (b.trackerLengthM + b.columnGapM) + ((k + 0.5) / g.quartersPerTracker) * b.trackerLengthM;
             const cell = cellAt(g, east, north);
             if (!cell) throw new Error(`${b.id} has a tracker outside the year`);

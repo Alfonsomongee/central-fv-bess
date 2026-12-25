@@ -4,7 +4,7 @@
  */
 import { DoubleSide, MeshStandardNodeMaterial, type BufferGeometry, type Camera, type Frustum, type Group, type Material } from "three/webgpu";
 import { toScene } from "../../scene/frame";
-import type { FieldLayout } from "../../data/layout";
+import { trackerCentres, type FieldLayout } from "../../data/layout";
 import type { Energy } from "../energy/Energy";
 import type { Relief } from "../ground/relief";
 import { Instances, PLACE } from "../instances";
@@ -35,14 +35,11 @@ export class Trackers {
   constructor(layout: FieldLayout, relief: Relief, parts: TrackerLevels, sky: SkyLight, energy: Energy, size: Size, changesM: readonly [number, number]) {
     const places: number[] = [];
     for (const b of layout.pvBlocks) {
-      for (let c = 0; c < b.columns; c++) {
-        const north = b.rect[1] + c * (b.trackerLengthM + b.columnGapM);
-        for (let r = 0; r < b.rows; r++) {
-          const [x, z] = toScene(b.rect[0] + b.trackerWidthM / 2 + r * b.rowPitchM, north + b.trackerLengthM / 2);
-          const south = relief(x, z - b.trackerLengthM / 2);
-          const end = relief(x, z + b.trackerLengthM / 2);
-          places.push(x, (south + end) / 2 + size.axisHeight, z, (end - south) / b.trackerLengthM);
-        }
+      for (const centre of trackerCentres(b)) {
+        const [x, z] = toScene(...centre);
+        const south = relief(x, z - b.trackerLengthM / 2);
+        const end = relief(x, z + b.trackerLengthM / 2);
+        places.push(x, (south + end) / 2 + size.axisHeight, z, (end - south) / b.trackerLengthM);
       }
     }
     const reach = [...changesM, FAR_FIELD.to] as const;

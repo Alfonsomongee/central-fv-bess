@@ -66,9 +66,9 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
 
   // The row nearest to the way in; its modules are nearly flat when the sun comes up.
   const first = layout.pvBlocks.filter((b) => b.rect[1] === near.rect[1]).sort((a, b) => Math.abs(a.rect[0] - be + 190) - Math.abs(b.rect[0] - be + 190))[0] ?? near;
-  const [oe, on] = [first.rect[0] + first.trackerWidthM / 2, first.rect[1]];
+  const [oe, on] = [first.rect[0] + first.rowPitchM / 2, first.rect[1]];
   // Middle of the aisle nearest to the station.
-  const lane = ne + near.trackerWidthM / 2 + (Math.round(38 / near.rowPitchM) + 0.5) * near.rowPitchM;
+  const lane = ne + (Math.round(38 / near.rowPitchM) + 1) * near.rowPitchM;
   const glass = trackerAxisM + 0.1;
   const wake = shot("The plant wakes", 30, [[be - 262, 74, sn - 236], [be + 214, 0, fn - 266]], [[be - 244, 68, sn - 218], [be + 214, 0, fn - 262]], 60);
 

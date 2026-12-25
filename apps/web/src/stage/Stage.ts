@@ -4,6 +4,7 @@ import { pass } from "three/tsl";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import type { FieldLayout } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
+import { trackerRotationZ } from "../scene/frame";
 import { trackerLevels, type StageAssets } from "./assets";
 import { Energy, type EnergyState } from "./energy/Energy";
 import { DAY_QUARTERS, yearGrid, YEAR_DAYS, YearField } from "./energy/YearField";
@@ -224,7 +225,7 @@ export class Stage {
 
   /** Tilt in degrees, positive to the west, as the engine publishes it. */
   setTilt(deg: number): void {
-    const angle = (-deg * Math.PI) / 180;
+    const angle = trackerRotationZ(deg);
     this.trackers.tilt.value = angle;
     this.rows.state.value.z = Math.cos(angle);
     this.rows.state.value.w = Math.sin(angle);
