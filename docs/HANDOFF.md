@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-24, Claude Code.
+Última actualización: 2026-12-25, Claude Code.
 
 **Publicado:** versión `v1.2` (2026-12-19, con DOI) en <https://web-ekwi.vercel.app>, y en `main` la
 campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y con su PR, está en el
@@ -15,7 +15,7 @@ campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y
 
 | Qué | Estado | Dónde |
 |---|---|---|
-| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR abierta; **no fusionar sin el autor** | rama `feat/cinematic`; ADR 0046 a 0048; entrada de hoy en §5 |
+| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR abierta; **no fusionar sin el autor** | rama `feat/cinematic`; ADR 0046 a 0048; entrada del 2026-12-24 en §5 |
 | Rótulo del óptimo de la comparativa EMS | incluido en `feat/cinematic`; el PR #149 se puede cerrar | PR #149 (`fix/ems-optimum-label`) |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
@@ -122,12 +122,27 @@ Formato de cada entrada:
     leída dentro de un `If` necesita `.level()`.
   - Lo que se dibuja por partes (nubes, reflejos) guarda la luz con la que se hizo y se reescala por la **luz del cielo**, no por la
     exposición: al anochecer la exposición se multiplica por diez en un cuarto de hora.
+  - `Stage.rehearse()` dibuja una vez todo lo que puede aparecer, a baja resolución, para que ningún sombreador se compile a mitad de un
+    plano. Lo que se añada a la escena debe quedar visible en ese ensayo.
   - Medir fps siempre con el portátil enchufado y nada más en marcha: con batería el navegador baja a la mitad.
   - Los modelos se rehacen con `BLENDER_BIN=… pnpm assets:build` (unos 5 min). El CI solo comprueba huellas.
   - Tras `vega annual` hay que ejecutar `vega raster`.
   - Vídeos e imagen para enlaces: `pnpm build && pnpm render:video --gpu [--only=og|fallback|film|post]`. Las películas van a
     `dist/media/`, fuera de git.
-- No hecho o a medias: sonido y balance diario por tecnología de REData (ver §1 de la PR). El despiece del contenedor sigue oculto
+- Medidas (2026-12-25, este portátil enchufado, gráfica integrada, 1080p, Chromium, pantalla a 56–57 Hz):
+
+  | | Web anterior | `feat/cinematic` |
+  |---|---|---|
+  | Cambios de capítulo y reproducción | 56–57 fps, p95 18,2–18,5 ms | 56–57 fps, p95 18,2–18,3 ms |
+  | Vuelo de apertura | no existía | 54–55 fps, p95 18,3–18,4 ms |
+  | Primeros 4,5 s de la apertura, mientras se cargan los equipos | no existía | 40–45 fps, p95 53 ms |
+  | Escena lista, caché vacía, sin límite de red | 1,9 s | 2,0–2,8 s |
+  | Escena lista, 4G simulada (9 Mb/s, 165 ms, respuestas comprimidas) | sin medir | 5,3–5,5 s; texto y cifra, 1,0 s |
+  | Escena lista, 4G lenta (1,6 Mb/s, 150 ms) | sin medir | 17–18 s; texto y cifra, 3,1 s |
+  | Dibujos por imagen | 87–103 | 137–234 |
+
+  Sin medir en un teléfono real: la escena se ha probado con el tamaño y el tacto de un móvil, no con su gráfica.
+- No hecho o a medias: sonido y balance diario por tecnología de REData, opcionales los dos. El despiece del contenedor sigue oculto
   (OPEN_QUESTIONS). Los letreros de los equipos no llevan texto legible.
 - Desviaciones de CLAUDE.md o del plan: ninguna.
 
