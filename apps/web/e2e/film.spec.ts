@@ -1,5 +1,6 @@
 /** The opening of the cover and the film of the day (PRODUCT §6): what they show, how they stop and how to leave. */
 import { expect, test, type Page } from "@playwright/test";
+import { countDraws } from "./device";
 import { stubLiveRuns } from "./liveRuns";
 import { FRAME_READY } from "./tourPage";
 
@@ -10,6 +11,32 @@ test.beforeEach(async ({ page }) => {
   test.setTimeout(300_000);
   await stubLiveRuns(page);
 });
+
+/**
+ * True when the scene stops drawing for a second and a half before the subtitle of now gives way. A camera on the move draws in
+ * every frame, however slow the machine; a fixed wait would only tell whether the machine is fast.
+ */
+const holdsStill = (page: Page): Promise<boolean> =>
+  page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const now = () => ({ caption: document.querySelector(".film__text")?.textContent, draws: (window as unknown as { draws: number }).draws });
+        const { caption } = now();
+        let since = { draws: -1, at: 0, frames: 0 };
+        const look = (at: number): void => {
+          const seen = now();
+          if (seen.caption !== caption) {
+            resolve(false);
+            return;
+          }
+          if (seen.draws !== since.draws) since = { draws: seen.draws, at, frames: 0 };
+          since.frames += 1;
+          if (at - since.at > 1500 && since.frames > 20) resolve(true);
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
 
 const startFilm = async (page: Page): Promise<void> => {
   await page.goto(`/?cine=1&${LOW}`, { waitUntil: "domcontentloaded" });
@@ -104,6 +131,7 @@ test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("there is no opening, and the film goes by cuts", async ({ page }) => {
+    const drawn = await countDraws(page);
     await page.goto(`/?${LOW}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: DRAWN });
     await expect(page.locator(".scene__skip")).toHaveCount(0);
@@ -116,12 +144,12 @@ test.describe("with reduced motion", () => {
     const first = await caption.innerText();
     await expect(caption).not.toHaveText(first, { timeout: 60_000 });
     const time = await hour.innerText();
-    await page.waitForTimeout(3000);
-    const [one, two] = [await page.locator(".scene canvas").screenshot(), await page.waitForTimeout(1500).then(() => page.locator(".scene canvas").screenshot())];
-    expect(one.equals(two), "the camera holds still").toBe(true);
-    await expect(hour).toHaveText(time);
     const second = await caption.innerText();
+    expect(await holdsStill(page), "the camera holds still").toBe(true);
+    await expect(hour).toHaveText(time);
+    const still = await drawn();
     await expect(caption).not.toHaveText(second, { timeout: 60_000 });
+    await expect.poll(drawn, "the next shot is drawn").toBeGreaterThan(still);
     await page.keyboard.press("Escape");
     await expect(page.locator(".film__strip")).toHaveCount(0);
   });
