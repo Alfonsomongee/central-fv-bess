@@ -164,6 +164,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y proximity;
+  overflow-anchor: none;
   scrollbar-width: none;
 }
 
@@ -287,10 +288,6 @@
   --band: 50cqi;
   grid-template-columns: 50% minmax(0, 1fr);
   padding: 0 176px 0 0;
-}
-
-.beat--money[data-chapter-id="5"] {
-  padding-right: var(--space-3);
 }
 
 .bands {
@@ -522,7 +519,20 @@
 }
 
 /* A phone held upright: the plinth takes the lower half and its parts go one under the other. */
+/* The closing has no way on: its text takes that room. */
+@media (min-width: 768px) {
+  .beat--money[data-chapter-id="5"] {
+    padding-right: var(--space-3);
+  }
+}
+
 @media (max-width: 767px) {
+  /* The annex is not in the reel: it scrolls by itself. */
+  .plinth > .beat {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .hud > .timeline {
     padding: 0 var(--space-2) var(--space-half);
   }
@@ -584,14 +594,14 @@
   }
 
   .beat__links {
-    column-gap: var(--space-2);
-    margin: 0;
+    position: relative;
+    gap: 0 var(--space-2);
+    /* A finger needs 44 px; the eye, less: the area of the links reaches over the text above. */
+    margin: -12px 0 0;
   }
 
-  /* A finger needs 44 px; the eye, less: the rows of links overlap in what is not seen. */
   .beat__link {
     min-height: 44px;
-    margin-block: -10px;
   }
 
   a.beat__link {

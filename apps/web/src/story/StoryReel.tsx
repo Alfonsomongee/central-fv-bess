@@ -117,6 +117,23 @@ export const StoryReel = memo(function StoryReel(content: BeatContent) {
     }
   }, [chapter, here]);
 
+  // A beat above that grows, when the letters or the year arrive, does not push the one in sight.
+  useEffect(() => {
+    const root = reelRef.current;
+    const section = root?.querySelector<HTMLElement>(`[data-slot="${here}"]`);
+    if (!root || !section) return undefined;
+    let top = section.offsetTop;
+    const observer = new ResizeObserver(() => {
+      const moved = section.offsetTop - top;
+      top += moved;
+      if (moved !== 0) root.scrollBy({ top: moved, behavior: "instant" });
+    });
+    for (const el of root.querySelectorAll("[data-beat]")) observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, [here]);
+
   useEffect(
     () => () => {
       if (settle.current !== null) clearTimeout(settle.current);
