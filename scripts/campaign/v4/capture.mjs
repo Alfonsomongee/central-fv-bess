@@ -7,9 +7,9 @@
  *
  *   node scripts/campaign/v4/capture.mjs [--only=portada,hoy] [--every=15]   (every: a picture out of n, to review)
  *
- * Output: dist/campaign/v4/tomas/<id>/00000.jpg and zoom.json, which montage.py reads.
+ * Output: dist/campaign/v4/tomas/<id>/00000.jpg, which montage.py joins.
  */
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { REPO } from "../v3/style.mjs";
@@ -65,20 +65,19 @@ const setHour = (page, quarter) =>
 
 /**
  * What is done in each shot, at seconds of the shot. `run`: at once. `scroll`: eased, to a place of the page.
- * `each`: called in every picture with 0..1. `zoom`: [scale, x, y] with x, y from 0 to 1 as the centre.
+ * `each`: called in every picture with 0..1.
  */
 const SHOTS = {
-  portada: { url: "/", opening: true, from: 5.6 },
-  mediodia: { url: "/planta?paso=1", acts: [{ at: 0.9, run: click(".ruler__mark", "Mediodía") }, { at: 6.6, dur: 2.2, zoom: [1.14, 0.3, 1] }] },
+  portada: { url: "/", opening: true, from: 4.6 },
+  mediodia: { url: "/planta?paso=1", acts: [{ at: 0.9, run: click(".ruler__mark", "Mediodía") }] },
   recorte: { url: "/planta?paso=2&plano=3", acts: [{ at: 2.0, run: click(".beat__compare-btn", "Sin batería") }] },
   noche: { url: "/planta?paso=2", acts: [{ at: 0.4, run: click(".ruler__mark", "Noche") }] },
-  balance: { url: "/planta?paso=4", acts: [{ at: 1.6, dur: 1.8, zoom: [1.16, 0.4, 1] }] },
+  balance: { url: "/planta?paso=4", acts: [] },
   hoy: {
     url: "/operacion",
     acts: [
       { at: 0.8, dur: 5.0, each: (page, k, s) => setHour(page, Math.round(s.from + (s.to - s.from) * k)), before: async (page, s) => { s.from = 34; s.to = 76; await setHour(page, s.from); } },
       { at: 6.6, dur: 1.5, scroll: topOf("h2", "¿Cuánto añade") },
-      { at: 9.2, dur: 1.8, zoom: [1.12, 0.5, 0.55] },
     ],
   },
   ano: {
@@ -90,14 +89,14 @@ const SHOTS = {
       } },
     ],
   },
-  precio: { url: "/historico", scene: false, setup: jumpTo("h2", "Cuánto cobra cada MWh"), acts: [{ at: 3.7, dur: 0.01, run: jumpTo("h2", "¿Por qué esta batería") }, { at: 4.6, dur: 1.8, zoom: [1.12, 0.6, 0.42] }] },
-  ficha: { url: "/planta?paso=2&eq=BESS-B15", acts: [{ at: 1.4, dur: 1.8, zoom: [1.14, 0.5, 0.9] }] },
+  precio: { url: "/historico", scene: false, setup: jumpTo("h2", "Cuánto cobra cada MWh"), acts: [{ at: 3.7, dur: 0.01, run: jumpTo("h2", "¿Por qué esta batería") }] },
+  ficha: { url: "/planta?paso=2&eq=BESS-B15", acts: [] },
   registro: {
     url: "/como-esta-hecho", scene: false, setup: jumpTo("h2", "Registro completo"),
     acts: [..."reactiv"].map((letter, i) => ({ at: 1.5 + i * 0.13, run: async (page) => { if (i === 0) await page.evaluate(() => [...document.querySelectorAll(".hiw-search")].find((e) => e.placeholder.includes("clave")).focus({ preventScroll: true })); await page.keyboard.insertText(letter); } })),
   },
-  pvgis: { url: "/como-esta-hecho", scene: false, setup: jumpTo("h3", "Contraste anual"), acts: [{ at: 1.2, dur: 2, zoom: [1.12, 0.7, 0.28] }] },
-  red: { url: "/planta?anexo=red", setup: (page) => page.keyboard.press("Home"), acts: [{ at: 0.6, run: click(".timeline__play") }, { at: 1.2, dur: 2, zoom: [1.14, 0.5, 0.72] }] },
+  pvgis: { url: "/como-esta-hecho", scene: false, setup: jumpTo("h3", "Contraste anual"), acts: [] },
+  red: { url: "/planta?anexo=red", setup: (page) => page.keyboard.press("Home"), acts: [{ at: 0.6, run: click(".timeline__play") }] },
   cierre: { url: "/", acts: [] },
 };
 
@@ -113,8 +112,10 @@ async function shoot(browser, { id, s: seconds }) {
     await page.waitForSelector(".scene__skip", { state: "attached", timeout: 60000 });
     await page.evaluate(() => window.__clock.enable());
     await page.waitForLoadState("networkidle");
-    // Its first seconds are a close-up of the glass, which says nothing yet.
-    for (let i = 0; i < shot.from * FPS; i++) await page.evaluate(async (ms) => { window.__clock.advance(ms); await new Promise((r) => setTimeout(r, 0)); }, 1000 / FPS);
+    // It waits in a close-up of the glass until the equipment arrives; the shot starts `from` seconds after that.
+    const tick = (ms, pause) => page.evaluate(async ([step, wait]) => { window.__clock.advance(step); await new Promise((r) => setTimeout(r, wait)); }, [ms, pause]);
+    while ((await page.locator(".scene canvas[data-furnished]").count()) === 0) await tick(1, 30);
+    for (let i = 0; i < shot.from * FPS; i++) await tick(1000 / FPS, 0);
   } else {
     if (shot.scene !== false) await page.waitForSelector(".scene canvas[data-furnished]", { state: "attached", timeout: 60000 });
     if (shot.url === "/") await page.keyboard.press("Escape");
@@ -130,10 +131,8 @@ async function shoot(browser, { id, s: seconds }) {
   await mkdir(dir, { recursive: true });
   const acts = (shot.acts ?? []).map((a) => ({ ...a, state: {} }));
   const total = Math.round(seconds * FPS) + TAIL;
-  const zooms = [];
   for (let frame = 0; frame < total; frame++) {
     const t = frame / FPS;
-    let zoom = [1, 0.5, 0.5];
     for (const a of acts) {
       if (t < a.at) continue;
       if (!a.started) {
@@ -145,14 +144,11 @@ async function shoot(browser, { id, s: seconds }) {
       const k = a.dur ? Math.min(1, (t - a.at) / a.dur) : 1;
       if (a.each && !a.done) await a.each(page, k, a.state);
       if (a.scroll && !a.done) await jump(a.state.from + (a.state.to - a.state.from) * ease(k))(page);
-      if (a.zoom) zoom = [1 + (a.zoom[0] - 1) * ease(k), a.zoom[1], a.zoom[2]];
       if (k === 1) a.done = true;
     }
     await page.evaluate(async (ms) => { window.__clock.advance(ms); await new Promise((r) => setTimeout(r, 0)); }, 1000 / FPS);
-    zooms.push(zoom);
     if (frame % EVERY === 0) await page.screenshot({ path: path.join(dir, `${String(frame).padStart(5, "0")}.jpg`), type: "jpeg", quality: 93 });
   }
-  await writeFile(path.join(dir, "zoom.json"), JSON.stringify(zooms));
   await context.close();
   console.log("shot", id, total);
 }
