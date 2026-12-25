@@ -113,7 +113,7 @@ Formato de cada entrada:
 ```
 
 ### 2026-12-24 — Claude Code — web cinematográfica (`feat/cinematic`)
-- Rama / PR / commit: `feat/cinematic`.
+- Rama / PR / commit: `feat/cinematic`, PR 152.
 - Hecho: lo que resume `CHANGELOG.md` en «La planta, a la vista».
 - Decisiones tomadas: ADR 0046 (dirección y motor), 0047 (datos) y 0048 (dependencias). Guion en `docs/GUION_PLANOS.md`.
 - Cómo está hecho, para quien siga:
@@ -128,6 +128,9 @@ Formato de cada entrada:
     navegador bajaba a la mitad por ahorrar, y era la pradera, que rehacía cada mata en cada fotograma (`ground/cells.ts`).
   - Los modelos se rehacen con `BLENDER_BIN=… pnpm assets:build` (unos 5 min). El CI solo comprueba huellas.
   - Tras `vega annual` hay que ejecutar `vega raster`.
+  - Un color que se lee contra una leyenda va después del revelado (`energy/YearSheet.ts`), no en el material: la luz y la curva
+    de tono lo cambian. La curva no tiene inversa para el ocre, así que no se puede compensar antes.
+  - `vega raster` se ejecuta en Windows, donde se publicó el año. Linux elige el otro programa en dos días de empate (ADR 0013 §2).
   - Vídeos e imagen para enlaces: `pnpm build && pnpm render:video --gpu [--only=og|fallback|film|post]`. Las películas van a
     `dist/media/`, fuera de git.
 - Medidas (2026-12-25, este portátil enchufado, gráfica integrada, 1080p, Chromium, pantalla a 56–57 Hz):
