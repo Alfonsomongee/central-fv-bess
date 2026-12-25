@@ -445,7 +445,7 @@
   "yearTapestryError": "The year by quarters of an hour could not be read. The rest of the page is complete.",
   "yearFlowTable": "Where the energy went, month by month",
   "yearFlowCsv": "Download the 35,040 quarters of an hour as CSV",
-  "yearBandPvOnly": "it would have earned with the sun alone",
+  "yearBandPvOnly": "it would have earned with the sun alone (counterfactual)",
   "yearBandAdded": "more with the battery",
   "yearBandTotal": "{total} in twelve months, from {start} to {end}",
   "yearHowTitle": "How it was simulated",

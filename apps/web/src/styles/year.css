@@ -155,7 +155,9 @@
   height: 22px;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
+  font-stretch: var(--stretch-label);
   line-height: 22px;
+  overflow: clip;
 }
 
 .tapestry__months span {

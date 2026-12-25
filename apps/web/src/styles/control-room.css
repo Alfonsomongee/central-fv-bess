@@ -110,7 +110,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-1-5);
-  min-width: 296px;
+  min-width: min(296px, 28vw);
   margin: 0;
 }
 
@@ -961,8 +961,15 @@
     display: contents;
   }
 
+  /* The finger area of its summary stays off the list above. */
+  .sld__more {
+    margin-block: var(--space-1-5);
+  }
+
   .now .sld {
+    flex: none;
     order: 1;
+    overflow: visible;
   }
 
   .now__scene {
@@ -1044,6 +1051,7 @@
 
   .sld__list {
     display: grid;
+    flex: none;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 var(--space-3);
     margin: 0;

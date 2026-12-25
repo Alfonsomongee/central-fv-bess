@@ -21,8 +21,10 @@ function writeUrl(run: RunData): void {
   });
   const quality = parseQualityOverride(window.location.search);
   const cleanRender = isCleanRenderMode(window.location.search);
+  const gpu = new URLSearchParams(window.location.search).get("gpu");
   const extra: string[] = [];
   if (quality !== null) extra.push(`quality=${quality}`);
+  if (gpu === "webgl") extra.push(`gpu=${gpu}`);
   if (cleanRender) extra.push("render=clean");
   const full = [query, ...extra].filter(Boolean).join("&");
   const url = `${window.location.pathname}${full !== "" ? `?${full}` : ""}`;

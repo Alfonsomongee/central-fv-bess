@@ -11,5 +11,5 @@
   "night": "of midday sun, after dark.",
   "transformer": "for the journey: with a higher voltage, less is lost on the way.",
   "line": "enter the grid, after losses and the plant's own consumption.",
-  "money": "more in a single day: {revenue} with the battery and {cfRevenue} without it. Gross day-ahead income, with perfect foresight."
+  "money": "more in a single day: {revenue} with the battery and {cfRevenue} without it (counterfactual). Gross day-ahead income, with perfect foresight."
 }

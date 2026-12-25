@@ -46,7 +46,7 @@
     },
     {
       "title": "At night, what was stored goes out",
-      "body": "The sun has gone and energy is paid at {price}. The battery delivers to the grid what it stored at midday: on average it sells it at {sellPrice}, having stored it when the price was {buyPrice}.",
+      "body": "The sun has gone and energy is paid at {price}. The battery delivers to the grid what it stored at midday. Over the whole day it sells at {sellPrice} on average what it stored at {buyPrice}.",
       "headlineLabel": "delivered by the battery",
       "beats": [
         {
@@ -68,7 +68,7 @@
     },
     {
       "title": "And over a whole year",
-      "body": "The same calculation, repeated day by day between {yearStart} and {yearEnd}, gives {yearRevenue} with the battery against {yearCfRevenue} without it. These are gross day-ahead market revenues, with no cycling cost or degradation and with perfect foresight.",
+      "body": "The same calculation, repeated daily from {yearStart} to {yearEnd}, gives {yearRevenue} with the battery against {yearCfRevenue} without it (counterfactual). Gross day-ahead market revenue, with no cycling cost or degradation and with perfect foresight.",
       "headlineLabel": "more earned by the plant with a battery over the year"
     },
     {

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { PLANT_NOTICE, YEAR_SOURCES } from "../data/attribution";
 import { decodeRaster, parseRasterLayout } from "../data/yearRaster";
 import { parseYear } from "../data/year";
 import { cellForKey, monthFlows, monthStarts, rasterCsv, readCell } from "./yearCells";
@@ -39,7 +40,11 @@ describe("one quarter of the year", () => {
   });
 
   it("gives every quarter away", () => {
-    const lines = rasterCsv(raster).trimEnd().split("\n");
+    const all = rasterCsv(raster).trimEnd().split("\n");
+    const lines = all.filter((l) => !l.startsWith("#"));
+    // Out of the web it still says that the plant does not exist and whose data it carries.
+    expect(all[0]).toContain(PLANT_NOTICE);
+    expect(all.filter((l) => l.startsWith("#"))).toHaveLength(1 + YEAR_SOURCES.length);
     // The hour that spring skips comes back in autumn.
     expect(lines).toHaveLength(1 + 365 * 96);
     expect(lines[1]).toMatch(/^2025-12-01,00:00,/);

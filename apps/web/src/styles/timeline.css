@@ -72,8 +72,8 @@
 
 /* The day in two lanes (DESIGN §2.4): names on the left, plot on the right. */
 .ruler--lanes {
-  --price-h: 32px;
-  --power-h: 48px;
+  --price-h: 28px;
+  --power-h: 42px;
   --ruler-gutter: 176px;
   grid-template-columns: var(--ruler-gutter) minmax(0, 1fr);
   grid-template-rows: auto auto auto;
@@ -102,6 +102,11 @@
 .ruler__label--power {
   display: flex;
   justify-content: space-between;
+}
+
+/* The price has the whole width of its lane for the name and the range. */
+.ruler__label:not(.ruler__label--power) .ruler__range {
+  display: inline;
 }
 
 /* The names of the pigments go by the chart that uses them. */
@@ -541,6 +546,8 @@
 
   .ruler__event-caption {
     position: static;
+    padding-bottom: var(--space-half);
+    line-height: 1.2;
     white-space: normal;
   }
 }

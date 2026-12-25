@@ -34,7 +34,8 @@
 .topbar__name::after {
   content: "";
   position: absolute;
-  inset: -14px 0 -16px;
+  inset: -14px 0 -20px;
+  z-index: 1;
 }
 
 .topbar__short {
@@ -145,5 +146,18 @@
     min-width: 32px;
     padding: 0 6px;
     font-stretch: var(--stretch-label);
+  }
+}
+
+@media (max-width: 359px) {
+  .topbar {
+    gap: 0;
+    padding: 0 var(--space-1);
+  }
+
+  .topbar__tab,
+  .topbar__meta,
+  .topbar__lang {
+    padding: 0 5px;
   }
 }

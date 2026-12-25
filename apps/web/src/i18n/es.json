@@ -445,7 +445,7 @@
   "yearTapestryError": "No se ha podido leer el año por cuartos de hora. El resto de la página está completo.",
   "yearFlowTable": "A dónde fue la energía, mes a mes",
   "yearFlowCsv": "Descargar los 35.040 cuartos de hora en CSV",
-  "yearBandPvOnly": "habría ingresado solo con el sol",
+  "yearBandPvOnly": "habría ingresado solo con el sol (contrafactual)",
   "yearBandAdded": "más con la batería",
   "yearBandTotal": "{total} en doce meses, del {start} al {end}",
   "yearHowTitle": "Cómo se ha simulado",

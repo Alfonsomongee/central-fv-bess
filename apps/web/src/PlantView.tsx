@@ -152,7 +152,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     setDirectoryOpen(false);
   }, [intro]);
   useEffect(() => {
-    if (chapter === EVENT_CHAPTER) setEventMobileTab("charts");
+    if (chapter === EVENT_CHAPTER) setEventMobileTab("story");
   }, [chapter]);
 
   // A shared link may name equipment that does not exist (any more): open the plant without it.

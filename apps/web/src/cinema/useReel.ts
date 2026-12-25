@@ -47,7 +47,11 @@ export function useReel({ film, run, intro, playable, frameReady }: { film: Film
     if (!film || !run || !reelOfDay) return;
     if (playable && asksForFilm()) load("film", reelOfDay, run);
     else if (playable && !opened && !prefersReducedMotion()) load("opening", openingCues(film, run), run);
-    else useRunStore.getState().setStep(coverStep(run));
+    else {
+      // The scene may give way to the video half way through a reel: its captions go with it.
+      if (!playable) reset();
+      useRunStore.getState().setStep(coverStep(run));
+    }
     opened = true;
   }, [intro, film, run, reelOfDay, playable, load, reset]);
 

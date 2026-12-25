@@ -46,6 +46,16 @@ function needleEdge(fraction: number): "start" | "end" | undefined {
   return undefined;
 }
 
+/** What each lane of the power draws, and its top: the scale of the drawing and the one that is written. */
+function powerLane(run: RunData, alone: boolean) {
+  const avail = run.numeric.p_pv_ac_available_mw;
+  const pv = alone ? run.numeric.pv_only_p_pv_mw : run.numeric.p_pv_mw;
+  const bess = alone ? new Float64Array(run.steps) : run.numeric.p_bess_mw;
+  // By night the battery delivers and there is no sun; by day what it takes is part of what the sun gives.
+  const throughBattery = Array.from(pv, (v, i) => v + Math.max(0, bess[i] ?? 0));
+  return { avail, pv, bess, throughBattery, top: Math.max(seriesMax(avail), seriesMax(throughBattery)) || 1 };
+}
+
 /**
  * The day in two lanes (DESIGN §2.4). Above, the price, with its zero and the hours at or below it hatched.
  * Below, the power, one pigment for each destination: ochre for the sun that goes to the grid, indigo for what
@@ -56,17 +66,12 @@ const DayLanes = memo(function DayLanes({ run, patternId, alone }: { run: RunDat
   const t = useMessages();
   const locale = useLocale();
   const geometry = useMemo(() => {
-    const avail = run.numeric.p_pv_ac_available_mw;
-    const pv = alone ? run.numeric.pv_only_p_pv_mw : run.numeric.p_pv_mw;
-    const bess = alone ? new Float64Array(run.steps) : run.numeric.p_bess_mw;
+    const { avail, pv, bess, throughBattery, top } = powerLane(run, alone);
     const price = run.numeric.price_es_eur_per_mwh;
     const range = seriesRange(price);
     const priceMin = Math.min(0, range.min);
     const priceMax = Math.max(range.max, priceMin + 1);
     const toGrid = Array.from(pv, (v, i) => Math.max(0, v + Math.min(0, bess[i] ?? 0)));
-    // By night the battery delivers and there is no sun; by day what it takes is part of what the sun gives.
-    const throughBattery = Array.from(pv, (v, i) => v + Math.max(0, bess[i] ?? 0));
-    const top = Math.max(seriesMax(avail), seriesMax(throughBattery)) || 1;
     const summary = profileSummary({
       localTime: run.localTime,
       timestepMin: run.manifest.timestep_min,
@@ -246,11 +251,10 @@ export function Timeline({
     return t.timelinePriceRange.replace("{min}", n(min)).replace("{max}", n(max));
   }, [run, locale, t]);
   // The power starts at zero: its top gives the scale.
-  const powerRange = useMemo(() => {
-    const sun = run.numeric.p_pv_ac_available_mw;
-    const top = Math.max(seriesMax(sun), seriesMax(run.numeric.p_bess_mw));
-    return t.timelinePowerRange.replace("{max}", formatNumber(top, { digits: 0, locale }));
-  }, [run, locale, t]);
+  const powerRange = useMemo(
+    () => t.timelinePowerRange.replace("{max}", formatNumber(powerLane(run, alone).top, { digits: 0, locale })),
+    [run, alone, locale, t],
+  );
   const ticks = useMemo(() => hourTicks(run.localTime, TICK_EVERY_HOURS), [run]);
 
   useEffect(() => {

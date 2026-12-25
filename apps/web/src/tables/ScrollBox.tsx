@@ -31,7 +31,8 @@ export function ScrollBox({
     return () => {
       observer.disconnect();
     };
-  }, [ref]);
+    // What the box holds may be replaced when its data arrives.
+  }, [ref, children]);
 
   return (
     <div ref={ref} className={className} role="group" aria-label={label} tabIndex={scrolls ? 0 : undefined}>

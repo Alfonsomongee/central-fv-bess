@@ -94,7 +94,7 @@
 }
 
 .hud > .timeline {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-half) var(--space-3);
 }
 
 .hud__event-start {
@@ -630,9 +630,13 @@
     padding: 0 0 env(safe-area-inset-bottom, 0) var(--space-2);
   }
 
+  /* Four of them take two lines: the way on always has its place. */
   .readings {
     display: flex;
-    gap: var(--space-1);
+    flex: 1;
+    flex-wrap: wrap;
+    gap: var(--space-half) var(--space-1);
+    min-width: 0;
     padding: var(--space-half) 0;
   }
 
@@ -647,7 +651,7 @@
   }
 
   /* The charge goes by the name of the battery. */
-  [data-reading="battery"] {
+  [data-reading="battery"]:has(.soc) {
     position: relative;
     min-width: 78px;
   }
@@ -671,6 +675,7 @@
   }
 
   .plinth__next {
+    flex: none;
     min-width: 72px;
     margin-left: auto;
     padding: 0 var(--space-1);

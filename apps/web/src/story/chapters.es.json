@@ -46,7 +46,7 @@
     },
     {
       "title": "De noche sale lo que se guardó",
-      "body": "Ya no hay sol y la energía se paga a {price}. La batería entrega a la red lo que guardó al mediodía: de media lo vende a {sellPrice}, y lo guardó cuando se pagaba a {buyPrice}.",
+      "body": "Ya no hay sol y la energía se paga a {price}. La batería entrega a la red lo que guardó al mediodía. En el día entero vende a {sellPrice} de media lo que guardó a {buyPrice}.",
       "headlineLabel": "entrega la batería",
       "beats": [
         {
@@ -68,7 +68,7 @@
     },
     {
       "title": "Y en un año entero",
-      "body": "El mismo cálculo, repetido día a día entre el {yearStart} y el {yearEnd}, da {yearRevenue} con batería frente a {yearCfRevenue} sin ella. Son ingresos brutos del mercado diario, sin coste de ciclado ni degradación y con previsión perfecta.",
+      "body": "El mismo cálculo, repetido día a día entre el {yearStart} y el {yearEnd}, da {yearRevenue} con batería frente a {yearCfRevenue} sin ella (contrafactual). Son ingresos brutos del mercado diario, sin coste de ciclado ni degradación y con previsión perfecta.",
       "headlineLabel": "más ingresa la planta con batería en el año"
     },
     {

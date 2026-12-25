@@ -1,4 +1,5 @@
 /** One quarter of the year among all: how it is chosen, moved with the keys and told. */
+import { csvCredits, YEAR_SOURCES } from "../data/attribution";
 import type { YearRasterData } from "../data/yearRaster";
 import { quarterTime, rasterDate } from "../data/yearRaster";
 import { quarterFlow, type Destination } from "./yearPaint";
@@ -122,7 +123,7 @@ export function rasterCsv(raster: YearRasterData): string {
   const keys = ["p_pv_mw", "p_bess_mw", "p_pv_curtailed_mw", "price_es_eur_per_mwh", "soc_pct"] as const;
   const row = (date: string, quarter: number, of: (key: (typeof keys)[number]) => number | undefined): string =>
     [date, quarterTime(quarter), ...keys.map((key) => String(Math.round((of(key) ?? 0) * 100) / 100))].join(",");
-  const lines = [["date_local", "time_local", ...keys].join(",")];
+  const lines = [...csvCredits(YEAR_SOURCES), ["date_local", "time_local", ...keys].join(",")];
   for (let day = 0; day < raster.days; day++) {
     const date = rasterDate(raster, day);
     for (let q = 0; q < raster.quarters; q++) {
