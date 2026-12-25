@@ -70,7 +70,7 @@ const setHour = (page, quarter) =>
 const SHOTS = {
   portada: { url: "/", opening: true, from: 4.6 },
   mediodia: { url: "/planta?paso=1", acts: [{ at: 0.9, run: click(".ruler__mark", "Mediodía") }] },
-  recorte: { url: "/planta?paso=2&plano=3", acts: [{ at: 2.0, run: click(".beat__compare-btn", "Sin batería") }] },
+  recorte: { url: "/planta?paso=2&plano=3", acts: [{ at: 0.5, run: click(".beat__compare-btn", "Sin batería") }] },
   noche: { url: "/planta?paso=2", acts: [{ at: 0.4, run: click(".ruler__mark", "Noche") }] },
   balance: { url: "/planta?paso=4", acts: [] },
   hoy: {

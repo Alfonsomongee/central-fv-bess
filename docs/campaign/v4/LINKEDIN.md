@@ -10,7 +10,7 @@ Sustituye a la campaña v3, que enseña la web anterior. Cifras tomadas de `apps
 
 ## Locución (ElevenLabs)
 
-Un solo audio, voz neutra, lectura informativa. Una línea en blanco es una pausa de medio segundo.
+Audio usado: `media/campaign/v4/vo_es.mp3`. La duración de cada plano (`scripts/campaign/v4/guion.json`) sale de sus pausas.
 
 ```text
 ¿Cuánto más gana una planta solar por tener una batería? Vega del Guadiana lo calcula con una planta ficticia en Mérida, y con el tiempo y los precios reales de cada día.
