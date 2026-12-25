@@ -75,14 +75,20 @@ function measure(): SceneQuality {
 
 let settled: SceneQuality | null = null;
 
+/** Why the scene leaves its place to the video: its pace, or a graphics device that went away twice. */
+export type GiveUp = "slow" | "lost";
+
+/** The scene was too much for this machine, and the visit goes on with the video. */
+export const sceneGivenUp = (): boolean => settled === "video";
+
 /** The level of this visit, the same on every page, and how to leave the scene for the video. */
-export function useSceneQuality(): { readonly quality: SceneQuality; readonly forceVideo: () => void } {
+export function useSceneQuality(): { readonly quality: SceneQuality; readonly forceVideo: (reason: GiveUp) => void } {
   const [quality, setQuality] = useState<SceneQuality>(() => (settled ??= measure()));
   return {
     quality,
-    forceVideo: () => {
+    forceVideo: (reason) => {
       // Whoever asked for a level by hand keeps it, however slow it is.
-      if (parseQualityOverride(window.location.search) !== null) return;
+      if (reason === "slow" && parseQualityOverride(window.location.search) !== null) return;
       settled = "video";
       setQuality("video");
     },

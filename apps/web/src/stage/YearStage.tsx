@@ -10,6 +10,7 @@ import { prefersReducedMotion } from "../story/storyStore";
 import { paintYear } from "../year/yearPaint";
 import type { YearCell } from "../year/yearCells";
 import { buildFilm } from "./camera/film";
+import type { GiveUp } from "../scene/capability";
 import type { Director } from "./Director";
 import type { StageQuality } from "./levels";
 import { cellAt } from "./energy/YearField";
@@ -28,7 +29,7 @@ export interface YearStageProps {
   readonly onCell: (cell: YearCell | null) => void;
   readonly onReady: () => void;
   /** The scene cannot go on here. */
-  readonly onGiveUp: () => void;
+  readonly onGiveUp: (reason: GiveUp) => void;
 }
 
 const nothing = (): void => undefined;
@@ -82,7 +83,7 @@ export function YearStage({ raster, layout, registry, quality, cell, onCell, onR
     let start = 0;
     const step = (now: number): void => {
       if (start === 0) start = now;
-      const t = prefersReducedMotion() ? 1 : Math.min(1, (now - start) / (YEAR_FIELD.revealSeconds * 1000));
+      const t = prefersReducedMotion() || director.current?.still ? 1 : Math.min(1, (now - start) / (YEAR_FIELD.revealSeconds * 1000));
       // It sets off and arrives gently: the days in between pass at an even pace.
       until.current = total * (t * t * (3 - 2 * t) * 0.6 + t * 0.4);
       director.current?.refresh();
@@ -116,8 +117,12 @@ export function YearStage({ raster, layout, registry, quality, cell, onCell, onR
       onFurnished={nothing}
       onPick={nothing}
       onScroll={never}
-      onLost={onGiveUp}
-      onSlow={onGiveUp}
+      onLost={() => {
+        onGiveUp("lost");
+      }}
+      onSlow={() => {
+        onGiveUp("slow");
+      }}
     />
   );
 }

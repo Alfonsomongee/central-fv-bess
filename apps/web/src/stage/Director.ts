@@ -187,12 +187,13 @@ export class Director {
     await Promise.allSettled([stage.addStars(`${base}place/`).then(redraw), stage.loadSurfaces(base).then(redraw)]);
     try {
       await stage.plant(base);
+      await this.prepare();
+      if (this.events) stage.rehearse();
+      redraw();
     } catch {
       this.finish();
       return;
     }
-    await this.prepare();
-    redraw();
     this.finish();
   }
 
@@ -411,6 +412,12 @@ export class Director {
       if (point) this.rig.goTo(point);
     });
   }
+}
+
+/** The scene has been left for the video: its memory goes back to a machine that is short of it. */
+export function dismissDirector(): void {
+  director?.dispose();
+  director = null;
 }
 
 let director: Director | null = null;

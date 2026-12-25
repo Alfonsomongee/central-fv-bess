@@ -180,7 +180,7 @@ export const ENERGY = {
   trench: { halfM: 0.45, lidM: 1.2, jointM: 0.03 },
   /** What is left of a pulse on a row seen from afar. */
   glimmer: 0.1,
-  /** Red oxide over the modules whose energy nobody takes. The interface uses the same pigment for what is lost. */
+  /** Red oxide over the modules whose energy nobody takes. About half as light as the pigment of the interface: in full sun it is seen as that one. */
   lost: [0.2, 0.018, 0.007],
   gain: { row: 1.1, trench: 0.75, line: 4.6, store: 3.2 },
 } as const;

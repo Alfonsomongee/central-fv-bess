@@ -2,6 +2,7 @@
 import { BufferAttribute, BufferGeometry, Matrix4, Mesh, Vector3, type Material, type Object3D } from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { ASSET_WAIT_MS, fetchArrayBuffer } from "../../data/http";
 import type { LampPlace } from "./lamps";
 
 export interface ModelPart {
@@ -62,5 +63,5 @@ export function readModel(root: Object3D): Model {
 }
 
 export async function loadModel(url: string): Promise<Model> {
-  return readModel((await loader.loadAsync(url)).scene);
+  return readModel((await loader.parseAsync(await fetchArrayBuffer(url, { timeoutMs: ASSET_WAIT_MS }), "")).scene);
 }

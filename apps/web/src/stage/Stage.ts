@@ -146,10 +146,23 @@ export class Stage {
 
   /** Compiles every shader of the first picture without holding the page. */
   async prepare(): Promise<void> {
+    this.expose();
+    await this.scenePass.compileAsync(this.renderer);
+  }
+
+  /** The shadow of each thing and the lens of the close shots compile only when drawn: once now, and no later hour or shot stops for them. */
+  rehearse(): void {
+    this.expose();
+    this.closeUp.render();
+    this.render();
+  }
+
+  private expose(): void {
     this.equipment.expose();
+    this.trackers.instances.expose();
+    if (this.stars) this.stars.mesh.visible = true;
     this.meadow?.expose();
     this.oaks?.expose();
-    await this.scenePass.compileAsync(this.renderer);
   }
 
   /** Runs as a lower level: things lose their detail nearer, and nothing is made again. */

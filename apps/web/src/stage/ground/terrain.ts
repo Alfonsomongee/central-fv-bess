@@ -3,6 +3,8 @@
  * (public/place/terrain.json has source, licence and changes). The centre is levelled on purpose: the
  * plant stands on no real parcel.
  */
+import { ASSET_WAIT_MS, fetchArrayBuffer, fetchJson } from "../../data/http";
+
 interface GridSpec {
   readonly size: number;
   readonly half_extent_m: number;
@@ -86,8 +88,6 @@ async function gunzip(data: ArrayBuffer): Promise<Uint8Array> {
 }
 
 export async function loadTerrain(base: string): Promise<Terrain> {
-  const spec = (await (await fetch(`${base}terrain.json`)).json()) as TerrainSpec;
-  const response = await fetch(`${base}${spec.file}`);
-  if (!response.ok) throw new Error(`terrain: ${String(response.status)}`);
-  return new Terrain(spec, await gunzip(await response.arrayBuffer()));
+  const spec = await fetchJson<TerrainSpec>(`${base}terrain.json`);
+  return new Terrain(spec, await gunzip(await fetchArrayBuffer(`${base}${spec.file}`, { timeoutMs: ASSET_WAIT_MS })));
 }

@@ -3,6 +3,7 @@
  * turned by latitude and sidereal time. Brightness follows the magnitude, colour the B-V index.
  */
 import { AdditiveBlending, InstancedBufferAttribute, InstancedBufferGeometry, Matrix3, Mesh, NodeMaterial, PlaneGeometry } from "three/webgpu";
+import { ASSET_WAIT_MS, fetchArrayBuffer, fetchJson } from "../../data/http";
 import { Fn, cameraProjectionMatrix, cameraViewMatrix, exp, instancedBufferAttribute, max, normalize, positionGeometry, smoothstep, uniform, varying, vec2, vec3, vec4, vector, screenSize, type N } from "../tsl";
 import type { Vec3 } from "./model";
 import { starFieldToScene } from "./moon";
@@ -104,9 +105,7 @@ export function decodeStars(spec: StarSpec, data: ArrayBuffer): { readonly direc
 }
 
 export async function loadStars(base: string, sky: Veil): Promise<Stars> {
-  const spec = (await (await fetch(`${base}stars.json`)).json()) as StarSpec;
-  const response = await fetch(`${base}${spec.file}`);
-  if (!response.ok) throw new Error(`stars: ${String(response.status)}`);
-  const { directions, colours } = decodeStars(spec, await response.arrayBuffer());
+  const spec = await fetchJson<StarSpec>(`${base}stars.json`);
+  const { directions, colours } = decodeStars(spec, await fetchArrayBuffer(`${base}${spec.file}`, { timeoutMs: ASSET_WAIT_MS }));
   return new Stars(directions, colours, sky);
 }

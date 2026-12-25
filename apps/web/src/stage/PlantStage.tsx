@@ -8,6 +8,7 @@ import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead } from "../data/store";
 import { airOfDay } from "./air";
 import { loadStageAssets } from "./assets";
+import type { GiveUp } from "../scene/capability";
 import type { Director } from "./Director";
 import type { StageQuality } from "./levels";
 import { eventEnergy } from "./eventEnergy";
@@ -36,7 +37,7 @@ export interface PlantStageProps {
   readonly onFrameReady: () => void;
   readonly onFurnished: () => void;
   /** The scene cannot go on here. */
-  readonly onGiveUp: () => void;
+  readonly onGiveUp: (reason: GiveUp) => void;
 }
 
 /** Starts the downloads of the scene before there is a page to put it in. */
@@ -104,8 +105,12 @@ export function PlantStage(props: PlantStageProps) {
       onFurnished={props.onFurnished}
       onPick={props.onPick}
       onScroll={props.onScroll}
-      onLost={props.onGiveUp}
-      onSlow={props.onGiveUp}
+      onLost={() => {
+        props.onGiveUp("lost");
+      }}
+      onSlow={() => {
+        props.onGiveUp("slow");
+      }}
     />
   );
 }

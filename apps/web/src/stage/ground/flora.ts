@@ -1,6 +1,7 @@
 /** Plants and stones of the place, by level of detail. They arrive after the first picture. */
 import { BufferAttribute, BufferGeometry, Mesh, type Material } from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { ASSET_WAIT_MS, fetchArrayBuffer } from "../../data/http";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export interface OakLevel {
@@ -37,7 +38,7 @@ function flatten(mesh: Mesh): BufferGeometry {
 
 /** Geometry of every mesh by the name of its node and its material. */
 async function read(url: string): Promise<Map<string, BufferGeometry>> {
-  const { scene } = await loader.loadAsync(url);
+  const { scene } = await loader.parseAsync(await fetchArrayBuffer(url, { timeoutMs: ASSET_WAIT_MS }), "");
   const out = new Map<string, BufferGeometry>();
   scene.traverse((o) => {
     if (!(o instanceof Mesh)) return;

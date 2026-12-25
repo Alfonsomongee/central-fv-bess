@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import type { FieldLayout } from "../data/layout";
 import type { Registry } from "../data/registry";
 import { useMessages } from "../i18n";
+import { sceneGivenUp } from "../scene/capability";
 import type { FreeAreaInsets } from "../scene/viewOffset";
 import { prefersReducedMotion } from "../story/storyStore";
 import type { Shot } from "./camera/Rig";
-import { theDirector, type Director, type DirectorEvents } from "./Director";
+import { dismissDirector, theDirector, type Director, type DirectorEvents } from "./Director";
 import type { StageQuality } from "./levels";
 import { LIFE } from "./look";
 import type { StageView } from "./view";
@@ -102,6 +103,7 @@ export function StageHost(props: StageHostProps) {
       gone = true;
       setDirector(null);
       mine?.detach();
+      if (sceneGivenUp()) dismissDirector();
     };
   }, [layout, registry, quality, attempt]);
 

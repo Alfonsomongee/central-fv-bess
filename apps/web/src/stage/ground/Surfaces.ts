@@ -4,6 +4,7 @@
  */
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RGBAFormat, RepeatWrapping, SRGBColorSpace, UnsignedByteType, type Texture, type WebGPURenderer } from "three/webgpu";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { ASSET_WAIT_MS, fetchArrayBuffer } from "../../data/http";
 import { SURFACE } from "../look";
 import { dFdx, dFdy, float, mix, smoothstep, texture, uniform, vec2, vec3, type N, type U } from "../tsl";
 
@@ -100,11 +101,24 @@ export class Surfaces {
 
   async load(renderer: WebGPURenderer, base: string, which: "ground" | "trees"): Promise<void> {
     const loader = new KTX2Loader().setWorkerLimit(2).detectSupport(renderer);
+    const parse = (data: ArrayBuffer): Promise<Texture> =>
+      new Promise((resolve, reject) => {
+        // A worker that breaks says nothing: the ground goes on without its grain.
+        const wait = setTimeout(reject, ASSET_WAIT_MS, new Error("The texture was not decoded"));
+        loader.parse(
+          data,
+          (texture) => {
+            clearTimeout(wait);
+            resolve(texture);
+          },
+          reject,
+        );
+      });
     const anisotropy = Math.min(8, renderer.getMaxAnisotropy());
     try {
       const names: readonly Surface[] = which === "ground" ? GROUND : TREE;
       const read = async (name: string, repeat: boolean): Promise<Texture> => {
-        const t = await loader.loadAsync(`${base}place/${name}.ktx2`);
+        const t = await parse(await fetchArrayBuffer(`${base}place/${name}.ktx2`, { timeoutMs: ASSET_WAIT_MS }));
         if (repeat) t.wrapS = t.wrapT = RepeatWrapping;
         t.minFilter = LinearMipmapLinearFilter;
         t.magFilter = LinearFilter;
