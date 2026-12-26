@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-26T14:20:40Z",
+  "engine_version": "1.2.0",
+  "timezone_display": "Europe/Madrid",
+  "runs": [
+    {
+      "kind": "observed",
+      "date": "2026-12-25",
+      "available": true,
+      "file": "observed",
+      "run_id": "vega-observed-2026-12-25",
+      "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c",
+      "files": {
+        "parquet": {
+          "path": "observed.parquet",
+          "sha256": "f70a915cdeb8a6aae7399e2812091800ed187e5b097e7d1af56052c18d86aa76",
+          "bytes": 48731
+        },
+        "manifest": {
+          "path": "observed.manifest.json",
+          "sha256": "590679fb891eaf78335f7bf1f65865245bae9093e013f80303d35dc05edba9ba",
+          "bytes": 8631
+        },
+        "context": {
+          "path": "observed.context.json",
+          "sha256": "b61b86187ced79983682ebeb5abfc1bbc836746ae9b99a548900a7ac28a2f2bb",
+          "bytes": 11314
+        }
+      }
+    },
+    {
+      "kind": "today",
+      "date": "2026-12-26",
+      "available": true,
+      "file": "today",
+      "run_id": "vega-today-2026-12-26",
+      "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c",
+      "files": {
+        "parquet": {
+          "path": "today.parquet",
+          "sha256": "1826cd89d4e6c902db1083f4b7507e5de60b0382da08b90a804459812d4b481f",
+          "bytes": 48668
+        },
+        "manifest": {
+          "path": "today.manifest.json",
+          "sha256": "4e558b82c552050dd694b08e0e3dd943f2acd11c13cc4e5ec4b383d077dfa0ad",
+          "bytes": 8936
+        },
+        "context": {
+          "path": "today.context.json",
+          "sha256": "aa2f716bce0b054ccc206d738a4e0778c060e5b368a5515ef3dd337bb2063ba9",
+          "bytes": 4831
+        }
+      }
+    },
+    {
+      "kind": "scheduled",
+      "date": "2026-12-27",
+      "available": true,
+      "file": "scheduled",
+      "run_id": "vega-scheduled-2026-12-27",
+      "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+      "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c",
+      "files": {
+        "parquet": {
+          "path": "scheduled.parquet",
+          "sha256": "15b47a8df806f518765b229c9cb5b8c318e8ded18ba72ea4a3b611b178bca6af",
+          "bytes": 49642
+        },
+        "manifest": {
+          "path": "scheduled.manifest.json",
+          "sha256": "4138ab57c68abdadf5f92655a63798887fb45eeb57c44746f1965c052c36f890",
+          "bytes": 8412
+        },
+        "context": {
+          "path": "scheduled.context.json",
+          "sha256": "3a9cb7feb3f9537129cda8e5677cb917eae2b8cc642bbb4decbc65fd58d779a8",
+          "bytes": 4864
+        }
+      }
+    }
+  ]
+}

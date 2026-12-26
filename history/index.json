@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-26T14:20:40Z",
+  "files": {
+    "days/2026-12-12.parquet": {
+      "sha256": "d997b94a1f0136e1b16e984d737e4db2963b0aed3ac3ec40160396d024d2e4c8",
+      "bytes": 44446
+    },
+    "days/2026-12-13.parquet": {
+      "sha256": "f3b7e2f8b01c77c3acc48a721e3c4584fb0bec954c9b11a71a0a29f9a8f320ee",
+      "bytes": 44416
+    },
+    "days/2026-12-14.parquet": {
+      "sha256": "5eb33eaeee800ce25441d0031de00bd72b90f3d5801a7cf0ac2601b2c7fb2254",
+      "bytes": 44290
+    },
+    "days/2026-12-15.manifest.json": {
+      "sha256": "13c7d1a2eb3cc84941bbf2d86559af7522fe20a4c7eb191c3ebb3debf472cb5e",
+      "bytes": 7946
+    },
+    "days/2026-12-15.parquet": {
+      "sha256": "fdd4d540e02155a7e5f78ecd44d5697d96ce62f3fb9d204d469a88ca2a6050ac",
+      "bytes": 44388
+    },
+    "days/2026-12-16.manifest.json": {
+      "sha256": "9a1ae73323850d298f297f2b19d48ae372790c053099e6b6ef4e85e880aec71e",
+      "bytes": 7939
+    },
+    "days/2026-12-16.parquet": {
+      "sha256": "413bd59cf2322625858e022852a0889546e3cb3891eb0f7c2918122173cb9511",
+      "bytes": 44205
+    },
+    "days/2026-12-17.manifest.json": {
+      "sha256": "37e9ad7a273ab73e9db841938b869283dd56aa36c0cb1709e61e8d9c7185ff8f",
+      "bytes": 8550
+    },
+    "days/2026-12-17.parquet": {
+      "sha256": "46b2a7c59f8d9319c1276d4fd2664984c7c18a8f06ca50b0075e75b5ab173fd6",
+      "bytes": 47921
+    },
+    "days/2026-12-18.manifest.json": {
+      "sha256": "ac06d059bff46ae1be096e0d33fd4f2eb62fbf87f6cd74a5f1e06938254e0c35",
+      "bytes": 8541
+    },
+    "days/2026-12-18.parquet": {
+      "sha256": "52aeacaeaad00284448e7f269a2ec6a6da7ed7705c21021a912792efebc25eb9",
+      "bytes": 47929
+    },
+    "days/2026-12-19.manifest.json": {
+      "sha256": "56394370bc773e215ea2e5d14e1590287e24023a60b926f6f9f3dd47d2fa35c0",
+      "bytes": 8574
+    },
+    "days/2026-12-19.parquet": {
+      "sha256": "bc569c6f0c13e71230d4546d8e4fc5e70b4015551b895ead33254d4fc7cadbd1",
+      "bytes": 49968
+    },
+    "days/2026-12-20.manifest.json": {
+      "sha256": "6f8fbeca77ea1a6584ba79aa81c6a97981bd187004e90a848969efb4c952f93a",
+      "bytes": 8580
+    },
+    "days/2026-12-20.parquet": {
+      "sha256": "0ed46b1c2a302abcf50cbe147a752349672804db14f3e12ea7d656db0b43e96c",
+      "bytes": 48765
+    },
+    "days/2026-12-21.manifest.json": {
+      "sha256": "db6019bf278dfc52bb84021e7ace2e4c9c3b4d2526b1ac94bd3726b1d2f16e1d",
+      "bytes": 8544
+    },
+    "days/2026-12-21.parquet": {
+      "sha256": "283caa749d78215310e1452b25fff549d801c631909239291fab74d7db17419c",
+      "bytes": 47605
+    },
+    "days/2026-12-22.manifest.json": {
+      "sha256": "e63be4ee99f6fa089e95fa4fb1e8cb8e241b0977248320910a61ca2050e10c30",
+      "bytes": 8557
+    },
+    "days/2026-12-22.parquet": {
+      "sha256": "e157cf40391ac517d2fc1111cef1af00d0e0e350be0bb852dea1811f11282c43",
+      "bytes": 48869
+    },
+    "days/2026-12-23.manifest.json": {
+      "sha256": "8bc178ca986361058df119db1436e4df6941d21d69fba3f58746e9140282d028",
+      "bytes": 8559
+    },
+    "days/2026-12-23.parquet": {
+      "sha256": "25b802680032f1e5fdf056773082245777885ee9ff5e5ff4343a41f98869062c",
+      "bytes": 48885
+    },
+    "days/2026-12-24.manifest.json": {
+      "sha256": "9f6093e77e665ad77ef036eea128df405381378e600a6ffcb40bae8546e695d8",
+      "bytes": 8577
+    },
+    "days/2026-12-24.parquet": {
+      "sha256": "be923f4bcb82b1c5c943bea14d718247e820862bbe7a627148eb043946a282dd",
+      "bytes": 48908
+    },
+    "days/2026-12-25.manifest.json": {
+      "sha256": "34572a276e1bd86859c6fbe747c48a7bc7ada13d701f88df666bb4d694b10e4a",
+      "bytes": 8631
+    },
+    "days/2026-12-25.parquet": {
+      "sha256": "f70a915cdeb8a6aae7399e2812091800ed187e5b097e7d1af56052c18d86aa76",
+      "bytes": 48731
+    }
+  },
+  "context_files": {
+    "context/2026-12-24.json": {
+      "sha256": "f1200391bff0017def61066e87b2f912140afd2b6f05ba13cc82e41f6ace6fe1",
+      "bytes": 11358
+    },
+    "context/2026-12-25.json": {
+      "sha256": "b61b86187ced79983682ebeb5abfc1bbc836746ae9b99a548900a7ac28a2f2bb",
+      "bytes": 11314
+    }
+  },
+  "days": [
+    {
+      "date_local": "2026-12-12",
+      "parquet": "days/2026-12-12.parquet",
+      "manifest": null
+    },
+    {
+      "date_local": "2026-12-13",
+      "parquet": "days/2026-12-13.parquet",
+      "manifest": null
+    },
+    {
+      "date_local": "2026-12-14",
+      "parquet": "days/2026-12-14.parquet",
+      "manifest": null
+    },
+    {
+      "date_local": "2026-12-15",
+      "parquet": "days/2026-12-15.parquet",
+      "manifest": "days/2026-12-15.manifest.json"
+    },
+    {
+      "date_local": "2026-12-16",
+      "parquet": "days/2026-12-16.parquet",
+      "manifest": "days/2026-12-16.manifest.json"
+    },
+    {
+      "date_local": "2026-12-17",
+      "parquet": "days/2026-12-17.parquet",
+      "manifest": "days/2026-12-17.manifest.json"
+    },
+    {
+      "date_local": "2026-12-18",
+      "parquet": "days/2026-12-18.parquet",
+      "manifest": "days/2026-12-18.manifest.json"
+    },
+    {
+      "date_local": "2026-12-19",
+      "parquet": "days/2026-12-19.parquet",
+      "manifest": "days/2026-12-19.manifest.json"
+    },
+    {
+      "date_local": "2026-12-20",
+      "parquet": "days/2026-12-20.parquet",
+      "manifest": "days/2026-12-20.manifest.json"
+    },
+    {
+      "date_local": "2026-12-21",
+      "parquet": "days/2026-12-21.parquet",
+      "manifest": "days/2026-12-21.manifest.json"
+    },
+    {
+      "date_local": "2026-12-22",
+      "parquet": "days/2026-12-22.parquet",
+      "manifest": "days/2026-12-22.manifest.json"
+    },
+    {
+      "date_local": "2026-12-23",
+      "parquet": "days/2026-12-23.parquet",
+      "manifest": "days/2026-12-23.manifest.json"
+    },
+    {
+      "date_local": "2026-12-24",
+      "parquet": "days/2026-12-24.parquet",
+      "manifest": "days/2026-12-24.manifest.json",
+      "context": "context/2026-12-24.json"
+    },
+    {
+      "date_local": "2026-12-25",
+      "parquet": "days/2026-12-25.parquet",
+      "manifest": "days/2026-12-25.manifest.json",
+      "context": "context/2026-12-25.json"
+    }
+  ]
+}
