@@ -7,7 +7,8 @@ import { downloadTextFile, yearMonthsToCsv } from "../data/ledger";
 import type { SensitivityData } from "../data/sensitivity";
 import { monthlyTotals, type YearColumn, type YearData } from "../data/year";
 import type { YearRasterData } from "../data/yearRaster";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { CaptureSection } from "./CaptureSection";
 import type { XRange } from "../charts/CursorPlot";
 import { dayX, monthLabel } from "./format";
@@ -35,7 +36,7 @@ export function AnnualPanel({
   readonly size: SensitivityData | null;
   readonly onRetrySizing: (() => void) | undefined;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   const k = year.kpis;

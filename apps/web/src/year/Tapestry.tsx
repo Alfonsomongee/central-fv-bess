@@ -1,7 +1,8 @@
 /** The year as a tapestry: days across, hours up, in the order of the field above it and with the same cursor. */
 import { useEffect, useMemo, useRef, type PointerEvent } from "react";
 import type { YearRasterData } from "../data/yearRaster";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { monthLabel } from "./format";
 import { cellForKey, monthStarts, type YearCell } from "./yearCells";
 import { paintYear } from "./yearPaint";
@@ -25,7 +26,7 @@ export function Tapestry({
   readonly onCell: (cell: YearCell | null) => void;
   readonly readingId: string;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const canvas = useRef<HTMLCanvasElement>(null);
   const months = useMemo(() => monthStarts(raster), [raster]);

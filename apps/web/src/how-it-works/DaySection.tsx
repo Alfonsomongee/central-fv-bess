@@ -3,11 +3,12 @@ import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import { runCycles } from "../data/cycles";
 import type { Registry } from "../data/registry";
 import type { RunManifest } from "../data/runManifest";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 
 export function DaySection({ runManifest, registry }: { readonly runManifest: RunManifest; readonly registry: Registry }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number | undefined, unit: Unit, digits = 1): string =>
     v === undefined ? "—" : formatQuantity(v, unit, { digits, locale });

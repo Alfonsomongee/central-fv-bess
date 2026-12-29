@@ -3,12 +3,12 @@ import { useCallback, type ReactNode } from "react";
 import { loadDips, loadVoltageControl } from "../data/gridServices";
 import { useRemote } from "../data/useRemote";
 import { RetryNote } from "../errors/RetryNote";
-import { useMessages } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { DipFigures } from "./DipFigures";
 import { VoltageControlFigures } from "./VoltageControlFigures";
 
 export function GridServicesBody({ registryHash }: { readonly registryHash: string }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const loadDip = useCallback((signal: AbortSignal) => loadDips(registryHash, signal), [registryHash]);
   const loadVoltage = useCallback((signal: AbortSignal) => loadVoltageControl(registryHash, signal), [registryHash]);
   return (
@@ -34,7 +34,7 @@ function Service<T>({
   readonly load: (signal: AbortSignal) => Promise<T>;
   readonly children: (data: T) => ReactNode;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const remote = useRemote(load);
   return (
     <>

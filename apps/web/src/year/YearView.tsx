@@ -15,7 +15,8 @@ import type { YearData } from "../data/year";
 import { loadYearRaster } from "../data/yearRaster";
 import { useYearStore } from "../data/yearStore";
 import { StatusNotice } from "../errors/StatusNotice";
-import { useDocumentLocale, useLocale, useMessages } from "../i18n";
+import { useDocumentLocale, useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { TopBar } from "../TopBar";
 import { AnnualPanel } from "./AnnualPanel";
 import { DegradationPanel } from "./DegradationPanel";
@@ -37,7 +38,7 @@ function writeTab(tab: HistoryTab | undefined): void {
 }
 
 export function YearView() {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   useDocumentLocale();
   const askedTab = tabInSearch(useSearch());

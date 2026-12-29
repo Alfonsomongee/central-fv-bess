@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseRegistry, registryNumber } from "../data/registry";
 import { parseRun, readRunParquet, stepFromLocalTime } from "../data/run";
 import { parseTopology } from "../data/topology";
-import { messages } from "../i18n";
+import { pageMessages } from "../i18n/pages";
 import { deriveRunEvents, eventText } from "./events";
 import { buildSingleLineSnapshot, flowDirection } from "./singleLine";
 import { buildTrendsData } from "./trends";
@@ -73,7 +73,7 @@ describe("control room day events (ISA-18.2)", () => {
     for (const ev of events) {
       expect([1, 2, 3, 4]).toContain(ev.priority);
       for (const locale of ["es", "en"] as const) {
-        const text = eventText(ev, messages[locale], locale);
+        const text = eventText(ev, pageMessages[locale], locale);
         expect(text.length).toBeGreaterThan(5);
         expect(text).not.toMatch(/[{}]/);
       }

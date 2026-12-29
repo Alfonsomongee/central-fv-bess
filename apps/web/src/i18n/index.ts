@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import type { Locale } from "@vega/units";
-import { canonicalPath, canonicalUrl, getSiteUrl, inEnglish, isCanonicalPath } from "../siteConfig";
+import { basePath, canonicalUrl, getSiteUrl, inEnglish, type BasePath } from "../siteConfig";
 import en from "./en.json";
 import es from "./es.json";
 
@@ -17,6 +17,8 @@ export interface RouteMetadata {
   readonly isKnown: boolean;
   readonly title: string;
   readonly description: string;
+  /** What the page calls itself, in its `h1`. */
+  readonly heading: string;
   readonly canonicalUrl: string | null;
   readonly alternates: Readonly<Record<HreflangKey, string>> | null;
   readonly ogLocale: "es_ES" | "en_GB";
@@ -25,18 +27,19 @@ export interface RouteMetadata {
 
 const ROUTE_META_KEYS: Readonly<
   Record<
-    string,
+    BasePath,
     {
       readonly titleKey: keyof Messages;
       readonly descriptionKey: keyof Messages;
+      readonly headingKey: keyof Messages;
     }
   >
 > = {
-  "/": { titleKey: "metaHomeTitle", descriptionKey: "metaHomeDescription" },
-  "/planta": { titleKey: "metaPlantTitle", descriptionKey: "metaPlantDescription" },
-  "/operacion": { titleKey: "metaOperationTitle", descriptionKey: "metaOperationDescription" },
-  "/historico": { titleKey: "metaHistoryTitle", descriptionKey: "metaHistoryDescription" },
-  "/como-esta-hecho": { titleKey: "metaHowItWorksTitle", descriptionKey: "metaHowItWorksDescription" },
+  "/": { titleKey: "metaHomeTitle", descriptionKey: "metaHomeDescription", headingKey: "introTitle" },
+  "/planta": { titleKey: "metaPlantTitle", descriptionKey: "metaPlantDescription", headingKey: "introTitle" },
+  "/operacion": { titleKey: "metaOperationTitle", descriptionKey: "metaOperationDescription", headingKey: "nowTitleToday" },
+  "/historico": { titleKey: "metaHistoryTitle", descriptionKey: "metaHistoryDescription", headingKey: "yearQuestion" },
+  "/como-esta-hecho": { titleKey: "metaHowItWorksTitle", descriptionKey: "metaHowItWorksDescription", headingKey: "hiwTitle" },
 };
 
 /** Locale from the route: `/en/...` is English, everything else Spanish (PRODUCT §4). */
@@ -57,29 +60,30 @@ export function routeMeta(pathname: string, siteUrl: string = getSiteUrl()): Rou
   const t = messages[locale];
   const ogLocale = locale === "en" ? "en_GB" : "es_ES";
   const ogLocaleAlternate = locale === "en" ? "es_ES" : "en_GB";
-  const canonical = canonicalPath(pathname);
-  const basePath = canonical.replace(/^\/en(?=\/|$)/, "") || "/";
-  const keys = isCanonicalPath(canonical) ? ROUTE_META_KEYS[basePath] : undefined;
-  if (!keys) {
+  const base = basePath(pathname);
+  if (base === null) {
     return {
       locale,
       isKnown: false,
       title: t.metaNotFoundTitle,
       description: t.metaNotFoundDescription,
+      heading: t.notFoundTitle,
       canonicalUrl: null,
       alternates: null,
       ogLocale,
       ogLocaleAlternate,
     };
   }
-  const esUrl = canonicalUrl(basePath, siteUrl);
-  const enUrl = canonicalUrl(inEnglish(basePath), siteUrl);
+  const keys = ROUTE_META_KEYS[base];
+  const esUrl = canonicalUrl(base, siteUrl);
+  const enUrl = canonicalUrl(inEnglish(base), siteUrl);
   return {
     locale,
     isKnown: true,
     title: t[keys.titleKey],
     description: t[keys.descriptionKey],
-    canonicalUrl: canonicalUrl(canonical, siteUrl),
+    heading: t[keys.headingKey],
+    canonicalUrl: locale === "en" ? enUrl : esUrl,
     alternates: {
       es: esUrl,
       en: enUrl,
@@ -129,6 +133,7 @@ export function useDocumentLocale(): void {
     upsertMeta('meta[name="description"]', { name: "description" }, meta.description);
     upsertMeta('meta[property="og:title"]', { property: "og:title" }, meta.title);
     upsertMeta('meta[property="og:description"]', { property: "og:description" }, meta.description);
+    upsertMeta('meta[property="og:image:alt"]', { property: "og:image:alt" }, messages[meta.locale].metaImageAlt);
     upsertMeta('meta[property="og:locale"]', { property: "og:locale" }, meta.ogLocale);
     upsertMeta('meta[property="og:locale:alternate"]', { property: "og:locale:alternate" }, meta.ogLocaleAlternate);
     upsertMeta('meta[name="twitter:title"]', { name: "twitter:title" }, meta.title);

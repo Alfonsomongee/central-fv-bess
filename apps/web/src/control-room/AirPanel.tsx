@@ -7,8 +7,10 @@ import { formatNumber, formatQuantity } from "@vega/units";
 import { atTime, type PublishedAir } from "../data/dayAir";
 import { formatLocalTime } from "../data/live";
 import type { RunData } from "../data/run";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { HourTable } from "./HourTable";
+import { PhoneFold } from "./PhoneFold";
 
 const LAYERS = ["cloud_cover_high_pct", "cloud_cover_mid_pct", "cloud_cover_low_pct"] as const;
 const LANE = 26;
@@ -19,7 +21,7 @@ const WIDTH = 960;
 export const compassPoint = (fromDeg: number): number => Math.round((((fromDeg % 360) + 360) % 360) / 45) % 8;
 
 export function AirPanel({ run, air, step }: { readonly run: RunData; readonly air: PublishedAir; readonly step: number }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const { weather, aerosol } = air;
   const at = run.timeUtc[step]?.getTime() ?? 0;
@@ -88,7 +90,7 @@ export function AirPanel({ run, air, step }: { readonly run: RunData; readonly a
         )}
       </dl>
       {weather && (
-        <>
+        <PhoneFold summary={t.airMore}>
           <figure className="air">
             <figcaption className="year-chart__title">{t.airFigure}</figcaption>
             <div className="air__plot">
@@ -139,7 +141,7 @@ export function AirPanel({ run, air, step }: { readonly run: RunData; readonly a
               ...(aerosol ? [{ label: t.airDust, unit: "µg/m³" as const, digits: 0, value: (s: number) => atTime(aerosol.times, aerosol.values.dust_ug_per_m3, run.timeUtc[s]?.getTime() ?? 0) }] : []),
             ]}
           />
-        </>
+        </PhoneFold>
       )}
       <p className="hiw-attribution">
         {[weather, aerosol].map(

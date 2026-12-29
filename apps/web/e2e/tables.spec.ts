@@ -22,9 +22,14 @@ test.describe("tables and charts for the keyboard and the screen reader", () => 
       await stubRedata(page);
       for (const url of PAGES) {
         await page.goto(url, { waitUntil: "networkidle" });
-        await page.locator("details").evaluateAll((all) => {
-          for (const details of all) (details as HTMLDetailsElement).open = true;
-        });
+        // On a phone a fold brings its own folds with it: open until none is left.
+        const closed = page.locator("details:not([open])");
+        await expect(async () => {
+          await closed.evaluateAll((all) => {
+            for (const details of all) (details as HTMLDetailsElement).open = true;
+          });
+          await expect(closed).toHaveCount(0, { timeout: 250 });
+        }).toPass();
         const wrong = (): Promise<string[]> =>
           page.evaluate(() => {
             const visible = [...document.querySelectorAll<HTMLElement>("main *")].filter((el) => el.offsetWidth > 0);

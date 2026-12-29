@@ -187,6 +187,57 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
     expect(errors).toEqual([]);
   });
 
+  test("a network failure on /operacion is retried without loading the page again", async ({ page }) => {
+    await stubLiveRuns(page);
+    for (const file of ["**/registry/registry.json", "**/topology/topology.json", `**/runs/${PUBLISHED}.parquet`]) {
+      await page.route(file, (route) => route.fulfill({ status: 404 }));
+      await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+      const retry = page.locator('.run-error[role="alert"]').getByRole("button", { name: "Volver a cargar" });
+      await expect(retry, file).toBeVisible();
+      await page.evaluate(() => {
+        document.documentElement.dataset.visit = "same";
+      });
+      // It keeps failing: the notice comes back, with its button.
+      await retry.click();
+      await expect(retry, file).toBeVisible();
+      await page.unroute(file);
+      await retry.click();
+      await expect(page.locator('.cr-page[data-cr-status="ready"] .now'), file).toBeVisible();
+      await expect(page.locator(".run-error"), file).toHaveCount(0);
+      await expect(page.locator("html"), file).toHaveAttribute("data-visit", "same");
+    }
+  });
+
+  test("a day whose files do not fit together loads the page again, for the new version", async ({ page }) => {
+    await stubLiveRuns(page);
+    const manifest = JSON.parse(readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8")) as Record<string, unknown>;
+    const address = `**/runs/${PUBLISHED}.manifest.json`;
+    await page.route(address, (route) => route.fulfill({ json: { ...manifest, registry_hash: "000000000000" } }));
+    await page.goto("/operacion", { waitUntil: "domcontentloaded" });
+    const alert = page.locator('.run-error[role="alert"]');
+    await expect(alert).toContainText("versión del registro");
+    await page.unroute(address);
+    const again = page.waitForEvent("load");
+    await alert.getByRole("button", { name: "Volver a cargar" }).click();
+    await again;
+    await expect(page.locator('.cr-page[data-cr-status="ready"] .now')).toBeVisible();
+  });
+
+  test("/operacion says why the scene is not there, in both languages", async ({ page }) => {
+    await stubLiveRuns(page);
+    for (const [url, text] of [
+      ["/operacion?quality=video", "no dibuja la escena 3D"],
+      ["/en/operacion?quality=video", "does not draw the 3D scene"],
+    ] as const) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+      const why = page.getByRole("status").filter({ has: page.getByTestId("scene-unavailable") });
+      await expect(why).toBeVisible();
+      await expect(why).toContainText(text);
+      await expect(page.locator(".now__scene")).toHaveCount(0);
+    }
+  });
+
   test("registry_hash mismatch in run manifest blocks mixed figures on /planta and /operacion", async ({ page }) => {
     await stubLiveRuns(page);
     const mf = JSON.parse(readFileSync(path.join(PUBLIC_RUNS, `${PUBLISHED}.manifest.json`), "utf8")) as Record<

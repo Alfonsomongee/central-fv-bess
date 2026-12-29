@@ -7,6 +7,7 @@ import { parseEquipment } from "../data/equipment";
 import { parseLayout } from "../data/layout";
 import { parseRegistry } from "../data/registry";
 import { NUMERIC_SIGNALS } from "../data/run";
+import { pageMessages } from "../i18n/pages";
 import {
   blockAt,
   codeLabels,
@@ -161,9 +162,9 @@ describe("scene picking", () => {
 });
 
 describe("the sheet's chart title says whose power it is (T25)", () => {
-  it("a plant total next to one block names the whole battery or the whole solar plant in its first line", async () => {
-    for (const lang of ["es", "en"]) {
-      const m = JSON.parse(await readFile(new URL(`../i18n/${lang}.json`, import.meta.url), "utf8")) as Record<string, string>;
+  it("a plant total next to one block names the whole battery or the whole solar plant in its first line", () => {
+    for (const lang of ["es", "en"] as const) {
+      const m = pageMessages[lang];
       expect(m.signalBess, lang).toMatch(lang === "es" ? /toda la batería \(no solo de este bloque\)/ : /whole battery \(not just this block\)/);
       expect(m.signalPv, lang).toMatch(lang === "es" ? /toda la fotovoltaica/ : /whole solar plant/);
       expect(m.sheetSignBess, lang).toBeTruthy();

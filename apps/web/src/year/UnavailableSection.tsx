@@ -1,5 +1,5 @@
 import { RetryNote } from "../errors/RetryNote";
-import { useMessages } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 
 /** Heading of an optional section whose artifact could not be read: it says so instead of vanishing. */
 export function UnavailableSection({
@@ -11,7 +11,7 @@ export function UnavailableSection({
   readonly title: string;
   readonly onRetry: () => void;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   return (
     <section className="hiw-section" aria-labelledby={id}>
       <h2 id={id} className="hiw-h2">

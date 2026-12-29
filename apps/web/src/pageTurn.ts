@@ -73,7 +73,8 @@ export function useFocusOnArrival(page: string | null): void {
     let frame = 0;
     let tries = 0;
     const look = (): void => {
-      const title = document.querySelector<HTMLElement>("h1");
+      // The title of a page that is still waiting goes away with the wait, and the focus with it.
+      const title = document.querySelector<HTMLElement>("h1:not([data-waiting])");
       if (title) {
         title.tabIndex = -1;
         title.focus({ preventScroll: true });

@@ -57,10 +57,17 @@ describe("vercel.json security and caching configuration", () => {
     expect(headersFor("/media/(.*)").get("Cache-Control")).toBe("public, max-age=86400, must-revalidate");
   });
 
-  it("never rewrites unknown paths to index.html so real 404.html status codes work", () => {
+  it("never rewrites unknown paths to a page so real 404.html status codes work", () => {
     expect(config.trailingSlash).toBe(false);
     const catchAll = config.rewrites?.some((r) => r.source === "/(.*)" || r.source === "/:path*");
     expect(catchAll).toBe(false);
-    expect(config.rewrites?.some((r) => r.source === "/planta" && r.destination === "/index.html")).toBe(true);
+    // Only fixed paths, with neither a pattern nor a parameter, and each to the file of its page.
+    expect((config.rewrites ?? []).filter((r) => !/^(\/[a-z-]+){1,2}$/.test(r.source))).toEqual([]);
+    const target = new Map(config.rewrites?.map((r) => [r.source, r.destination]));
+    expect(target.get("/planta")).toBe("/planta.html");
+    expect(target.get("/en")).toBe("/en.html");
+    expect(target.get("/sala-de-control")).toBe("/operacion.html");
+    expect(target.get("/en/un-ano")).toBe("/en/historico.html");
+    expect(target.has("/no-existe")).toBe(false);
   });
 });

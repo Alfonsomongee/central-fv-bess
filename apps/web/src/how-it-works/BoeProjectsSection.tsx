@@ -14,14 +14,14 @@ import {
 } from "../data/boeProjects";
 import { formatDay } from "../data/localDate";
 import type { Registry } from "../data/registry";
-import type { Messages } from "../i18n";
+import type { PageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 
 interface Props {
   readonly data: BoeProjects;
   readonly registry: Registry;
   readonly locale: Locale;
-  readonly t: Messages;
+  readonly t: PageMessages;
 }
 
 const W = 720;
@@ -33,7 +33,7 @@ const STACK = 11;
 /** Dots closer than this, in viewBox units, share a column. */
 const BUCKET = 10;
 
-function basisLabel(basis: EnergyBasis, t: Messages): string {
+function basisLabel(basis: EnergyBasis, t: PageMessages): string {
   switch (basis) {
     case "util":
       return t.hiwBoeBasisUsable;

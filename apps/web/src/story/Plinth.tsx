@@ -1,6 +1,8 @@
+import { useState } from "react";
 import type { Pigment } from "@vega/ui-tokens";
 import { useMessages } from "../i18n";
 import { Beat, type BeatContent } from "./Beat";
+import { PlinthNotes, type PlinthNote } from "./PlinthNotes";
 import { StoryReel, stepStory } from "./StoryReel";
 import { StoryValues } from "./StoryValues";
 import { BALANCE_CHAPTER, CLOSE_CHAPTER, counterfactualBeat, EVENT_CHAPTER, hasCounterfactual, neighbourBeat } from "./story";
@@ -16,6 +18,17 @@ export function plinthPaint(chapter: number, beat: number): Pigment | "bare" {
   return "bare";
 }
 
+/** The annex is one beat outside the reel: its terms and its sources open over the scene, as in the tour. */
+function AnnexBeat({ content }: { content: BeatContent }) {
+  const [note, setNote] = useState<PlinthNote | null>(null);
+  return (
+    <>
+      <Beat place={{ chapter: EVENT_CHAPTER, beat: 0 }} content={content} active note={note} onNote={setNote} />
+      <PlinthNotes note={note} registry={content.registry} onClose={() => { setNote(null); }} />
+    </>
+  );
+}
+
 /** The painted foot of the screen, where the tour is written: the beat, the readings of the instant and the way on. */
 export function Plinth(content: BeatContent) {
   const t = useMessages();
@@ -28,7 +41,7 @@ export function Plinth(content: BeatContent) {
   return (
     <div className="plinth" data-paint={paint} data-instant={instant || undefined}>
       {chapter === EVENT_CHAPTER ? (
-        <Beat place={{ chapter: EVENT_CHAPTER, beat: 0 }} content={content} active note={null} onNote={() => undefined} />
+        <AnnexBeat content={content} />
       ) : (
         <StoryReel {...content} />
       )}

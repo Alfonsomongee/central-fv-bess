@@ -1,20 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { useEventStore } from "./data/event";
 import { whenIdle } from "./data/idle";
 import type { Rect } from "./data/layout";
 import { registryNumber } from "./data/registry";
 import { PUBLISHED_RUN_DATE, publishedRunSource } from "./data/run";
-import { useSceneData } from "./data/sceneData";
-import { useRunStore } from "./data/store";
-import { useYearStore } from "./data/yearStore";
 import { ErrorBoundary } from "./errors/ErrorBoundary";
 import { StatusNotice } from "./errors/StatusNotice";
 import { equipmentRects } from "./equipment/sheet";
 import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { layout as uiLayout } from "@vega/ui-tokens";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
-import { usePhone } from "./layout/usePhone";
+import { useSmallStage } from "./layout/usePhone";
 import { cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
 import { cutawayLabelsSourced } from "./scene/cutawayLabels";
 import { substationPlan } from "./scene/substationLayout";
@@ -26,7 +22,7 @@ import { useReel } from "./cinema/useReel";
 import { Cover, tourPath } from "./story/Cover";
 import { EventStartLine } from "./story/EventStartLine";
 import { Plinth } from "./story/Plinth";
-import { BALANCE_CHAPTER, CLOSE_CHAPTER, EVENT_CHAPTER, nextChapterId, previousChapterId } from "./story/story";
+import { EVENT_CHAPTER } from "./story/story";
 import { buildFilm } from "./stage/camera/film";
 import { shotOf } from "./stage/camera/shots";
 import { stepStory } from "./story/StoryReel";
@@ -36,6 +32,9 @@ import { useStoryUrl } from "./story/useStoryUrl";
 import { parseStoryQuery } from "./story/urlState";
 import { wheelStepper } from "./story/wheel";
 import { TopBar } from "./TopBar";
+import { usePlantData } from "./usePlantData";
+import { usePlantKeyboard } from "./usePlantKeyboard";
+import { WaitingHead } from "./WaitingPage";
 
 const EMPTY_SELECTION: readonly Rect[] = [];
 
@@ -51,22 +50,12 @@ const EventChartPanel = lazy(() =>
   import("./story/EventChartPanel").then((m) => ({ default: m.EventChartPanel })),
 );
 
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
-}
-
 /** Main view `/planta` (PRODUCT §5), or the intro at `/` when `intro` is set (PRODUCT §4). */
 export function PlantView({ intro = false }: { intro?: boolean }) {
   const t = useMessages();
   useDocumentLocale();
-  const runStatus = useRunStore((s) => s.status);
-  const run = useRunStore((s) => s.run);
-  const loadRun = useRunStore((s) => s.load);
-  const sceneStatus = useSceneData((s) => s.status);
-  const layout = useSceneData((s) => s.layout);
-  const registry = useSceneData((s) => s.registry);
-  const loadScene = useSceneData((s) => s.load);
-  const catalogue = useSceneData((s) => s.equipment);
+  const { runStatus, run, loadRun, sceneStatus, layout, registry, catalogue, loadScene, eventStatus, event, loadEvent, year, yearStatus, loadYear } =
+    usePlantData(intro);
   const selectedId = useStoryStore((s) => s.equipment);
   const setEquipment = useStoryStore((s) => s.setEquipment);
   const cutawayBlockId = useStoryStore((s) => s.cutawayBlockId);
@@ -77,31 +66,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const entryAnimated = useStoryStore((s) => s.entryAnimated);
   const framedEquipment = useStoryStore((s) => s.framedEquipment);
   const focusEquipment = useStoryStore((s) => s.focusEquipment);
-  const eventStatus = useEventStore((s) => s.status);
-  const event = useEventStore((s) => s.event);
-  const loadEvent = useEventStore((s) => s.load);
-  const year = useYearStore((s) => s.year);
-  const yearStatus = useYearStore((s) => s.status);
-  const loadYear = useYearStore((s) => s.load);
-  const [, navigate] = useLocation();
-
-  useEffect(() => {
-    void loadScene();
-  }, [loadScene]);
-
-  useEffect(() => {
-    void loadRun(publishedRunSource());
-  }, [loadRun]);
-
-  useEffect(() => {
-    if (!intro && chapter === EVENT_CHAPTER) void loadEvent();
-  }, [intro, chapter, loadEvent]);
-
-  useEffect(() => {
-    // The closing is a section of the scrolling column (ADR 0041): read the year once the balance is in view,
-    // never when jumping directly to the grid annex.
-    if (!intro && chapter >= BALANCE_CHAPTER && chapter <= CLOSE_CHAPTER) void loadYear();
-  }, [intro, chapter, loadYear]);
+  const [location, navigate] = useLocation();
 
   // The other areas share the time of the day: it stops when the tour is left while it plays.
   useEffect(
@@ -140,7 +105,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const sceneMountedRef = useRef(false);
   // The side panels end where the chart of the day begins, whatever its height.
   const hudRef = useLiveHeightVar("--hud-live-h");
-  const phone = usePhone();
+  const smallStage = useSmallStage();
   const handleFrameReady = useCallback(() => {
     setFrameReady(true);
   }, []);
@@ -180,7 +145,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   const reel = useReel({ film, run: runMatches ? run : null, intro, playable: quality !== "video" && !cleanRender, frameReady });
   const counterfactual = useStoryStore(counterfactualActive);
   // What a panel covers on the right does not count as scene: the shot is centred on the rest.
-  const covered = !intro && !phone && (sidePanelOpen || chapter === EVENT_CHAPTER);
+  const covered = !intro && !smallStage && (sidePanelOpen || chapter === EVENT_CHAPTER);
   const cameraConfig = useMemo(() => {
     if (!film) return null;
     if (intro) return { insets: NO_INSETS, living: true, ...(reel.camera ?? { shot: film.cover, entry: `cover-${String(reel.landing)}`, fly: reel.landing > 0 }) };
@@ -246,41 +211,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     setDirectoryOpen(true);
   }, [captureSidePanelOpener]);
 
-  // Esc closes what is open (PRODUCT §3.4); ← → move between beats and Re Pág / Av Pág between chapters
-  // (PRODUCT §5), except while a control that uses them has focus.
-  useEffect(() => {
-    if (intro || !run) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === "Escape") {
-        if (directoryOpen) {
-          setDirectoryOpen(false);
-          return;
-        }
-        const { cutawayBlockId: cut, setCutawayBlockId: setCut, equipment, setEquipment: select } = useStoryStore.getState();
-        if (cut !== null) {
-          setCut(null);
-          return;
-        }
-        if (equipment !== null) select(null);
-        return;
-      }
-      if (isTyping(e.target)) return;
-      // The arrows move the camera while the scene has the focus.
-      const onScene = e.target instanceof HTMLCanvasElement;
-      const { chapter: c, goToChapter } = useStoryStore.getState();
-      if (e.key === "ArrowRight" && !onScene) stepStory(1);
-      else if (e.key === "ArrowLeft" && !onScene) stepStory(-1);
-      else if (e.key === "PageDown") goToChapter(run, nextChapterId(c));
-      else if (e.key === "PageUp") goToChapter(run, previousChapterId(c));
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [intro, run, directoryOpen]);
+  const closeDirectory = useCallback(() => {
+    setDirectoryOpen(false);
+  }, []);
+  usePlantKeyboard(intro ? null : run, directoryOpen, closeDirectory);
 
   const registryMismatch = Boolean(run && registry && run.manifest.registry_hash !== registry.registryHash);
   const eventMismatch = Boolean(event && registry && event.manifest.registry_hash !== registry.registryHash);
@@ -308,6 +242,8 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   // handoff to `/planta` before `urlReady` flips true so the WebGL context is never torn down.
   if (ready && (intro || urlReady)) sceneMountedRef.current = true;
   const showScene = Boolean(ready && (intro || urlReady || sceneMountedRef.current));
+  const told = Boolean(ready && runMatches && (intro || urlReady));
+  const waiting = !cleanRender && !failed && !told;
 
   return (
     <>
@@ -322,9 +258,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
         </button>
       )}
       <main className={reel.filming ? "stage-main stage-main--film" : intro ? "stage-main stage-main--cover" : "stage-main"} aria-label={intro ? t.introTitle : t.plantMainLabel}>
-        {!cleanRender && !(ready && runMatches && intro) && (
-          <h1 className="sr-only">{t.introTitle}</h1>
-        )}
+        {!cleanRender && !waiting && !(told && intro) && <h1 className="sr-only">{t.introTitle}</h1>}
         <div
           className="scene"
           // Its controls are inside, and an image has no inside.
@@ -388,6 +322,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             </button>
           )}
         </div>
+        {waiting && <WaitingHead path={location} />}
         {!cleanRender && ready && runMatches && intro && !reel.filming && (
           <Cover run={run} registry={registry} onFilm={reel.start} />
         )}
@@ -427,9 +362,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                     setDirectoryOpen(false);
                     focusEquipment(id);
                   }}
-                  onClose={() => {
-                    setDirectoryOpen(false);
-                  }}
+                  onClose={closeDirectory}
                 />
               </Suspense>
             ) : selected ? (

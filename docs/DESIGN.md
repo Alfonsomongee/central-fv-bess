@@ -62,11 +62,13 @@ todo valor que cambia. Los párrafos de lectura miden unos 66 caracteres. Las ma
 - **Hoy:** la escena y el unifilar van juntos; el grosor de cada línea del unifilar son sus megavatios.
 - **Páginas de lectura:** columnas sobre cal, sin cajas. Separa el espacio, no las líneas.
 - Rejilla de 8 px, con pasos de 4 dentro de los controles.
-- En móvil todo se apila en el mismo orden y nada queda tapado por otra cosa.
+- En móvil todo se apila en el mismo orden y nada queda tapado por otra cosa. Con el móvil en horizontal no hay alto para
+  apilar: la escena ocupa el 40 % izquierdo y lo demás va a su derecha, en el mismo orden.
 
 ### 4.1 Estados de un control
 Reposo, encima (`raised` o subrayado), foco (perfil de tinta visible en cal y en pigmento), pulsado y desactivado (con
-`disabled`, no solo atenuado). En móvil, 44 px de alto como mínimo. Con colores forzados por el sistema, la opción elegida toma
+`disabled`, no solo atenuado). En móvil, 44 px de alto como mínimo; en escritorio, 24 px (WCAG 2.2, 2.5.8), que se ganan
+ampliando la zona sensible y no el dibujo. Con colores forzados por el sistema, la opción elegida toma
 el color de resalte del lector.
 
 ## 5. Movimiento

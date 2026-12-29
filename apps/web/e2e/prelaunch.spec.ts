@@ -7,7 +7,7 @@ import { formatQuantity } from "@vega/units";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { withoutScene } from "./device";
-import { PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
+import { LiveBranch, PUBLIC_RUNS, PUBLISHED, stubLiveRuns, stubRedata, stubTodayRun } from "./liveRuns";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -89,6 +89,33 @@ for (const viewport of [
     expect(floating).toEqual(["topbar"]);
     // The time bar stands with the plant, in the first screen.
     await expect(page.locator(".now .timeline__group")).toBeVisible();
+  });
+}
+
+for (const url of ["/operacion", "/en/operacion"]) {
+  test(`with everything a day can bring, ${url} is at most 2800 px tall on a phone and folds the detail (T17)`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.setFixedTime(new Date(`${PUBLISHED}T10:30:00Z`));
+    await stubRedata(page);
+    // The longest page: a day that comes with the later auctions and with the air over the plant.
+    (await LiveBranch.serve(page)).publish({ generatedUtc: `${PUBLISHED}T10:25:00Z`, day: "today", date: PUBLISHED, context: true });
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    const parts = page.locator(".now__sections > section").filter({ has: page.locator("details.cr-more") });
+    for (const title of ["#intraday-title", "#air-title"]) await expect(parts.locator(title)).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect.soft(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2800);
+
+    // What each part concludes, its figures and its sources are in sight; the detail waits folded until asked for.
+    await expect(page.locator(".cr-ems__hero-figure")).toBeVisible();
+    await expect(parts.locator(".year-kpis")).toHaveCount(2);
+    await expect(page.locator(".now__sources")).toBeVisible();
+    await expect(parts).toHaveCount(4);
+    await expect(parts.locator(":is(table, canvas)")).toHaveCount(0);
+    for (const part of await parts.all()) {
+      await part.locator("details.cr-more > summary").first().click();
+      await expect(part.locator(".cr-ems__bars, .air, canvas").first()).toBeVisible();
+    }
   });
 }
 

@@ -5,7 +5,8 @@ import type { Registry } from "../data/registry";
 import type { RunManifest } from "../data/runManifest";
 import { useRemote } from "../data/useRemote";
 import { loadPvgisBenchmark, loadPvgisInterannual } from "../data/validation";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { PvgisComparison, PvgisYears } from "./PvgisTables";
 
@@ -16,7 +17,7 @@ export function ValidationSection({
   readonly runManifest: RunManifest;
   readonly registry: Registry;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   // Optional: the page stays complete without the comparison with PVGIS.
   const benchmark = useRemote(loadPvgisBenchmark);

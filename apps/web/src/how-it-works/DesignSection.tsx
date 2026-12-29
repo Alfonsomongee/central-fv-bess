@@ -1,14 +1,15 @@
 /** Design of the plant, the decisions behind it and the projects of the BOE next to it. */
 import { useBoeProjects } from "../data/boeProjects";
 import type { Registry } from "../data/registry";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { BoeProjectsSection } from "./BoeProjectsSection";
 import { ADRS, PLANT_SUMMARY_KEYS, type RegistryRow } from "./howItWorks";
 import { kindLabel } from "./kindLabel";
 
 export function DesignSection({ rows, registry }: { readonly rows: readonly RegistryRow[]; readonly registry: Registry }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const boeProjects = useBoeProjects((s) => s.data);
   const rowByKey = new Map(rows.map((r) => [r.key, r]));

@@ -100,6 +100,65 @@ test.beforeEach(async ({ page }) => {
   await withoutScene(page);
 });
 
+/** Content of the attribute `wanted` of the only tag of the HTML that carries `mark`. */
+function attribute(html: string, mark: string, wanted: string): string {
+  const tags = [...html.matchAll(/<(?:meta|link)\s[^>]*>/g)].map(([tag]) => tag).filter((tag) => tag.includes(mark));
+  expect(tags, mark).toHaveLength(1);
+  return new RegExp(`${wanted}="([^"]*)"`).exec(tags[0] ?? "")?.[1] ?? "";
+}
+
+test.describe("the HTML of each page, as it comes from the server", () => {
+  test("each route answers with its own language, name and address, before any JavaScript", async ({ request }) => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const entry of CANONICAL_ROUTES) {
+      const response = await request.get(entry.path);
+      expect(response.status(), entry.path).toBe(200);
+      const html = await response.text();
+      const canonical = attribute(html, 'rel="canonical"', "href");
+      const { origin, pathname } = new URL(canonical);
+
+      expect(html, entry.path).toContain(`<html lang="${entry.expectedLang}">`);
+      expect(pathname).toBe(entry.expectedCanonicalPath);
+      expect(attribute(html, 'property="og:url"', "content")).toBe(canonical);
+      expect(attribute(html, 'property="og:locale"', "content")).toBe(entry.expectedOgLocale);
+      expect(attribute(html, 'hreflang="es"', "href")).toBe(`${origin}${entry.expectedEsPath}`);
+      expect(attribute(html, 'hreflang="en"', "href")).toBe(`${origin}${entry.expectedEnPath}`);
+      expect(attribute(html, 'hreflang="x-default"', "href")).toBe(`${origin}${entry.expectedEsPath}`);
+
+      const title = /<title>([^<]+)<\/title>/.exec(html)?.[1] ?? "";
+      const description = attribute(html, 'name="description"', "content");
+      expect(title.length).toBeGreaterThan(10);
+      expect(description.length).toBeGreaterThan(50);
+      titles.add(title);
+      descriptions.add(description);
+      for (const card of ['property="og:title"', 'name="twitter:title"']) expect(attribute(html, card, "content")).toBe(title);
+      for (const card of ['property="og:description"', 'name="twitter:description"']) expect(attribute(html, card, "content")).toBe(description);
+    }
+    expect(titles.size).toBe(CANONICAL_ROUTES.length);
+    expect(descriptions.size).toBe(CANONICAL_ROUTES.length);
+  });
+
+  test("without JavaScript each page says its name, that the plant is fictional and what it tells", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL === undefined ? {} : { baseURL }) });
+    const page = await context.newPage();
+    for (const entry of CANONICAL_ROUTES) {
+      await page.goto(entry.path);
+      const spanish = entry.expectedLang === "es";
+      await expect(page.locator(".topbar__name"), entry.path).toHaveText("Vega del Guadiana");
+      await expect(page.locator(".topbar__disclaimer")).toBeVisible();
+      await expect(page.locator(".topbar__disclaimer")).toHaveText(spanish ? /ficticia/i : /fictional/i);
+      await expect(page.locator("main")).toHaveCount(1);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("h1")).toBeVisible();
+      // The bar and the wall are already those of the page, not the ones a browser draws by itself.
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim())).toMatch(/^#/);
+      expect(await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Archivo/);
+    }
+    await context.close();
+  });
+});
+
 test.describe("Block C SEO metadata, semantic HTML landmarks and sitemaps", () => {
   test("every canonical route has unique title, description, canonical, bidirectional hreflang, single h1 and named landmarks", async ({
     page,

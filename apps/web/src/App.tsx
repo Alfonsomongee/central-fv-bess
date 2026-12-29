@@ -6,21 +6,20 @@ import { pageOf, turnPages, useFocusOnArrival, type Page } from "./pageTurn";
 import { PlantView } from "./PlantView";
 import { canonicalPath, ROUTES, type BasePath } from "./siteConfig";
 import { TopBar } from "./TopBar";
+import { WaitingPage } from "./WaitingPage";
 
 const NotFoundView = lazy(() => import("./errors/NotFoundView").then((m) => ({ default: m.NotFoundView })));
 
 function RouteLoading() {
   const t = useMessages();
+  const [location] = useLocation();
   useDocumentLocale();
   return (
-    <div className="hiw-page">
-      <TopBar />
-      <main className="hiw-main" aria-label={t.viewLoadingRoute}>
-        <p className="view-loading" role="status">
-          {t.viewLoadingRoute}
-        </p>
-      </main>
-    </div>
+    <WaitingPage path={location} bar={<TopBar />}>
+      <p className="view-loading" role="status">
+        {t.viewLoadingRoute}
+      </p>
+    </WaitingPage>
   );
 }
 

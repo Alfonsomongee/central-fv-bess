@@ -1,7 +1,8 @@
 /** A chart of the day as a table: what each of its lines is worth at every hour on the hour. */
 import { formatQuantity, type Unit } from "@vega/units";
 import type { RunData } from "../data/run";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 
 export interface HourColumn {
@@ -12,7 +13,7 @@ export interface HourColumn {
 }
 
 export function HourTable({ run, title, columns }: { readonly run: RunData; readonly title: string; readonly columns: readonly HourColumn[] }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   // Steps, not times: the day the clocks go back has two rows for the same hour.
   const hours = run.localTime.flatMap((time, step) => (time.endsWith(":00") ? [step] : []));

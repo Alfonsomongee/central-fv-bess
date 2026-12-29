@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { pageMessages } from "../i18n/pages";
 import { monthlyTotals, parseYear, YEAR_COLUMNS, YEAR_KPIS, YearFormatError } from "./year";
 
 function payload(dates: string[]) {
@@ -79,26 +80,22 @@ describe("the year's revenue base (T18)", () => {
     expect(cycling).toBeGreaterThan(0);
     // The published total is the sum of the daily gross revenues, not that sum minus the cycling cost.
     expect(Math.abs(y.kpis.revenue_eur - gross)).toBeLessThan(Math.abs(cycling) / 2);
-    for (const lang of ["es", "en"]) {
-      const messages = JSON.parse(
-        await readFile(new URL(`../i18n/${lang}.json`, import.meta.url), "utf8"),
-      ) as Record<string, string>;
-      for (const [key, text] of Object.entries(messages)) {
+    for (const lang of ["es", "en"] as const) {
+      for (const [key, text] of Object.entries(pageMessages[lang])) {
         if (key.startsWith("year")) expect(text, `${lang}.${key}`).not.toMatch(/\b(neto|net)\b/i);
       }
     }
   });
 
   it("step 4 and the closing state the same basis with the same words", async () => {
-    for (const lang of ["es", "en"]) {
+    for (const lang of ["es", "en"] as const) {
       const chapters = JSON.parse(
         await readFile(new URL(`../story/chapters.${lang}.json`, import.meta.url), "utf8"),
       ) as { chapters: { body: string }[] } | { body: string }[];
       const list = Array.isArray(chapters) ? chapters : chapters.chapters;
       const basis = lang === "es" ? "sin coste de ciclado ni degradación y con previsión perfecta" : "no cycling cost or degradation and with perfect foresight";
       expect(list.filter((c) => c.body.includes(basis)).length, lang).toBeGreaterThanOrEqual(2);
-      const messages = JSON.parse(await readFile(new URL(`../i18n/${lang}.json`, import.meta.url), "utf8")) as Record<string, string>;
-      expect(messages.yearHeroBasis?.toLowerCase(), lang).toContain(basis);
+      expect(pageMessages[lang].yearHeroBasis.toLowerCase(), lang).toContain(basis);
     }
   });
 });

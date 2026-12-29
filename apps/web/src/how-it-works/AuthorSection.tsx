@@ -1,12 +1,12 @@
 /** Who made the project and why, with what CITATION.cff and the README already make public. */
 import { REPO_URL } from "../equipment/sheet";
-import { useMessages } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 
 const AUTHOR = "Alfonso Monge";
 const DOI = "10.5281/zenodo.25417452";
 
 export function AuthorSection() {
-  const t = useMessages();
+  const t = usePageMessages();
   return (
     <section aria-labelledby="hiw-author">
       <h2 id="hiw-author" className="hiw-h3">

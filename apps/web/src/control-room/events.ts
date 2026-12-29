@@ -7,7 +7,7 @@ import { formatQuantity, printedSign, type Locale } from "@vega/units";
 import { bessState, type BessState } from "../data/plantState";
 import { registryNumber, type Registry } from "../data/registry";
 import type { RunData } from "../data/run";
-import type { Messages } from "../i18n";
+import type { PageMessages } from "../i18n/pages";
 
 type EventValue = readonly [value: number, unit: Parameters<typeof formatQuantity>[1], digits: number];
 
@@ -19,14 +19,14 @@ export interface PlantEvent {
   readonly code: string;
   readonly assetId: string;
   /** Its text, with one `{name}` per value. */
-  readonly message: keyof Messages;
+  readonly message: keyof PageMessages;
   readonly values: Readonly<Record<string, EventValue>>;
 }
 
 const EPS_SOC = 0.5;
 const FULL_LOAD_FRACTION = 0.98;
 
-export function eventText(event: PlantEvent, t: Messages, locale: Locale): string {
+export function eventText(event: PlantEvent, t: PageMessages, locale: Locale): string {
   return Object.entries(event.values).reduce(
     (text, [name, [value, unit, digits]]) => text.replace(`{${name}}`, formatQuantity(value, unit, { digits, locale })),
     t[event.message],
@@ -71,7 +71,7 @@ export function deriveRunEvents(run: RunData, registry: Registry): PlantEvent[] 
     priority: AlarmPriority,
     code: string,
     assetId: string,
-    message: keyof Messages,
+    message: keyof PageMessages,
     values: PlantEvent["values"] = {},
   ) => {
     const localTime = run.localTime[step] ?? "";

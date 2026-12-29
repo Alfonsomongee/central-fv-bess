@@ -6,8 +6,10 @@ import { LineChart, type ChartLine } from "../charts/LineChart";
 import type { LineStyle } from "../charts/ChartFigure";
 import type { IntradayAuction, PublishedAir } from "../data/dayAir";
 import type { RunData } from "../data/run";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { HourTable } from "./HourTable";
+import { PhoneFold } from "./PhoneFold";
 
 const STYLES: readonly LineStyle[] = ["dotted", "dashed", "solid"];
 const SYNC = "vega-intraday";
@@ -25,7 +27,7 @@ export function widestGap(auctions: readonly IntradayAuction[]): { readonly auct
 }
 
 export function IntradayPanel({ run, intraday }: { readonly run: RunData; readonly intraday: NonNullable<PublishedAir["intraday"]> }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const { auctions } = intraday;
   const x = useMemo(
@@ -63,19 +65,21 @@ export function IntradayPanel({ run, intraday }: { readonly run: RunData; readon
             .replace("{n}", String(widest.auction))}
         </p>
       )}
-      <LineChart title={t.intradayGap} unit="€/MWh" digits={2} x={x} lines={lines.gap} levels={zero} height={HEIGHT} hint={t.chartHint} locale={locale} syncKey={SYNC} />
-      <LineChart title={t.intradayPrice} unit="€/MWh" digits={2} x={x} lines={lines.price} height={HEIGHT} hint={t.chartHint} locale={locale} syncKey={SYNC} />
-      <HourTable
-        run={run}
-        title={t.intradayTable}
-        columns={auctions.flatMap((a) => {
-          const label = t.intradayAuction.replace("{n}", String(a.auction));
-          return [
-            { label, unit: "€/MWh" as const, digits: 2, value: (step: number) => a.price[step] ?? null },
-            { label: `${label}, ${t.intradayGapShort}`, unit: "€/MWh" as const, digits: 2, value: (step: number) => a.minusDayAhead[step] ?? null },
-          ];
-        })}
-      />
+      <PhoneFold summary={t.intradayMore}>
+        <LineChart title={t.intradayGap} unit="€/MWh" digits={2} x={x} lines={lines.gap} levels={zero} height={HEIGHT} hint={t.chartHint} locale={locale} syncKey={SYNC} />
+        <LineChart title={t.intradayPrice} unit="€/MWh" digits={2} x={x} lines={lines.price} height={HEIGHT} hint={t.chartHint} locale={locale} syncKey={SYNC} />
+        <HourTable
+          run={run}
+          title={t.intradayTable}
+          columns={auctions.flatMap((a) => {
+            const label = t.intradayAuction.replace("{n}", String(a.auction));
+            return [
+              { label, unit: "€/MWh" as const, digits: 2, value: (step: number) => a.price[step] ?? null },
+              { label: `${label}, ${t.intradayGapShort}`, unit: "€/MWh" as const, digits: 2, value: (step: number) => a.minusDayAhead[step] ?? null },
+            ];
+          })}
+        />
+      </PhoneFold>
       <p className="hiw-attribution">
         <a className="hiw-link" href={intraday.url} rel="noreferrer" target="_blank">
           {intraday.attribution}

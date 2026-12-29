@@ -129,7 +129,8 @@ Debajo, para quien siga:
 - **Estrategias de la batería** (EMS sombra, ADR 0024): solo FV, reglas fijas, predictivo D−1 y óptimo con irradiancia
   observada, con el coste del error de previsión.
 - **El día en curvas**, con los pigmentos de siempre, y su tabla «Valores de cada hora». En el móvil las curvas esperan
-  plegadas: la gráfica de la primera pantalla ya cuenta el día.
+  plegadas: la gráfica de la primera pantalla ya cuenta el día. También se pliegan allí las barras de las estrategias, las
+  curvas de las subastas y la figura del aire; quedan a la vista la conclusión de cada bloque, sus cifras y sus fuentes.
 - **Subastas intradiarias** (ADR 0047): precio de cada una y diferencia con el diario. Se dice que la planta no participa
   y que no es ingreso suyo. Solo en días cerrados.
 - **El aire del día** (ADR 0047): nubes por altura, viento, visibilidad y polvo, con su fuente. Dice que son salidas de
@@ -191,10 +192,12 @@ Reglas:
 - **Cuatro niveles de escena** (ADR 0046), elegidos según la tarjeta y la memoria que declara el navegador. Si la escena no
   mantiene el ritmo baja la resolución; si no basta, baja de nivel sin corte; si tampoco, pasa al vídeo.
 - **Vídeo del día** cuando no hay WebGL, cuando se dibuja por software o cuando la tarjeta falla dos veces. Los textos, la
-  gráfica y las cifras son los mismos. En «Hoy», sin escena no hay vídeo: enseñaría otro día.
+  gráfica y las cifras son los mismos. En «Hoy», sin escena no hay vídeo: enseñaría otro día. La página lo dice en una línea.
 - En móvil el orden es el mismo, apilado: escena, gráfica y zócalo. Áreas táctiles de 44 px. La barra dice «Método» en
   vez de «Cómo está hecho», y «El año» enseña el tapiz sin el campo pintado, que a ese tamaño no se lee.
 - La ficha de equipo es una hoja inferior.
+- **Móvil en horizontal** (ventana de 560 px de alto o menos): dos columnas, la planta a la izquierda y la gráfica con el zócalo
+  a la derecha. Solo se desplaza el texto; «Seguir» y la entrada de la portada quedan siempre enteros.
 
 ## 10. Lanzamiento
 - **Vídeos**: la película del día en 16:9 y en 4:5, fotograma a fotograma desde la propia web, con subtítulos y sin

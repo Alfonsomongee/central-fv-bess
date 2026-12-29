@@ -6,6 +6,19 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
 
+### La web, para quien recibe el enlace
+Ninguna cifra cambia.
+
+- **Un HTML por página e idioma**: el título, la descripción, la imagen y la dirección de cada página llegan sin ejecutar JavaScript,
+  y con ellos el nombre de la planta y el aviso de planta ficticia. Antes, cualquier enlace se presentaba como la portada en español.
+- La primera carga pesa menos: los textos de «Hoy», «El año», la ficha y la página técnica se descargan con ellas.
+- **Anexo de red**: «Fuentes de estas cifras» y los términos del glosario se abren.
+- **Teclado**: el tabulador va del plano a la vista a «Seguir» y vuelve, sin pasar la página ni mover la hora.
+- **«Hoy» en el móvil** cabe en 2.800 px también los días con aire y subastas: el detalle espera plegado.
+- **Móvil en horizontal**: la planta a un lado y la gráfica con el texto al otro. «Seguir» ya no queda fuera de la pantalla.
+- En escritorio, todos los enlaces y botones responden en 24 px como mínimo, sin cambiar el dibujo.
+- «Hoy» vuelve a pedir lo que falló sin recargar la página, y dice por qué no hay escena en un dispositivo que no la dibuja.
+
 ### La planta, a la vista (ADR 0046, 0047 y 0048)
 Lo espectacular representa un dato, y se dice qué es representación. Ninguna cifra publicada cambia.
 

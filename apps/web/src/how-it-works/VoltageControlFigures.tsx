@@ -6,12 +6,13 @@ import { useMemo } from "react";
 import { LineChart, type ChartLine } from "../charts/LineChart";
 import { PairedBars, type BarPair } from "../charts/PairedBars";
 import { pqLimits, revenueRange } from "../data/gridServices";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { Limits } from "./Limits";
 
 export function VoltageControlFigures({ control }: { readonly control: VoltageControl }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const eur = (v: number) => formatQuantity(v, "€", { digits: 0, locale });
   const tr = revenueRange(control, "tr");
@@ -47,7 +48,7 @@ export function VoltageControlFigures({ control }: { readonly control: VoltageCo
 }
 
 function MonthlyIncome({ control: { months, totals } }: { readonly control: VoltageControl }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const eur = (v: number) => formatQuantity(v, "€", { digits: 0, locale });
   const monthName = (month: string, form: "short" | "long") =>
@@ -105,7 +106,7 @@ function MonthlyIncome({ control: { months, totals } }: { readonly control: Volt
 }
 
 function ReactiveRange({ control }: { readonly control: VoltageControl }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const mandatory = control.q_obligatory_mvar;
   const limits = useMemo(() => pqLimits(control), [control]);

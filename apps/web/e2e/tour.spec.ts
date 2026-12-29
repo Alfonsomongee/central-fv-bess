@@ -267,6 +267,36 @@ for (const viewport of [
   });
 }
 
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`the terms and the sources of the annex open and close at ${String(viewport.width)}x${String(viewport.height)}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });
+    const note = page.locator(".plinth-note");
+
+    const sources = activeBeat(page).getByRole("button", { name: "Fuentes de estas cifras" });
+    await expect(sources).toHaveAttribute("aria-expanded", "false");
+    await sources.click();
+    await expect(sources).toHaveAttribute("aria-expanded", "true");
+    // What opens says where the figures of the annex come from.
+    await expect(note.locator("a[href]").first()).toBeVisible();
+    await note.getByRole("button", { name: "Cerrar" }).click();
+    await expect(note).toHaveCount(0);
+    await expect(sources).toHaveAttribute("aria-expanded", "false");
+
+    const term = activeBeat(page).locator(".glossary-term").first();
+    await expect(term).toHaveAttribute("aria-expanded", "false");
+    await term.click();
+    await expect(term).toHaveAttribute("aria-expanded", "true");
+    await expect(note.locator(".glossary-def__body")).toContainText(/\S{3}/);
+    await page.keyboard.press("Escape");
+    await expect(note).toHaveCount(0);
+    await expect(term).toHaveAttribute("aria-expanded", "false");
+  });
+}
+
 test("the annex has one selector, two indicators and no dotted figures; the rest is for engineers (T16)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/planta?anexo=red", { waitUntil: "domcontentloaded" });

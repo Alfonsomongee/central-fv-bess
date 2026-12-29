@@ -4,7 +4,8 @@
  */
 import type { AlarmPriority } from "@vega/ui-tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { usePhone } from "../layout/usePhone";
 import { ScrollBox } from "../tables/ScrollBox";
 import { eventText, type PlantEvent } from "./events";
@@ -36,7 +37,7 @@ export function EventList({
   step: number;
   onSelectStep: (step: number) => void;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const [shown, setShown] = useState<ReadonlySet<AlarmPriority>>(() => new Set(PRIORITIES));
   const countByPriority = useMemo(() => {

@@ -6,6 +6,7 @@
  * every value is read from `registry.json` or the published run manifest.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "wouter";
 import { useBoeProjects } from "../data/boeProjects";
 import { loadEventManifest, PUBLISHED_EVENT_ID, useEventStore, type EventManifest } from "../data/event";
 import { loadRunManifest, PUBLISHED_RUN_DATE } from "../data/run";
@@ -14,8 +15,10 @@ import { useSceneData } from "../data/sceneData";
 import { useSources } from "../data/sources";
 import { useRunStore } from "../data/store";
 import { StatusNotice } from "../errors/StatusNotice";
-import { useDocumentLocale, useLocale, useMessages } from "../i18n";
+import { useDocumentLocale, useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { TopBar } from "../TopBar";
+import { WaitingHead } from "../WaitingPage";
 import { BibliographySection } from "./BibliographySection";
 import { DaySection } from "./DaySection";
 import { DesignSection } from "./DesignSection";
@@ -27,8 +30,9 @@ import { SourcesSection } from "./SourcesSection";
 import { ValidationSection } from "./ValidationSection";
 
 export function HowItWorksView() {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
+  const [path] = useLocation();
   useDocumentLocale();
 
   const [runManifest, setRunManifest] = useState<RunManifest | null>(() => {
@@ -154,6 +158,7 @@ export function HowItWorksView() {
       )}
       {!ready && !failed && (
         <main className="hiw-main" aria-label={t.hiwTitle}>
+          <WaitingHead path={path} />
           <p className="view-loading" role="status">
             {t.viewLoadingHowItWorks}
           </p>

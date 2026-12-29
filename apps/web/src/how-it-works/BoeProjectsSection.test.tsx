@@ -10,7 +10,7 @@ import {
   type BoeProjects,
 } from "../data/boeProjects";
 import { parseRegistry, registryNumber } from "../data/registry";
-import { messages } from "../i18n";
+import { pageMessages } from "../i18n/pages";
 import { BoeProjectsSection } from "./BoeProjectsSection";
 
 const read = (path: string): unknown => JSON.parse(readFileSync(new URL(`../../public/${path}`, import.meta.url), "utf-8"));
@@ -73,7 +73,7 @@ describe("BOE projects data", () => {
 describe("BoeProjectsSection", () => {
   it("publishes no table or chart while no row is verified", () => {
     const html = renderToStaticMarkup(
-      <BoeProjectsSection data={doc([], 13)} registry={registry} locale="es" t={messages.es} />,
+      <BoeProjectsSection data={doc([], 13)} registry={registry} locale="es" t={pageMessages.es} />,
     );
     expect(html).toContain('data-testid="hiw-boe-pending"');
     expect(html).toContain("13");
@@ -83,21 +83,21 @@ describe("BoeProjectsSection", () => {
 
   it("draws both strips, the plant marker and a row with its PDF and pages", () => {
     const html = renderToStaticMarkup(
-      <BoeProjectsSection data={doc([row({})], 3)} registry={registry} locale="en" t={messages.en} />,
+      <BoeProjectsSection data={doc([row({})], 3)} registry={registry} locale="en" t={pageMessages.en} />,
     );
     expect(html).toContain('data-testid="hiw-boe-ratio"');
     expect(html).toContain('data-testid="hiw-boe-duration"');
-    expect(html).toContain(messages.en.hiwBoePlant);
+    expect(html).toContain(pageMessages.en.hiwBoePlant);
     expect(html).toContain('href="https://www.boe.es/boe/dias/2026/01/02/pdfs/BOE-B-2026-1.pdf"');
     expect(html).toContain("pp. PV 10, MW 11, MWh 11");
-    expect(html).toContain(messages.en.hiwBoeProxyNote);
+    expect(html).toContain(pageMessages.en.hiwBoeProxyNote);
     expect(html).toContain("Rows checked against the notice PDF by: Reviewer (2026-01-03).");
   });
 
   it("says what the sample is: between which dates, and that nothing is built yet", () => {
     const rows = [row({ published_on: "2026-01-09" }), row({ id: "b", published_on: "2026-01-02" })];
     const html = (locale: "es" | "en") =>
-      renderToStaticMarkup(<BoeProjectsSection data={doc(rows)} registry={registry} locale={locale} t={messages[locale]} />);
+      renderToStaticMarkup(<BoeProjectsSection data={doc(rows)} registry={registry} locale={locale} t={pageMessages[locale]} />);
     expect(html("es")).toContain("anuncios publicados entre el 02/01/2026 y el 09/01/2026");
     expect(html("es")).toContain("no plantas construidas");
     expect(html("en")).toContain("notices published between 2026-01-02 and 2026-01-09");

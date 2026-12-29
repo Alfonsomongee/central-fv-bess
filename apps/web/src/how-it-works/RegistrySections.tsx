@@ -1,7 +1,7 @@
 /** Every parameter with its source: first the illustrative ones, then all of them with search and filter. */
 import { useState } from "react";
 import type { Registry } from "../data/registry";
-import { useMessages } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import {
   adrHref,
@@ -14,7 +14,7 @@ import {
 import { kindLabel } from "./kindLabel";
 
 export function IllustrativeSection({ rows, counts }: { readonly rows: readonly RegistryRow[]; readonly counts: RegistryCounts }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const illustrativeRows = rows.filter((r) => r.kind === "illustrative");
   return (
     <section className="hiw-section" aria-labelledby="hiw-illustrative">
@@ -66,7 +66,7 @@ export function RegistrySection({
   readonly counts: RegistryCounts;
   readonly registry: Registry;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   // `?q=` comes from the «Fuente» panel of a chapter: open the registry already filtered.
   const [query, setQuery] = useState(() =>

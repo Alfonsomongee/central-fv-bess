@@ -5,7 +5,8 @@ import { AIR_BLOCKS, type PublishedAir } from "../data/dayAir";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useRunStore } from "../data/store";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { useStoryStore } from "../story/storyStore";
 import { AirPanel } from "./AirPanel";
 import { daySummary } from "./daySummary";
@@ -19,7 +20,7 @@ import { useGridDemand } from "./useGridDemand";
 
 /** What stands behind the first screen: strategies, curves, auctions, air and events of the day (PRODUCT §7). */
 export function DaySections({ run, day, air, registry }: { readonly run: RunData; readonly day: ShownDay; /** Undefined while it comes. */ readonly air: PublishedAir | null | undefined; readonly registry: Registry }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const step = useRunStore((s) => s.step);
   const grid = useGridDemand(day === "extreme" ? null : run, day === "today");

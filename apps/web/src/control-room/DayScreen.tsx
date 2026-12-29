@@ -14,7 +14,8 @@ import { useRunStore, valueAt } from "../data/store";
 import type { PlantTopology } from "../data/topology";
 import { equipmentRects } from "../equipment/sheet";
 import { ErrorBoundary } from "../errors/ErrorBoundary";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { usePhone } from "../layout/usePhone";
 import { equipmentCameraPose } from "../scene/cameras";
 import { useSceneQuality } from "../scene/capability";
@@ -39,7 +40,7 @@ const never = (): boolean => false;
 
 /** Whether the sun of the instant shown was seen from the satellite or is still a forecast. */
 function useNature(run: RunData, day: ShownDay, step: number): string | null {
-  const t = useMessages();
+  const t = usePageMessages();
   if (day === "scheduled") return t.nowForecast;
   if (day !== "today") return null;
   const seen = observedUntil(run);
@@ -49,7 +50,7 @@ function useNature(run: RunData, day: ShownDay, step: number): string | null {
 }
 
 function Instant({ run, day, step, nowStep, onNow }: { readonly run: RunData; readonly day: ShownDay; readonly step: number; readonly nowStep: number | null; readonly onNow: () => void }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const nature = useNature(run, day, step);
   const readings = plainReadings(
@@ -95,7 +96,7 @@ function Instant({ run, day, step, nowStep, onNow }: { readonly run: RunData; re
 
 /** What the day was worth with the sun alone and what the battery adds to it, or takes from it. */
 function DayIncome({ run, day, registry }: { readonly run: RunData; readonly day: ShownDay; readonly registry: Registry }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const { withBattery, without } = dayIncome(run, registry);
   const added = { ...withBattery, value: withBattery.value - without.value };
@@ -143,9 +144,10 @@ export function DayScreen({
   /** Step of the clock on the wall, where the page could go back to it. */
   readonly nowStep: number | null;
   readonly onNow: () => void;
-  readonly head: ReactNode;
+  /** The top of the page, with what the reader has to know about the scene, if anything. */
+  readonly head: (sceneNote: string | null) => ReactNode;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const [, navigate] = useLocation();
   const step = useRunStore((s) => s.step);
@@ -210,7 +212,7 @@ export function DayScreen({
 
   return (
     <section className={withScene ? "now" : "now now--flat"} aria-label={t.nowScreenLabel}>
-      {head}
+      {head(quality === "video" && !broken ? t.sceneNotDrawn : null)}
       <div className="now__plant">
         {withScene && (
           <div className="scene now__scene" role="group" aria-label={t.sceneLabel} data-frame-ready={ready ? "true" : "false"} data-scene-quality={quality}>

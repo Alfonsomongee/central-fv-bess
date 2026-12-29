@@ -3,13 +3,14 @@ import { Link } from "wouter";
 import { PLACE_SOURCES } from "../data/attribution";
 import type { RunManifest } from "../data/runManifest";
 import { REPO_URL } from "../equipment/sheet";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import type { RegistryRow } from "./howItWorks";
 
 const TEXTURES_FILE = "apps/web/public/place/textures/SOURCE.md";
 
 export function SourcesSection({ rows, runManifest }: { readonly rows: readonly RegistryRow[]; readonly runManifest: RunManifest }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const regulationRows = rows.filter((r) => r.key.startsWith("regulation."));
   const [texturesText, texturesEnd] = t.hiwPlaceTextures.split("{file}");

@@ -1024,6 +1024,24 @@
     padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
 
+  /* The page has a limit of height here (PRODUCT §7): the folds stand 44 px apart, with no more room around them. */
+  .cr-more {
+    margin: 0;
+  }
+
+  .cr-more[open] {
+    margin-bottom: var(--space-2);
+  }
+
+  .cr-more summary {
+    padding: var(--space-1-5) 0;
+    line-height: 20px;
+  }
+
+  .now__annex {
+    margin-top: var(--space-2);
+  }
+
   .cr-trends {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
@@ -1047,7 +1065,8 @@
 
   /* The drawing is too small to read: the same machines as a list. */
   .sld__svg,
-  .sld__legend {
+  .sld__legend,
+  .sld__term--drawn {
     display: none;
   }
 
