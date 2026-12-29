@@ -361,7 +361,11 @@ La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la 
 - Secretos (clave de servicio de Supabase y claves de los clientes de contraste) en GitHub Secrets.
 
 ### 8.1 Cabeceras de seguridad y caché (`apps/web/vercel.json`)
-Las rutas conocidas de la SPA se reescriben explícitamente a `/index.html` y `trailingSlash` queda en `false`, de modo que cualquier ruta inexistente sirve el archivo estático `404.html` con código HTTP 404 real.
+La compilación escribe un HTML por cada ruta canónica (`index.html`, `en.html`, `planta.html`, `en/planta.html`…) con su idioma, título, descripción, Open Graph, canónica y `hreflang`, y con un armazón de texto (nombre de la planta, aviso de planta ficticia, título y descripción, sin ninguna cifra) que React sustituye al montar. Lo hace `src/build/routeHtml.tsx` a partir de `src/siteConfig.ts` y de los textos de la web. Ese HTML no precarga los datos: se probó, y con red lenta retrasaba la hoja de estilo y con ella la primera pintura.
+
+Cada ruta conocida se reescribe a su archivo, y cada alias (`/sala-de-control`, `/un-ano`) al de su ruta canónica. No hay regla general y `trailingSlash` queda en `false`, de modo que cualquier ruta inexistente sirve el archivo estático `404.html` con código HTTP 404 real. Una ruta nueva va en `CANONICAL_PATHS` y en `vercel.json`: `src/vercelConfig.test.ts` comprueba que coinciden.
+
+Los textos de las páginas que se cargan aparte están en `src/i18n/pages.<lang>.json` (`usePageMessages`); los de la barra, la portada, el recorrido y los errores, en `src/i18n/<lang>.json`, que va en la entrada.
 
 | Cabecera | Valor / Regla | Motivo |
 |---|---|---|

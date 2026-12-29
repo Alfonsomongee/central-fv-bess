@@ -2,11 +2,12 @@
 import { useState } from "react";
 import { filterReferences, useSources } from "../data/sources";
 import { RetryNote } from "../errors/RetryNote";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ReferenceText } from "../story/SourcePanel";
 
 export function BibliographySection() {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const [bibQuery, setBibQuery] = useState("");
   const sourcesStatus = useSources((s) => s.status);

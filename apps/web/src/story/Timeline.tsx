@@ -4,7 +4,7 @@ import { EVENT_PLAYBACK_SPEED, useEventStore, type EventData } from "../data/eve
 import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead, useRunStore } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
-import { usePhone } from "../layout/usePhone";
+import { useSmallStage } from "../layout/usePhone";
 import { playbackMinutes } from "./playback";
 import { plainReadings } from "./StoryValues";
 import { BALANCE_CHAPTER, CHAPTERS, chapterStep, EVENT_CHAPTER } from "./story";
@@ -220,8 +220,8 @@ export function Timeline({
   const activeStep = step ?? storeStep;
   const t = useMessages();
   const locale = useLocale();
-  const phone = usePhone();
-  const needleGap = phone ? NEEDLE_LABEL_GAP_MOBILE : NEEDLE_LABEL_GAP;
+  const smallStage = useSmallStage();
+  const needleGap = smallStage ? NEEDLE_LABEL_GAP_MOBILE : NEEDLE_LABEL_GAP;
   const patternId = `ruler-neg-${useId().replace(/[^\w-]/g, "")}`;
   const playing = useStoryStore((s) => s.playing);
   const alone = useStoryStore(counterfactualActive) && showChapters;

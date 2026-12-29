@@ -5,7 +5,7 @@ import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { useEventStore, type EventControlMode, type EventData } from "../data/event";
 import { useLocale, useMessages } from "../i18n";
-import { usePhone } from "../layout/usePhone";
+import { useSmallStage } from "../layout/usePhone";
 
 const SIDE_LEFT = 3 as unknown as uPlot.Axis.Side;
 
@@ -240,7 +240,7 @@ export function EventChartPanel({
   const t = useMessages();
   const locale = useLocale();
   // On a phone the charts have a tab of their own: nothing in it is left folded.
-  const phone = usePhone();
+  const smallStage = useSmallStage();
   const { manifest, numeric } = event;
   const { kpis } = manifest;
 
@@ -330,7 +330,7 @@ export function EventChartPanel({
         </div>
       </dl>
 
-      <details className="event-engineers" open={phone}>
+      <details className="event-engineers" open={smallStage}>
         <summary>{t.eventEngineersSummary}</summary>
         <dl className="event-kpis event-kpis--engineers">
           <div className="event-kpi">

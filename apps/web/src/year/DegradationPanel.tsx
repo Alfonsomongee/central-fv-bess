@@ -2,13 +2,14 @@
 import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import type { SensitivityData } from "../data/sensitivity";
 import type { YearData } from "../data/year";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_DEG_HREF } from "./adrLinks";
 import { DegradationChart } from "./DegradationChart";
 
 export function DegradationPanel({ year, size }: { readonly year: YearData; readonly size: SensitivityData | null }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   const k = year.kpis;

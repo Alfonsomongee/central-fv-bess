@@ -1,5 +1,5 @@
 import { CC_BY_URL, OMIE, OPEN_METEO } from "./data/attribution";
-import { useMessages } from "./i18n";
+import { usePageMessages } from "./i18n/pages";
 
 const LINKS: Readonly<Record<string, { readonly name: string; readonly url: string }>> = {
   weather: OPEN_METEO,
@@ -9,7 +9,7 @@ const LINKS: Readonly<Record<string, { readonly name: string; readonly url: stri
 
 /** Credit of the weather and price data, with the links their licences ask for (ADR 0028). */
 export function DataCredits() {
-  const t = useMessages();
+  const t = usePageMessages();
   return (
     <span className="data-credits">
       {t.dataCredits.split(/\{(\w+)\}/).map((part) => {

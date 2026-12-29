@@ -18,12 +18,15 @@ export function GlossaryRuns({
   seen,
   activeId,
   onToggle,
+  tabIndex,
 }: {
   text: string;
   locale: Locale;
   seen: Set<string>;
   activeId: string | null;
   onToggle: (term: ActiveGlossaryTerm) => void;
+  /** `-1` leaves the terms out of the tab order without hiding them. */
+  tabIndex?: number | undefined;
 }) {
   const segments: GlossarySegment[] = annotateGlossary(text, locale, seen);
   const parts = bindPunctuation(segments);
@@ -37,6 +40,7 @@ export function GlossaryRuns({
             type="button"
             className={activeId === term.id ? "glossary-term glossary-term--open" : "glossary-term"}
             aria-expanded={activeId === term.id}
+            tabIndex={tabIndex}
             onClick={() => {
               onToggle({ id: term.id, label: term.text, definition: term.definition });
             }}

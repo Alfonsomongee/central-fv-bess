@@ -3,14 +3,15 @@ import { formatQuantity } from "@vega/units";
 import { useMemo } from "react";
 import { downloadTextFile } from "../data/ledger";
 import type { YearRasterData } from "../data/yearRaster";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { monthLabel } from "./format";
 import { monthFlows, rasterCsv, type MonthFlow } from "./yearCells";
 import { DESTINATION_COLOUR, type Destination } from "./yearPaint";
 
 export function YearFlows({ raster }: { readonly raster: YearRasterData }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const months = useMemo(() => monthFlows(raster), [raster]);
   const columns: readonly { readonly key: Exclude<keyof MonthFlow, "month">; readonly way: Destination; readonly label: string }[] = [

@@ -1,46 +1,54 @@
 /**
- * Tags written into `index.html` at build time, so the first frame already has the colour of the wall and canonical/Open Graph URLs come from one site config.
+ * What each page carries in its head from the build: its name and its address, taken from one site config, and
+ * the design tokens, so that the first frame already has the wall and its lettering.
  * Imported by `vite.config.ts`, so it reads modules by relative path.
  */
 import type { HtmlTagDescriptor } from "vite";
-import { color } from "../../../../packages/ui-tokens/src/index";
+import { color, cssVariables } from "../../../../packages/ui-tokens/src/index";
+import { messages, routeMeta } from "../i18n";
 import { DEFAULT_SITE_URL, normalizeSiteUrl } from "../siteConfig";
+
+const head = (tag: string, attrs: Record<string, string>): HtmlTagDescriptor => ({ tag, attrs, injectTo: "head" });
 
 export function fontPreloadTags(fontPaths: readonly string[]): HtmlTagDescriptor[] {
   return [...fontPaths]
     .sort()
-    .map((assetPath) => {
-      const normalized = assetPath.replace(/^\/+/, "");
-      return {
-        tag: "link",
-        attrs: {
-          rel: "preload",
-          as: "font",
-          type: "font/woff2",
-          href: `/${normalized}`,
-          crossorigin: "",
-        },
-        injectTo: "head",
-      };
-    });
+    .map((assetPath) => head("link", { rel: "preload", as: "font", type: "font/woff2", href: `/${assetPath.replace(/^\/+/, "")}`, crossorigin: "" }));
 }
 
 export function criticalHeadTags(
   siteUrl: string = DEFAULT_SITE_URL,
   fontPaths: readonly string[] = [],
+  pathname = "/",
 ): HtmlTagDescriptor[] {
   const base = normalizeSiteUrl(siteUrl);
+  const meta = routeMeta(pathname, base);
+  if (meta.canonicalUrl === null || meta.alternates === null) throw new RangeError(`${pathname} is not a page of the site`);
+  const tokens = Object.entries(cssVariables())
+    .map(([name, value]) => `${name}:${value};`)
+    .join("");
   return [
     ...fontPreloadTags(fontPaths),
-    { tag: "meta", attrs: { name: "color-scheme", content: "light" }, injectTo: "head" },
-    { tag: "meta", attrs: { name: "theme-color", content: color.bg }, injectTo: "head" },
-    { tag: "meta", attrs: { property: "og:url", content: `${base}/` }, injectTo: "head" },
-    { tag: "meta", attrs: { property: "og:image", content: `${base}/og.png` }, injectTo: "head" },
-    { tag: "meta", attrs: { name: "twitter:image", content: `${base}/og.png` }, injectTo: "head" },
-    { tag: "link", attrs: { rel: "canonical", href: `${base}/` }, injectTo: "head" },
-    { tag: "link", attrs: { rel: "alternate", hreflang: "es", href: `${base}/` }, injectTo: "head" },
-    { tag: "link", attrs: { rel: "alternate", hreflang: "en", href: `${base}/en` }, injectTo: "head" },
-    { tag: "link", attrs: { rel: "alternate", hreflang: "x-default", href: `${base}/` }, injectTo: "head" },
-    { tag: "style", children: `html,body{background:${color.bg};margin:0}`, injectTo: "head" },
+    { tag: "title", children: meta.title, injectTo: "head" },
+    { tag: "style", children: `:root{${tokens}}html,body{background:${color.bg};margin:0}`, injectTo: "head" },
+    head("meta", { name: "color-scheme", content: "light" }),
+    head("meta", { name: "theme-color", content: color.bg }),
+    head("meta", { name: "description", content: meta.description }),
+    head("link", { rel: "canonical", href: meta.canonicalUrl }),
+    ...Object.entries(meta.alternates).map(([hreflang, href]) => head("link", { rel: "alternate", hreflang, href })),
+    head("meta", { property: "og:type", content: "website" }),
+    head("meta", { property: "og:locale", content: meta.ogLocale }),
+    head("meta", { property: "og:locale:alternate", content: meta.ogLocaleAlternate }),
+    head("meta", { property: "og:title", content: meta.title }),
+    head("meta", { property: "og:description", content: meta.description }),
+    head("meta", { property: "og:url", content: meta.canonicalUrl }),
+    head("meta", { property: "og:image", content: `${base}/og.png` }),
+    head("meta", { property: "og:image:alt", content: messages[meta.locale].metaImageAlt }),
+    head("meta", { property: "og:image:width", content: "1200" }),
+    head("meta", { property: "og:image:height", content: "627" }),
+    head("meta", { name: "twitter:card", content: "summary_large_image" }),
+    head("meta", { name: "twitter:title", content: meta.title }),
+    head("meta", { name: "twitter:description", content: meta.description }),
+    head("meta", { name: "twitter:image", content: `${base}/og.png` }),
   ];
 }

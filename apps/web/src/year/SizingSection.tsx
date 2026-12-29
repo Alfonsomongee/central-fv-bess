@@ -1,12 +1,13 @@
 /** Added revenue by battery size (ADR 0039). */
 import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import { cellAt, type SensitivityData } from "../data/sensitivity";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_SIZING_HREF } from "./adrLinks";
 
 export function SizingSection({ size }: { readonly size: SensitivityData }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   const sizeRef = size.cells.find((c) => c.isReference);

@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { color } from "@vega/ui-tokens";
 import { withoutScene } from "./device";
-import { stubLiveRuns, stubRedata } from "./liveRuns";
+import { LiveBranch, stubLiveRuns, stubRedata } from "./liveRuns";
 
 const VIEWPORTS = [
   { width: 1920, height: 1080 },
@@ -34,6 +34,91 @@ const MATRIX_ROUTES = [
   { url: "/sala-de-control", ready: '.cr-page[data-cr-status="ready"]' },
   { url: "/un-ano", ready: '.hiw-page[data-year-status="ready"]' },
 ] as const;
+
+/** The controls whose words are lower than 24 px: their sensitive area has to make up for it. */
+const MUST_ANSWER = ["beat__link", "ruler__mark", "summary", "cr-events__jump", "sheet__source", "ledger__day"];
+
+interface Target {
+  kind: string;
+  text: string;
+  /** Middle of the control on the page, and how far from it a click still answers. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The area where each control in sight answers, measured by asking what is under each point. Runs in the page. */
+function targetsOf(): Target[] {
+  // A link in a sentence is read as text (WCAG 2.5.8, inline exception).
+  const inSentence = (el: Element): boolean => {
+    const holder = el.parentElement?.matches("span") ? el.parentElement.parentElement : el.parentElement;
+    return el.matches(".glossary-term") || [...(holder?.childNodes ?? [])].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim() !== "");
+  };
+  return [...document.querySelectorAll<HTMLElement>("button, a[href], summary, select, input[type=search]")]
+    .filter((el) => el.checkVisibility({ visibilityProperty: true }) && !el.closest("[inert]") && !inSentence(el))
+    .flatMap((el) => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      const box = el.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const answers = (px: number, py: number): boolean => el.contains(document.elementFromPoint(px, py));
+      if (!answers(x, y)) return [];
+      const reach = (dx: number, dy: number): number => {
+        let n = 0;
+        while (answers(x + dx * (n + 1), y + dy * (n + 1))) n += 1;
+        return n;
+      };
+      return [
+        {
+          kind: `${el.tagName.toLowerCase()} ${el.className}`.trim(),
+          text: el.textContent.trim().slice(0, 30),
+          x: Math.round(x + window.scrollX),
+          y: Math.round(y + window.scrollY),
+          width: reach(-1, 0) + reach(1, 0) + 1,
+          height: reach(0, -1) + reach(0, 1) + 1,
+        },
+      ];
+    });
+}
+
+/** A circle of 24 px on the middle of `a` touches the area of `b`, or the circle of `b` if it is small too. */
+function tooClose(a: Target, b: Target): boolean {
+  const dx = Math.abs(a.x - b.x);
+  const dy = Math.abs(a.y - b.y);
+  if (Math.min(b.width, b.height) < 24 && Math.hypot(dx, dy) < 24) return true;
+  return Math.hypot(Math.max(0, dx - b.width / 2), Math.max(0, dy - b.height / 2)) < 12;
+}
+
+/** The parts of the beat in force that no scroll brings whole into its frame. */
+const unreadable = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => {
+    const beat = document.querySelector<HTMLElement>(".beat[data-active], .plinth > .beat");
+    const frame = document.querySelector<HTMLElement>(".reel") ?? beat;
+    if (!beat || !frame) return ["no beat"];
+    const settled = () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+    const missing: string[] = [];
+    for (const part of beat.querySelectorAll<HTMLElement>(
+      ".beat__number, .beat__label, .beat__title, .beat__body, .beat__compare, .beat__links > *, .bands > *",
+    )) {
+      const within = (y: number): boolean => {
+        const { top, bottom } = frame.getBoundingClientRect();
+        return y >= top - 1 && y <= Math.min(bottom, window.innerHeight) + 1;
+      };
+      // Only a part taller than its frame needs two looks: the least scroll keeps the beat in force.
+      const tall = part.offsetHeight > frame.clientHeight;
+      part.scrollIntoView({ block: tall ? "start" : "nearest", behavior: "instant" });
+      await settled();
+      const top = within(part.getBoundingClientRect().top);
+      part.scrollIntoView({ block: tall ? "end" : "nearest", behavior: "instant" });
+      await settled();
+      if (!top || !within(part.getBoundingClientRect().bottom)) missing.push(part.className || part.textContent.slice(0, 30));
+    }
+    return missing;
+  });
 
 test.use({ reducedMotion: "reduce" });
 
@@ -222,6 +307,113 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
       if (found.length > 0) short[url] = [...new Set(found)];
     }
     expect(short).toEqual({});
+  });
+
+  test("on a desktop, every control answers in 24 px or stands apart from the rest (WCAG 2.2, 2.5.8)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await stubRedata(page);
+    (await LiveBranch.serve(page)).publishArchive();
+    const wrong: Record<string, string[]> = {};
+    const measured = new Set<string>();
+    for (const [url, ready] of [
+      ["/", ".cover__enter"],
+      ["/planta?paso=1", ".beat[data-active] .beat__figure"],
+      ["/planta?paso=2&plano=3", ".beat[data-active] .beat__figure"],
+      ["/planta?paso=cierre", ".beat[data-active] .bands"],
+      ["/planta?paso=2&eq=PV-B03", ".sheet__source"],
+      ["/planta?anexo=red", ".event-panel"],
+      ["/operacion", '.cr-page[data-cr-status="ready"]'],
+      ["/historico", '.hiw-page[data-year-status="ready"]'],
+      ["/historico?tab=degradacion", '.hiw-page[data-year-status="ready"]'],
+      ["/historico?tab=diario", "#history-panel-diario tbody a"],
+      ["/como-esta-hecho", '.hiw-page[data-hiw-status="ready"]'],
+      ["/nada", ".error-page"],
+    ] as const) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(ready).first()).toBeVisible({ timeout: 30_000 });
+      await page.evaluate(() => document.fonts.ready);
+      const targets = await page.evaluate(targetsOf);
+      for (const { kind } of targets) for (const name of kind.split(" ")) measured.add(name);
+      const named = targets.filter(({ kind, height }) => MUST_ANSWER.some((name) => kind.split(" ").includes(name)) && height < 24);
+      const crowded = targets.filter((t) => Math.min(t.height, t.width) < 24 && targets.some((other) => other !== t && tooClose(t, other)));
+      const found = [...named, ...crowded].map((t) => `${t.kind} ${String(t.width)}×${String(t.height)} px: ${t.text}`);
+      if (found.length > 0) wrong[url] = [...new Set(found)];
+    }
+    expect(wrong).toEqual({});
+    expect(MUST_ANSWER.filter((name) => !measured.has(name)), "controls that the test did not find").toEqual([]);
+  });
+
+  for (const vp of [
+    { width: 844, height: 390 },
+    { width: 740, height: 360 },
+  ]) {
+    test(`a phone on its side has the plant on one side and the words on the other at ${String(vp.width)}×${String(vp.height)}`, async ({
+      page,
+    }) => {
+      test.setTimeout(150_000);
+      await page.setViewportSize(vp);
+      await stubLiveRuns(page);
+      const topbar = 44;
+      const stands = async (where: string) => {
+        const scene = await page.locator(".scene").boundingBox();
+        expect.soft((scene?.height ?? 0) / (vp.height - topbar), `share of the scene on ${where}`).toBeGreaterThanOrEqual(0.4);
+        const wide = await page.evaluate(() => {
+          const parts = [document.documentElement, ...document.querySelectorAll<HTMLElement>(".stage-main, .hud, .reel, .plinth, .cover, .event-panel")];
+          return parts.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.className || el.tagName);
+        });
+        expect.soft(wide, `horizontal overflow on ${where}`).toEqual([]);
+      };
+
+      for (const language of ["", "/en"]) {
+        await page.goto(language || "/", { waitUntil: "domcontentloaded" });
+        await expect(page.locator(".cover__enter")).toBeInViewport({ ratio: 1 });
+        await page.evaluate(() => document.fonts.ready);
+        await stands(`the cover ${language}`);
+        for (const link of await page.locator(".cover__more > *").all()) await expect(link).toBeInViewport({ ratio: 1 });
+        const unread = await page.locator(".cover__about").evaluate((el) => el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== "auto");
+        expect.soft(unread, "text of the cover out of reach").toBe(false);
+
+        await page.goto(`${language}/planta?paso=1`, { waitUntil: "domcontentloaded" });
+        await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const slots = await page.locator(".reel__slot").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.slot ?? ""));
+        for (const [i, slot] of slots.entries()) {
+          await expect(page.locator(`.reel__slot[data-slot="${slot}"] .beat[data-active]`)).toBeVisible();
+          await stands(`beat ${slot} ${language}`);
+          expect.soft(await unreadable(page), `text of beat ${slot} ${language} out of reach`).toEqual([]);
+          if (i === slots.length - 1) break;
+          await expect(page.locator(".plinth__next")).toBeInViewport({ ratio: 1 });
+          await page.locator(".plinth__next").click();
+        }
+
+        await page.goto(`${language}/planta?anexo=red`, { waitUntil: "domcontentloaded" });
+        await expect(page.locator(".event-panel")).toBeVisible();
+        await stands(`the annex ${language}`);
+        expect.soft(await unreadable(page), `text of the annex ${language} out of reach`).toEqual([]);
+        // With the words chosen, the panel of charts leaves that share of the plant in sight.
+        const panel = await page.locator(".event-panel").boundingBox();
+        const tabs = await page.locator(".event-mobile-tabs").boundingBox();
+        const seen = (panel?.y ?? 0) - ((tabs?.y ?? 0) + (tabs?.height ?? 0));
+        expect.soft(seen / (vp.height - topbar), "plant in sight in the annex").toBeGreaterThanOrEqual(0.4);
+      }
+    });
+  }
+
+  test("on the narrowest phone every beat can be read whole at 320×640", async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await stubLiveRuns(page);
+    for (const url of ["/planta?paso=1", "/en/planta?paso=1"]) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const slots = await page.locator(".reel__slot").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.slot ?? ""));
+      for (const [i, slot] of slots.entries()) {
+        await expect(page.locator(`.reel__slot[data-slot="${slot}"] .beat[data-active]`)).toBeVisible();
+        expect.soft(await unreadable(page), `text of beat ${slot} on ${url} out of reach`).toEqual([]);
+        if (i < slots.length - 1) await page.locator(".plinth__next").click();
+      }
+    }
   });
 
   test("on a phone, the short list of events shows its rows whole", async ({ page }) => {

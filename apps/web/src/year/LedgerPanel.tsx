@@ -9,7 +9,8 @@ import type { Registry } from "../data/registry";
 import { useRemote, type Remote } from "../data/useRemote";
 import { DataCredits } from "../DataCredits";
 import { StatusNotice } from "../errors/StatusNotice";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_LEDGER_HREF } from "./adrLinks";
 import { dayKindLabel } from "./dayKind";
@@ -33,7 +34,7 @@ export function LedgerPanel({
   readonly registry: Registry | null;
   readonly onRetry: () => void;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const archive = useRemote(loadArchiveIndex);
   return (
     <>
@@ -67,7 +68,7 @@ export function LedgerPanel({
 }
 
 function Downloads({ ledger }: { readonly ledger: DailyLedger }) {
-  const t = useMessages();
+  const t = usePageMessages();
   return (
     <div className="year-actions">
       <button
@@ -101,7 +102,7 @@ function LedgerDays({
   readonly registry: Registry | null;
   readonly archive: ArchiveIndex | null;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   const closed = ledger.rows.filter((r) => r.day_kind === "observed");
@@ -188,7 +189,7 @@ function LedgerDays({
                       <th scope="row" className="hiw-mono">
                         {canOpen(r) ? (
                           <Link
-                            className="hiw-link"
+                            className="hiw-link ledger__day"
                             href={`${operationHref}?day=${r.date_local}`}
                             aria-label={t.ledgerOpenDay.replace("{date}", date)}
                           >

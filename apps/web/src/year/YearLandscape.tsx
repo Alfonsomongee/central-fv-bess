@@ -6,7 +6,8 @@ import { registryNumber, type Registry } from "../data/registry";
 import type { YearData } from "../data/year";
 import type { YearRasterData } from "../data/yearRaster";
 import { ErrorBoundary } from "../errors/ErrorBoundary";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { usePhone } from "../layout/usePhone";
 import { useSceneQuality } from "../scene/capability";
 import { longDate } from "./format";
@@ -20,7 +21,7 @@ const DESTINATIONS: readonly Destination[] = ["grid", "store", "deliver", "lost"
 const READING_ID = "year-reading";
 
 function Reading({ chosen, reading, onField }: { readonly chosen: boolean; readonly reading: CellReading | null; readonly onField: boolean }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   if (!chosen) return <>{onField ? t.yearTapestryHint : t.yearTapestryHintFlat}</>;
@@ -44,7 +45,7 @@ function Reading({ chosen, reading, onField }: { readonly chosen: boolean; reado
 
 /** The income of the year as one band: what the sun alone would have earned, and what the battery adds to it. */
 function Income({ year }: { readonly year: YearData | null }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   if (!year) return <div className="income" aria-hidden="true" />;
   const euros = (v: number) => formatQuantity(v, "€", { digits: 0, locale });
@@ -81,7 +82,7 @@ export function YearLandscape({
   /** The plan of the plant could not be read: the tapestry tells the year without the field. */
   readonly layoutFailed: boolean;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const [cell, setCell] = useState<YearCell | null>(null);
   const [ready, setReady] = useState(false);

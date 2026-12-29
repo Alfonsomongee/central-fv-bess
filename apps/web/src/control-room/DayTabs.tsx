@@ -1,12 +1,13 @@
 import type { DaySource } from "../data/live";
 import { formatDay, weekday } from "../data/localDate";
-import { useLocale, useMessages, type Messages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages, type PageMessages } from "../i18n/pages";
 import type { ShownDay } from "./shownDay";
 
 /** Left to right: yesterday, today, tomorrow and the day the tour tells (T17). */
 const DAYS = ["observed", "today", "scheduled", "extreme"] as const satisfies readonly DaySource[];
 
-const NAME: Readonly<Record<ShownDay, keyof Messages>> = {
+const NAME: Readonly<Record<ShownDay, keyof PageMessages>> = {
   archived: "crDayTabArchived",
   observed: "crDayTabObserved",
   today: "crDayTabToday",
@@ -16,7 +17,7 @@ const NAME: Readonly<Record<ShownDay, keyof Messages>> = {
 
 /** Days between two dates `YYYY-MM-DD`. */
 const daysApart = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-const REAL_NAME: Readonly<Record<number, keyof Messages>> = { [-1]: "crDayTabObserved", 0: "crDayTabToday", 1: "crDayTabScheduled" };
+const REAL_NAME: Readonly<Record<number, keyof PageMessages>> = { [-1]: "crDayTabObserved", 0: "crDayTabToday", 1: "crDayTabScheduled" };
 
 /** Selector «Día». A day opened from the archive takes one more place while it is on screen (C3). */
 export function DayTabs({
@@ -34,7 +35,7 @@ export function DayTabs({
   readonly pressed: ShownDay | null;
   readonly onChoose: (day: DaySource) => void;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const nameOf = (day: ShownDay, date: string | null) => {
     if (day === "archived" || day === "extreme" || date === null) return t[NAME[day]];

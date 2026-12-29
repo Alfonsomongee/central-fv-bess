@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "../a11y/useDialogFocus";
-import { usePhone } from "../layout/usePhone";
+import { useSmallStage } from "../layout/usePhone";
 import { color } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity } from "@vega/units";
 import type { Equipment } from "../data/equipment";
@@ -8,7 +8,8 @@ import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { useRunStore, valueAt } from "../data/store";
 import { GlossaryDefinition, GlossaryRuns, type ActiveGlossaryTerm } from "../glossary/GlossaryText";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { sheetFacts, sheetSignal, sparklineAreaPath, sparklinePointAt, sparklinePoints, sparklineZero } from "./sheet";
 
 const TREND_W = 240;
@@ -64,9 +65,9 @@ export function EquipmentSheet({
   const rootRef = useRef<HTMLElement>(null);
   // Focus moves into it on open and back to the opener on close (DESIGN §8). On a phone it covers the
   // page, so Tab stays inside: the controls behind would take the focus out of sight.
-  const trap = usePhone();
+  const trap = useSmallStage();
   useDialogFocus(rootRef, { trap });
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
 

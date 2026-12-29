@@ -2,8 +2,31 @@
    11. Consolidated Responsive Breakpoints (single ordered cascade — no overrides)
    ============================================================================ */
 
+/* --- Short controls keep their size and their place and answer in 24 px around their text (WCAG 2.2, 2.5.8) --- */
+.cr-events__jump,
+.ledger__day,
+.sheet__dir-btn,
+.sheet__source,
+.touch-area,
+summary {
+  position: relative;
+}
+
+.cr-events__jump::after,
+.ledger__day::after,
+.sheet__dir-btn::after,
+.sheet__source::after,
+.touch-area::after,
+summary::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 24px;
+  transform: translateY(-50%);
+}
+
 /* --- Narrow tablet & split Chapter 6 (<= 900px, covers 768px–900px cleanly in ES & EN) --- */
-@media (max-width: 900px) {
+@media (max-width: 900px), (min-width: 560px) and (max-height: 560px) {
 
   /* Chapter 6 on <= 900px: single contextual bar toggles between Overview and RMS charts. */
   .event-mobile-tabs {
@@ -76,21 +99,10 @@
     min-height: 44px;
   }
 
-  /* Short controls keep their size and their place and answer in 44 px around their text. */
-  .sheet__dir-btn,
-  .touch-area,
-  summary {
-    position: relative;
-  }
-
   .sheet__dir-btn::after,
   .touch-area::after,
   summary::after {
-    content: "";
-    position: absolute;
-    inset: 50% 0 auto;
     height: 44px;
-    transform: translateY(-50%);
   }
 
   .hiw-hero:not(.hiw-hero--tabs) {
@@ -156,19 +168,40 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .now__sections {
+    padding-block: 0 var(--space-1);
+  }
+
   .now__sections .hiw-section {
-    padding-top: var(--space-4);
+    padding-top: var(--space-3);
+  }
+
+  .now__sections .hiw-p {
+    margin-bottom: var(--space-1);
+    font-size: calc(var(--fs-md) * 0.9375);
+    line-height: 1.34;
+  }
+
+  .now__sections .hiw-h2 {
+    margin-bottom: var(--space-1);
+    font-size: var(--fs-lg);
+  }
+
+  .now__sections .hiw-attribution {
+    margin-top: var(--space-half);
   }
 
   /* The figures of the day in one line each: name, value and what it is measured against. */
   .now__sections .year-kpis--3 {
-    gap: var(--space-1-5);
+    gap: var(--space-1);
+    margin-bottom: 0;
   }
 
   .now__sections .year-kpi {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--space-2);
+    padding-top: var(--space-half);
     border-top-width: 1px;
   }
 
@@ -191,6 +224,52 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-half);
+  }
+}
+
+/* --- A window of little height (stage.css puts the scene on one side and the plinth on the other) --- */
+@media (min-width: 560px) and (max-height: 560px) {
+  :root {
+    --event-tabs-h: 44px;
+  }
+
+  /* The words of the annex always have their side: the tabs give the other one to the plant or to the charts. */
+  .event-mobile-tabs,
+  .event-panel {
+    right: 60vw;
+  }
+
+  .event-panel {
+    bottom: 0;
+  }
+
+  /* With the words chosen, the charts leave the plant in sight. */
+  .event-panel--hidden {
+    top: auto;
+    height: calc((100dvh - var(--topbar-live-h, var(--topbar-h))) * 0.44);
+  }
+
+  .event-panel__control-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-half);
+  }
+
+  .event-mode-btn {
+    padding-inline: var(--space-1);
+  }
+
+  .hud--charts .plinth {
+    display: grid;
+  }
+
+  .sheet,
+  .directory {
+    top: var(--topbar-live-h, var(--topbar-h));
+    bottom: 0;
+    left: 40vw;
+    width: auto;
+    max-height: none;
   }
 }
 

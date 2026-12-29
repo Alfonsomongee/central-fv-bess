@@ -4,6 +4,7 @@
  * and `DaySections` draw it.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { DataCredits } from "../DataCredits";
 import { loadArchiveIndex } from "../data/archive";
 import { nowPosition, observedUntil, formatLocalTime, publicationTime, usableRealDay, type DaySource, type RealDayKind } from "../data/live";
@@ -12,10 +13,13 @@ import { PUBLISHED_RUN_DATE, RunIntegrityError, type RunData, type RunSource } f
 import { useSceneData } from "../data/sceneData";
 import { loadDayAir, type PublishedAir } from "../data/dayAir";
 import { useRunStore } from "../data/store";
+import { RunFormatError } from "../data/runManifest";
 import { useTopologyStore } from "../data/topology";
 import { StatusNotice } from "../errors/StatusNotice";
-import { useDocumentLocale, useLocale, useMessages, type Messages } from "../i18n";
+import { useDocumentLocale, useLocale } from "../i18n";
+import { usePageMessages, type PageMessages } from "../i18n/pages";
 import { TopBar } from "../TopBar";
+import { WaitingHead } from "../WaitingPage";
 import { DayScreen, publicationAge } from "./DayScreen";
 import { DaySections } from "./DaySections";
 import { DayTabs } from "./DayTabs";
@@ -24,7 +28,7 @@ import { useControlRoomUrl, useDayChoice } from "./useControlRoomUrl";
 import { useFollowNow } from "./useFollowNow";
 import { useLiveIndex } from "./useLiveIndex";
 
-const NOTE: Readonly<Record<ShownDay, keyof Messages>> = {
+const NOTE: Readonly<Record<ShownDay, keyof PageMessages>> = {
   archived: "crDayNoteArchived",
   observed: "crDayNoteObserved",
   today: "crDayNoteToday",
@@ -32,7 +36,7 @@ const NOTE: Readonly<Record<ShownDay, keyof Messages>> = {
   extreme: "crDayNoteExtreme",
 };
 
-const NOTICE: Readonly<Record<DayNotice, keyof Messages>> = {
+const NOTICE: Readonly<Record<DayNotice, keyof PageMessages>> = {
   invalid_date: "crArchiveInvalid",
   future_date: "crArchiveFuture",
   not_archived: "crArchiveMissing",
@@ -40,11 +44,12 @@ const NOTICE: Readonly<Record<DayNotice, keyof Messages>> = {
   archive_unreachable: "crArchiveUnreachable",
 };
 
-const FALLBACK: Readonly<Record<DayFallback, keyof Messages>> = {
+const FALLBACK: Readonly<Record<DayFallback, keyof PageMessages>> = {
   live_unreachable: "crDayLiveError",
   day_unavailable: "crDayFallback",
 };
 
+/** Files that do not fit together need the new version of the site, and not only another try. */
 function reload(): void {
   window.location.reload();
 }
@@ -111,15 +116,16 @@ function useDayAir(source: RunSource | null): PublishedAir | null | undefined {
   return air?.url === file.url ? air.air : undefined;
 }
 
-const TITLE: Readonly<Partial<Record<ShownDay, keyof Messages>>> = {
+const TITLE: Readonly<Partial<Record<ShownDay, keyof PageMessages>>> = {
   observed: "nowTitleObserved",
   today: "nowTitleToday",
   scheduled: "nowTitleScheduled",
 };
 
 export function ControlRoomView() {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
+  const [path] = useLocation();
   useDocumentLocale();
 
   const runStatus = useRunStore((s) => s.status);
@@ -170,13 +176,18 @@ export function ControlRoomView() {
     (loaded.run.manifest.registry_hash !== loaded.registry.registryHash ||
       loaded.run.manifest.topology_hash !== loaded.topology.topologyHash ||
       loaded.run.manifest.registry_hash !== loaded.topology.registryHash);
+  const retry = () => {
+    void loadRegistryOnly().then(loadScene);
+    void loadTopology();
+    if (view.state === "run") void loadRun(view.source);
+  };
   const siteFailed =
     registryStatus === "error" || topologyStatus === "error" || (mismatch && dayShown !== "archived");
   if (siteFailed) {
     return (
       <div className="cr-page" data-cr-status="error">
         <TopBar />
-        <StatusNotice inline message={mismatch ? t.registryMismatchError : t.runLoadError} onRetry={reload} />
+        <StatusNotice inline message={mismatch ? t.registryMismatchError : t.runLoadError} onRetry={mismatch ? reload : retry} />
       </div>
     );
   }
@@ -194,7 +205,7 @@ export function ControlRoomView() {
         <StatusNotice
           inline
           message={runError instanceof RunIntegrityError ? t.runMixedError : t.runLoadError}
-          onRetry={reload}
+          onRetry={runError instanceof RunIntegrityError || runError instanceof RunFormatError ? reload : retry}
         />
       );
     }
@@ -222,6 +233,7 @@ export function ControlRoomView() {
       <div className="cr-page" data-cr-status="loading">
         <TopBar />
         <main aria-label={t.nowTitleToday}>
+          <WaitingHead path={path} />
           <p className="view-loading" role="status">
             {t.viewLoadingControlRoom}
           </p>
@@ -266,12 +278,13 @@ export function ControlRoomView() {
   })();
   const status = fallback === null ? [observed, published].filter((x) => x !== null).join(" ") : "";
   const warning = fallback ?? stale;
-  const head = (
+  const head = (sceneNote: string | null) => (
     <header className="now__head">
       <h1 className="now__title">{title}</h1>
       <p className="now__status" role="status">
         {loaded && !arrived && problem === null ? t.crDayLoading : warning === null ? status : null}
         {warning !== null && arrived && <span data-testid="cr-live-degraded">{warning}</span>}
+        {sceneNote !== null && <span data-testid="scene-unavailable"> {sceneNote}</span>}
       </p>
       <DayTabs
         dates={dates}
@@ -290,7 +303,7 @@ export function ControlRoomView() {
     <div className="cr-page" data-cr-status={problem === null ? "ready" : view.state === "notice" ? "notice" : "error"}>
       <TopBar />
       <main aria-label={t.nowTitleToday} aria-busy={loaded !== null && !arrived}>
-        {problem !== null && head}
+        {problem !== null && head(null)}
         {problem ??
           (loaded && dayShown && (
             <>

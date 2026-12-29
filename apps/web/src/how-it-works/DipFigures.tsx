@@ -4,14 +4,15 @@ import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import { useMemo } from "react";
 import { LineChart, type ChartLine } from "../charts/LineChart";
 import type { DipPair, DipRun } from "../data/gridServices";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { Limits } from "./Limits";
 
 const SYNC_KEY = "vega-dip";
 
 export function DipFigures({ dips: { normal, weak } }: { readonly dips: DipPair }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const x = useMemo(
     () => ({
@@ -77,7 +78,7 @@ export function DipFigures({ dips: { normal, weak } }: { readonly dips: DipPair 
 }
 
 function DipTable({ normal, weak }: DipPair) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   type Kpis = DipRun["manifest"]["kpis"];
   type Checks = DipRun["manifest"]["validation_checks"];

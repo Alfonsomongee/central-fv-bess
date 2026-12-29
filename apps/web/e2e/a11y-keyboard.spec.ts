@@ -387,6 +387,40 @@ test.describe("focus order of the plant view", () => {
     await expect(page.locator(".beat[data-active] .beat__title")).toBeFocused();
   });
 
+  test("Tab goes from the beat in force to the way on, and back, without turning the page", async ({ page }) => {
+    for (const url of ["/planta?paso=1", "/planta?paso=2&plano=3"]) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      const title = page.locator(".beat[data-active] .beat__title");
+      await expect(title).toBeVisible();
+      const hour = page.locator(".timeline__range");
+      const at = (await hour.getAttribute("aria-valuetext")) ?? "";
+      const place = page.url();
+      const next = page.locator(".plinth__next");
+      const stops = page.locator(".beat[data-active] :is(a, button)");
+      await expect(stops.first()).toBeVisible();
+      const count = await stops.count();
+      expect(count, url).toBeGreaterThan(1);
+
+      await title.focus();
+      for (let i = 0; i < count; i++) {
+        await page.keyboard.press("Tab");
+        await expect(stops.nth(i), url).toBeFocused();
+      }
+      await page.keyboard.press("Tab");
+      await expect(next, url).toBeFocused();
+      for (let i = count - 1; i >= 0; i--) {
+        await page.keyboard.press("Shift+Tab");
+        await expect(stops.nth(i), url).toBeFocused();
+      }
+      // The observer of the reel answers a frame or two later.
+      await page.waitForTimeout(300);
+      expect(page.url()).toBe(place);
+      await expect(hour).toHaveAttribute("aria-valuetext", at);
+      // The other beats are still there for whoever reads the page and does not look at it.
+      await expect(page.locator(".reel").getByRole("button", { name: "Fuentes de estas cifras" })).toHaveCount(await page.locator(".beat").count());
+    }
+  });
+
   test("the scene takes the focus only where the arrow keys move it, and says so", async ({ page }) => {
     test.setTimeout(240_000);
     await page.goto("/?quality=low&gpu=webgl", { waitUntil: "domcontentloaded" });

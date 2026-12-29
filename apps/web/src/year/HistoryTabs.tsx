@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { useMessages } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 
 export const HISTORY_TABS = ["anual", "degradacion", "diario"] as const;
 export type HistoryTab = (typeof HISTORY_TABS)[number];
@@ -24,7 +24,7 @@ export function HistoryTabs({
   readonly labels: Readonly<Record<HistoryTab, string>>;
   readonly onSelect: (tab: HistoryTab) => void;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const rowRef = useRef<HTMLDivElement | null>(null);
   const onKeyDown = (e: KeyboardEvent) => {
     const next = tabForKey(active, e.key);

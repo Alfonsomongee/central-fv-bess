@@ -1,13 +1,14 @@
 /** Captured price of the year and by month (ADR 0038). Optional: without its artifact the rest of the year still shows. */
 import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import type { CaptureData } from "../data/capture";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 import { ADR_CAPTURE_HREF } from "./adrLinks";
 import { monthLabel } from "./format";
 
 export function CaptureSection({ cap }: { readonly cap: CaptureData }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   return (

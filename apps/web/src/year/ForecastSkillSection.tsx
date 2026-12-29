@@ -5,13 +5,14 @@ import { comparedDays, exclusions, loadForecastSkill, type ExclusionReason, type
 import { formatDay } from "../data/localDate";
 import { useRemote } from "../data/useRemote";
 import { RetryNote } from "../errors/RetryNote";
-import { useLocale, useMessages, type Messages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages, type PageMessages } from "../i18n/pages";
 import { ADR_SKILL_HREF } from "./adrLinks";
 import { shortDay } from "./format";
 import { PairedBars, type BarPair } from "../charts/PairedBars";
 import { ScrollBox } from "../tables/ScrollBox";
 
-const REASON_KEYS: Readonly<Record<ExclusionReason, keyof Messages>> = {
+const REASON_KEYS: Readonly<Record<ExclusionReason, keyof PageMessages>> = {
   no_snapshot: "skillReasonNoSnapshot",
   pv_model_changed: "skillReasonPvModel",
   incomplete_snapshot: "skillReasonIncomplete",
@@ -19,7 +20,7 @@ const REASON_KEYS: Readonly<Record<ExclusionReason, keyof Messages>> = {
 };
 
 export function ForecastSkillSection() {
-  const t = useMessages();
+  const t = usePageMessages();
   const skill = useRemote(loadForecastSkill);
   return (
     <section className="hiw-section" aria-labelledby="skill-title" data-forecast-skill>
@@ -45,7 +46,7 @@ export function ForecastSkillSection() {
   );
 }
 
-function verdict(skill: ForecastSkill, t: Messages): string {
+function verdict(skill: ForecastSkill, t: PageMessages): string {
   const { days_count: compared, skill_vs_persistence: gain } = skill.summary;
   if (compared === 0) return t.skillNoDays;
   if (compared < skill.min_days_count) return t.skillShortSample;
@@ -54,7 +55,7 @@ function verdict(skill: ForecastSkill, t: Messages): string {
 }
 
 function SkillFigures({ skill }: { readonly skill: ForecastSkill }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number) => formatQuantity(v, unit, { digits, locale });
   const signed = (v: number, unit: Unit, digits: number) =>

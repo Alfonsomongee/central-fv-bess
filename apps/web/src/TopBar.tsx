@@ -3,6 +3,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { useRunStore } from "./data/store";
 import { otherLocalePath, useLocale, useMessages } from "./i18n";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
+import { basePath } from "./siteConfig";
 
 function useLocationHash(path: string, search: string): string {
   const [hash, setHash] = useState(() => (typeof window === "undefined" ? "" : window.location.hash));
@@ -31,17 +32,12 @@ export function TopBar() {
 
   const prefix = locale === "en" ? "/en" : "";
   const homeHref = locale === "en" ? "/en" : "/";
-  const isHome = path === "/" || path === "/en";
-  const isPlant = path === "/planta" || path === "/en/planta";
-  const isTour = isHome || isPlant;
-  const isControlRoom =
-    path === "/operacion" ||
-    path === "/en/operacion" ||
-    path === "/sala-de-control" ||
-    path === "/en/sala-de-control";
-  const isHistory =
-    path === "/historico" || path === "/en/historico" || path === "/un-ano" || path === "/en/un-ano";
-  const isHowItWorks = path === "/como-esta-hecho" || path === "/en/como-esta-hecho";
+  const area = basePath(path);
+  const isPlant = area === "/planta";
+  const isTour = area === "/" || isPlant;
+  const isControlRoom = area === "/operacion";
+  const isHistory = area === "/historico";
+  const isHowItWorks = area === "/como-esta-hecho";
   const currentLocalTime = run?.localTime[step] ?? null;
   const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 

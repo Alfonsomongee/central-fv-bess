@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { useDialogFocus } from "../a11y/useDialogFocus";
 import type { EquipmentCatalogue } from "../data/equipment";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { groupEquipment, type DirectoryCategory } from "./directory";
 
 const CATEGORY_LABEL_KEY: Record<
@@ -40,7 +41,7 @@ export function EquipmentDirectory({
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);

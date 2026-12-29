@@ -1,6 +1,6 @@
-import type { Messages } from "../i18n";
+import type { PageMessages } from "../i18n/pages";
 
-const DAY_KIND_KEYS: ReadonlyMap<string, keyof Messages> = new Map([
+const DAY_KIND_KEYS: ReadonlyMap<string, keyof PageMessages> = new Map([
   ["today", "dayKindToday"],
   ["observed", "dayKindObserved"],
   ["scheduled", "dayKindScheduled"],
@@ -12,7 +12,7 @@ export interface DayKindContext {
 }
 
 /** Kind of a ledger row in the reader's language; an unknown one is never shown raw. */
-export function dayKindLabel(kind: string, t: Messages, ctx?: DayKindContext): string {
+export function dayKindLabel(kind: string, t: PageMessages, ctx?: DayKindContext): string {
   if (kind === "today" && ctx?.dateLocal && ctx.latestDate && ctx.dateLocal < ctx.latestDate) {
     return t.dayKindPartial;
   }

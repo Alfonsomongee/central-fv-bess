@@ -50,13 +50,15 @@ const SCARCE_MEMORY = 3;
 
 /** Where the visit starts, before any frame has been timed. */
 export function initialSceneQuality(device: {
-  readonly graphics: string | null;
+  /** Read only when the address does not decide: the answer costs a graphics context. */
+  readonly graphics: () => string | null;
   readonly isMobile: boolean;
   readonly memoryGb: number | null;
   readonly override: SceneQuality | null;
 }): SceneQuality {
-  const { graphics, isMobile, memoryGb, override } = device;
+  const { isMobile, memoryGb, override } = device;
   if (override !== null) return override;
+  const graphics = device.graphics();
   if (graphics === null || SOFTWARE.test(graphics)) return "video";
   if (isMobile) return memoryGb !== null && memoryGb <= SCARCE_MEMORY ? "low" : "medium";
   return STRONG.test(graphics) ? "ultra" : "high";
@@ -66,7 +68,7 @@ function measure(): SceneQuality {
   if (typeof window === "undefined") return "high";
   const memory = "deviceMemory" in navigator ? navigator.deviceMemory : null;
   return initialSceneQuality({
-    graphics: graphicsName(),
+    graphics: graphicsName,
     isMobile: isMobileDevice(),
     memoryGb: typeof memory === "number" ? memory : null,
     override: parseQualityOverride(window.location.search),

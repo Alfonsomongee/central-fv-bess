@@ -1,4 +1,4 @@
-import { color } from "@vega/ui-tokens";
+import { color, cssVariables } from "@vega/ui-tokens";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SITE_URL } from "../siteConfig";
 import { criticalHeadTags, fontPreloadTags } from "./criticalStyle";
@@ -39,11 +39,18 @@ describe("critical head tags", () => {
       attrs: { rel: "alternate", hreflang: "x-default", href: `${DEFAULT_SITE_URL}/` },
       injectTo: "head",
     });
+    const tokens = Object.entries(cssVariables())
+      .map(([name, value]) => `${name}:${value};`)
+      .join("");
     expect(tags).toContainEqual({
       tag: "style",
-      children: `html,body{background:${color.bg};margin:0}`,
+      children: `:root{${tokens}}html,body{background:${color.bg};margin:0}`,
       injectTo: "head",
     });
+  });
+
+  it("only writes pages of the site", () => {
+    expect(() => criticalHeadTags(DEFAULT_SITE_URL, [], "/no-existe")).toThrow(RangeError);
   });
 
   it("uses an overridden site URL cleanly without double slashes", () => {

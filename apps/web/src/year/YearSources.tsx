@@ -1,12 +1,13 @@
 import { formatNumber } from "@vega/units";
 import { Link } from "wouter";
 import type { YearData } from "../data/year";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ADR_DEG_HREF, ADR_LEDGER_HREF, ADR_YEAR_HREF } from "./adrLinks";
 
 /** Where the figures of the page come from and the way on to the other views. */
 export function YearSources({ year }: { readonly year: YearData }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const plantHref = locale === "en" ? "/en/planta?paso=4" : "/planta?paso=4";
   const opHref = locale === "en" ? "/en/operacion" : "/operacion";

@@ -32,6 +32,9 @@ const ALIAS_TARGETS: Readonly<Record<string, string>> = Object.fromEntries(
   ]),
 );
 
+/** HTML file that the build writes for one of `CANONICAL_PATHS` (`src/build/routeHtml.tsx`). */
+export const htmlFileOf = (path: string): string => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
+
 /** Every path the site answers, in both languages, with the area it opens (PRODUCT §4). */
 export const ROUTES: readonly { readonly path: string; readonly base: BasePath }[] = [
   ...CANONICAL_BASE_PATHS.map((base) => [base, base] as const),
@@ -64,9 +67,15 @@ export function canonicalPath(pathname: string): string {
   return ALIAS_TARGETS[normalized] ?? normalized;
 }
 
+/** Spanish page behind a path, in either language and by any of its names, or `null` when it is not of the site. */
+export function basePath(pathname: string): BasePath | null {
+  const path = canonicalPath(pathname);
+  return CANONICAL_BASE_PATHS.find((base) => path === base || path === inEnglish(base)) ?? null;
+}
+
 /** True when `pathname` (after alias resolution) is one of the indexed canonical routes. */
 export function isCanonicalPath(pathname: string): boolean {
-  return CANONICAL_PATHS.includes(canonicalPath(pathname));
+  return basePath(pathname) !== null;
 }
 
 /** Builds the absolute canonical URL for a route path. */

@@ -12,7 +12,8 @@ import type { ReactNode } from "react";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import type { PlantTopology, TopologySwitch } from "../data/topology";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { buildSingleLineSnapshot, type FeederBranch, type FlowDirection, type SingleLineSnapshot } from "./singleLine";
 
 /** Acronyms that only the diagram uses (DESIGN §7.2); the others are spelled out in the titles. */
@@ -26,6 +27,8 @@ const TERMS = [
   ["OLTC", "termOltc"],
   ["GIS", "termGis"],
 ] as const;
+/** Written only in the drawing: a phone shows a list in its place, so it does not explain them. */
+const DRAWN_TERMS: readonly string[] = ["SCR", "OLTC", "GIS"];
 
 function Breaker({ x, y, sw, labelX }: { x: number; y: number; sw: TopologySwitch | null; labelX?: number }) {
   const closed = sw?.closed ?? true;
@@ -239,7 +242,7 @@ export function SingleLineDiagram({
   run: RunData;
   step: number;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const snap = buildSingleLineSnapshot(topology, registry, run, step);
 
@@ -458,7 +461,7 @@ export function SingleLineDiagram({
       </details>
       <dl className="sld__terms">
         {TERMS.map(([term, text]) => (
-          <div key={term}>
+          <div key={term} className={DRAWN_TERMS.includes(term) ? "sld__term--drawn" : undefined}>
             <dt>{term}</dt>
             <dd>{t[text]}</dd>
           </div>

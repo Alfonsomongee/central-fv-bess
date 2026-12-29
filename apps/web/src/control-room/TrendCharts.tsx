@@ -12,16 +12,18 @@
  */
 import { alarm, color, fontFamily } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { formatRedataTimestamp, plantShareAt, type GridDemand } from "../data/redata";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { usePhone } from "../layout/usePhone";
 import { HourlyValues } from "./HourlyValues";
+import { PhoneFold } from "./PhoneFold";
 import { buildTrendsData } from "./trends";
 
 const CHART_HEIGHT = 156;
@@ -275,10 +277,9 @@ export function TrendCharts({
   /** The day in figures, before its curves. */
   children?: ReactNode;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const phone = usePhone();
-  const [open, setOpen] = useState(false);
   const trends = useMemo(() => buildTrendsData(run, registry), [run, registry]);
   const xAx = useMemo(() => xAxis(run.localTime), [run.localTime]);
   const poiLimitActive = run.flags.poi_limit_active[step] === true;
@@ -471,31 +472,34 @@ export function TrendCharts({
     </div>
   );
 
+  // When the demand cannot be read it is one line, not a block (T17).
+  const unread = gridState === "error" && !grid && (
+    <p className="cr-trends__note" role="status" data-testid="cr-redata-note">
+      {t.trendGridUnavailable}
+    </p>
+  );
+  const table = <HourlyValues run={run} grid={grid} />;
+
   return (
     <section className="hiw-section" aria-label={gridState === "off" ? t.trendsAriaLabel : t.trendsAriaLabelGrid}>
       <h2 className="hiw-h2">{t.trendsSectionTitle}</h2>
       {children}
       {/* A phone already has the day drawn in the first screen: the rest waits to be asked for. */}
       {phone ? (
-        <details
-          className="cr-more"
-          onToggle={(e) => {
-            setOpen(e.currentTarget.open);
-          }}
-        >
-          <summary>{t.trendsMore}</summary>
-          {open && curves}
-        </details>
+        <>
+          {unread}
+          <PhoneFold summary={t.trendsMore}>
+            {curves}
+            {table}
+          </PhoneFold>
+        </>
       ) : (
-        curves
+        <>
+          {curves}
+          {unread}
+          {table}
+        </>
       )}
-      {/* When the demand cannot be read it is one line, not a block (T17). */}
-      {gridState === "error" && !grid && (
-        <p className="cr-trends__note" role="status" data-testid="cr-redata-note">
-          {t.trendGridUnavailable}
-        </p>
-      )}
-      <HourlyValues run={run} grid={grid} />
     </section>
   );
 }

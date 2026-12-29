@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRemote } from "../data/useRemote";
 import { RetryNote } from "../errors/RetryNote";
-import { useMessages } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 
 /** Distance to the viewport at which the section starts to load. */
 const APPROACH = "600px 0px";
@@ -10,7 +10,7 @@ const APPROACH = "600px 0px";
 const loadBody = () => import("./GridServicesBody");
 
 export function GridServicesSection({ registryHash }: { readonly registryHash: string }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const ref = useRef<HTMLElement | null>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -43,7 +43,7 @@ export function GridServicesSection({ registryHash }: { readonly registryHash: s
 }
 
 function Loaded({ registryHash }: { readonly registryHash: string }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const body = useRemote(loadBody);
   if (body.status === "loading") {
     return (

@@ -2,7 +2,7 @@
 import type { EventManifest } from "../data/event";
 import type { RunManifest } from "../data/runManifest";
 import { REPO_URL } from "../equipment/sheet";
-import { useMessages } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { AuthorSection } from "./AuthorSection";
 import type { RegistryCounts } from "./howItWorks";
 
@@ -15,7 +15,7 @@ export function HeroHeader({
   readonly eventManifest: EventManifest | null;
   readonly counts: RegistryCounts;
 }) {
-  const t = useMessages();
+  const t = usePageMessages();
   return (
     <header className="hiw-hero">
       <h1 className="hiw-title">{t.hiwTitle}</h1>

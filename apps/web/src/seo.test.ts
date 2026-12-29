@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CANONICAL_PATHS, DEFAULT_SITE_URL, ROUTES } from "./siteConfig";
+import { CANONICAL_PATHS, canonicalPath, DEFAULT_SITE_URL, htmlFileOf, ROUTES } from "./siteConfig";
 
 const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
@@ -20,8 +20,11 @@ describe("paths of the site", () => {
   });
 
   it("opens each of them on a direct visit, not only from inside the site", () => {
-    const rewritten = vercel.rewrites.filter((r) => r.destination === "/index.html").map((r) => r.source);
-    expect(new Set(rewritten)).toEqual(new Set(ROUTES.map((r) => r.path).filter((path) => path !== "/")));
+    // Each path, and each alias, opens the file of its own page, once.
+    const expected = ROUTES.filter(({ path }) => path !== "/").map(({ path }) => [path, `/${htmlFileOf(canonicalPath(path))}`]);
+    const rewritten = vercel.rewrites.map((r) => [r.source, r.destination]);
+    expect(rewritten).toHaveLength(expected.length);
+    expect(Object.fromEntries(rewritten)).toEqual(Object.fromEntries(expected));
   });
 });
 

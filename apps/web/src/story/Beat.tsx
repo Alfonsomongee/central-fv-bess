@@ -88,6 +88,9 @@ export function Beat({
   const toggleTerm = (term: ActiveGlossaryTerm) => {
     onNote(note?.kind === "term" && note.term.id === term.id ? null : { kind: "term", term });
   };
+  // Every beat is in the page, to be read; the keyboard only stops at the one in force. Focus on another would
+  // scroll the reel, and with it the address and the hour.
+  const tabIndex = active ? undefined : -1;
   const compare = (on: boolean) => {
     if (!active) goToBeat(run, { chapter, beat });
     setCounterfactual(on);
@@ -127,13 +130,13 @@ export function Beat({
           {text.title}
         </h2>
         {yearPending && yearStatus === "error" ? (
-          <RetryNote className="beat__body" message={t.storyYearError} onRetry={() => void loadYear()} />
+          <RetryNote className="beat__body" message={t.storyYearError} onRetry={() => void loadYear()} tabIndex={tabIndex} />
         ) : (
           <p className="beat__body">
             {yearPending && t.storyYearLoading}
             {parts.map((p, i) =>
               "text" in p ? (
-                <GlossaryRuns key={i} text={p.text} locale={locale} seen={seen} activeId={note?.kind === "term" ? note.term.id : null} onToggle={toggleTerm} />
+                <GlossaryRuns key={i} text={p.text} locale={locale} seen={seen} activeId={note?.kind === "term" ? note.term.id : null} onToggle={toggleTerm} tabIndex={tabIndex} />
               ) : (
                 <span key={i} className={p.value.illustrative ? "figure figure--illustrative" : "figure"} title={p.value.illustrative ? t.illustrative : undefined}>
                   {formatResolved(p.value, locale)}
@@ -144,10 +147,10 @@ export function Beat({
         )}
         {comparator && (
           <div className="beat__compare" role="group" aria-label={t.compareLabel}>
-            <button type="button" className="beat__compare-btn" aria-pressed={!without} onClick={() => { compare(false); }}>
+            <button type="button" className="beat__compare-btn" tabIndex={tabIndex} aria-pressed={!without} onClick={() => { compare(false); }}>
               {t.compareWithBess}
             </button>
-            <button type="button" className="beat__compare-btn" aria-pressed={without} onClick={() => { compare(true); }}>
+            <button type="button" className="beat__compare-btn" tabIndex={tabIndex} aria-pressed={without} onClick={() => { compare(true); }}>
               {t.compareWithoutBess}
             </button>
           </div>
@@ -156,6 +159,7 @@ export function Beat({
           <button
             type="button"
             className="beat__link"
+            tabIndex={tabIndex}
             aria-expanded={note?.kind === "sources" && note.chapter === chapter}
             onClick={() => {
               onNote(note?.kind === "sources" ? null : { kind: "sources", chapter });
@@ -164,34 +168,34 @@ export function Beat({
             {t.storySources}
           </button>
           {chapter === DEFAULT_CHAPTER && beat === 0 && directoryCount !== null && (
-            <button type="button" className="beat__link" onClick={onOpenDirectory}>
+            <button type="button" className="beat__link" tabIndex={tabIndex} onClick={onOpenDirectory}>
               {t.storyDirectoryLink.replace("{count}", String(directoryCount))}
             </button>
           )}
           {chapter === BALANCE_CHAPTER && (
-            <Link className="beat__link" href={`${prefix}/como-esta-hecho#hiw-day`}>
+            <Link className="beat__link" tabIndex={tabIndex} href={`${prefix}/como-esta-hecho#hiw-day`}>
               {t.storySourceBalance}
             </Link>
           )}
           {chapter === CLOSE_CHAPTER && (
             <>
-              <Link className="beat__link beat__link--main" href={`${prefix}/historico?tab=anual`}>
+              <Link className="beat__link beat__link--main" tabIndex={tabIndex} href={`${prefix}/historico?tab=anual`}>
                 {t.storyYearLink}
               </Link>
-              <button type="button" className="beat__link" onClick={() => { goToChapter(run, EVENT_CHAPTER); }}>
+              <button type="button" className="beat__link" tabIndex={tabIndex} onClick={() => { goToChapter(run, EVENT_CHAPTER); }}>
                 {t.storyCloseAnnex}
               </button>
-              <button type="button" className="beat__link" onClick={() => { goToChapter(run, DEFAULT_CHAPTER); }}>
+              <button type="button" className="beat__link" tabIndex={tabIndex} onClick={() => { goToChapter(run, DEFAULT_CHAPTER); }}>
                 {t.storyCloseRestart}
               </button>
             </>
           )}
           {spec.isEvent && (
             <>
-              <Link className="beat__link" href={`${prefix}/como-esta-hecho#hiw-validation`}>
+              <Link className="beat__link" tabIndex={tabIndex} href={`${prefix}/como-esta-hecho#hiw-validation`}>
                 {t.storySourceEvent}
               </Link>
-              <button type="button" className="beat__link" onClick={() => { goToChapter(run, CLOSE_CHAPTER); }}>
+              <button type="button" className="beat__link" tabIndex={tabIndex} onClick={() => { goToChapter(run, CLOSE_CHAPTER); }}>
                 {t.storyBackToTour}
               </button>
             </>

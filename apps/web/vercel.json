@@ -44,18 +44,18 @@
     }
   ],
   "rewrites": [
-    { "source": "/en", "destination": "/index.html" },
-    { "source": "/planta", "destination": "/index.html" },
-    { "source": "/en/planta", "destination": "/index.html" },
-    { "source": "/operacion", "destination": "/index.html" },
-    { "source": "/en/operacion", "destination": "/index.html" },
-    { "source": "/sala-de-control", "destination": "/index.html" },
-    { "source": "/en/sala-de-control", "destination": "/index.html" },
-    { "source": "/historico", "destination": "/index.html" },
-    { "source": "/en/historico", "destination": "/index.html" },
-    { "source": "/un-ano", "destination": "/index.html" },
-    { "source": "/en/un-ano", "destination": "/index.html" },
-    { "source": "/como-esta-hecho", "destination": "/index.html" },
-    { "source": "/en/como-esta-hecho", "destination": "/index.html" }
+    { "source": "/en", "destination": "/en.html" },
+    { "source": "/planta", "destination": "/planta.html" },
+    { "source": "/en/planta", "destination": "/en/planta.html" },
+    { "source": "/operacion", "destination": "/operacion.html" },
+    { "source": "/en/operacion", "destination": "/en/operacion.html" },
+    { "source": "/sala-de-control", "destination": "/operacion.html" },
+    { "source": "/en/sala-de-control", "destination": "/en/operacion.html" },
+    { "source": "/historico", "destination": "/historico.html" },
+    { "source": "/en/historico", "destination": "/en/historico.html" },
+    { "source": "/un-ano", "destination": "/historico.html" },
+    { "source": "/en/un-ano", "destination": "/en/historico.html" },
+    { "source": "/como-esta-hecho", "destination": "/como-esta-hecho.html" },
+    { "source": "/en/como-esta-hecho", "destination": "/en/como-esta-hecho.html" }
   ]
 }

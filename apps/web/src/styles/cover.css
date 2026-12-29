@@ -130,7 +130,7 @@
   color: var(--color-text);
 }
 
-@media (min-width: 768px) and (max-width: 1180px) {
+@media (min-width: 768px) and (max-width: 1180px) and (min-height: 561px) {
   .cover__wall {
     padding-left: var(--space-3);
     column-gap: var(--space-2);
@@ -149,7 +149,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (min-width: 560px) and (max-height: 560px) {
   .cover {
     grid-template-rows: 124px 84px auto;
     height: auto;
@@ -210,5 +210,45 @@
     grid-row: auto;
     grid-column: 1;
     justify-content: center;
+  }
+}
+
+/* Beside the scene, in a window of little height: the way in always stands whole; what explains it scrolls. */
+@media (min-width: 560px) and (max-height: 560px) {
+  .cover {
+    grid-template-rows: 64px 48px minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .cover__amount {
+    font-size: 48px;
+  }
+
+  .cover__without {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-1);
+  }
+
+  .cover__without .cover__amount {
+    font-size: 32px;
+  }
+
+  .cover__wall {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    align-content: stretch;
+    gap: var(--space-half);
+    padding: var(--space-1) var(--space-2) env(safe-area-inset-bottom, 0px);
+  }
+
+  .cover__about {
+    align-self: stretch;
+    overflow-y: auto;
+  }
+
+  .cover__enter {
+    min-height: 44px;
+    margin-top: 0;
   }
 }

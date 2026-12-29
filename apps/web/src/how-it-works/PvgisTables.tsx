@@ -1,11 +1,12 @@
 /** The year of the engine against PVGIS (VALIDATION.md §2.1) and the spread between real years. */
 import { formatNumber, formatQuantity, type Unit } from "@vega/units";
 import type { BenchmarkKey, PvgisBenchmark, PvgisInterannual } from "../data/validation";
-import { useLocale, useMessages } from "../i18n";
+import { useLocale } from "../i18n";
+import { usePageMessages } from "../i18n/pages";
 import { ScrollBox } from "../tables/ScrollBox";
 
 export function PvgisComparison({ benchmark }: { readonly benchmark: PvgisBenchmark }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number): string => formatQuantity(v, unit, { digits, locale });
   const benchmarkLabel: Record<BenchmarkKey, string> = {
@@ -52,7 +53,7 @@ export function PvgisComparison({ benchmark }: { readonly benchmark: PvgisBenchm
 }
 
 export function PvgisYears({ interannual }: { readonly interannual: PvgisInterannual }) {
-  const t = useMessages();
+  const t = usePageMessages();
   const locale = useLocale();
   const q = (v: number, unit: Unit, digits: number): string => formatQuantity(v, unit, { digits, locale });
   return (

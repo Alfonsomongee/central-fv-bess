@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-25, Claude Code.
+Última actualización: 2026-12-29, Claude Code.
 
 **Publicado:** versión `v1.2` (2026-12-19, con DOI) en <https://web-ekwi.vercel.app>, y en `main` la
 campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y con su PR, está en el
@@ -16,6 +16,7 @@ campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y
 | Qué | Estado | Dónde |
 |---|---|---|
 | Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR 152 fusionada el 2026-12-25 por orden del autor | rama `feat/cinematic`; ADR 0046 a 0048; entrada del 2026-12-24 en §5 |
+| Mejora de la web: un HTML por página, entrada más ligera, móvil, teclado y robustez | en PR propio, autorizado por el autor el 2026-12-29 | entrada del 2026-12-27 en §5 |
 | Rótulo del óptimo de la comparativa EMS | incluido en `feat/cinematic`; el PR #149 se puede cerrar | PR #149 (`fix/ems-optimum-label`) |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
@@ -111,6 +112,31 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-27 — Claude Code — mejora de la web (`feat/web-hardening`)
+- Rama / PR / commit: rama `feat/web-hardening` desde `9289cfa`. Estuvo sin commit por encargo del autor hasta el 2026-12-29, cuando
+  autorizó llevarla a `main` en un PR propio.
+- Hecho: lo que resume `CHANGELOG.md` en «La web, para quien recibe el enlace».
+- No hecho: la precarga de los datos, que con red lenta retrasaba la hoja de estilo y la primera pintura (T01 lo detecta), y la carga
+  aparte del modo cine, que ahorra 1,5 kB.
+- Decisiones tomadas: ninguna necesita ADR.
+- Cómo está hecho, para quien siga:
+  - `apps/web/src/build/routeHtml.tsx` escribe un HTML por ruta canónica. El armazón es el mismo componente que la espera de los datos
+    (`src/WaitingPage.tsx`): si cambia el sitio de un título, cambia en los dos. Las variables CSS van ahora en ese HTML, no en `main.tsx`.
+  - `vite preview` sirve `ruta.html`, pero los alias caen en `index.html`: su destino lo comprueba `src/vercelConfig.test.ts`.
+  - Los textos de las páginas diferidas están en `src/i18n/pages.<lang>.json` y se leen con `usePageMessages`. Importarlo desde un módulo de la
+    entrada los devuelve a la portada, y `check:budget` lo nota.
+  - La ventana baja (560 px de alto o menos y 560 de ancho o más) comparte reglas con el móvil y va en dos columnas; en código, `useSmallStage()`.
+  - En «Hoy», `PhoneFold` pliega el detalle solo en el móvil. La prueba de los 2.800 px mide un día con aire y subastas.
+  - Pendiente: regenerar en CI la referencia `hoy-phone-hud` (el estado del día dice ahora que no hay escena 3D) y, tras publicar, comprobar en
+    Vercel las reescrituras y la vista previa de un enlace.
+- Medidas (2026-12-29, este portátil con batería, Chromium sin tarjeta gráfica, 390×844, CPU ×4, 4G lenta, mediana de 5, antes → después):
+  primer texto en `/` 7,2 → 1,9 s, en `/planta?paso=1` 3,7 → 1,7 s, en `/operacion` 3,5 → 1,8 s y en `/historico` 5,3 → 2,5 s. Los datos
+  llegan casi a la vez que antes. «Hoy» a 390 px con aire y subastas: 4.405 → 2.766 px.
+- Desviaciones de CLAUDE.md o del plan: ninguna. La fusión la autorizó el autor el 2026-12-29.
+- Preguntas abiertas para el autor: ninguna.
+- Salida de `pnpm check`: la parte de TypeScript, en verde (505 pruebas en `apps/web`), y ruff, mypy y citas también. En pytest, 775 en verde;
+  tres módulos y dos pruebas no cargan porque Smart App Control bloquea desde el 2026-12-27 la DLL de `kvxopt`, de la que depende `andes`.
 
 ### 2026-12-24 — Claude Code — web cinematográfica (`feat/cinematic`)
 - Rama / PR / commit: `feat/cinematic`, PR 152, fusionada en `main` el 2026-12-25 por orden del autor.
