@@ -97,6 +97,7 @@ export const ADRS: readonly AdrEntry[] = [
   adr("0046-cal-y-zocalo-y-motor-grafico", "Dirección visual «Cal y zócalo» y motor gráfico", "“Lime and plinth” visual direction and graphics engine"),
   adr("0047-datos-del-aire-y-diezminutal", "Irradiancia de 10 minutos, aire del día y subastas intradiarias", "10-minute irradiance, air of the day and intraday auctions"),
   adr("0048-dependencias-de-la-escena-y-los-activos", "Dependencias de la escena y de los modelos 3D", "Dependencies of the scene and the 3D models"),
+  adr("0049-el-visitante-es-la-bateria", "La portada pone la batería en la mano del visitante", "The cover puts the battery in the visitor's hand"),
 ];
 
 export function adrHref(decidedIn: string | null): string | null {

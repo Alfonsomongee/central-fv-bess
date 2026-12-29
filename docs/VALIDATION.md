@@ -259,6 +259,18 @@ No es un modelo: son datos de terceros que acompañan al día y no entran en la 
 - Con cualquiera de las tres fuentes caída, el día se publica igual (mismos cuartos y mismo manifiesto)
   y el fichero dice qué falta y por qué.
 
+### 2.15 Programas de la portada: guardar y soltar (ADR 0049)
+`engine/tests/validation/test_hold_plans_validation.py` y `vega verify`. No es un modelo nuevo: `simulate_hold` da órdenes a
+`BessModel` por el mismo paso físico que las estrategias del EMS.
+
+- El programa publicado del día, por esa misma frontera, ingresa lo que dice su manifiesto para el óptimo (≤ 0,05 €).
+- Hay un programa por cada cuarto de hora entre las 12:00 y las 24:00, y todos coinciden hasta el momento de soltar (exacto).
+- En los 49: balance de energía, límites de carga, 96 MW, 120 MW, carga solo con sol y potencia en el punto de conexión como en §1 (≤ 1e-6).
+- Solo se guarda antes de soltar y solo se vende después, y la venta se para en la reserva del final del día.
+- Ninguno supera al óptimo en ingreso neto de ciclado (+ 0,05 €).
+- El fichero publicado es el que el motor vuelve a escribir. Contra su Parquet: precios exactos; carga frente a potencia, medio paso
+  por cada valor redondeado; ingreso frente a potencia y precio, 0,5 € más `Σ|precio| · 0,05 MW · 0,25 h`.
+
 ## 3. Revisión independiente
 En hitos que se publiquen (ver ROADMAP), el subagente `independent-reviewer` (sin el contexto de
 quien escribió el modelo) revisa: fuentes del registro tocadas, tests de validación y textos de la UI. Sus

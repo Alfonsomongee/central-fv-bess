@@ -21,7 +21,9 @@ EXIT_HISTORY_CORRUPT = 3
 
 
 def _run_launch_day(args: argparse.Namespace) -> int:
+    from vega.registry.check import load_registry
     from vega.sim import run_launch_day, write_launch_day_artifacts
+    from vega.sim.hold_plans import write_hold_plans
 
     output = run_launch_day(
         launch_day=date.fromisoformat(args.date),
@@ -30,10 +32,15 @@ def _run_launch_day(args: argparse.Namespace) -> int:
         topology_path=Path(args.topology),
     )
     pq_path, mf_path = write_launch_day_artifacts(output, out_dir=Path(args.out_dir))
+    plans_path = write_hold_plans(
+        Path(args.out_dir),
+        output.date_iso,
+        load_registry(Path(args.registry_dir), Path(args.adr_dir)),
+    )
     kpis = output.manifest["kpis"]
     print(
         f"OK: {output.manifest['run_id']} ({output.manifest['steps']} steps) -> "
-        f"{pq_path} ({pq_path.stat().st_size} bytes), {mf_path}"
+        f"{pq_path} ({pq_path.stat().st_size} bytes), {mf_path} and {plans_path}"
     )
     print(
         f"PV AC: {kpis['pv_ac_generated_mwh']:.1f} MWh | "

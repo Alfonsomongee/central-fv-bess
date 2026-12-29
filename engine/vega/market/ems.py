@@ -376,6 +376,42 @@ def simulate_predictive_mpc(
     )
 
 
+def simulate_hold(
+    *,
+    start_step: int,
+    release_step: int,
+    p_bess_before_mw: np.ndarray,
+    prices_eur_per_mwh: np.ndarray,
+    pv_actual_ac_mw: np.ndarray,
+    arb_cfg: ArbitrageConfig,
+    bess_model: BessModel,
+    temp_air_c: np.ndarray,
+) -> EmsStrategyResult:
+    """Follow a schedule until ``start_step``, store until ``release_step``, then sell (ADR 0049).
+
+    It stores and sells at rated power. It stops selling at the energy the day has to end with.
+    """
+
+    def command(t: int, state: BessState) -> float:
+        if t < start_step:
+            return float(p_bess_before_mw[t])
+        if t < release_step:
+            return -arb_cfg.p_bess_max_mw
+        above_reserve = max(0.0, state.energy_mwh - arb_cfg.e_final_min_mwh)
+        return min(arb_cfg.p_bess_max_mw, above_reserve * arb_cfg.eta_dis / arb_cfg.dt_h)
+
+    return _carry_out(
+        name=f"hold_until_{release_step}",
+        command=command,
+        prices=np.asarray(prices_eur_per_mwh, dtype=float),
+        pv_actual=np.asarray(pv_actual_ac_mw, dtype=float),
+        temp_air_c=np.asarray(temp_air_c, dtype=float),
+        arb_cfg=arb_cfg,
+        bess_model=bess_model,
+        initial_state=_opening_state(arb_cfg, bess_model),
+    )
+
+
 def simulate_energy_schedule(
     *,
     name: str,

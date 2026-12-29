@@ -68,6 +68,7 @@ def test_the_published_files_are_right() -> None:
         "registry/registry.json",
         "runs/year.json",
         "runs/2026-05-26.parquet",
+        "runs/2026-05-26.hold-plans.json",
         "runs/event-dip.manifest.json",
         "runs/year-raster.bin",
         "validation/pvgis.json",
@@ -141,6 +142,16 @@ def test_a_file_that_is_not_a_parquet_is_not_a_crash(public: Path) -> None:
             "runs/2026-05-26.manifest.json",
             lambda d: d["kpis"].update(bess_discharged_mwh=300.0),
             "bess_discharged_mwh is 300",
+        ),
+        (
+            "runs/2026-05-26.hold-plans.json",
+            lambda d: d["run"].update(parquet_sha256="0" * 64),
+            "was made from another runs/2026-05-26.parquet",
+        ),
+        (
+            "runs/2026-05-26.hold-plans.json",
+            lambda d: d["plans"][35]["p_bess_mw"].__setitem__(35, 0.0),
+            "its state of charge is not the one of its power",
         ),
         (
             "runs/event-weak-grid.manifest.json",

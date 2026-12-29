@@ -31,6 +31,7 @@ from vega.contracts import (
     ForecastSkill,
     ForecastSnapshot,
     HistoryIndex,
+    HoldPlans,
     LiveIndex,
     MonthManifests,
     RunManifest,
@@ -58,6 +59,7 @@ from vega.sim.history import (
     iter_history_days,
     iter_history_manifests,
 )
+from vega.sim.hold_plans import hold_plans_path, hold_problems
 from vega.sim.ledger import LEDGER_CSV, LEDGER_JSON
 from vega.sim.sensitivity import SensitivityArtifact
 from vega.sim.year_raster import RASTER_BIN, RASTER_JSON, raster_problems, table_sha256
@@ -368,6 +370,26 @@ def _raster(files: _Files, year: Doc, current: dict[str, str]) -> None:
             report.problem(f"runs/{RASTER_BIN}", f"and {len(problems) - _MAX_CONTRACT_ERRORS} more")
 
 
+def _hold_plans(files: _Files, day: str, quarters: pd.DataFrame | None, reg: Registry) -> None:
+    """The answers of the cover start from the published day (ADR 0049)."""
+    report, name = files.report, f"runs/{hold_plans_path(Path(), day).name}"
+    doc = files.json(name, HoldPlans)
+    if doc is None:
+        return
+    _provenance(report, name, doc, {"registry_hash": reg.registry_hash})
+    if quarters is None:
+        return  # Already reported.
+    parquet = f"runs/{day}.parquet"
+    if doc["run"]["parquet_sha256"] != sha256_file(files.root / parquet):
+        report.problem(name, f"was made from another {parquet}")
+        return
+    problems = list(hold_problems(doc, quarters, reg))
+    for problem in problems[:_MAX_CONTRACT_ERRORS]:
+        report.problem(name, problem)
+    if len(problems) > _MAX_CONTRACT_ERRORS:
+        report.problem(name, f"and {len(problems) - _MAX_CONTRACT_ERRORS} more")
+
+
 def _voltage(report: Report, doc: Doc) -> None:
     name = "runs/voltage_control.json"
     for modality, months in doc["months"].items():
@@ -405,6 +427,7 @@ def verify_published(
         _provenance(report, name, manifest, current | {"topology_hash": topology_hash})
         if quarters is not None:
             _run(report, name, manifest, quarters)
+    _hold_plans(files, day, quarters, reg)
 
     dip_hash = load_registry(DEFAULT_DIP_PARAMETERS_DIR, adr_dir).registry_hash
     for event, contract, extra in (

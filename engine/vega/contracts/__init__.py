@@ -13,6 +13,7 @@ from vega.contracts.generated.event_manifest import EventManifest
 from vega.contracts.generated.forecast_skill import ForecastSkill
 from vega.contracts.generated.forecast_snapshot import ForecastSnapshot
 from vega.contracts.generated.history_index import HistoryIndex
+from vega.contracts.generated.hold_plans import HoldPlans
 from vega.contracts.generated.live_index import LiveIndex
 from vega.contracts.generated.month_manifests import MonthManifests
 from vega.contracts.generated.run_manifest import RunManifest
@@ -29,6 +30,7 @@ __all__ = [
     "ForecastSkill",
     "ForecastSnapshot",
     "HistoryIndex",
+    "HoldPlans",
     "LiveIndex",
     "MonthManifests",
     "RunManifest",
