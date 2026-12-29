@@ -2,6 +2,7 @@
 
 - Estado: aceptada (autorizada por el encargo del autor del 2026-12-23)
 - Fecha: 2026-12-24
+- Enmendada por: ADR 0049 (2026-12-29). Los fotogramas de la portada tienen su propio presupuesto.
 - Relacionadas: ADR 0003 (activos 3D), 0008 (dependencias web), 0046 (motor gráfico)
 
 ## Decisión

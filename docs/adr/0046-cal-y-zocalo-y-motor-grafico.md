@@ -6,6 +6,7 @@
   `DESIGN.md` §6 y, de la ADR 0012, la forma de dibujar los flujos y el cielo. De la 0021 quedan la familia
   Archivo y el nombre en texto. De la 0032 y la 0041 quedan la pregunta, los cuatro capítulos y el
   desplazamiento; cambia cómo se ven. No tiene relación con el PR #71 (ADR 0027).
+- Enmendada por: ADR 0049 (2026-12-29). La apertura deja la portada y queda en la película; el zócalo de la portada es otro.
 - No cambia ningún modelo, cifra publicada, esquema ni el convenio de signos.
 
 ## Contexto

@@ -6,6 +6,7 @@
 - Fecha: 2026-12-14
 - Enmendada por: ADR 0041 (2026-12-17). La navegación entre pasos pasa a ser un scroll con un
   capítulo por pantalla; desaparecen «Anterior / Siguiente», «Paso n de 4» y el panel de altura fija (T15).
+- Enmendada por: ADR 0049 (2026-12-29). La portada deja de enseñar el resultado y lo pregunta.
 - Sustituye en parte: ADR 0026 (nombres de las pestañas), PRODUCT §5 y §6 (capítulos)
 
 ## Contexto

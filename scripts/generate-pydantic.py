@@ -40,6 +40,7 @@ SCHEMAS: tuple[tuple[str, str], ...] = (
     ),
     ("../packages/schema/year.schema.json", "vega/contracts/generated/year.py"),
     ("../packages/schema/year-raster.schema.json", "vega/contracts/generated/year_raster.py"),
+    ("../packages/schema/hold-plans.schema.json", "vega/contracts/generated/hold_plans.py"),
     ("../packages/schema/day-context.schema.json", "vega/contracts/generated/day_context.py"),
 )
 

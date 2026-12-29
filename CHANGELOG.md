@@ -6,6 +6,10 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
 
+### Los programas de la portada (ADR 0049)
+- `runs/2026-05-26.hold-plans.json`, un fichero nuevo: lo que hace la planta si su batería guarda desde las 12:00 y vende desde cada cuarto de
+  hora, 49 programas del motor. Lo escribe `vega run launch-day` y lo comprueba `vega verify`. Ni el Parquet, ni el manifiesto, ni el modelo físico cambian.
+
 ### La web, para quien recibe el enlace
 Ninguna cifra cambia.
 

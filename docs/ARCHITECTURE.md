@@ -261,10 +261,10 @@ al ejecutarse, y los valores por defecto (rutas y fechas) están en `vega/defaul
 | Comando | Qué hace | Salida |
 |---|---|---|
 | `registry check`, `topology check`, `assets check` | Validan los datos declarados | 0 bien · 1 con problemas |
-| `verify` | Comprueba `apps/web/public` sin escribir: contratos, hashes del registro, de la topología y de los parámetros de cada estudio, Parquet frente a manifiesto, y cifras que comparten `year`, `year-raster`, `capture_prices` y `bess_sensitivity`. Los ficheros exportados se generan de nuevo en memoria y se comparan | 0 bien · 1 con problemas |
+| `verify` | Comprueba `apps/web/public` sin escribir: contratos, hashes del registro, de la topología y de los parámetros de cada estudio, Parquet frente a manifiesto, programas de la portada frente a su día, y cifras que comparten `year`, `year-raster`, `capture_prices` y `bess_sensitivity`. Los ficheros exportados se generan de nuevo en memoria y se comparan | 0 bien · 1 con problemas |
 | `verify --live-dir DIR` | Lo mismo con una copia de la rama `live-runs`, incluido su histórico | 0 bien · 1 con problemas |
 | `doctor` | Dice qué puede ejecutar esta máquina: Python, dependencias, HiGHS, extras y qué claves hay, sin enseñarlas | 0 si se puede simular · 1 si falta algo necesario |
-| `run launch-day`, `annual`, `run event`, `dip` | Día de referencia, año real, pérdida de generación y hueco de tensión | 0 · 1 si algo falla |
+| `run launch-day`, `annual`, `run event`, `dip` | Día de referencia con los programas de la portada (`runs/<día>.hold-plans.json`, ADR 0049), año real, pérdida de generación y hueco de tensión | 0 · 1 si algo falla |
 | `raster` | Escribe el año publicado por cuartos de hora, `runs/year-raster.*` (ADR 0047). Va después de `annual` | 0 · 1, sin escribir nada, si el año recalculado no es el publicado |
 | `capture`, `sensitivity`, `erni`, `volt` | Estudios sobre el año (§5.7) | 0 · 1 si algo falla |
 | `… export` | Regenera los JSON que lee la web a partir de `data/` | 0 · 1 si algo falla |
