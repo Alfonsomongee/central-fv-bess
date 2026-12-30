@@ -16,7 +16,7 @@ campaña de lanzamiento (PR #145), la mejora de la web (PR #155) y la portada nu
 | Qué | Estado | Dónde |
 |---|---|---|
 | La portada: el visitante es la batería (incremento 1 de «Aguanta») | en `main` con el PR #157; espera la prueba con personas. Los incrementos 2 a 4 no están aprobados | ADR 0049; entrada del 2026-12-30 en §5 |
-| Acabado visual, encargo del autor: nitidez, sistema y remate, un PR por capa | nitidez y sistema hechos, salvo A1, A3 y A4, que piden tarjeta gráfica; falta el remate (C1 a C12) | entradas del 2026-12-30 en §5 |
+| Acabado visual, encargo del autor: nitidez, sistema y remate, un PR por capa | las tres capas hechas (PR #159, #160 y #161); quedan A1, A3 y A4, que piden tarjeta gráfica | entradas del 2026-12-30 en §5 |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
 **Espera al autor:**
@@ -113,6 +113,23 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-30 — Claude Code — acabado visual, capa 3: remate (`claude/adoring-maxwell-hi8s4z`)
+- Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `b67b681`, PR #161, que se fusiona con el CI en verde.
+- Hecho: C1 a C12 del diagnóstico del encargo y los saltos al cargar; el detalle, en `CHANGELOG.md` («Remate») y las reglas, en `docs/DESIGN.md` §4,
+  §4.1 y §5. Las medidas antes y después, en la descripción del PR.
+- No hecho: A1, A3 y A4 (fotos y fotogramas de la portada y del vídeo de reserva). Piden `pnpm build && pnpm render:video --only=cover --gpu` y
+  `--only=fallback --gpu` en una máquina con tarjeta gráfica; los presupuestos de la portada son los del ADR 0050.
+- Decisiones tomadas, sin ADR: la curva de precio reparte el último paso entre los dos últimos valores (el eje acaba a las 23:45); en el móvil la escena
+  conserva el 40 % y son las separaciones del zócalo las que se ciñen; sin escena 3D, el unifilar toma el alto que deja la primera pantalla.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Visto y sin tocar, porque en `main` es igual: a 360 × 640 en inglés, «See the 52 pieces» del paso 1 pide desplazar; en la tableta, «toma 0,6 MW» de
+  «Hoy» se parte en dos líneas; en «El año», pestaña diaria, la sección se mueve al llegar los datos con la red lenta (CLS 0,04).
+- Preguntas abiertas para el autor: ninguna nueva (sigue la del ADR 0050).
+- Salida de `pnpm check`: `check:static` en verde sobre el árbol final (`ui-tokens` 18, `units` 9, `assets-src` 50 y 1 omitida, `web` 558, contraste
+  64/64); `check:engine` en verde en la misma sesión (pytest 830 y 2 `xfail`), y el motor no cambia.
+- Además, en local: `check:budget` en verde (todas las páginas 307,3 de 310 kB), `test:a11y` 53, `test:resilience` 86, `test:perf` 21, `test:seo` 6 y
+  `test:ui` 39 de 43 (el `favicon.svg` de la nota de la capa 1).
 
 ### 2026-12-30 — Claude Code — acabado visual, capa 2: sistema y composición (`claude/adoring-maxwell-hi8s4z`)
 - Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `420f102`, PR #160, que se fusiona con el CI en verde.
