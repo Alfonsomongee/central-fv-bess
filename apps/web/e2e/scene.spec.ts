@@ -205,11 +205,18 @@ test.describe("with the life of the scene", () => {
 
   test("a hidden tab, which gets no frames from the browser, does no work and goes on when it is seen", async ({ page }) => {
     const drawn = await countDraws(page);
-    // Playwright keeps every tab visible: the frames are held here as the browser holds them.
+    // Playwright keeps every tab visible: the frames are held here as the browser holds them, also the one that was
+    // already asked for. Drawn by software, that one comes seconds later.
     await page.addInitScript(() => {
       const w = Object.assign(window, { hidden: false, held: [] as FrameRequestCallback[] });
       const ask = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = (callback) => (w.hidden ? w.held.push(callback) : ask(callback));
+      window.requestAnimationFrame = (callback) =>
+        w.hidden
+          ? w.held.push(callback)
+          : ask((time) => {
+              if (w.hidden) w.held.push(callback);
+              else callback(time);
+            });
     });
     const hide = (hidden: boolean): Promise<void> =>
       page.evaluate((value) => {
@@ -227,7 +234,6 @@ test.describe("with the life of the scene", () => {
     await expect.poll(drawn).toBeGreaterThan(alive);
 
     await hide(true);
-    await page.waitForTimeout(1000);
     const still = await drawn();
     await page.waitForTimeout(3000);
     expect(await drawn(), "draw calls while hidden").toBe(still);
