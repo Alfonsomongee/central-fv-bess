@@ -325,7 +325,7 @@ export function AnnualPanel({
             <tbody>
               {months.map((m) => (
                 <tr key={m.month}>
-                  <th scope="row">{monthLabel(m.month, locale)}</th>
+                  <th scope="row" className="hiw-month">{monthLabel(m.month, locale)}</th>
                   <td className="hiw-mono num-col">{q(m.values[0] ?? 0, "MWh", 0)}</td>
                   <td className="hiw-mono num-col">{q(m.values[1] ?? 0, "MWh", 0)}</td>
                   <td className="hiw-mono num-col">{q(m.values[2] ?? 0, "€", 0)}</td>

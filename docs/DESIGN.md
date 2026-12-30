@@ -78,10 +78,15 @@ a 1,5 y las que acompañan a 1. Cada grosor se redondea a píxeles enteros del d
 - **En la portada hay un solo pigmento, el añil del botón, y el botón es la batería** (ADR 0049): su relleno es la carga. Al cerrar
   el día, el ancho de la barra ocre frente a la añil es el ingreso sin batería frente al ingreso con ella, a la misma escala.
   Nada cambia de sitio cuando cambia lo que se dice: el botón y la gráfica no se mueven bajo el dedo.
-- **Hoy:** la escena y el unifilar van juntos; el grosor de cada línea del unifilar son sus megavatios.
+- **Hoy:** la escena y el unifilar van juntos; el grosor de cada línea del unifilar son sus megavatios. Desde 1101 px de
+  ancho y con 768 de alto, la cabecera, la planta, la gráfica y el ingreso del día caben en la primera pantalla, con o
+  sin 3D.
 - **Páginas de lectura:** columnas sobre cal, sin cajas. Separa el espacio, no las líneas.
 - **Leyendas:** la misma en todos los dibujos, en la tinta de un rótulo: un cuadrado de `swatch.areaPx` (12 px) con filete
-  para un área y un trazo de `swatch.linePx` (16 px) para una línea, a 8 px de su nombre y con 16 px entre entradas.
+  para un área y un trazo de `swatch.linePx` (16 px) para una línea, a 8 px de su nombre y con 16 px entre entradas. Una
+  entrada no se parte: en la gráfica del día la columna de nombres mide 192 px.
+- **Una cifra y lo que la acompaña** van en la misma línea; si no caben, el acompañante pasa entero a la siguiente. Las dos
+  franjas de un ingreso reparten las mismas filas: sus cifras quedan a la misma altura.
 - Rejilla de 8 px, con pasos de 4 dentro de los controles.
 - **Un solo eje izquierdo** a cada ancho de ventana, el mismo para la barra, los títulos y el contenido: `--gutter`,
   `gutter.phone` (16 px) y `gutter.wide` (24 px) desde 768 px. Por debajo de 360 px la barra usa 8 px, porque en inglés
@@ -94,7 +99,7 @@ a 1,5 y las que acompañan a 1. Cada grosor se redondea a píxeles enteros del d
   | menos de 390 | barra apretada y frase de la portada a 20 px |
   | 560, con 560 de alto o menos | móvil en horizontal: la escena a la izquierda |
   | 768 | tableta: eje a 24 px y zócalo en columnas |
-  | hasta 900 / desde 900 | las gráficas del anexo tras una pestaña / la portada en dos columnas |
+  | hasta 900 / desde 900 | las gráficas del anexo tras una pestaña y más sitio junto a la hora de la aguja / la portada en dos columnas |
   | hasta 1100 | la sala de control y las páginas de lectura, en una columna |
   | hasta 1180 | zócalo de tableta, más bajo |
 
@@ -113,8 +118,12 @@ la opción elegida toma el color de resalte del lector.
   lee sobre su pigmento (`--focus-ink`). Va por dentro en lo que toca a sus vecinos o al borde de la ventana. La escena,
   que es una imagen clara u oscura según la hora, lleva tinta por fuera y cal por dentro.
 - **Elegido** en un grupo: una marca de `state.markPx` (4 px) en el borde de abajo, o en el de la izquierda en una lista.
+  En el unifilar, el contorno del símbolo con ese mismo grosor. La elección no cambia el peso de la letra de la barra,
+  que empujaría a sus vecinas.
 - **Desactivado**: con `disabled` y en la tinta `color.disabled`, que se lee sobre cualquier pared (≥ 3:1, comprobado en
   `pnpm check:contrast`); nunca atenuado con `opacity`.
+- **Cargando**: lo que llega con los datos tiene su sitio desde el primer fotograma (el dinero del cierre, la línea de
+  antes del evento, el pie del tapiz). Sin esqueletos animados.
 
 ## 5. Movimiento
 - Interfaz: 160 ms para un cambio de estado y 700 ms para pintar el zócalo de otro pigmento.
@@ -122,7 +131,7 @@ la opción elegida toma el color de resalte del lector.
 - Cámara: posición, velocidad y aceleración continuas; no cruza equipos (`docs/GUION_PLANOS.md`).
 - La escena se mueve sola 26 s y se para. En la portada con el día cerrado y en «Hoy» dura 120 s y tiene un botón para pararla.
 - En la portada el tiempo lo lleva quien aprieta: si suelta o le interrumpen, el día se para o vende, nunca sigue solo sin decirlo.
-- `prefers-reduced-motion`: cortes entre planos fijos, sin nubes en marcha y sin pulsos. En la portada, el botón no se insinúa y al
+- `prefers-reduced-motion`: ninguna transición (tampoco instantánea), cortes entre planos fijos, sin nubes en marcha y sin pulsos. En la portada, el botón no se insinúa y al
   vender se pasa directamente a las 24:00.
 
 ## 6. La escena

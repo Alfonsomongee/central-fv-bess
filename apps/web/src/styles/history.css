@@ -242,6 +242,26 @@
   transition: background-color var(--motion-base) var(--easing);
 }
 
+/* The downloads stand on their own surface: underlined, as a command in words, and on the axis of their title. */
+.year-section-head .year-btn,
+.year-actions .year-btn {
+  margin-left: calc(-1 * var(--space-1-5));
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.year-actions .year-btn + .year-btn {
+  margin-left: 0;
+}
+
+/* Beside a title, it also ends where the table under it ends; in that narrow column its lines come out even. */
+.year-section-head .year-btn {
+  margin-right: calc(-1 * var(--space-1-5));
+  text-wrap: balance;
+}
+
 .year-btn:focus-visible:not(:disabled) {
   background: var(--color-raised);
 }

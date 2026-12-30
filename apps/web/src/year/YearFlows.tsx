@@ -53,7 +53,7 @@ export function YearFlows({ raster }: { readonly raster: YearRasterData }) {
           <tbody>
             {months.map((m) => (
               <tr key={m.month}>
-                <th scope="row">{monthLabel(m.month, locale)}</th>
+                <th scope="row" className="hiw-month">{monthLabel(m.month, locale)}</th>
                 {columns.map((c) => (
                   <td key={c.key} className="hiw-mono num-col">
                     {formatQuantity(m[c.key], "MWh", { digits: 0, locale })}

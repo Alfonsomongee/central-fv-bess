@@ -74,20 +74,22 @@ export function areaPath(values: ArrayLike<number>, max: number, height: number)
 }
 
 /**
- * Stepped line of a series held constant over each sample (the OMIE price is a 15-min block):
- * each sample `i` runs flat from x = i to x = i + 1, clipped at the last sample.
+ * Stepped line of a series held constant over each sample (the OMIE price is a 15-min block): sample `i` runs flat
+ * from x = i to x = i + 1. The axis ends at the last sample, so the last two share the last step: drawn with no
+ * width, the last value was an upright hanging from the end of the line.
  */
 export function stepLinePath(values: ArrayLike<number>, min: number, max: number, height: number): string {
   const n = values.length;
   if (n === 0) return "";
   const last = n - 1;
+  const shared = last - 0.5;
   const parts: string[] = [];
   for (let i = 0; i < n; i++) {
     const y = fmt(yOf(finite(values[i]), min, max, height));
-    const x0 = fmt(i);
-    const x1 = fmt(Math.min(i + 1, last));
-    parts.push(i === 0 ? `M${x0} ${y}` : `L${x0} ${y}`);
-    if (i < last) parts.push(`L${x1} ${y}`);
+    const x0 = i === last && last > 0 ? shared : i;
+    const x1 = i === last - 1 ? shared : Math.min(i + 1, last);
+    parts.push(`${i === 0 ? "M" : "L"}${fmt(x0)} ${y}`);
+    if (x1 > x0) parts.push(`L${fmt(x1)} ${y}`);
   }
   return parts.join("");
 }

@@ -59,6 +59,8 @@ function Breaker({ x, y, sw, labelX, line }: { x: number; y: number; sw: Topolog
 
 /** The part of the drawing that the panel shows. */
 const VIEW = { x: 16, y: 2, width: 608, height: 424 } as const;
+/** The box of the external grid, in units of the drawing: its least width and the air around its name. */
+const GRID_BOX = { min: 92, air: 12 } as const;
 /** Width in the drawing of the whole access capacity: the thickness of a flow is its power. */
 const ACCESS_PX = 40;
 /** Bends of the way from the medium-voltage busbar up to the grid. */
@@ -259,6 +261,9 @@ export function SingleLineDiagram({
   // The panel shows the drawing at whatever size it has: text and hairlines are sized back from it.
   const drawing = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
+  // The box of the grid grows with its name, which is watched too: its size in the drawing follows the scale.
+  const gridName = useRef<SVGTextElement>(null);
+  const [gridWidth, setGridWidth] = useState<number>(GRID_BOX.min);
   useLayoutEffect(() => {
     const el = drawing.current;
     if (!el) return undefined;
@@ -266,8 +271,11 @@ export function SingleLineDiagram({
       const box = el.getBoundingClientRect();
       const fit = Math.min(box.width / VIEW.width, box.height / VIEW.height);
       if (fit > 0) setScale(fit);
+      const name = gridName.current;
+      if (name) setGridWidth(Math.max(GRID_BOX.min, name.getComputedTextLength() + GRID_BOX.air));
     });
     observer.observe(el);
+    if (gridName.current) observer.observe(gridName.current);
     return () => {
       observer.disconnect();
     };
@@ -275,6 +283,10 @@ export function SingleLineDiagram({
 
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 1) =>
     formatQuantity(v, unit, { digits, locale });
+  // Text keeps its size on screen, so on a small drawing it takes more of it: a second line drops further.
+  const nextLine = (at: number, gap: number) => at + Math.max(gap, 15 / scale);
+  // The circle of a PV branch holds its name, which keeps its size on screen too; its foot stays above the figure.
+  const pvRadius = Math.min(19, Math.max(16, 14 / scale));
 
   const hvLabel = fmtKv(snap.hvVoltageKv, locale);
   const mvLabel = fmtKv(snap.mvVoltageKv, locale);
@@ -298,8 +310,8 @@ export function SingleLineDiagram({
         <line x1={x} y1={322} x2={x} y2={kind === "pv" ? 340 : 342} stroke={color.textPrimary} strokeWidth={line.grid} />
         {kind === "pv" ? (
           <g>
-            <circle cx={x} cy={356} r={16} fill={color.raised} stroke={color.controlRoomNormal} strokeWidth={line.series} />
-            <text x={x} y={360} className="sld__sym" textAnchor="middle">
+            <circle cx={x} cy={372 - pvRadius} r={pvRadius} fill={color.raised} stroke={color.controlRoomNormal} strokeWidth={line.series} />
+            <text x={x} y={376 - pvRadius} className="sld__sym" textAnchor="middle">
               {t.valuePv}
               {idx + 1}
             </text>
@@ -363,11 +375,11 @@ export function SingleLineDiagram({
         <Part id="POI-REE" area={[150, 4, 410, 68]} label={`POI-REE: ${q(snap.pPoiMw, "MW", 1)}`} {...part}>
           <title>{`${topology.externalGrid.name[locale]}: ${t.sldOpenSheet}`}</title>
           {/* External transmission grid symbol */}
-          <rect x={274} y={8} width={92} height={24} fill={color.raised} stroke={voltageLevel.hv220} strokeWidth={line.series} />
-          <text x={320} y={24} className="sld__sym" textAnchor="middle">
+          <rect x={320 - gridWidth / 2} y={8} width={gridWidth} height={24} fill={color.raised} stroke={voltageLevel.hv220} strokeWidth={line.series} />
+          <text ref={gridName} x={320} y={24} className="sld__sym" textAnchor="middle">
             {t.sldGrid}
           </text>
-          <text x={374} y={24} className="sld__micro sld__illustrative">
+          <text x={320 + gridWidth / 2 + 8} y={24} className="sld__micro sld__illustrative">
             SCR {formatNumber(snap.scrNormal, { digits: 1, locale })} ({t.sldIllustrativeShort})
           </text>
           <line x1={320} y1={32} x2={320} y2={52} stroke={color.textPrimary} strokeWidth={line.grid} />
@@ -380,7 +392,7 @@ export function SingleLineDiagram({
             {formatNumber(snap.pPoiMw, { digits: 1, locale })} / {q(snap.poiAccessMw, "MW", 0)}
             {snap.poiLimitActive ? " [P2]" : ""}
           </text>
-          <text x={418} y={67} className="sld__subval">
+          <text x={418} y={nextLine(50, 17)} className="sld__subval">
             Q {q(snap.qPoiMvar, "Mvar", 1)}, {q(snap.vPoiPu, "pu", 3)}
           </text>
         </Part>
@@ -417,7 +429,7 @@ export function SingleLineDiagram({
           <text x={346} y={168} className="sld__label">
             {snap.mainTrafo.id}, {q(snap.mainTrafo.snMva, "MVA", 0)}
           </text>
-          <text x={346} y={184} className="sld__micro">
+          <text x={346} y={nextLine(168, 16)} className="sld__micro">
             {snap.mainTrafo.vectorGroup}
             {snap.mainTrafo.hasOltc ? ", OLTC" : ""}
           </text>
@@ -428,7 +440,8 @@ export function SingleLineDiagram({
             stroke={color.textPrimary}
             strokeWidth={line.grid}
           />
-          <Breaker line={line} x={286} y={222} sw={snap.cbTrafoMv} labelX={260} />
+          {/* Its number on the side of the others: on its left the name of busbar A reaches it on a small drawing. */}
+          <Breaker line={line} x={286} y={222} sw={snap.cbTrafoMv} labelX={296} />
         </Part>
 
         {/* GIS MV Busbars A (PV) and B (BESS) + Coupler */}

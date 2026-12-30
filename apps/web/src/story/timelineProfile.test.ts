@@ -21,7 +21,9 @@ describe("timeline ruler geometry", () => {
   });
 
   it("holds each sample flat until the next one in the stepped price line", () => {
-    expect(stepLinePath([0, 10, 5], 0, 10, 10)).toBe("M0 10L1 10L1 0L2 0L2 5");
+    // The axis ends at the last sample: the last two share the last step, so both are flat strokes.
+    expect(stepLinePath([0, 10, 5], 0, 10, 10)).toBe("M0 10L1 10L1 0L1.5 0L1.5 5L2 5");
+    expect(stepLinePath([10], 0, 10, 10)).toBe("M0 0");
   });
 
   it("draws a continuous line and survives a flat series", () => {
