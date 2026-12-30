@@ -33,8 +33,11 @@ Medido en la web compilada, con Chromium y la tarjeta gráfica del portátil del
 
 **Revisión independiente** (`independent-reviewer`, 2026-12-30). Recalculó las cifras desde el JSON y el Parquet: correctas. Encontró cuatro
 bloqueos, ya corregidos: la planta sin batería había perdido el rótulo de contrafactual, este texto hablaba de «49 horas» donde hay 49
-programas, y faltaban un dato en el relevo y dos justificaciones en el código. También se corrigió que la frase de la venta siguiera al precio de cada
-momento, que un segundo dedo o un doble toque vendieran, y que los textos dijeran que «nadie compra» un sol por el que nadie paga.
+programas, y faltaban un dato en el relevo y dos justificaciones en el código. Además, ahora la frase de la venta sigue al precio de cada
+momento, un segundo dedo o un doble toque ya no venden, y los textos ya no dicen que «nadie compra» un sol por el que nadie paga.
+
+**Crítica de diseño** (`design-critic`, el mismo día). Pidió, entre otras cosas, que el rojo se viera por las dos caras de los módulos, que el precio
+estuviera a la vista también antes de tocar y que la curva llevara siempre su rótulo. Está aplicado.
 
 ## 3. Límites
 
