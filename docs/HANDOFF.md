@@ -132,8 +132,10 @@ Formato de cada entrada:
 - Desviaciones de CLAUDE.md o del plan: ninguna.
 - Preguntas abiertas para el autor: ninguna. Las etiquetas de versión las pone el autor.
 - Salida de `pnpm check`: la parte de TypeScript, en verde (534 pruebas en `apps/web`), y contraste, literales, citas, ruff y mypy también. Todas las
-  suites de Playwright, en verde en local. En pytest, tres módulos no cargan en este PC porque Smart App Control bloquea la DLL de `kvxopt`; en el
-  CI sí. El motor no cambia en esta rama.
+  suites de Playwright, en verde en local. En pytest («not heavy»), 750 en verde; tres módulos y dos pruebas de `test_cli.py` no pueden
+  cargar ANDES en este PC porque Smart App Control bloquea la DLL de `kvxopt`; en el CI sí. El motor no cambia en esta rama.
+- Para repetir en local lo que ve el CI, `CI=1 npx playwright test …` dibuja por software. Así salió que la prueba de la pestaña oculta dejaba
+  escapar el fotograma ya pedido; ahora lo retiene.
 
 ### 2026-12-27 — Claude Code — mejora de la web (`feat/web-hardening`)
 - Rama / PR / commit: rama `feat/web-hardening` desde `9289cfa`. Estuvo sin commit por encargo del autor hasta el 2026-12-29, cuando
