@@ -131,8 +131,8 @@
   .topbar__meta,
   .topbar__lang {
     justify-content: center;
-    min-width: 32px;
-    padding: 0 var(--space-1);
+    /* With the padding on each side, a target 44 px wide. */
+    min-width: 36px;
     font-stretch: var(--stretch-narrow);
   }
 }
@@ -147,7 +147,6 @@
   .topbar__meta,
   .topbar__lang {
     min-width: 28px;
-    padding: 0 4px;
     font-stretch: var(--stretch-wall);
   }
 }

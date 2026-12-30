@@ -10,7 +10,8 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 Ninguna cifra, serie ni texto cambia.
 
 - **Tipografía**: tres pesos y tres anchuras en lugar de ocho y siete, un interlineado por papel y los cinco tamaños de siempre; la rotulación
-  pintada (reloj, zócalo) tiene sus propios pasos con nombre.
+  pintada (reloj, zócalo) tiene sus propios pasos con nombre. La anchura estrecha es el 90 %: los rótulos de 13 px se ven como antes (por debajo se
+  juntan las palabras a 1×) y los títulos y la frase de la portada quedan algo más anchos.
 - **Estados**: el mismo anillo de foco en todos los controles, la misma marca para lo elegido y, en lo desactivado, una tinta que se lee («Sin
   datos» casi no se veía). El paso del puntero solo pinta donde hay puntero.
 - **Márgenes**: la barra, los títulos y el contenido comparten un eje izquierdo (16 px en el móvil, 24 px desde tableta).

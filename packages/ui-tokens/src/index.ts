@@ -81,10 +81,13 @@ export const fontFamily = {
   data: '"Archivo Variable", system-ui, sans-serif',
 } as const;
 
-/** Width carries the hierarchy: what is painted on the wall, titles and labels of charts, and what is read. */
+/**
+ * Width carries the hierarchy: what is painted on the wall, titles and labels of charts, and what is read.
+ * Below 90 % the words of a 13 px label run together on a screen at 1x.
+ */
 export const fontStretch = {
   wall: 62,
-  narrow: 84,
+  narrow: 90,
   text: 100,
 } as const;
 

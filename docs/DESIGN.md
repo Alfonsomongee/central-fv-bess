@@ -47,8 +47,8 @@ Un código único para el unifilar y su leyenda, separable con daltonismo simula
 Una familia, **Archivo** variable (OFL, autoalojada). Todo sale de `packages/ui-tokens`; un test (`typeScale.test.ts`)
 impide escribir en las hojas un tamaño, peso, anchura, interlineado o espaciado de letra suelto.
 
-- **Tres anchuras** (`fontStretch`): 62 % lo pintado en la pared, 84 % los títulos y los rótulos de gráfica, 100 % lo que
-  se lee y las cifras de un panel.
+- **Tres anchuras** (`fontStretch`): 62 % lo pintado en la pared, 90 % los títulos y los rótulos de gráfica, 100 % lo que
+  se lee y las cifras de un panel. Por debajo del 90 % las palabras de un rótulo de 13 px se juntan en una pantalla a 1×.
 - **Tres pesos** (`fontWeight`): 400 lo que se lee, 500 lo que se señala dentro, 640 títulos y rótulos pintados.
 - **Cinco tamaños**: 13 rótulos, 16 texto, 20 títulos de sección, 28 títulos de página, 44 cifra de un panel.
 - **Rótulos pintados**, con sus propios escalones (`wallSize` y `lettering`): el título de una página de lectura

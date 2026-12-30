@@ -100,7 +100,7 @@ describe("ui-tokens", () => {
 
   it("has three weights and three widths, and one line height for each role (DESIGN §3)", () => {
     expect(Object.values(fontWeight)).toEqual([400, 500, 640]);
-    expect(Object.values(fontStretch)).toEqual([62, 84, 100]);
+    expect(Object.values(fontStretch)).toEqual([62, 90, 100]);
     expect(Object.keys(lineHeight)).toEqual(["wall", "data", "title", "label", "compact", "text"]);
     const vars = cssVariables();
     expect(vars["--fw-strong"]).toBe("640");
