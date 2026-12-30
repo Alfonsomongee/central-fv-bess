@@ -163,6 +163,14 @@
   border-top: 2px solid;
 }
 
+.year-chart__swatch--area {
+  width: var(--swatch-area);
+  height: var(--swatch-area);
+  border-top: 0;
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
+}
+
 .year-chart__plot {
   width: 100%;
   cursor: crosshair;

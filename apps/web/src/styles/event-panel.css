@@ -118,7 +118,6 @@
 .event-kpi__sub {
   display: inline;
   color: var(--color-text-secondary);
-  font-stretch: var(--stretch-narrow);
 }
 
 .event-plot {

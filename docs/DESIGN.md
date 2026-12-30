@@ -52,9 +52,9 @@ impide escribir en las hojas un tamaño, peso, anchura, interlineado o espaciado
 - **Tres pesos** (`fontWeight`): 400 lo que se lee, 500 lo que se señala dentro, 640 títulos y rótulos pintados.
 - **Cinco tamaños**: 13 rótulos, 16 texto, 20 títulos de sección, 28 títulos de página, 44 cifra de un panel.
 - **Rótulos pintados**, con sus propios escalones (`wallSize` y `lettering`): el título de una página de lectura
-  (44 a 92 px), los importes (34 a 84; 34 a 64 en el panel de la planta), la frase de la portada (24), la hora de la
-  portada (40, 44, 52 o 72 según la pantalla), la figura y el texto del vídeo, y la cifra compacta (34). La cifra del
-  zócalo y los importes de sus franjas se calculan para caber en su ancho.
+  (44 a 92 px), los importes (34 a 84; 26 a 40 en un móvil; 34 a 64 en el panel de la planta), la frase de la portada (24), la hora de la
+  portada (40, 44, 52 o 72 según la pantalla), la figura y el texto del vídeo, la cifra compacta (34) y el texto del
+  zócalo en un móvil (15). La cifra del zócalo y los importes de sus franjas se calculan para caber en su ancho.
 - **Un interlineado por papel** (`lineHeight`): 0,92 rótulo pintado, 1 cifra sola en su línea, 1,12 título, 1,2 rótulo
   (el de la página) y 1,5 texto seguido; 1,34 para el texto del zócalo en un móvil, que tiene un alto fijo. La excepción son las líneas que se centran en una banda de alto fijo.
 - **Espaciado de letra** (`tracking`): −0,012 em en lo pintado, −0,01 em en títulos, y ninguno en lo demás.

@@ -529,7 +529,7 @@
   .ruler__keys {
     display: flex;
     flex-basis: 100%;
-    gap: var(--space-1);
+    gap: var(--space-half) var(--space-2);
   }
 
   /* The names of the hours are buttons: they take the height of a finger. */

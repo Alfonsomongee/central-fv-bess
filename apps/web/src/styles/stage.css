@@ -788,6 +788,24 @@
     width: 40vw;
     max-height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)));
   }
+
+  /* Little height: the air over the first lines is what keeps the title and the links on the wall. */
+  .beat {
+    padding-top: var(--space-half);
+  }
+
+  .beat--money {
+    padding-top: 0;
+  }
+
+  .bands__added {
+    padding-block: var(--space-half);
+  }
+
+  /* The annex is a column of its own here: its first line starts where the rest of the column does. */
+  .hud__event-start {
+    padding-inline: var(--space-2);
+  }
 }
 
 /* A narrow window of little height: less wall, more scroll. */

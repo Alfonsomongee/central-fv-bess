@@ -285,7 +285,7 @@
   }
 
   .income dd {
-    font-size: var(--fs-wall-amount);
+    font-size: var(--fs-wall-amount-phone);
   }
 
   .income dt {

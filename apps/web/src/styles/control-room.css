@@ -37,7 +37,7 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: var(--lh-label);
+  line-height: var(--lh-text);
 }
 
 .now__plant {
@@ -168,6 +168,7 @@
   padding: var(--space-half) var(--space-3);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
+  line-height: var(--lh-text);
 }
 
 .now__flat-note {
@@ -365,6 +366,7 @@
 
 .sld__note {
   margin: 0 0 var(--space-half);
+  line-height: var(--lh-text);
 }
 
 .sld__terms {
@@ -573,8 +575,11 @@
 }
 
 .cr-trend__swatch--fill {
-  height: 8px;
+  width: var(--swatch-area);
+  height: var(--swatch-area);
   border-top: 0;
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
 }
 
 .cr-trend__plot {

@@ -53,6 +53,7 @@ export const lettering = {
   wallTitle: "clamp(44px, 6.4vw, 92px)",
   /** Amounts in euros under the year, and in the panel of the plant, which has less room. */
   wallAmount: "clamp(34px, 5.4vw, 84px)",
+  wallAmountPhone: "clamp(26px, 8.6vw, 40px)",
   panelAmount: "clamp(34px, 4.4vw, 64px)",
   /** A figure that has to share its line: the charge on the button and an amount in a narrow column. */
   compactFigure: "34px",

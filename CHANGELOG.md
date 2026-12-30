@@ -6,6 +6,18 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
 
+### Sistema y composición
+Ninguna cifra, serie ni texto cambia.
+
+- **Tipografía**: tres pesos y tres anchuras en lugar de ocho y siete, un interlineado por papel y los cinco tamaños de siempre; la rotulación
+  pintada (reloj, zócalo) tiene sus propios pasos con nombre.
+- **Estados**: el mismo anillo de foco en todos los controles, la misma marca para lo elegido y, en lo desactivado, una tinta que se lee («Sin
+  datos» casi no se veía). El paso del puntero solo pinta donde hay puntero.
+- **Márgenes**: la barra, los títulos y el contenido comparten un eje izquierdo (16 px en el móvil, 24 px desde tableta).
+- En «El año», la franja entre el precio mínimo y máximo de cada día pasa de almagra (el color de lo que se pierde) a gris.
+- Las leyendas de los dibujos tienen la misma forma; las separaciones sueltas pasan a la rejilla de 8 y 4; se van dos puntos de corte y los que
+  quedan están en `docs/DESIGN.md` §4.
+
 ### Nitidez
 Ninguna cifra, serie ni texto cambia.
 

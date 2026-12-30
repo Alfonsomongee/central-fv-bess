@@ -99,7 +99,7 @@ export function YearChart({
           points: { show: false },
         })),
       ],
-      ...(band ? { bands: [{ series: [band[1] + 1, band[0] + 1] as [number, number], fill: color.lostWash }] } : {}),
+      ...(band ? { bands: [{ series: [band[1] + 1, band[0] + 1] as [number, number], fill: color.trendFill }] } : {}),
       plugins: [thresholdPlugin],
     } satisfies Omit<uPlot.Options, "width" | "height" | "cursor" | "select">;
   }, [lines, band, threshold, locale]);
@@ -125,9 +125,12 @@ export function YearChart({
   };
 
   const legend = [
-    ...lines
-      .filter((_, i) => !band || i !== band[0])
-      .map((l) => ({ label: l.label, stroke: l.stroke, line: l.dash ? ("dashed" as const) : ("solid" as const) })),
+    // A band has one key, its upper series, drawn as the area it is.
+    ...lines.flatMap((l, i) =>
+      band && i === band[0]
+        ? []
+        : [{ label: l.label, stroke: l.stroke, line: l.dash ? ("dashed" as const) : ("solid" as const), ...(band && i === band[1] ? { area: color.trendFill } : {}) }],
+    ),
     ...(threshold
       ? [
           {
