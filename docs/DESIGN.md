@@ -57,8 +57,9 @@ todo valor que cambia. Los párrafos de lectura miden unos 66 caracteres. Las ma
 - **El día y el año:** barra de cal, escena panorámica, gráfica y zócalo pintado, en ese orden y a todo lo ancho.
 - **El zócalo es la voz de la página:** la cifra del momento, qué es, una frase y las lecturas. Cambia de pigmento
   cuando cambia el protagonista.
-- **En la portada, el zócalo es la gráfica:** el ancho de la franja ocre frente a la añil es el ingreso sin batería
-  frente al ingreso con ella, a la misma escala.
+- **En la portada hay un solo pigmento, el añil del botón, y el botón es la batería** (ADR 0049): su relleno es la carga. Al cerrar
+  el día, el ancho de la barra ocre frente a la añil es el ingreso sin batería frente al ingreso con ella, a la misma escala.
+  Nada cambia de sitio cuando cambia lo que se dice: el botón y la gráfica no se mueven bajo el dedo.
 - **Hoy:** la escena y el unifilar van juntos; el grosor de cada línea del unifilar son sus megavatios.
 - **Páginas de lectura:** columnas sobre cal, sin cajas. Separa el espacio, no las líneas.
 - Rejilla de 8 px, con pasos de 4 dentro de los controles.
@@ -75,8 +76,10 @@ el color de resalte del lector.
 - Interfaz: 160 ms para un cambio de estado y 700 ms para pintar el zócalo de otro pigmento.
 - Entre páginas, la escena se queda y cambia lo de alrededor (View Transitions). Sin esa API, corte.
 - Cámara: posición, velocidad y aceleración continuas; no cruza equipos (`docs/GUION_PLANOS.md`).
-- La escena se mueve sola 26 s y se para. En la portada y en «Hoy» dura 120 s y tiene un botón para pararla.
-- `prefers-reduced-motion`: cortes entre planos fijos, sin apertura, sin nubes en marcha y sin pulsos.
+- La escena se mueve sola 26 s y se para. En la portada con el día cerrado y en «Hoy» dura 120 s y tiene un botón para pararla.
+- En la portada el tiempo lo lleva quien aprieta: si suelta o le interrumpen, el día se para o vende, nunca sigue solo sin decirlo.
+- `prefers-reduced-motion`: cortes entre planos fijos, sin nubes en marcha y sin pulsos. En la portada, el botón no se insinúa y al
+  vender se pasa directamente a las 24:00.
 
 ## 6. La escena
 - **Lugar.** Relieve real del MDT25 alrededor de un centro nivelado: no se señala ninguna parcela. Pasto seco, encinas
@@ -89,7 +92,8 @@ el color de resalte del lector.
   que el registro no fija (rótulos, interiores) es ilustrativo.
 - **Energía.** Luz guardada: pulsos en los cables con la cadencia de su potencia y en su sentido, y una línea de luz en
   cada contenedor con su carga. Son representaciones y se dice.
-- **Recorte.** Los seguidores que sobran se pintan de almagra.
+- **Recorte.** Los seguidores que sobran se pintan de almagra, por delante y por detrás: por la tarde la planta se ve desde el
+  dorso de los módulos, y el sol se sigue perdiendo.
 - **El año pintado.** Un color que se lee contra una leyenda no recibe la luz de la escena: se pone encima de la imagen ya
   revelada, plano y con el mismo valor que la leyenda y el tapiz. Con la luz, el ocre salía naranja y el añil, morado.
 - **Óptica.** De 22 a 40 mm, halo contenido, grano mínimo, sin destellos de lente añadidos.
@@ -158,7 +162,7 @@ botones, para que se lean igual con ratón, teclado, dedo o lector de pantalla. 
 
 ## 9. Identidad
 - Nombre en texto, en Archivo condensada, con «planta ficticia» al lado. Sin logotipo ni símbolo de sol o rayo.
-- La imagen para enlaces es la portada: la planta al amanecer y su zócalo, que es la gráfica del ingreso, sacadas de la propia web
+- La imagen para enlaces es la portada antes de tocarla: el campo de almagra a mediodía y la pregunta, sacados de la propia web
   (`pnpm render:video --only=og`).
 
 ## 10. Referencias

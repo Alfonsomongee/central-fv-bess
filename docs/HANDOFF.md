@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-29, Claude Code.
+Última actualización: 2026-12-30, Claude Code.
 
 **Publicado:** versión `v1.2` (2026-12-19, con DOI) en <https://web-ekwi.vercel.app>, y en `main` la
 campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y con su PR, está en el
@@ -15,15 +15,15 @@ campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y
 
 | Qué | Estado | Dónde |
 |---|---|---|
-| Web cinematográfica: escena WebGPU, dirección «Cal y zócalo», película, «la planta ahora» y el año en una imagen | PR 152 fusionada el 2026-12-25 por orden del autor | rama `feat/cinematic`; ADR 0046 a 0048; entrada del 2026-12-24 en §5 |
-| Mejora de la web: un HTML por página, entrada más ligera, móvil, teclado y robustez | en PR propio, autorizado por el autor el 2026-12-29 | entrada del 2026-12-27 en §5 |
-| Rótulo del óptimo de la comparativa EMS | incluido en `feat/cinematic`; el PR #149 se puede cerrar | PR #149 (`fix/ems-optimum-label`) |
+| La portada: el visitante es la batería (incremento 1 de «Aguanta») | aprobado por el autor el 2026-12-29; los incrementos 2 a 4 no | rama `feat/aguanta`; ADR 0049; entrada del 2026-12-30 en §5 |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
 **Espera al autor:**
 1. Dar fuente a `vigencia.yml`: la web del radar no está desplegada, así que o se despliega y se define
    `VIGENCIA_URL`, o se crea el secreto `RADAR_READ_TOKEN`. El 2026-12-23 se comprobó a mano: sin cambios.
-2. Ver la preview de `feat/cinematic` y decidir si se fusiona. Su cambio de rótulo sustituye al PR #149.
+2. Probar la portada con al menos tres personas, en su teléfono y desde un enlace de LinkedIn: cómo, y qué resultado la retira, en
+   `docs/OPEN_QUESTIONS.md`. Con eso, decidir si se sigue con los incrementos 2 a 4. LinkedIn guarda la tarjeta de un enlace: antes de
+   publicarlo, hay que refrescarla con su inspector de publicaciones, o saldrá la anterior.
 3. Respuestas de Open-Meteo y de Red Eléctrica sobre el uso no comercial (ADR 0028); 8 boletines ERNI y
    el contraste de los 12 con su PDF (ADR 0029).
 4. Medición de visitas (T22): elegir herramienta y crear la cuenta.
@@ -112,6 +112,28 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-30 — Claude Code — la portada es la batería (`feat/aguanta`)
+- Rama / PR / commit: rama `feat/aguanta` desde `a7c2951`. Antes, el 2026-12-29, se fusionaron con el CI en verde el PR 155 (`c2ecf52`, mejora de la
+  web) y el PR 156 (`a7c2951`, los 49 programas de la portada, con el cambio de esquema aprobado por el autor).
+- Hecho: lo que resume `CHANGELOG.md` en «La portada: el visitante es la batería»; medidas y límites en
+  [`devlog/2026-12-30-la-portada-es-la-bateria.md`](devlog/2026-12-30-la-portada-es-la-bateria.md).
+- No hecho: la prueba con personas, y la medida en un teléfono de verdad y dentro de la aplicación de LinkedIn. Los incrementos 2 a 4 de la
+  propuesta no están aprobados.
+- Decisiones tomadas: ADR 0049 y dos presupuestos nuevos en `apps/web/budget.json`. `docs/PRODUCT.md` §6 y §12 cambian con él.
+- Cómo está hecho, para quien siga:
+  - `src/cover/gesture.ts` lleva el gesto y el reloj, sin React; `holdPlans.ts` lee el programa de la hora elegida; `frames.ts` dibuja los fotogramas.
+    `HoldCover.tsx` los une y mueve la hora sin pasar por React.
+  - Los fotogramas salen de la propia escena: `node scripts/render-video.mjs --only=cover --gpu`, unos 3 minutos y con la web ya compilada. Hay que repetirlo
+    si cambian la escena, su luz, el encuadre de la portada o el día publicado. La tarjeta de los enlaces, con `--only=og --gpu`.
+  - En la portada no hay escena hasta que se cierra un día. Una prueba que la necesite abre `/?suelta=20:45`.
+  - Los dibujos de `media/campaign/v4` llamados `portada` y `cierre` son de la portada anterior.
+- Pendiente, y ya estaba antes: en el móvil, con «Seguir», el plano 2.0 queda descuadrado 91 px y se salta el 3.0.
+- Desviaciones de CLAUDE.md o del plan: ninguna.
+- Preguntas abiertas para el autor: ninguna. Las etiquetas de versión las pone el autor.
+- Salida de `pnpm check`: la parte de TypeScript, en verde (534 pruebas en `apps/web`), y contraste, literales, citas, ruff y mypy también. Todas las
+  suites de Playwright, en verde en local. En pytest, tres módulos no cargan en este PC porque Smart App Control bloquea la DLL de `kvxopt`; en el
+  CI sí. El motor no cambia en esta rama.
 
 ### 2026-12-27 — Claude Code — mejora de la web (`feat/web-hardening`)
 - Rama / PR / commit: rama `feat/web-hardening` desde `9289cfa`. Estuvo sin commit por encargo del autor hasta el 2026-12-29, cuando

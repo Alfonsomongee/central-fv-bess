@@ -6,6 +6,19 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
 
+### La portada: el visitante es la batería (ADR 0049)
+- **La portada se toca.** Son las 12:00 del 26 de mayo de 2026 y nadie paga por el sol del campo en rojo. Mientras se aprieta el botón, la batería
+  guarda; al soltar, vende. A las 24:00 se ve lo ingresado frente a la misma planta sin batería (contrafactual), y se puede probar otra hora.
+- Funciona con el dedo, el ratón, la barra espaciadora e Intro. Un toque corto no vende: el día sigue hasta el siguiente.
+- `/?suelta=20:45` abre la portada con ese día cerrado, en los dos idiomas.
+- **No espera al 3D**: la primera imagen llega en el HTML y el gesto corre sobre fotogramas de la propia escena. La escena se carga al cerrar un
+  día o al pedir la película. Sin tarjeta gráfica la portada es la misma.
+- Salen de la portada la apertura de 19 s y los 56.653 € y 11.918 € del balance, que siguen en el recorrido y en «Hoy». Los importes de la
+  portada se cuentan desde las 12:00 y sin las pérdidas de la red, así que no se comparan con aquellos.
+- La película enseña una espera propia mientras llega la escena, en vez del primer subtítulo sobre otra imagen.
+- La imagen de los enlaces compartidos es la portada nueva, sin cifras.
+- El rojo del sol que se pierde se ve también por el dorso de los módulos. Antes desaparecía a media tarde, con el recorte aún en marcha.
+
 ### Los programas de la portada (ADR 0049)
 - `runs/2026-05-26.hold-plans.json`, un fichero nuevo: lo que hace la planta si su batería guarda desde las 12:00 y vende desde cada cuarto de
   hora, 49 programas del motor. Lo escribe `vega run launch-day` y lo comprueba `vega verify`. Ni el Parquet, ni el manifiesto, ni el modelo físico cambian.
