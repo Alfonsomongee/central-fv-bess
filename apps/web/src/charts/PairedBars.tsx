@@ -1,5 +1,6 @@
-import { color, fontFamily } from "@vega/ui-tokens";
+import { color, fontFamily, fontSize } from "@vega/ui-tokens";
 import { useLayoutEffect, useRef, useState } from "react";
+import { useStrokes } from "../draw/useStrokes";
 import { nextCursorIndex } from "./cursorNav";
 
 export interface BarPair {
@@ -50,6 +51,7 @@ export function PairedBars({
   const groups = useRef(new Map<number, SVGGElement>());
   const figureRef = useRef<HTMLElement | null>(null);
   const [width, setWidth] = useState(FIRST_WIDTH);
+  const line = useStrokes();
   useLayoutEffect(() => {
     const figure = figureRef.current;
     if (!figure) return;
@@ -75,9 +77,9 @@ export function PairedBars({
   return (
     <figure className="year-bars" ref={figureRef}>
       <svg width={width} height={HEIGHT} role="group" aria-label={label}>
-        <line x1={PAD.left} x2={width - PAD.right} y1={baseline} y2={baseline} stroke={color.line} />
-        <line x1={PAD.left} x2={width - PAD.right} y1={PAD.top} y2={PAD.top} stroke={color.line} strokeDasharray="4 4" />
-        <text x={PAD.left} y={PAD.top - 6} fontSize="12" fill={color.textSecondary} fontFamily={fontFamily.sans} data-testid="bars-scale">
+        <line x1={PAD.left} x2={width - PAD.right} y1={baseline} y2={baseline} stroke={color.line} strokeWidth={line.grid} shapeRendering="crispEdges" />
+        <line x1={PAD.left} x2={width - PAD.right} y1={PAD.top} y2={PAD.top} stroke={color.line} strokeWidth={line.grid} strokeDasharray="4 4" shapeRendering="crispEdges" />
+        <text x={PAD.left} y={PAD.top - 6} fontSize={fontSize.xs} fill={color.textSecondary} fontFamily={fontFamily.sans} data-testid="bars-scale">
           {format(max)}
         </text>
         {pairs.map((pair, i) => {
@@ -114,20 +116,23 @@ export function PairedBars({
               }}
             >
               <rect className="year-bars__hit" x={PAD.left + i * slot} y={PAD.top} width={slot} height={plotH} />
-              <rect x={x0} y={baseline - barHeight(pair.first)} width={barW} height={barHeight(pair.first)} fill={fills[0]} />
-              <rect
-                x={x0 + barW + 2}
-                y={baseline - barHeight(pair.second)}
-                width={barW}
-                height={barHeight(pair.second)}
-                fill={fills[1]}
-              />
+              {/* The edges of the bars on whole pixels: with fractions they get a pale column each side. */}
+              <g shapeRendering="crispEdges">
+                <rect x={x0} y={baseline - barHeight(pair.first)} width={barW} height={barHeight(pair.first)} fill={fills[0]} />
+                <rect
+                  x={x0 + barW + 2}
+                  y={baseline - barHeight(pair.second)}
+                  width={barW}
+                  height={barHeight(pair.second)}
+                  fill={fills[1]}
+                />
+              </g>
               {i % tickStep === 0 && (
                 <text
                   x={PAD.left + i * slot + slot / 2}
                   y={HEIGHT - 8}
                   textAnchor="middle"
-                  fontSize="11"
+                  fontSize={fontSize.xs}
                   fill={active === i ? color.textPrimary : color.textSecondary}
                   fontFamily={fontFamily.sans}
                 >

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alarm, color, cssVariables, fontSize, GRID_PX, inkOn, mix, pigment, space, voltageLevel, wallSize } from "./index";
+import { alarm, color, cssVariables, fontSize, GRID_PX, inkOn, mix, pigment, space, strokeWidth, voltageLevel, wallSize } from "./index";
 
 /** WCAG relative luminance of an sRGB hex colour. */
 function luminance(hex: string): number {
@@ -83,6 +83,11 @@ describe("ui-tokens", () => {
 
   it("keeps every spacing value on the 8 px grid (DESIGN §4)", () => {
     for (const v of Object.values(space)) expect(v % GRID_PX).toBe(0);
+  });
+
+  it("draws lines in four widths, the grid on a whole pixel (DESIGN §3)", () => {
+    expect(Object.values(strokeWidth)).toEqual([1, 1.5, 2, 4]);
+    expect(cssVariables()["--stroke-main"]).toBe("2px");
   });
 
   it("derives the strokes from the neutrals instead of choosing them", () => {

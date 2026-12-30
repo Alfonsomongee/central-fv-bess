@@ -10,15 +10,17 @@
  * Each series wears the pigment of its entity (DESIGN §2); references are neutral, and the ISA-18.2 alarm
  * amber appears on the POI limit line only while `poi_limit_active` is binding.
  */
-import { alarm, color, fontFamily } from "@vega/ui-tokens";
+import { alarm, color, strokeWidth } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { axisFont, crispAxes, labelRoom, redrawWithFont } from "../charts/plotStyle";
 import { formatRedataTimestamp, plantShareAt, type GridDemand } from "../data/redata";
 import type { Registry } from "../data/registry";
 import type { RunData } from "../data/run";
 import { valueAt } from "../data/store";
+import { crispStroke } from "../draw/pixels";
 import { useLocale } from "../i18n";
 import { usePageMessages } from "../i18n/pages";
 import { usePhone } from "../layout/usePhone";
@@ -59,28 +61,24 @@ function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlo
           const ctx = u.ctx;
           const dpr = uPlot.pxRatio;
           ctx.save();
-          ctx.setLineDash([]);
           // Static zero reference hairline (ISA-101 neutral grey, never alarm yellow).
           if (zeroLineAxis) {
             const y0 = u.valToPos(0, zeroLineAxis, true);
             if (Number.isFinite(y0) && y0 >= u.bbox.top && y0 <= u.bbox.top + u.bbox.height) {
               ctx.strokeStyle = color.controlRoomNormal;
-              ctx.lineWidth = 1;
-              ctx.setLineDash([4, 4]);
+              const level = crispStroke(ctx, strokeWidth.grid, dpr, [4, 4])(y0);
               ctx.beginPath();
-              ctx.moveTo(u.bbox.left, y0);
-              ctx.lineTo(u.bbox.left + u.bbox.width, y0);
+              ctx.moveTo(u.bbox.left, level);
+              ctx.lineTo(u.bbox.left + u.bbox.width, level);
               ctx.stroke();
-              ctx.setLineDash([]);
             }
           }
           // Vertical cursor + crisp 3 px dot on the primary series at the active step.
           const idx = stepRef.current;
-          const x = u.valToPos(idx, "x", true);
-          if (Number.isFinite(x)) {
+          const at = u.valToPos(idx, "x", true);
+          if (Number.isFinite(at)) {
             ctx.strokeStyle = color.textSecondary;
-            ctx.lineWidth = 1;
-            ctx.setLineDash([]);
+            const x = crispStroke(ctx, strokeWidth.grid, dpr)(at);
             ctx.beginPath();
             ctx.moveTo(x, u.bbox.top);
             ctx.lineTo(x, u.bbox.top + u.bbox.height);
@@ -95,7 +93,7 @@ function cursorPlugin(stepRef: { current: number }, zeroLineAxis?: string): uPlo
                 ctx.arc(x, y, 3 * dpr, 0, Math.PI * 2);
                 ctx.fillStyle = color.textPrimary;
                 ctx.fill();
-                ctx.lineWidth = 1.5 * dpr;
+                ctx.lineWidth = strokeWidth.series * dpr;
                 ctx.strokeStyle = color.surface;
                 ctx.stroke();
               }
@@ -146,10 +144,11 @@ function TrendPlot({
       axes: [...axes],
       series: [{}, ...series],
       ...(bands ? { bands: [...bands] } : {}),
-      plugins: [cursorPlugin(stepRef, zeroLineAxis)],
+      plugins: [crispAxes, cursorPlugin(stepRef, zeroLineAxis)],
     };
     const plot = new uPlot(opts, data, host);
     plotRef.current = plot;
+    redrawWithFont(plot);
 
     const onClick = (ev: MouseEvent) => {
       const rect = plot.over.getBoundingClientRect();
@@ -214,7 +213,6 @@ function TrendPlot({
   );
 }
 
-const AXIS_FONT = `11px ${fontFamily.data}`;
 const GRID_STROKE = color.trendGrid;
 
 function xAxis(localTime: readonly string[]): uPlot.Axis {
@@ -231,9 +229,9 @@ function xAxis(localTime: readonly string[]): uPlot.Axis {
   return {
     size: 24,
     stroke: color.textSecondary,
-    font: AXIS_FONT,
-    grid: { stroke: GRID_STROKE, width: 1 },
-    ticks: { stroke: color.line, width: 1, size: 4 },
+    font: axisFont,
+    grid: { stroke: GRID_STROKE, width: strokeWidth.grid },
+    ticks: { stroke: color.line, width: strokeWidth.grid, size: 4 },
     splits: () => marks,
     values: (_u, vals) => vals.map((v) => localTime[Math.round(v)] ?? ""),
   };
@@ -246,15 +244,15 @@ function yAxis(label: string, locale: Locale): uPlot.Axis {
   return {
     scale: "y",
     side: SIDE_LEFT,
-    size: 48,
+    size: labelRoom(48),
     stroke: color.textSecondary,
-    font: AXIS_FONT,
-    grid: { stroke: GRID_STROKE, width: 1 },
-    ticks: { stroke: color.line, width: 1, size: 4 },
+    font: axisFont,
+    grid: { stroke: GRID_STROKE, width: strokeWidth.grid },
+    ticks: { stroke: color.line, width: strokeWidth.grid, size: 4 },
     values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
     label,
-    labelSize: 12,
-    labelFont: AXIS_FONT,
+    labelSize: 14,
+    labelFont: axisFont,
   };
 }
 
@@ -291,9 +289,9 @@ export function TrendCharts({
   );
   const poiSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, fill: color.trendFill },
-      { stroke: limitStroke, width: 1.2, dash: [5, 4] },
-      { stroke: color.sunEdge, width: 1.4, dash: [2, 3] },
+      { stroke: color.textPrimary, width: strokeWidth.main, fill: color.trendFill },
+      { stroke: limitStroke, width: strokeWidth.series, dash: [5, 4] },
+      { stroke: color.sunEdge, width: strokeWidth.series, dash: [2, 3] },
     ],
     [limitStroke],
   );
@@ -309,9 +307,9 @@ export function TrendCharts({
   );
   const pvSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.sunEdge, width: 1.8, fill: color.sunWash },
-      { stroke: color.textSecondary, width: 1.3, dash: [5, 3] },
-      { stroke: color.controlRoomNormal, width: 1.1, dash: [2, 3] },
+      { stroke: color.sunEdge, width: strokeWidth.main, fill: color.sunWash },
+      { stroke: color.textSecondary, width: strokeWidth.series, dash: [5, 3] },
+      { stroke: color.controlRoomNormal, width: strokeWidth.series, dash: [2, 3] },
     ],
     [],
   );
@@ -322,7 +320,7 @@ export function TrendCharts({
   const pvScales = useMemo<uPlot.Scales>(() => ({ y: { auto: true } }), []);
 
   const bessData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.bessMw], [trends]);
-  const bessSeries = useMemo<uPlot.Series[]>(() => [{ stroke: color.battery, width: 1.8, fill: color.batteryWash, fillTo: 0 }], []);
+  const bessSeries = useMemo<uPlot.Series[]>(() => [{ stroke: color.battery, width: strokeWidth.main, fill: color.batteryWash, fillTo: 0 }], []);
   const bessAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("MW", locale)], [xAx, locale]);
   const bessScales = useMemo<uPlot.Scales>(
     () => ({ y: { range: [-trends.bessPowerNomMw * 1.12, trends.bessPowerNomMw * 1.12] } }),
@@ -336,7 +334,7 @@ export function TrendCharts({
   const priceData = useMemo<uPlot.AlignedData>(() => [trends.x, trends.priceEurPerMwh], [trends]);
   const stepped = useMemo(() => uPlot.paths.stepped?.({ align: 1 }), []);
   const priceSeries = useMemo<uPlot.Series[]>(
-    () => [{ stroke: color.textPrimary, width: 1.6, ...(stepped ? { paths: stepped } : {}) }],
+    () => [{ stroke: color.textPrimary, width: strokeWidth.main, ...(stepped ? { paths: stepped } : {}) }],
     [stepped],
   );
   const priceAxes = useMemo<uPlot.Axis[]>(() => [xAx, yAxis("€/MWh", locale)], [xAx, locale]);
@@ -349,8 +347,8 @@ export function TrendCharts({
   );
   const gridSeries = useMemo<uPlot.Series[]>(
     () => [
-      { stroke: color.textPrimary, width: 1.8, spanGaps: false },
-      { stroke: color.textSecondary, width: 1.2, dash: [5, 3], spanGaps: false },
+      { stroke: color.textPrimary, width: strokeWidth.main, spanGaps: false },
+      { stroke: color.textSecondary, width: strokeWidth.series, dash: [5, 3], spanGaps: false },
     ],
     [],
   );

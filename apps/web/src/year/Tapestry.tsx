@@ -1,6 +1,7 @@
 /** The year as a tapestry: days across, hours up, in the order of the field above it and with the same cursor. */
 import { useEffect, useMemo, useRef, type PointerEvent } from "react";
 import type { YearRasterData } from "../data/yearRaster";
+import { sizeCanvas } from "../draw/pixels";
 import { useLocale } from "../i18n";
 import { usePageMessages } from "../i18n/pages";
 import { monthLabel } from "./format";
@@ -44,24 +45,17 @@ export function Tapestry({
     small.getContext("2d")?.putImageData(image, 0, 0);
     // A day is not a whole number of pixels wide: each pixel takes its share of the days that it holds, so that all of them measure the same.
     const weave = (): void => {
-      const [w, h] = [el.clientWidth, el.clientHeight].map((v) => Math.round(v * window.devicePixelRatio)) as [number, number];
-      if (w === 0 || h === 0) return;
+      const { width: w, height: h } = el;
       const [across, up] = [Math.ceil(w / days), Math.ceil(h / quarters)];
       const large = new OffscreenCanvas(days * across, quarters * up);
       const whole = large.getContext("2d");
       if (!whole) return;
       whole.imageSmoothingEnabled = false;
       whole.drawImage(small, 0, 0, large.width, large.height);
-      el.width = w;
-      el.height = h;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(large, 0, 0, w, h);
     };
-    const watch = new ResizeObserver(weave);
-    watch.observe(el);
-    return () => {
-      watch.disconnect();
-    };
+    return sizeCanvas(el, weave);
   }, [raster, ratedMw]);
 
   const at = (e: PointerEvent<HTMLElement>): YearCell => {

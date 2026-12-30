@@ -4,9 +4,11 @@
  * together; with `zoomable`, a drag across the plot narrows the x range for every chart that shares `zoom`.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { strokeWidth } from "@vega/ui-tokens";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { coversAll, nextCursorIndex } from "./cursorNav";
+import { crispAxes, redrawWithFont } from "./plotStyle";
 
 export type XRange = readonly [number, number];
 
@@ -76,17 +78,18 @@ export function CursorPlot({
         cursor: {
           x: true,
           y: false,
-          points: { size: 7, width: 1.5 },
+          points: { size: 7, width: strokeWidth.series },
           drag: zoomable ? { x: true, y: false, setScale: true } : { x: false, y: false, setScale: false },
           ...(syncKey ? { sync: { key: syncKey } } : {}),
         },
         select: { show: zoomable, left: 0, top: 0, width: 0, height: 0 },
-        plugins: [...(options.plugins ?? []), interaction],
+        plugins: [...(options.plugins ?? []), crispAxes, interaction],
       },
       data,
       host,
     );
     plotRef.current = plot;
+    redrawWithFont(plot);
     const initial = zoomRef.current;
     if (initial) plot.setScale("x", { min: initial[0], max: initial[1] });
     const ro = new ResizeObserver(() => {

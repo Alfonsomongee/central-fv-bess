@@ -375,8 +375,9 @@
   top: -3px;
   bottom: 0;
   width: 1px;
+  /* A margin, not a transform: half a pixel moved by a transform smears the line over two. */
+  margin-left: -0.5px;
   background: var(--color-text);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 

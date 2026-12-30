@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   areaPath,
+  tuckUnder,
   profileSummary,
   fractionOf,
   hourTicks,
@@ -136,5 +137,12 @@ describe("DST transition timelines (92 and 100 quarters)", () => {
       expect(areaPath(values, 60, 20)).not.toContain("NaN");
       expect(stepLinePath(values, -10, 60, 20)).not.toContain("NaN");
     }
+  });
+});
+
+describe("tuckUnder", () => {
+  it("keeps what shows above the layer on top and sinks the rest below its edge", () => {
+    // Over the upper layer: untouched. Level with it or under it: a margin below, never under zero.
+    expect(tuckUnder([10, 6, 3, 0], [6, 6, 8, 0], 1)).toEqual([10, 5, 3, 0]);
   });
 });

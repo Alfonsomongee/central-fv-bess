@@ -3,6 +3,7 @@ import { formatNumber, formatQuantity } from "@vega/units";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { useLocation } from "wouter";
 import { savesData } from "../data/connection";
+import { sizeCanvas } from "../draw/pixels";
 import { routeMeta, useLocale, useMessages } from "../i18n";
 import { formatRunDate } from "../story/runDate";
 import { prefersReducedMotion } from "../story/storyStore";
@@ -129,20 +130,7 @@ export function HoldCover({ live, onFilm }: { readonly live: boolean; /** Null w
     };
   }, [hasDay, format, paint]);
 
-  useEffect(() => {
-    const el = canvas.current;
-    if (!el) return undefined;
-    const size = new ResizeObserver(() => {
-      const scale = Math.min(2, window.devicePixelRatio || 1);
-      el.width = Math.round(el.clientWidth * scale);
-      el.height = Math.round(el.clientHeight * scale);
-      paint();
-    });
-    size.observe(el);
-    return () => {
-      size.disconnect();
-    };
-  }, [paint]);
+  useEffect(() => (canvas.current ? sizeCanvas(canvas.current, paint) : undefined), [paint]);
 
   // The system may take the finger or the page away: the day waits, and nothing is sold.
   useEffect(() => {

@@ -234,6 +234,7 @@ b {
 }
 
 .hiw-strip__label {
+  margin-bottom: var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
 }
@@ -241,14 +242,14 @@ b {
 .hiw-strip__svg {
   display: block;
   width: 100%;
-  height: auto;
   overflow: visible;
 }
 
 .hiw-strip__axis,
 .hiw-strip__tick {
   stroke: var(--color-line);
-  stroke-width: 1;
+  stroke-width: var(--stroke-grid);
+  shape-rendering: crispEdges;
 }
 
 .hiw-strip__tick-text {
@@ -259,12 +260,13 @@ b {
 .hiw-strip__dot {
   fill: var(--color-bg);
   stroke: var(--color-text-secondary);
-  stroke-width: 2;
+  stroke-width: var(--stroke-main);
 }
 
 .hiw-strip__plant {
   stroke: var(--color-text);
-  stroke-width: 2;
+  stroke-width: var(--stroke-main);
+  shape-rendering: crispEdges;
 }
 
 .hiw-strip__plant-text {

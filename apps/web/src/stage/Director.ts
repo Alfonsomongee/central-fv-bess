@@ -5,6 +5,7 @@
 import { Raycaster, Vector2, Vector3 } from "three/webgpu";
 import type { BessBlock, FieldLayout, Rect } from "../data/layout";
 import { registryNumber, type Registry } from "../data/registry";
+import { watchDensity } from "../draw/pixels";
 import { fromScene } from "../scene/frame";
 import { panLimits } from "../scene/panLimits";
 import { loadInterior, loadStageAssets } from "./assets";
@@ -77,6 +78,7 @@ export class Director {
   /** Pages that have had the canvas: what one of them left half done does not go on in the next. */
   private visit = 0;
   private readonly observer: ResizeObserver;
+  private unwatchDensity: (() => void) | null = null;
   private down: readonly [number, number] | null = null;
 
   static async create(options: { readonly layout: FieldLayout; readonly registry: Registry; readonly quality: StageQuality; readonly forceWebGL: boolean }): Promise<Director> {
@@ -129,6 +131,10 @@ export class Director {
     this.canvas.style.touchAction = events.fixed ? "pan-y" : "none";
     host.prepend(this.canvas);
     this.observer.observe(host);
+    // The host keeps its size when only the density of the screen changes.
+    this.unwatchDensity = watchDensity(() => {
+      this.fit();
+    });
     this.fit();
     this.dirty = true;
   }
@@ -137,6 +143,8 @@ export class Director {
     cancelAnimationFrame(this.handle);
     this.handle = 0;
     this.observer.disconnect();
+    this.unwatchDensity?.();
+    this.unwatchDensity = null;
     this.canvas.remove();
     this.events = null;
     this.view = null;

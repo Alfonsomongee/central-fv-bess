@@ -1,11 +1,12 @@
-import { color } from "@vega/ui-tokens";
+import { color, strokeWidth } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale, type Unit } from "@vega/units";
 import { useMemo } from "react";
 import uPlot from "uplot";
 import { ChartFigure } from "../charts/ChartFigure";
 import { CursorPlot, type XRange } from "../charts/CursorPlot";
 import { dayLabel } from "./format";
-import { axisStyle } from "../charts/plotStyle";
+import { axisStyle, labelRoom } from "../charts/plotStyle";
+import { crispStroke } from "../draw/pixels";
 
 const CHART_HEIGHT = 190;
 /** Seconds in the shortest month, the tick step below which the x axis names the day. */
@@ -54,11 +55,10 @@ export function YearChart({
             const ctx = u.ctx;
             ctx.save();
             ctx.strokeStyle = color.textPrimary;
-            ctx.lineWidth = 1;
-            ctx.setLineDash([4, 4]);
+            const level = crispStroke(ctx, strokeWidth.grid, uPlot.pxRatio, [4, 4])(y);
             ctx.beginPath();
-            ctx.moveTo(u.bbox.left, y);
-            ctx.lineTo(u.bbox.left + u.bbox.width, y);
+            ctx.moveTo(u.bbox.left, level);
+            ctx.lineTo(u.bbox.left + u.bbox.width, level);
             ctx.stroke();
             ctx.restore();
           },
@@ -85,7 +85,7 @@ export function YearChart({
         },
         {
           ...axisStyle,
-          size: 56,
+          size: labelRoom(56),
           values: (_u: uPlot, vals: number[]) => vals.map((v) => formatNumber(v, { digits: 0, locale })),
         },
       ],
@@ -93,7 +93,7 @@ export function YearChart({
         {},
         ...lines.map((l, idx) => ({
           stroke: l.stroke,
-          width: idx === lines.length - 1 || lines.length === 1 ? 1.4 : 1.1,
+          width: idx === lines.length - 1 || lines.length === 1 ? strokeWidth.series : strokeWidth.grid,
           ...(!band && (l.stroke === color.battery || lines.length === 1) ? { fill: color.trendFill } : {}),
           ...(l.dash ? { dash: l.dash } : {}),
           points: { show: false },

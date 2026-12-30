@@ -124,6 +124,8 @@ export class FrameReel {
     const under = this.bitmap(series, nearest);
     const over = share > FAINT ? this.bitmap(series, pair.after) : null;
     const { width, height } = ctx.canvas;
+    // The pictures are smaller than the canvas on a dense screen: they are enlarged once, and as well as the browser can.
+    ctx.imageSmoothingQuality = "high";
     const put = (picture: ImageBitmap, opacity: number): void => {
       // Covers the canvas, as `object-fit: cover` does with the first picture.
       const k = Math.max(width / picture.width, height / picture.height);

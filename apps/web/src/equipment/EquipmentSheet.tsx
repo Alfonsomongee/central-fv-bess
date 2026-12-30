@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "../a11y/useDialogFocus";
+import { useStrokes } from "../draw/useStrokes";
 import { useSmallStage } from "../layout/usePhone";
 import { color } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity } from "@vega/units";
@@ -69,6 +70,7 @@ export function EquipmentSheet({
   useDialogFocus(rootRef, { trap });
   const t = usePageMessages();
   const locale = useLocale();
+  const line = useStrokes();
   const [activeTerm, setActiveTerm] = useState<ActiveGlossaryTerm | null>(null);
 
   useEffect(() => {
@@ -134,13 +136,13 @@ export function EquipmentSheet({
             >
               <path d={sparklineAreaPath(series, TREND_W, TREND_H)} fill={PIGMENT[signal.labelKey].area} />
               {zero !== null && (
-                <line x1={0} x2={TREND_W} y1={zero} y2={zero} stroke={color.line} strokeWidth={1} strokeDasharray="3 3" />
+                <line x1={0} x2={TREND_W} y1={zero} y2={zero} stroke={color.line} strokeWidth={line.grid} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" shapeRendering="crispEdges" />
               )}
               <polyline
                 points={sparklinePoints(series, TREND_W, TREND_H)}
                 fill="none"
                 stroke={PIGMENT[signal.labelKey].line}
-                strokeWidth={1.6}
+                strokeWidth={line.main}
                 vectorEffect="non-scaling-stroke"
               />
               <line
@@ -150,7 +152,9 @@ export function EquipmentSheet({
                 y2={TREND_H}
                 stroke={color.textPrimary}
                 strokeOpacity={0.55}
-                strokeWidth={1}
+                strokeWidth={line.grid}
+                vectorEffect="non-scaling-stroke"
+                shapeRendering="crispEdges"
               />
             </svg>
             {cursorPt && (
