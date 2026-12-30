@@ -17,8 +17,8 @@ Ninguna cifra, serie ni texto cambia.
 - **Márgenes**: la barra, los títulos y el contenido comparten un eje izquierdo (16 px en el móvil, 24 px desde tableta).
 - En «El año», la franja entre el precio mínimo y máximo de cada día pasa de almagra (el color de lo que se pierde) a gris.
 - En el móvil, las secciones de «Hoy» se separan 16 px en lugar de 24.
-- Las leyendas de los dibujos tienen la misma forma; las separaciones sueltas pasan a la rejilla de 8 y 4; se van dos puntos de corte y los que
-  quedan están en `docs/DESIGN.md` §4.
+- Las leyendas de los dibujos tienen la misma forma; las separaciones sueltas pasan a la rejilla de 8 y 4; las páginas de lectura pasan a una columna
+  a 1100 px (antes, a 1000), como la sala de control. Los puntos de corte que quedan están en `docs/DESIGN.md` §4.
 
 ### Nitidez
 Ninguna cifra, serie ni texto cambia.
