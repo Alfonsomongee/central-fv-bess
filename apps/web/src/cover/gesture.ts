@@ -45,7 +45,11 @@ const letGo = (hold: Hold, day: Span): Hold => ({ ...hold, phase: "selling", lat
 
 export function press(hold: Hold, day: Span, now: number): Hold {
   if (hold.phase === "selling") return hold;
-  if (hold.phase === "storing") return hold.latched ? letGo(hold, day) : hold;
+  if (hold.phase === "storing") {
+    if (!hold.latched) return hold;
+    // A double tap is the habit of one tap, not a wish to sell; if the finger stays down, it is a press.
+    return now - hold.pressedAt < TAP_MS ? { ...hold, latched: false, pressedAt: now } : letGo(hold, day);
+  }
   const from = hold.phase === "paused" ? hold.at : day.start;
   return { ...hold, phase: "storing", at: from, release: null, latched: false, pressedAt: now };
 }

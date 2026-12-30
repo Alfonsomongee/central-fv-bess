@@ -36,6 +36,14 @@ describe("the gesture of the cover", () => {
     expect(lift(second, DAY, 9050)).toBe(second);
   });
 
+  it("takes a double tap for one, and a tap that turns into a press for a press", () => {
+    const tapped = lift(storing(), DAY, 1080);
+    const again = press(run(tapped, 0.15), DAY, 1230);
+    expect(again).toMatchObject({ phase: "storing", release: null });
+    expect(lift(again, DAY, 1310)).toMatchObject({ phase: "storing", latched: true, release: null });
+    expect(lift(run(again, 2), DAY, 3230).phase).toBe("selling");
+  });
+
   it("can be played with taps alone, without a pointer", () => {
     const first = tap(atRest(DAY), DAY, 0);
     expect(first).toMatchObject({ phase: "storing", latched: true });

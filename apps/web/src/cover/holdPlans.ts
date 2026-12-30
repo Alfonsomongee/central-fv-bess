@@ -112,7 +112,7 @@ export const isWorthless = (day: HoldDay, at: number): boolean => priceAt(day, a
 const NOTHING_SHARE = 0.05;
 const GOOD_SHARE = 0.8;
 /** Points of charge over the reserve that make a leftover worth telling. */
-const LEFTOVER_PCT = 10;
+const LEFTOVER_PCT = 10; // check-no-domain-literals: allow (chooses a sentence; it is not a value of the plant)
 
 export type Verdict = "kept" | "wasted" | "best" | "leftover" | "good" | "early";
 

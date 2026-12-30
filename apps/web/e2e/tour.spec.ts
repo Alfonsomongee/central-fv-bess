@@ -197,7 +197,7 @@ for (const viewport of [
     await expect(amounts).toHaveText([/€/, /€/]);
     // The place is written in lower case, not in capitals (ADR 0021).
     expect(await page.locator(".cover").evaluate((el) => [...el.querySelectorAll("*")].filter((e) => getComputedStyle(e).textTransform !== "none").length)).toBe(0);
-    await expect(page.locator(".cover__basis")).toContainText("imaginada");
+    await expect(page.locator(".cover__bar--without")).toContainText("contrafactual");
     await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
   });
 }

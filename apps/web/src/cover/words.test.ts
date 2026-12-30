@@ -26,7 +26,11 @@ describe("what the cover says", () => {
     expect(sentenceOf(day, lift(holding("14:00"), day, 5000))).toBe("coverSellingWorthless");
     const sold = advance(lift(holding("18:00"), day, 5000), day, 2.2, false);
     expect(sold.phase).toBe("selling");
-    expect(buttonOf(day, sold)).toBe("coverEmpty");
+    expect(said(sold)).toEqual(["coverSold", "coverEmpty"]);
+    // The price rises while it sells.
+    const rising = lift(holding("18:15"), day, 5000);
+    expect(sentenceOf(day, rising)).toBe("coverSellingWorthless");
+    expect(sentenceOf(day, { ...rising, at: at("19:30") })).toBe("coverSelling");
   });
 
   it("has a sentence for every hour at which the day can end, in both languages", () => {

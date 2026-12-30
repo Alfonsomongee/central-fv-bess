@@ -20,6 +20,8 @@ const LONGEST_FRAME_MS = 50;
 /** Seconds that the battery takes to light up or go out in the picture. */
 const FADE_S = 0.18;
 const HOLD_KEYS = [" ", "Enter"];
+/** A click this soon after a pointer is the one that the pointer makes. */
+const CLICK_AFTER_MS = 500;
 
 const write = (el: HTMLElement | null, text: string): void => {
   if (el && el.textContent !== text) el.textContent = text;
@@ -169,15 +171,18 @@ export function HoldCover({ live, onFilm }: { readonly live: boolean; /** Null w
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${search === "" ? "" : `?${search}`}`);
   }, [day, phase, release, location]);
 
-  /** A pointer or a key already did what the click that follows would do. */
-  const handled = useRef(false);
+  /** The finger that holds the button. Another one on it changes nothing. */
+  const finger = useRef<number | null>(null);
+  /** When a pointer last touched the button: it already did what the click that follows would do. */
+  const touchedAt = useRef(Number.NEGATIVE_INFINITY);
   const act = (change: typeof press): void => {
     play((h, d) => change(h, d, performance.now()));
     wake();
   };
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>): void => {
-    if (e.button !== 0) return;
-    handled.current = true;
+    touchedAt.current = performance.now();
+    if (e.button !== 0 || (finger.current !== null && !e.isPrimary)) return;
+    finger.current = e.pointerId;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -251,12 +256,14 @@ export function HoldCover({ live, onFilm }: { readonly live: boolean; /** Null w
             disabled={!day}
             data-phase={phase ?? undefined}
             onPointerDown={onPointerDown}
-            onPointerUp={() => {
+            onPointerUp={(e) => {
+              touchedAt.current = performance.now();
+              if (e.pointerId !== finger.current) return;
+              finger.current = null;
               act(lift);
             }}
             onPointerCancel={() => {
-              // No click follows a finger that was taken away.
-              handled.current = false;
+              finger.current = null;
               play(interrupt);
             }}
             onContextMenu={(e) => {
@@ -269,8 +276,7 @@ export function HoldCover({ live, onFilm }: { readonly live: boolean; /** Null w
             }}
             onClick={() => {
               // Only a screen reader or a switch clicks without a pointer: one tap to begin, another to sell.
-              if (!handled.current) act(tap);
-              handled.current = false;
+              if (performance.now() - touchedAt.current > CLICK_AFTER_MS) act(tap);
             }}
           >
             <span className="cover__does">{t[does]}</span>

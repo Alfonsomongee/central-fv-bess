@@ -50,7 +50,7 @@ test.describe("without a scene", () => {
   test("says what is seen and what can be done, with no money yet", async ({ page }) => {
     await openCover(page);
     await expect(page.locator(".cover__title")).toHaveText("¿Qué gana una planta solar por tener una batería?");
-    await expect(sentence(page)).toHaveText("En rojo, el sol que nadie compra a mediodía. De noche sí lo pagan.");
+    await expect(sentence(page)).toHaveText("En rojo, el sol por el que nadie paga a mediodía. De noche sí pagan.");
     await expect(clock(page)).toHaveText("12:00");
     await expect(hold(page)).toContainText("Mantén pulsado para guardarlo");
     await expect(amounts(page)).toHaveCount(0);
@@ -66,7 +66,7 @@ test.describe("without a scene", () => {
     const chart = await page.locator(".cover__chart").boundingBox();
     await pressHold(page);
     await reach(page, "13:15");
-    await expect(sentence(page)).toHaveText("El sol que sobraba entra en la batería. Suelta cuando quieras venderlo.");
+    await expect(sentence(page)).toHaveText("La batería guarda sol que se perdía. Suelta cuando quieras venderlo.");
     await expect(page.locator(".cover__price")).toContainText("€/MWh");
     await reach(page, "20:30");
     await expect(page.locator(".cover__charge")).toHaveText(/^9\d\s%$/);
@@ -84,7 +84,8 @@ test.describe("without a scene", () => {
     expect(euros(without)).toBeLessThan(euros(yours));
     // The counterfactual is told as such, and so is the money of a simulation.
     await expect(page.locator(".cover__basis")).toContainText("simulado");
-    await expect(page.locator(".cover__basis")).toContainText("la planta sin batería es imaginada");
+    await expect(page.locator(".cover__basis")).toContainText("Ingreso bruto");
+    await expect(page.locator(".cover__bar--without")).toContainText("contrafactual");
     // The result takes its room from the picture: what is under the finger does not move.
     expect(await hold(page).boundingBox()).toEqual(before);
     expect(await page.locator(".cover__chart").boundingBox()).toEqual(chart);
@@ -143,6 +144,19 @@ test.describe("without a scene", () => {
     await hold(page).click();
     await expect(hold(page)).toContainText("Toca para vender");
     expect((await clock(page).innerText()) >= at).toBe(true);
+  });
+
+  test("a second finger on the button changes nothing", async ({ page }) => {
+    await openCover(page);
+    await pressHold(page);
+    await reach(page, "13:30");
+    const second = { pointerId: 7, isPrimary: false, button: 0, pointerType: "touch" };
+    await hold(page).dispatchEvent("pointerdown", second);
+    await hold(page).dispatchEvent("pointerup", second);
+    await reach(page, "15:00");
+    await expect(hold(page)).toHaveAttribute("data-phase", "storing");
+    await page.mouse.up();
+    await expect(hold(page)).toHaveAttribute("data-phase", "selling");
   });
 
   test("a day that is never let go ends with the battery full and says so", async ({ page }) => {
