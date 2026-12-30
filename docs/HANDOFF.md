@@ -113,6 +113,16 @@ Formato de cada entrada:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
 
+### 2026-12-30 — Claude Code — «Seguir» en el móvil (`fix/phone-next-beat`)
+- Rama / PR / commit: rama `fix/phone-next-beat` desde `8dea1bb`, que se fusiona con el CI en verde. Antes, el mismo día, se fusionó el PR #157
+  (`8dea1bb`, la portada), también con el CI en verde, y se comprobó en producción.
+- Hecho: el arreglo que resume `CHANGELOG.md` en «El recorrido en el móvil», pedido por el autor.
+- La causa, para quien toque `src/story/StoryReel.tsx`: con `scroll-snap`, el navegador recoloca solo el plano anclado cuando cambia el alto de los
+  planos. Sumarle además la diferencia la cuenta dos veces. Por eso la distancia entre el texto y su plano **se fija**, no se suma,
+  y no se mide mientras los planos se hayan movido sin que `ResizeObserver` lo haya dicho aún.
+- Comprobado con la escena, de 1.0 a 5.0 y a 0 px en cada plano: 390 × 844, 360 × 640 y 844 × 390. En 1280 × 720, sin escena.
+- Desviaciones de CLAUDE.md o del plan: ninguna. Preguntas abiertas para el autor: ninguna.
+
 ### 2026-12-30 — Claude Code — la portada es la batería (`feat/aguanta`)
 - Rama / PR / commit: rama `feat/aguanta` desde `a7c2951`, PR #157, que se fusiona con el CI en verde. Antes, el 2026-12-29, se fusionaron con el CI en verde el PR 155 (`c2ecf52`, mejora de la
   web) y el PR 156 (`a7c2951`, los 49 programas de la portada, con el cambio de esquema aprobado por el autor).
@@ -128,7 +138,7 @@ Formato de cada entrada:
     si cambian la escena, su luz, el encuadre de la portada o el día publicado. La tarjeta de los enlaces, con `--only=og --gpu`.
   - En la portada no hay escena hasta que se cierra un día. Una prueba que la necesite abre `/?suelta=20:45`.
   - Los dibujos de `media/campaign/v4` llamados `portada` y `cierre` son de la portada anterior.
-- Pendiente, y ya estaba antes: en el móvil, con «Seguir», el plano 2.0 queda descuadrado 91 px y se salta el 3.0.
+- Pendiente, y ya estaba antes: en el móvil, con «Seguir», el plano 2.0 queda descuadrado 91 px y se salta el 3.0. Arreglado en la entrada de arriba.
 - Desviaciones de CLAUDE.md o del plan: ninguna.
 - Preguntas abiertas para el autor: ninguna. Las etiquetas de versión las pone el autor.
 - Salida de `pnpm check`: la parte de TypeScript, en verde (534 pruebas en `apps/web`), y contraste, literales, citas, ruff y mypy también. Todas las
