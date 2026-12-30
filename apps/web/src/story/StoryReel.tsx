@@ -39,6 +39,8 @@ export const StoryReel = memo(function StoryReel(content: BeatContent) {
   /** Beat a programmatic scroll is heading to: the ones crossed on the way do not count. */
   const heading = useRef<string | null>(null);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The text is on its way to the beat in force, and the reader has not taken it. */
+  const sliding = useRef(false);
 
   useEffect(() => {
     setNote(null);
@@ -52,6 +54,10 @@ export const StoryReel = memo(function StoryReel(content: BeatContent) {
       heading.current = null;
       if (settle.current !== null) clearTimeout(settle.current);
       settle.current = null;
+    };
+    const take = () => {
+      sliding.current = false;
+      free();
     };
     const observer = new IntersectionObserver(
       (entries) => {
@@ -80,18 +86,18 @@ export const StoryReel = memo(function StoryReel(content: BeatContent) {
       if (e.ctrlKey) return;
       const tall = [...root.querySelectorAll<HTMLElement>("[data-beat]")].some((el) => el.offsetHeight > root.clientHeight + 2);
       if (tall) {
-        free();
+        take();
         return;
       }
       e.preventDefault();
       push(e);
     };
     root.addEventListener("wheel", onWheel, { passive: false });
-    root.addEventListener("touchstart", free, { passive: true });
+    root.addEventListener("touchstart", take, { passive: true });
     return () => {
       observer.disconnect();
       root.removeEventListener("wheel", onWheel);
-      root.removeEventListener("touchstart", free);
+      root.removeEventListener("touchstart", take);
     };
   }, [run]);
 
@@ -110,6 +116,7 @@ export const StoryReel = memo(function StoryReel(content: BeatContent) {
     settle.current = setTimeout(() => {
       heading.current = null;
     }, SCROLL_SETTLE_MS);
+    sliding.current = Math.abs(root.scrollTop - section.offsetTop) > 1;
     root.scrollTo({ top: section.offsetTop, behavior: smooth ? "smooth" : "auto" });
     // From a mark of the chart, the keyboard follows the reader into the text.
     if (document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("ruler__mark")) {
@@ -117,19 +124,32 @@ export const StoryReel = memo(function StoryReel(content: BeatContent) {
     }
   }, [chapter, here]);
 
-  // A beat above that grows, when the letters or the year arrive, does not push the one in sight.
+  // The beats change height when the letters or the year arrive, when the readings take another line and when the
+  // phone is turned. The text keeps its distance to the beat in force. The distance is set and not added to: the
+  // browser snaps again by itself after some of those changes, and adding would count them twice.
   useEffect(() => {
     const root = reelRef.current;
     const section = root?.querySelector<HTMLElement>(`[data-slot="${here}"]`);
     if (!root || !section) return undefined;
     let top = section.offsetTop;
+    let distance = root.scrollTop - top;
+    const onScroll = () => {
+      // The beats have moved and the browser has snapped already: what changed is their place, not the distance.
+      if (section.offsetTop !== top) return;
+      distance = root.scrollTop - top;
+      if (Math.abs(distance) <= 1) sliding.current = false;
+    };
     const observer = new ResizeObserver(() => {
-      const moved = section.offsetTop - top;
-      top += moved;
-      if (moved !== 0) root.scrollBy({ top: moved, behavior: "instant" });
+      if (section.offsetTop === top) return;
+      top = section.offsetTop;
+      root.scrollTo({ top: top + distance, behavior: "instant" });
+      // That stopped the slide to this beat, if there was one: it goes on to where the beat is now.
+      if (sliding.current) root.scrollTo({ top, behavior: prefersReducedMotion() ? "instant" : "smooth" });
     });
+    root.addEventListener("scroll", onScroll, { passive: true });
     for (const el of root.querySelectorAll("[data-beat]")) observer.observe(el);
     return () => {
+      root.removeEventListener("scroll", onScroll);
       observer.disconnect();
     };
   }, [here]);
