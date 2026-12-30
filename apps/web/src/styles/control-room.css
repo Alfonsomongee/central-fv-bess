@@ -316,13 +316,23 @@
 }
 
 .sld__svg {
-  /* In units of the drawing, which the panel shows a little smaller. */
-  --sld-fs: 14px;
+  /* Text keeps its size on screen whatever the scale of the drawing, which the component puts in --sld-k. */
+  --sld-fs: calc(var(--fs-xs) / var(--sld-k, 1));
+  --sld-fs-md: calc(var(--fs-md) / var(--sld-k, 1));
 
   display: block;
   flex: 1 1 0;
   width: 100%;
   min-height: 260px;
+}
+
+/* Lines keep their width in px, and the upright and level ones fall on whole pixels. */
+.sld__svg :is(line, rect, circle, polyline, polygon) {
+  vector-effect: non-scaling-stroke;
+}
+
+.sld__svg :is(line, rect, polyline):not(.sld__oblique, .sld__breaker) {
+  shape-rendering: crispEdges;
 }
 
 .now--flat .sld__svg {
@@ -429,14 +439,14 @@
 .sld__label {
   fill: var(--color-text);
   font-family: var(--font-sans);
-  font-size: var(--fs-md);
+  font-size: var(--sld-fs-md);
   font-weight: 500;
 }
 
 .sld__val {
   font-family: var(--font-data);
   font-stretch: var(--stretch-data);
-  font-size: var(--fs-md);
+  font-size: var(--sld-fs-md);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }

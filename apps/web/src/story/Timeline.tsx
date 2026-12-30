@@ -21,11 +21,14 @@ import {
   seriesRange,
   stepLinePath,
   ticksClearOfNeedle,
+  tuckUnder,
 } from "./timelineProfile";
 
 const PROFILE_H = 100;
 /** Height of each lane in the viewBox units of its SVG (the CSS sets the pixels). */
 const LANE_VB = 100;
+/** How far a layer of power goes under the one that covers it, in viewBox units: over a pixel of either lane. */
+const TUCK_VB = 3;
 /** Fraction of the axis around the needle that keeps no hour label of its own (the needle prints its hour). */
 const NEEDLE_LABEL_GAP = 0.07;
 const NEEDLE_LABEL_GAP_MOBILE = 0.11;
@@ -83,8 +86,8 @@ const DayLanes = memo(function DayLanes({ run, patternId, alone }: { run: RunDat
       bands: nonPositiveIntervals(price),
       priceZeroY: LANE_VB - ((0 - priceMin) / (priceMax - priceMin)) * LANE_VB,
       showPriceZero: range.min < 0 && range.max > 0,
-      lost: areaPath(avail, top, LANE_VB),
-      battery: areaPath(throughBattery, top, LANE_VB),
+      lost: areaPath(tuckUnder(avail, throughBattery, (top * TUCK_VB) / LANE_VB), top, LANE_VB),
+      battery: areaPath(tuckUnder(throughBattery, toGrid, (top * TUCK_VB) / LANE_VB), top, LANE_VB),
       toGrid: areaPath(toGrid, top, LANE_VB),
       summary,
     };

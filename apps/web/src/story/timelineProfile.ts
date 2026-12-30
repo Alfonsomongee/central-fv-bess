@@ -47,6 +47,17 @@ function yOf(v: number, min: number, max: number, height: number): number {
 }
 
 /**
+ * The layer to draw under another one. Where it does not show above it, it goes `margin` below the upper edge:
+ * two shapes that end on the same edge leave a rim of the lower colour on it. Only for drawing.
+ */
+export function tuckUnder(lower: ArrayLike<number>, upper: ArrayLike<number>, margin: number): number[] {
+  return Array.from(lower, (v, i) => {
+    const top = finite(upper[i]);
+    return finite(v) > top ? finite(v) : Math.max(0, Math.min(finite(v), top - margin));
+  });
+}
+
+/**
  * Closed area under a non-negative series, from 0 up to `max`, as an SVG path.
  * Used for the silhouette of PV available and PV generated power.
  */

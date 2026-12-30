@@ -6,6 +6,18 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
 
+### Nitidez
+Ninguna cifra, serie ni texto cambia.
+
+- Los lienzos (portada, tapiz del año, curvas y escena) usan los píxeles de la pantalla y se rehacen al cambiar de densidad. La portada ya no
+  se remuestrea dos veces en pantallas de 3×. La escena sigue su tope de calidad.
+- Rejillas, ejes, líneas de cero, cursores y la aguja del día caen en píxeles enteros. Los ejes miden 13 px y se vuelven a dibujar cuando
+  llega la fuente.
+- **Unifilar**: el texto mide 13 y 16 px en cualquier pantalla, las líneas miden lo mismo a cualquier escala y las bandas de potencia muy
+  finas ya no asoman medio píxel bajo las barras.
+- **Proyectos del BOE**: las dos franjas se dibujan a su ancho (en el móvil el texto medía 6 px) y los puntos que se pisarían se apilan.
+- La curva de potencia del día pierde el filo oscuro que aparecía sobre el ocre, y las barras por meses, los bordes pálidos.
+
 ### El recorrido en el móvil
 - **«Seguir» ya no se salta planos ni deja el texto a medias.** Cuando las lecturas del zócalo pasaban de una a dos líneas, el texto se recolocaba
   dos veces: una el navegador y otra la web. El plano 2.0 quedaba 91 px fuera de sitio y el 3.0 se saltaba. Tampoco se descuadra ya al girar el móvil

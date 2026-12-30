@@ -53,6 +53,14 @@ Tamaños: 13 rótulos, 16 texto, 20 títulos de sección, 28 títulos de página
 todo valor que cambia. Los párrafos de lectura miden unos 66 caracteres. Las magnitudes se escriben solo con
 `packages/units`: coma decimal en español, punto en inglés, espacio fino antes de la unidad.
 
+El texto de gráficas y diagramas mide en pantalla lo que dice su tamaño, 13 o 16 px, sea cual sea la escala del
+dibujo, y un eje crece hasta donde quepa su cifra más larga. Los trazos tienen cuatro grosores (`strokeWidth`):
+1 para la rejilla, las conexiones y las líneas de cero, de umbral y de cursor; 1,5 para las series que acompañan,
+sus límites y los contornos de los símbolos del unifilar; 2 para la serie de la que trata la gráfica y las muestras
+de las leyendas; y 4 para las barras del unifilar. En las series densas del año, un punto por día, la principal baja
+a 1,5 y las que acompañan a 1. Cada grosor se redondea a píxeles enteros del dispositivo
+(`apps/web/src/draw/pixels.ts`), y los lienzos tienen esos mismos píxeles, también al cambiar de pantalla o de zoom.
+
 ## 4. Composición
 - **El día y el año:** barra de cal, escena panorámica, gráfica y zócalo pintado, en ese orden y a todo lo ancho.
 - **El zócalo es la voz de la página:** la cifra del momento, qué es, una frase y las lecturas. Cambia de pigmento

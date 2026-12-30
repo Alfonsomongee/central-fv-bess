@@ -1,9 +1,11 @@
-import { color, fontFamily } from "@vega/ui-tokens";
+import { color, strokeWidth } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useEffect, useMemo, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { axisFont, crispAxes, labelRoom, redrawWithFont } from "../charts/plotStyle";
 import { useEventStore, type EventControlMode, type EventData } from "../data/event";
+import { crispStroke } from "../draw/pixels";
 import { useLocale, useMessages } from "../i18n";
 import { useSmallStage } from "../layout/usePhone";
 
@@ -73,9 +75,9 @@ function EventMiniPlot({
       axes: [
         {
           stroke: color.textSecondary,
-          grid: { stroke: color.trendGrid, width: 1 },
-          ticks: { stroke: color.line, width: 1, size: 3 },
-          font: `13px ${fontFamily.data}`,
+          grid: { stroke: color.trendGrid, width: strokeWidth.grid },
+          ticks: { stroke: color.line, width: strokeWidth.grid, size: 3 },
+          font: axisFont,
           size: 24,
           splits: (_u, _axisIdx, scaleMin, scaleMax) => {
             const span = scaleMax - scaleMin;
@@ -87,13 +89,13 @@ function EventMiniPlot({
         {
           side: SIDE_LEFT,
           stroke: color.textSecondary,
-          grid: { stroke: color.trendGrid, width: 1 },
-          ticks: { stroke: color.line, width: 1, size: 3 },
-          font: `13px ${fontFamily.data}`,
-          size: 50,
+          grid: { stroke: color.trendGrid, width: strokeWidth.grid },
+          ticks: { stroke: color.line, width: strokeWidth.grid, size: 3 },
+          font: axisFont,
+          size: labelRoom(50),
           label: unit,
           labelSize: 14,
-          labelFont: `13px ${fontFamily.data}`,
+          labelFont: axisFont,
           values: (_u, vals) => vals.map((v) => formatNumber(v, { digits: unit === "Hz" ? 2 : 0, locale })),
         },
       ],
@@ -102,18 +104,19 @@ function EventMiniPlot({
         {
           label: gfmLabel,
           stroke: activeMode === "gfm" ? color.textPrimary : color.textSecondary,
-          width: activeMode === "gfm" ? 2.2 : 1.3,
+          width: activeMode === "gfm" ? strokeWidth.main : strokeWidth.series,
           ...(activeMode === "gfm" ? {} : { dash: [4, 3] }),
           points: { show: false },
         },
         {
           label: gflLabel,
           stroke: activeMode === "gfl" ? color.textPrimary : color.textSecondary,
-          width: activeMode === "gfl" ? 2.2 : 1.3,
+          width: activeMode === "gfl" ? strokeWidth.main : strokeWidth.series,
           ...(activeMode === "gfl" ? {} : { dash: [4, 3] }),
           points: { show: false },
         },
       ],
+      plugins: [crispAxes],
       hooks: {
         draw: [
           (u) => {
@@ -123,19 +126,16 @@ function EventMiniPlot({
             ctx.save();
             const xTrip = u.valToPos(tripSec, "x", true);
             ctx.strokeStyle = color.textSecondary;
-            ctx.lineWidth = 1;
-            ctx.setLineDash([3, 3]);
+            const trip = crispStroke(ctx, strokeWidth.grid, dpr, [3, 3])(xTrip);
             ctx.beginPath();
-            ctx.moveTo(xTrip, top);
-            ctx.lineTo(xTrip, top + plotH);
+            ctx.moveTo(trip, top);
+            ctx.lineTo(trip, top + plotH);
             ctx.stroke();
 
             const curIdx = cursorRef.current;
             const tCur = tArr[curIdx] ?? 0;
-            const xCur = u.valToPos(tCur, "x", true);
-            ctx.setLineDash([]);
             ctx.strokeStyle = color.textSecondary;
-            ctx.lineWidth = 1;
+            const xCur = crispStroke(ctx, strokeWidth.grid, dpr)(u.valToPos(tCur, "x", true));
             ctx.beginPath();
             ctx.moveTo(xCur, top);
             ctx.lineTo(xCur, top + plotH);
@@ -151,7 +151,7 @@ function EventMiniPlot({
                 ctx.arc(xCur, yCur, 3 * dpr, 0, Math.PI * 2);
                 ctx.fillStyle = color.textPrimary;
                 ctx.fill();
-                ctx.lineWidth = 1.5 * dpr;
+                ctx.lineWidth = strokeWidth.series * dpr;
                 ctx.strokeStyle = color.surface;
                 ctx.stroke();
               }
@@ -164,6 +164,7 @@ function EventMiniPlot({
 
     const plot = new uPlot(opts, data, host);
     plotRef.current = plot;
+    redrawWithFont(plot);
 
     const onClick = (e: MouseEvent) => {
       const rect = plot.over.getBoundingClientRect();

@@ -151,6 +151,13 @@ export const voltageLevel = {
 
 export type VoltageLevel = keyof typeof voltageLevel;
 
+/**
+ * Widths of the lines of charts and diagrams, in CSS px (DESIGN §3): grid, connections, zero, threshold and
+ * cursor lines; the series that accompany, their limits and the outline of a symbol of the diagram; the series
+ * that the chart is about; and the busbars of the diagram. The drawing rounds each to whole device pixels.
+ */
+export const strokeWidth = { grid: 1, series: 1.5, main: 2, bus: 4 } as const;
+
 /** Motion of the interface (DESIGN §5): only for changes of state or of view. */
 export const motion = {
   baseMs: 160,
@@ -198,6 +205,10 @@ export function cssVariables(): Record<string, string> {
     "--space-4": px(space[4]),
     "--space-6": px(space[6]),
     "--space-8": px(space[8]),
+    "--stroke-grid": px(strokeWidth.grid),
+    "--stroke-series": px(strokeWidth.series),
+    "--stroke-main": px(strokeWidth.main),
+    "--stroke-bus": px(strokeWidth.bus),
     "--measure-story": `${String(layout.textMeasureCh)}ch`,
     "--measure-reading": `${String(layout.readingMeasureCh)}ch`,
     "--color-text": color.textPrimary,

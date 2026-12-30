@@ -1,10 +1,11 @@
 /** Lines against a number (seconds, MW), with the reading of each point and cursors shared through `syncKey`. */
 import { formatNumber, formatQuantity, type Locale, type Unit } from "@vega/units";
 import { useMemo } from "react";
+import { strokeWidth } from "@vega/ui-tokens";
 import type uPlot from "uplot";
 import { ChartFigure, type LineStyle } from "./ChartFigure";
 import { CursorPlot } from "./CursorPlot";
-import { axisStyle } from "./plotStyle";
+import { axisStyle, labelRoom } from "./plotStyle";
 
 export interface ChartLine {
   readonly label: string;
@@ -81,7 +82,7 @@ export function LineChart({
           },
           {
             ...axisStyle,
-            size: 48,
+            size: labelRoom(48),
             values: (_u: uPlot, vals: number[]) => vals.map((v) => formatNumber(v, { digits: axisDigits, locale })),
           },
         ],
@@ -89,13 +90,13 @@ export function LineChart({
           {},
           ...lines.map((l) => ({
             stroke: l.stroke,
-            width: 1.4,
+            width: strokeWidth.series,
             points: { show: false },
             dash: DASH[l.line],
           })),
           ...(levels?.values ?? []).map(() => ({
             stroke: levels?.stroke ?? "",
-            width: 1,
+            width: strokeWidth.grid,
             points: { show: false },
             dash: DASH.dashed,
           })),

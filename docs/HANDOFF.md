@@ -16,6 +16,7 @@ campaña de lanzamiento (PR #145), la mejora de la web (PR #155) y la portada nu
 | Qué | Estado | Dónde |
 |---|---|---|
 | La portada: el visitante es la batería (incremento 1 de «Aguanta») | en `main` con el PR #157; espera la prueba con personas. Los incrementos 2 a 4 no están aprobados | ADR 0049; entrada del 2026-12-30 en §5 |
+| Acabado visual, encargo del autor: nitidez, sistema y remate, un PR por capa | nitidez hecha salvo A1, A3 y A4, que piden tarjeta gráfica | entrada del 2026-12-30 en §5 |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
 **Espera al autor:**
@@ -112,6 +113,26 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-30 — Claude Code — acabado visual, capa 1: nitidez (`claude/adoring-maxwell-hi8s4z`)
+- Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `61286c4`, PR #159, que se fusiona con el CI en verde. Encargo del autor en tres capas,
+  un PR por capa: nitidez, sistema y remate.
+- Hecho: A2 y A5 a A16 del diagnóstico del encargo; el detalle, en `CHANGELOG.md` («Nitidez»). Lo común está en `apps/web/src/draw/`: un solo
+  detector de densidad, el tamaño de los lienzos y el redondeo de los trazos; y en `strokeWidth` de `packages/ui-tokens`.
+- A6 en uPlot se descarta: la biblioteca ya rehace sus lienzos al cambiar de densidad.
+- No hecho (piden material nuevo y una tarjeta gráfica): A1, A3 y A4. La portada se ve a ×1,5 en 1440 px y ×2 en 1920 px con pantalla 2× (`wide.webp`,
+  1920 × 853), y el vídeo de repuesto a ×3 y ×4 (960 × 540). Se regeneran con `pnpm build && pnpm render:video --only=cover --gpu` y `--only=fallback --gpu`,
+  tras subir sus tamaños. La portada gasta 1,0 de 1,1 MB al abrir y 3,0 de 3,2 en total: ampliarlo pide un ADR (el 0050) y tu aprobación.
+- Decisiones tomadas: ninguna que pida ADR ni dependencias nuevas.
+- Desviaciones de CLAUDE.md o del plan: ninguna. Presupuesto de JS de todas las páginas: 306,5 de 310 kB, quedan 3,5 para las dos capas siguientes.
+- Preguntas abiertas para el autor: si se regeneran la portada y el vídeo a más resolución (ADR 0050).
+- Salida de `pnpm check`: en verde. `units` 9, `ui-tokens` 17, `assets-src` 50 (1 omitida), `web` 547, ruff y mypy sin avisos, pytest 830 en verde y 2 `xfail`.
+- Además, en local: `check:budget` en verde, `check:contrast` 61/61, `test:a11y` 53, `test:resilience` 86, `test:perf` 21, `test:seo` 6 y `test:ui` 39 de 43.
+- Para quien pase las suites en una sesión en la nube: su Chrome no es el de CI. `visual.spec.ts` da 20 diferencias y `audit.spec.ts` cuenta dos veces
+  `favicon.svg`, **igual sobre `main`** (comprobado el 2026-12-30). Manda CI. Para bajar el artefacto de `update-visual-snapshots` hay que permitir en el
+  entorno el almacén de artefactos de GitHub (un host `*.blob.core.windows.net`, que sale en el error).
+- Referencias visuales: 16 regeneradas en Linux y revisadas una a una (aguja del día de 1 px, sin el filo oscuro sobre el ocre, unifilar nítido,
+  curva de la ficha a 2 px); las otras 7, idénticas.
 
 ### 2026-12-30 — Claude Code — «Seguir» en el móvil (`fix/phone-next-beat`)
 - Rama / PR / commit: rama `fix/phone-next-beat` desde `8dea1bb`, que se fusiona con el CI en verde. Antes, el mismo día, se fusionó el PR #157

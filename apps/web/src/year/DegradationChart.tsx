@@ -1,11 +1,11 @@
-import { color } from "@vega/ui-tokens";
+import { color, strokeWidth } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity, type Locale } from "@vega/units";
 import { useMemo } from "react";
 import type uPlot from "uplot";
 import type { YearDegradationPoint } from "../data/year";
 import { ChartFigure } from "../charts/ChartFigure";
 import { CursorPlot } from "../charts/CursorPlot";
-import { axisStyle, paddedRange } from "../charts/plotStyle";
+import { axisStyle, labelRoom, paddedRange } from "../charts/plotStyle";
 
 export function DegradationChart({
   title,
@@ -33,11 +33,11 @@ export function DegradationChart({
           { ...axisStyle, values: (_u: uPlot, vals: number[]) => vals.map((v) => formatNumber(v, { digits: 0, locale })) },
           {
             ...axisStyle,
-            size: 52,
+            size: labelRoom(52),
             values: (_u: uPlot, vals: number[]) => vals.map((v) => formatQuantity(v, "%", { digits: 0, locale })),
           },
         ],
-        series: [{}, { stroke: color.battery, width: 1.6, fill: color.trendFill, points: { show: true, size: 4 } }],
+        series: [{}, { stroke: color.battery, width: strokeWidth.main, fill: color.trendFill, points: { show: true, size: 4 } }],
       }) satisfies Omit<uPlot.Options, "width" | "height" | "cursor" | "select">,
     [locale, points],
   );
