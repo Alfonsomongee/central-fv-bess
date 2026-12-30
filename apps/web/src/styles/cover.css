@@ -415,6 +415,14 @@
   }
 }
 
+/* On a phone the button gives its own margins to the words, so that they stay in one line at 390 px. */
+@media (max-width: 559px) {
+  .cover__hold {
+    gap: var(--space-1);
+    padding-inline: calc(var(--space-1) + var(--space-half));
+  }
+}
+
 @media (max-width: 389px) {
   .cover__more {
     column-gap: calc(var(--space-1) * 1.5);
