@@ -2,6 +2,7 @@
  * What the stage shows at one instant of a run: sun, moon, clouds, tilt of the trackers and energy. Every
  * value comes from the run, from the air of the day when it is published, or from astronomy.
  */
+import type { HoldPlan } from "@vega/schema/hold-plans";
 import type { RunData } from "../data/run";
 import { sampleAzimuthDeg, sampleSignal } from "../data/store";
 import { cloudCover, coverAt } from "../scene/clouds";
@@ -21,6 +22,9 @@ export interface PlantRatings {
   readonly longitudeDeg: number;
 }
 
+/** Who has the battery: the published day, nobody (the counterfactual plant) or the visitor of the cover (ADR 0049). */
+export type BatteryPlan = "published" | "none" | { readonly start: number; readonly plan: HoldPlan };
+
 /** The air of a day as the weather model gives it; each function takes a fractional step of the run. */
 export interface DayAir {
   readonly cover: (position: number) => SkyState["cover"];
@@ -39,6 +43,8 @@ export interface StageView {
   readonly tiltDeg: number;
   readonly sky: SkyState;
   readonly energy: EnergyState;
+  /** The part that is thrown away begins at the far side of the field, not at the one of the visitor. */
+  readonly lostFromAfar?: boolean;
   /** The year on the field, where the page shows it. */
   readonly year?: YearFieldState;
   /** Metres per second towards west and north. */
@@ -83,8 +89,29 @@ function skyAt(run: RunData, position: number, ratings: PlantRatings, air: DayAi
   };
 }
 
-/** `withoutBattery` shows the counterfactual plant of the run: same field, same day, no battery. */
-export function energyAt(run: RunData, position: number, ratings: PlantRatings, withoutBattery: boolean): EnergyState {
+/** Value of a series of the plan between two quarters. */
+function planned(series: readonly number[], x: number): number {
+  const i = Math.min(series.length - 1, Math.floor(x));
+  const a = series[i] ?? 0;
+  return a + ((series[i + 1] ?? a) - a) * (x - i);
+}
+
+/** Without a battery it is the counterfactual plant of the run: same field, same day. */
+export function energyAt(run: RunData, position: number, ratings: PlantRatings, battery: BatteryPlan): EnergyState {
+  if (typeof battery === "object" && position >= battery.start) {
+    const { plan, start } = battery;
+    const x = position - start;
+    const sun = sampleSignal(run, "p_pv_ac_available_mw", position);
+    const used = planned(plan.p_pv_mw, x);
+    return {
+      pv: unit(used / ratings.pvMw),
+      curtailed: sun > 0 ? unit((sun - used) / sun) : 0,
+      bess: planned(plan.p_bess_mw, x) / ratings.bessMw,
+      export: unit(planned(plan.p_poi_mw, x) / ratings.exportMw),
+      soc: unit(planned(plan.soc_pct, x) / 100),
+    };
+  }
+  const withoutBattery = battery === "none";
   const at = (hybrid: Parameters<typeof sampleSignal>[1]): number => sampleSignal(run, hybrid, position);
   const available = at("p_pv_ac_available_mw");
   const lost = withoutBattery ? at("pv_only_p_pv_curtailed_mw") : at("p_pv_curtailed_market_mw") + at("p_pv_curtailed_ppc_mw");
@@ -97,14 +124,14 @@ export function energyAt(run: RunData, position: number, ratings: PlantRatings, 
   };
 }
 
-export function stageView(run: RunData, position: number, ratings: PlantRatings, air: DayAir, withoutBattery = false): StageView {
+export function stageView(run: RunData, position: number, ratings: PlantRatings, air: DayAir, battery: BatteryPlan = "published"): StageView {
   const time = timeAt(run, position);
   return {
     time,
     place: [ratings.latitudeDeg, ratings.longitudeDeg],
     tiltDeg: sampleSignal(run, "tracker_angle_deg", position),
     sky: skyAt(run, position, ratings, air, time),
-    energy: energyAt(run, position, ratings, withoutBattery),
+    energy: energyAt(run, position, ratings, battery),
     wind: air.wind(position),
   };
 }

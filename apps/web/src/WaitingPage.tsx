@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { routeMeta } from "./i18n";
+import { CoverWaiting } from "./cover/CoverFace";
+import { messages, routeMeta } from "./i18n";
 import { basePath, type BasePath } from "./siteConfig";
 
 interface Place {
@@ -44,10 +45,21 @@ export function WaitingHead({ path }: { readonly path: string }) {
 /** A page whose code or data are still to come. The build writes the same one in the HTML of each route. */
 export function WaitingPage({ path, bar, children }: { readonly path: string; readonly bar: ReactNode; readonly children?: ReactNode }) {
   const place = placeOf(path);
+  const { heading, description, locale } = routeMeta(path);
+  if (basePath(path) === "/") {
+    return (
+      <div>
+        {bar}
+        <main className="stage-main stage-main--cover" aria-label={heading}>
+          <CoverWaiting t={messages[locale]} locale={locale} description={description} />
+        </main>
+      </div>
+    );
+  }
   return (
     <div className={place.page}>
       {bar}
-      <main className={place.main} aria-label={routeMeta(path).heading}>
+      <main className={place.main} aria-label={heading}>
         {place === STAGE && <div className="scene" />}
         <WaitingHead path={path} />
         {children}

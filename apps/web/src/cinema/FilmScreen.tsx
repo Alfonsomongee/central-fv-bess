@@ -13,15 +13,15 @@ const IDLE_MS = 2200;
 
 /**
  * The film: the scene fills the window and its caption is painted on a strip of the plinth. Its only controls,
- * pause and leave, come with the pointer or the keyboard.
+ * pause and leave, come with the pointer or the keyboard. While its first picture is on the way, the strip says so.
  */
-export function FilmScreen({ run, registry }: { run: RunData; registry: Registry }) {
+export function FilmScreen({ run, registry, ready, onLeave }: { run: RunData | null; registry: Registry | null; ready: boolean; onLeave: () => void }) {
   const t = useMessages();
   const locale = useLocale();
-  const cue = useFilmStore((s) => s.cues[s.cue]);
+  const cue = useFilmStore((s) => (ready ? s.cues[s.cue] : undefined));
   const rolling = useFilmStore((s) => s.rolling);
-  const time = useRunStore((s) => run.localTime[s.step]);
-  const { leave, pause, roll } = useFilmStore.getState();
+  const time = useRunStore((s) => run?.localTime[s.step]);
+  const { pause, roll } = useFilmStore.getState();
   const [awake, setAwake] = useState(true);
   const idle = useRef(0);
   const strip = useRef<HTMLElement>(null);
@@ -39,7 +39,7 @@ export function FilmScreen({ run, registry }: { run: RunData; registry: Registry
     wake();
     const onKey = (e: KeyboardEvent) => {
       wake();
-      if (e.key === "Escape") leave();
+      if (e.key === "Escape") onLeave();
       // On a button the space bar already does what the button says.
       if (e.key !== " " || e.target instanceof HTMLButtonElement) return;
       e.preventDefault();
@@ -48,7 +48,7 @@ export function FilmScreen({ run, registry }: { run: RunData; registry: Registry
     };
     // Leaving full screen with the browser's own gesture leaves the film too.
     const onFull = () => {
-      if (!document.fullscreenElement) leave();
+      if (!document.fullscreenElement) onLeave();
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointermove", wake);
@@ -62,9 +62,28 @@ export function FilmScreen({ run, registry }: { run: RunData; registry: Registry
       document.removeEventListener("fullscreenchange", onFull);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
     };
-  }, [leave, pause, roll, wake]);
+  }, [onLeave, pause, roll, wake]);
 
-  if (!cue) return null;
+  const leave = (
+    <button type="button" className="film__button" onClick={onLeave}>
+      {t.filmLeave}
+    </button>
+  );
+  if (!cue || !run || !registry) {
+    return (
+      <>
+        <div className="film__controls" data-awake="true">
+          {leave}
+        </div>
+        <section ref={strip} tabIndex={-1} className="film__strip" aria-label={t.filmTitle}>
+          <p className="film__caption" role="status" data-testid="scene-loading">
+            <span className="film__text">{t.sceneLoading}</span>
+          </p>
+          <p className="film__note">{t.fictionalPlant}</p>
+        </section>
+      </>
+    );
+  }
   const spec = chapterSpec(cue.chapter).values[cue.figure];
   if (!spec) throw new RangeError(`chapter ${String(cue.chapter)} has no value ${cue.figure}`);
   const figure = formatResolved(resolveValue(spec, run, registry, chapterStep(run, cue.chapter)), locale);
@@ -75,9 +94,7 @@ export function FilmScreen({ run, registry }: { run: RunData; registry: Registry
         <button type="button" className="film__button" onClick={rolling ? pause : roll}>
           {rolling ? t.filmPause : t.filmResume}
         </button>
-        <button type="button" className="film__button" onClick={leave}>
-          {t.filmLeave}
-        </button>
+        {leave}
       </div>
       <section ref={strip} tabIndex={-1} className="film__strip" data-paint={cue.paint} aria-label={t.filmTitle}>
         <p className="film__caption" aria-live="polite" key={cue.caption}>

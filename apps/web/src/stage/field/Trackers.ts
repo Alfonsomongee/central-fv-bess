@@ -89,7 +89,8 @@ export class Trackers {
       this.glass(m, local, varying(seed), worldNormal, sky, energy, size, level);
     } else {
       const tone = { frame: GLASS.frame, steel: [0.4, 0.41, 0.42], dark: [0.05, 0.052, 0.056], back: GLASS.back }[part.material];
-      m.colorNode = vector(vec3(...tone));
+      // The sheet under the glass takes the red oxide of the sun that is lost too.
+      m.colorNode = vector(part.material === "back" ? mix(vec3(...tone), vec3(...ENERGY.lost).mul(ENERGY.lostBack), energy.wasted(positionWorld).mul(0.92)) : vec3(...tone));
       m.metalness = part.material === "back" || part.material === "dark" ? 0 : 0.65;
       m.roughness = part.material === "dark" ? 0.6 : 0.42;
       m.receivedShadowNode = ((shadow: N) => shadow.mul(sky.shadow(positionWorld))) as never;
@@ -164,8 +165,9 @@ export class Trackers {
       return out;
     })();
     const { light, wasted } = energy.onRow(positionWorld, seed);
-    // What the market throws away turns to red oxide: that glass gives nothing to anyone.
-    m.colorNode = vector(mix(mix(face, vec3(...GLASS.dust), grime.x.mul(GRIME.veil).add(grime.y.mul(0.5)).mul(front)), vec3(...ENERGY.lost), wasted.mul(front).mul(0.92)));
+    // What the market throws away turns to red oxide, on both sides: in the afternoon the plant is seen from the back of its modules.
+    const lost = vec3(...ENERGY.lost).mul(mix(float(ENERGY.lostBack), float(1), front));
+    m.colorNode = vector(mix(mix(face, vec3(...GLASS.dust), grime.x.mul(GRIME.veil).add(grime.y.mul(0.5)).mul(front)), lost, wasted.mul(0.92)));
     m.metalness = 0;
     m.roughnessNode = scalar(mix(float(0.55), mix(mix(float(0.17), float(0.45), frame), float(0.95), wasted), front));
     m.envMapIntensity = 0.6;
@@ -193,7 +195,7 @@ export class Trackers {
       return sky.diffuse(sky.clouds.source).mul(vec3(...GLASS.dust)).mul(towards).mul(grime.x.mul(GRIME.veil).add(grime.y)).mul(GRIME.glow);
     })();
     // The ground gives back part of the sun to the glass of the back, which is what makes these modules bifacial.
-    const under = sky.diffuse(vec3(0, 1, 0)).mul(vec3(...SOIL.dryGrass)).mul(GLASS.under).mul(face).mul(front.oneMinus());
+    const under = sky.diffuse(vec3(0, 1, 0)).mul(vec3(...SOIL.dryGrass)).mul(GLASS.under).mul(mix(face, lost, wasted)).mul(front.oneMinus());
     m.emissiveNode = vector(mirror.add(glow).add(against).add(under));
   }
 }

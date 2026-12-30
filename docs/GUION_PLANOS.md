@@ -13,13 +13,9 @@ coinciden, manda el código.
 - Lo que es representación (pulsos de luz, almagra, línea de carga, el año pintado) se dice en pantalla.
 - Con `prefers-reduced-motion` no hay vuelos: cada plano se ve por su encuadre final, y por corte.
 
-## Apertura (19 s, se puede saltar)
-La cifra en euros y el botón están desde el primer momento; la apertura corre detrás.
-
-| Plano | Dura | Qué se ve | Dato |
-|---|---|---|---|
-| Polvo en el vidrio | 6 s | Un módulo a un palmo, a contraluz, con su suciedad | Pérdida por suciedad del registro |
-| La planta despierta | 13 s | La cámara se aleja hasta que caben los 162 MWp | Potencia de módulos |
+## Portada
+Un plano fijo (ADR 0049): los contenedores de la batería delante y el campo detrás, con un encuadre para pantallas altas y otro para
+anchas. No hay apertura: el vuelo desde el polvo de un módulo abre la película.
 
 ## Recorrido
 Desplazarse pasa de plano; dentro de un capítulo la cámara vuela y entre capítulos pasan las horas.

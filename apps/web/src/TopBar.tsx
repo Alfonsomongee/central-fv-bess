@@ -39,7 +39,8 @@ export function TopBar() {
   const isHistory = area === "/historico";
   const isHowItWorks = area === "/como-esta-hecho";
   const currentLocalTime = run?.localTime[step] ?? null;
-  const timeQuery = currentLocalTime ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
+  // The cover has a clock of its own: the tour begins at its first chapter.
+  const timeQuery = currentLocalTime && area !== "/" ? `?t=${encodeURIComponent(currentLocalTime)}` : "";
 
   const sceneHref = `${prefix}/planta${isPlant ? (search ? `?${search}` : "") : timeQuery}`;
   const controlRoomHref = `${prefix}/operacion${isControlRoom && search ? `?${search}` : ""}`;

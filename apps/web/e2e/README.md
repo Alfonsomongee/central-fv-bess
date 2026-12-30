@@ -19,10 +19,11 @@ pnpm --filter @vega/web exec playwright test e2e/tour.spec.ts   # una sola suite
 | | `sources` | Cada fuente caída por separado: índice, run, aire y subastas, REData, año por cuartos de hora, histórico |
 | | `live-days`, `history`, `grid-services` | Días reales y su archivo, registro diario y comparación de la previsión, servicios de red |
 | | `scene` | La escena sin WebGPU, sin WebGL 2, con la tarjeta perdida una y dos veces; reposo, pestaña oculta, cámara y cambios de página |
-| | `film` | Apertura y película: pausa, salida, subtítulos y movimiento reducido |
+| | `film` | Película: espera, pausa, salida, subtítulos y movimiento reducido |
 | `test:seo` | `seo` | Metadatos, mapa del sitio y estructura de cada ruta |
 | `test:perf` | `perf` | Qué se descarga en cada página, fuente, modelos, sombreadores, CLS y LCP |
-| `test:ui` | `ui-responsive` | Desbordes, 44 px táctiles, colores forzados y estados de los controles |
+| `test:ui` | `cover` | El gesto de la portada: apretar, soltar, toque corto, teclado, interrupciones, enlaces compartidos, fotogramas y sus fallos |
+| | `ui-responsive` | Desbordes, 44 px táctiles, colores forzados y estados de los controles |
 | | `audit` | Cada página a cuatro tamaños y en dos idiomas: consola limpia, nada pedido dos veces, títulos en orden, nada cortado |
 | `test:a11y` | `a11y-keyboard`, `tables`, `vocabulary` | Teclado y foco, tablas con nombre, siglas explicadas |
 | | `tour` | Portada, planos del recorrido, cierre y anexo |

@@ -1,15 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "wouter";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useSearch } from "wouter";
 import { whenIdle } from "./data/idle";
 import type { Rect } from "./data/layout";
 import { registryNumber } from "./data/registry";
-import { PUBLISHED_RUN_DATE, publishedRunSource } from "./data/run";
+import { savesData } from "./data/connection";
+import { PUBLISHED_RUN_DATE, publishedRunSource, stepFromLocalTime } from "./data/run";
+import { useRunStore } from "./data/store";
 import { ErrorBoundary } from "./errors/ErrorBoundary";
 import { StatusNotice } from "./errors/StatusNotice";
 import { equipmentRects } from "./equipment/sheet";
 import { localeFromPath, useDocumentLocale, useMessages } from "./i18n";
 import { layout as uiLayout } from "@vega/ui-tokens";
 import { useLiveHeightVar } from "./layout/useLiveHeightVar";
+import { useAspect } from "./layout/useAspect";
 import { useSmallStage } from "./layout/usePhone";
 import { cutawayCameraPose, equipmentCameraPose } from "./scene/cameras";
 import { cutawayLabelsSourced } from "./scene/cutawayLabels";
@@ -18,13 +21,21 @@ import { NO_INSETS } from "./scene/viewOffset";
 import { isCleanRenderMode, useSceneQuality } from "./scene/capability";
 import { VideoFallback } from "./scene/VideoFallback";
 import { FilmScreen } from "./cinema/FilmScreen";
+import { useFilmStore } from "./cinema/filmStore";
 import { useReel } from "./cinema/useReel";
-import { Cover, tourPath } from "./story/Cover";
+import { CoverPicture } from "./cover/CoverFace";
+import { RELEASE_QUERY, useCoverStore } from "./cover/coverStore";
+import { pictureAspect } from "./cover/frameList";
+import { HoldCover } from "./cover/HoldCover";
+import { planOf, releaseFromClock } from "./cover/holdPlans";
+import { useCoverFormat } from "./cover/useCoverFormat";
 import { EventStartLine } from "./story/EventStartLine";
 import { Plinth } from "./story/Plinth";
 import { EVENT_CHAPTER } from "./story/story";
 import { buildFilm } from "./stage/camera/film";
+import { focalLikePicture } from "./stage/camera/lens";
 import { shotOf } from "./stage/camera/shots";
+import type { BatteryPlan } from "./stage/view";
 import { stepStory } from "./story/StoryReel";
 import { counterfactualActive, useStoryStore } from "./story/storyStore";
 import { Timeline } from "./story/Timeline";
@@ -37,6 +48,8 @@ import { usePlantKeyboard } from "./usePlantKeyboard";
 import { WaitingHead } from "./WaitingPage";
 
 const EMPTY_SELECTION: readonly Rect[] = [];
+/** Rest after a day of the cover before its scene in three dimensions is asked for. */
+const SCENE_REST_MS = 2500;
 
 const loadStageModule = () => import("./stage/PlantStage");
 const PlantStage = lazy(() => loadStageModule().then((m) => ({ default: m.PlantStage })));
@@ -50,12 +63,15 @@ const EventChartPanel = lazy(() =>
   import("./story/EventChartPanel").then((m) => ({ default: m.EventChartPanel })),
 );
 
-/** Main view `/planta` (PRODUCT §5), or the intro at `/` when `intro` is set (PRODUCT §4). */
+/** Main view `/planta` (PRODUCT §5), or the cover at `/` when `intro` is set (PRODUCT §4). */
 export function PlantView({ intro = false }: { intro?: boolean }) {
   const t = useMessages();
   useDocumentLocale();
+  const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
+  // The cover plays with pictures. Its scene comes when a day is over, or when the tour has already brought it.
+  const [sceneWanted, setSceneWanted] = useState(!intro || cleanRender);
   const { runStatus, run, loadRun, sceneStatus, layout, registry, catalogue, loadScene, eventStatus, event, loadEvent, year, yearStatus, loadYear } =
-    usePlantData(intro);
+    usePlantData(intro, sceneWanted);
   const selectedId = useStoryStore((s) => s.equipment);
   const setEquipment = useStoryStore((s) => s.setEquipment);
   const cutawayBlockId = useStoryStore((s) => s.cutawayBlockId);
@@ -84,16 +100,16 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
 
   const runMatches = run !== null && run.manifest.date === PUBLISHED_RUN_DATE;
   const urlReady = useStoryUrl(intro || !runMatches ? null : run);
-  const [cleanRender] = useState(() => (typeof window === "undefined" ? false : isCleanRenderMode(window.location.search)));
   const [frameReady, setFrameReady] = useState(false);
   const { quality, forceVideo } = useSceneQuality();
   // Start downloading the 3D bundle and parallel glTF scene assets with run/layout/registry on WebGL devices.
   useEffect(() => {
-    if (quality === "video") return;
+    if (quality === "video" || !sceneWanted) return;
     void loadStageModule().then((m) => {
       m.preloadStage();
     });
-  }, [quality]);
+  }, [quality, sceneWanted]);
+  const [broken, setBroken] = useState(false);
   // With the scene up, read the year ahead: the closing shows its figures without a wait. The annex does not use it.
   const annexOnly = !intro && chapter === EVENT_CHAPTER;
   useEffect(() => {
@@ -111,6 +127,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   }, []);
   useEffect(() => {
     setFrameReady(false);
+    setBroken(false);
     sceneMountedRef.current = false;
   }, [quality]);
   useEffect(() => {
@@ -142,13 +159,62 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
 
   const sidePanelOpen = selected !== null || directoryOpen;
   const film = useMemo(() => (layout && registry ? buildFilm(layout, substationPlan(layout, registry), registryNumber(registry, "pv.tracker_axis_height_m")) : null), [layout, registry]);
-  const reel = useReel({ film, run: runMatches ? run : null, intro, playable: quality !== "video" && !cleanRender, frameReady });
+  const reel = useReel({ film, run: runMatches ? run : null, intro, playable: quality !== "video" && !broken && !cleanRender, frameReady });
+  const covering = intro && !reel.asked;
+  const coverDay = useCoverStore((s) => s.day);
+  const closed = useCoverStore((s) => s.hold?.phase === "closed");
+  const release = useCoverStore((s) => s.hold?.release ?? null);
+  const loadCover = useCoverStore((s) => s.load);
+  const furnished = useFilmStore((s) => s.placeReady);
+  const format = useCoverFormat();
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const aspect = useAspect(sceneRef, intro && sceneWanted);
+  /** The scene has taken the place of the pictures. */
+  const live = covering && closed && frameReady && furnished && !broken;
+  useEffect(() => {
+    if (sceneWanted || quality === "video") return undefined;
+    if (!intro || reel.asked) {
+      setSceneWanted(true);
+      return undefined;
+    }
+    if (!closed || savesData()) return undefined;
+    const rest = setTimeout(() => {
+      setSceneWanted(true);
+    }, SCENE_REST_MS);
+    return () => {
+      clearTimeout(rest);
+    };
+  }, [sceneWanted, quality, intro, reel.asked, closed]);
+  useEffect(() => {
+    if (!intro) setSceneWanted(true);
+    else if (cleanRender) void loadCover();
+  }, [intro, cleanRender, loadCover]);
+  // `pnpm render:video --only=cover` names in the address the hour and the release of each picture.
+  const search = useSearch();
+  const asked = useMemo(() => (cleanRender ? new URLSearchParams(search) : null), [cleanRender, search]);
+  const shownRelease = asked && coverDay ? releaseFromClock(coverDay, asked.get(RELEASE_QUERY)) : release;
+  useLayoutEffect(() => {
+    if (!covering || !run) return;
+    const step = asked ? stepFromLocalTime(run, asked.get("t") ?? "") : -1;
+    useRunStore.getState().setStep(step >= 0 ? step : run.steps - 1);
+  }, [covering, run, asked]);
   const counterfactual = useStoryStore(counterfactualActive);
+  const battery = useMemo((): BatteryPlan => {
+    if (reel.asked) return reel.without ? "none" : "published";
+    if (!intro) return counterfactual ? "none" : "published";
+    return coverDay && shownRelease !== null ? { start: coverDay.start, plan: planOf(coverDay, shownRelease) } : "none";
+  }, [reel.asked, reel.without, intro, counterfactual, coverDay, shownRelease]);
   // What a panel covers on the right does not count as scene: the shot is centred on the rest.
   const covered = !intro && !smallStage && (sidePanelOpen || chapter === EVENT_CHAPTER);
   const cameraConfig = useMemo(() => {
     if (!film) return null;
-    if (intro) return { insets: NO_INSETS, living: true, ...(reel.camera ?? { shot: film.cover, entry: `cover-${String(reel.landing)}`, fly: reel.landing > 0 }) };
+    if (intro) {
+      if (reel.camera) return { insets: NO_INSETS, living: true, ...reel.camera };
+      if (aspect === null) return null;
+      const shot = film.cover[format];
+      const focalMm = focalLikePicture(shot.from.focalMm, pictureAspect(format), aspect);
+      return { insets: NO_INSETS, living: live, shot: { ...shot, from: { ...shot.from, focalMm } }, entry: `cover-${format}-${aspect.toFixed(3)}`, fly: false };
+    }
     const chosen =
       cutawayBlock
         ? cutawayCameraPose(cutawayBlock)
@@ -164,7 +230,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
       fly: entryAnimated,
       living: false,
     };
-  }, [film, intro, cutawayBlock, framedEquipment, selected?.id, selection, entered, covered, chapterEntry, entryAnimated, reel.camera, reel.landing]);
+  }, [film, intro, cutawayBlock, framedEquipment, selected?.id, selection, entered, covered, chapterEntry, entryAnimated, reel.camera, format, aspect, live]);
 
   const sidePanelOpenerRef = useRef<HTMLElement | null>(null);
   const sidePanelOpenRef = useRef(false);
@@ -187,19 +253,14 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
     [captureSidePanelOpener, intro, setEquipment],
   );
 
-  // The wheel over the scene goes on with the story: from the cover into the tour, and then beat by beat.
+  // The wheel over the scene goes on with the story, beat by beat.
   const push = useRef<((e: WheelEvent) => void) | null>(null);
-  push.current ??= wheelStepper((direction) => {
-    if (!introRef.current) stepStory(direction);
-    else if (direction > 0) navigate(tourPath(localeFromPath(window.location.pathname)));
-  });
+  push.current ??= wheelStepper(stepStory);
   const introRef = useRef(intro);
   introRef.current = intro;
-  const filmingRef = useRef(false);
-  filmingRef.current = reel.filming;
   const handleScroll = useCallback((e: WheelEvent): boolean => {
-    // The film goes at its own pace: the wheel neither moves its camera nor leaves it.
-    if (filmingRef.current) return true;
+    // The cover and the film stay as they are: the wheel neither moves their camera nor leaves them.
+    if (introRef.current) return true;
     // With an equipment in front the wheel comes closer to it.
     if (sidePanelOpenRef.current || useStoryStore.getState().chapter === EVENT_CHAPTER) return false;
     push.current?.(e);
@@ -243,11 +304,13 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
   if (ready && (intro || urlReady)) sceneMountedRef.current = true;
   const showScene = Boolean(ready && (intro || urlReady || sceneMountedRef.current));
   const told = Boolean(ready && runMatches && (intro || urlReady));
-  const waiting = !cleanRender && !failed && !told;
+  const filming = reel.asked && !failed;
+  const waiting = !cleanRender && !failed && !told && !covering && !filming;
+  const onCover = covering && !cleanRender;
 
   return (
     <>
-      {!cleanRender && !reel.filming && <TopBar />}
+      {!cleanRender && !filming && <TopBar />}
       {!cleanRender && ready && runMatches && !intro && urlReady && catalogue && (
         <button
           type="button"
@@ -257,19 +320,23 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
           {t.dirSkipLink} ({catalogue.byId.size})
         </button>
       )}
-      <main className={reel.filming ? "stage-main stage-main--film" : intro ? "stage-main stage-main--cover" : "stage-main"} aria-label={intro ? t.introTitle : t.plantMainLabel}>
-        {!cleanRender && !waiting && !(told && intro) && <h1 className="sr-only">{t.introTitle}</h1>}
+      <main className={filming ? "stage-main stage-main--film" : onCover ? "stage-main stage-main--cover" : "stage-main"} aria-label={intro ? t.introTitle : t.plantMainLabel}>
+        {!cleanRender && !waiting && !onCover && <h1 className="sr-only">{t.introTitle}</h1>}
         <div
           className="scene"
+          ref={sceneRef}
           // Its controls are inside, and an image has no inside.
           role={quality === "video" ? "img" : "group"}
           aria-label={t.sceneLabel}
+          // Under the pictures of the cover there is nothing to look at.
+          inert={onCover && !live}
           data-run-status={runStatus}
           data-scene-status={sceneStatus}
           data-scene-quality={quality}
           data-frame-ready={frameReady ? "true" : "false"}
         >
-          {showScene && ready && (
+          {filming && !frameReady && <CoverPicture />}
+          {showScene && ready && !(intro && quality === "video") && (
             quality === "video" ? (
               <VideoFallback run={run} onFrameReady={handleFrameReady} />
             ) : (
@@ -277,7 +344,10 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 <ErrorBoundary
                   scope="scene"
                   resetKey={quality}
-                  fallback={() => (
+                  onCatch={() => {
+                    setBroken(true);
+                  }}
+                  fallback={() => intro ? null : (
                     <>
                       <VideoFallback run={run} onFrameReady={handleFrameReady} />
                       <p className="scene__note scene__note--fallback" role="status" data-testid="scene-render-fallback">
@@ -297,13 +367,15 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                       selection={intro ? EMPTY_SELECTION : selection}
                       isEventChapter={!intro && chapter === EVENT_CHAPTER}
                       cutawayBlockId={intro ? null : cutawayBlockId}
-                      withoutBattery={reel.filming ? reel.without : !intro && counterfactual}
-                      filming={reel.filming || reel.opening}
+                      battery={battery}
+                      lostFromAfar={covering}
+                      asleep={onCover && !live && frameReady && furnished}
+                      filming={filming}
                       onPick={handlePick}
                       onScroll={handleScroll}
                       keyboardLabel={intro ? null : t.sceneKeyboardLabel}
                       onFrameReady={handleFrameReady}
-                      onFurnished={reel.markPlaceReady}
+                      onFurnished={useFilmStore.getState().markPlaceReady}
                       onGiveUp={forceVideo}
                     />
                   </Suspense>
@@ -311,22 +383,15 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
               )
             )
           )}
-          {!cleanRender && !failed && !frameReady && quality !== "video" && (
+          {!cleanRender && !failed && !onCover && !filming && !frameReady && quality !== "video" && (
             <p className="scene__note" role="status" data-testid="scene-loading">
               {t.sceneLoading}
             </p>
           )}
-          {reel.opening && (
-            <button type="button" className="scene__skip" onClick={reel.leave}>
-              {t.openingSkip}
-            </button>
-          )}
         </div>
         {waiting && <WaitingHead path={location} />}
-        {!cleanRender && ready && runMatches && intro && !reel.filming && (
-          <Cover run={run} registry={registry} onFilm={reel.start} />
-        )}
-        {!cleanRender && ready && reel.filming && <FilmScreen run={run} registry={registry} />}
+        {onCover && <HoldCover live={live} onFilm={reel.start} />}
+        {!cleanRender && filming && <FilmScreen run={run} registry={registry} ready={frameReady} onLeave={reel.stop} />}
         {!cleanRender && ready && runMatches && !intro && urlReady && (
           <>
             {chapter === EVENT_CHAPTER && validEvent && !sidePanelOpen && (
@@ -416,7 +481,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
             </div>
           </>
         )}
-        {failed && (
+        {failed && !onCover && (
           <StatusNotice
             message={registryMismatch ? t.registryMismatchError : t.runLoadError}
             onRetry={() => {
@@ -426,6 +491,7 @@ export function PlantView({ intro = false }: { intro?: boolean }) {
                 if (sceneStatus === "error") void loadScene();
               }
             }}
+            onHome={reel.stop}
           />
         )}
         {!failed && eventFailed && (

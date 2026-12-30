@@ -5,8 +5,9 @@
  */
 import type { HtmlTagDescriptor } from "vite";
 import { color, cssVariables } from "../../../../packages/ui-tokens/src/index";
+import { PUBLISHED_RUN_DATE } from "../data/run";
 import { messages, routeMeta } from "../i18n";
-import { DEFAULT_SITE_URL, normalizeSiteUrl } from "../siteConfig";
+import { basePath, DEFAULT_SITE_URL, normalizeSiteUrl } from "../siteConfig";
 
 const head = (tag: string, attrs: Record<string, string>): HtmlTagDescriptor => ({ tag, attrs, injectTo: "head" });
 
@@ -15,6 +16,10 @@ export function fontPreloadTags(fontPaths: readonly string[]): HtmlTagDescriptor
     .sort()
     .map((assetPath) => head("link", { rel: "preload", as: "font", type: "font/woff2", href: `/${assetPath.replace(/^\/+/, "")}`, crossorigin: "" }));
 }
+
+/** The cover plays with one file of data: it comes with the code, not after it. */
+const coverDataTags = (pathname: string): HtmlTagDescriptor[] =>
+  basePath(pathname) === "/" ? [head("link", { rel: "preload", as: "fetch", href: `/runs/${PUBLISHED_RUN_DATE}.hold-plans.json`, crossorigin: "" })] : [];
 
 export function criticalHeadTags(
   siteUrl: string = DEFAULT_SITE_URL,
@@ -29,6 +34,7 @@ export function criticalHeadTags(
     .join("");
   return [
     ...fontPreloadTags(fontPaths),
+    ...coverDataTags(pathname),
     { tag: "title", children: meta.title, injectTo: "head" },
     { tag: "style", children: `:root{${tokens}}html,body{background:${color.bg};margin:0}`, injectTo: "head" },
     head("meta", { name: "color-scheme", content: "light" }),

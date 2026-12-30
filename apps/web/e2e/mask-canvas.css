@@ -1,5 +1,7 @@
 /* Hides only the picture behind the page, drawn or recorded, so texts and charts compare pixel-exact. */
 .scene canvas,
-.scene__video {
+.scene__video,
+.cover__picture,
+.cover__canvas {
   visibility: hidden !important;
 }

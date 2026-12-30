@@ -4,7 +4,7 @@ import { parseLayout, type Rect } from "../../data/layout";
 import { parseRegistry, registryNumber } from "../../data/registry";
 import { toScene } from "../../scene/frame";
 import { substationPlan } from "../../scene/substationLayout";
-import { filmCues, openingCues } from "../../cinema/script";
+import { filmCues } from "../../cinema/script";
 import type { RunData } from "../../data/run";
 import { beatCount, CHAPTERS, neighbourBeat, type Place } from "../../story/story";
 import { buildFilm, type FilmShot } from "./film";
@@ -55,7 +55,8 @@ const shotAt = ({ chapter, beat }: Place): FilmShot => {
   return s;
 };
 const end = (s: FilmShot): Pose => toPose(s.to ?? s.from);
-const everyShot = [...film.opening, film.cover, ...Object.values(film.chapters).flat(), film.now, film.year];
+const covers = Object.values(film.cover);
+const everyShot = [...film.opening, ...covers, ...Object.values(film.chapters).flat(), film.now, film.year];
 
 describe("shot script", () => {
   it("has one shot for each beat of the story", () => {
@@ -89,14 +90,15 @@ describe("shot script", () => {
     }
   });
 
-  it("flies between pages and along the two reels without crossing the equipment", () => {
-    const cues = [...openingCues(film, RUN), ...filmCues(film, RUN)];
+  it("flies between pages and along the film without crossing the equipment", () => {
+    const cues = filmCues(film, RUN);
     const flown = cues.flatMap((cue, i) => {
       const before = cues[i - 1];
       return cue.flight > 0 && before ? [[before.shot, cue.shot, cue.flight] as const] : [];
     });
-    expect(flown.length).toBeGreaterThanOrEqual(5);
-    const pages = [film.cover, film.now, film.year, shotAt({ chapter: 1, beat: 0 })];
+    // The flight of the opening was counted twice while the cover had a reel of its own.
+    expect(flown.length).toBeGreaterThanOrEqual(4);
+    const pages = [...covers, film.now, film.year, shotAt({ chapter: 1, beat: 0 })];
     const turned = pages.flatMap((a) => pages.filter((b) => b !== a).map((b) => [a, b, null] as const));
     for (const [a, b, asked] of [...flown, ...turned]) {
       const from = still(end(a));

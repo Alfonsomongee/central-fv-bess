@@ -23,8 +23,9 @@ in Mérida (Spain), driven by real weather, real day-ahead prices and Spanish gr
 available in Spanish and English.*
 
 ## Qué se ve
-**La portada** (`/`) hace la pregunta: qué gana una planta solar con una batería grande. **El recorrido**
-(`/planta`) la responde sobre un día real, el 26 de mayo de 2026, en cuatro pasos y un cierre:
+**La portada** (`/`) pregunta qué gana una planta solar con una batería grande, y deja que la batería la lleve quien entra: se
+mantiene pulsado para guardar el sol por el que nadie paga y se suelta para venderlo. **El recorrido**
+(`/planta`) lo cuenta sobre ese mismo día real, el 26 de mayo de 2026, en cuatro pasos y un cierre:
 
 1. **Mañana.** Sale el sol y la fotovoltaica entrega a la red; la batería ha vendido parte de lo que tenía.
 2. **Mediodía.** El precio cae por debajo de cero: la batería guarda lo que puede y el resto se recorta.

@@ -34,7 +34,10 @@ no vuelven a aparecer junto a estas.
 
 ### Las imágenes: fotogramas de la propia escena
 - El gesto corre sobre fotogramas de la escena, sacados de la propia web con un script (`pnpm render:video --only=cover --gpu`). Hay
-  tres series, sin batería, guardando y vendiendo, para dos encuadres, alto y ancho. No hay imágenes generadas con IA.
+  tres series, sin batería, guardando y vendiendo, para dos encuadres, alto (390 × 440) y ancho (1440 × 640). No hay imágenes generadas
+  con IA.
+- Son 46 por encuadre, en tres paquetes de grueso a fino. Entre dos fotogramas se funde el uno con el otro. La media de dos, comparada
+  con el fotograma real que hay en medio (filtro `ssim` de ffmpeg), da de 0,92 a 0,95, y a la vista no se echa en falta ninguno. Con ahorro de datos solo se pide el primer paquete.
 - La primera imagen va en el HTML. Quien no tiene tarjeta gráfica ve la misma portada que los demás.
 - La escena viva se carga cuando el visitante ha cerrado un día, y sustituye al fotograma solo en reposo, nunca a mitad del gesto.
   Quien se va antes no descarga ni el motor gráfico ni sus texturas.
@@ -43,9 +46,11 @@ no vuelven a aparecer junto a estas.
 
 ### El gesto
 - Apretar y soltar, con el dedo, el ratón, la barra espaciadora o Intro. Un toque de menos de 0,7 s **no vende nunca**: el día sigue
-  corriendo hasta el toque siguiente. Así también sirve a quien no puede mantener pulsado y a los lectores de pantalla.
+  corriendo hasta el toque siguiente, y un doble toque cuenta como uno. Así también sirve a quien no puede mantener pulsado y a los
+  lectores de pantalla. Un segundo dedo sobre el botón no cambia nada.
 - Si el sistema interrumpe el gesto, o se cambia de pestaña, el día se para y espera a un toque. Tampoco vende.
 - Con movimiento reducido no hay fundidos ni insinuación en el botón, y al soltar se pasa directamente al cierre.
+- La rueda y las flechas no sacan de la portada. Las otras salidas están siempre a la vista, en texto, y pesan menos que el botón.
 - `/?suelta=20:45` abre la portada con ese día ya cerrado: el resultado se puede compartir.
 
 ### Lo que sale
@@ -60,6 +65,9 @@ no vuelven a aparecer junto a estas.
 - **Contador de euros en marcha, puntuación o clasificación**: convierte el dato en premio y oculta de dónde sale.
 
 ## Consecuencias
+- **Presupuestos** (`apps/web/budget.json`, ADR 0048): dos nuevos, 1,1 MB para la imagen y el primer paquete de la portada y 3,2 MB para
+  todos sus fotogramas, contando el formato que más pesa. El código y los estilos de todas las páginas suben de 300 a 310 kB: la portada añade
+  unos 8 kB y no sobra código que quitar a cambio. La entrada se queda en su límite de 200 kB (pesa 174).
 - Los criterios de `docs/PRODUCT.md` §12 cambian: en la primera pantalla hay una pregunta y un botón, no un resultado.
 - Al cambiar el registro o el día publicado hay que volver a escribir los programas y, si cambian las horas de precio cero, los fotogramas.
 - **Marcha atrás.** Falta probarla con personas (`docs/OPEN_QUESTIONS.md`). Si dos de cada tres sueltan antes de las 18:00 y no

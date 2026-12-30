@@ -423,9 +423,10 @@ test.describe("focus order of the plant view", () => {
 
   test("the scene takes the focus only where the arrow keys move it, and says so", async ({ page }) => {
     test.setTimeout(240_000);
-    await page.goto("/?quality=low&gpu=webgl", { waitUntil: "domcontentloaded" });
+    // With a day already closed the scene comes to the cover by itself.
+    await page.goto("/?suelta=20:45&quality=low&gpu=webgl", { waitUntil: "domcontentloaded" });
     const canvas = page.locator(".scene canvas");
-    await expect(page.getByTestId("scene-loading")).toHaveCount(0, { timeout: 150_000 });
+    await expect(page.locator(".cover__sky")).toHaveAttribute("data-live", "true", { timeout: 200_000 });
     await expect(canvas).not.toHaveAttribute("tabindex");
     await page.locator(".cover__enter").click();
     await expect(page.locator(".beat[data-active] .beat__title")).toBeVisible();

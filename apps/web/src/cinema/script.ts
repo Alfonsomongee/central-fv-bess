@@ -1,7 +1,7 @@
 /**
- * The two reels of the web (docs/GUION_PLANOS.md): the opening of the cover, from the dust of one module to the
- * whole plant, and the film of the day. A cue ties together a shot, the hours that pass while it lasts and
- * its caption; the figures of the captions are values of the chapters, so they come from the run.
+ * The film of the day (docs/GUION_PLANOS.md), from the dust of one module to what the battery earned. A cue ties
+ * together a shot, the hours that pass while it lasts and its caption; the figures of the captions are values of
+ * the chapters, so they come from the run.
  */
 import type { Pigment } from "@vega/ui-tokens";
 import type { RunData } from "../data/run";
@@ -32,14 +32,8 @@ export interface Cue {
   readonly waits?: boolean;
 }
 
-export type ReelName = "opening" | "film";
-
-/** Quarters after sunrise at which the cover rests: the sun clears the horizon and rakes the rows. */
-const REST_STEPS = 3;
-
-export function coverStep(run: RunData): number {
-  return Math.min(run.steps - 1, sunriseStep(run) + REST_STEPS);
-}
+/** Quarters after sunrise at which the whole plant is seen: the sun clears the horizon and rakes the rows. */
+const AWAKE_STEPS = 3;
 
 const of = (film: Film, chapter: number, beat = 0): FilmShot => {
   const shot = film.chapters[chapter]?.[beat];
@@ -47,23 +41,14 @@ const of = (film: Film, chapter: number, beat = 0): FilmShot => {
   return shot;
 };
 
-export function openingCues(film: Film, run: RunData): readonly Cue[] {
-  const rest = coverStep(run);
+export function filmCues(film: Film, run: RunData): readonly Cue[] {
   const [dust, wake] = film.opening;
   if (!dust || !wake) throw new RangeError("the film has no opening");
-  return [
-    { caption: "dust", shot: dust, flight: 0, seconds: 6, time: [rest - 1.4, rest - 1.05], chapter: 0, figure: "soiling", paint: "sun", waits: true },
-    { caption: "wake", shot: wake, flight: 13, seconds: 13, time: [rest - 1.05, rest], chapter: 0, figure: "pvDc", paint: "sun" },
-  ];
-}
-
-export function filmCues(film: Film, run: RunData): readonly Cue[] {
-  const [dust, wake] = openingCues(film, run);
-  if (!dust || !wake) throw new RangeError("the film has no opening");
   const [morning, noon, night, close] = [1, 2, 3, 4].map((c) => chapterStep(run, c)) as [number, number, number, number];
+  const awake = Math.min(run.steps - 1, sunriseStep(run) + AWAKE_STEPS);
   return [
-    dust,
-    { ...wake, seconds: 14 },
+    { caption: "dust", shot: dust, flight: 0, seconds: 6, time: [awake - 1.4, awake - 1.05], chapter: 0, figure: "soiling", paint: "sun", waits: true },
+    { caption: "wake", shot: wake, flight: 13, seconds: 14, time: [awake - 1.05, awake], chapter: 0, figure: "pvDc", paint: "sun" },
     { caption: "rows", shot: of(film, 1), flight: 0, seconds: 5.5, time: [morning - 2, morning - 0.8], chapter: 1, figure: "tilt", paint: "sun" },
     { caption: "field", shot: of(film, 1, 1), flight: 0, seconds: 5.5, time: [morning - 0.6, morning], chapter: 1, figure: "poiExport", paint: "sun" },
     { caption: "store", shot: of(film, 2), flight: 0, seconds: 6, time: [noon - 1, noon], chapter: 2, figure: "charge", paint: "battery" },

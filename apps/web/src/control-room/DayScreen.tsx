@@ -229,7 +229,7 @@ export function DayScreen({
                     selection={selection}
                     isEventChapter={false}
                     cutawayBlockId={null}
-                    withoutBattery={false}
+                    battery="published"
                     fixed
                     onPick={pick}
                     onScroll={never}

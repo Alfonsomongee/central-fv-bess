@@ -27,20 +27,23 @@ cualquier cifra.
 3. **Presupuesto de controles: 5 en la vista principal**: la gráfica con su reproducción y sus capítulos,
    «Seguir», las tres vistas (`El día | Hoy | El año`), «Cómo está hecho» y el idioma. Lo demás sale **solo cuando hace
    falta** (al elegir un equipo, al entrar en un plano) y se va al salir. El control contextual del mediodía es
-   «Con batería / Sin batería». Las fuentes y las definiciones son consulta, no controles. En la portada y en «Hoy», donde
-   la escena se mueve durante dos minutos, hay además «Parar la escena». Lo parado sigue parado en toda la visita.
+   «Con batería / Sin batería». Las fuentes y las definiciones son consulta, no controles. En la portada el control es
+   uno, la batería (ADR 0049). En «Hoy» y en la portada con el día cerrado, donde la escena se mueve durante dos minutos, hay
+   además «Parar la escena». Lo parado sigue parado en toda la visita.
 4. **La escena es la interfaz.** Se navega desplazándose y tocando la planta. Cada plano mueve la cámara, la hora y la luz.
 5. **Siempre se sabe dónde se está y cómo volver.** Esc cierra lo abierto. Ningún estado sin salida.
 6. **Profundidad bajo demanda:** plano (todos), ficha del equipo (curiosos), «Cómo está hecho» (ingenieros).
 7. **Como mucho 5 valores a la vista** en la vista principal. La densidad vive en «Hoy», debajo de la primera pantalla.
-8. **Todo estado se puede compartir** con la URL: capítulo, plano, hora y equipo.
-9. **Nada espera a la escena.** El texto y las cifras salen antes que el 3D, y sin 3D la web dice lo mismo.
+8. **Todo estado se puede compartir** con la URL: capítulo, plano, hora y equipo, y la hora a la que se vendió en la portada.
+9. **Nada espera a la escena.** El texto y las cifras salen antes que el 3D, y sin 3D la web dice lo mismo. Tampoco espera el gesto
+   de la portada, que corre sobre fotogramas de la propia escena.
 10. **Móvil de primera.** La mayoría llega desde la aplicación de LinkedIn.
 
 ## 4. Arquitectura de información
 ```
-/                     Portada: la pregunta y el resultado del día, con y sin batería, a escala; un botón principal,
-                      «Ver el día en 4 pasos», y dos enlaces: la película del día y la planta ahora
+/                     Portada: la pregunta y un botón, que es la batería. Debajo, tres salidas: el día por pasos,
+                      la planta ahora y la película (esta, si el dispositivo dibuja la escena)
+/?suelta=20:45        La portada con el día cerrado: lo que se ingresa vendiendo desde esa hora
 /?cine=1              La película del día a pantalla completa
 /planta               El día: 4 capítulos, un cierre y un anexo
 /planta?paso=2&plano=3&t=14:00&eq=BESS-B07     estado compartible (capítulo, plano, hora local, equipo)
@@ -97,8 +100,16 @@ se conserva en `cap=3` (ADR 0032).
 - **Planta ficticia**: siempre visible en la barra.
 
 ## 6. Portada, recorrido, cierre y anexo
-**Portada.** Al abrirla están la pregunta, las dos cifras en euros y el botón. Detrás corre la apertura: del polvo de un
-módulo a la planta entera, 19 s, una vez por visita y con botón para saltarla.
+**Portada: el visitante es la batería** (ADR 0049). Son las 12:00 del día publicado y el campo está de almagra: nadie paga por
+ese sol. Mientras se aprieta el botón, el día corre y la batería guarda; al soltar, vende hasta vaciarse. A las 24:00 se ve lo
+que ha ingresado frente a la misma planta sin batería (contrafactual), y se puede probar otra hora.
+- Se ve en todo momento qué pasa (una frase), el precio, la hora y la carga. Los euros salen al final, con su base debajo, y entonces
+  se quita el precio del momento.
+- La curva lleva su nombre y su máximo («Precio de la luz, hasta…»). Las frases del final no contradicen a los importes que tienen debajo.
+- Un toque corto no vende: el día sigue hasta el toque siguiente, y un doble toque cuenta como uno. Vale el dedo, el ratón, la barra espaciadora e Intro.
+- Hay un programa del motor por cada cuarto de hora en que se puede vender, y uno más si no se vende: 49. La web elige uno; no calcula ninguno.
+- La escena en tres dimensiones se carga después de cerrar un día, y releva al último fotograma.
+- No hay contador de euros en marcha, ni puntuación, ni clasificación.
 
 **Película del día.** Unos 88 s a pantalla completa, con subtítulos y sin interfaz. Pausa, salir y Esc.
 
@@ -202,7 +213,7 @@ Reglas:
 ## 10. Lanzamiento
 - **Vídeos**: la película del día en 16:9 y en 4:5, fotograma a fotograma desde la propia web, con subtítulos y sin
   sonido (`pnpm render:video --gpu --only=film` y `--only=post`).
-- **Imagen para enlaces** 1200 × 627: la portada, con las dos cifras del día.
+- **Imagen para enlaces** 1200 × 627: la portada antes de tocarla, con la pregunta y el aviso de planta ficticia.
 - **Post**: hallazgo técnico en la primera línea, enlace a la web, enlace al repo, disclaimer.
 - **Después**: una actualización cada 2–3 semanas con algo nuevo y verificable (ver ROADMAP).
 
@@ -213,8 +224,9 @@ actualizaciones, cada una con su capítulo nuevo o su página, respetando el pre
 ## 12. Criterios de aceptación del lanzamiento
 - [ ] Prueba con 3 personas no ingenieras: explican qué gana la planta con la batería tras 60 s, sin
   ayuda.
-- [ ] En 1440×900 y 390×844 la portada tiene un solo botón primario y el resultado en euros se ve sin
+- [ ] En 1440×900 y 390×844 la portada tiene un solo botón primario, y con el día cerrado el resultado en euros se ve sin
   desplazar.
+- [ ] De tres personas que llegan a la portada sin instrucciones, dos cierran un día en 15 s y dicen qué ha hecho la batería.
 - [ ] Los enlaces antiguos (`cap=0..6`) llevan a su pantalla nueva.
 - [ ] En el recorrido, 5 valores como máximo y ninguna cifra repetida en un mismo plano.
 - [ ] Prueba con 2 ingenieros del sector: encuentran la fuente de 3 cifras elegidas por ellos en ≤ 2 clics.

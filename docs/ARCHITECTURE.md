@@ -300,9 +300,10 @@ La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la 
   de los equipos, con un mapa de sombras.
 - **Lugar** (`public/place/`, `docs/place/README.md`): relieve, texturas, encinas y estrellas.
 - **Equipos** (`public/assets/`): Blender con scripts versionados (ADR 0003), glTF 2.0 con Meshopt.
-- **Final**: desenfoque solo en el primer plano de la apertura, halo, corrección nocturna del ojo (Purkinje), AgX.
+- **Final**: desenfoque solo en el primer plano de la película, halo, corrección nocturna del ojo (Purkinje), AgX.
 - **Cámara**: `stage/camera/` guarda el guion, las trayectorias de quinto grado y la altura libre sobre los equipos.
-- `?render=clean` deja la escena sin interfaz para los vídeos de campaña (`scripts/campaign/`).
+- `?render=clean` deja la escena sin interfaz para los vídeos de campaña (`scripts/campaign/`). En `/`, con `t=` y `suelta=`, da
+  los fotogramas de la portada.
 
 ### 7.2 HMI / SCADA
 - Una sola pantalla en el lanzamiento (PRODUCT §7): unifilar simplificado, 4 tendencias y lista de
@@ -337,6 +338,11 @@ La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la 
 - Capacidad al arrancar (`scene/capability.ts`): sin WebGL2 o con un renderizador por software, vídeo; si no, el nivel sale de
   la tarjeta y la memoria que declara el navegador. `?quality=` y `?gpu=webgl` lo fuerzan.
 - Cambio de página con View Transitions (`pageTurn.ts`): la escena se queda y el foco va al título.
+- Portada (`src/cover/`, ADR 0049): `gesture.ts` es la máquina de estados del gesto, sin React ni reloj propio; `holdPlans.ts` lee los
+  programas del motor (`runs/<día>.hold-plans.json`) y `frames.ts`, los fotogramas. Estos son WebP de la propia escena reunidos en
+  tres paquetes por formato (`public/media/cover/`), de grueso a fino: con el primero ya se juega el día entero. La lista está en
+  `frameList.ts`, que comparten la web y `pnpm render:video --only=cover --gpu`. `/?suelta=HH:MM` abre un día cerrado.
+- La portada no pide la escena hasta que se cierra un día o se pide la película; con ahorro de datos, solo si se pide.
 - Película (`src/cinema/`): el guion ata plano, hora, cifra y subtítulo (`docs/GUION_PLANOS.md`).
 - Vídeo del día y vídeo del post: captura determinista fotograma a fotograma con Playwright desde la
   propia app y montaje con ffmpeg (`pnpm render:video`). El mismo pipeline genera la imagen OG.
@@ -361,7 +367,7 @@ La carpeta no existe. Es el diseño del modo en vivo (actualización 6); hoy la 
 - Secretos (clave de servicio de Supabase y claves de los clientes de contraste) en GitHub Secrets.
 
 ### 8.1 Cabeceras de seguridad y caché (`apps/web/vercel.json`)
-La compilación escribe un HTML por cada ruta canónica (`index.html`, `en.html`, `planta.html`, `en/planta.html`…) con su idioma, título, descripción, Open Graph, canónica y `hreflang`, y con un armazón de texto (nombre de la planta, aviso de planta ficticia, título y descripción, sin ninguna cifra) que React sustituye al montar. Lo hace `src/build/routeHtml.tsx` a partir de `src/siteConfig.ts` y de los textos de la web. Ese HTML no precarga los datos: se probó, y con red lenta retrasaba la hoja de estilo y con ella la primera pintura.
+La compilación escribe un HTML por cada ruta canónica (`index.html`, `en.html`, `planta.html`, `en/planta.html`…) con su idioma, título, descripción, Open Graph, canónica y `hreflang`, y con un armazón de texto (nombre de la planta, aviso de planta ficticia, título y descripción, sin ninguna cifra) que React sustituye al montar. Lo hace `src/build/routeHtml.tsx` a partir de `src/siteConfig.ts` y de los textos de la web. Ese HTML no precarga los datos: se probó, y con red lenta retrasaba la hoja de estilo y con ella la primera pintura. La portada es la excepción: lleva su primera imagen en el HTML y precarga sus programas, que ocupan 5 kB comprimidos.
 
 Cada ruta conocida se reescribe a su archivo, y cada alias (`/sala-de-control`, `/un-ano`) al de su ruta canónica. No hay regla general y `trailingSlash` queda en `false`, de modo que cualquier ruta inexistente sirve el archivo estático `404.html` con código HTTP 404 real. Una ruta nueva va en `CANONICAL_PATHS` y en `vercel.json`: `src/vercelConfig.test.ts` comprueba que coinciden.
 

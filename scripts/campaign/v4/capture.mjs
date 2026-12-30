@@ -4,6 +4,7 @@
  * Campaign v4: the site in use, recorded picture by picture from production, one shot per line of guion.json.
  * The page runs on a clock that this script moves, so it goes at its real pace however long a picture takes.
  * Nothing is added to the page; only the button that skips the opening is hidden.
+ * The shots `portada` and `cierre` are of the cover before ADR 0049: VEGA_SITE has to be a deployment of that time.
  *
  *   node scripts/campaign/v4/capture.mjs [--only=portada,hoy] [--every=15]   (every: a picture out of n, to review)
  *

@@ -127,7 +127,7 @@
 .beat__link:active,
 .beat__compare-btn:active,
 .plinth__next:active,
-.cover__enter:active,
+.cover__link:active,
 .scene__still:active {
   opacity: 0.78;
 }
