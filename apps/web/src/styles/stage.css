@@ -679,10 +679,10 @@
     margin: -12px 0 0;
   }
 
-  /* A term of the glossary in the last line keeps its own tap, over that reach. */
-  .beat__body .glossary-term {
-    position: relative;
-    z-index: 1;
+  /* The closing, with four links, ends on a term of the glossary: there nothing reaches over the text, so neither takes
+     the other's tap, however the lines break. Its own foot gives the room back. */
+  .beat__links:has(> :nth-child(4)) {
+    margin-top: 0;
   }
 
   .beat__link {
@@ -692,6 +692,10 @@
   .beat--money {
     --band: 100cqi;
     padding: 0 0 var(--space-1);
+  }
+
+  .plinth .beat:has(.beat__links > :nth-child(4)) {
+    padding-bottom: 0;
   }
 
   .beat--money .beat__text {

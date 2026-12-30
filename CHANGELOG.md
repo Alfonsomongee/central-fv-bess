@@ -31,7 +31,7 @@ Ninguna cifra, serie ni texto cambia.
 - **Sin saltos al cargar**: el cierre del recorrido, el anexo y el pie del tapiz tienen su sitio antes de que lleguen los
   datos. Con «reducir movimiento» no hay ninguna transición.
 - **Pulsación**: los enlaces de documentos de «Cómo está hecho» responden en 24 px; la fuente de una cifra de la ficha, en
-  44 px en el móvil; y un término del glosario en la última línea del zócalo recupera su toque.
+  44 px en el móvil; y en el cierre los enlaces ya no tapan el término del glosario que acaba el texto.
 
 ### Sistema y composición
 Ninguna cifra, serie ni texto cambia.
