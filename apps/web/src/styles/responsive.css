@@ -178,8 +178,8 @@ summary::after {
 
   .now__sections .hiw-p {
     margin-bottom: var(--space-1);
-    font-size: calc(var(--fs-md) * 0.9375);
-    line-height: 1.34;
+    font-size: var(--fs-md);
+    line-height: var(--lh-text);
   }
 
   .now__sections .hiw-h2 {

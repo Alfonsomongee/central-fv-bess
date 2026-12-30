@@ -27,9 +27,9 @@
 .now__title {
   margin: 0;
   font-size: var(--fs-xl);
-  font-stretch: 84%;
-  font-weight: 620;
-  letter-spacing: -0.01em;
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-strong);
+  letter-spacing: var(--ls-title);
 }
 
 .now__status {
@@ -37,7 +37,7 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.35;
+  line-height: var(--lh-label);
 }
 
 .now__plant {
@@ -79,7 +79,7 @@
 }
 
 .now__equipment > :first-child {
-  font-weight: 620;
+  font-weight: var(--fw-strong);
 }
 
 .now__back {
@@ -117,9 +117,9 @@
 .now__time {
   font-size: var(--fs-display);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--lh-data);
 }
 
 .now__nature {
@@ -142,10 +142,10 @@
 .now__readings dd {
   margin: 0;
   font-size: var(--fs-lg);
-  font-stretch: 84%;
-  font-weight: 620;
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: var(--lh-label);
 }
 
 .now__context {
@@ -153,7 +153,7 @@
   margin-left: var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
 }
 
 .now__chart {
@@ -165,7 +165,7 @@
 }
 
 .now .income dd {
-  font-size: clamp(34px, 4.4vw, 64px);
+  font-size: var(--fs-panel-amount);
 }
 
 .income__basis {
@@ -237,7 +237,7 @@
   padding: var(--space-3);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.5;
+  line-height: var(--lh-text);
 }
 
 .now__sources p {
@@ -260,11 +260,11 @@
 }
 
 .cr-day-tab__name {
-  font-weight: 620;
+  font-weight: var(--fw-strong);
 }
 
 .cr-day-tab__date {
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
   font-variant-numeric: tabular-nums;
 }
 
@@ -291,8 +291,8 @@
 .sld__title {
   margin: 0;
   font-size: var(--fs-md);
-  font-stretch: 84%;
-  font-weight: 620;
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-strong);
 }
 
 .sld__legend {
@@ -396,7 +396,7 @@
 
 /* A machine that the camera is on, or the one under the pointer: its symbol in ink and its figure in bold. */
 .sld__interactive[aria-pressed="true"] text {
-  font-weight: 700;
+  font-weight: var(--fw-strong);
 }
 
 .sld__interactive[aria-pressed="true"] rect,
@@ -432,7 +432,7 @@
 .sld__bus-label {
   fill: var(--color-text-secondary);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--sld-fs);
 }
 
@@ -440,21 +440,21 @@
   fill: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--sld-fs-md);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .sld__val {
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--sld-fs-md);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   font-variant-numeric: tabular-nums;
 }
 
 .sld__val-sm {
   fill: var(--color-text);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--sld-fs);
   font-variant-numeric: tabular-nums;
 }
@@ -462,7 +462,7 @@
 .sld__subval {
   fill: var(--color-text-secondary);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--sld-fs);
   font-variant-numeric: tabular-nums;
 }
@@ -470,15 +470,15 @@
 .sld__sym {
   fill: var(--color-text);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--sld-fs);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .sld__micro {
   fill: var(--color-text-secondary);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--sld-fs);
 }
 
@@ -520,14 +520,14 @@
 .cr-trend__title {
   margin: 0;
   font-size: var(--fs-md);
-  font-weight: 620;
-  font-stretch: 84%;
+  font-weight: var(--fw-strong);
+  font-stretch: var(--stretch-narrow);
   white-space: nowrap;
 }
 
 .cr-trend__readout {
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -579,7 +579,7 @@
 
 .cr-trend__plot .uplot {
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
 }
 
 .cr-trend__footnote,
@@ -587,7 +587,7 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.4;
+  line-height: var(--lh-text);
 }
 
 /* --- Strategies ------------------------------------------------------------------------------------------ */
@@ -599,11 +599,11 @@
 .cr-ems__hero-figure {
   margin: 0;
   color: var(--color-battery);
-  font-size: clamp(44px, 6.4vw, 92px);
+  font-size: var(--fs-wall-title);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 0.95;
+  line-height: var(--lh-wall);
 }
 
 .cr-ems__hero-label {
@@ -664,13 +664,13 @@
   max-width: 90ch;
   margin: var(--space-1) 0;
   font-size: var(--fs-xs);
-  line-height: 1.5;
+  line-height: var(--lh-text);
 }
 
 .cr-ems__origin-title {
   margin: var(--space-2) 0 0;
   font-size: var(--fs-md);
-  font-weight: 620;
+  font-weight: var(--fw-strong);
 }
 
 .cr-ems__scroll {
@@ -832,13 +832,13 @@
   top: 0;
   z-index: 2;
   color: var(--color-text-secondary);
-  font-weight: 500;
-  font-stretch: var(--stretch-label);
+  font-weight: var(--fw-medium);
+  font-stretch: var(--stretch-narrow);
   background: var(--color-raised);
 }
 
 .cr-table tbody th {
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .cr-table__mono {
@@ -893,8 +893,8 @@
   align-items: center;
   gap: var(--space-half);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
-  font-weight: 500;
+  font-stretch: var(--stretch-text);
+  font-weight: var(--fw-medium);
   white-space: nowrap;
 }
 
@@ -1027,7 +1027,7 @@
   }
 
   .now .income--tight dd {
-    font-size: 34px;
+    font-size: var(--fs-compact-figure);
   }
 
   .now__sources {

@@ -20,14 +20,14 @@
 .event-panel__title {
   margin: 0;
   font-size: var(--fs-md);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .event-panel__scope {
   margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
   font-size: var(--fs-xs);
 }
 
@@ -35,7 +35,7 @@
   margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.35;
+  line-height: var(--lh-text);
 }
 
 .event-panel__controls {
@@ -54,7 +54,7 @@
 .event-panel__control-label {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
   white-space: nowrap;
 }
 
@@ -71,7 +71,7 @@
 
 /* The annex is a reading: the plant stays behind, dimmed, and the charts take the attention (T16). */
 .event-panel__note-mark {
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .event-engineers {
@@ -108,22 +108,22 @@
 .event-kpi dt {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
 }
 
 .event-kpi dd {
   margin: var(--space-half) 0 0;
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  line-height: var(--lh-label);
 }
 
 .event-kpi__sub {
   display: inline;
   color: var(--color-text-secondary);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
 }
 
 .event-plot {
@@ -142,12 +142,12 @@
 .event-plot__title {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
 }
 
 .event-plot__vals {
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -155,7 +155,7 @@
 
 .event-plot__gfm {
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .event-plot__gfl {

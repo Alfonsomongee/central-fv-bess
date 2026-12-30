@@ -41,9 +41,9 @@
 .directory__title {
   margin: 0;
   font-size: var(--fs-xl);
-  font-stretch: 84%;
-  font-weight: 620;
-  line-height: 1.1;
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-strong);
+  line-height: var(--lh-title);
 }
 
 .sheet__ids,
@@ -58,7 +58,7 @@
 .directory__count {
   margin: var(--space-half) 0 0;
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -71,7 +71,7 @@
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--fs-lg);
-  line-height: 1;
+  line-height: var(--lh-data);
   background: var(--color-bg);
   border: 0;
   cursor: pointer;
@@ -88,7 +88,7 @@
   margin: var(--space-1) 0 var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.45;
+  line-height: var(--lh-text);
 }
 
 .sheet__now {
@@ -99,22 +99,22 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
 }
 
 .sheet__now-value {
   margin: var(--space-half) 0 var(--space-1);
   font-size: var(--fs-display);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--lh-data);
 }
 
 .sheet__now-value .sheet__now-time {
   font-size: var(--fs-md);
-  font-stretch: var(--stretch-data);
-  font-weight: 400;
+  font-stretch: var(--stretch-text);
+  font-weight: var(--fw-regular);
 }
 
 .sheet__trend-wrap {
@@ -146,7 +146,7 @@
   margin: var(--space-half) 0 0;
   color: var(--color-text-secondary);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -182,14 +182,14 @@
   justify-content: flex-end;
   margin: 0;
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-md);
   text-align: right;
 }
 
 .sheet__code {
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   overflow-wrap: break-word;
 }
@@ -204,7 +204,7 @@
   flex-shrink: 0;
   color: var(--color-text-secondary);
   font-family: var(--font-sans);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
   font-size: var(--fs-xs);
   text-decoration: underline;
   text-decoration-color: var(--color-line);
@@ -246,7 +246,7 @@
 }
 
 .sheet__cutaway-btn--active {
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   box-shadow: inset 0 -2px 0 var(--color-text);
 }
 
@@ -281,7 +281,7 @@
   color: var(--color-bg);
   font: inherit;
   font-size: var(--fs-xs);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   background: var(--color-text);
   border: 0;
   cursor: pointer;
@@ -343,8 +343,8 @@
   margin: 0 0 var(--space-half);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-weight: 500;
-  font-stretch: var(--stretch-label);
+  font-weight: var(--fw-medium);
+  font-stretch: var(--stretch-narrow);
 }
 
 .directory__items {
@@ -383,7 +383,7 @@
 .directory__item-meta {
   color: var(--color-text-secondary);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
 }
 
@@ -422,13 +422,13 @@
   padding: var(--space-1) var(--space-1);
   color: var(--color-text);
   font-size: var(--fs-xs);
-  line-height: 1.45;
+  line-height: var(--lh-text);
   background: var(--color-bg);
   border-left: 2px solid var(--color-text-secondary);
 }
 
 .glossary-def__term {
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .glossary-def__close {
@@ -437,7 +437,7 @@
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--fs-xs);
-  line-height: 1;
+  line-height: var(--lh-data);
   background: transparent;
   border: 0;
   cursor: pointer;

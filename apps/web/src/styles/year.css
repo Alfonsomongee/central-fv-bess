@@ -41,11 +41,12 @@
   flex-wrap: wrap;
   gap: 0 var(--space-3);
   margin: 0;
+  line-height: var(--lh-text);
 }
 
 .landscape__when {
   min-width: 16em;
-  font-weight: 620;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
 }
 
@@ -143,7 +144,7 @@
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--lh-data);
 }
 
 .tapestry__hours span {
@@ -167,7 +168,7 @@
   height: 22px;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
   line-height: 22px;
   overflow: clip;
 }
@@ -213,12 +214,12 @@
 
 .income dd {
   margin: 0;
-  font-size: clamp(34px, 5.4vw, 84px);
+  font-size: var(--fs-wall-amount);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 0.92;
-  letter-spacing: -0.012em;
+  line-height: var(--lh-wall);
+  letter-spacing: var(--ls-wall);
   white-space: nowrap;
 }
 
@@ -232,10 +233,10 @@
   padding: var(--space-1-5) var(--space-3);
   background: var(--color-bg);
   font-size: var(--fs-xl);
-  font-stretch: 84%;
-  font-weight: 620;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-strong);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
   text-wrap: balance;
 }
 
@@ -245,7 +246,7 @@
   padding: var(--space-1-5) var(--space-3);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.42;
+  line-height: var(--lh-text);
 }
 
 .landscape--flat {
@@ -289,12 +290,12 @@
   }
 
   .income dd {
-    font-size: clamp(26px, 8.6vw, 40px);
+    font-size: var(--fs-wall-amount);
   }
 
   .income dt {
     font-size: var(--fs-xs);
-    line-height: 1.2;
+    line-height: var(--lh-label);
   }
 
   .landscape__title,

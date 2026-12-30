@@ -46,12 +46,16 @@
 .sizing-table__ref {
   background: var(--color-raised);
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .sizing-table__mark {
   color: var(--color-text-secondary);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
+}
+
+.year-hero__basis {
+  line-height: var(--lh-text);
 }
 
 .year-bars {
@@ -101,16 +105,16 @@
 
 .year-kpi dt {
   font-size: var(--fs-xs);
-  line-height: 1.3;
+  line-height: var(--lh-label);
 }
 
 .year-kpi dd {
   margin: var(--space-half) 0 0;
   font-size: var(--fs-display);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--lh-data);
   white-space: nowrap;
 }
 
@@ -118,11 +122,11 @@
   display: block;
   margin-top: var(--space-1);
   font-stretch: var(--stretch-text);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
   white-space: normal;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.4;
+  line-height: var(--lh-text);
 }
 
 .year-chart {
@@ -130,12 +134,12 @@
 }
 
 .year-chart__title {
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .year-chart__unit {
   color: var(--color-text-secondary);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
 }
 
 .year-chart__legend {
@@ -182,7 +186,7 @@
   margin: 0 0 var(--space-half);
   color: var(--color-text);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -230,7 +234,7 @@
   padding: 0 var(--space-1-5);
   color: var(--color-text);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
   font-size: var(--fs-xs);
   background: var(--color-surface);
   border: 0;

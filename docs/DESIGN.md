@@ -44,14 +44,23 @@ gris y el color aparece con significado.
 Un código único para el unifilar y su leyenda, separable con daltonismo simulado y siempre con el nombre del nivel.
 
 ## 3. Tipografía
-Una familia, **Archivo** variable (OFL, autoalojada). La anchura separa lo que se pinta de lo que se lee:
-- **Rótulo pintado** (cifra del zócalo, importes): muy condensada, entre 64 y 148 px según la ventana.
-- **Títulos**: algo condensados.
-- **Texto y lecturas**: anchura normal. Rótulos de gráfica, un punto más estrechos.
+Una familia, **Archivo** variable (OFL, autoalojada). Todo sale de `packages/ui-tokens`; un test (`typeScale.test.ts`)
+impide escribir en las hojas un tamaño, peso, anchura, interlineado o espaciado de letra suelto.
 
-Tamaños: 13 rótulos, 16 texto, 20 títulos de sección, 28 títulos de página, 44 cifra de un panel. Cifras tabulares en
-todo valor que cambia. Los párrafos de lectura miden unos 66 caracteres. Las magnitudes se escriben solo con
-`packages/units`: coma decimal en español, punto en inglés, espacio fino antes de la unidad.
+- **Tres anchuras** (`fontStretch`): 62 % lo pintado en la pared, 84 % los títulos y los rótulos de gráfica, 100 % lo que
+  se lee y las cifras de un panel.
+- **Tres pesos** (`fontWeight`): 400 lo que se lee, 500 lo que se señala dentro, 640 títulos y rótulos pintados.
+- **Cinco tamaños**: 13 rótulos, 16 texto, 20 títulos de sección, 28 títulos de página, 44 cifra de un panel.
+- **Rótulos pintados**, con sus propios escalones (`wallSize` y `lettering`): el título de una página de lectura
+  (44 a 92 px), los importes (34 a 84; 34 a 64 en el panel de la planta), la frase de la portada (24), la hora de la
+  portada (40, 44, 52 o 72 según la pantalla), la figura y el texto del vídeo, y la cifra compacta (34). La cifra del
+  zócalo y los importes de sus franjas se calculan para caber en su ancho.
+- **Un interlineado por papel** (`lineHeight`): 0,92 rótulo pintado, 1 cifra sola en su línea, 1,12 título, 1,2 rótulo
+  (el de la página) y 1,5 texto seguido; 1,34 para el texto del zócalo en un móvil, que tiene un alto fijo. La excepción son las líneas que se centran en una banda de alto fijo.
+- **Espaciado de letra** (`tracking`): −0,012 em en lo pintado, −0,01 em en títulos, y ninguno en lo demás.
+
+Cifras tabulares en todo valor que cambia. Los párrafos de lectura miden unos 66 caracteres. Las magnitudes se escriben
+solo con `packages/units`: coma decimal en español, punto en inglés, espacio fino antes de la unidad.
 
 El texto de gráficas y diagramas mide en pantalla lo que dice su tamaño, 13 o 16 px, sea cual sea la escala del
 dibujo, y un eje crece hasta donde quepa su cifra más larga. Los trazos tienen cuatro grosores (`strokeWidth`):

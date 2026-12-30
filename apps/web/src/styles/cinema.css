@@ -57,21 +57,21 @@
 }
 
 .film__figure {
-  font-size: clamp(56px, 10.4dvh, 116px);
+  font-size: var(--fs-film-figure);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 0.9;
-  letter-spacing: -0.012em;
+  line-height: var(--lh-wall);
+  letter-spacing: var(--ls-wall);
   white-space: nowrap;
 }
 
 .film__text {
   max-width: 40ch;
-  font-size: clamp(var(--fs-md), 2.5dvh, var(--fs-xl));
-  font-stretch: 88%;
-  font-weight: 560;
-  line-height: 1.2;
+  font-size: var(--fs-film-text);
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-label);
   text-wrap: balance;
 }
 
@@ -87,9 +87,9 @@
   color: var(--ink);
   font-size: var(--fs-xl);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
+  font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--lh-data);
 }
 
 .film__controls {
@@ -114,7 +114,7 @@
   color: var(--color-text);
   font: inherit;
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   background: var(--color-bg);
   border: 0;
   cursor: pointer;
@@ -146,7 +146,7 @@
   }
 
   .film__figure {
-    font-size: 72px;
+    font-size: var(--fs-film-figure-narrow);
   }
 
   .film__note {

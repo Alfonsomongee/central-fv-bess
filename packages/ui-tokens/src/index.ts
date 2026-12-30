@@ -35,19 +35,60 @@ export const fontSize = {
  */
 export const wallSize = { min: 64, max: 148 } as const;
 
+/**
+ * Lettering with its own steps, outside the five sizes of the scale (DESIGN §3): what is painted on the wall
+ * and follows the window, and the figures of the cover, of the film and of the plinth, each with its range.
+ */
+export const lettering = {
+  /** Title of a reading page and the figure that leads a panel. */
+  wallTitle: "clamp(44px, 6.4vw, 92px)",
+  /** Amounts in euros under the year, and in the panel of the plant, which has less room. */
+  wallAmount: "clamp(34px, 5.4vw, 84px)",
+  panelAmount: "clamp(34px, 4.4vw, 64px)",
+  /** A figure that has to share its line: the charge on the button and an amount in a narrow column. */
+  compactFigure: "34px",
+  /** The sentence of the cover. */
+  coverHeadline: "24px",
+  /** The hour painted on the cover: short window, narrow phone, phone and desk. */
+  clockShort: "40px",
+  clockNarrow: "44px",
+  clock: "52px",
+  clockWide: "72px",
+  /** The recorded film, which is watched from further away. */
+  filmFigure: "clamp(56px, 10.4dvh, 116px)",
+  filmFigureNarrow: "72px",
+  filmText: "clamp(16px, 2.5dvh, 28px)",
+  /** Most that the figure of a chapter and the amounts of its bands grow to where the plinth is short. */
+  chapterCapShort: "56px",
+  /** Body of a chapter on the plinth of a phone, where the four beats have to fit. */
+  plinthText: "15px",
+  bandCap: "96px",
+} as const;
+
 /** Self-hosted Archivo variable (OFL), loaded by `@vega/ui-tokens/fonts.css` (DESIGN §3, ADR 0021). */
 export const fontFamily = {
   sans: '"Archivo Variable", system-ui, sans-serif',
   data: '"Archivo Variable", system-ui, sans-serif',
 } as const;
 
-/** Width carries the hierarchy: condensed for what is painted on the wall, normal for what is read. */
+/** Width carries the hierarchy: what is painted on the wall, titles and labels of charts, and what is read. */
 export const fontStretch = {
   wall: 62,
-  label: 90,
+  narrow: 84,
   text: 100,
-  data: 100,
 } as const;
+
+/** Three weights: what is read, what is picked out in it, and titles and lettering. */
+export const fontWeight = { regular: 400, medium: 500, strong: 640 } as const;
+
+/**
+ * One line height for each role: lettering, a figure on its own line, a title, a label, running text, and running
+ * text in a box whose height is fixed, which is the plinth of a phone.
+ */
+export const lineHeight = { wall: 0.92, data: 1, title: 1.12, label: 1.2, compact: 1.34, text: 1.5 } as const;
+
+/** Tracking closes only what is large; labels, figures and text are set as the font is drawn. */
+export const tracking = { wall: "-0.012em", title: "-0.01em" } as const;
 
 /** Hex `#RRGGBB` of `a` over `b` with weight `t` of `a`: derived tones, never chosen by hand. */
 export function mix(a: string, b: string, t: number): string {
@@ -190,15 +231,26 @@ export function cssVariables(): Record<string, string> {
     "--font-sans": fontFamily.sans,
     "--font-data": fontFamily.data,
     "--stretch-wall": `${String(fontStretch.wall)}%`,
-    "--stretch-label": `${String(fontStretch.label)}%`,
+    "--stretch-narrow": `${String(fontStretch.narrow)}%`,
     "--stretch-text": `${String(fontStretch.text)}%`,
-    "--stretch-data": `${String(fontStretch.data)}%`,
+    "--fw-regular": String(fontWeight.regular),
+    "--fw-medium": String(fontWeight.medium),
+    "--fw-strong": String(fontWeight.strong),
+    "--lh-wall": String(lineHeight.wall),
+    "--lh-data": String(lineHeight.data),
+    "--lh-title": String(lineHeight.title),
+    "--lh-label": String(lineHeight.label),
+    "--lh-compact": String(lineHeight.compact),
+    "--lh-text": String(lineHeight.text),
+    "--ls-wall": tracking.wall,
+    "--ls-title": tracking.title,
     "--fs-xs": px(fontSize.xs),
     "--fs-md": px(fontSize.md),
     "--fs-lg": px(fontSize.lg),
     "--fs-xl": px(fontSize.xl),
     "--fs-display": px(fontSize.display),
     "--fs-wall": `clamp(${px(wallSize.min)}, 9.4vw, ${px(wallSize.max)})`,
+    ...Object.fromEntries(Object.entries(lettering).map(([name, size]) => [`--fs-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, size])),
     "--space-1": px(space[1]),
     "--space-2": px(space[2]),
     "--space-3": px(space[3]),

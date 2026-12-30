@@ -29,6 +29,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--fs-md);
   font-stretch: var(--stretch-text);
+  line-height: var(--lh-label);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* A phone keeps the sizes of the page when it is turned. */

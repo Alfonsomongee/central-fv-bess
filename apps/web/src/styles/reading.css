@@ -11,7 +11,7 @@
 
 strong,
 b {
-  font-weight: 620;
+  font-weight: var(--fw-strong);
 }
 
 .hiw-main {
@@ -32,11 +32,11 @@ b {
 .hiw-title {
   margin: 0 0 var(--space-2);
   max-width: 16ch;
-  font-size: clamp(44px, 6.4vw, 92px);
+  font-size: var(--fs-wall-title);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
-  line-height: 0.94;
-  letter-spacing: -0.012em;
+  font-weight: var(--fw-strong);
+  line-height: var(--lh-wall);
+  letter-spacing: var(--ls-wall);
   text-wrap: balance;
 }
 
@@ -45,14 +45,14 @@ b {
   margin: 0 0 var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--fs-md);
-  line-height: 1.6;
+  line-height: var(--lh-text);
 }
 
 .hiw-notice__text {
   max-width: var(--measure-reading);
   margin: 0;
   font-size: var(--fs-md);
-  line-height: 1.5;
+  line-height: var(--lh-text);
 }
 
 .hiw-notice__text + .hiw-notice__text {
@@ -92,8 +92,8 @@ b {
   min-height: 44px;
   color: var(--color-text);
   font-size: var(--fs-lg);
-  font-stretch: 84%;
-  font-weight: 620;
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-strong);
   text-decoration: none;
 }
 
@@ -116,7 +116,7 @@ b {
 .hiw-meta__item dt {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
 }
 
 .hiw-meta__item dd {
@@ -152,16 +152,16 @@ b {
   margin: 0 0 var(--space-2);
   font-size: var(--fs-xl);
   font-stretch: var(--stretch-wall);
-  font-weight: 640;
-  line-height: 1;
+  font-weight: var(--fw-strong);
+  line-height: var(--lh-title);
   text-wrap: balance;
 }
 
 .hiw-h3 {
   margin: var(--space-4) 0 var(--space-1);
   font-size: var(--fs-lg);
-  font-stretch: 84%;
-  font-weight: 620;
+  font-stretch: var(--stretch-narrow);
+  font-weight: var(--fw-strong);
 }
 
 @media (max-width: 1000px) {
@@ -183,7 +183,7 @@ b {
   max-width: var(--measure-reading);
   margin: 0 0 var(--space-2);
   font-size: var(--fs-md);
-  line-height: 1.6;
+  line-height: var(--lh-text);
   color: var(--color-text);
 }
 
@@ -192,7 +192,7 @@ b {
   margin: 0 0 var(--space-2);
   padding-left: var(--space-3);
   font-size: var(--fs-md);
-  line-height: 1.6;
+  line-height: var(--lh-text);
 }
 
 .hiw-list__item {
@@ -207,7 +207,7 @@ b {
 .grid-services__h4 {
   margin: var(--space-3) 0 var(--space-1);
   font-size: var(--fs-md);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .grid-services__label {
@@ -341,28 +341,28 @@ b {
   z-index: 2;
   background: var(--color-raised);
   color: var(--color-text-secondary);
-  font-weight: 500;
-  font-stretch: var(--stretch-label);
+  font-weight: var(--fw-medium);
+  font-stretch: var(--stretch-narrow);
 }
 
 .hiw-table tbody th {
   position: static;
   background: none;
   color: var(--color-text);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
 }
 
 .hiw-attribution {
   max-width: var(--measure-reading);
   margin: var(--space-2) 0 0;
   font-size: var(--fs-xs);
-  line-height: 1.5;
+  line-height: var(--lh-text);
   color: var(--color-text-secondary);
 }
 
 .hiw-mono {
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-variant-numeric: tabular-nums;
 }
 
