@@ -270,7 +270,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: var(--space-1) var(--space-2) 0;
+  padding: var(--space-1) var(--gutter) 0;
   overflow: auto;
   background: var(--color-surface);
 }
@@ -293,7 +293,7 @@
 .sld__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-2);
+  gap: var(--space-half) var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
 }
@@ -301,12 +301,12 @@
 .sld__legend-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-half);
+  gap: var(--space-1);
 }
 
 .sld__swatch {
   display: inline-block;
-  width: 14px;
+  width: var(--swatch-line);
   height: 4px;
 }
 
@@ -543,7 +543,7 @@
 .cr-trend__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-half) var(--space-1);
+  gap: var(--space-half) var(--space-2);
   margin-top: var(--space-half);
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
@@ -551,7 +551,7 @@
 
 .cr-trend__legend-item {
   display: inline-flex;
-  gap: var(--space-half);
+  gap: var(--space-1);
   align-items: center;
   white-space: nowrap;
 }
@@ -559,7 +559,7 @@
 /* Wide enough for a dashed line to show its dashes. */
 .cr-trend__swatch {
   display: inline-block;
-  width: 18px;
+  width: var(--swatch-line);
   height: 0;
   border-top: 2px solid currentColor;
 }
@@ -739,7 +739,7 @@
   bottom: 4px;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-half);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   transform: translateX(-50%);

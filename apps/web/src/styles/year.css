@@ -63,7 +63,7 @@
 .landscape__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-half) var(--space-3);
+  gap: var(--space-half) var(--space-2);
   margin: 0;
   padding: 0;
   font-size: var(--fs-xs);
@@ -73,8 +73,8 @@
 .landscape__legend li::before {
   content: "";
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: var(--swatch-area);
+  height: var(--swatch-area);
   margin-right: var(--space-1);
   vertical-align: -1px;
   background: var(--swatch);

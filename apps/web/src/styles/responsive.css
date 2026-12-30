@@ -57,6 +57,7 @@ summary::after {
     bottom: var(--hud-live-h, 150px);
     width: auto;
     max-height: none;
+    padding-inline: var(--gutter);
     border-left: 0;
   }
 

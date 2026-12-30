@@ -122,15 +122,17 @@
 .ruler__key {
   display: flex;
   align-items: center;
-  gap: var(--space-half);
+  gap: var(--space-1);
   color: var(--color-text);
   line-height: var(--lh-data);
 }
 
 .ruler__key::before {
   content: "";
-  width: 10px;
-  height: 10px;
+  width: var(--swatch-area);
+  height: var(--swatch-area);
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
 }
 
 .ruler__key--sun::before {
@@ -163,7 +165,7 @@
 
 .ruler__zero-label {
   position: absolute;
-  left: 2px;
+  left: var(--space-half);
   z-index: 1;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
@@ -276,12 +278,12 @@
 }
 
 .ruler__scale--foot {
-  bottom: 3px;
+  bottom: var(--space-half);
 }
 
 .ruler__event-caption {
   position: absolute;
-  bottom: 2px;
+  bottom: var(--space-half);
   left: 0;
   max-width: 100%;
   overflow: hidden;
@@ -403,7 +405,7 @@
 
 .ruler__needle-label {
   position: absolute;
-  bottom: calc(100% + 2px);
+  bottom: calc(100% + var(--space-half));
   left: 50%;
   padding: 0 var(--space-half);
   color: var(--color-text);
@@ -517,7 +519,7 @@
   .ruler__labels {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px var(--space-2);
+    gap: var(--space-half) var(--space-2);
   }
 
   .ruler__label--power {

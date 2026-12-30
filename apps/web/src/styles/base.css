@@ -15,8 +15,17 @@
   /* The focus ring of a control that sits flush with its neighbours or with an edge. */
   --focus-inset: calc(-1 * var(--focus-w));
 
+  /* The one left axis of the window (DESIGN §3). */
+  --gutter: var(--gutter-phone);
+
   /* Shared responsive layout metrics */
   --event-tabs-h: 36px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--gutter-wide);
+  }
 }
 
 html,

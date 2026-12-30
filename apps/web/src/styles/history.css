@@ -70,7 +70,7 @@
 .year-bars__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-half) var(--space-2);
   margin: var(--space-1) 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
@@ -79,11 +79,13 @@
 .year-bars__key::before {
   content: "";
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: var(--swatch-area);
+  height: var(--swatch-area);
   margin-right: var(--space-1);
   vertical-align: -1px;
   background: var(--swatch);
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
 }
 
 .year-kpis {
@@ -155,7 +157,7 @@
 
 .year-chart__swatch {
   display: inline-block;
-  width: 16px;
+  width: var(--swatch-line);
   margin-right: var(--space-1);
   vertical-align: middle;
   border-top: 2px solid;

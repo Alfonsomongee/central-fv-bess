@@ -79,7 +79,26 @@ a 1,5 y las que acompañan a 1. Cada grosor se redondea a píxeles enteros del d
   Nada cambia de sitio cuando cambia lo que se dice: el botón y la gráfica no se mueven bajo el dedo.
 - **Hoy:** la escena y el unifilar van juntos; el grosor de cada línea del unifilar son sus megavatios.
 - **Páginas de lectura:** columnas sobre cal, sin cajas. Separa el espacio, no las líneas.
+- **Leyendas:** la misma en todos los dibujos, en la tinta de un rótulo: un cuadrado de `swatch.areaPx` (12 px) con filete
+  para un área y un trazo de `swatch.linePx` (16 px) para una línea, a 8 px de su nombre y con 16 px entre entradas.
 - Rejilla de 8 px, con pasos de 4 dentro de los controles.
+- **Un solo eje izquierdo** a cada ancho de ventana, el mismo para la barra, los títulos y el contenido: `--gutter`,
+  `gutter.phone` (16 px) y `gutter.wide` (24 px) desde 768 px. Por debajo de 360 px la barra usa 8 px, porque en inglés
+  los nombres de las páginas llegarían al de la planta.
+- **Puntos de corte**, y no otros (un test lo vigila en las hojas):
+
+  | Ancho | Qué cambia |
+  |---|---|
+  | menos de 360 | la barra deja el eje y usa 8 px |
+  | menos de 390 | barra apretada y frase de la portada a 20 px |
+  | 560, con 560 de alto o menos | móvil en horizontal: la escena a la izquierda |
+  | 768 | tableta: eje a 24 px y zócalo en columnas |
+  | hasta 900 / desde 900 | las gráficas del anexo tras una pestaña / la portada en dos columnas |
+  | hasta 1100 | la sala de control y las páginas de lectura, en una columna |
+  | hasta 1180 | zócalo de tableta, más bajo |
+
+  En alto: 560 (ventana baja), 600 (móvil pequeño, la portada quita la pregunta con el día cerrado), 800 (la portada da
+  más sitio a lo que dice) y 960 (tapiz del año más alto).
 - En móvil todo se apila en el mismo orden y nada queda tapado por otra cosa. Con el móvil en horizontal no hay alto para
   apilar: la escena ocupa el 40 % izquierdo y lo demás va a su derecha, en el mismo orden.
 

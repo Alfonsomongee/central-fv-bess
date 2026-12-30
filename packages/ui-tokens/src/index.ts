@@ -20,6 +20,15 @@ export const space = {
   8: GRID_PX * 8,
 } as const;
 
+/**
+ * Margin from the edge of the window to what is read: the bar, the headings and the content share it, so there is one
+ * left axis at each width (DESIGN §3). `wide` from 768 px, a tablet upwards.
+ */
+export const gutter = { phone: space[2], wide: space[3] } as const;
+
+/** The swatch of a key: a square for an area, a stroke of this length for a line (DESIGN §4). */
+export const swatch = { areaPx: 12, linePx: 16 } as const;
+
 /** Labels 13, reading text 16, section titles 20, page titles 28 and the figure of a panel at 44. */
 export const fontSize = {
   xs: 13,
@@ -265,6 +274,10 @@ export function cssVariables(): Record<string, string> {
     "--space-4": px(space[4]),
     "--space-6": px(space[6]),
     "--space-8": px(space[8]),
+    "--gutter-phone": px(gutter.phone),
+    "--gutter-wide": px(gutter.wide),
+    "--swatch-area": px(swatch.areaPx),
+    "--swatch-line": px(swatch.linePx),
     "--stroke-grid": px(strokeWidth.grid),
     "--stroke-series": px(strokeWidth.series),
     "--stroke-main": px(strokeWidth.main),

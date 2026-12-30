@@ -96,7 +96,7 @@
 }
 
 .stage-main--cover {
-  --cover-side: var(--space-2);
+  --cover-side: var(--gutter);
   --clock-size: var(--fs-clock);
 }
 
@@ -429,7 +429,6 @@
 /* --- A window with room for two columns: what is said and done, and the price --- */
 @media (min-width: 900px) and (min-height: 561px) {
   .stage-main--cover {
-    --cover-side: var(--space-4);
     --clock-size: var(--fs-clock-wide);
   }
 
