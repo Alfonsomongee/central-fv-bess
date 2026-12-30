@@ -115,7 +115,8 @@ Formato de cada entrada:
 ```
 
 ### 2026-12-30 — Claude Code — acabado visual, capa 1: nitidez (`claude/adoring-maxwell-hi8s4z`)
-- Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `61286c4`. Encargo del autor en tres capas, un PR por capa: nitidez, sistema y remate.
+- Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `61286c4`, PR #159, que se fusiona con el CI en verde. Encargo del autor en tres capas,
+  un PR por capa: nitidez, sistema y remate.
 - Hecho: A2 y A5 a A16 del diagnóstico del encargo; el detalle, en `CHANGELOG.md` («Nitidez»). Lo común está en `apps/web/src/draw/`: un solo
   detector de densidad, el tamaño de los lienzos y el redondeo de los trazos; y en `strokeWidth` de `packages/ui-tokens`.
 - A6 en uPlot se descarta: la biblioteca ya rehace sus lienzos al cambiar de densidad.
@@ -125,7 +126,13 @@ Formato de cada entrada:
 - Decisiones tomadas: ninguna que pida ADR ni dependencias nuevas.
 - Desviaciones de CLAUDE.md o del plan: ninguna. Presupuesto de JS de todas las páginas: 306,5 de 310 kB, quedan 3,5 para las dos capas siguientes.
 - Preguntas abiertas para el autor: si se regeneran la portada y el vídeo a más resolución (ADR 0050).
-- Salida de `pnpm check`: en marcha al hacer este commit; se anota aquí antes de fusionar. Una pasada anterior a las correcciones de la revisión salió en verde (830 passed, 2 xfailed en Python).
+- Salida de `pnpm check`: en verde. `units` 9, `ui-tokens` 17, `assets-src` 50 (1 omitida), `web` 547, ruff y mypy sin avisos, pytest 830 en verde y 2 `xfail`.
+- Además, en local: `check:budget` en verde, `check:contrast` 61/61, `test:a11y` 53, `test:resilience` 86, `test:perf` 21, `test:seo` 6 y `test:ui` 39 de 43.
+- Para quien pase las suites en una sesión en la nube: su Chrome no es el de CI. `visual.spec.ts` da 20 diferencias y `audit.spec.ts` cuenta dos veces
+  `favicon.svg`, **igual sobre `main`** (comprobado el 2026-12-30). Manda CI. Para bajar el artefacto de `update-visual-snapshots` hay que permitir en el
+  entorno el almacén de artefactos de GitHub (un host `*.blob.core.windows.net`, que sale en el error).
+- Referencias visuales: 16 regeneradas en Linux y revisadas una a una (aguja del día de 1 px, sin el filo oscuro sobre el ocre, unifilar nítido,
+  curva de la ficha a 2 px); las otras 7, idénticas.
 
 ### 2026-12-30 — Claude Code — «Seguir» en el móvil (`fix/phone-next-beat`)
 - Rama / PR / commit: rama `fix/phone-next-beat` desde `8dea1bb`, que se fusiona con el CI en verde. Antes, el mismo día, se fusionó el PR #157
