@@ -18,6 +18,13 @@ const BEATS = beatTitles();
 /** What a quarter of an hour lasts while the day plays (×600). */
 const STEP_MS = 1500;
 
+/** How far the text stands from the top of the beat in force, in pixels. */
+const offTheBeat = (page: Page): Promise<number> =>
+  page.locator(".reel").evaluate((el) => {
+    const slot = el.querySelector<HTMLElement>(".beat[data-active]")?.closest<HTMLElement>(".reel__slot");
+    return Math.round(el.scrollTop - (slot?.offsetTop ?? Number.NaN));
+  });
+
 /** Scrolls the text to the next beat, as a finger does. */
 const scrollNext = async (page: Page, back = false): Promise<void> => {
   await page.locator(".reel").evaluate((el, up) => {
@@ -401,5 +408,57 @@ test.describe("the tour on a phone (T21)", () => {
     expect(await page.locator(".scene").boundingBox()).toEqual(sceneBefore);
     await scrollNext(page, true);
     await expect(page).toHaveURL(/paso=1&t=/);
+  });
+
+  test("the beat stays in its place when the plinth changes height", async ({ page }) => {
+    await page.goto(beatPath(3), { waitUntil: "domcontentloaded" });
+    await expect(activeFigure(page)).toBeVisible();
+    await expect.poll(() => offTheBeat(page)).toBe(0);
+    const title = await activeBeat(page).locator(".beat__title").innerText();
+    // Whoever reads the page as it changes makes the browser snap, and tell it, before the beats are known to have moved.
+    await page.evaluate(() => {
+      window.addEventListener("resize", () => document.querySelector(".reel")?.scrollTop);
+    });
+    // The bar of the browser comes and goes, and the phone is turned to its side and back.
+    for (const size of [{ width: 390, height: 744 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(400);
+      expect(await offTheBeat(page), `${String(size.width)} × ${String(size.height)}`).toBe(0);
+      await expect(activeBeat(page).locator(".beat__title")).toHaveText(title);
+    }
+  });
+
+  test("whoever reads the foot of a tall beat is not taken back to its top", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(beatPath(2), { waitUntil: "domcontentloaded" });
+    await page.locator(".plinth__next").click();
+    await expect.poll(() => offTheBeat(page)).toBe(0);
+    // A key or a reader for the blind moves the text with no finger and no wheel.
+    const down = await page.locator(".reel").evaluate((el) => {
+      el.style.scrollSnapType = "none";
+      el.scrollBy({ top: 30, behavior: "instant" });
+      return 30;
+    });
+    await expect.poll(() => offTheBeat(page)).toBe(down);
+    await page.setViewportSize({ width: 320, height: 608 });
+    await page.waitForTimeout(400);
+    expect(await offTheBeat(page)).toBe(down);
+  });
+
+  test.describe("with motion", () => {
+    test.use({ reducedMotion: "no-preference" });
+
+    test("«Seguir» shows every beat, one by one and whole", async ({ page }) => {
+      await page.goto("/planta?paso=1", { waitUntil: "domcontentloaded" });
+      await expect(activeFigure(page)).toBeVisible();
+      for (const { chapter, beat, title } of BEATS.slice(1)) {
+        await page.locator(".plinth__next").click();
+        await expect(activeBeat(page).locator(".beat__title")).toHaveText(title);
+        // The hour slides to the one of the beat, and the readings change their number of lines on the way.
+        await page.waitForTimeout(1600);
+        await expect(activeBeat(page).locator(".beat__title"), `after ${String(chapter)}.${String(beat)}`).toHaveText(title);
+        expect(await offTheBeat(page), `beat ${String(chapter)}.${String(beat)}`).toBe(0);
+      }
+    });
   });
 });

@@ -6,6 +6,11 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
 
+### El recorrido en el móvil
+- **«Seguir» ya no se salta planos ni deja el texto a medias.** Cuando las lecturas del zócalo pasaban de una a dos líneas, el texto se recolocaba
+  dos veces: una el navegador y otra la web. El plano 2.0 quedaba 91 px fuera de sitio y el 3.0 se saltaba. Tampoco se descuadra ya al girar el móvil
+  ni al esconderse la barra del navegador.
+
 ### La portada: el visitante es la batería (ADR 0049)
 - **La portada se toca.** Son las 12:00 del 26 de mayo de 2026 y nadie paga por el sol del campo en rojo. Mientras se aprieta el botón, la batería
   guarda; al soltar, vende. A las 24:00 se ve lo ingresado frente a la misma planta sin batería (contrafactual), y se puede probar otra hora.
