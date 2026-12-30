@@ -1,4 +1,4 @@
-/** The opening of the cover and the film of the day (PRODUCT §6): what they show, how they stop and how to leave. */
+/** The film of the day (PRODUCT §6): what it shows, how it stops and how to leave it. */
 import { expect, test, type Page } from "@playwright/test";
 import { countDraws } from "./device";
 import { stubLiveRuns } from "./liveRuns";
@@ -99,42 +99,23 @@ test.describe("with motion", () => {
       Reflect.deleteProperty(Element.prototype, "requestFullscreen");
     });
     await page.goto(`/?${LOW}`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: DRAWN });
     expect(await page.evaluate(() => "requestFullscreen" in document.documentElement)).toBe(false);
-    await page.keyboard.press("ArrowDown");
+    // The scene is asked for with the film, and what is on its way is said meanwhile.
     await page.locator(".cover__more button").click();
+    await expect(page.getByTestId("scene-loading")).toHaveText("Cargando la escena 3D…");
+    await expect(page.locator(".film__figure")).toHaveCount(0);
+    await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: DRAWN });
     await expect(page.locator(".film__strip")).toBeVisible();
     await expect(page.locator(".film__figure")).toHaveText(/\d/);
     expect(errors).toEqual([]);
   });
-
-  for (const [how, skip] of [
-    ["a key", (page: Page) => page.keyboard.press("ArrowDown")],
-    ["a click on the scene", (page: Page) => page.locator(".scene canvas").click({ position: { x: 400, y: 120 } })],
-    ["its button", (page: Page) => page.locator(".scene__skip").click()],
-  ] as const) {
-    test(`the opening can be skipped with ${how}, and the question never waits for it`, async ({ page }) => {
-      await page.goto(`/?${LOW}`, { waitUntil: "domcontentloaded" });
-      await expect(page.locator(".cover__title")).toBeVisible();
-      await expect(page.locator(".cover__amount")).toHaveText([/€/, /€/]);
-      const button = page.locator(".scene__skip");
-      await expect(button).toBeVisible({ timeout: DRAWN });
-      await skip(page);
-      await expect(button).toHaveCount(0);
-      // Skipping is not entering.
-      await expect(page.locator(".cover__enter")).toBeVisible();
-    });
-  }
 });
 
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("there is no opening, and the film goes by cuts", async ({ page }) => {
+  test("the film goes by cuts", async ({ page }) => {
     const drawn = await countDraws(page);
-    await page.goto(`/?${LOW}`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: DRAWN });
-    await expect(page.locator(".scene__skip")).toHaveCount(0);
     const hour = page.locator(".film__time");
 
     await startFilm(page);

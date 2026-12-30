@@ -7,7 +7,8 @@ import { withoutScene } from "./device";
 import { stubLiveRuns, stubRedata } from "./liveRuns";
 
 const ROUTES = [
-  { path: "/", ready: ".cover__enter" },
+  { path: "/", ready: ".cover__plot" },
+  { path: "/?suelta=20:45", ready: ".cover__basis" },
   { path: "/planta?paso=1", ready: ".beat[data-active] .beat__figure" },
   { path: "/planta?paso=cierre", ready: ".beat[data-active] .beat__link--main" },
   { path: "/planta?anexo=red", ready: ".event-panel" },

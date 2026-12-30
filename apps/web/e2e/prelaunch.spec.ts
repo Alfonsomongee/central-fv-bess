@@ -217,7 +217,7 @@ for (const viewport of [
 
 test("the video fallback poster is a frame of the scene, not the social card (T06)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?quality=video", { waitUntil: "domcontentloaded" });
+  await page.goto("/planta?quality=video", { waitUntil: "domcontentloaded" });
   const video = page.locator(".scene__video");
   await expect(video).toHaveAttribute("poster", /media\/day-fallback-poster\.jpg$/);
   const res = await page.request.get((await video.getAttribute("poster")) ?? "");

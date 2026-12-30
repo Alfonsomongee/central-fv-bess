@@ -19,7 +19,7 @@ const furnished = async (page: Page): Promise<void> => {
   await expect(page.locator(".scene canvas[data-furnished]")).toBeVisible({ timeout: DRAWN });
 };
 
-test.describe("without the opening nor the life of the scene", () => {
+test.describe("without the life of the scene", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("without WebGPU the plant is drawn just the same", async ({ page }) => {
@@ -35,13 +35,15 @@ test.describe("without the opening nor the life of the scene", () => {
   test("without any 3D the pages keep every text and figure, with the recorded view", async ({ page }) => {
     await withoutAnyGraphics(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".scene__video")).toHaveAttribute("poster", /day-fallback-poster\.jpg$/);
-    await expect(page.locator(".cover__amount")).toHaveText([/€/, /€/]);
+    // The cover has pictures of its own, and is played with them (cover.spec).
+    await expect(page.locator(".cover__picture")).toBeVisible();
+    await expect(page.locator(".cover__hold")).toBeEnabled();
     await expect(page.locator(".cover__enter")).toBeVisible();
     // There is no scene to film.
     await expect(page.locator(".cover__more button")).toHaveCount(0);
 
     await page.goto("/planta?paso=2", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".scene__video")).toHaveAttribute("poster", /day-fallback-poster\.jpg$/);
     await expect(page.locator(".scene__video")).toBeVisible();
     await expect(activeFigure(page)).toBeVisible();
     await expect(activeBeat(page).locator(".beat__body")).not.toBeEmpty();
@@ -218,7 +220,7 @@ test.describe("with the life of the scene", () => {
         if (!value) for (const callback of w.held.splice(0)) requestAnimationFrame(callback);
       }, hidden);
 
-    await page.goto(`/?${LOW}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?suelta=20:45&${LOW}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: DRAWN });
     await furnished(page);
     const alive = await drawn();
@@ -235,9 +237,8 @@ test.describe("with the life of the scene", () => {
 
   test("the button of the scene stops all that moves by itself, also on the next pages", async ({ page }) => {
     const drawn = await countDraws(page);
-    await page.goto(`/?${LOW}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?suelta=20:45&${LOW}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: DRAWN });
-    await page.keyboard.press("Escape");
     await furnished(page);
     const button = page.locator(".scene__still");
     const moving = await button.innerText();
@@ -258,7 +259,7 @@ test.describe("with the life of the scene", () => {
   });
 
   test("the scene goes on from the cover to the tour and while the day plays", async ({ page }) => {
-    await page.goto(`/?${LOW}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?suelta=20:45&${LOW}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: DRAWN });
     await page.locator(".scene canvas").evaluate((el) => {
       el.dataset.first = "true";

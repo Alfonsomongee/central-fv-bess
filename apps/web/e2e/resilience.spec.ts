@@ -564,7 +564,12 @@ test.describe("Block A resilience, error boundaries, degraded states and 404", (
       await stubTodayRun(page, "2026-05-26T14:30:00Z", "2026-05-26T14:00:00Z");
       await stubRedata(page);
 
-      await page.goto("/", { waitUntil: "domcontentloaded" });
+      // The cover with a day closed: its data, its packs of pictures (blobs) and its canvas.
+      await page.goto("/?suelta=20:45", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".cover__hold")).toBeEnabled();
+      await expect(page.locator(".cover__canvas")).toBeVisible();
+
+      await page.goto("/planta?paso=2&quality=video", { waitUntil: "domcontentloaded" });
       await expect(page.locator(".scene__video")).toBeVisible();
 
       // Until everything is in: the trees and the textures of the ground come last.

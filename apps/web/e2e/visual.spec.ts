@@ -19,7 +19,7 @@ const SCENE_OPTIONS = {
   threshold: 0.1,
 } as const;
 
-// Deterministic captures: no opening, no camera flights, no CSS transitions.
+// Deterministic captures: no camera flights, no CSS transitions.
 test.use({ reducedMotion: "reduce" });
 
 test.beforeEach(async ({ page }) => {
@@ -461,9 +461,8 @@ test.describe("4-area separation (ADR 0026)", () => {
     const asked: string[] = [];
     page.on("request", (request) => asked.push(new URL(request.url()).pathname));
     await stubTodayRun(page, "2026-05-26T11:07:00Z", "2026-05-26T10:00:00Z");
-    const errors = await open(page, "/", ".cover__enter");
+    const errors = await open(page, "/?suelta=20:45", ".cover__basis");
 
-    await expect(page.locator(".cover__about")).toBeVisible();
     await expect(page.locator(".topbar__disclaimer")).toBeVisible();
     // Today is one link away and no figure of the cover comes from it.
     expect(asked.filter((path) => path.endsWith("today.parquet"))).toEqual([]);
@@ -486,7 +485,8 @@ const YEAR_READY = '.hiw-page[data-year-status="ready"]';
 const HOW_READY = '.hiw-page[data-hiw-status="ready"]';
 
 const PAGES: readonly View[] = [
-  { name: "cover", url: "/", ready: ".cover__enter" },
+  { name: "cover", url: "/", ready: ".cover__plot" },
+  { name: "cover-vendida", url: "/?suelta=20:45", ready: ".cover__basis" },
   { name: "paso-1", url: beatPath(1), ready: BEAT },
   { name: "paso-2", url: beatPath(2), ready: BEAT },
   { name: "paso-2-sin-bateria", url: beatPath(2, 2, "&cf=1"), ready: BEAT },
@@ -500,7 +500,7 @@ const PAGES: readonly View[] = [
   { name: "como-esta-hecho", url: "/como-esta-hecho", ready: HOW_READY },
 ];
 
-const ON_A_PHONE = ["cover", "paso-2", "ficha-pv-b03", "anexo-red", "hoy", "el-ano"];
+const ON_A_PHONE = ["cover", "cover-vendida", "paso-2", "ficha-pv-b03", "anexo-red", "hoy", "el-ano"];
 
 /** «Hoy» needs a day of its own: the published one, with its clock stopped at half past four. */
 async function openView(page: Page, view: View): Promise<ErrorLog> {
@@ -535,7 +535,7 @@ test.describe("visual reference captures", () => {
 
   // The scene itself, at the level that a processor can draw: morning, noon with its flows, and night.
   for (const view of [
-    { name: "cover", url: "/?quality=low&gpu=webgl" },
+    { name: "cover", url: "/?suelta=20:45&quality=low&gpu=webgl" },
     { name: "paso-2", url: beatPath(2, 0, "&quality=low&gpu=webgl") },
     { name: "paso-3", url: beatPath(3, 0, "&quality=low&gpu=webgl") },
   ]) {
@@ -546,6 +546,7 @@ test.describe("visual reference captures", () => {
       await expect(page.locator(FRAME_READY)).toBeVisible({ timeout: 120_000 });
       // The stars, the ground and the trees come after the first picture.
       await expect(page.locator(".scene canvas[data-furnished]")).toBeVisible({ timeout: 90_000 });
+      if (view.name === "cover") await expect(page.locator(".cover__picture")).toHaveCSS("opacity", "0");
       await settle(page);
       await expect(page).toHaveScreenshot(`${view.name}-scene.png`, { ...SCENE_OPTIONS, timeout: 60_000 });
       assertZeroErrors(errors);

@@ -26,6 +26,8 @@ const MATRIX_ROUTES = [
   { url: "/historico", ready: '.hiw-page[data-year-status="ready"]' },
   { url: "/como-esta-hecho", ready: '.hiw-page[data-hiw-status="ready"]' },
   { url: "/en", ready: ".cover__enter" },
+  { url: "/?suelta=22:30", ready: ".cover__basis" },
+  { url: "/en?suelta=22:30", ready: ".cover__basis" },
   { url: "/en/planta", ready: ".beat[data-active] .beat__figure" },
   { url: "/en/planta?anexo=red", ready: ".event-panel" },
   { url: "/en/operacion", ready: '.cr-page[data-cr-status="ready"]' },
@@ -365,13 +367,14 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
       };
 
       for (const language of ["", "/en"]) {
-        await page.goto(language || "/", { waitUntil: "domcontentloaded" });
-        await expect(page.locator(".cover__enter")).toBeInViewport({ ratio: 1 });
+        // With a day closed, which is when it has most to say.
+        await page.goto(`${language || "/"}?suelta=20:45`, { waitUntil: "domcontentloaded" });
+        await expect(page.locator(".cover__basis")).toBeInViewport({ ratio: 1 });
+        await expect(page.locator(".cover__hold")).toBeInViewport({ ratio: 1 });
         await page.evaluate(() => document.fonts.ready);
         await stands(`the cover ${language}`);
         for (const link of await page.locator(".cover__more > *").all()) await expect(link).toBeInViewport({ ratio: 1 });
-        const unread = await page.locator(".cover__about").evaluate((el) => el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== "auto");
-        expect.soft(unread, "text of the cover out of reach").toBe(false);
+        await expect(page.locator(".cover__title")).toBeInViewport({ ratio: 1 });
 
         await page.goto(`${language}/planta?paso=1`, { waitUntil: "domcontentloaded" });
         await expect(page.locator(".beat[data-active] .beat__figure")).toBeVisible();
@@ -534,7 +537,8 @@ test.describe("Block E UI finish, responsive overflow, touch targets and interac
       ".hiw-pill",
       ".beat__link",
       ".plinth__next",
-      ".cover__enter",
+      ".cover__link",
+      ".cover__hold",
     ];
 
     const matched = await page.evaluate((targets) => {

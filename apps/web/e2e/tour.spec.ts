@@ -175,21 +175,21 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`the cover has one main way in and the day's income in view at ${String(viewport.width)}x${String(viewport.height)}`, async ({
+  test(`the cover has one thing to do and every way on in view at ${String(viewport.width)}x${String(viewport.height)}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/?suelta=20:45", { waitUntil: "domcontentloaded" });
     const enter = page.locator(".cover__enter");
-    await expect(enter).toHaveText(/Ver el día en 4 pasos/);
+    await expect(enter).toHaveText("Ver el día por pasos");
     await expect(enter).toHaveAttribute("href", "/planta?paso=1");
-    // The other ways on are quieter: the plant now, and the film where there is a scene to film.
-    await expect(page.locator(".cover__more a")).toHaveAttribute("href", "/operacion?day=today");
+    // The other ways on are quieter than the gesture: the plant now, and the film where there is a scene to film.
+    await expect(page.locator(".cover__more a").nth(1)).toHaveAttribute("href", "/operacion?day=today");
     await expect(page.locator(".cover__more button")).toHaveCount(0);
 
     const amounts = page.locator(".cover__amount");
     await expect(amounts).toHaveCount(2);
-    for (const element of [...(await amounts.all()), page.locator(".cover__title"), enter]) {
+    for (const element of [...(await amounts.all()), page.locator(".cover__title"), page.locator(".cover__hold"), enter]) {
       const box = await element.boundingBox();
       expect(box, "it has a box").not.toBeNull();
       expect((box?.y ?? 0) + (box?.height ?? 0), "visible without scrolling").toBeLessThanOrEqual(viewport.height);
@@ -197,7 +197,8 @@ for (const viewport of [
     await expect(amounts).toHaveText([/€/, /€/]);
     // The place is written in lower case, not in capitals (ADR 0021).
     expect(await page.locator(".cover").evaluate((el) => [...el.querySelectorAll("*")].filter((e) => getComputedStyle(e).textTransform !== "none").length)).toBe(0);
-    await expect(page.locator(".cover__about")).toContainText("ficticia");
+    await expect(page.locator(".cover__basis")).toContainText("imaginada");
+    await expect(page.locator(".topbar__disclaimer")).toContainText("ficticia");
   });
 }
 
