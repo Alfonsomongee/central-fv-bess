@@ -84,10 +84,17 @@ a 1,5 y las que acompañan a 1. Cada grosor se redondea a píxeles enteros del d
   apilar: la escena ocupa el 40 % izquierdo y lo demás va a su derecha, en el mismo orden.
 
 ### 4.1 Estados de un control
-Reposo, encima (`raised` o subrayado), foco (perfil de tinta visible en cal y en pigmento), pulsado y desactivado (con
-`disabled`, no solo atenuado). En móvil, 44 px de alto como mínimo; en escritorio, 24 px (WCAG 2.2, 2.5.8), que se ganan
-ampliando la zona sensible y no el dibujo. Con colores forzados por el sistema, la opción elegida toma
-el color de resalte del lector.
+Reposo, encima (`raised` o subrayado), foco, pulsado y desactivado. En móvil, 44 px de alto como mínimo; en escritorio,
+24 px (WCAG 2.2, 2.5.8), que se ganan ampliando la zona sensible y no el dibujo. Con colores forzados por el sistema,
+la opción elegida toma el color de resalte del lector.
+- **Encima** solo donde hay un puntero que pueda estar encima (`@media (hover: hover)`): en una pantalla táctil, un
+  toque no deja el control pintado.
+- **Foco**: un anillo de `state.focusPx` (2 px) a 2 px del control, en tinta; sobre un zócalo pintado, en la tinta que se
+  lee sobre su pigmento (`--focus-ink`). Va por dentro en lo que toca a sus vecinos o al borde de la ventana. La escena,
+  que es una imagen clara u oscura según la hora, lleva tinta por fuera y cal por dentro.
+- **Elegido** en un grupo: una marca de `state.markPx` (4 px) en el borde de abajo, o en el de la izquierda en una lista.
+- **Desactivado**: con `disabled` y en la tinta `color.disabled`, que se lee sobre cualquier pared (≥ 3:1, comprobado en
+  `pnpm check:contrast`); nunca atenuado con `opacity`.
 
 ## 5. Movimiento
 - Interfaz: 160 ms para un cambio de estado y 700 ms para pintar el zócalo de otro pigmento.

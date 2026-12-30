@@ -31,6 +31,8 @@ const check = (label, ink, ground, least) => {
 for (const [wall, ground] of Object.entries(walls)) {
   check(`textPrimary on ${wall}`, color.textPrimary, ground, TEXT);
   check(`textSecondary on ${wall}`, color.textSecondary, ground, TEXT);
+  // Not required of a control that cannot be chosen; its label must still be read.
+  check(`disabled on ${wall}`, color.disabled, ground, GRAPHIC);
   check(`controlRoomNormal on ${wall}`, color.controlRoomNormal, ground, GRAPHIC);
   // Ochre is lighter than this and is drawn with its edge.
   for (const name of ["battery", "night", "lost", "grid", "sunEdge"]) check(`${name} on ${wall}`, color[name], ground, GRAPHIC);

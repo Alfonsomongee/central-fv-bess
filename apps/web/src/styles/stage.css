@@ -26,9 +26,18 @@
   display: block;
 }
 
+/* The ground of the scene is a picture, dark at night and pale at noon: the ring is ink with lime inside it. */
 .scene__host canvas:focus-visible {
-  outline: 3px solid var(--color-bg);
-  outline-offset: -6px;
+  outline: none;
+}
+
+.scene__host:has(canvas:focus-visible)::after {
+  position: absolute;
+  inset: var(--focus-w);
+  content: "";
+  border: var(--focus-w) solid var(--color-bg);
+  outline: var(--focus-w) solid var(--color-text);
+  pointer-events: none;
 }
 
 .scene__video {
@@ -68,13 +77,10 @@
   cursor: pointer;
 }
 
-.scene__still:hover {
-  text-decoration: underline;
-}
-
-.scene__still:focus-visible {
-  outline: 3px solid var(--color-text);
-  outline-offset: -5px;
+@media (hover: hover) {
+  .scene__still:hover {
+    text-decoration: underline;
+  }
 }
 
 .scene__note--fallback {
@@ -182,9 +188,9 @@
   --paint: var(--color-grid);
 }
 
-.plinth :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+/* On the painted plinth the ring is the ink that is read on its pigment. */
+.plinth {
+  --focus-ink: var(--ink);
 }
 
 .reel {
@@ -194,6 +200,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y proximity;
+  /* Room for the focus ring of a link the keyboard scrolls into view. */
+  scroll-padding-block-end: var(--space-1);
   overflow-anchor: none;
   scrollbar-width: none;
 }
@@ -288,9 +296,11 @@
   cursor: pointer;
 }
 
-.beat__link:hover {
-  color: var(--ink);
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .beat__link:hover {
+    color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
 }
 
 .beat__compare {
@@ -469,9 +479,11 @@
   cursor: pointer;
 }
 
-.plinth__next:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+@media (hover: hover) {
+  .plinth__next:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }
 
 /* --- Terms and sources, over the scene ------------------------------------------------------------------ */
@@ -495,8 +507,8 @@
   z-index: calc(var(--z-panel) + 1);
 }
 
-.plinth-note :focus-visible {
-  outline-color: var(--color-text);
+.plinth-note {
+  --focus-ink: var(--color-text);
 }
 
 .plinth-note__close {
@@ -570,6 +582,7 @@
   .plinth > .beat {
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block-end: var(--space-1);
   }
 
   .hud > .timeline {
@@ -730,6 +743,12 @@
     min-width: 72px;
     margin-left: auto;
     padding: 0 var(--space-1);
+  }
+
+  /* Flush with the edge of the window: the ring is drawn inside the button, in the colour of its lettering. */
+  .plinth__next:focus-visible {
+    --focus-ink: var(--paint);
+    outline-offset: calc(2 * var(--focus-inset));
   }
 
   .plinth-note {

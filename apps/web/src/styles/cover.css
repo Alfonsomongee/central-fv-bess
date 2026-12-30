@@ -365,11 +365,6 @@
   translate: 0 2px;
 }
 
-.cover__hold:focus-visible {
-  outline: 3px solid var(--color-sun);
-  outline-offset: 3px;
-}
-
 .cover__does {
   text-wrap: balance;
 }
@@ -414,13 +409,10 @@
   cursor: pointer;
 }
 
-.cover__link:hover {
-  text-decoration-thickness: 2px;
-}
-
-.cover__link:focus-visible {
-  outline: 3px solid var(--color-battery);
-  outline-offset: -3px;
+@media (hover: hover) {
+  .cover__link:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 @media (max-width: 389px) {

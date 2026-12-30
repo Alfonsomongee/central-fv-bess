@@ -120,14 +120,11 @@
   cursor: pointer;
 }
 
-.film__button:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.film__button:focus-visible {
-  outline: 3px solid var(--color-battery);
-  outline-offset: -3px;
+@media (hover: hover) {
+  .film__button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }
 
 @media (max-width: 767px) {

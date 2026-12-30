@@ -52,13 +52,10 @@
   cursor: pointer;
 }
 
-.run-error__btn:hover {
-  border-color: var(--color-text-secondary);
-}
-
-.run-error__btn:focus-visible {
-  outline: 1px solid var(--color-text);
-  outline-offset: 2px;
+@media (hover: hover) {
+  .run-error__btn:hover {
+    border-color: var(--color-text-secondary);
+  }
 }
 
 .error-page {

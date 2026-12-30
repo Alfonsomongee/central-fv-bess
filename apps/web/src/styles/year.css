@@ -111,11 +111,6 @@
   touch-action: pan-y;
 }
 
-.tapestry__cloth:focus-visible {
-  outline: 3px solid var(--color-text);
-  outline-offset: -3px;
-}
-
 .tapestry__paint {
   display: block;
   width: 100%;

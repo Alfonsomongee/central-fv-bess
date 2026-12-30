@@ -130,6 +130,8 @@ export type Pigment = keyof typeof pigment;
 export const color = {
   ...neutral,
   ...pigment,
+  /** A control that cannot be chosen: paler than a label and still read on any wall. */
+  disabled: mix(neutral.textSecondary, neutral.bg, 0.74),
   /** Edge of an ochre shape over lime, where ochre alone is too light to be told from the wall. */
   sunEdge: "#8F6410",
   /** Hairlines, axes and tick marks. */
@@ -199,6 +201,12 @@ export type VoltageLevel = keyof typeof voltageLevel;
  */
 export const strokeWidth = { grid: 1, series: 1.5, main: 2, bus: 4 } as const;
 
+/**
+ * States of a control (DESIGN §4.1): one focus ring, and one mark under or beside the chosen item of a group.
+ * Both widths are whole device pixels at the usual densities.
+ */
+export const state = { focusPx: 2, markPx: 4 } as const;
+
 /** Motion of the interface (DESIGN §5): only for changes of state or of view. */
 export const motion = {
   baseMs: 160,
@@ -267,6 +275,9 @@ export function cssVariables(): Record<string, string> {
     "--color-text-secondary": color.textSecondary,
     "--color-line": color.line,
     "--color-hairline": mix(neutral.textPrimary, neutral.surface, 0.14),
+    "--color-disabled": color.disabled,
+    "--focus-w": px(state.focusPx),
+    "--mark-w": px(state.markPx),
     "--color-bg": color.bg,
     "--color-surface": color.surface,
     "--color-raised": color.raised,

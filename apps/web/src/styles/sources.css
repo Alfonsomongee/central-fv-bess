@@ -25,11 +25,6 @@
   color: inherit;
 }
 
-.sources__link:focus-visible {
-  outline: 1px solid var(--color-text);
-  outline-offset: 2px;
-}
-
 .sources__params {
   margin: 0;
 }

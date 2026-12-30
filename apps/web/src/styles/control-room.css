@@ -93,11 +93,6 @@
   cursor: pointer;
 }
 
-.now__back:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
-}
-
 .now__strip {
   display: flex;
   align-items: center;
@@ -322,6 +317,8 @@
 
   display: block;
   flex: 1 1 0;
+  /* The focus ring of an item at the edge of the drawing falls in the padding around it. */
+  overflow: visible;
   width: 100%;
   min-height: 260px;
 }
@@ -407,7 +404,6 @@
 
 .sld__interactive {
   cursor: pointer;
-  outline: none;
 }
 
 .sld__interactive rect,
@@ -417,16 +413,26 @@
   transition: stroke var(--motion-base) var(--easing);
 }
 
-.sld__interactive:hover text,
 .sld__interactive:focus-visible text {
   fill: var(--color-text);
 }
 
-.sld__interactive:hover rect,
-.sld__interactive:hover circle,
+@media (hover: hover) {
+  .sld__interactive:hover text {
+    fill: var(--color-text);
+  }
+}
+
 .sld__interactive:focus-visible rect,
 .sld__interactive:focus-visible circle {
   stroke: var(--color-text);
+}
+
+@media (hover: hover) {
+  .sld__interactive:hover rect,
+  .sld__interactive:hover circle {
+    stroke: var(--color-text);
+  }
 }
 
 .sld__bus-label {
@@ -783,6 +789,7 @@
 .cr-events__scroll {
   max-height: 420px;
   overflow: auto;
+  scroll-padding-block-end: var(--space-1);
 }
 
 .cr-events__scroll--collapsed {
@@ -848,7 +855,7 @@
 
 .cr-events__row--current {
   background: var(--color-raised);
-  box-shadow: inset 3px 0 0 var(--color-text);
+  box-shadow: inset var(--mark-w) 0 0 var(--color-text);
 }
 
 .cr-events__row--future,
@@ -882,10 +889,16 @@
   cursor: pointer;
 }
 
-.cr-events__jump:hover,
 .cr-events__jump:focus-visible {
   color: var(--color-text);
   text-decoration-color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .cr-events__jump:hover {
+    color: var(--color-text);
+    text-decoration-color: var(--color-text);
+  }
 }
 
 .cr-prio {
@@ -1127,5 +1140,7 @@
 
   .cr-events__scroll--collapsed {
     overflow-x: auto;
+    /* Scrolling sideways clips downwards too: room for the ring of the last row. */
+    padding-bottom: var(--space-half);
   }
 }

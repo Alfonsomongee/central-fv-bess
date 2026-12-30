@@ -74,17 +74,19 @@
   white-space: nowrap;
 }
 
-.topbar__tab:hover,
-.topbar__meta:hover,
-.topbar__lang:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .topbar__tab:hover,
+  .topbar__meta:hover,
+  .topbar__lang:hover {
+    color: var(--color-text);
+  }
 }
 
 .topbar__tab--active,
 .topbar__meta--active {
   color: var(--color-text);
   font-weight: var(--fw-strong);
-  box-shadow: inset 0 -4px 0 var(--color-text);
+  box-shadow: inset 0 calc(-1 * var(--mark-w)) 0 var(--color-text);
 }
 
 @media (max-width: 900px) {

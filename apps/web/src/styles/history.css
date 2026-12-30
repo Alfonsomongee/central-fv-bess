@@ -166,11 +166,6 @@
   cursor: crosshair;
 }
 
-.year-chart__plot:focus-visible {
-  outline: 1px solid var(--color-text-secondary);
-  outline-offset: 4px;
-}
-
 .year-chart__plot .u-cursor-x {
   border-right: 1px solid var(--color-text-secondary);
 }
@@ -199,15 +194,10 @@
 
 .year-bars__pair {
   cursor: default;
-  outline: none;
 }
 
 .year-bars__pair--dim {
   opacity: 0.4;
-}
-
-.year-bars__pair:focus-visible .year-bars__hit {
-  stroke: var(--color-text-secondary);
 }
 
 .year-bars__hit {
@@ -242,14 +232,18 @@
   transition: background-color var(--motion-base) var(--easing);
 }
 
-.year-btn:hover:not(:disabled),
 .year-btn:focus-visible:not(:disabled) {
   background: var(--color-raised);
 }
 
+@media (hover: hover) {
+  .year-btn:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+}
+
 .year-btn:disabled {
-  color: var(--color-text-secondary);
-  opacity: 0.4;
+  color: var(--color-disabled);
   cursor: not-allowed;
 }
 
