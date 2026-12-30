@@ -8,14 +8,14 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 Última actualización: 2026-12-30, Claude Code.
 
 **Publicado:** versión `v1.2` (2026-12-19, con DOI) en <https://web-ekwi.vercel.app>, y en `main` la
-campaña de lanzamiento (PR #145). Todo lo hecho hasta entonces, tarea a tarea y con su PR, está en el
+campaña de lanzamiento (PR #145), la mejora de la web (PR #155) y la portada nueva (PR #156 y #157). Todo lo hecho hasta entonces, tarea a tarea y con su PR, está en el
 [archivo del relevo](handoff/2026-12-07-a-2026-12-21.md) §1.
 
 **En curso:**
 
 | Qué | Estado | Dónde |
 |---|---|---|
-| La portada: el visitante es la batería (incremento 1 de «Aguanta») | aprobado por el autor el 2026-12-29; los incrementos 2 a 4 no | rama `feat/aguanta`; ADR 0049; entrada del 2026-12-30 en §5 |
+| La portada: el visitante es la batería (incremento 1 de «Aguanta») | en `main` con el PR #157; espera la prueba con personas. Los incrementos 2 a 4 no están aprobados | ADR 0049; entrada del 2026-12-30 en §5 |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
 **Espera al autor:**
@@ -114,7 +114,7 @@ Formato de cada entrada:
 ```
 
 ### 2026-12-30 — Claude Code — la portada es la batería (`feat/aguanta`)
-- Rama / PR / commit: rama `feat/aguanta` desde `a7c2951`. Antes, el 2026-12-29, se fusionaron con el CI en verde el PR 155 (`c2ecf52`, mejora de la
+- Rama / PR / commit: rama `feat/aguanta` desde `a7c2951`, PR #157, que se fusiona con el CI en verde. Antes, el 2026-12-29, se fusionaron con el CI en verde el PR 155 (`c2ecf52`, mejora de la
   web) y el PR 156 (`a7c2951`, los 49 programas de la portada, con el cambio de esquema aprobado por el autor).
 - Hecho: lo que resume `CHANGELOG.md` en «La portada: el visitante es la batería»; medidas y límites en
   [`devlog/2026-12-30-la-portada-es-la-bateria.md`](devlog/2026-12-30-la-portada-es-la-bateria.md).
