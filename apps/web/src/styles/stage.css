@@ -626,7 +626,7 @@
   }
 
   .beat__body {
-    font-size: var(--fs-plinth-text);
+    font-size: var(--fs-compact-text);
     line-height: var(--lh-compact);
   }
 

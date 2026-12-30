@@ -70,8 +70,8 @@ export const lettering = {
   filmText: "clamp(16px, 2.5dvh, 28px)",
   /** Most that the figure of a chapter and the amounts of its bands grow to where the plinth is short. */
   chapterCapShort: "56px",
-  /** Body of a chapter on the plinth of a phone, where the four beats have to fit. */
-  plinthText: "15px",
+  /** Running text on a phone where the height is counted: the plinth of a chapter and the sections of Today. */
+  compactText: "15px",
   bandCap: "96px",
 } as const;
 

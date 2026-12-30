@@ -174,13 +174,14 @@ summary::after {
   }
 
   .now__sections .hiw-section {
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
   }
 
+  /* This page has a budget of height on a phone: its running text is set as the plinth's is (DESIGN §3). */
   .now__sections .hiw-p {
     margin-bottom: var(--space-1);
-    font-size: var(--fs-md);
-    line-height: var(--lh-text);
+    font-size: var(--fs-compact-text);
+    line-height: var(--lh-compact);
   }
 
   .now__sections .hiw-h2 {

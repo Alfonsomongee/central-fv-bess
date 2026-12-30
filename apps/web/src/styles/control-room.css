@@ -1044,6 +1044,10 @@
     padding-inline: var(--space-2);
   }
 
+  .income__basis {
+    line-height: var(--lh-compact);
+  }
+
   .now .income--tight dd {
     font-size: var(--fs-compact-figure);
   }
