@@ -9,6 +9,8 @@ export interface StatusNoticeProps {
   readonly retryLabel?: string | undefined;
   readonly inline?: boolean | undefined;
   readonly showHome?: boolean | undefined;
+  /** What else going home needs, for a notice that is already on that page. */
+  readonly onHome?: (() => void) | undefined;
 }
 
 /** Explicit error state with recovery actions (reload/retry + return home). */
@@ -19,6 +21,7 @@ export function StatusNotice({
   retryLabel,
   inline = false,
   showHome = true,
+  onHome,
 }: StatusNoticeProps) {
   const t = useMessages();
   const locale = useLocale();
@@ -40,7 +43,7 @@ export function StatusNotice({
           {retryLabel ?? t.errorActionReload}
         </button>
         {showHome && (
-          <Link className="run-error__btn" href={homeHref}>
+          <Link className="run-error__btn" href={homeHref} onClick={onHome}>
             {t.errorActionHome}
           </Link>
         )}

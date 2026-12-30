@@ -11,6 +11,8 @@ const budget = JSON.parse(await readFile(new URL("budget.json", root), "utf8"));
 
 /** Code that only a page with the scene asks for. */
 const SCENE_CODE = /^assets\/(three|PlantStage|YearStage|basis_transcoder)-[^/]*\.(js|wasm)$/;
+/** Pictures of the cover (`src/cover/frameList.ts`): a visit asks for one of the two shapes. */
+const COVER = /^media\/cover\/(tall|wide)(\.webp|-(\d)\.bin)$/;
 /** What the scene waits for before its first picture (`src/stage/assets.ts`): the interior is asked for later. */
 const FIRST_PICTURE = /^(assets\/equipment\/(?!bess-cutaway)[^/]*\.glb|place\/(terrain|horizon)\.[a-z]+)$/;
 
@@ -35,6 +37,7 @@ if (initialNames.size === 0) {
 }
 
 const sums = { initial: 0, pages: 0, scene: 0, fonts: 0, first: 0, place: 0 };
+const cover = { tall: { start: 0, all: 0 }, wide: { start: 0, all: 0 } };
 for (const name of files) {
   const url = new URL(name, dist);
   if (/^assets\/[^/]+\.(js|css|wasm)$/.test(name)) {
@@ -45,6 +48,11 @@ for (const name of files) {
     const { size } = await stat(url);
     if (name.endsWith(".woff2")) sums.fonts += size;
     if (FIRST_PICTURE.test(name)) sums.first += size;
+    const [, shape, , pack] = COVER.exec(name) ?? [];
+    if (shape) {
+      cover[shape].all += size;
+      if (pack === undefined || pack === "0") cover[shape].start += size;
+    }
     if (name.startsWith("assets/equipment/") || name.startsWith("place/")) sums.place += size;
   }
 }
@@ -63,6 +71,8 @@ const rows = [
   ["Fuentes woff2", sums.fonts, budget.fonts_woff2_kb, kB, "kB"],
   ["Hasta la primera imagen de la escena", first, budget.first_picture_mb, MB, "MB"],
   ["Modelos, terreno y texturas, todo", sums.place, budget.scene_files_mb, MB, "MB"],
+  ["Portada: imagen y primer paquete de fotogramas", Math.max(cover.tall.start, cover.wide.start), budget.cover_start_mb, MB, "MB"],
+  ["Portada: todos los fotogramas de un formato", Math.max(cover.tall.all, cover.wide.all), budget.cover_pictures_mb, MB, "MB"],
 ];
 let failed = false;
 for (const [label, bytes, limit, unit, name] of rows) {

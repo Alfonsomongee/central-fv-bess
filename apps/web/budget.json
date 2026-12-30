@@ -1,9 +1,11 @@
 {
-  "$comment": "Presupuestos de descarga (ADR 0048), en kB y MB decimales. `initial_js_css_gzip_kb` es lo que index.html carga de entrada: textos y cifras, sin la escena. `pages_js_css_gzip_kb` suma todas las páginas, que se piden al abrirlas. `first_picture_mb` es la entrada, la fuente, el código de la escena y los ficheros que espera su primera imagen; el límite del encargo es 6 MB en móvil. `scene_files_mb` es todo lo que la escena puede llegar a pedir. No son valores de dominio.",
+  "$comment": "Presupuestos de descarga (ADR 0048), en kB y MB decimales. `initial_js_css_gzip_kb` es lo que index.html carga de entrada: textos y cifras, sin la escena. `pages_js_css_gzip_kb` suma todas las páginas, que se piden al abrirlas (de 300 a 310 con la portada del ADR 0049). `first_picture_mb` es la entrada, la fuente, el código de la escena y los ficheros que espera su primera imagen; el límite del encargo es 6 MB en móvil. `scene_files_mb` es todo lo que la escena puede llegar a pedir. `cover_start_mb` son la imagen y el primer paquete de fotogramas de la portada, con los que ya se juega el día entero, y `cover_pictures_mb`, todos los suyos (ADR 0049); cuenta el formato que más pesa, porque cada visita pide uno. No son valores de dominio.",
   "initial_js_css_gzip_kb": 200,
-  "pages_js_css_gzip_kb": 300,
+  "pages_js_css_gzip_kb": 310,
   "scene_code_gzip_kb": 620,
   "fonts_woff2_kb": 120,
   "first_picture_mb": 6,
-  "scene_files_mb": 8
+  "scene_files_mb": 8,
+  "cover_start_mb": 1.1,
+  "cover_pictures_mb": 3.2
 }

@@ -13,7 +13,7 @@ import type { Director } from "./Director";
 import type { StageQuality } from "./levels";
 import { eventEnergy } from "./eventEnergy";
 import { StageHost, type StageCamera } from "./StageHost";
-import { stageView, type PlantRatings, type StageView } from "./view";
+import { stageView, type BatteryPlan, type PlantRatings, type StageView } from "./view";
 
 export interface PlantStageProps {
   readonly layout: FieldLayout;
@@ -25,8 +25,11 @@ export interface PlantStageProps {
   readonly camera: StageCamera;
   readonly selection: readonly Rect[];
   readonly isEventChapter: boolean;
-  /** Shows the counterfactual plant, without its battery. */
-  readonly withoutBattery: boolean;
+  readonly battery: BatteryPlan;
+  /** The part of the field that is thrown away begins at the far side, as on the cover. */
+  readonly lostFromAfar?: boolean;
+  /** Something of the page covers the whole scene: it is ready, and draws nothing. */
+  readonly asleep?: boolean;
   readonly cutawayBlockId: string | null;
   readonly onPick: (id: string | null) => void;
   readonly onScroll: (e: WheelEvent) => boolean;
@@ -56,13 +59,14 @@ export function plantRatings(registry: Registry): PlantRatings {
 }
 
 export function PlantStage(props: PlantStageProps) {
-  const { layout, registry, run, selection, isEventChapter, cutawayBlockId, withoutBattery } = props;
+  const { layout, registry, run, selection, isEventChapter, cutawayBlockId, battery, lostFromAfar = false } = props;
   const [director, setDirector] = useState<Director | null>(null);
   const ratings = useMemo(() => plantRatings(registry), [registry]);
   const air = useMemo(() => airOfDay(run, props.air), [run, props.air]);
 
   const view = (): StageView => {
-    const now = stageView(run, getPlayhead(), ratings, air, withoutBattery);
+    const now = stageView(run, getPlayhead(), ratings, air, battery);
+    if (lostFromAfar) return { ...now, lostFromAfar };
     const energy = isEventChapter ? eventEnergy(useEventStore.getState(), ratings, now.energy) : null;
     return energy ? { ...now, energy } : now;
   };
@@ -78,7 +82,7 @@ export function PlantStage(props: PlantStageProps) {
     return () => {
       for (const stop of stops) stop();
     };
-  }, [director, isEventChapter, run, ratings, air, withoutBattery]);
+  }, [director, isEventChapter, run, ratings, air, battery, lostFromAfar]);
 
   useEffect(() => {
     director?.select(selection);
@@ -99,6 +103,7 @@ export function PlantStage(props: PlantStageProps) {
       view={view}
       {...(props.fixed ? { fixed: true } : {})}
       {...(props.filming ? { filming: true } : {})}
+      {...(props.asleep ? { asleep: true } : {})}
       keyboardLabel={props.keyboardLabel}
       onDirector={setDirector}
       onReady={props.onFrameReady}

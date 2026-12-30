@@ -235,6 +235,16 @@ export class Director {
     this.wake();
   }
 
+  /** Covered by the page: nothing is drawn until it is seen again, and then what it shows by that time. */
+  set asleep(on: boolean) {
+    this.sleeping = on;
+    if (on) {
+      cancelAnimationFrame(this.handle);
+      this.handle = 0;
+    } else this.refresh();
+  }
+  private sleeping = false;
+
   /** `seconds` is what the flight takes; without it, what its length asks for. */
   show(shot: Shot, fly: boolean, seconds?: number): void {
     // Without the drift, the framing in which it ends.
@@ -277,7 +287,7 @@ export class Director {
   }
 
   private wake(): void {
-    if (this.handle !== 0 || this.lost || this.preparing || !this.events) return;
+    if (this.handle !== 0 || this.lost || this.preparing || this.sleeping || !this.events) return;
     this.last = 0;
     this.handle = requestAnimationFrame(this.frame);
   }
@@ -352,6 +362,7 @@ export class Director {
     this.stage.setTilt(v.tiltDeg);
     this.stage.setSky(v.sky, cut);
     this.stage.setEnergy(v.energy);
+    this.stage.energy.afar.value = v.lostFromAfar === true ? 1 : 0;
     this.stage.energy.year.set(v.year ?? NO_YEAR);
     this.stage.setSeason(v.time, v.wind);
     this.stage.aimStars(v.time, ...v.place);

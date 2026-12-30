@@ -1,8 +1,9 @@
 /**
- * Shot script of the web (docs/GUION_PLANOS.md): every framing of the opening, the chapters and the cinema
- * mode, in metres of the plan (east, height over the ground, north). They are measured from the layout, so
- * they follow the plant if it changes; what is chosen by eye is the distance, the height and the lens.
+ * Shot script of the web (docs/GUION_PLANOS.md): every framing of the cover, the chapters and the film, in metres
+ * of the plan (east, height over the ground, north). They are measured from the layout, so they follow the plant
+ * if it changes; what is chosen by eye is the distance, the height and the lens.
  */
+import type { CoverFormat } from "../../cover/frameList";
 import type { FieldLayout, Rect } from "../../data/layout";
 import { toScene } from "../../scene/frame";
 import type { SubstationPlan } from "../../scene/substationLayout";
@@ -19,8 +20,8 @@ export interface FilmShot extends Shot {
 export interface Film {
   /** From a fingertip of glass to the whole plant. */
   readonly opening: readonly FilmShot[];
-  /** Where the cover rests, and where its opening ends. */
-  readonly cover: FilmShot;
+  /** The two pictures of the cover, for a tall window and for a wide one: the battery in front, and the field behind it. */
+  readonly cover: Readonly<Record<CoverFormat, FilmShot>>;
   /** Shots of each chapter, in the order in which scrolling tells them. */
   readonly chapters: Readonly<Record<number, readonly [FilmShot, ...FilmShot[]]>>;
   /** The plant beside its single-line diagram: battery, substation and field under as much sky. */
@@ -43,6 +44,8 @@ function shot(name: string, focalMm: number, from: readonly [Plan, Plan], to: re
     seconds,
   };
 }
+
+const stillShot = (name: string, focalMm: number, from: Plan, to: Plan): FilmShot => ({ name, from: { position: at(from), target: at(to), focalMm } });
 
 export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxisM: number): Film {
   const yards = layout.bessBlocks.map((b) => b.rect);
@@ -78,7 +81,11 @@ export function buildFilm(layout: FieldLayout, plan: SubstationPlan, trackerAxis
       shot("Dust on the glass", 40, [[oe - 0.95, glass + 0.23, on + 0.55], [oe - 0.55, glass + 0.147, on + 0.74]], [[oe - 0.98, glass + 0.29, on + 0.95], [oe - 0.56, glass + 0.18, on + 1.15]], 6.5),
       wake,
     ],
-    cover: wake,
+    // They do not drift: the scene takes the place of a picture of itself.
+    cover: {
+      tall: stillShot("The battery, tall", 24, [se + 20, 24, sn - 46], [be - 59, -4, bn + 41]),
+      wide: stillShot("The battery, wide", 24, [se + 24, 21, sn - 50], [be - 39, -2, bn + 29]),
+    },
     chapters: {
       0: [wake],
       1: [

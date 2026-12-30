@@ -108,8 +108,7 @@
   opacity: 1;
 }
 
-.film__button,
-.scene__skip {
+.film__button {
   min-height: 44px;
   padding: 0 var(--space-2);
   color: var(--color-text);
@@ -121,22 +120,14 @@
   cursor: pointer;
 }
 
-.film__button:hover,
-.scene__skip:hover {
+.film__button:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 
-.film__button:focus-visible,
-.scene__skip:focus-visible {
+.film__button:focus-visible {
   outline: 3px solid var(--color-battery);
   outline-offset: -3px;
-}
-
-.scene__skip {
-  position: absolute;
-  right: 0;
-  bottom: 0;
 }
 
 @media (max-width: 767px) {

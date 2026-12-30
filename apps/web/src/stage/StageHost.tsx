@@ -35,6 +35,8 @@ export interface StageHostProps extends DirectorEvents {
   readonly keyboardLabel: string | null;
   /** The film has its own button to stop. */
   readonly filming?: boolean;
+  /** Covered by the page: ready, and still. */
+  readonly asleep?: boolean;
   readonly onDirector: (director: Director | null) => void;
 }
 
@@ -129,6 +131,16 @@ export function StageHost(props: StageHostProps) {
     shownEntry.current = entryKey;
     director.live(latest.current.camera.living ? LIFE.coverSeconds : LIFE.seconds);
   }, [director, entryKey]);
+
+  const asleep = props.asleep === true;
+  useEffect(() => {
+    if (!director) return undefined;
+    director.asleep = asleep;
+    // The next page finds it awake.
+    return () => {
+      director.asleep = false;
+    };
+  }, [director, asleep]);
 
   // Who asks for the film wants to see it move.
   const filming = props.filming === true;

@@ -1,121 +1,409 @@
-/* The cover: the answer painted on the wall, two bands to the same scale from the same zero (PRODUCT §4). */
-.cover {
-  display: grid;
-  grid-template-columns: var(--short) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr);
-  height: calc(var(--chart-h) + var(--plinth-h));
-  background: var(--color-bg);
+/* The cover: the plant from its battery and, on the wall under it, one gesture (PRODUCT §4, ADR 0049). */
+.stage-main--cover > .scene,
+.cover__sky {
+  grid-area: 1 / 1;
 }
 
-.cover__with,
-.cover__without {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  padding: 0 0 0 var(--space-3);
+.cover__sky {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.cover__with {
-  grid-column: 1 / -1;
-  color: var(--ink-on-battery);
-  background: var(--color-battery);
+.cover__picture,
+.cover__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.cover__without {
-  color: var(--ink-on-sun);
-  background: var(--color-sun);
+.cover__picture {
+  object-fit: cover;
 }
 
-.cover__label {
+/* The first picture has more pixels than the ones that move: at rest it is the one that is seen. */
+.cover__canvas[data-idle] {
+  visibility: hidden;
+}
+
+/* The scene takes the place of a picture of itself. */
+.cover__sky[data-live] {
+  pointer-events: none;
+}
+
+.cover__sky[data-live] :is(.cover__picture, .cover__canvas) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover__sky[data-live] :is(.cover__picture, .cover__canvas) {
+    transition: opacity var(--motion-paint) var(--easing);
+  }
+}
+
+.stage-main--cover .scene__still {
+  top: 0;
+  bottom: auto;
+}
+
+/* The hour and what is paid at that hour, painted on the corner of the wall. */
+.cover__clock,
+.cover__price {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  height: 1em;
   margin: 0;
-  font-size: var(--fs-md);
-}
-
-.cover__amount {
-  margin: 0;
-  font-size: var(--fs-wall);
+  padding: 0 0.16em 0 var(--cover-side);
+  font-size: var(--clock-size);
   font-stretch: var(--stretch-wall);
   font-weight: 640;
   font-variant-numeric: tabular-nums;
-  line-height: 0.86;
-  letter-spacing: -0.012em;
+  line-height: 1;
   white-space: nowrap;
+  background: var(--color-bg);
 }
 
-.cover__without .cover__amount {
-  font-size: calc(var(--fs-wall) * 0.56);
-  line-height: 0.95;
+.cover__price {
+  right: 0;
+  left: auto;
+  padding: 0 var(--cover-side) 0 0.2em;
+  font-size: var(--fs-md);
+  font-stretch: var(--stretch-label);
+  font-weight: 400;
+  line-height: var(--clock-size);
+  height: var(--clock-size);
 }
 
-.cover__wall {
+.cover__price > strong {
+  font-size: calc(var(--clock-size) * 0.72);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+}
+
+.cover {
+  --said-h: 96px;
+  position: relative;
+  z-index: var(--z-chrome);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: center;
-  align-items: center;
-  gap: var(--space-half) var(--space-4);
-  padding: 0 var(--space-3) 0 var(--space-4);
+  grid-template-rows: auto auto auto auto;
+  row-gap: var(--space-1);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: var(--color-bg);
+}
+
+.stage-main--cover {
+  --cover-side: var(--space-2);
+  --clock-size: 52px;
+}
+
+.cover > :is(.cover__chart, .cover__hold, .cover__more) {
+  margin-inline: var(--cover-side);
+}
+
+/* What is said keeps its place whatever it says: at the end of the day it needs more, and takes it from the picture. */
+.cover__said {
+  position: relative;
+  height: var(--said-h);
+}
+
+.cover__words {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  display: grid;
+  align-content: end;
+  gap: var(--space-half);
+  min-height: 100%;
+  padding: var(--space-1) var(--cover-side) 0;
+  background: var(--color-bg);
 }
 
 .cover__title {
   margin: 0;
-  font-size: var(--fs-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
   font-stretch: 84%;
-  font-weight: 620;
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+.cover__voice {
+  display: grid;
+  gap: var(--space-half);
+}
+
+.cover__sentence {
+  margin: 0;
+  font-size: calc(var(--fs-lg) * 1.2);
+  font-stretch: 78%;
+  font-weight: 660;
   line-height: 1.12;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 
-.cover__about {
-  grid-column: 1;
-  max-width: 68ch;
+.cover__sentence[data-ending] {
+  font-size: var(--fs-lg);
+}
+
+/* Both from the same zero and to the scale of the best hour, so that every try can be compared. */
+.cover__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 22px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.cover__bar::before {
+  flex: none;
+  width: max(3px, calc((100% - 168px) * var(--share)));
+  height: 100%;
+  background: var(--color-sun);
+  content: "";
+}
+
+.cover__bar--with::before {
+  background: var(--color-battery);
+}
+
+.cover__amount {
+  font-size: var(--fs-lg);
+  font-stretch: 75%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cover__basis {
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1.42;
+  line-height: 1.3;
 }
 
-.cover__enter {
-  display: inline-flex;
-  grid-row: 1;
-  grid-column: 2;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 var(--space-4);
-  color: var(--color-bg);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
+/* --- The price of the day --- */
+.cover__chart {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 80px;
+}
+
+.cover__plot {
+  position: relative;
+  min-height: 0;
+  margin-top: var(--space-1);
+}
+
+.cover__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cover__plot path {
+  fill: none;
+  stroke: var(--color-text);
+  vector-effect: non-scaling-stroke;
+}
+
+.cover__plot .cover__ground {
+  stroke: var(--color-line);
+}
+
+.cover__plot .cover__ahead {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+
+.cover__plot .cover__lived {
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.cover__plot .cover__sold {
+  fill: var(--color-battery);
+  stroke: none;
+}
+
+.cover__caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+}
+
+.cover__now,
+.cover__try {
+  position: absolute;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
   background: var(--color-text);
+  border-radius: 50%;
+  translate: -50% -50%;
 }
 
-.cover__enter:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+.cover__try {
+  width: 9px;
+  height: 9px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-battery);
 }
 
-.cover__enter:focus-visible {
-  outline: 3px solid var(--color-battery);
+.cover__hours {
+  position: relative;
+  height: 1.4em;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.cover__hours > span {
+  position: absolute;
+  translate: -50% 0;
+}
+
+.cover__hours > span:first-child {
+  translate: 0 0;
+}
+
+.cover__hours > span:last-child {
+  translate: -100% 0;
+}
+
+/* --- The one gesture: the button is the battery, and it fills --- */
+.cover__hold {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-height: 80px;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  color: var(--ink-on-battery);
+  font: inherit;
+  font-size: var(--fs-lg);
+  font-stretch: 84%;
+  font-weight: 660;
+  line-height: 1.12;
+  text-align: left;
+  background: var(--color-night);
+  border: 0;
+  cursor: pointer;
+  /* A finger that stays is the gesture: no scroll, no selection and no menu. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cover__hold:disabled {
+  cursor: default;
+}
+
+.cover__hold::before,
+.cover__hold::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  /* The mark of the charge stands at its top and at its foot: a whole line would cross the words out. */
+  --mark: linear-gradient(color-mix(in srgb, var(--color-battery), var(--ink-on-battery) 65%) 0 0);
+  background:
+    var(--mark) right top / 3px 12px no-repeat,
+    var(--mark) right bottom / 3px 12px no-repeat,
+    var(--color-battery);
+  transform: translateX(calc((var(--charge, 0) - 1) * 100%));
+  content: "";
+}
+
+.cover__hold::after {
+  visibility: hidden;
+}
+
+/* It shows twice what holding does, and stops: less than five seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover__hold[data-phase="idle"]::after {
+    visibility: visible;
+    animation: cover-hint 2s var(--easing) 0.6s 2 both;
+  }
+}
+
+@keyframes cover-hint {
+  from {
+    opacity: 0.55;
+  }
+
+  70% {
+    opacity: 0.55;
+    transform: translateX(-32%);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-32%);
+  }
+}
+
+.cover__hold:active {
+  translate: 0 2px;
+}
+
+.cover__hold:focus-visible {
+  outline: 3px solid var(--color-sun);
   outline-offset: 3px;
+}
+
+.cover__does {
+  text-wrap: balance;
+}
+
+.cover__battery {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.cover__charge {
+  font-size: calc(var(--fs-xl) * 1.2);
+  font-stretch: var(--stretch-wall);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .cover__more {
   display: flex;
   flex-wrap: wrap;
-  grid-row: 2;
-  grid-column: 2;
-  justify-content: end;
   gap: 0 var(--space-3);
   margin: 0;
 }
 
-.cover__film {
+.cover__link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
   font: inherit;
   font-size: var(--fs-xs);
   text-decoration: underline;
@@ -126,129 +414,143 @@
   cursor: pointer;
 }
 
-.cover__film:hover {
-  color: var(--color-text);
+.cover__link:hover {
+  text-decoration-thickness: 2px;
 }
 
-@media (min-width: 768px) and (max-width: 1180px) and (min-height: 561px) {
-  .cover__wall {
-    padding-left: var(--space-3);
-    column-gap: var(--space-2);
-  }
-
-  .cover__title {
-    font-size: var(--fs-lg);
-  }
-
-  .cover__enter {
-    padding: 0 var(--space-2);
-  }
-
-  .cover__without {
-    padding-left: var(--space-2);
-  }
+.cover__link:focus-visible {
+  outline: 3px solid var(--color-battery);
+  outline-offset: -3px;
 }
 
-@media (max-width: 767px), (min-width: 560px) and (max-height: 560px) {
-  .cover {
-    grid-template-rows: 124px 84px auto;
-    height: auto;
-  }
-
-  .cover__with {
-    padding-left: var(--space-2);
-  }
-
-  .cover__label {
-    font-size: var(--fs-xs);
-  }
-
-  .cover__amount {
-    font-size: 88px;
-  }
-
-  /* The band is too short to write on it: the amount stands beside it, on the bare wall. */
-  .cover__without {
-    position: relative;
-    grid-column: 1 / -1;
-    padding-left: calc(var(--short) + var(--space-2));
-    color: var(--color-text);
-    background: none;
-  }
-
-  .cover__without::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--short);
-    background: var(--color-sun);
-  }
-
-  .cover__without .cover__amount {
-    font-size: 56px;
-  }
-
-  .cover__wall {
-    grid-template-columns: minmax(0, 1fr);
-    grid-column: 1 / -1;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  }
-
-  .cover__title {
-    font-size: var(--fs-lg);
-  }
-
-  .cover__enter {
-    grid-row: auto;
-    grid-column: 1;
-    justify-content: center;
-    margin-top: var(--space-1);
-  }
-
+@media (max-width: 389px) {
   .cover__more {
-    grid-row: auto;
-    grid-column: 1;
-    justify-content: center;
+    column-gap: calc(var(--space-1) * 1.5);
   }
 }
 
-/* Beside the scene, in a window of little height: the way in always stands whole; what explains it scrolls. */
-@media (min-width: 560px) and (max-height: 560px) {
+/* --- A window with room for two columns: what is said and done, and the price --- */
+@media (min-width: 900px) and (min-height: 561px) {
+  .stage-main--cover {
+    --cover-side: var(--space-4);
+    --clock-size: 72px;
+  }
+
   .cover {
-    grid-template-rows: 64px 48px minmax(0, 1fr);
-    min-height: 0;
+    --said-h: 128px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--space-4);
   }
 
-  .cover__amount {
-    font-size: 48px;
+  .cover__said,
+  .cover__hold,
+  .cover__more {
+    grid-column: 1;
   }
 
-  .cover__without {
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--space-1);
+  .cover > .cover__hold,
+  .cover > .cover__more {
+    margin-right: 0;
   }
 
-  .cover__without .cover__amount {
-    font-size: 32px;
+  .cover__words {
+    padding-right: 0;
   }
 
-  .cover__wall {
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    align-content: stretch;
-    gap: var(--space-half);
-    padding: var(--space-1) var(--space-2) env(safe-area-inset-bottom, 0px);
+  .cover > .cover__chart {
+    grid-row: 1 / 4;
+    grid-column: 2;
+    height: auto;
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-1);
+    margin-left: 0;
   }
 
-  .cover__about {
-    align-self: stretch;
+  .cover__title {
+    font-size: var(--fs-lg);
+  }
+
+  .cover__sentence {
+    font-size: var(--fs-xl);
+  }
+
+  .cover__sentence[data-ending] {
+    font-size: calc(var(--fs-lg) * 1.2);
+  }
+
+  .cover__bar {
+    height: 24px;
+    font-size: var(--fs-md);
+  }
+
+  .cover__bar::before {
+    width: max(3px, calc((100% - 210px) * var(--share)));
+  }
+}
+
+/* --- A low window: the plant beside the wall --- */
+@media (min-width: 560px) and (max-height: 560px) {
+  .stage-main--cover {
+    --clock-size: 44px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cover {
+    --said-h: auto;
+    grid-column: 2;
+    grid-template-rows: minmax(min-content, 1fr) auto auto auto;
+    row-gap: var(--space-half);
     overflow-y: auto;
   }
 
-  .cover__enter {
-    min-height: 44px;
-    margin-top: 0;
+  .cover__words {
+    position: static;
+  }
+
+  .cover__chart {
+    height: clamp(44px, 14dvh, 60px);
+  }
+
+  .cover__hold {
+    min-height: 60px;
+  }
+}
+
+/* --- A tall desktop: what is said at the end fits without going over the picture --- */
+@media (min-width: 900px) and (min-height: 800px) {
+  .cover {
+    --said-h: 176px;
+  }
+}
+
+/* --- The smallest phones: with the day closed, the night of the plant is worth more than the question asked again --- */
+@media (max-width: 559px) and (max-height: 600px) {
+  .cover:has([data-ending]) .cover__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* --- A narrow and low window: the plant keeps a strip and the wall scrolls --- */
+@media (max-width: 559px) and (max-height: 560px) {
+  .stage-main--cover {
+    --clock-size: 40px;
+    grid-template-rows: minmax(120px, 1fr) minmax(0, auto);
+  }
+
+  .cover {
+    overflow-y: auto;
+  }
+
+  .cover__chart {
+    height: 60px;
+  }
+
+  .cover__hold {
+    min-height: 64px;
   }
 }

@@ -7,8 +7,8 @@ import { useYearStore } from "./data/yearStore";
 import { BALANCE_CHAPTER, CLOSE_CHAPTER, EVENT_CHAPTER } from "./story/story";
 import { useStoryStore } from "./story/storyStore";
 
-/** The files behind the cover and the tour: each one is asked for when the story gets to what it tells. */
-export function usePlantData(intro: boolean) {
+/** The files behind the scene and the tour: each one is asked for when the story gets to what it tells. The cover needs none of them until its scene is `wanted`. */
+export function usePlantData(intro: boolean, wanted: boolean) {
   const runStatus = useRunStore((s) => s.status);
   const run = useRunStore((s) => s.run);
   const loadRun = useRunStore((s) => s.load);
@@ -26,12 +26,10 @@ export function usePlantData(intro: boolean) {
   const chapter = useStoryStore((s) => s.chapter);
 
   useEffect(() => {
+    if (!wanted) return;
     void loadScene();
-  }, [loadScene]);
-
-  useEffect(() => {
     void loadRun(publishedRunSource());
-  }, [loadRun]);
+  }, [wanted, loadScene, loadRun]);
 
   useEffect(() => {
     if (!intro && chapter === EVENT_CHAPTER) void loadEvent();

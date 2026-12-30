@@ -139,6 +139,8 @@ export class Energy {
   }
 
   /** The curtailed share of the field, swept from the south, where the plant is seen from: that part of its area is the part thrown away. */
+  /** 1 sweeps it from the north: what is in front of the visitor of the cover is the first to be saved. */
+  readonly afar = uniform(0);
   private readonly extent = uniform(0);
   private readonly start = uniform(0);
   setField(southM: number, northM: number): void {
@@ -146,7 +148,8 @@ export class Energy {
     this.extent.value = northM - southM;
   }
   wasted(position: N): N {
-    const share = position.z.sub(this.start).div(this.extent);
+    const south = position.z.sub(this.start).div(this.extent);
+    const share = mix(south, south.oneMinus(), this.afar);
     return smoothstep(this.curtailed.add(0.006), this.curtailed.sub(0.006), share).mul(smoothstep(0.001, 0.01, this.curtailed));
   }
 

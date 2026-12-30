@@ -1,6 +1,7 @@
 import { color, cssVariables } from "@vega/ui-tokens";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SITE_URL } from "../siteConfig";
+import { holdPlansUrl } from "../cover/holdPlans";
 import { criticalHeadTags, fontPreloadTags } from "./criticalStyle";
 
 describe("critical head tags", () => {
@@ -88,6 +89,11 @@ describe("critical head tags", () => {
         injectTo: "head",
       },
     ]);
+    // The data of the cover comes with its code; no other page asks for it.
+    const asked = (path: string) => criticalHeadTags(DEFAULT_SITE_URL, [], path).filter((t) => t.attrs?.["as"] === "fetch").map((t) => t.attrs?.["href"]);
+    expect(asked("/")).toEqual([holdPlansUrl()]);
+    expect(asked("/en")).toEqual([holdPlansUrl()]);
+    expect(asked("/planta")).toEqual([]);
     const tags = criticalHeadTags(DEFAULT_SITE_URL, ["assets/archivo-test.woff2"]);
     expect(tags[0]).toEqual({
       tag: "link",

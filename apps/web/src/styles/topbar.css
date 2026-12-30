@@ -149,7 +149,8 @@
   }
 }
 
-@media (max-width: 359px) {
+/* The narrowest phones: in English the names of the pages would reach the name of the plant. */
+@media (max-width: 389px) {
   .topbar {
     gap: 0;
     padding: 0 var(--space-1);
@@ -158,6 +159,8 @@
   .topbar__tab,
   .topbar__meta,
   .topbar__lang {
-    padding: 0 5px;
+    min-width: 28px;
+    padding: 0 4px;
+    font-stretch: var(--stretch-wall);
   }
 }
