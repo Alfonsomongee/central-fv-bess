@@ -74,7 +74,7 @@ export class FarField {
         const front = mix(body, vec3(...ENERGY.lost), wasted.mul(0.92)).mul(sky.diffuse(normal)).add(sheen.mul(wasted.mul(-0.72).add(1))).add(vec3(...ENERGY.colour).mul(light).mul(ENERGY.glimmer).mul(wasted.oneMinus()));
         // The back faces the ground, which gives it part of the light that it receives; the frames shine among the cells.
         const bounced = sky.diffuse(vec3(0, 1, 0)).mul(vec3(...GLASS.dust)).mul(0.5);
-        const back = mix(vec3(...GLASS.back), vec3(...GLASS.frame), 0.35).mul(sky.diffuse(normal.negate()).add(bounced));
+        const back = mix(mix(vec3(...GLASS.back), vec3(...GLASS.frame), 0.35), vec3(...ENERGY.lost).mul(ENERGY.lostBack), wasted.mul(0.92)).mul(sky.diffuse(normal.negate()).add(bounced));
         const colour = mix(back, front, smoothstep(-0.01, 0.01, facing));
         const far = smoothstep(this.share.mul(FAR_FIELD.from), this.share.mul(FAR_FIELD.to), positionWorld.distance(cameraPosition));
         return vec4(sky.throughAir(colour, positionWorld), cover.mul(far));
