@@ -57,6 +57,7 @@ summary::after {
     bottom: var(--hud-live-h, 150px);
     width: auto;
     max-height: none;
+    padding-inline: var(--gutter);
     border-left: 0;
   }
 
@@ -173,13 +174,14 @@ summary::after {
   }
 
   .now__sections .hiw-section {
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
   }
 
+  /* This page has a budget of height on a phone: its running text is set as the plinth's is (DESIGN §3). */
   .now__sections .hiw-p {
     margin-bottom: var(--space-1);
-    font-size: calc(var(--fs-md) * 0.9375);
-    line-height: 1.34;
+    font-size: var(--fs-compact-text);
+    line-height: var(--lh-compact);
   }
 
   .now__sections .hiw-h2 {

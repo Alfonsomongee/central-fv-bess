@@ -44,14 +44,24 @@ gris y el color aparece con significado.
 Un código único para el unifilar y su leyenda, separable con daltonismo simulado y siempre con el nombre del nivel.
 
 ## 3. Tipografía
-Una familia, **Archivo** variable (OFL, autoalojada). La anchura separa lo que se pinta de lo que se lee:
-- **Rótulo pintado** (cifra del zócalo, importes): muy condensada, entre 64 y 148 px según la ventana.
-- **Títulos**: algo condensados.
-- **Texto y lecturas**: anchura normal. Rótulos de gráfica, un punto más estrechos.
+Una familia, **Archivo** variable (OFL, autoalojada). Todo sale de `packages/ui-tokens`; un test (`typeScale.test.ts`)
+impide escribir en las hojas un tamaño, peso, anchura, interlineado o espaciado de letra suelto.
 
-Tamaños: 13 rótulos, 16 texto, 20 títulos de sección, 28 títulos de página, 44 cifra de un panel. Cifras tabulares en
-todo valor que cambia. Los párrafos de lectura miden unos 66 caracteres. Las magnitudes se escriben solo con
-`packages/units`: coma decimal en español, punto en inglés, espacio fino antes de la unidad.
+- **Tres anchuras** (`fontStretch`): 62 % lo pintado en la pared, 90 % los títulos y los rótulos de gráfica, 100 % lo que
+  se lee y las cifras de un panel. Por debajo del 90 % las palabras de un rótulo de 13 px se juntan en una pantalla a 1×.
+- **Tres pesos** (`fontWeight`): 400 lo que se lee, 500 lo que se señala dentro, 640 títulos y rótulos pintados.
+- **Cinco tamaños**: 13 rótulos, 16 texto, 20 títulos de sección, 28 títulos de página, 44 cifra de un panel.
+- **Rótulos pintados**, con sus propios escalones (`wallSize` y `lettering`): el título de una página de lectura
+  (44 a 92 px), los importes (34 a 84; 26 a 40 en un móvil; 34 a 64 en el panel de la planta), la frase de la portada (24), la hora de la
+  portada (40, 44, 52 o 72 según la pantalla), la figura y el texto del vídeo, la cifra compacta (34) y el texto de un
+  móvil donde el alto está contado (15). La cifra del zócalo y los importes de sus franjas se calculan para caber en su ancho.
+- **Un interlineado por papel** (`lineHeight`): 0,92 rótulo pintado, 1 cifra sola en su línea, 1,12 título, 1,2 rótulo
+  (el de la página) y 1,5 texto seguido; 1,34 para el texto seguido de un móvil donde el alto está contado: el zócalo y
+  las secciones de «Hoy». La excepción son las líneas que se centran en una banda de alto fijo.
+- **Espaciado de letra** (`tracking`): −0,012 em en lo pintado, −0,01 em en títulos, y ninguno en lo demás.
+
+Cifras tabulares en todo valor que cambia. Los párrafos de lectura miden unos 66 caracteres. Las magnitudes se escriben
+solo con `packages/units`: coma decimal en español, punto en inglés, espacio fino antes de la unidad.
 
 El texto de gráficas y diagramas mide en pantalla lo que dice su tamaño, 13 o 16 px, sea cual sea la escala del
 dibujo, y un eje crece hasta donde quepa su cifra más larga. Los trazos tienen cuatro grosores (`strokeWidth`):
@@ -70,15 +80,41 @@ a 1,5 y las que acompañan a 1. Cada grosor se redondea a píxeles enteros del d
   Nada cambia de sitio cuando cambia lo que se dice: el botón y la gráfica no se mueven bajo el dedo.
 - **Hoy:** la escena y el unifilar van juntos; el grosor de cada línea del unifilar son sus megavatios.
 - **Páginas de lectura:** columnas sobre cal, sin cajas. Separa el espacio, no las líneas.
+- **Leyendas:** la misma en todos los dibujos, en la tinta de un rótulo: un cuadrado de `swatch.areaPx` (12 px) con filete
+  para un área y un trazo de `swatch.linePx` (16 px) para una línea, a 8 px de su nombre y con 16 px entre entradas.
 - Rejilla de 8 px, con pasos de 4 dentro de los controles.
+- **Un solo eje izquierdo** a cada ancho de ventana, el mismo para la barra, los títulos y el contenido: `--gutter`,
+  `gutter.phone` (16 px) y `gutter.wide` (24 px) desde 768 px. Por debajo de 360 px la barra usa 8 px, porque en inglés
+  los nombres de las páginas llegarían al de la planta.
+- **Puntos de corte**, y no otros (un test lo vigila en las hojas):
+
+  | Ancho | Qué cambia |
+  |---|---|
+  | menos de 360 | la barra deja el eje y usa 8 px |
+  | menos de 390 | barra apretada y frase de la portada a 20 px |
+  | 560, con 560 de alto o menos | móvil en horizontal: la escena a la izquierda |
+  | 768 | tableta: eje a 24 px y zócalo en columnas |
+  | hasta 900 / desde 900 | las gráficas del anexo tras una pestaña / la portada en dos columnas |
+  | hasta 1100 | la sala de control y las páginas de lectura, en una columna |
+  | hasta 1180 | zócalo de tableta, más bajo |
+
+  En alto: 560 (ventana baja), 600 (móvil pequeño, la portada quita la pregunta con el día cerrado), 800 (la portada da
+  más sitio a lo que dice) y 960 (tapiz del año más alto).
 - En móvil todo se apila en el mismo orden y nada queda tapado por otra cosa. Con el móvil en horizontal no hay alto para
   apilar: la escena ocupa el 40 % izquierdo y lo demás va a su derecha, en el mismo orden.
 
 ### 4.1 Estados de un control
-Reposo, encima (`raised` o subrayado), foco (perfil de tinta visible en cal y en pigmento), pulsado y desactivado (con
-`disabled`, no solo atenuado). En móvil, 44 px de alto como mínimo; en escritorio, 24 px (WCAG 2.2, 2.5.8), que se ganan
-ampliando la zona sensible y no el dibujo. Con colores forzados por el sistema, la opción elegida toma
-el color de resalte del lector.
+Reposo, encima (`raised` o subrayado), foco, pulsado y desactivado. En móvil, 44 px de alto como mínimo; en escritorio,
+24 px (WCAG 2.2, 2.5.8), que se ganan ampliando la zona sensible y no el dibujo. Con colores forzados por el sistema,
+la opción elegida toma el color de resalte del lector.
+- **Encima** solo donde hay un puntero que pueda estar encima (`@media (hover: hover)`): en una pantalla táctil, un
+  toque no deja el control pintado.
+- **Foco**: un anillo de `state.focusPx` (2 px) a 2 px del control, en tinta; sobre un zócalo pintado, en la tinta que se
+  lee sobre su pigmento (`--focus-ink`). Va por dentro en lo que toca a sus vecinos o al borde de la ventana. La escena,
+  que es una imagen clara u oscura según la hora, lleva tinta por fuera y cal por dentro.
+- **Elegido** en un grupo: una marca de `state.markPx` (4 px) en el borde de abajo, o en el de la izquierda en una lista.
+- **Desactivado**: con `disabled` y en la tinta `color.disabled`, que se lee sobre cualquier pared (≥ 3:1, comprobado en
+  `pnpm check:contrast`); nunca atenuado con `opacity`.
 
 ## 5. Movimiento
 - Interfaz: 160 ms para un cambio de estado y 700 ms para pintar el zócalo de otro pigmento.

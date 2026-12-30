@@ -25,20 +25,26 @@
   transition: color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
 }
 
-.event-mode-btn:hover:not(:disabled),
 .event-mode-btn:focus-visible:not(:disabled),
-.cr-day-tab:hover:not(:disabled),
 .cr-day-tab:focus-visible:not(:disabled),
-.cr-prio-filter__btn:hover:not(:disabled),
 .cr-prio-filter__btn:focus-visible:not(:disabled),
-.hiw-pill:hover:not(:disabled),
 .hiw-pill:focus-visible:not(:disabled),
-.history-tab:hover:not(:disabled),
 .history-tab:focus-visible:not(:disabled),
-.event-mobile-tabs__btn:hover:not(:disabled),
 .event-mobile-tabs__btn:focus-visible:not(:disabled) {
   color: var(--color-text);
   background: var(--color-raised);
+}
+
+@media (hover: hover) {
+  .event-mode-btn:hover:not(:disabled),
+  .cr-day-tab:hover:not(:disabled),
+  .cr-prio-filter__btn:hover:not(:disabled),
+  .hiw-pill:hover:not(:disabled),
+  .history-tab:hover:not(:disabled),
+  .event-mobile-tabs__btn:hover:not(:disabled) {
+    color: var(--color-text);
+    background: var(--color-raised);
+  }
 }
 
 .event-mode-btn--active,
@@ -48,9 +54,9 @@
 .history-tab[aria-selected="true"],
 .event-mobile-tabs__btn[aria-pressed="true"] {
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   background: var(--color-raised);
-  box-shadow: inset 0 -2px 0 var(--color-text);
+  box-shadow: inset 0 calc(-1 * var(--mark-w)) 0 var(--color-text);
 }
 
 .event-mode-btn:active:not(:disabled),
@@ -69,11 +75,11 @@
 .hiw-pill:disabled,
 .history-tab:disabled,
 .event-mobile-tabs__btn:disabled {
-  opacity: 0.36;
+  color: var(--color-disabled);
   cursor: not-allowed;
 }
 
-/* Complete keyboard focus grammar across every interactive instrument control. */
+/* Controls that sit flush with their neighbours or with an edge wear the ring inside. */
 .event-mode-btn:focus-visible,
 .cr-day-tab:focus-visible,
 .cr-prio-filter__btn:focus-visible,
@@ -85,21 +91,17 @@
 .sheet__close:focus-visible,
 .sheet__cutaway-btn:focus-visible,
 .directory__item:focus-visible,
+.directory__search:focus-visible,
 .year-btn:focus-visible,
-.hiw-back-link:focus-visible {
-  outline: 1px solid var(--color-text);
-  outline-offset: -1px;
-}
-
-.sheet__source:focus-visible,
-.sheet__dir-btn:focus-visible,
-.glossary-term:focus-visible,
-.glossary-def__close:focus-visible,
-.cr-events__jump:focus-visible,
-.hiw-toc__link:focus-visible,
-.hiw-link:focus-visible {
-  outline: 1px solid var(--color-text);
-  outline-offset: 2px;
+.hiw-back-link:focus-visible,
+.hiw-search:focus-visible,
+.film__button:focus-visible,
+.scene__still:focus-visible,
+.tapestry__cloth:focus-visible,
+.topbar__tab:focus-visible,
+.topbar__meta:focus-visible,
+.topbar__lang:focus-visible {
+  outline-offset: var(--focus-inset);
 }
 
 /* Uniform pressed states across every non-segmented interactive trigger (DESIGN §4.1). */

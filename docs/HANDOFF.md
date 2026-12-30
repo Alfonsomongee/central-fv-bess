@@ -16,7 +16,7 @@ campaña de lanzamiento (PR #145), la mejora de la web (PR #155) y la portada nu
 | Qué | Estado | Dónde |
 |---|---|---|
 | La portada: el visitante es la batería (incremento 1 de «Aguanta») | en `main` con el PR #157; espera la prueba con personas. Los incrementos 2 a 4 no están aprobados | ADR 0049; entrada del 2026-12-30 en §5 |
-| Acabado visual, encargo del autor: nitidez, sistema y remate, un PR por capa | nitidez hecha salvo A1, A3 y A4, que piden tarjeta gráfica | entrada del 2026-12-30 en §5 |
+| Acabado visual, encargo del autor: nitidez, sistema y remate, un PR por capa | nitidez y sistema hechos, salvo A1, A3 y A4, que piden tarjeta gráfica; falta el remate (C1 a C12) | entradas del 2026-12-30 en §5 |
 | Rediseño «maqueta» (ADR 0027) | espera al autor; no fusionar | PR #71 |
 
 **Espera al autor:**
@@ -113,6 +113,24 @@ Formato de cada entrada:
 - Preguntas abiertas para el autor:
 - Salida de `pnpm check`: verde / rojo (pega el resumen)
 ```
+
+### 2026-12-30 — Claude Code — acabado visual, capa 2: sistema y composición (`claude/adoring-maxwell-hi8s4z`)
+- Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `420f102`, PR #160, que se fusiona con el CI en verde.
+- Hecho: B1 a B12 del diagnóstico del encargo; el detalle, en `CHANGELOG.md` («Sistema y composición») y las reglas, en `docs/DESIGN.md` §3, §4 y §4.1.
+  Las guardan tres pruebas nuevas en `apps/web/src/styles/`: `typeScale.test.ts`, `states.test.ts` y `layout.test.ts`.
+- No hecho: C1 a C12, los estados de carga, vacío y error, las transiciones y la pasada final (capa 3). Siguen pendientes A1, A3 y A4.
+- Decisiones tomadas, sin ADR: la anchura estrecha es el 90 % (a 84 %, las palabras de un rótulo de 13 px se juntan a 1×); la franja de precio de «El año»
+  es gris; las páginas de lectura van en una columna hasta 1100 px; las secciones de «Hoy» en el móvil se separan 16 px.
+- Desviaciones de CLAUDE.md o del plan: ninguna. `useLiveHeightVar.ts` redondea ahora hacia abajo: es presentación, sin estado ni datos.
+- Para la capa 3, además de C1 a C12: en 360 × 640 en inglés, «See the 52 pieces» del paso 1 queda fuera de la vista, y en la ficha a 390 px
+  «All equipment» asoma a medias; en el anexo a 390 px, con «Para ingenieros» abierto, el borde del panel corta una línea; el estado elegido del unifilar
+  usa un trazo de 3 px que no es token. El presupuesto de JS de todas las páginas está en 306,6 de 310 kB.
+- Preguntas abiertas para el autor: ninguna nueva (sigue la del ADR 0050).
+- Salida de `pnpm check`: en verde sobre `dfed385` (`ui-tokens` 18, `units` 9, `assets-src` 50 y 1 omitida, `web` 558, contraste 64/64, ruff y mypy sin avisos,
+  pytest 830 en verde y 2 `xfail`); los tres commits posteriores solo tocan la web, y `check:static` sobre el árbol final está en verde.
+- Además, en local: `check:budget` en verde, `test:a11y` 53, `test:resilience` 86, `test:perf` 21, `test:seo` 6 y `test:ui` 39 de 43 (el `favicon.svg`
+  de la nota de la capa 1).
+- Referencias visuales: las 23 regeneradas en Linux (run 52760672132) y revisadas una a una.
 
 ### 2026-12-30 — Claude Code — acabado visual, capa 1: nitidez (`claude/adoring-maxwell-hi8s4z`)
 - Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `61286c4`, PR #159, que se fusiona con el CI en verde. Encargo del autor en tres capas,

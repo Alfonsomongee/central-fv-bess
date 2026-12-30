@@ -34,26 +34,30 @@
   transition: color var(--motion-base) var(--easing), background-color var(--motion-base) var(--easing);
 }
 
-.timeline__button:hover:not(:disabled),
 .timeline__button:focus-visible:not(:disabled) {
   background: var(--color-raised);
 }
 
+@media (hover: hover) {
+  .timeline__button:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+}
+
 .timeline__button:disabled {
-  color: var(--color-text-secondary);
-  opacity: 0.4;
+  color: var(--color-disabled);
   cursor: not-allowed;
 }
 
 .timeline__play[aria-pressed="true"] {
   background: var(--color-raised);
-  box-shadow: inset 0 -3px 0 var(--color-text);
+  box-shadow: inset 0 calc(-1 * var(--mark-w)) 0 var(--color-text);
 }
 
 .timeline__speed {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
 }
 
 /* Chronological ruler */
@@ -95,8 +99,8 @@
 .ruler__label {
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
-  line-height: 1.15;
+  font-stretch: var(--stretch-narrow);
+  line-height: var(--lh-title);
 }
 
 .ruler__label--power {
@@ -118,15 +122,17 @@
 .ruler__key {
   display: flex;
   align-items: center;
-  gap: var(--space-half);
+  gap: var(--space-1);
   color: var(--color-text);
-  line-height: 1;
+  line-height: var(--lh-data);
 }
 
 .ruler__key::before {
   content: "";
-  width: 10px;
-  height: 10px;
+  width: var(--swatch-area);
+  height: var(--swatch-area);
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
 }
 
 .ruler__key--sun::before {
@@ -159,11 +165,11 @@
 
 .ruler__zero-label {
   position: absolute;
-  left: 2px;
+  left: var(--space-half);
   z-index: 1;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
-  line-height: 1;
+  line-height: var(--lh-data);
   transform: translateY(20%);
 }
 
@@ -174,8 +180,8 @@
   padding: 0 var(--space-half);
   color: var(--color-text);
   font-size: var(--fs-xs);
-  font-stretch: var(--stretch-label);
-  line-height: 1.2;
+  font-stretch: var(--stretch-narrow);
+  line-height: var(--lh-label);
   white-space: nowrap;
   background: var(--color-bg);
   transform: translate(-50%, -50%);
@@ -217,7 +223,7 @@
   color: var(--color-text-secondary);
   font: inherit;
   font-family: inherit;
-  font-stretch: var(--stretch-label);
+  font-stretch: var(--stretch-narrow);
   font-size: var(--fs-xs);
   line-height: 22px;
   white-space: nowrap;
@@ -233,17 +239,23 @@
   inset: -8px -4px -2px -4px;
 }
 
-.ruler__mark:hover,
 .ruler__mark:focus-visible {
   color: var(--color-text);
   background: var(--color-raised);
 }
 
+@media (hover: hover) {
+  .ruler__mark:hover {
+    color: var(--color-text);
+    background: var(--color-raised);
+  }
+}
+
 .ruler__mark[aria-current="step"] {
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   background: var(--color-raised);
-  box-shadow: inset 0 -3px 0 var(--color-text);
+  box-shadow: inset 0 calc(-1 * var(--mark-w)) 0 var(--color-text);
 }
 
 .ruler__range {
@@ -257,7 +269,7 @@
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--lh-data);
   pointer-events: none;
 }
 
@@ -266,12 +278,12 @@
 }
 
 .ruler__scale--foot {
-  bottom: 3px;
+  bottom: var(--space-half);
 }
 
 .ruler__event-caption {
   position: absolute;
-  bottom: 2px;
+  bottom: var(--space-half);
   left: 0;
   max-width: 100%;
   overflow: hidden;
@@ -286,9 +298,9 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-.ruler__track:focus-within {
-  outline: 1px solid var(--color-text-secondary);
-  outline-offset: 2px;
+.ruler__track:has(:focus-visible) {
+  outline: var(--focus-w) solid var(--color-text);
+  outline-offset: var(--focus-w);
 }
 
 .ruler__svg {
@@ -393,12 +405,12 @@
 
 .ruler__needle-label {
   position: absolute;
-  bottom: calc(100% + 2px);
+  bottom: calc(100% + var(--space-half));
   left: 50%;
   padding: 0 var(--space-half);
   color: var(--color-text);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -448,10 +460,10 @@
   top: 1px;
   color: var(--color-text-secondary);
   font-family: var(--font-data);
-  font-stretch: var(--stretch-data);
+  font-stretch: var(--stretch-text);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--lh-data);
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -507,7 +519,7 @@
   .ruler__labels {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px var(--space-2);
+    gap: var(--space-half) var(--space-2);
   }
 
   .ruler__label--power {
@@ -517,7 +529,7 @@
   .ruler__keys {
     display: flex;
     flex-basis: 100%;
-    gap: var(--space-1);
+    gap: var(--space-half) var(--space-2);
   }
 
   /* The names of the hours are buttons: they take the height of a finger. */
@@ -548,7 +560,7 @@
   .ruler__event-caption {
     position: static;
     padding-bottom: var(--space-half);
-    line-height: 1.2;
+    line-height: var(--lh-label);
     white-space: normal;
   }
 }

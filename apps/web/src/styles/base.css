@@ -12,8 +12,20 @@
   --space-half: calc(var(--space-1) / 2);
   --space-1-5: calc(var(--space-1) * 1.5);
 
+  /* The focus ring of a control that sits flush with its neighbours or with an edge. */
+  --focus-inset: calc(-1 * var(--focus-w));
+
+  /* The one left axis of the window (DESIGN §3). */
+  --gutter: var(--gutter-phone);
+
   /* Shared responsive layout metrics */
   --event-tabs-h: 36px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--gutter-wide);
+  }
 }
 
 html,
@@ -29,11 +41,18 @@ body {
   font-family: var(--font-sans);
   font-size: var(--fs-md);
   font-stretch: var(--stretch-text);
+  line-height: var(--lh-label);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* A phone keeps the sizes of the page when it is turned. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* One focus ring everywhere (DESIGN §4.1). A ground that is not the wall names its ink in --focus-ink. */
+:focus-visible {
+  outline: var(--focus-w) solid var(--focus-ink, var(--color-text));
+  outline-offset: var(--focus-w);
 }
 
 .sr-only {

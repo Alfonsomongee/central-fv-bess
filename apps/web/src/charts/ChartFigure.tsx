@@ -6,6 +6,8 @@ export interface LegendItem {
   readonly label: string;
   readonly stroke: string;
   readonly line: LineStyle;
+  /** Fill of a band: the key is then a square of it instead of a stroke. */
+  readonly area?: string;
 }
 
 /** Title with its unit, legend and plot. */
@@ -29,8 +31,8 @@ export function ChartFigure({
         {legend.map((item) => (
           <li key={item.label}>
             <span
-              className="year-chart__swatch"
-              style={{ borderTopColor: item.stroke, borderTopStyle: item.line }}
+              className={item.area ? "year-chart__swatch year-chart__swatch--area" : "year-chart__swatch"}
+              style={item.area ? { background: item.area } : { borderTopColor: item.stroke, borderTopStyle: item.line }}
             />
             {item.label}
           </li>

@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { alarm, color, cssVariables, fontSize, GRID_PX, inkOn, mix, pigment, space, strokeWidth, voltageLevel, wallSize } from "./index";
+import {
+  alarm,
+  color,
+  cssVariables,
+  fontSize,
+  fontStretch,
+  fontWeight,
+  GRID_PX,
+  inkOn,
+  lettering,
+  lineHeight,
+  mix,
+  pigment,
+  space,
+  strokeWidth,
+  voltageLevel,
+  wallSize,
+} from "./index";
 
 /** WCAG relative luminance of an sRGB hex colour. */
 function luminance(hex: string): number {
@@ -79,6 +96,16 @@ describe("ui-tokens", () => {
   it("uses five sizes, none below 13 px (DESIGN §3)", () => {
     expect(Object.values(fontSize)).toEqual([13, 16, 20, 28, 44]);
     expect(wallSize.min).toBeGreaterThan(fontSize.display);
+  });
+
+  it("has three weights and three widths, and one line height for each role (DESIGN §3)", () => {
+    expect(Object.values(fontWeight)).toEqual([400, 500, 640]);
+    expect(Object.values(fontStretch)).toEqual([62, 90, 100]);
+    expect(Object.keys(lineHeight)).toEqual(["wall", "data", "title", "label", "compact", "text"]);
+    const vars = cssVariables();
+    expect(vars["--fw-strong"]).toBe("640");
+    expect(vars["--lh-text"]).toBe("1.5");
+    for (const name of Object.keys(lettering)) expect(vars).toHaveProperty([`--fs-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`]);
   });
 
   it("keeps every spacing value on the 8 px grid (DESIGN §4)", () => {
