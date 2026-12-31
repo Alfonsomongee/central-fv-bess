@@ -116,20 +116,27 @@ Formato de cada entrada:
 
 ### 2026-12-30 — Claude Code — acabado visual, capa 3: remate (`claude/adoring-maxwell-hi8s4z`)
 - Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `b67b681`, PR #161, que se fusiona con el CI en verde.
-- Hecho: C1 a C12 del diagnóstico del encargo y los saltos al cargar; el detalle, en `CHANGELOG.md` («Remate») y las reglas, en `docs/DESIGN.md` §4,
+- Hecho: C1 a C12 del diagnóstico del encargo y los saltos al cargar; el detalle, en `CHANGELOG.md` («Remate») y las reglas, en `docs/DESIGN.md` §3, §4,
   §4.1 y §5. Las medidas antes y después, en la descripción del PR.
+- Dos fallos vistos después y corregidos en el mismo PR: en el móvil, los enlaces del cierre tapaban el término del glosario que acaba el texto (lo vio el
+  CI); y al dejar que el unifilar encogiera para C10, sus cifras se pisaban a 768 px de alto o menos (se vio al revisar las capturas de referencia; la
+  prueba anterior usaba una hora con todo a 0,0 MW). `prelaunch.spec.ts` comprueba ahora los textos del unifilar a plena potencia.
+- Capturas de referencia: de la ejecución 52880153663 de `update-visual-snapshots`. El artefacto cae cada vez en un almacén de GitHub Actions distinto y la
+  red de la sesión solo permite cuatro, así que se regeneraron hasta que una cayó en uno de ellos.
 - No hecho: A1, A3 y A4 (fotos y fotogramas de la portada y del vídeo de reserva). Piden `pnpm build && pnpm render:video --only=cover --gpu` y
   `--only=fallback --gpu` en una máquina con tarjeta gráfica; los presupuestos de la portada son los del ADR 0050.
 - Decisiones tomadas, sin ADR: la curva de precio reparte el último paso entre los dos últimos valores (el eje acaba a las 23:45); en el móvil la escena
-  conserva el 40 % y son las separaciones del zócalo las que se ciñen; sin escena 3D, el unifilar toma el alto que deja la primera pantalla.
+  conserva el 40 % y son las separaciones del zócalo las que se ciñen; sin escena 3D, el unifilar toma el alto que deja la primera pantalla; cuando la
+  columna de un ramal mide menos que su potencia, las potencias se alternan en dos renglones.
 - Desviaciones de CLAUDE.md o del plan: ninguna.
 - Visto y sin tocar, porque en `main` es igual: a 360 × 640 en inglés, «See the 52 pieces» del paso 1 pide desplazar; en la tableta, «toma 0,6 MW» de
   «Hoy» se parte en dos líneas; en «El año», pestaña diaria, la sección se mueve al llegar los datos con la red lenta (CLS 0,04).
 - Preguntas abiertas para el autor: ninguna nueva (sigue la del ADR 0050).
 - Salida de `pnpm check`: `check:static` en verde sobre el árbol final (`ui-tokens` 18, `units` 9, `assets-src` 50 y 1 omitida, `web` 558, contraste
   64/64); `check:engine` en verde en la misma sesión (pytest 830 y 2 `xfail`), y el motor no cambia.
-- Además, en local: `check:budget` en verde (todas las páginas 307,3 de 310 kB), `test:a11y` 53, `test:resilience` 86, `test:perf` 21, `test:seo` 6 y
-  `test:ui` 39 de 43 (el `favicon.svg` de la nota de la capa 1).
+- Además, en local: `check:budget` en verde (todas las páginas 307,6 de 310 kB), `test:a11y` 53, `test:resilience` 86, `test:perf` 21, `test:seo` 6 y
+  `test:ui` 39 de 43 (el `favicon.svg` de la nota de la capa 1); `test:resilience`, `test:perf` y `test:seo` se pasaron antes de los dos arreglos
+  finales, y el CI las repite.
 
 ### 2026-12-30 — Claude Code — acabado visual, capa 2: sistema y composición (`claude/adoring-maxwell-hi8s4z`)
 - Rama / PR / commit: `claude/adoring-maxwell-hi8s4z` desde `420f102`, PR #160, que se fusiona con el CI en verde.
