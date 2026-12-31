@@ -215,6 +215,48 @@ for (const viewport of [
   });
 }
 
+// The drawing shrinks on a short window and its texts do not: at full power the figures are at their widest.
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 1366, height: 768 },
+  { width: 1440, height: 900 },
+]) {
+  test(`no text of the single-line diagram runs into another or a breaker at ${String(viewport.width)}×${String(viewport.height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await stubTodayRun(page, "2026-05-26T14:30:00Z", "2026-05-26T14:00:00Z");
+    await stubRedata(page);
+    await page.goto("/operacion?day=today&t=14:00", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.cr-page[data-cr-status="ready"]')).toBeVisible();
+    await expect(page.locator(".sld__svg")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const texts = [...document.querySelectorAll(".sld__svg text")].map((el) => ({
+            says: el.textContent.trim(),
+            box: el.getBoundingClientRect(),
+          }));
+          const breakers = [...document.querySelectorAll(".sld__svg rect.sld__breaker")].map((el) => ({
+            says: "breaker",
+            box: el.getBoundingClientRect(),
+          }));
+          return texts.flatMap((a, i) =>
+            [...texts.slice(i + 1), ...breakers]
+              .filter(
+                (b) =>
+                  Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 1 &&
+                  Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 2,
+              )
+              .map((b) => `${a.says} | ${b.says}`),
+          );
+        }),
+      )
+      .toEqual([]);
+  });
+}
+
 test("the video fallback poster is a frame of the scene, not the social card (T06)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/planta?quality=video", { waitUntil: "domcontentloaded" });

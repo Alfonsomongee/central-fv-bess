@@ -9,6 +9,8 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ### Remate
 Ninguna cifra, serie ni texto cambia.
 
+- **Unifilar en ventanas bajas**: las potencias bajo los ramales ya no se pisan; cuando no caben en su columna se
+  alternan en dos renglones (en la vista con escena ocurría ya antes).
 - **Regla del día**: las horas no se mueven cuando la aguja tapa una; la etiqueta de la aguja se escribe sobre su pared, a
   la altura de las horas; la curva de precio termina en un tramo horizontal (los dos últimos valores comparten el último
   paso) en lugar de un trazo vertical suelto. En el anexo, el rótulo de la frecuencia ya no toca la curva.

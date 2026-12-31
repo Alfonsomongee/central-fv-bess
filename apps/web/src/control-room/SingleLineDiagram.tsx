@@ -31,7 +31,7 @@ const TERMS = [
 /** Written only in the drawing: a phone shows a list in its place, so it does not explain them. */
 const DRAWN_TERMS: readonly string[] = ["SCR", "OLTC", "GIS"];
 
-function Breaker({ x, y, sw, labelX, line }: { x: number; y: number; sw: TopologySwitch | null; labelX?: number; line: Strokes }) {
+function Breaker({ x, y, sw, labelX, labelY = y + 4, line }: { x: number; y: number; sw: TopologySwitch | null; labelX?: number; labelY?: number | undefined; line: Strokes }) {
   const closed = sw?.closed ?? true;
   const code = sw?.ansiCode ?? "52";
   const stroke = closed ? color.textPrimary : alarm.p2;
@@ -49,7 +49,7 @@ function Breaker({ x, y, sw, labelX, line }: { x: number; y: number; sw: Topolog
       />
       {closed && <rect className="sld__breaker" x={x - 2.5} y={y - 2.5} width={5} height={5} fill={stroke} />}
       {labelX !== undefined && (
-        <text x={labelX} y={y + 4} className="sld__micro" textAnchor={labelX > x ? "start" : "end"}>
+        <text x={labelX} y={labelY} className="sld__micro" textAnchor={labelX > x ? "start" : "end"}>
           {code}
         </text>
       )}
@@ -69,6 +69,11 @@ const TRUNK = { busX: 286, busY: 246, bendY: 206, lineX: 320, topY: 32 } as cons
 const COUPLER = [308, 332] as const;
 const PV_XS = [56, 128, 200, 272] as const;
 const BESS_XS = [368, 440, 512, 584] as const;
+/** What the widest figure under a branch needs on screen, with its air, and the line that makes room for it. */
+const VALUE_ROOM_PX = 60;
+const VALUE_LINE_PX = 17;
+/** Where the transformer comes down to busbar A, and how far it may move towards the coupler. */
+const ARRIVAL_X = { rest: 286, max: 303, air: 10 } as const;
 const STORING = mix(color.battery, color.surface, 0.55);
 
 const box = (x0: number, y0: number, x1: number, y1: number): string => `M${String(x0)} ${String(y0)}H${String(x1)}V${String(y1)}H${String(x0)}z`;
@@ -260,22 +265,26 @@ export function SingleLineDiagram({
   const line = useStrokes();
   // The panel shows the drawing at whatever size it has: text and hairlines are sized back from it.
   const drawing = useRef<SVGSVGElement>(null);
-  const [scale, setScale] = useState(1);
+  const [panel, setPanel] = useState<{ readonly width: number; readonly height: number }>({ width: VIEW.width, height: VIEW.height });
   // The box of the grid grows with its name, which is watched too: its size in the drawing follows the scale.
   const gridName = useRef<SVGTextElement>(null);
   const [gridWidth, setGridWidth] = useState<number>(GRID_BOX.min);
+  // The name of busbar A grows in the drawing as this one shrinks, up to the foot of the transformer.
+  const busName = useRef<SVGTextElement>(null);
+  const [busNameWidth, setBusNameWidth] = useState(0);
   useLayoutEffect(() => {
     const el = drawing.current;
     if (!el) return undefined;
     const observer = new ResizeObserver(() => {
-      const box = el.getBoundingClientRect();
-      const fit = Math.min(box.width / VIEW.width, box.height / VIEW.height);
-      if (fit > 0) setScale(fit);
+      const { width, height } = el.getBoundingClientRect();
+      if (width > 0 && height > 0) setPanel((was) => (was.width === width && was.height === height ? was : { width, height }));
       const name = gridName.current;
       if (name) setGridWidth(Math.max(GRID_BOX.min, name.getComputedTextLength() + GRID_BOX.air));
+      if (busName.current) setBusNameWidth(busName.current.getComputedTextLength());
     });
     observer.observe(el);
     if (gridName.current) observer.observe(gridName.current);
+    if (busName.current) observer.observe(busName.current);
     return () => {
       observer.disconnect();
     };
@@ -283,8 +292,20 @@ export function SingleLineDiagram({
 
   const q = (v: number, unit: Parameters<typeof formatQuantity>[1], digits = 1) =>
     formatQuantity(v, unit, { digits, locale });
+  // The figures keep their size and the columns do not: where a column measures less than its figure, every other one
+  // drops a line and the totals make room. Decided on the drawing without that line, so that it cannot go back and forth.
+  const bare = Math.min(panel.width / VIEW.width, panel.height / VIEW.height);
+  const drop = (PV_XS[1] - PV_XS[0]) * bare < VALUE_ROOM_PX ? Math.ceil(VALUE_LINE_PX / bare) : 0;
+  const height = VIEW.height + drop;
+  const scale = Math.min(panel.width / VIEW.width, panel.height / height);
   // Text keeps its size on screen, so on a small drawing it takes more of it: a second line drops further.
   const nextLine = (at: number, gap: number) => at + Math.max(gap, 15 / scale);
+  // The same for the power at the grid connection, under the short-circuit ratio.
+  const poiValueY = Math.max(50, 24 + 16 / scale);
+  // Where the name of busbar A would run into the breaker, the arrival moves past its end and its number goes above.
+  const arrivalX = Math.min(ARRIVAL_X.max, Math.max(ARRIVAL_X.rest, 22 + busNameWidth + ARRIVAL_X.air));
+  const crowded = arrivalX > ARRIVAL_X.rest;
+  const arrivalTurn = crowded ? 200 : 206;
   // The circle of a PV branch holds its name, which keeps its size on screen too; its foot stays above the figure.
   const pvRadius = Math.min(19, Math.max(16, 14 / scale));
 
@@ -298,7 +319,7 @@ export function SingleLineDiagram({
     // Normal-state flow arrows use ISA-101 neutrals only (never voltage-level or alarm hues).
     const arrowColor = b.flow === "down" ? color.textSecondary : kind === "bess" ? color.surface : color.textPrimary;
     return (
-      <Part key={b.injection.id} id={b.equipmentId} area={[x - 30, 258, 60, 136]} label={`${b.equipmentId}: ${q(b.pMw, "MW", 1)}`} {...part}>
+      <Part key={b.injection.id} id={b.equipmentId} area={[x - 30, 258, 60, 136 + drop]} label={`${b.equipmentId}: ${q(b.pMw, "MW", 1)}`} {...part}>
         <title>{`${b.injection.name[locale]} (${b.injection.rds}): ${t.sldOpenSheet}`}</title>
         {/* MV drop from GIS busbar to feeder transformer */}
         <line x1={x} y1={246} x2={x} y2={298} stroke={color.textPrimary} strokeWidth={line.grid} />
@@ -332,7 +353,7 @@ export function SingleLineDiagram({
             </text>
           </g>
         )}
-        <text x={x} y={388} className="sld__val-sm" textAnchor="middle">
+        <text x={x} y={388 + (idx % 2 === 1 ? drop : 0)} className="sld__val-sm" textAnchor="middle">
           {q(b.pMw, "MW", 1)}
         </text>
       </Part>
@@ -365,7 +386,7 @@ export function SingleLineDiagram({
         className="sld__svg"
         ref={drawing}
         style={{ "--sld-k": scale }}
-        viewBox={`${String(VIEW.x)} ${String(VIEW.y)} ${String(VIEW.width)} ${String(VIEW.height)}`}
+        viewBox={`${String(VIEW.x)} ${String(VIEW.y)} ${String(VIEW.width)} ${String(height)}`}
         preserveAspectRatio="xMidYMid meet"
         role="group"
         aria-label={t.sldAriaLabel}
@@ -388,11 +409,11 @@ export function SingleLineDiagram({
           <text x={222} y={56} className="sld__bus-label" textAnchor="end">
             POI, {hvLabel}
           </text>
-          <text x={418} y={50} className="sld__val" fill={snap.poiLimitActive ? alarm.p2 : color.textPrimary}>
+          <text x={418} y={poiValueY} className="sld__val" fill={snap.poiLimitActive ? alarm.p2 : color.textPrimary}>
             {formatNumber(snap.pPoiMw, { digits: 1, locale })} / {q(snap.poiAccessMw, "MW", 0)}
             {snap.poiLimitActive ? " [P2]" : ""}
           </text>
-          <text x={418} y={nextLine(50, 17)} className="sld__subval">
+          <text x={418} y={nextLine(poiValueY, 17)} className="sld__subval">
             Q {q(snap.qPoiMvar, "Mvar", 1)}, {q(snap.vPoiPu, "pu", 3)}
           </text>
         </Part>
@@ -435,13 +456,13 @@ export function SingleLineDiagram({
           </text>
           {/* MV arrival into GIS busbar A (left of coupler CB-30-COUP) */}
           <polyline
-            points="320,194 320,206 286,206 286,246"
+            points={`320,194 320,${String(arrivalTurn)} ${String(arrivalX)},${String(arrivalTurn)} ${String(arrivalX)},246`}
             fill="none"
             stroke={color.textPrimary}
             strokeWidth={line.grid}
           />
           {/* Its number on the side of the others: on its left the name of busbar A reaches it on a small drawing. */}
-          <Breaker line={line} x={286} y={222} sw={snap.cbTrafoMv} labelX={296} />
+          <Breaker line={line} x={arrivalX} y={222} sw={snap.cbTrafoMv} labelX={crowded ? arrivalX - 8 : arrivalX + 10} labelY={crowded ? 200 : undefined} />
         </Part>
 
         {/* GIS MV Busbars A (PV) and B (BESS) + Coupler */}
@@ -451,7 +472,7 @@ export function SingleLineDiagram({
           <line x1={332} y1={246} x2={618} y2={246} stroke={voltageLevel.mv30} strokeWidth={line.bus} />
           <line x1={308} y1={246} x2={332} y2={246} stroke={color.textPrimary} strokeWidth={line.grid} />
           <Breaker line={line} x={320} y={246} sw={snap.cbCoupler} />
-          <text x={22} y={224} className="sld__bus-label">
+          <text ref={busName} x={22} y={224} className="sld__bus-label">
             GIS A, {mvLabel} ({t.valuePv}), {q(snap.vGisPu, "pu", 3)}
           </text>
           <text x={618} y={224} className="sld__bus-label" textAnchor="end">
@@ -464,13 +485,13 @@ export function SingleLineDiagram({
         {snap.bessBranches.map((b, i) => renderFeeder(b, BESS_XS[i] ?? 368, i, "bess"))}
 
         {/* Branch totals strip */}
-        <line x1={22} y1={402} x2={306} y2={402} stroke={color.line} strokeWidth={line.grid} />
-        <text x={22} y={420} className="sld__subval">
+        <line x1={22} y1={402 + drop} x2={306} y2={402 + drop} stroke={color.line} strokeWidth={line.grid} />
+        <text x={22} y={420 + drop} className="sld__subval">
           {t.sldPvTotal}: {q(snap.pPvMw, "MW", 1)}, Q {q(snap.qPvMvar, "Mvar", 1)}
         </text>
 
-        <line x1={334} y1={402} x2={618} y2={402} stroke={color.line} strokeWidth={line.grid} />
-        <text x={334} y={420} className="sld__subval">
+        <line x1={334} y1={402 + drop} x2={618} y2={402 + drop} stroke={color.line} strokeWidth={line.grid} />
+        <text x={334} y={420 + drop} className="sld__subval">
           {t.valueBess}: {q(snap.pBessMw, "MW", 1)}, Q {q(snap.qBessMvar, "Mvar", 1)}, SoC {q(snap.socPct, "%", 0)}
           {snap.bessThermalAlarm ? " [P1]" : ""}
         </text>

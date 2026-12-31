@@ -64,7 +64,8 @@ Cifras tabulares en todo valor que cambia. Los párrafos de lectura miden unos 6
 solo con `packages/units`: coma decimal en español, punto en inglés, espacio fino antes de la unidad.
 
 El texto de gráficas y diagramas mide en pantalla lo que dice su tamaño, 13 o 16 px, sea cual sea la escala del
-dibujo, y un eje crece hasta donde quepa su cifra más larga. Los trazos tienen cuatro grosores (`strokeWidth`):
+dibujo, y un eje crece hasta donde quepa su cifra más larga. En el unifilar, cuando la columna de un ramal mide menos
+de 60 px, las potencias bajo los ramales se alternan en dos renglones. Los trazos tienen cuatro grosores (`strokeWidth`):
 1 para la rejilla, las conexiones y las líneas de cero, de umbral y de cursor; 1,5 para las series que acompañan,
 sus límites y los contornos de los símbolos del unifilar; 2 para la serie de la que trata la gráfica y las muestras
 de las leyendas; y 4 para las barras del unifilar. En las series densas del año, un punto por día, la principal baja
