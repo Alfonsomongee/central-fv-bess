@@ -105,7 +105,7 @@
 
 .hud__event-start {
   margin: 0;
-  padding: var(--space-1) var(--gutter) 0;
+  padding: var(--space-1) var(--gutter) var(--space-half);
   font-size: var(--fs-xs);
 }
 
@@ -245,6 +245,11 @@
 .beat__label {
   margin-top: var(--space-1);
   font-size: var(--fs-md);
+}
+
+/* The mark under an illustrative figure is its own: it does not read as a rule over the name. */
+.figure--illustrative + .beat__label {
+  margin-top: var(--space-1-5);
 }
 
 .beat__text {
@@ -431,14 +436,19 @@
   font-size: var(--fs-xs);
 }
 
+/* The figure and its context: where both do not fit, the context goes whole to the next line. */
 .readings__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-1);
   margin: 0;
   font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
 }
 
 .readings__context {
-  margin-left: var(--space-1);
+  white-space: nowrap;
   color: var(--soft);
   font-size: var(--fs-xs);
   font-weight: var(--fw-regular);
@@ -607,7 +617,8 @@
 
   .beat__figure {
     flex-direction: row;
-    align-items: baseline;
+    /* A name of two lines stands on the figure's baseline and grows upwards, beside it. */
+    align-items: last baseline;
     gap: var(--space-1);
   }
 
@@ -615,14 +626,29 @@
     font-size: min(var(--fs-chapter-cap-short), calc(62cqi / (var(--chars) * 0.42)));
   }
 
-  .beat__label {
+  /* Beside its figure, an illustrative one too: the name takes no margin of its own. */
+  .beat__label,
+  .figure--illustrative + .beat__label {
     margin: 0;
     font-size: var(--fs-xs);
     line-height: var(--lh-label);
   }
 
+  /*
+   * The scene keeps two fifths of the screen (PRODUCT §9), so the words make their own room: at 844 px of height the
+   * longest text of a step fits without cutting its links.
+   */
   .beat__title {
     font-size: var(--fs-lg);
+  }
+
+  .beat--money .beat__title,
+  .plinth > .beat .beat__title {
+    margin-bottom: 0;
+  }
+
+  .beat--money {
+    row-gap: 0;
   }
 
   .beat__body {
@@ -653,6 +679,12 @@
     margin: -12px 0 0;
   }
 
+  /* The closing, with four links, ends on a term of the glossary: there nothing reaches over the text, so neither takes
+     the other's tap, however the lines break. Its own foot gives the room back. */
+  .beat__links:has(> :nth-child(4)) {
+    margin-top: 0;
+  }
+
   .beat__link {
     min-height: 44px;
   }
@@ -662,12 +694,22 @@
     padding: 0 0 var(--space-1);
   }
 
+  .plinth .beat:has(.beat__links > :nth-child(4)) {
+    padding-bottom: 0;
+  }
+
   .beat--money .beat__text {
     padding: 0 var(--space-2);
   }
 
+  /* While the year is read, the band and its totals keep their height, so the words do not jump down. */
+  .beat__reserve {
+    min-height: 112px;
+  }
+
   .bands__added {
-    padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--short) + var(--space-2));
+    gap: 0;
+    padding: var(--space-half) var(--space-2) var(--space-half) calc(var(--short) + var(--space-2));
   }
 
   .bands__added dt {
@@ -680,7 +722,7 @@
 
   .bands__total,
   .bands__total:last-child {
-    padding: var(--space-1) var(--space-2) 0;
+    padding: var(--space-half) var(--space-2) 0;
   }
 
   .bands__total dd {
@@ -715,16 +757,19 @@
     display: none;
   }
 
-  /* The charge goes by the name of the battery. */
+  /* The charge goes by the name of the battery: room is kept beside the name and it starts right after it. */
   [data-reading="battery"]:has(.soc) {
     position: relative;
-    min-width: 78px;
+  }
+
+  [data-reading="battery"]:has(.soc) .readings__label {
+    padding-right: 5ch;
   }
 
   [data-reading="battery"] .readings__context:has(.soc) {
     position: absolute;
     top: 0;
-    right: 0;
+    left: calc(100% - 5ch + var(--space-half));
     display: block;
     margin: 0;
   }

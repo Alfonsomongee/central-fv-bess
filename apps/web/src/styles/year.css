@@ -180,20 +180,23 @@
 .income {
   display: grid;
   grid-template-columns: var(--alone, 50%) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
   min-height: 116px;
   margin: 0;
 }
 
+/* The amount over its name, on rows both bands share: the two amounts stand level even when one name takes two lines. */
 .income__alone,
 .income__added {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: center;
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
   min-width: 0;
   padding: var(--space-1) var(--space-3);
 }
 
 .income dt {
+  grid-row: 3;
   min-height: 1.2em;
 }
 
@@ -208,6 +211,7 @@
 }
 
 .income dd {
+  grid-row: 2;
   margin: 0;
   font-size: var(--fs-wall-amount);
   font-stretch: var(--stretch-wall);
@@ -296,5 +300,10 @@
   .landscape__title,
   .landscape__basis {
     padding: var(--space-1-5) var(--space-2);
+  }
+
+  /* What it says under the tapestry takes three lines here: they are kept while the year is read. */
+  .landscape__basis {
+    min-height: 3lh;
   }
 }

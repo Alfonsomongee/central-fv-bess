@@ -6,6 +6,35 @@ y el motor; los cambios de modelo físico se marcan con **[modelo]**.
 ## [Sin publicar]
 - **Etiqueta del óptimo teórico en el bloque EMS de `/operacion`:** «Óptimo teórico (OMIE ex post)» pasa a «Óptimo teórico (irradiancia observada)» / «Theoretical optimum (observed irradiance)». Las cuatro estrategias usan los mismos precios OMIE; lo que distingue al óptimo es que conoce la irradiancia observada del día (ADR 0024). Solo texto.
 
+### Remate
+Ninguna cifra, serie ni texto cambia.
+
+- **Unifilar en ventanas bajas**: las potencias bajo los ramales ya no se pisan; cuando no caben en su columna se
+  alternan en dos renglones (en la vista con escena ocurría ya antes).
+- **Regla del día**: las horas no se mueven cuando la aguja tapa una; la etiqueta de la aguja se escribe sobre su pared, a
+  la altura de las horas; la curva de precio termina en un tramo horizontal (los dos últimos valores comparten el último
+  paso) en lugar de un trazo vertical suelto. En el anexo, el rótulo de la frecuencia ya no toca la curva.
+- **Portada**: la tarjeta del precio deja a su izquierda el aire que la del reloj deja a su derecha, y las dos se apoyan en la
+  misma línea.
+- **Móvil**: a 390 × 844 ningún plano corta sus enlaces ni «Volver al recorrido», y la escena conserva sus dos quintos de
+  pantalla: el cierre y el anexo ciñen sus separaciones. La primera fila «Para ingenieros» del anexo se ve entera y la carga
+  de la batería va pegada a su nombre.
+- **Tableta**: la hora bajo la aguja ya no se junta con la vecina, y «consumo propio» o «precio negativo» pasan enteros a
+  la línea siguiente cuando no caben.
+- **Leyenda de la gráfica**: cada entrada en una línea, también en inglés.
+- **Barra**: la página en curso ya no empuja a sus vecinas.
+- **El año**: la descarga se lee como una orden (subrayada, alineada a la izquierda en el eje de su título y, si no cabe,
+  en dos líneas parejas), desaparece el hueco vacío bajo la tabla de energía y los meses no se parten.
+- **Hoy**: a 1366 × 768 el ingreso del día entra entero en la primera pantalla, con y sin 3D; las etiquetas del unifilar no
+  se pisan en los tamaños pequeños y los círculos FV contienen su nombre; en el móvil, las cuatro fechas del selector quedan
+  en una línea y en el eje de la página.
+- **Franjas de ingreso**: las dos cifras quedan a la misma altura aunque un rótulo ocupe dos líneas.
+- **Glosario**: el subrayado toma la tinta de su frase y se ve también sobre los zócalos pintados.
+- **Sin saltos al cargar**: el cierre del recorrido, el anexo y el pie del tapiz tienen su sitio antes de que lleguen los
+  datos. Con «reducir movimiento» no hay ninguna transición.
+- **Pulsación**: los enlaces de documentos de «Cómo está hecho» responden en 24 px; la fuente de una cifra de la ficha, en
+  44 px en el móvil; y en el cierre los enlaces ya no tapan el término del glosario que acaba el texto.
+
 ### Sistema y composición
 Ninguna cifra, serie ni texto cambia.
 

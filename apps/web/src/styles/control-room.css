@@ -11,7 +11,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   height: calc(100dvh - var(--topbar-live-h, var(--topbar-h)));
-  min-height: 740px;
+  /* Low enough to fit under the bar of a window 768 px high: its foot is not cut in half. */
+  min-height: 720px;
   background: var(--color-bg);
 }
 
@@ -47,14 +48,14 @@
   min-height: 0;
 }
 
-.now--flat {
-  grid-template-rows: none;
-  height: auto;
-  min-height: 0;
-}
-
+/* Without a scene, what the plant has to say takes its own lines and the diagram takes what is left. */
 .now--flat .now__plant {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.now--flat .sld {
+  grid-row: 3;
 }
 
 /* Over the scene, at the foot of the machine that the camera has gone to. */
@@ -321,7 +322,7 @@
   /* The focus ring of an item at the edge of the drawing falls in the padding around it. */
   overflow: visible;
   width: 100%;
-  min-height: 260px;
+  min-height: 256px;
 }
 
 /* Lines keep their width in px, and the upright and level ones fall on whole pixels. */
@@ -333,11 +334,12 @@
   shape-rendering: crispEdges;
 }
 
+/* Without a scene the drawing has the row to itself: it shrinks to what the first screen leaves and, given more, stays
+   under its heading. */
 .now--flat .sld__svg {
-  flex: none;
-  /* As tall as leaves the income of the day in the first screen. */
-  max-width: clamp(560px, 70dvh, 820px);
+  flex: 0 1 auto;
   height: auto;
+  max-width: clamp(560px, 70dvh, 1024px);
   margin-inline: auto;
 }
 
@@ -401,7 +403,7 @@
 .sld__interactive[aria-pressed="true"] rect,
 .sld__interactive[aria-pressed="true"] circle {
   stroke: var(--color-text);
-  stroke-width: 3;
+  stroke-width: var(--mark-w);
 }
 
 .sld__interactive {
@@ -976,11 +978,14 @@
   .cr-day-tabs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-    width: 100%;
+    /* The names stand on the axis of the page: the padding of the outer two hangs out of it. */
+    width: calc(100% + var(--space-2));
+    margin-inline: calc(-1 * var(--space-1));
   }
 
+  /* The four dates stand on one line, and each name right over its own, however many lines it takes. */
   .cr-day-tab {
-    justify-content: flex-start;
+    justify-content: flex-end;
     padding-inline: var(--space-1);
     text-align: left;
     white-space: normal;
@@ -1151,5 +1156,12 @@
     overflow-x: auto;
     /* Scrolling sideways clips downwards too: room for the ring of the last row. */
     padding-bottom: var(--space-half);
+  }
+}
+
+/* Below the narrowest phone of the matrix four dates do not fit on one line: two and two, none parted. */
+@media (max-width: 359px) {
+  .cr-day-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

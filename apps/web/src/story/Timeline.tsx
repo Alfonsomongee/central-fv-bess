@@ -4,7 +4,7 @@ import { EVENT_PLAYBACK_SPEED, useEventStore, type EventData } from "../data/eve
 import type { RunData } from "../data/run";
 import { getPlayhead, subscribePlayhead, useRunStore } from "../data/store";
 import { useLocale, useMessages } from "../i18n";
-import { useSmallStage } from "../layout/usePhone";
+import { useNarrowAxis } from "../layout/usePhone";
 import { playbackMinutes } from "./playback";
 import { plainReadings } from "./StoryValues";
 import { BALANCE_CHAPTER, CHAPTERS, chapterStep, EVENT_CHAPTER } from "./story";
@@ -31,7 +31,7 @@ const LANE_VB = 100;
 const TUCK_VB = 3;
 /** Fraction of the axis around the needle that keeps no hour label of its own (the needle prints its hour). */
 const NEEDLE_LABEL_GAP = 0.07;
-const NEEDLE_LABEL_GAP_MOBILE = 0.11;
+const NEEDLE_LABEL_GAP_NARROW = 0.11;
 const NEEDLE_EDGE_THRESHOLD = 0.06;
 /** Share of the day that a band of hours takes for its name to fit in it. */
 const HATCH_LABEL_SHARE = 0.2;
@@ -223,8 +223,8 @@ export function Timeline({
   const activeStep = step ?? storeStep;
   const t = useMessages();
   const locale = useLocale();
-  const smallStage = useSmallStage();
-  const needleGap = smallStage ? NEEDLE_LABEL_GAP_MOBILE : NEEDLE_LABEL_GAP;
+  const narrowAxis = useNarrowAxis();
+  const needleGap = narrowAxis ? NEEDLE_LABEL_GAP_NARROW : NEEDLE_LABEL_GAP;
   const patternId = `ruler-neg-${useId().replace(/[^\w-]/g, "")}`;
   const playing = useStoryStore((s) => s.playing);
   const alone = useStoryStore(counterfactualActive) && showChapters;
@@ -453,15 +453,15 @@ export function Timeline({
 
           <div className="ruler__footer" aria-hidden="true">
             <div className="ruler__ticks">
-              {(isEvent ? eventTicks : lanes ? ticksClearOfNeedle(ticks, run.steps, activeStep, needleGap) : ticks).map((tick) => (
-                <span
-                  key={tick.index}
-                  className="ruler__tick"
-                  style={{ left: pct(fractionOf(tick.index, isEvent ? eventLast + 1 : run.steps)) }}
-                >
-                  {tick.label}
-                </span>
-              ))}
+              {(isEvent ? eventTicks : lanes ? ticksClearOfNeedle(ticks, run.steps, activeStep, needleGap) : ticks).map((tick) => {
+                const at = fractionOf(tick.index, isEvent ? eventLast + 1 : run.steps);
+                return (
+                  // The two ends align inwards by where they stand: a tick that hides must not move its neighbour.
+                  <span key={tick.index} className="ruler__tick" data-end={at === 0 ? "start" : at === 1 ? "finish" : undefined} style={{ left: pct(at) }}>
+                    {tick.label}
+                  </span>
+                );
+              })}
             </div>
           </div>
         </div>

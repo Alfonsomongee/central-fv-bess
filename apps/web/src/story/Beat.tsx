@@ -85,6 +85,8 @@ export function Beat({
   const seen = new Set<string>();
   const titleId = `beat-title-${String(chapter)}-${String(beat)}`;
   const income = chapter === BALANCE_CHAPTER ? dayIncome(run, registry) : chapter === CLOSE_CHAPTER && year !== null ? yearIncome(run, registry, year) : null;
+  // The closing divides the wall for its money before the year has been read, so nothing moves when it arrives.
+  const money = income !== null || chapter === CLOSE_CHAPTER;
   const toggleTerm = (term: ActiveGlossaryTerm) => {
     onNote(note?.kind === "term" && note.term.id === term.id ? null : { kind: "term", term });
   };
@@ -98,14 +100,14 @@ export function Beat({
 
   return (
     <section
-      className={income ? "beat beat--money" : "beat"}
+      className={money ? "beat beat--money" : "beat"}
       data-active={active || undefined}
       data-chapter-id={chapter}
       aria-labelledby={titleId}
       {...(spec.isEvent ? { "aria-live": "polite" as const } : {})}
     >
-      {income ? (
-        figure !== null && <MoneyBands income={income} added={figure} label={label} />
+      {money ? (
+        income && figure !== null ? <MoneyBands income={income} added={figure} label={label} /> : <div className="beat__reserve" />
       ) : (
         figure !== null &&
         headline && (

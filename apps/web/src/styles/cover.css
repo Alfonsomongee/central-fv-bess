@@ -70,12 +70,20 @@
 .cover__price {
   right: 0;
   left: auto;
-  padding: 0 var(--cover-side) 0 0.2em;
+  /* At its left, the air the clock leaves at its right: the two cards mirror each other. */
+  padding: 0 var(--cover-side) 0 calc(var(--clock-size) * 0.16);
   font-size: var(--fs-md);
   font-stretch: var(--stretch-narrow);
   font-weight: var(--fw-regular);
-  line-height: var(--clock-size);
+  line-height: var(--lh-data);
   height: var(--clock-size);
+}
+
+/* The price stands on the line of the hour: an empty strut of the clock's size sets the same baseline in both cards. */
+.cover__price::before {
+  content: "\200b";
+  font-size: var(--clock-size);
+  font-stretch: var(--stretch-wall);
 }
 
 .cover__price > strong {
@@ -220,12 +228,12 @@
 
 .cover__plot .cover__ahead {
   stroke: var(--color-text-secondary);
-  stroke-width: 1.5;
+  stroke-width: var(--stroke-series);
   opacity: 0.85;
 }
 
 .cover__plot .cover__lived {
-  stroke-width: 2.5;
+  stroke-width: var(--stroke-main);
   stroke-linejoin: round;
 }
 

@@ -426,7 +426,8 @@
   background: transparent;
   border: 0;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  /* In the ink of its sentence: it is read on the whitewash and on a painted wall alike. */
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -434,12 +435,12 @@
 
 .glossary-term:focus-visible,
 .glossary-term--open {
-  text-decoration-color: var(--color-text);
+  text-decoration-color: currentColor;
 }
 
 @media (hover: hover) {
   .glossary-term:hover {
-    text-decoration-color: var(--color-text);
+    text-decoration-color: currentColor;
   }
 }
 

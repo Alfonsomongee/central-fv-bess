@@ -2,7 +2,7 @@
  * The air that the scene of a real day shows: clouds at three heights, wind and dust, hour by hour. All of it
  * comes from a weather model, and none of it takes part in the output of the plant (ADR 0047).
  */
-import { color } from "@vega/ui-tokens";
+import { color, strokeWidth } from "@vega/ui-tokens";
 import { formatNumber, formatQuantity } from "@vega/units";
 import { atTime, type PublishedAir } from "../data/dayAir";
 import { formatLocalTime } from "../data/live";
@@ -113,7 +113,7 @@ export function AirPanel({ run, air, step }: { readonly run: RunData; readonly a
                     })}
                   </g>
                 ))}
-                <line x1={xOf(at)} x2={xOf(at)} y1={0} y2={height} stroke={color.textPrimary} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+                <line x1={xOf(at)} x2={xOf(at)} y1={0} y2={height} stroke={color.textPrimary} strokeWidth={strokeWidth.main} vectorEffect="non-scaling-stroke" />
               </svg>
               {/* Arrows out of the stretched drawing, so that they keep their shape. */}
               <div className="air__winds" aria-hidden="true">
@@ -121,7 +121,7 @@ export function AirPanel({ run, air, step }: { readonly run: RunData; readonly a
                   i % 3 === 1 ? (
                     <span key={time} className="air__wind" style={{ left: `${((xOf(time) / WIDTH) * 100).toFixed(2)}%` }}>
                       <svg viewBox="-8 -8 16 16" width="16" height="16">
-                        <path d="M0 7V-6M-4-2L0-6.5L4-2" transform={`rotate(${String((weather.values.wind_direction_deg[i] ?? 0) + 180)})`} fill="none" stroke={color.textPrimary} strokeWidth="1.5" />
+                        <path d="M0 7V-6M-4-2L0-6.5L4-2" transform={`rotate(${String((weather.values.wind_direction_deg[i] ?? 0) + 180)})`} fill="none" stroke={color.textPrimary} strokeWidth={strokeWidth.series} />
                       </svg>
                       {formatNumber(weather.values.wind_speed_m_per_s[i] ?? 0, { digits: 0, locale })}
                       <span className="air__hour">{formatLocalTime(new Date(time), zone, locale)}</span>

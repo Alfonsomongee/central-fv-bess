@@ -86,7 +86,7 @@ export function CaptureSection({ cap }: { readonly cap: CaptureData }) {
             <tbody>
               {cap.monthly.map((m) => (
                 <tr key={m.period}>
-                  <th scope="row">{monthLabel(m.period, locale)}</th>
+                  <th scope="row" className="hiw-month">{monthLabel(m.period, locale)}</th>
                   <td className="hiw-mono num-col">{q(m.values.baseload_eur_per_mwh, "€/MWh", 2)}</td>
                   <td className="hiw-mono num-col">
                     {q(m.values.pv_only_exported_captured_eur_per_mwh, "€/MWh", 2)}

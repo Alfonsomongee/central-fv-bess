@@ -7,6 +7,7 @@
 .ledger__day,
 .sheet__dir-btn,
 .sheet__source,
+.hiw-doclinks .hiw-link,
 .touch-area,
 summary {
   position: relative;
@@ -16,6 +17,7 @@ summary {
 .ledger__day::after,
 .sheet__dir-btn::after,
 .sheet__source::after,
+.hiw-doclinks .hiw-link::after,
 .touch-area::after,
 summary::after {
   content: "";
@@ -69,6 +71,28 @@ summary::after {
     --event-tabs-h: 44px;
   }
 
+  /* The annex keeps its words whole below: above, the figures close up so that the first row for engineers is in view. */
+  .event-panel {
+    gap: var(--space-half);
+    padding-block: var(--space-half) var(--space-1);
+  }
+
+  .event-panel .event-kpis,
+  .event-engineers {
+    padding-block: var(--space-half);
+  }
+
+  .event-panel .event-kpis--engineers {
+    margin-top: var(--space-half);
+    padding-block: 0;
+  }
+
+  /* The wider column goes to the longer figures (RoCoF): each value on one line, in both grids at the same place. */
+  .event-panel .event-kpis {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    column-gap: var(--space-1);
+  }
+
   /* Sheet & Directory on mobile: bottom drawer covering the HUD (z-panel > z-chrome),
      leaving the highlighted 3D equipment visible above and respecting iOS safe area. */
   .sheet,
@@ -115,6 +139,11 @@ summary::after {
   }
 
   /* Links in rows: each row is 44 px, so that no area takes from the next one. */
+  /* The source of a figure of the sheet answers a finger in 44 px. */
+  .sheet__source::after {
+    height: 44px;
+  }
+
   .hiw-doclinks {
     row-gap: 0;
   }
@@ -282,7 +311,8 @@ summary::after {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* None at all: even an instant transition keeps the old layout for one frame. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
