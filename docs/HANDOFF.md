@@ -5,7 +5,7 @@ o una sesión, para que el siguiente retome sin preguntar. Reglas del proyecto: 
 
 ## 1. Estado (sobrescribir al cambiar)
 
-Última actualización: 2026-12-30, Claude Code.
+Última actualización: 2026-12-31, Claude Code.
 
 **Publicado:** versión `v1.2` (2026-12-19, con DOI) en <https://web-ekwi.vercel.app>, y en `main` la
 campaña de lanzamiento (PR #145), la mejora de la web (PR #155) y la portada nueva (PR #156 y #157). Todo lo hecho hasta entonces, tarea a tarea y con su PR, está en el
@@ -30,6 +30,8 @@ campaña de lanzamiento (PR #145), la mejora de la web (PR #155) y la portada nu
 4. Medición de visitas (T22): elegir herramienta y crear la cuenta.
 5. Issue #147: el servidor de DOI de la OSTI rechaza al comprobador, no el enlace. Se cierra sola en la
    próxima ejecución de `link-check.yml` si la copia archivada responde.
+6. Decidir si se regeneran la portada y el vídeo de repuesto a más resolución (A1, A3 y A4 del acabado visual). Pide una máquina con tarjeta
+   gráfica y, para subir los presupuestos de la portada, un ADR nuevo (el 0050) y la aprobación del autor.
 
 **Sin empezar y sin puerta:** lo que lista `docs/ROADMAP.md` y las líneas abiertas de
 `docs/OPEN_QUESTIONS.md`.
@@ -124,7 +126,7 @@ Formato de cada entrada:
 - Capturas de referencia: de la ejecución 52880153663 de `update-visual-snapshots`. El artefacto cae cada vez en un almacén de GitHub Actions distinto y la
   red de la sesión solo permite cuatro, así que se regeneraron hasta que una cayó en uno de ellos.
 - No hecho: A1, A3 y A4 (fotos y fotogramas de la portada y del vídeo de reserva). Piden `pnpm build && pnpm render:video --only=cover --gpu` y
-  `--only=fallback --gpu` en una máquina con tarjeta gráfica; los presupuestos de la portada son los del ADR 0050.
+  `--only=fallback --gpu` en una máquina con tarjeta gráfica. Subir los presupuestos de la portada pide un ADR nuevo (el 0050) y la aprobación del autor.
 - Decisiones tomadas, sin ADR: la curva de precio reparte el último paso entre los dos últimos valores (el eje acaba a las 23:45); en el móvil la escena
   conserva el 40 % y son las separaciones del zócalo las que se ciñen; sin escena 3D, el unifilar toma el alto que deja la primera pantalla; cuando la
   columna de un ramal mide menos que su potencia, las potencias se alternan en dos renglones.
