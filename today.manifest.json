@@ -1,0 +1,207 @@
+{
+  "assumptions": {
+    "bess_cycle_cost_eur_per_mwh": 10.0,
+    "bess_equivalent_cycles_basis": "kpis.bess_equivalent_cycles_usable divides the discharged energy by the usable energy (SoC window), as the EMS, the annual run and the ledger do. kpis.bess_equivalent_cycles divides it by the nominal energy and is kept only for files already published.",
+    "day_selection": "Not selected: today (Europe/Madrid), whatever its prices and weather. It may have no negative prices and no curtailment.",
+    "degradation": "Not modelled in this run (capacity at beginning of life).",
+    "dispatch": "Today, recomputed several times a day: the MILP is solved for the whole local day with the OMIE prices of the day and the PV production simulated from satellite-observed irradiance up to observed_until_utc and forecast irradiance after it. Past hours use hindsight, future hours a forecast; it is not an operating result.",
+    "grid_model": "Quasi-static AC power flow (pandapower) with an illustrative Thevenin equivalent of the transmission grid (SCR, X/R) and steady-state POI voltage droop Q/V control (ADR 0007); RMS dynamics and EMT phenomena are not represented.",
+    "markets": "OMIE day-ahead only; no intraday, balancing or capacity revenues."
+  },
+  "chapters": {
+    "1_pre_dawn_local": "04:00",
+    "2_sunrise_plus_2h_local": "10:45",
+    "3_midday_charge_local": "11:15",
+    "4_evening_discharge_local": "21:15",
+    "5_daily_balance_local": "23:45"
+  },
+  "counterfactual_pv_only": {
+    "columns": [
+      "pv_only_p_pv_mw",
+      "pv_only_p_pv_curtailed_mw",
+      "pv_only_p_poi_mw",
+      "pv_only_revenue_cum_eur"
+    ],
+    "definition": "Same plant and grid model with the BESS stopped: zero active and reactive power and no auxiliary consumption, while its MV/LV transformers and feeders stay energised (their no-load losses remain in the POI balance). PV exports all available AC power in quarters with price > 0 EUR/MWh and is fully curtailed when price <= 0 EUR/MWh (including quarters at exactly 0). Revenue is gross OMIE day-ahead revenue, as in the hybrid run.",
+    "kpi_keys": [
+      "pv_only_revenue_eur",
+      "pv_only_poi_net_export_mwh",
+      "pv_only_curtailed_mwh",
+      "bess_added_revenue_eur",
+      "bess_added_revenue_pct",
+      "curtailment_avoided_by_bess_mwh"
+    ],
+    "label": "Counterfactual scenario (not simulated plant operation)"
+  },
+  "date": "2027-01-02",
+  "ems": {
+    "forecast_error_cost_eur": 5703.06,
+    "forecast_error_net_eur": 4777.83,
+    "pv_actual_mwh": 198.628,
+    "pv_forecast_mwh": 62.018,
+    "pv_only_revenue_eur": 2389.48,
+    "scope": "Shadow EMS on OMIE day-ahead prices only (no plant actuation, no aFRR/mFRR)",
+    "strategies": {
+      "fixed_rules": {
+        "added_value": {
+          "auxiliaries_eur": -195.29,
+          "auxiliaries_mwh": 8.064,
+          "charge_opportunity_eur": 0.0,
+          "curtailment_avoided_eur": 0.0,
+          "curtailment_avoided_mwh": 0.0,
+          "discharge_sale_eur": 0.0,
+          "total_eur": -195.29
+        },
+        "bess_charged_mwh": 0.0,
+        "bess_discharged_mwh": 0.0,
+        "bess_equivalent_cycles": 0.0,
+        "cycle_cost_eur": 0.0,
+        "final_soc_pct": 20.0,
+        "net_after_cycle_cost_eur": 2194.19,
+        "pv_curtailed_mwh": 0.0,
+        "revenue_eur": 2194.19
+      },
+      "perfect_foresight": {
+        "added_value": {
+          "auxiliaries_eur": -272.81,
+          "auxiliaries_mwh": 9.931,
+          "charge_opportunity_eur": -2389.48,
+          "curtailment_avoided_eur": 0.0,
+          "curtailment_avoided_mwh": 0.0,
+          "discharge_sale_eur": 13113.16,
+          "total_eur": 10450.87
+        },
+        "bess_charged_mwh": 198.628,
+        "bess_discharged_mwh": 174.793,
+        "bess_equivalent_cycles": 0.5058,
+        "cycle_cost_eur": 1747.93,
+        "final_soc_pct": 20.0,
+        "net_after_cycle_cost_eur": 11092.43,
+        "pv_curtailed_mwh": 0.0,
+        "revenue_eur": 12840.35
+      },
+      "predictive_mpc": {
+        "added_value": {
+          "auxiliaries_eur": -232.15,
+          "auxiliaries_mwh": 8.943,
+          "charge_opportunity_eur": -1195.48,
+          "curtailment_avoided_eur": 0.0,
+          "curtailment_avoided_mwh": 0.0,
+          "discharge_sale_eur": 6175.44,
+          "total_eur": 4747.81
+        },
+        "bess_charged_mwh": 93.487,
+        "bess_discharged_mwh": 82.269,
+        "bess_equivalent_cycles": 0.238,
+        "cycle_cost_eur": 822.69,
+        "final_soc_pct": 20.0,
+        "net_after_cycle_cost_eur": 6314.6,
+        "pv_curtailed_mwh": 0.0,
+        "revenue_eur": 7137.29
+      }
+    }
+  },
+  "engine_version": "1.2.0",
+  "fictional_plant_disclaimer": "Planta híbrida ficticia Vega del Guadiana (Mérida); hoy, recalculado varias veces al día: irradiancia observada por satélite hasta la última hora publicada y previsión después, precios OMIE reales del día. No es una medida.",
+  "illustrative_parameters": [
+    "bess.thermal_ambient_coupling_ratio",
+    "bess.thermal_load_exponent_ratio",
+    "bess.thermal_rise_full_load_c",
+    "bess.thermal_time_constant_h",
+    "grid.scr_normal_ratio",
+    "grid.scr_weak_ratio",
+    "grid.x_over_r_ratio"
+  ],
+  "kpis": {
+    "bess_added_revenue_eur": 10316.57,
+    "bess_added_revenue_pct": 463.33,
+    "bess_avg_charge_price_eur_per_mwh": 12.03,
+    "bess_avg_discharge_price_eur_per_mwh": 75.02,
+    "bess_captured_spread_eur_per_mwh": 62.99,
+    "bess_charged_mwh": 198.628,
+    "bess_cycle_cost_eur": 1747.93,
+    "bess_discharged_mwh": 174.793,
+    "bess_equivalent_cycles": 0.4552,
+    "bess_equivalent_cycles_usable": 0.5058,
+    "curtailment_avoided_by_bess_mwh": 0.0,
+    "grid_losses_mwh": 9.215,
+    "hybrid_net_after_cycle_cost_eur": 10795.25,
+    "hybrid_revenue_eur": 12543.17,
+    "plant_aux_mwh": 9.931,
+    "poi_net_export_mwh": 155.647,
+    "price_max_eur_per_mwh": 75.11,
+    "price_min_eur_per_mwh": 0.0,
+    "pv_ac_generated_mwh": 198.628,
+    "pv_available_mwh": 198.628,
+    "pv_clipped_inverter_mwh": 0.0,
+    "pv_curtailed_market_mwh": 0.0,
+    "pv_curtailed_ppc_mwh": 0.0,
+    "pv_only_curtailed_mwh": 0.0,
+    "pv_only_poi_net_export_mwh": 191.539,
+    "pv_only_revenue_eur": 2226.61
+  },
+  "layout": {
+    "dc_ac_ratio_actual": 1.34904,
+    "installed_dc_mwp": 161.8848,
+    "inverter_count": 400,
+    "inverters_per_station": 20,
+    "module_count": 245280,
+    "module_power_wp": 660.0,
+    "modules_per_string": 28,
+    "mv_feeder_count": 4,
+    "mv_station_count": 20,
+    "mv_stations_per_feeder": 5,
+    "row_pitch_m": 6.263157894736842,
+    "string_count": 8760,
+    "string_power_kwp": 18.48,
+    "strings_per_tracker": 2,
+    "target_dc_mwp": 162.0,
+    "total_inverter_ac_mw": 120.0,
+    "total_inverter_apparent_mva": 140.0,
+    "tracker_count": 4380,
+    "tracker_length_m": 72.8
+  },
+  "observed_until_utc": "2027-01-02T15:00:00Z",
+  "pv_forecast": {
+    "first_issued_utc": "2027-01-01T20:04:03Z",
+    "issued_utc": "2027-01-01T20:04:03Z",
+    "missing_reason": null,
+    "origin": "d_minus_1"
+  },
+  "pv_model_hash": "a8d16c75823bf117f77868cc858f1ce777dc198d13bdb20b22e4fc00813ccad0",
+  "real_day_kind": "today",
+  "registry_hash": "aee977ee8b4923f5da24cf0be15d4fc7a5d7150c07a67c59bb92342b3b6db8f6",
+  "run_id": "vega-today-2027-01-02",
+  "sources": {
+    "market": {
+      "license": "Public data, free use with attribution (omie.es/es/aviso-legal)",
+      "provider": "OMIE (OMI-Polo Español, S.A.), marginalpdbc Spain 15-min",
+      "retrieved_utc": "2027-01-02T15:30:16Z",
+      "url": "https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_20270102.1"
+    },
+    "weather": {
+      "forecast_url": "https://api.open-meteo.com/v1/forecast",
+      "forecast_variables": "shortwave_radiation,direct_normal_irradiance,diffuse_radiation,temperature_2m,wind_speed_10m",
+      "license": "Open-Meteo data CC BY 4.0 with attribution; free API tier for non-commercial use (docs/LICENSING.md)",
+      "observed_until_utc": "2027-01-02T15:00:00Z",
+      "provider": "Open-Meteo Satellite Radiation API (satellite_radiation_seamless) for GHI/DNI/DHI up to observed_until_utc, Open-Meteo Forecast API (forecast) for GHI/DNI/DHI after it and for air temperature and wind",
+      "retrieved_utc": "2027-01-02T15:30:16Z",
+      "satellite_model": "satellite_radiation_seamless",
+      "satellite_resolution_min": 10,
+      "satellite_url": "https://satellite-api.open-meteo.com/v1/archive"
+    }
+  },
+  "steps": 96,
+  "timestep_min": 15,
+  "timezone_display": "Europe/Madrid",
+  "timezone_storage": "UTC",
+  "topology_hash": "a0dc3de102864648abf1a153ec2532b6996378703e4bacabe92b27725423bd5c",
+  "validation_checks": {
+    "all_power_flows_converged": true,
+    "final_soc_pct": 20.000000000000004,
+    "max_p_poi_mw": 93.93687616213742,
+    "max_power_balance_error_pu": 2.0724163126336256e-17,
+    "max_soc_pct": 68.52329917895163,
+    "min_soc_pct": 20.000000000000004
+  }
+}

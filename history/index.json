@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2027-01-02T15:30:16Z",
+  "files": {
+    "days/2027-01-01.manifest.json": {
+      "sha256": "248bf9199e9ece8478f175e445a96e7c97137f4f0df82e6bb20aed60426a82d6",
+      "bytes": 8660
+    },
+    "days/2027-01-01.parquet": {
+      "sha256": "8dbe29ff419649a7440fc40c80498e5bdedcfa21a29f278df97be25af8bb767d",
+      "bytes": 47311
+    },
+    "months/2026-12.manifests.json": {
+      "sha256": "17f13768fd04b6e08b05c130a91370ae154b47c80c8f340eb8e079bfc7b79c57",
+      "bytes": 120958
+    },
+    "months/2026-12.parquet": {
+      "sha256": "05da27633f650c4cba44f40a612743ccd5ea3993fb7d31cafd57021434f7174c",
+      "bytes": 353851
+    }
+  },
+  "context_files": {
+    "context/2026-12-24.json": {
+      "sha256": "f1200391bff0017def61066e87b2f912140afd2b6f05ba13cc82e41f6ace6fe1",
+      "bytes": 11358
+    },
+    "context/2026-12-25.json": {
+      "sha256": "1cfcb01fafd0e9387870ee0b4f5de8aed63199b4996a96f75ba1dc19055e819d",
+      "bytes": 11314
+    },
+    "context/2026-12-26.json": {
+      "sha256": "27c31b0eb682c2344c759ebaa568a469967e6ec486217fbcf4c1dfeb3b1c045e",
+      "bytes": 11333
+    },
+    "context/2026-12-27.json": {
+      "sha256": "10f914d9170c608d884ff10adbe82ef6d92abc7836da764a7df19cd0a987c21d",
+      "bytes": 11103
+    },
+    "context/2026-12-28.json": {
+      "sha256": "c72802be49917c828e993c582786c4f0cdaf615133e165197b9210fecfeba5a5",
+      "bytes": 11219
+    },
+    "context/2026-12-29.json": {
+      "sha256": "27e88ad0858ac109fc24f5a7795a024f0d02c167dba1b5d6169688be6c617bbd",
+      "bytes": 11421
+    },
+    "context/2026-12-30.json": {
+      "sha256": "2f991f61287645b845d88e06ee7206498ae5e483e018ec44f8728a07d0bac014",
+      "bytes": 11509
+    },
+    "context/2026-12-31.json": {
+      "sha256": "f2ed2d50afe48b3bb2c2291c3671411b382c54959bef22d5d1651aeb0dc86748",
+      "bytes": 11181
+    },
+    "context/2027-01-01.json": {
+      "sha256": "f2d09c118b1ae3aed1c1e2b6a4f31762d0d75f23eb308cc3a90f677aa20840be",
+      "bytes": 11161
+    }
+  },
+  "days": [
+    {
+      "date_local": "2026-12-12",
+      "parquet": "months/2026-12.parquet",
+      "manifest": null
+    },
+    {
+      "date_local": "2026-12-13",
+      "parquet": "months/2026-12.parquet",
+      "manifest": null
+    },
+    {
+      "date_local": "2026-12-14",
+      "parquet": "months/2026-12.parquet",
+      "manifest": null
+    },
+    {
+      "date_local": "2026-12-15",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-16",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-17",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-18",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-19",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-20",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-21",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-22",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-23",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json"
+    },
+    {
+      "date_local": "2026-12-24",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-24.json"
+    },
+    {
+      "date_local": "2026-12-25",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-25.json"
+    },
+    {
+      "date_local": "2026-12-26",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-26.json"
+    },
+    {
+      "date_local": "2026-12-27",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-27.json"
+    },
+    {
+      "date_local": "2026-12-28",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-28.json"
+    },
+    {
+      "date_local": "2026-12-29",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-29.json"
+    },
+    {
+      "date_local": "2026-12-30",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-30.json"
+    },
+    {
+      "date_local": "2026-12-31",
+      "parquet": "months/2026-12.parquet",
+      "manifest": "months/2026-12.manifests.json",
+      "context": "context/2026-12-31.json"
+    },
+    {
+      "date_local": "2027-01-01",
+      "parquet": "days/2027-01-01.parquet",
+      "manifest": "days/2027-01-01.manifest.json",
+      "context": "context/2027-01-01.json"
+    }
+  ]
+}
